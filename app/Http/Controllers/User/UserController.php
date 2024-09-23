@@ -1,0 +1,356 @@
+<?php
+
+namespace App\Http\Controllers\User;
+
+use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Models\PlaceOfBirth;
+use App\Models\Company;
+use App\Models\Trainer;
+use App\Models\Department;
+use App\Models\Location;
+use App\Models\Subdepartment;
+use App\Models\Employer;
+use App\Models\Section;
+use App\Models\Team;
+use App\Models\EmployeCategory;
+use App\Models\Langs;
+use App\Models\PortOfRegistry;
+use App\Models\Role;
+use App\Models\Training;
+use App\Models\Work;
+use App\Models\Category;
+use App\Models\Equipement;
+use App\Models\Form;
+use App\Models\Module;
+use App\Models\Platform;
+use App\Models\Report;
+use App\Models\RList;
+use App\Models\Signer;
+use App\Models\TrainingLevel;
+use App\Models\TrainingResult;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
+
+class UserController extends Controller
+{
+    protected $data;
+    /**
+     * Display the dashboard view.
+     */
+    public function list()
+    {
+        $users = User::all();
+        return view('management.users.list');
+    }
+
+    /**
+     * List all users.
+     */
+    public function index(Request $request, $locale, $is_temporary = 0)
+    {
+        $request->session()->put('management.users.list.is_temporary', $is_temporary);
+
+        $users = User::all();
+        return view('management.users.list', compact('users'));
+    }
+
+    /**
+     * View user details.
+     */
+    public function view(Request $request, $locale, $id)
+    {
+        $user = User::findOrFail($id);
+        $companies = Company::all();
+        $placeofbirths = PlaceOfBirth::all();
+        $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
+        $departments = Department::where('company_id', $this->company->id)->get();
+        $employers = Employer::where('company_id', $this->company->id)->get();
+        $sections = Section::all();
+        $portofregistrys = PortOfRegistry::all();
+        $locations = Location::where('company_id', $this->company->id)->get();
+        $teams = Team::where('company_id', $this->company->id)->get();
+        $employeeCategories = EmployeCategory::all();
+        $jobs = Work::all();
+        $rols = Role::all();
+        $langues = Langs::all();
+        $trainings = $training_name = Training::where('company_id', $this->company->id)->get();
+        $is_temporary = $request->session()->get('management.users.list.is_temporary');
+        $data = array();
+
+        $trainers = Trainer::where('company_id', $this->company->id)->get();
+        $trainer_ids = [];
+        foreach ($trainers as $trainer) {
+            $trainer_ids[] = $trainer->id;
+        }
+        $data['trainers'] = $trainers;
+
+        $trainer_users = User::where('company_id', $this->company->id)->whereNotIn('id', $trainer_ids)->get();
+        $data['trainer_users'] = $trainer_users;
+        //TRAINING AFFICHAGE
+        $data = array();
+
+        $categories = Category::where('id', '<=', 6)->get();
+        foreach ($categories as $category) {
+            $data['training_' . $category->id] = array();
+        }
+
+        $count_all_training = 0;
+        $count_disable_training = 0;
+        $count_paid_training = 0;
+        $count_immutable_training = 0;
+        $trainings = Training::where('company_id', $this->company->id)->get();
+        foreach ($trainings as $i => $training) {
+            $training->duration_th = $this->sec_to_time($training->duration_th);
+            $training->duration_pr = $this->sec_to_time($training->duration_pr);
+            $data['training_' . $training->category_id][$i] = $training;
+            $count_all_training++;
+            if ($training->disable) $count_disable_training++;
+            if ($training->paid) $count_paid_training++;
+            if ($training->is_immutable) $count_immutable_training++;
+        }
+
+        $data['count_all_training'] = $count_all_training;
+        $data['count_disable_training'] = $count_disable_training;
+        $data['count_paid_training'] = $count_paid_training;
+        $data['count_immutable_training'] = $count_immutable_training;
+
+        $data['forms_7'] = Form::where('company_id', $this->company->id)->where('category_id', 7)->get();
+
+        $data['forms_9'] = Form::where('company_id', $this->company->id)->where('category_id', 9)->get();
+
+        $data['reports'] = Report::where('company_id', $this->company->id)->get();
+
+
+
+
+
+
+        return view('management.users.view', $data, compact(
+            'user',
+            'langues',
+            'rols',
+            'employeeCategories',
+            'teams',
+            'locations',
+            'subdepartments',
+            'departments',
+            'portofregistrys',
+            'companies',
+            'placeofbirths',
+            'employers',
+            'sections',
+            'jobs',
+            'is_temporary',
+            'trainers',
+            'trainings',
+            'training_name'
+        ));
+    }
+
+    /**
+     * Show the form for creating a new user.
+     */
+    public function create(Request $request)
+    {
+        $companies = Company::all();
+        $placeofbirths = PlaceOfBirth::all();
+        $subdepartments = Subdepartment::all();
+        $departments = Department::all();
+        $employers = Employer::all();
+        $sections = Section::all();
+        $portofregistrys = PortOfRegistry::all();
+        $locations = Location::all();
+        $teams = Team::all();
+        $employeeCategories = EmployeCategory::all();
+        $jobs = Work::all();
+        $rols = Role::all();
+        $langues = Langs::all();
+        $is_temporary = $request->session()->get('management.users.list.is_temporary');
+
+        return view('management.users.create', compact(
+            'langues',
+            'rols',
+            'employeeCategories',
+            'teams',
+            'locations',
+            'subdepartments',
+            'departments',
+            'portofregistrys',
+            'companies',
+            'placeofbirths',
+            'employers',
+            'sections',
+            'jobs',
+            'is_temporary'
+        ));
+    }
+
+    /**
+     * Store a newly created user in the database.
+     */
+    public function store($locale, Request $request)
+    {
+        $validatedData = $request->validate([
+            'uid' => 'nullable|string|max:64',
+            'fname' => 'nullable|string|max:60',
+            'lname' => 'nullable|string|max:60',
+            'username' => 'nullable|string|max:64',
+            'password' => 'nullable|string|max:64',
+            'name' => 'nullable|string|max:255',
+            'person_id' => 'nullable|string|max:255',
+            'remember_token' => 'nullable|string|max:100',
+            'ref' => 'nullable|string|max:64',
+            'lang' => 'nullable|string|max:2',
+            'email' => 'nullable|string|max:64',
+            'email2' => 'nullable|string|max:64',
+            'company_id' => 'nullable|string|max:64',
+            'department_id' => 'nullable|string|max:64',
+            'datestart' => 'nullable|string|max:64',
+            'datestop' => 'nullable|string|max:64',
+            'work_id' => 'nullable|string|max:64',
+            'nas' => 'nullable|string|max:64',
+            'sex' => 'nullable|string|max:64',
+            'minority' => 'nullable|string|max:64',
+            'subdepartment_id' => 'nullable|string|max:64',
+            'employer_id' => 'nullable|string|max:64',
+            'status' => 'nullable|string|max:64',
+            'location_id' => 'nullable|string|max:64',
+            'job_status' => 'nullable|string|max:64',
+            'section_id' => 'nullable|string|max:64',
+            'dateofbirth' => 'nullable|string|max:64',
+            'employe_category_id' => 'nullable|string|max:64',
+            'place_of_birth_id' => 'nullable|string|max:64',
+            'port_attach_id' => 'nullable|string|max:64',
+            'adress' => 'nullable|string|max:64',
+            'phone_number' => 'nullable|string|max:64',
+            'emergency_contact' => 'nullable|string|max:64',
+            'emergency_phone_number' => 'nullable|string|max:64',
+            'iscontractor' => 'nullable|boolean',
+            'cross_id' => 'nullable|integer',
+            'is_deleted' => 'nullable|boolean',
+            'failed_logins' => 'nullable|integer',
+            'security_answer' => 'nullable|string|max:255',
+            'is_lockout_resp' => 'nullable|string|max:255',
+            'is_adminreq' => 'nullable|string|max:255',
+            'is_procedure_resp' => 'nullable|string|max:255',
+            'team_id' => 'nullable|string|max:255',
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
+        ]);
+
+        if ($request->hasFile('avatar')) {
+            $file_paths = $this->store_files($request->file('avatar'), 'images');
+            reset($file_paths);
+            $filename = key($file_paths);
+            $filepath = current($file_paths);
+        }
+        User::create($validatedData);
+
+        return redirect()->route('users.create', $locale)->with('success', 'User created successfully.');
+    }
+
+    /**
+     * Show the form for editing the specified user.
+     */
+    public function edit($id)
+    {
+        $user = User::findOrFail($id);
+
+        return view('users.edit', compact('user'));
+    }
+
+    /**
+     * Update the specified user in the database.
+     */
+    public function update(Request $request, $id)
+    {
+        $validatedData = $request->validate([
+            'uid' => 'nullable|string|max:64',
+            'fname' => 'nullable|string|max:60',
+            'lname' => 'nullable|string|max:60',
+            'username' => 'nullable|string|max:64',
+            'password' => 'nullable|string|max:64',
+            'name' => 'nullable|string|max:255',
+            'person_id' => 'nullable|string|max:255',
+            'remember_token' => 'nullable|string|max:100',
+            'ref' => 'nullable|string|max:64',
+            'lang' => 'nullable|string|max:2',
+            'email' => 'nullable|string|max:64',
+            'email2' => 'nullable|string|max:64',
+            'company_id' => 'nullable|string|max:64',
+            'department_id' => 'nullable|string|max:64',
+            'datestart' => 'nullable|string|max:64',
+            'datestop' => 'nullable|string|max:64',
+            'work_id' => 'nullable|string|max:64',
+            'nas' => 'nullable|string|max:64',
+            'sex' => 'nullable|string|max:64',
+            'minority' => 'nullable|string|max:64',
+            'subdepartment_id' => 'nullable|string|max:64',
+            'employer_id' => 'nullable|string|max:64',
+            'status' => 'nullable|string|max:64',
+            'location_id' => 'nullable|string|max:64',
+            'job_status' => 'nullable|string|max:64',
+            'section_id' => 'nullable|string|max:64',
+            'dateofbirth' => 'nullable|string|max:64',
+            'employe_category_id' => 'nullable|string|max:64',
+            'place_of_birth_id' => 'nullable|string|max:64',
+            'port_attach_id' => 'nullable|string|max:64',
+            'adress' => 'nullable|string|max:64',
+            'phone_number' => 'nullable|string|max:64',
+            'emergency_contact' => 'nullable|string|max:64',
+            'emergency_phone_number' => 'nullable|string|max:64',
+            'iscontractor' => 'nullable|boolean',
+            'cross_id' => 'nullable|integer',
+            'is_deleted' => 'nullable|boolean',
+            'failed_logins' => 'nullable|integer',
+            'security_answer' => 'nullable|string|max:255',
+            'is_lockout_resp' => 'nullable|string|max:255',
+            'is_adminreq' => 'nullable|string|max:255',
+            'is_procedure_resp' => 'nullable|string|max:255',
+            'team_id' => 'nullable|string|max:255',
+        ]);
+
+        $user = User::findOrFail($id);
+        $user->update($validatedData);
+
+        return redirect()->route('users.index')
+            ->with('success', 'User updated successfully.');
+    }
+
+    /**
+     * Remove the specified user from the database.
+     */
+    public function destroy($id)
+    {
+        $user = User::findOrFail($id);
+        $user->delete();
+
+        return redirect()->route('management.users.index')
+            ->with('success', 'User deleted successfully.');
+    }
+    public function __construct(Request $request)
+    {
+        parent::__construct($request);
+
+        $data = array();
+
+        $data['category'] = Category::find($request->category_id);
+        $data['platforms'] = Platform::get();
+        $data['training_result'] = TrainingResult::get();
+        $data['training_levels'] = TrainingLevel::where('company_id', $this->company->id)->get();
+        $data['departments'] = Department::where('company_id', $this->company->id)->get();
+        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->get();
+        $data['locations'] = Location::where('company_id', $this->company->id)->get();
+        $data['equipements'] = Equipement::where('company_id', $this->company->id)->get();
+        $data['forms'] = Form::where('company_id', $this->company->id)->get();
+        $data['surveys'] = Training::where('company_id', $this->company->id)->where('category_id', 5)->get();
+        $data['signers'] = Signer::where('company_id', $this->company->id)->get();
+        $data['yes_or_no_lists'] = RList::where('type', 'yes_or_no')->get();
+        $data['following_trainings'] = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1)->where('disable', 0)->get();
+        $data['procedure'] = $request->procedure;
+
+        $this->data = $data;
+    }
+}
