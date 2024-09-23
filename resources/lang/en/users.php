@@ -83,4 +83,5 @@ return [
     "by" => "by",
     "hello" => "Hello",
     "Test"=>"Test",
+    "Test2"=>"Test2",
 ];
