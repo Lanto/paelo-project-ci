@@ -82,4 +82,5 @@ return [
     "approuved" => "Approuved",
     "by" => "by",
     "hello" => "Hello",
+    "Test"=>"Test",
 ];
