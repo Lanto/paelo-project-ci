@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Competency_cards;
+namespace App\Http\Controllers\Competency_Cards;
 use App\Http\Controllers\Controller;
 use App\Models\Competency;
 use Illuminate\Http\Request;
@@ -22,7 +22,7 @@ class CompetencyCardsController extends Controller
         return view('management.competency_cards.competency_cards');
     }
 
-   
+
     /**
      * Show the form for creating a new resource.
      */
@@ -49,19 +49,19 @@ class CompetencyCardsController extends Controller
             'company_id' => 'nullable|integer',
 
         ]);
-    
+
         $competency = new competency();
         $competency->name = $request->input('name');
         $competency->prefix = $request->input('prefix');
         $competency->save();
-    
+
         if ($request->ajax()) {
             return response()->json($competency);
         }
-    
+
         return redirect()->route('competency.index',$locale)->with('success', 'competency updated successfully');
-    
-    
+
+
     }
 
     /**
@@ -78,7 +78,7 @@ class CompetencyCardsController extends Controller
     public function edit($locale,string $id)
     {
         // Votre logique ici
-        
+
         $competency = competency::findOrFail($id);
         return view('management.competency_cards.competency', compact('competency'));
     }
@@ -94,7 +94,7 @@ class CompetencyCardsController extends Controller
             'company_id' => 'nullable|integer',
 
         ]);
-    
+
         $competency = competency::findOrFail($id);
         $competency->name = $request->input('name');
         $competency->prefix = $request->input('prefix');

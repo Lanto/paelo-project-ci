@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Competency_cards;
+namespace App\Http\Controllers\Competency_Cards;
 
 use App\Http\Controllers\Controller;
 use App\Models\Competency;
@@ -28,7 +28,7 @@ class CompetencyServiceController extends Controller
         $services = TrainingService::all();
         $competencies = Competency::all();
         $services = TrainingService::with('competencies')->get();
-        
+
         return view('management.competency_cards.competency_service_list', compact('services', 'competencies'));
     }
 
@@ -52,9 +52,9 @@ class CompetencyServiceController extends Controller
 
 
     /**
- 
+
      * Store a newly created resource in storage.
- 
+
      */
 
     public function store($locale, Request $request)

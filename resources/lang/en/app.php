@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 // lang/en/app.php
 
@@ -273,4 +273,5 @@ return [
     "add_remove_trainee" => "Add/Remove Trainee",
     "add_documents" => "Add Documents",
     "add_activity" => "Add Activity",
+    "lockout_management" => "Lockouts management"
 ];

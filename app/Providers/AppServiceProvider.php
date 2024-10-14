@@ -27,8 +27,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
-        
-        View::composer('layouts.app-bo', function ($view) 
+
+        View::composer('layouts.app-bo', function ($view)
         {
             $menus_left = array();
             $menus_top = array();
@@ -36,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
 
             $langs = Langs::all();
             $view->with("langs", $langs);
-            
+
             $uri = $this->app->request->getRequestUri();
             $uris = explode("/", $uri);
             $lang = $uris[1];
@@ -70,7 +70,7 @@ class AppServiceProvider extends ServiceProvider
                             ->orderBy('menus.number', 'asc')
                             ->orderBy('menus.id', 'asc')
                             ->get();
-                
+
                 $menus_active = "";
                 foreach($menus as $menu)
                 {
@@ -151,9 +151,9 @@ class AppServiceProvider extends ServiceProvider
             }
             $menus_left = $new_menus_left;
             $list = array(
-                'menus_left' => $menus_left, 
-                'menus_top' => $menus_top, 
-                'menus_icon' => $menus_icon, 
+                'menus_left' => $menus_left,
+                'menus_top' => $menus_top,
+                'menus_icon' => $menus_icon,
                 'menus_active' => $menus_active
             );
             $view->with('menus', $list);
