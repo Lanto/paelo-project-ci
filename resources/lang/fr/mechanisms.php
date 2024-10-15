@@ -13,6 +13,9 @@ return [
         'error' => [
             'delete' => 'Une erreur s\'est produite lors de la suppression du mécanisme',
         ],
+        'confirm' => [
+            'delete' => 'Êtes-vous sûr de vouloir supprimer ce mécanisme ?',
+        ],
     ],
     'form' => [
         'label' => [

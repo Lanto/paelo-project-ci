@@ -273,5 +273,20 @@ return [
     "add_remove_trainee" => "Add/Remove Trainee",
     "add_documents" => "Add Documents",
     "add_activity" => "Add Activity",
-    "lockout_management" => "Lockouts management"
+    "lockout_management" => "Lockouts management",
+    'button' => [
+        'validate' => 'Validate',
+        'cancel' => 'Cancel',
+        'add' => 'Add',
+        'save' => 'Save',
+        'close' => 'Close',
+        'edit' => 'Edit',
+        'delete' => 'Delete',
+        'back_to_list' => 'Back to list',
+        'title' => [
+            'show' => 'See more',
+            'delete' => 'Delete',
+            'edit' => 'Edit'
+        ]
+    ],
 ];

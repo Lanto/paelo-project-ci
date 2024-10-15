@@ -13,21 +13,21 @@
                 </div>
                 <div class="col-md-8">
                     <h2>{{ $mechanisms->type }}</h2>
-                    <p><strong>{{ __('ID') }}:</strong> {{ $mechanisms->id }}</p>
-                    <p><strong>{{ __('Titre de l\'image') }}:</strong> {{ $mechanisms->title }}</p>
+                    <p><strong>{{ __('MCH') }}:</strong> {{ $mechanisms->id }}</p>
+                    <p><strong>{{ __('mechanisms.form.label.type') }}:</strong> {{ $mechanisms->type }}</p>
                 </div>
             </div>
         </div>
     </div>
 
     <div class="mt-4">
-        <a href="{{ route('mechanisms.index', app()->getLocale()) }}" class="btn btn-secondary">{{ __('Retour à la liste') }}</a>
+        <a href="{{ route('mechanisms.index', app()->getLocale()) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
         @if(auth()->user()->company->id === $mechanisms->company_id)
-            <a href="{{ route('mechanisms.edit', [app()->getLocale(), $mechanisms]) }}" class="btn btn-primary">{{ __('Modifier') }}</a>
+            <a href="{{ route('mechanisms.edit', [app()->getLocale(), $mechanisms]) }}" class="btn btn-primary">{{ __('app.button.edit') }}</a>
             <form action="{{ route('mechanisms.destroy', [app()->getLocale(), $mechanisms]) }}" method="POST" class="d-inline">
                 @csrf
                 @method('DELETE')
-                <button type="submit" class="btn btn-danger" onclick="return confirm('{{ __('Êtes-vous sûr de vouloir supprimer ce mécanisme ?') }}')">{{ __('Supprimer') }}</button>
+                <button type="submit" class="btn btn-danger" onclick="return confirm('{{ __('mechanisms.message.confirm.delete') }}')">{{ __('app.button.delete') }}</button>
             </form>
         @endif
     </div>

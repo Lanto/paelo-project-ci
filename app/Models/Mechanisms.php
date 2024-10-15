@@ -44,6 +44,6 @@ class Mechanisms extends Model
 
     public function getTitleAttribute($value)
     {
-        return file_exists(public_path(self::PUBLIC_STORAGE . $this->icon)) ? $this->type : trans("app.noimage");
+        return file_exists(public_path(self::PUBLIC_STORAGE . $value)) ? $this->type : trans("app.noimage");
     }
 }

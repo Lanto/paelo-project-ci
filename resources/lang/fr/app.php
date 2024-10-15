@@ -272,5 +272,19 @@ return [
     "save_form" => "Save Form",
     "lockout_management" => "Gestion des consignations",
     'file_not_found' => "Le fichier :file n'a pas été trouvé.",
-    'app' => 'Ajouter'
+    'button' => [
+        'validate' => 'Valider',
+        'cancel' => 'Annuler',
+        'add' => 'Ajouter',
+        'save' => 'Sauvegarder',
+        'close' => 'Fermer',
+        'edit' => 'Modifier',
+        'delete' => 'Supprimer',
+        'back_to_list' => 'Retour à la liste',
+        'title' => [
+            'show' => 'Voir plus',
+            'delete' => 'Supprimer',
+            'edit' => 'Modifier'
+        ]
+    ],
 ];

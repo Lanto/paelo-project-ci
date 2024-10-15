@@ -13,6 +13,9 @@ return [
         'error' => [
             'delete' => 'An error occurred when deleting the mechanism',
         ],
+        'confirm' => [
+            'delete' => 'Are you sure you want to do away with this mechanism?',
+        ],
     ],
     'form' => [
         'label' => [

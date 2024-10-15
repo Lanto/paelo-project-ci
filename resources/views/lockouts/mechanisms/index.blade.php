@@ -22,7 +22,7 @@
                             </a>
                             <a href="{{ route('mechanisms.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <i class="ti ti-plus fs-4"></i>
-                                {{ __("app.add") }}
+                                {{ __("app.button.add") }}
                             </a>
                         </div>
                     </div>
@@ -48,17 +48,17 @@
                                             <img src="{{ $mechanism->icon }}" alt="{{ $mechanism->type }}" title="{{ $mechanism->title }}" class="img-fluid" style="max-width: 50px;">
                                         </td>
                                         <td class="sticky-search-button">
-                                            <a href="{{ route('mechanisms.show', [$locale, 'mechanisms' => $mechanism]) }}" class="text-primary view" title="Voir plus">
+                                            <a href="{{ route('mechanisms.show', [$locale, 'mechanisms' => $mechanism]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                                 <i class="ti ti-eye fs-5"></i>
                                             </a>
-                                            <a href="{{ route('mechanisms.edit', [$locale, 'mechanisms' => $mechanism]) }}" class="text-primary check" title="Modifier">
+                                            <a href="{{ route('mechanisms.edit', [$locale, 'mechanisms' => $mechanism]) }}" class="text-primary check" title="{{ __('app.button.title.edit') }}">
                                                 <i class="ti ti-edit fs-5 text-success"></i>
                                             </a>
                                             <form action="{{ route('mechanisms.destroy', [$locale, 'mechanisms' => $mechanism]) }}" method="POST" class="d-inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('Êtes-vous sûr de vouloir supprimer ce mécanisme ?') }}')">
-                                                    <i class="ti ti-trash fs-5 text-danger" title="{{ __('Supprimer') }}"></i>
+                                                    <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
                                                 </button>
                                             </form>
 {{--                                            <a href="{{ route('mechanisms.destroy', [$locale, 'mechanisms' => $mechanism]) }}" onclick="set_data_delete('{{ route('mechanisms.destroy', [$locale, 'mechanisms' => $mechanism]) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">--}}

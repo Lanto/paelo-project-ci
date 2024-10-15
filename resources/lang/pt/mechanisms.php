@@ -13,6 +13,9 @@ return [
         'error' => [
             'delete' => 'Ocorreu um erro ao apagar o mecanismo',
         ],
+        'confirm' => [
+            'delete' => 'Tem a certeza de que pretende abolir este mecanismo? ?',
+        ],
     ],
     'form' => [
         'label' => [

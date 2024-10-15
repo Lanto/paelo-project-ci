@@ -47,8 +47,8 @@
                             </div>
                             <div class="row">
                                 <div class="col-md-6">
-                                    <button type="submit" class="btn btn-primary">{{ __('mechanisms.form.button.validate') }}</button>
-                                    <a href="{{ route('mechanisms.index', $locale) }}" class="btn btn-secondary">{{ __('mechanisms.form.button.cancel') }}</a>
+                                    <button type="submit" class="btn btn-primary">{{ __('app.button.validate') }}</button>
+                                    <a href="{{ route('mechanisms.index', $locale) }}" class="btn btn-secondary">{{ __('app.button.cancel') }}</a>
                                 </div>
                             </div>
                         </form>
