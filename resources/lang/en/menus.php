@@ -111,6 +111,5 @@ return [
 	"tuto"=>"See again the tutoriel",
 	"dark"=>"Dark Mod",
 	"lockouts"=>"Lockouts",
-
-
+    'mechanisms' => "Mechanisms"
 ];
