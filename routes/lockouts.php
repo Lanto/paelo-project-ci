@@ -18,6 +18,7 @@ Route::middleware('auth', 'access')->group(function () {
             Route::get('/create', [MechanismsController::class, 'create'])->name('mechanisms.create');
             Route::get('/show/{mechanisms}', [MechanismsController::class, 'show'])->name('mechanisms.show');
             Route::get('/edit/{mechanisms}', [MechanismsController::class, 'edit'])->name('mechanisms.edit');
+            Route::put('/update/{mechanisms}', [MechanismsController::class, 'update'])->name('mechanisms.update');
             Route::post('/store', [MechanismsController::class, 'store'])->name('mechanisms.store');
             Route::delete('/destroy/{mechanisms}', [MechanismsController::class, 'destroy'])->name('mechanisms.destroy');
         });

@@ -19,6 +19,13 @@ return [
             'type' => 'Type de mécanisme',
             'icon' => 'Icône',
         ],
+        'button' => [
+            'validate' => 'Valider',
+            'cancel' => 'Annuler',
+        ]
     ],
     'mechanism_management' => 'Gestion des mécanismes',
+    'edit_mechanism' => 'Modifier le mécanisme',
+    'create_mechanism' => 'Créer un mécanisme',
+    'items' => 'mécanismes',
 ];

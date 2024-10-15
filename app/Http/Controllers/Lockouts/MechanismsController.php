@@ -24,7 +24,7 @@ class MechanismsController extends Controller
      */
     public function create()
     {
-        return view('lockouts.mechanisms.edit');
+        return view('lockouts.mechanisms.create');
     }
 
     /**
@@ -32,22 +32,18 @@ class MechanismsController extends Controller
      */
     public function store(Request $request)
     {
-//        $this->validate($request, [
-//            'type' => 'bail|required|string|max:255',
-//            "icon" => 'bail|required|image|max:1024'
-//        ]);
-
         $validated = $request->validate([
             'type' => 'bail|required|string|max:255',
             "icon" => 'bail|required|image|max:255'
         ]);
 
-        $mechanismIcon = $request->icon->storeAs(Mechanisms::STORAGE, $request->icon->getClientOriginalName());
+        $iconName = time() . '_' . $request->file('icon')->getClientOriginalName();
+        $request->file('icon')->storeAs(Mechanisms::STORAGE, $iconName);
 
         if($validated) {
             $mechanism = Mechanisms::create([
-                'type' => $request->type,
-                'icon' => $request->icon->getClientOriginalName(),
+                'type' => $validated['type'],
+                'icon' => $iconName,
                 'company_id' => auth()->user()->company->id
             ]);
 
@@ -84,15 +80,15 @@ class MechanismsController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Mechanisms $mechanisms)
+    public function update(Request $request, $locale, Mechanisms $mechanisms)
     {
         // Vérifier si l'utilisateur a l'autorisation de modifier ce mécanisme
         $this->isAuthorized($mechanisms);
 
         // Valider les données de la requête
         $validated = $request->validate([
-            'type' => 'bail|required|string|max:255',
-            'icon' => 'bail|nullable|image|max:255'
+            'type' => 'required|string|max:255',
+            'icon' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
         ]);
 
         // Mettre à jour le type
@@ -100,15 +96,22 @@ class MechanismsController extends Controller
 
         // Gérer l'icône si une nouvelle est fournie
         if ($request->hasFile('icon')) {
-            // Supprimer l'ancienne icône si elle existe
-            if ($mechanisms->icon && $mechanisms->icon !== Mechanisms::DEFAULT_ICON) {
-                Storage::delete(Mechanisms::STORAGE . '/' . $mechanisms->icon);
-            }
+            $iconFile = $request->file('icon');
 
-            // Stocker la nouvelle icône
-            $iconName = $request->file('icon')->getClientOriginalName();
-            $request->file('icon')->storeAs(Mechanisms::STORAGE, $iconName);
-            $mechanisms->icon = $iconName;
+            // Vérifier si le fichier est une image valide
+            if ($iconFile->isValid()) {
+                // Supprimer l'ancienne icône si elle existe
+                if ($mechanisms->icon && $mechanisms->icon !== Mechanisms::DEFAULT_ICON) {
+                    Storage::delete(Mechanisms::STORAGE . '/' . $mechanisms->icon);
+                }
+
+                // Stocker la nouvelle icône
+                $iconName = time() . '_' . $iconFile->getClientOriginalName();
+                $iconFile->storeAs(Mechanisms::STORAGE, $iconName);
+                $mechanisms->icon = $iconName;
+            } else {
+                return back()->withErrors(['icon' => 'Le fichier d\'icône n\'est pas valide.'])->withInput();
+            }
         }
 
         // Sauvegarder les modifications

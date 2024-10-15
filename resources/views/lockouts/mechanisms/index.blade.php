@@ -13,7 +13,7 @@
                                 <iconify-icon icon="material-symbols-light:flowsheet-outline"></iconify-icon>
                                 {{ __("mechanisms.mechanism_management") }}
                             </h4>
-                            <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($mechanisms) }}</b> {{ __('app.items') }}</div>
+                            <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($mechanisms) }}</b> {{ __('mechanisms.items') }}</div>
                         </div>
                         <div class="d-flex align-items-center justify-content-between gap-6 mb-2">
                             <a href="{{ route('lockouts.download-pdf', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
