@@ -1,6 +1,6 @@
 @extends('layouts.app-bo')
 @section('title', __('mechanisms.mechanism_management'))
-@section('')
+
 @section('content')
 
     <div class="main-content container-fluid">

@@ -8,7 +8,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Notes extends Model
 {
-    use HasFactory, SoftDeletes;
+    use SoftDeletes;
+
+    const STORAGE = "lockouts/notes/images";
+
+    const PUBLIC_STORAGE = "assets/lockouts/notes/images/";
+
+    const DEFAULT_IMAGES = "no-image.png";
 
     /**
      * Les attributs qui sont assignables en masse.
@@ -16,7 +22,7 @@ class Notes extends Model
      * @var array
      */
     protected $fillable = [
-        'labelf_fr',
+        'label_fr',
         'label_en',
         'image',
         'company',
@@ -39,14 +45,22 @@ class Notes extends Model
         return $this->belongsTo(Company::class, 'company');
     }
 
-    /**
-     * Obtenir le label dans la langue spécifiée.
-     *
-     * @param string $lang
-     * @return string
-     */
-    public function getLabel($lang = 'fr')
+    public function getLabelFullAttribute()
     {
-        return $lang === 'en' ? $this->label_en : $this->labelf_fr;
+        return "FR: {$this->label_fr}<br>EN: {$this->label_en}";
+    }
+
+    public function getImageAttribute($value)
+    {
+        if(file_exists(public_path(self::PUBLIC_STORAGE . $value))) {
+            return asset(self::PUBLIC_STORAGE  . $value);
+        }
+
+        return asset(self::PUBLIC_STORAGE . self::DEFAULT_IMAGES);
+    }
+
+    public function getTitleAttribute($value)
+    {
+        return file_exists(public_path(self::PUBLIC_STORAGE . $value)) ? $this->type : trans("app.noimage");
     }
 }

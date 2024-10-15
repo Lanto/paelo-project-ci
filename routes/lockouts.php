@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Lockouts\LockoutsController;
 use App\Http\Controllers\Lockouts\MechanismsController;
+use App\Http\Controllers\Lockouts\NotesController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth', 'access')->group(function () {
@@ -22,7 +23,16 @@ Route::middleware('auth', 'access')->group(function () {
             Route::post('/store', [MechanismsController::class, 'store'])->name('mechanisms.store');
             Route::delete('/destroy/{mechanisms}', [MechanismsController::class, 'destroy'])->name('mechanisms.destroy');
         });
-//        Route::resource('mechanisms', MechanismsController::class);
+
+        Route::prefix('/notes')->group(function () {
+            Route::get('', [NotesController::class, 'index'])->name('notes.index');
+            Route::get('/create', [NotesController::class, 'create'])->name('notes.create');
+            Route::get('/show/{note}', [NotesController::class, 'show'])->name('notes.show');
+            Route::get('/edit/{note}', [NotesController::class, 'edit'])->name('notes.edit');
+            Route::put('/update/{note}', [NotesController::class, 'update'])->name('notes.update');
+            Route::post('/store', [NotesController::class, 'store'])->name('notes.store');
+            Route::delete('/destroy/{note}', [NotesController::class, 'destroy'])->name('notes.destroy');
+        });
     });
 });
 

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('notes', function (Blueprint $table) {
             $table->id();
-            $table->text('labelf_fr');
+            $table->text('label_fr');
             $table->text('label_en');
             $table->string('image');
             $table->integer('company');
