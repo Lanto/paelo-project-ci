@@ -111,4 +111,11 @@ return [
 	"dark"=>"Mode Sombre",
     'lockouts' => 'Consignations',
     'mechanisms' => "Mécanismes",
+    'devices' => "Dispositifs",
+    'notes' => "Notes",
+    'trades' => "Métiers",
+    'energies' => "Energies",
+    'positions' => "Positions",
+    'device_icons' => "Icônes de dispositifs",
+    'instructions' => "Instructions",
 ];
