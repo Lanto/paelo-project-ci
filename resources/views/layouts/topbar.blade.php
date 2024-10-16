@@ -94,7 +94,7 @@
             <li class="nav-item dropdown">
               <a class="nav-link" href="javascript:void(0)" id="drop1" aria-expanded="false">
                 <div class="d-flex align-items-center lh-base">
-                  <img src="{{ $user->avatar ? asset('/' . $user->avatar) : url('assets/images/profile/user-1.jpg') }}" class="rounded-circle" width="35" height="35" alt="monster-img" />
+                  <img src="{{ $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}" class="rounded-circle" width="35" height="35" alt="monster-img" />
                 </div>
               </a>
               <div class="dropdown-menu content-dd dropdown-menu-end animated flipInY" aria-labelledby="drop1">
@@ -103,7 +103,7 @@
                     <h5 class="mb-0 fs-5">{{ __("menus.user_profile") }}</h5>
                   </div>
                   <div class="d-flex align-items-center py-9 mx-7 border-bottom">
-                    <img src="{{ $user->avatar ? asset('/' . $user->avatar) : url('assets/images/profile/user-1.jpg') }}" class="rounded-circle" width="80" height="80" alt="" />
+                    <img src="{{ $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}" class="rounded-circle" width="80" height="80" alt="" />
                     <div class="ms-3">
                       <h5 class="mb-1 fs-4">{{ Auth::user()->lname }} {{ Auth::user()->fname }}</h5>
                       <span class="mb-1 d-block">{{ optional(optional(Auth::user())->role)->name }} {{ optional(Auth::user()->work)->name }}</span>

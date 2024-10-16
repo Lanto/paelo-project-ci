@@ -30,7 +30,7 @@
                     <div class="user-profile text-center position-relative pt-4 mt-1">
                         <!-- User profile image -->
                         <div class="profile-img m-auto">
-                            <img src="{{ $user->avatar ? asset('/' . $user->avatar) : url('assets/images/profile/user-1.jpg') }}" alt="user" class="w-100 rounded-circle" />
+                            <img src="{{ $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}" alt="user" class="w-100 rounded-circle" />
                         </div>
                         <!-- User profile text-->
                         <div class="profile-text py-2 dropdown-center hide-menu">

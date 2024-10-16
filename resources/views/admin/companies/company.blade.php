@@ -9,12 +9,12 @@
             </div>
         </div>
     </div>
-    <section class="section table-responsive">
+    <section class="section">
         <div class="card">
             <div class="card-header">
                 <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#primary-header-modal">{{ __('other.create') }} {{ __('users.company') }}</a>
             </div>
-            <div class="card-body ">
+            <div class="card-body table-responsive">
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
                     <thead>
                         <tr>
@@ -162,3 +162,4 @@
 
 @endforeach
 @endsection
+

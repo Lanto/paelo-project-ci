@@ -20,6 +20,11 @@
                 </a>
             </div>
             <div class="card-body table-responsive">
+                @php
+                $lastUserId = null; // Variable pour suivre le dernier ID utilisateur affiché
+                $userRowspan = 0; // Nombre de lignes à regrouper
+                @endphp
+
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
                     <thead>
                         <tr>
@@ -29,33 +34,63 @@
                             <th>{{ __('users.competency') }}</th>
                             <th>{{ __('users.Date_of_issue') }}</th>
                             <th>{{ __('users.Validity_in_years') }}</th>
+                            <th>{{ __('users.validate') }}</th>
+                            <th>{{ __('users.certificate') }}</th>
                             <th>{{ __('other.action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach($competencyUsers as $location)
+                        @foreach($competencyUsers->sortBy('user.fname') as $index => $location)
+                        {{-- Vérifier si l'utilisateur est différent --}}
+                        @if($lastUserId != $location->user->id)
+                        @php
+                        // Calculer le rowspan pour cet utilisateur
+                        $userRowspan = $competencyUsers->where('user_id', $location->user->id)->count();
+                        @endphp
+                        @endif
+
                         <tr>
-                            <td>{{ $location->id }}</td>
-                            <td>{{ optional($location->user)->fname }}</td>
-                            <td>{{ optional($location->competency)->name }}</td>
-                            <td>{{ optional($location->service)->name }}</td>
-                            <td>{{$location->date }}</td>
-                            <td>{{$location->validity }}</td>
+                            <td>{{ $index + 1 }}</td>
+
+                            {{-- Affichage du rowspan uniquement pour le premier utilisateur trouvé --}}
+                            @if($lastUserId != $location->user->id)
+                            <td rowspan="{{ $userRowspan }}">{{ $location->user->fname }} {{ $location->user->lname }}</td>
+                            @php
+                            $lastUserId = $location->user->id; // Mise à jour du dernier ID utilisateur
+                            @endphp
+                            @endif
+
+                            <td>{{ $location->competency->name ?? 'N/A' }}</td>
+                            <td>{{ $location->service->name ?? 'N/A' }}</td>
+                            <td>{{ $location->date }}</td>
+                            <td>{{ $location->validity }} {{ __('users.years') }}</td>
                             <td>
-                                <div class="btn-location" role="group" aria-label="Service Actions">
+                                @if($location->is_valid)
+                                <i class="fa fa-check-circle text-success"></i>
+                                @else
+                                <i class="fa fa-times-circle text-danger"></i>
+                                @endif
+                            </td>
+                            <td>
+                                @if($location->has_certificate)
+                                <i class="fa fa-check-circle text-success"></i>
+                                @else
+                                <i class="fa fa-times-circle text-danger"></i>
+                                @endif
+                            </td>
+                            <td>
+                                <div class="btn-group">
+                                    <a href="#" class="btn btn-info" title="View">
+                                        <i class="fa fa-eye"></i>
+                                    </a>
                                     <a href="#" class="btn icon btn-warning" title="Edit" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $location->id }}">
-                                        <!-- Icone de modification -->
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
-                                            <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
-                                        </svg>
-                                    </a>&nbsp;
+                                        <i class="fa fa-pencil-alt"></i>
+                                    </a>
                                     <form action="{{ route('competencyuser.destroy', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="POST" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn icon btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this item?');">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
-                                                <path d="M19 5h-4.2l-.8-1H9.97l-.8 1H5v2h14V5zm-3 12H8l-.6-7.6h10.3L16 17zm-2.25-8.75c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm-3.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm6.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25z" />
-                                            </svg>
+                                        <button type="submit" class="btn btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this item?');">
+                                            <i class="fa fa-trash"></i>
                                         </button>
                                     </form>
                                 </div>
@@ -65,6 +100,11 @@
                     </tbody>
                 </table>
             </div>
+
+
+
+
+
         </div>
     </section>
 </div>
@@ -192,6 +232,34 @@
         </div>
     </div>
 </div>
+<script>
+$(document).ready(function() {
+    $('#default_order').DataTable({
+        "paging": true,
+        "info": true,
+        "searching": true,
+        "ordering": true,
+        "autoWidth": false,  // Empêche DataTables de calculer automatiquement la largeur
+        "error": false,  // Empêche l'affichage des erreurs
+        "columns": [
+            { "title": "#" },
+            { "title": "{{ __('users.users') }}" },
+            { "title": "{{ __('other.name') }} {{ __('users.service') }}" },
+            { "title": "{{ __('users.competency') }}" },
+            { "title": "{{ __('users.Date_of_issue') }}" },
+            { "title": "{{ __('users.Validity_in_years') }}" },
+            { "title": "{{ __('users.validate') }}" },
+            { "title": "{{ __('users.certificate') }}" },
+            { "title": "{{ __('other.action') }}" }
+        ]
+    });
+});
+
+
+
+
+
+</script>
 @endforeach
 @endforeach
 

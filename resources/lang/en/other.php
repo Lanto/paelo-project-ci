@@ -30,7 +30,11 @@ return [
     'code' => 'code',
     'training' => 'Training',
     'select' => 'Select',
-
+    'disabled'=>'Disabled',
+    'click_here'=>'Click Here',
+    'how_this_webpage_works'=>'How this webpage works ',
+    'how_to_use_the_training_plateform'=>'How to use the training platform',
+    'watch_video'=>'Watch Video',
 
 
 ];

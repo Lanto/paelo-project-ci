@@ -81,4 +81,8 @@ return [
 "display" => "Affichage",
 "approuved" => "Approuver",
 "by" => "par",
+"validate" => "Validé",
+"certificate" => "Certificat",
+"years" => "ans",
+"timespent"=>"Temps passé",
 ];

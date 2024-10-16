@@ -109,7 +109,7 @@ return [
 	"hide_side_menu"=>"Hide side Menu",
 	"custom_theme"=>"Custome your Theme here",
 	"tuto"=>"See again the tutoriel",
-	"dark"=>"Dark Mod"
-
+	"dark"=>"Dark Mod",
+	
 
 ];
