@@ -36,12 +36,12 @@
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
                             @foreach ($notes as $key => $note)
-                                <tr>
+                                <tr style="vertical-align: middle">
                                     <td>{{ $key+1 }}</td>
                                     <td>{{ $note->id }}</td>
                                     <td>{!! $note->labelFull !!}</td>
                                     <td>
-{{--                                        <img src="{{ $mechanism->icon }}" alt="{{ $mechanism->type }}" title="{{ $mechanism->title }}" class="img-fluid" style="max-width: 50px;">--}}
+                                        <img src="{{ $note->image }}" alt="{{ $note->title }}" title="{{ $note->title }}" class="img-thumbnail" style="max-width: 100px;">
                                     </td>
                                     <td class="sticky-search-button">
                                         <a href="{{ route('notes.show', [$locale, 'note' => $note]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
