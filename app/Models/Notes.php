@@ -25,7 +25,7 @@ class Notes extends Model
         'label_fr',
         'label_en',
         'image',
-        'company',
+        // 'company',
     ];
 
     /**
@@ -33,9 +33,9 @@ class Notes extends Model
      *
      * @var array
      */
-    protected $casts = [
-        'company' => 'integer',
-    ];
+    // protected $casts = [
+    //     'company' => 'integer',
+    // ];
 
     /**
      * Obtenir l'entreprise associée à cette note.

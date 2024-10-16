@@ -54,7 +54,7 @@ class NotesController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(Notes $note)
+    public function show($locale, Notes $note)
     {
         return view('notes.show', compact('note'));
     }

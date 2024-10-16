@@ -16,6 +16,7 @@ return [
             'label_fr' => 'Label FR',
             'label_en' => 'Label EN',
             'image' => 'Image',
+            'label' => 'Label',
         ],
     ],
     'message' => [

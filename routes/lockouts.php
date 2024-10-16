@@ -3,6 +3,7 @@
 use App\Http\Controllers\Lockouts\LockoutsController;
 use App\Http\Controllers\Lockouts\MechanismsController;
 use App\Http\Controllers\Lockouts\NotesController;
+use App\Http\Controllers\Lockouts\TradeController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth', 'access')->group(function () {
@@ -32,6 +33,16 @@ Route::middleware('auth', 'access')->group(function () {
             Route::put('/update/{note}', [NotesController::class, 'update'])->name('notes.update');
             Route::post('/store', [NotesController::class, 'store'])->name('notes.store');
             Route::delete('/destroy/{note}', [NotesController::class, 'destroy'])->name('notes.destroy');
+        });
+
+        Route::prefix('/trades')->group(function () {
+            Route::get('', [TradeController::class, 'index'])->name('trades.index');
+            Route::get('/create', [TradeController::class, 'create'])->name('trades.create');
+            Route::get('/show/{trade}', [TradeController::class, 'show'])->name('trades.show');
+            Route::get('/edit/{trade}', [TradeController::class, 'edit'])->name('trades.edit');
+            Route::put('/update/{trade}', [TradeController::class, 'update'])->name('trades.update');
+            Route::post('/store', [TradeController::class, 'store'])->name('trades.store');
+            Route::delete('/destroy/{trade}', [TradeController::class, 'destroy'])->name('trades.destroy');
         });
     });
 });
