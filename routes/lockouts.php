@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Lockouts\EnergiesController;
 use App\Http\Controllers\Lockouts\LockoutsController;
 use App\Http\Controllers\Lockouts\MechanismsController;
 use App\Http\Controllers\Lockouts\NotesController;
@@ -43,6 +44,16 @@ Route::middleware('auth', 'access')->group(function () {
             Route::put('/update/{trade}', [TradeController::class, 'update'])->name('trades.update');
             Route::post('/store', [TradeController::class, 'store'])->name('trades.store');
             Route::delete('/destroy/{trade}', [TradeController::class, 'destroy'])->name('trades.destroy');
+        });
+
+        Route::prefix('/energies')->group(function () {
+            Route::get('', [EnergiesController::class, 'index'])->name('energies.index');
+            Route::get('/create', [EnergiesController::class, 'create'])->name('energies.create');
+            Route::get('/show/{energy}', [EnergiesController::class, 'show'])->name('energies.show');
+            Route::get('/edit/{energy}', [EnergiesController::class, 'edit'])->name('energies.edit');
+            Route::put('/update/{energy}', [EnergiesController::class, 'update'])->name('energies.update');
+            Route::post('/store', [EnergiesController::class, 'store'])->name('energies.store');
+            Route::delete('/destroy/{energy}', [EnergiesController::class, 'destroy'])->name('energies.destroy');
         });
     });
 });
