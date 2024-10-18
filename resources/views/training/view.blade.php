@@ -180,27 +180,27 @@
                             </div>
                         </div>
                     </div>
-                    @if ($training->category_id != 2)
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="form-floating mb-3">
-                                <select class="form-select" id="type" name="type" aria-label="{{ __('app.type') }}">
-                                    <option value="Theory / Exercises">{{ __('app.theory_exercises') }}</option>
-                                    <option value="Exam">{{ __('app.exam') }}</option>
-                                </select>
-                                <label for="type">{{ __('app.type') }}</label>
+                    @if ($training->category_id == 1)
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-floating mb-3">
+                                    <select class="form-select" id="type" name="type" aria-label="{{ __('app.type') }}">
+                                        <option value="Theory / Exercises">{{ __('app.theory_exercises') }}</option>
+                                        <option value="Exam">{{ __('app.exam') }}</option>
+                                    </select>
+                                    <label for="type">{{ __('app.type') }}</label>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="row" id="div-type">
-                        <div class="col-md-12">
-                            <div class="form-check">
-                                <label class="form-check-label" for="scorm_quiz">{{ __('app.scorm_quiz') }}
-                                    <input type="checkbox" class="form-check-input" id="scorm_quiz" name="scorm_quiz" value="1" placeholder="{{ __('app.scorm_quiz') }} }}">
-                                </label>
+                        <div class="row" id="div-type">
+                            <div class="col-md-12">
+                                <div class="form-check">
+                                    <label class="form-check-label" for="scorm_quiz">{{ __('app.scorm_quiz') }}
+                                        <input type="checkbox" class="form-check-input" id="scorm_quiz" name="scorm_quiz" value="1" placeholder="{{ __('app.scorm_quiz') }} }}">
+                                    </label>
+                                </div>
                             </div>
                         </div>
-                    </div>
                     @endif
                 </div>
                 <hr />

@@ -56,10 +56,12 @@
                                 <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_url" value="url" {{ $data_type_checked_url }} required>
                                 <label class="form-check-label" for="data_type_url">{{ __('app.url') }}</label>
                             </div>
-                            <div class="form-check form-check-inline">
-                                <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_scorm" value="scorm" {{ $data_type_checked_scorm }} required>
-                                <label class="form-check-label" for="data_type_scorm">{{ __('app.scorm') }}</label>
-                            </div>
+                            @if ($category_id == 1)
+                                <div class="form-check form-check-inline">
+                                    <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_scorm" value="scorm" {{ $data_type_checked_scorm }} required>
+                                    <label class="form-check-label" for="data_type_scorm">{{ __('app.scorm') }}</label>
+                                </div>
+                            @endif
                             @error('data_type')<div class="alert alert-danger">{{ $message }}</div>@enderror
                         </div>
                     </div>
@@ -109,30 +111,33 @@
                             </span>
                         </div>
                     </div>
-                    <div class="row div_question div_task">
-                        <div class="col-md-12">
-                            <div class="form-check mt-3">
-                                <input class="form-check-input" type="checkbox" id="question"" name=" question" value="yes">
-                                <label class="form-check-label" for="question">
-                                    {{ __('app.add_question') }}
-                                </label>
+                    @if ($category_id == 1)
+                        <div class="row div_question div_task">
+                            <div class="col-md-12">
+                                <div class="form-check mt-3">
+                                    <input class="form-check-input" type="checkbox" id="question"" name=" question" value="yes">
+                                    <label class="form-check-label" for="question">
+                                        {{ __('app.add_question') }}
+                                    </label>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <div class="row div_documents div_task">
-                        <div class="col-md-12 mt-3">
-                            <div class="form-label">
-                                <label>{{ __('app.link_training_documents')}} : </label>
-                            </div>
-                            <div class="form-floating mb-3">
-                                <select class="form-select select2" id="documents" name="documents[]" aria-label="{{ __('app.link_training_documents') }}" multiple>
-                                    @foreach ($training_documents as $key_doc => $val_doc)
-                                    <option value="{{ $key_doc }}">{{ $key_doc }}</option>
-                                    @endforeach
-                                </select>
+
+                        <div class="row div_documents div_task">
+                            <div class="col-md-12 mt-3">
+                                <div class="form-label">
+                                    <label>{{ __('app.link_training_documents')}} : </label>
+                                </div>
+                                <div class="form-floating mb-3">
+                                    <select class="form-select select2" id="documents" name="documents[]" aria-label="{{ __('app.link_training_documents') }}" multiple>
+                                        @foreach ($training_documents as $key_doc => $val_doc)
+                                        <option value="{{ $key_doc }}">{{ $key_doc }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
                             </div>
                         </div>
-                    </div>
+                    @endif
                     <div class="row div_extra_link div_task">
                         <div class="col-md-12">
                             <div class="form-floating mb-3">

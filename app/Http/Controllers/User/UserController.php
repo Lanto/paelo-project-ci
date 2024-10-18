@@ -353,4 +353,14 @@ class UserController extends Controller
 
         $this->data = $data;
     }
+
+    public function trainees(){
+        $users = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->join('roles', 'users_roles.role_id', '=', 'roles.id')
+            ->where('roles.id', 4)
+            ->select('users.*')
+            ->get();
+
+        return view('management.my_trainees.my_trainees', ['users' => $users]);
+    }
 }

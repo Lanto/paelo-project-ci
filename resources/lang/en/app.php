@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 // lang/en/app.php
 
@@ -273,4 +273,12 @@ return [
     "add_remove_trainee" => "Add/Remove Trainee",
     "add_documents" => "Add Documents",
     "add_activity" => "Add Activity",
+    "select_users" => "Select users",
+    "username" => "Username",
+    "nas" => "NAS",
+    "select_trainees" => "Select trainees",
+    "attestation" => "Attestation",
+    "certification" => "Certification",
+    "rev" => "Revision",
+    'user_training' => 'User training'
 ];

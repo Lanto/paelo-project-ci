@@ -173,7 +173,7 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/competency_cards/services/{id}/edit', [CompetencyServiceController::class, 'edit'])->name('competencyservice.edit');
         Route::put('/management/competency_cards/services/{id}', [CompetencyServiceController::class, 'update'])->name('competencyservice.update');
         Route::delete('/management/competency_cards/services/{id}', [CompetencyServiceController::class, 'destroy'])->name('competencyservice.destroy');
-    
+
 
         // ...
 
@@ -189,4 +189,8 @@ Route::middleware('auth', 'access')->group(function () {
             Route::put('/management/competency_cards/competency_card_requests/{id}', [CompetencyCardsRequestController::class, 'update'])->name('competencycardrequests.update');
             Route::delete('/management/competency_cards/competency_card_requests/{id}', [CompetencyCardsRequestController::class, 'destroy'])->name('competencycardrequests.destroy');
   });
+
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/my_trainees', [UserController::class, 'trainees'])->name('my_trainees');
+    });
 });

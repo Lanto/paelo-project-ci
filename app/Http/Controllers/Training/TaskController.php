@@ -18,16 +18,19 @@ class TaskController extends Controller
     public function create(Request $request, $locale, $training_id, $module_id)
     {
         $data = array();
-        
+
         $training = Training::find($training_id);
         $this->check_company($training);
         $module = Module::find($module_id);
         $this->check_company($module);
+
+        $category_id = $training->category_id;
         $data['module'] = $module;
         $data['training'] = $training;
 
         $documents = $this->unserialize($training->documents);
         $data['training_documents'] = $documents;
+        $data['category_id'] = $category_id;
 
         return view('training.module.create-task', $data);
     }
@@ -39,10 +42,10 @@ class TaskController extends Controller
     {
         $id = $request->id;
         $ids = explode(",", $id);
-        foreach ($ids as $id) 
+        foreach ($ids as $id)
         {
             $task = Task::find($id);
-            if ($task) 
+            if ($task)
             {
                 $data_path = $this->unserialize($task->data_path);
                 $result_delete = $this->delete_paths($data_path);
@@ -55,11 +58,11 @@ class TaskController extends Controller
             }
         }
 
-        if ($task) 
+        if ($task)
         {
             return redirect()->route('module.view', [$locale, $module_id, $training_id])->with('success', __('message.successfully_deleted'));
-        } 
-        else 
+        }
+        else
         {
             return redirect()->route('module.view', [$locale, $module_id, $training_id])->with('error', __('message.error_deleting'));
         }
@@ -73,7 +76,7 @@ class TaskController extends Controller
         $id = $request->input('id');
         $module_id = $request->input('module_id');
         $training_id = $request->input('training_id');
-        
+
         $module = Module::find($module_id);
         if ($module)
         {
@@ -83,11 +86,11 @@ class TaskController extends Controller
             if ($training)
             {
                 $this->check_company($module);
-                try 
+                try
                 {
                     $training_documents = unserialize($training->documents);
                 }
-                catch (\Exception $e) 
+                catch (\Exception $e)
                 {
                     $training_documents = [];
                 }
@@ -96,7 +99,7 @@ class TaskController extends Controller
             {
                 $this->not_found();
             }
-            
+
             $task = false;
             if ($id)
             {
@@ -122,12 +125,12 @@ class TaskController extends Controller
                 }
             }
             $validated = $request->validate($validation);
-            
+
             $data_type = $task ? $task->data_type : $request->input('data_type');
             $title = $request->input('title');
             $extra_link = $request->input('extra_link');
             $documents = [];
-            
+
             foreach ($request->input('documents', []) as $document)
             {
                 if (array_key_exists($document, $training_documents))
@@ -170,11 +173,11 @@ class TaskController extends Controller
                     $res_zip = $zip->open(Storage::path($filepath));
                     if ($res_zip === true)
                     {
-                        for ($i = 0; $i < $zip->numFiles; $i++) 
+                        for ($i = 0; $i < $zip->numFiles; $i++)
                         {
                             $stat = $zip->statIndex($i);
                             $file_Name = $stat['name'];
-                            if (substr($file_Name, -1) === '/') 
+                            if (substr($file_Name, -1) === '/')
                             {
                                 $firstDirectory = $file_Name;
                                 break;
@@ -204,7 +207,7 @@ class TaskController extends Controller
             }
             $data['question'] = $question;
             $data['scorm_version'] = $scorm_version;
-            if ($task) 
+            if ($task)
             {
                 $data = $this->get_not_null($data);
                 $task->update($data);
@@ -219,8 +222,8 @@ class TaskController extends Controller
                 else
                 {
                     $this->not_found();
-                }  
-                
+                }
+
                 $data['module_id'] = $module_id;
                 $last_task = Task::where('module_id', $module_id)->orderBy('order', 'DESC')->limit(1)->first();
                 $order = 0;
@@ -267,7 +270,7 @@ class TaskController extends Controller
     public function edit(Request $request, $locale, $training_id, $module_id, $id)
     {
         $data = array();
-        
+
         $training = Training::find($training_id);
         $this->check_company($training);
         $data['training'] = $training;
@@ -277,7 +280,7 @@ class TaskController extends Controller
         $data['module'] = $module;
 
         $task = Task::find($id);
-        if (!$task) 
+        if (!$task)
         {
             $this->not_found();
         }
@@ -309,7 +312,7 @@ class TaskController extends Controller
     public function view(Request $request, $locale, $training_id, $module_id, $id)
     {
         $data = array();
-        
+
         $training = Training::find($training_id);
         $this->check_company($training);
         $data['training'] = $training;
@@ -319,7 +322,7 @@ class TaskController extends Controller
         $data['module'] = $module;
 
         $task = Task::find($id);
-        if (!$task) 
+        if (!$task)
         {
             $this->not_found();
         }
@@ -346,7 +349,7 @@ class TaskController extends Controller
     public function question(Request $request, $locale, $training_id, $module_id, $id)
     {
         $data = array();
-        
+
         $training = Training::find($training_id);
         $this->check_company($training);
         $data['training'] = $training;
@@ -356,7 +359,7 @@ class TaskController extends Controller
         $data['module'] = $module;
 
         $task = Task::find($id);
-        if (!$task) 
+        if (!$task)
         {
             $this->not_found();
         }
@@ -382,11 +385,11 @@ class TaskController extends Controller
     public function question_store(Request $request, $locale)
     {
         $data = array();
-        
+
         $id = $request->input('id');
         $module_id = $request->input('module_id');
         $training_id = $request->input('training_id');
-        
+
         $validated = $request->validate([
             'title' => 'required',
             'answer_type' => 'required'
@@ -401,7 +404,7 @@ class TaskController extends Controller
         $data['module'] = $module;
 
         $task = Task::find($id);
-        if (!$task) 
+        if (!$task)
         {
             $this->not_found();
         }

@@ -115,7 +115,7 @@
                                   </tr>
                                   <tr>
                                     <td>Département</td>
-                                    <td>{{ $user->department_id ? $departments->find($user->department_id)->name : '' }}</td>
+{{--                                    <td>{{ $user->department_id ? $departments->find($user->department_id)->name : '' }}</td>--}}
                                   </tr>
                                   <tr>
                                     <td>Date de début</td>
