@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\Lockouts\EnergiesController;
+use App\Http\Controllers\Lockouts\InstructionsController;
 use App\Http\Controllers\Lockouts\LockoutsController;
 use App\Http\Controllers\Lockouts\MechanismsController;
 use App\Http\Controllers\Lockouts\NotesController;
+use App\Http\Controllers\Lockouts\PositionsController;
 use App\Http\Controllers\Lockouts\TradeController;
 use Illuminate\Support\Facades\Route;
 
@@ -54,6 +56,26 @@ Route::middleware('auth', 'access')->group(function () {
             Route::put('/update/{energy}', [EnergiesController::class, 'update'])->name('energies.update');
             Route::post('/store', [EnergiesController::class, 'store'])->name('energies.store');
             Route::delete('/destroy/{energy}', [EnergiesController::class, 'destroy'])->name('energies.destroy');
+        });
+
+        Route::prefix('/positions')->group(function () {
+            Route::get('', [PositionsController::class, 'index'])->name('positions.index');
+            Route::get('/create', [PositionsController::class, 'create'])->name('positions.create');
+            Route::get('/show/{position}', [PositionsController::class, 'show'])->name('positions.show');
+            Route::get('/edit/{position}', [PositionsController::class, 'edit'])->name('positions.edit');
+            Route::put('/update/{position}', [PositionsController::class, 'update'])->name('positions.update');
+            Route::post('/store', [PositionsController::class, 'store'])->name('positions.store');
+            Route::delete('/destroy/{position}', [PositionsController::class, 'destroy'])->name('positions.destroy');
+        });
+
+        Route::prefix('/instructions')->group(function () {
+            Route::get('', [InstructionsController::class, 'index'])->name('instructions.index');
+            Route::get('/create', [InstructionsController::class, 'create'])->name('instructions.create');
+            Route::get('/show/{instruction}', [InstructionsController::class, 'show'])->name('instructions.show');
+            Route::get('/edit/{instruction}', [InstructionsController::class, 'edit'])->name('instructions.edit');
+            Route::put('/update/{instruction}', [InstructionsController::class, 'update'])->name('instructions.update');
+            Route::post('/store', [InstructionsController::class, 'store'])->name('instructions.store');
+            Route::delete('/destroy/{instruction}', [InstructionsController::class, 'destroy'])->name('instructions.destroy');
         });
     });
 });

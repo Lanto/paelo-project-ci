@@ -25,7 +25,7 @@ class Notes extends Model
         'label_fr',
         'label_en',
         'image',
-        // 'company',
+        'company',
     ];
 
     /**
