@@ -49,7 +49,7 @@ class DeviceIconsController extends Controller
             $deviceIcon->save();
         }
 
-        return redirect()->route('device_icons.index', app()->getLocale())->with('success', __('device_icons.create_success'));
+        return redirect()->route('device_icons.index', app()->getLocale())->with('success', __('device_icons.message.success.create'));
     }
 
     /**
@@ -106,7 +106,7 @@ class DeviceIconsController extends Controller
             $deviceIcon->save();
         }
 
-        return redirect()->route('device_icons.index', app()->getLocale())->with('success', __('device_icons.update_success'));
+        return redirect()->route('device_icons.index', app()->getLocale())->with('success', __('device_icons.message.success.update'));
     }
 
     /**
@@ -115,6 +115,6 @@ class DeviceIconsController extends Controller
     public function destroy($locale, DeviceIcons $deviceIcon)
     {
         $deviceIcon->delete();
-        return redirect()->route('device_icons.index', $locale)->with('success', __('device_icons.delete_success'));
+        return redirect()->route('device_icons.index', $locale)->with('success', __('device_icons.message.success.delete'));
     }
 }

@@ -12,12 +12,10 @@
                     <img src="{{ $deviceIcon->icon }}" alt="{{ $deviceIcon->title }}" title="{{ $deviceIcon->title }}" class="img-fluid" style="max-width: 100px;">
                 </div>
                 <div class="col-md-8">
-                    <h2>{{ $deviceIcon->icon }}</h2>
-                    <p><strong>{{ __('MCH') }}:</strong> {{ $deviceIcon->id }}</p>
-                    <p><strong>{{ __('device_icons.form.icon') }}:</strong> {{ $deviceIcon->icon }}</p>
-                    <p><strong>{{ __('device_icons.form.description_fr') }}:</strong> {{ $deviceIcon->description_fr }}</p>
-                    <p><strong>{{ __('device_icons.form.description_en') }}:</strong> {{ $deviceIcon->description_en }}</p>
-                </div>
+                    <h2>{{ $deviceIcon->description_fr }}</h2>
+                    <p><strong>{{ __('DIC') }}:</strong> {{ $deviceIcon->id }}</p>
+                    <p><strong>{{ __('device_icons.form.label.icon') }}:</strong> {{ $deviceIcon->icon }}</p>
+                    <p><strong>{{ __('device_icons.form.label.description') }}:</strong><br> {!! $deviceIcon->descriptionFull !!}</p>
             </div>
         </div>
     </div>

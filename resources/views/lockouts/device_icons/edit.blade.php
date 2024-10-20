@@ -19,7 +19,7 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
-                                        <label for="icon">{{ __('device_icons.form.icon') }}</label>
+                                        <label for="icon">{{ __('device_icons.form.label.icon') }}</label>
                                         <input type="file" class="form-control" id="icon" name="icon" value="{{ $deviceIcon->icon }}">
                                         @error("icon")
                                         <div>{{ $message }}</div>
@@ -30,7 +30,7 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
-                                        <label for="description_en">{{ __('device_icons.form.description_en') }}</label>
+                                        <label for="description_en">{{ __('device_icons.form.label.description_en') }}</label>
                                         <input type="text" class="form-control" id="description_en" name="description_en" value="{{ $deviceIcon->description_en }}" required>
                                         @error("description_en")
                                         <div>{{ $message }}</div>
@@ -41,7 +41,7 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
-                                        <label for="description_fr">{{ __('device_icons.form.description_fr') }}</label>
+                                        <label for="description_fr">{{ __('device_icons.form.label.description_fr') }}</label>
                                         <input type="text" class="form-control" id="description_fr" name="description_fr" value="{{ $deviceIcon->description_fr }}" required>
                                         @error("description_fr")
                                         <div>{{ $message }}</div>

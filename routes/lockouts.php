@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Lockouts\DeviceIconsController;
 use App\Http\Controllers\Lockouts\EnergiesController;
 use App\Http\Controllers\Lockouts\InstructionsController;
 use App\Http\Controllers\Lockouts\LockoutsController;
@@ -76,6 +77,16 @@ Route::middleware('auth', 'access')->group(function () {
             Route::put('/update/{instruction}', [InstructionsController::class, 'update'])->name('instructions.update');
             Route::post('/store', [InstructionsController::class, 'store'])->name('instructions.store');
             Route::delete('/destroy/{instruction}', [InstructionsController::class, 'destroy'])->name('instructions.destroy');
+        });
+
+        Route::prefix('/device_icons')->group(function () {
+            Route::get('', [DeviceIconsController::class, 'index'])->name('device_icons.index');
+            Route::get('/create', [DeviceIconsController::class, 'create'])->name('device_icons.create');
+            Route::get('/show/{deviceIcon}', [DeviceIconsController::class, 'show'])->name('device_icons.show');
+            Route::get('/edit/{deviceIcon}', [DeviceIconsController::class, 'edit'])->name('device_icons.edit');
+            Route::put('/update/{deviceIcon}', [DeviceIconsController::class, 'update'])->name('device_icons.update');
+            Route::post('/store', [DeviceIconsController::class, 'store'])->name('device_icons.store');
+            Route::delete('/destroy/{deviceIcon}', [DeviceIconsController::class, 'destroy'])->name('device_icons.destroy');
         });
     });
 });
