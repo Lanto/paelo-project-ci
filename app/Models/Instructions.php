@@ -1,0 +1,27 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
+class Instructions extends Model
+{
+    use HasFactory, SoftDeletes;
+
+    protected $fillable = [
+        'label_fr',
+        'label_en',
+        'company',
+    ];
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class, 'company');
+    }
+
+    public function getLabelFullAttribute()
+    {
+        return "FR: {$this->label_fr}<br>EN: {$this->label_en}";
+    }
+}
