@@ -1,4 +1,4 @@
-node_modules
-vendor
-.idea
+/vendor/
+/.idea/
 public/assets/lockouts
+/node_modules/
