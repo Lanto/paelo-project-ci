@@ -398,7 +398,7 @@
                                     <i class="ti ti-trash fs-5"></i>
                                 </a>
                                 @else
-                                <a href="{{ route('user-form.create-form', [$locale, $assign_training->id]) }}" class="text-success">
+                                <a href="{{ route('user-form.create-presentiel', [$locale, $assign_training->id]) }}" class="text-success">
                                     <i class="ti ti-plus fs-5"></i>
                                 </a>
                                 @endif

@@ -32,7 +32,6 @@ class ModuleController extends Controller
 
         $data = $request->all();
 
-
         unset($data['_token']);
 
         $id = $request->input('id');

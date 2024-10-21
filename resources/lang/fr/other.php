@@ -21,6 +21,11 @@ return [
     'training' => 'Formation',
     'select' => 'Séléctioné',
     'competency_required' => 'Compétence ne peut être vide.',
+    'disabled'=>'Desactivé',
+    'click_here'=>'Click ici',
+    'how_this_webpage_works'=>'Comment Fonctionne cette page',
+    'how_to_use_the_training_plateform'=>'Comment utiliser la platform de formation',
+    'watch_video'=>'Regarder Video',
     
 
 ];

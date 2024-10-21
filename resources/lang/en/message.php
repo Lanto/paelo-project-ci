@@ -46,4 +46,6 @@ return [
     "trainee_activity" => "Trainee Activity",
     "attestation_date" => "Attestation Date",
     "add_trainees_to_the_training_presentiel" => "Add trainees to the training presentiel",
+    "note_of_dates_affected_all_selected_trainings" => "NOTE: the following dates will affect all the selected trainings the same.",
+    "note_of_dates_affected_all_selected_trainings_groups" => "NOTE: the following dates will affect all the trainings of the training group the same.",
 ];

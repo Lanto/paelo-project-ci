@@ -101,7 +101,7 @@
 
 <!-- Create Category Modal -->
 <div class="modal fade" id="createCategoryModal" tabindex="-1" role="dialog" aria-labelledby="createCategoryModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-full" role="document">
+    <div class="modal-dialog modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header bg-success">
                 <h5 class="modal-title text-white" id="createCategoryModalLabel">Créer une Catégorie</h5>
@@ -160,7 +160,7 @@
 @foreach($categories as $category)
 <!-- View Category Modal -->
 <div class="modal fade" id="viewCategoryModal{{ $category->id }}" tabindex="-1" role="dialog" aria-labelledby="viewCategoryModalLabel{{ $category->id }}" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-full" role="document">
+    <div class="modal-dialog modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header bg-info">
                 <h5 class="modal-title text-white" id="viewCategoryModalLabel{{ $category->id }}">View Category</h5>
@@ -216,7 +216,7 @@
 
 <!-- Edit Category Modal -->
 <div class="modal fade" id="editCategoryModal{{ $category->id }}" tabindex="-1" role="dialog" aria-labelledby="editCategoryModalLabel{{ $category->id }}" aria-hidden="true">
-    <div class="modal-dialog  modal-full" role="document">
+    <div class="modal-dialog  modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header bg-warning">
                 <h5 class="modal-title text-white" id="editCategoryModalLabel{{ $category->id }}">Edit Category</h5>

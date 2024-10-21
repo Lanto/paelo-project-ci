@@ -43,7 +43,7 @@
             </div>
             <div class="card-body">
                 @if (!$is_view)
-                <form action="{{ route('user-form.store', $locale) }}" method="POST" class="needs-validation" novalidate>
+                <form action="{{ route('user-form.store-presentiel', $locale) }}" method="POST" class="needs-validation" novalidate>
                     @if (isset($assigned_training))
                     @csrf
                     <input type="hidden" name="assigned_training_id" value="{{ $assigned_training->id }}" />

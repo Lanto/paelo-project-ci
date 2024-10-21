@@ -90,7 +90,11 @@
 
     @include('layouts.modal')
 
+    <!-- Import Js pdf-->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfobject/2.2.7/pdfobject.min.js"></script>
+
     <!-- Import Js Files -->
+     
     <script src="{{ url('assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ url('assets/libs/simplebar/dist/simplebar.min.js') }}"></script>
     <!-- <script src="{{ url('assets/js/theme/app.init.js') }}"></script> -->
