@@ -1,0 +1,32 @@
+th.table-reference, td.table-reference {
+    width: 50px;
+    text-align: center;
+}
+
+th.table-actions, td.table-actions {
+    width: 140px;
+    text-align: center;
+}
+
+.sticky-search-button {
+    position: -webkit-sticky;
+    /* Pour Safari */
+    position: sticky;
+    top: 0;
+    right: 0;
+    z-index: 1000;
+    /* Assurez-vous qu'il reste au-dessus des autres éléments */
+    background-color: #fff;
+    /* Arrière-plan blanc pour s'assurer qu'il est visible */
+    padding: 5px;
+    /* Ajouter du padding pour l'espacement */
+    border: 0px solid #eee;
+    /* Ajouter une bordure pour le style */
+}
+
+.btn-xs {
+    padding: 1px 5px;
+    font-size: 12px;
+    line-height: 1.5;
+    border-radius: 3px;
+}
