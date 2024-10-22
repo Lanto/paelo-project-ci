@@ -3,3 +3,7 @@
 vendor
 node_modules
 public/assets/lockouts/
+public/build
+composer.lock
+package-lock.json
+yarn.lock
