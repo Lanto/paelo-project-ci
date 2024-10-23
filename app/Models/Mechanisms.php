@@ -4,10 +4,11 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\Trait\ModelForCompanyTrait;
 
 class Mechanisms extends Model
 {
-    // use HasFactory;
+    use HasFactory, ModelForCompanyTrait;
 
     const STORAGE = "lockouts/mechanisms/icons";
     const PUBLIC_STORAGE = "assets/lockouts/mechanisms/icons/";
@@ -15,12 +16,12 @@ class Mechanisms extends Model
     const DEFAULT_ICON = "no-image.png";
 
     protected $table = 'mechanisms';
-    public $timestamps = false;
+    // public $timestamps = false;
 
     protected $fillable = [
         'type',
         'icon',
-        'company_id',
+        'company',
     ];
 
     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo

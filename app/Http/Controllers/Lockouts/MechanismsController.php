@@ -14,6 +14,8 @@ class MechanismsController extends Controller
      */
     public function index()
     {
+        $mechanisms = Mechanisms::latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT'));
+
         return view('lockouts.mechanisms.index', [
             'mechanisms' => Mechanisms::latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT')),
         ]);
@@ -44,7 +46,7 @@ class MechanismsController extends Controller
             $mechanism = Mechanisms::create([
                 'type' => $validated['type'],
                 'icon' => $iconName,
-                'company_id' => auth()->user()->company->id
+                'company' => auth()->user()->company->id
             ]);
 
             $mechanism->save();
@@ -152,7 +154,7 @@ class MechanismsController extends Controller
      */
     private function isAuthorized(Mechanisms $mechanisms): void
     {
-        if (auth()->user()->company->id !== $mechanisms->company_id) {
+        if (auth()->user()->company->id !== $mechanisms->company) {
             abort(403, 'Accès non autorisé.');
         }
     }

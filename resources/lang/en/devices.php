@@ -1,0 +1,32 @@
+<?php
+
+return [
+    'create_device' => 'Create device',
+    'edit_device' => 'Edit device',
+    'form' => [
+        'label' => [
+            'position_decad' => 'Position Decad',
+            'position' => 'Position',
+            'device_id' => 'Device id',
+            'icon' => 'Icon',
+            'description' => 'Description',
+            'emplacement' => 'Emplacement',
+            'instruction' => 'Instruction',
+            'image' => 'Image',
+            'need_lockpad' => 'Need lockpad',
+            'mechanism' => 'Mechanism',
+            'position_decad' => 'Position Decad',
+        ],
+    ],
+    'table' => [
+        'position' => 'Position',
+        'description' => 'Description',
+        'emplacement' => 'Emplacement',
+        'instruction' => 'Instruction',
+        'image' => 'Image',
+        'need_lockpad' => 'Need lockpad',
+        'mechanism' => 'Mechanism',
+        'position_decad' => 'Position Decad',
+    ],
+];
+

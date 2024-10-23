@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Trait\ModelForCompanyTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 class DeviceIcons extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, SoftDeletes, ModelForCompanyTrait;
 
     const STORAGE = "lockouts/device_icons";
     const PUBLIC_STORAGE = "assets/lockouts/device_icons/";
@@ -24,6 +25,11 @@ class DeviceIcons extends Model
     public function getDescriptionFullAttribute()
     {
         return "FR: {$this->description_fr}<br>EN: {$this->description_en}";
+    }
+
+    public function getDescriptionAttribute()
+    {
+        return "FR: {$this->description_fr} | EN: {$this->description_en}";
     }
 
     public function getIconAttribute($value)
