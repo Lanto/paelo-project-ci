@@ -74,6 +74,7 @@
                                 @endforeach
                             </tbody>
                         </table>
+                        {{ $lockouts->links() }}
                     </div>
                 </div>
             </div>
