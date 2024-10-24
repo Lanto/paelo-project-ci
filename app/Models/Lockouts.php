@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Lockouts extends Model
+{
+    use HasFactory;
+
+    protected $guarded = [];
+
+    protected $with = ['company', 'location', 'department', 'subDepartment', 'createdBy', 'approvedBy'];
+
+    protected $casts = [
+        'affected_at' => 'datetime',
+        'approved_at' => 'datetime',
+    ];
+
+    protected $fillable = [
+        'equipment_id',
+        'equipment_description',
+        'equipment_image',
+        'code',
+        'version',
+        'equipment_location',
+        'title',
+        'status',
+        'location_id',
+        'department_id',
+        'sub_department_id',
+        'affected_at'
+    ];
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
+
+    public function location()
+    {
+        return $this->belongsTo(Location::class);
+    }
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
+
+    public function subDepartment()
+    {
+        return $this->belongsTo(SubDepartment::class);
+    }
+
+    public function createdBy()
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function approvedBy()
+    {
+        return $this->belongsTo(User::class, 'approved_by');
+    }
+}
