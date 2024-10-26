@@ -16,26 +16,26 @@
     <div class="page-title">
         <div class="row">
             <div class="col-12 col-md-6 order-md-1 order-last">
-                <h3>Catégories</h3>
+                <h3>{{ __("menus.categories") }}</h3>
             </div>
         </div>
     </div>
     <section class="section">
         <div class="card">
             <div class="card-header">
-                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createCategoryModal">Créer une Catégorie</a>
+                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createCategoryModal">{{ __("other.create") }} {{ __("menus.categories") }}</a>
             </div>
             <div class="card-body table-responsive">
             <table id="default_order" class="table table-striped table-bordered display text-nowrap">
                    <thead>
                         <tr>
                             <th>ID</th>
-                            <th>Name</th>
-                            <th>Number</th>
-                            <th>New Name</th>
-                            <th>Image</th>
-                            <th>Vidéo FR</th>
-                            <th>Vidéo EN</th>
+                            <th>{{ __("other.name") }}</th>
+                            <th>{{ __("other.number") }}</th>
+                            <th>{{ __("other.new") }} {{ __("other.name") }}</th>
+                            <th>{{ __("other.image") }}</th>
+                            <th>{{ __("other.video") }} FR</th>
+                            <th>{{ __("other.video") }} EN</th>
                             <th>Action</th>
                         </tr>
                     </thead>
@@ -104,27 +104,27 @@
     <div class="modal-dialog modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header bg-success">
-                <h5 class="modal-title text-white" id="createCategoryModalLabel">Créer une Catégorie</h5>
+                <h5 class="modal-title text-white" id="createCategoryModalLabel">{{ __("other.create") }} {{ __("menus.categories") }}</h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
             </div>
             <div class="modal-body">
                 <div class="container mt-5">
-                    <h1 class="mb-4">Category Form</h1>
+                    <h1 class="mb-4">{{ __("menus.categories") }} {{ __("menus.form") }}</h1>
                     <form action="{{ route('categorie.store', ['locale' => app()->getLocale()]) }}" method="POST" enctype="multipart/form-data">
                         @csrf
                         <div class="row">
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="cat_name" class="form-label">Category Name</label>
+                                    <label for="cat_name" class="form-label">{{ __("menus.categories") }} {{ __("other.name") }}</label>
                                     <input type="text" class="form-control" id="cat_name" name="cat_name" required>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="cat_num" class="form-label">Category Number</label>
+                                    <label for="cat_num" class="form-label">{{ __("menus.categories") }} {{ __("other.number") }}</label>
                                     <input type="text" class="form-control" id="cat_num" name="cat_num" required>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="new_name" class="form-label">New Name</label>
+                                    <label for="new_name" class="form-label">{{ __("other.new") }} {{ __("other.name") }}</label>
                                     <input type="text" class="form-control" id="new_name" name="new_name" required>
                                 </div>
                             </div>
@@ -147,8 +147,8 @@
                             </div>
                         </div>
                         <div class="modal-footer">
-                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                            <button type="submit" class="btn btn-success">Save Category</button>
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __("other.close") }}</button>
+                            <button type="submit" class="btn btn-success">{{ __("other.save") }}</button>
                         </div>
                     </form>
                 </div>
@@ -163,7 +163,7 @@
     <div class="modal-dialog modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header bg-info">
-                <h5 class="modal-title text-white" id="viewCategoryModalLabel{{ $category->id }}">View Category</h5>
+                <h5 class="modal-title text-white" id="viewCategoryModalLabel{{ $category->id }}">{{ __("other.view") }} {{ __("menus.categories") }}</h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
             </div>
@@ -187,7 +187,7 @@
                             @if ($category->video_fr)
                             <video width="320" height="240" controls>
                                 <source src="{{ asset('storage/'.$category->video_fr) }}" type="video/mp4">
-                                Your browser does not support the video tag.
+                                {{ __('message.your_browser_does_not_support_the_video_tag') }}
                             </video>
                             @else
                             No video uploaded.
@@ -197,7 +197,7 @@
                             @if ($category->video_en)
                             <video width="320" height="240" controls>
                                 <source src="{{ asset('storage/'.$category->video_en) }}" type="video/mp4">
-                                Your browser does not support the video tag.
+                                {{ __('message.your_browser_does_not_support_the_video_tag') }}
                             </video>
                             @else
                             No video uploaded.
@@ -208,7 +208,7 @@
 
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('other.save') }}</button>
             </div>
         </div>
     </div>
@@ -219,27 +219,27 @@
     <div class="modal-dialog  modal-dialog modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header bg-warning">
-                <h5 class="modal-title text-white" id="editCategoryModalLabel{{ $category->id }}">Edit Category</h5>
+                <h5 class="modal-title text-white" id="editCategoryModalLabel{{ $category->id }}">{{ __("other.edit") }} {{ __("menus.categories") }}</h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
             </div>
             <div class="modal-body">
-                <h1>Edit Category ID: {{ $category->id }}</h1>
+                <h1>{{ __("other.edit") }} {{ __("menus.categories") }} ID: {{ $category->id }}</h1>
                 <form action="{{ route('categorie.update', ['locale' => app()->getLocale(), 'id' => $category->id]) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="cat_name{{ $category->id }}" class="form-label">Category Name</label>
+                                <label for="cat_name{{ $category->id }}" class="form-label">{{ __("other.name") }} {{ __("menus.categories") }}</label>
                                 <input type="text" class="form-control" id="cat_name{{ $category->id }}" name="cat_name" value="{{ $category->cat_name }}" required>
                             </div>
                             <div class="mb-3">
-                                <label for="cat_num{{ $category->id }}" class="form-label">Category Number</label>
+                                <label for="cat_num{{ $category->id }}" class="form-label">{{ __("other.number") }} {{ __("menus.categories") }}</label>
                                 <input type="text" class="form-control" id="cat_num{{ $category->id }}" name="cat_num" value="{{ $category->cat_num }}" required>
                             </div>
                             <div class="mb-3">
-                                <label for="new_name{{ $category->id }}" class="form-label">New Name</label>
+                                <label for="new_name{{ $category->id }}" class="form-label">{{ __("other.new") }} {{ __("other.name") }}</label>
                                 <input type="text" class="form-control" id="new_name{{ $category->id }}" name="new_name" value="{{ $category->new_name }}" required>
                             </div>
                         </div>
@@ -261,7 +261,7 @@
                                 <p>Current Video (French):</p>
                                 <video width="320" height="240" controls>
                                     <source src="{{ asset('storage/' .$category->video_fr) }}" type="video/mp4">
-                                    Your browser does not support the video tag.
+                                    {{ __('message.your_browser_does_not_support_the_video_tag') }}
                                 </video>
                                 @endif
                             </div>
@@ -273,15 +273,15 @@
                                 <p>Current Video (English):</p>
                                 <video width="320" height="240" controls>
                                     <source src="{{ asset('storage/' .$category->video_en) }}" type="video/mp4">
-                                    Your browser does not support the video tag.
+                                    {{ __('message.your_browser_does_not_support_the_video_tag') }}
                                 </video>
                                 @endif
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                        <button type="submit" class="btn btn-warning">Update Category</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __("other.close") }} </button>
+                        <button type="submit" class="btn btn-warning">{{ __("other.update") }}</button>
                     </div>
                 </form>
             </div>

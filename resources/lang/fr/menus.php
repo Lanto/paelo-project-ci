@@ -108,7 +108,7 @@ return [
 	"hide_side_menu"=>"Cacher le Menu lateral",
 	"custom_theme"=>"Ici pour pérsonnaliser votre Theme",
 	"tuto"=>"Pour revoir le tuto",
-	"dark"=>"Mode Sombre"
+	"dark"=>"Mode Sombre",
 	
 
 ];

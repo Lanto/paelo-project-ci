@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Task extends Model
 {
@@ -29,6 +30,16 @@ class Task extends Model
         'scorm_version',
         'scorm_data'
     ];
+
+    /**
+     * Get the module
+     * 
+     * @return Module Object
+     */
+    public function module(): HasOne
+    {
+        return $this->hasOne(Module::class, 'id', 'module_id')->withDefault();
+    }
 
     /**
      * Get the answers

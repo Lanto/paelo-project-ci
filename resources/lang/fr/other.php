@@ -26,6 +26,11 @@ return [
     'how_this_webpage_works'=>'Comment Fonctionne cette page',
     'how_to_use_the_training_plateform'=>'Comment utiliser la platform de formation',
     'watch_video'=>'Regarder Video',
+    'view'=>'Voir',
+    'uploid'=>'Importer',
+    'new'=>'Nouveau',
+    'video'=>'Vidéo',
+    'image'=>'Image',
     
 
 ];

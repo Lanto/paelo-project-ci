@@ -7,7 +7,7 @@
                         <div class="card-body p-4">
                             <h4 class="card-title">Profile</h4>
                             <div class="text-center">
-                                <img src="{{ $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}"  alt="Profile Image" class="img-fluid rounded-circle" width="120" height="120">
+                                <img src="{{ $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}" alt="Profile Image" class="img-fluid rounded-circle" width="120" height="120">
                             </div>
                         </div>
                     </div>
@@ -109,7 +109,10 @@
                                                     </tr>
                                                     <tr>
                                                         <td>Sous-département</td>
-                                                        <td>{{ $user->subdepartment_id ? $subdepartments->find($user->subdepartment_id)->name : '' }}</td>
+                                                        <td>
+                                                            {{ $user->subdepartment_id && $subdepartments->find($user->subdepartment_id) ? $subdepartments->find($user->subdepartment_id)->name : '' }}
+                                                        </td>
+
                                                     </tr>
                                                     <tr>
                                                         <td>Employeur</td>

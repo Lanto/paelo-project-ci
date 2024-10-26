@@ -98,7 +98,7 @@
             </div>
         </div>
     </div>
-    @php 
+    @php
     $color_disable_training = "--bs-table-bg: pink;";
     $color_paid_training = "";
     $color_immutable_training = "--bs-table-bg: #c5fcc8;";
@@ -196,4 +196,7 @@
         @include("training.form-list")
     </section>
 </div>
+
+@include('lib.training-confirm-dialog')
+
 @endsection

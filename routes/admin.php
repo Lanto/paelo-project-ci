@@ -22,6 +22,8 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         ->name('admin.dashboard');
     Route::get('/{locale}/admin', [AdminController::class, 'index'])
         ->name('admin.dashboard');
+    Route::get('/{locale}/admin/home', [AdminController::class, 'index'])
+        ->name('admin.dashboard');
     Route::get('/{locale}/admin/register', [AdminController::class, 'create'])
         ->name('admin.register');
 

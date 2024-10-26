@@ -65,7 +65,7 @@
                             <a href="javascript:void(0)" class="text-primary edit">
                                 <i class="ti ti-player-play fs-5"></i>
                             </a>
-                            <a href="{{ route('training.view', [$locale, $training->id]) }}" class="text-primary view">
+                            <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-disable" onclick="open_dialig_disable(this)">
                                 <i class="ti ti-eye fs-5"></i>
                             </a>
                             <a href="{{ route('training.edit', [$locale, $training->id]) }}" class="text-primary edit">

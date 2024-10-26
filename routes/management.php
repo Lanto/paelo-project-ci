@@ -16,6 +16,7 @@ use App\Http\Controllers\Competency_Cards\CompetencyCardsController;
 use App\Http\Controllers\Competency_Cards\CompetencyUserController;
 use App\Http\Controllers\Competency_Cards\CompetencyServiceController;
 use App\Http\Controllers\Competency_Cards\CompetencyCardsRequestController;
+use App\Http\Controllers\Competency_Cards\CompetencyUserViewController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -25,6 +26,7 @@ Route::middleware('auth', 'access')->group(function () {
     // user
     Route::prefix('{locale}')->group(function () {
         Route::get('/management/users/list/{is_temporary}', [UserController::class, 'index'])->name('users.index');
+        Route::get('/management/users/list/', [UserController::class, 'list'])->name('users.list');
         Route::post('/management/users/search', [UserController::class, 'search'])->name('users.search');
         Route::get('/management/users/view/{id}', [UserController::class, 'view'])->name('users.view');
         Route::get('/management/users/edit/{id}', [UserController::class, 'edit'])->name('users.edit');
@@ -188,5 +190,15 @@ Route::middleware('auth', 'access')->group(function () {
             Route::get('/management/competency_cards/competency_card_requests/{id}/edit', [CompetencyCardsRequestController::class, 'edit'])->name('competencycardrequests.edit');
             Route::put('/management/competency_cards/competency_card_requests/{id}', [CompetencyCardsRequestController::class, 'update'])->name('competencycardrequests.update');
             Route::delete('/management/competency_cards/competency_card_requests/{id}', [CompetencyCardsRequestController::class, 'destroy'])->name('competencycardrequests.destroy');
+  });
+        // competency_cards_Request
+        Route::prefix('{locale}')->group(function () {
+            Route::get('/management/competency_cards/competency_view', [CompetencyUserViewController::class, 'list'])->name('competencyview.list');
+            Route::get('/management/competency_cards/competency_view', [CompetencyUserViewController::class, 'index'])->name('competencyview.index');
+            Route::get('/management/competency_cards/competency_view/create', [CompetencyUserViewController::class, 'create'])->name('competencyview.create');
+            Route::post('/management/competency_cards/competency_view', [CompetencyUserViewController::class, 'store'])->name('competencyview.store');
+            Route::get('/management/competency_cards/competency_view/{id}/edit', [CompetencyUserViewController::class, 'edit'])->name('competencyview.edit');
+            Route::put('/management/competency_cards/competency_view/{id}', [CompetencyUserViewController::class, 'update'])->name('competencyview.update');
+            Route::delete('/management/competency_cards/competency_view/{id}', [CompetencyUserViewController::class, 'destroy'])->name('competencyview.destroy');
   });
 });

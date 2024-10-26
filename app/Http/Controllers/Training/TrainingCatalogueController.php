@@ -1,7 +1,6 @@
 <?php
 namespace App\Http\Controllers\Training;
-
-use App\Http\Controllers\Controller;
+namespace App\Http\Controllers;
 use App\Models\TrainingCatalogue;
 use Illuminate\Http\Request;
 
@@ -13,7 +12,7 @@ class TrainingCatalogueController extends Controller
     public function index()
     {
         $trainings = TrainingCatalogue::select('name', 'companie_id')->get();
-        return view('training_catalogue', compact('trainings'));
+        return view('training_catalogue', compact('trainings')); 
     }
 
     /**

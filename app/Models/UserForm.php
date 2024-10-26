@@ -30,6 +30,16 @@ class UserForm extends Model
     ];
 
     /**
+     * Get the user
+     * 
+     * @return User Object
+     */
+    public function user(): HasOne
+    {
+        return $this->hasOne(User::class, 'id', 'user_id')->withDefault();
+    }
+    
+    /**
      * Get the form
      * 
      * @return Form Object

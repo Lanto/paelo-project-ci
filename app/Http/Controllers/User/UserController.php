@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Models\CompetencyUser;
+use App\Models\TrainingService;
 use App\Models\User;
+use App\Models\Competency; 
 use App\Models\PlaceOfBirth;
 use App\Models\Company;
 use App\Models\Trainer;
@@ -17,6 +20,7 @@ use App\Models\EmployeCategory;
 use App\Models\Langs;
 use App\Models\PortOfRegistry;
 use App\Models\Role;
+use App\Models\RolesRoutes;
 use App\Models\Training;
 use App\Models\Work;
 use App\Models\Category;
@@ -29,6 +33,7 @@ use App\Models\RList;
 use App\Models\Signer;
 use App\Models\TrainingLevel;
 use App\Models\TrainingResult;
+use App\Models\UsersRoles;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
@@ -43,7 +48,8 @@ class UserController extends Controller
     public function list()
     {
         $users = User::all();
-        return view('management.users.list');
+        return view('management.users.list', compact('users'));
+    
     }
 
     /**
@@ -62,6 +68,13 @@ class UserController extends Controller
      */
     public function view(Request $request, $locale, $id)
     {
+        $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
+            ->where('company_id', $this->company->id)
+            ->get();
+        $competencies = Competency::all();
+        $UserRole = UsersRoles::all();
+        $services = TrainingService::all();
+        $users = User::all();
         $user = User::findOrFail($id);
         $companies = Company::all();
         $placeofbirths = PlaceOfBirth::all();
@@ -76,7 +89,7 @@ class UserController extends Controller
         $jobs = Work::all();
         $rols = Role::all();
         $langues = Langs::all();
-        $trainings = $training_name = Training::where('company_id', $this->company->id)->get();
+        // $trainings = $training_name = Training::where('company_id', $this->company->id)->get();
         $is_temporary = $request->session()->get('management.users.list.is_temporary');
         $data = array();
 
@@ -97,6 +110,7 @@ class UserController extends Controller
             $data['training_' . $category->id] = array();
         }
 
+        /*
         $count_all_training = 0;
         $count_disable_training = 0;
         $count_paid_training = 0;
@@ -122,12 +136,36 @@ class UserController extends Controller
         $data['forms_9'] = Form::where('company_id', $this->company->id)->where('category_id', 9)->get();
 
         $data['reports'] = Report::where('company_id', $this->company->id)->get();
-
-
-
-
-
-
+        */
+        $categories = Category::where('id', '<=', 9)
+                        ->orderBy('id', 'ASC')
+                        ->get();
+        $data["categories"] = $categories;
+        foreach ($categories as $category)
+        {
+            $data['user_trainings_' . $category->id] = [];
+        }
+        foreach ($user->user_trainings as $user_training)
+        {
+            $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_pr);
+            $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
+        }
+        $data['user_forms_7'] = [];
+        $data['user_forms_9'] = [];
+        foreach ($user->user_forms as $user_form)
+        {
+            if ($user_form->form->category_id == 7)
+            {
+                $data['user_forms_7'][] = $user_form;
+            }
+            if ($user_form->form->category_id == 9)
+            {
+                $data['user_forms_9'][] = $user_form;
+            }
+        }
+        $data['user_reports'] = $user->user_reports;
+        $data['is_assign'] = false;
+        
         return view('management.users.view', $data, compact(
             'user',
             'langues',
@@ -145,8 +183,9 @@ class UserController extends Controller
             'jobs',
             'is_temporary',
             'trainers',
-            'trainings',
-            'training_name'
+            // 'trainings',
+            // 'training_name',
+            'competencies', 'competencyUsers', 'services', 'users'
         ));
     }
 
@@ -157,6 +196,7 @@ class UserController extends Controller
     {
         $companies = Company::all();
         $placeofbirths = PlaceOfBirth::all();
+        $UserRole = UsersRoles::all();
         $subdepartments = Subdepartment::all();
         $departments = Department::all();
         $employers = Employer::all();
@@ -239,18 +279,29 @@ class UserController extends Controller
             'team_id' => 'nullable|string|max:255',
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
         ]);
-
+    
         if ($request->hasFile('avatar')) {
             $file_paths = $this->store_files($request->file('avatar'), 'images');
             reset($file_paths);
             $filename = key($file_paths);
             $filepath = current($file_paths);
+            $validatedData['avatar'] = $filepath;
         }
-        User::create($validatedData);
-
-        return redirect()->route('users.create', $locale)->with('success', 'User created successfully.');
+    
+        $validatedData['ref'] = hash('sha256', $validatedData['username'] . '-' . $validatedData['company_id']);
+    
+        // Créer l'utilisateur et obtenir son ID
+        $user = User::create($validatedData);
+    
+        // Insérer l'entrée dans la table user_role
+        UsersRoles::create([
+            'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
+            'role_id' => $request->input('ref'),  // Récupérer l'ID du rôle du formulaire
+        ]);
+    
+        return redirect()->route('users.list', $locale)->with('success', 'User created successfully.');
     }
-
+    
     /**
      * Show the form for editing the specified user.
      */
@@ -352,15 +403,5 @@ class UserController extends Controller
         $data['procedure'] = $request->procedure;
 
         $this->data = $data;
-    }
-
-    public function trainees(){
-        $users = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
-            ->join('roles', 'users_roles.role_id', '=', 'roles.id')
-            ->where('roles.id', 4)
-            ->select('users.*')
-            ->get();
-
-        return view('management.my_trainees.my_trainees', ['users' => $users]);
     }
 }

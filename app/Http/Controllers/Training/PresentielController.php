@@ -45,7 +45,12 @@ class PresentielController extends Controller
     {
         $data = array();
 
-        $data['trainings'] = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1)->where('disable', 0)->get();
+        $data['trainings'] = Training::select('id', 'name', 'prefix')
+                                    ->where('company_id', $this->company->id)
+                                    ->where('active', 1)
+                                    ->where('disable', 0)
+                                    ->where('platform_id', 2)
+                                    ->get();
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
         $data['training_locations'] = TrainingLocation::where('company_id', 0)->get();
         

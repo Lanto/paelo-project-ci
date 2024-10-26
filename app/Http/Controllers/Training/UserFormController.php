@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
 use App\Models\AssignedTraining;
+use App\Models\Category;
 use App\Models\Form;
 use App\Models\User;
 use App\Models\UserForm;
@@ -12,13 +13,44 @@ use Illuminate\Http\Request;
 class UserFormController extends Controller
 {
     /**
-     * create
+     * create_presentiel
      */
-    public function create(Request $request)
+    public function create_presentiel(Request $request)
     {
         $is_view = 'create';
 
         return $this->data($request, $is_view);
+    }
+
+    /**
+     * create
+     */
+    public function create(Request $request)
+    {
+        $data = [];
+
+        $user_id = $request->user_id;
+        $category_id = $request->category_id;
+
+        $user = User::find($user_id);
+        $category = Category::find($category_id);
+        if ($user && $category)
+        {
+            $this->check_company($user);
+            $data["user"] = $user;
+            $data["category"] = $category;
+            $forms = Form::where('category_id', $category->id)
+                            ->where('company_id', $this->company->id)
+                            ->orderBy('name', 'ASC')
+                            ->get();
+            $data["forms"] = $forms;
+        }
+        else
+        {
+            $this->not_found();
+        }
+
+        return view('training.user-form.create', $data);
     }
 
     /**
@@ -125,9 +157,9 @@ class UserFormController extends Controller
     }
 
     /**
-     * store
+     * store_presentiel
      */
-    public function store(Request $request, $locale)
+    public function store_presentiel(Request $request, $locale)
     {
         $assigned_training_id = $request->assigned_training_id;
         $user_form_id = $request->user_form_id;
@@ -181,5 +213,59 @@ class UserFormController extends Controller
         }        
         
         return redirect()->route('user-form.edit-form', [$locale, $assigned_training_id])->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * store
+     */
+    public function store(Request $request, $locale)
+    {
+        $user_id = $request->user_id;
+        $form_id = $request->form_id;
+        
+        $user = User::find($user_id);
+        if ($user)
+        {
+            $this->check_company($user);
+
+            $forms = Form::whereIn('id', $form_id)->get();
+            foreach ($forms as $form)
+            {
+                $user_form = new UserForm();
+                $user_form->user_id = $user->id;
+                $user_form->form_id = $form->id;
+                $user_form->category_id = $form->category->id;
+                $user_form->save();
+            }
+        }
+        else
+        {
+            $this->not_found();
+        }
+        return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * destroy
+     */
+    public function destroy(Request $request, $locale)
+    {
+        $id = $request->id;
+        $user_form = UserForm::find($id);
+
+        if ($user_form) 
+        {
+            $this->check_company($user_form);
+
+            $user_id = $user_form->user_id;
+
+            $user_form->delete();
+            
+            return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_registered'));
+        } 
+        else 
+        {
+            $this->not_found();
+        }
     }
 }

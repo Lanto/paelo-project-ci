@@ -13,7 +13,7 @@
                     <div class="mb-3 card-subtitle"><b> {{ __('users.id_matricule_num') }} : </b> {{ $user->ref }}</div>
                 </div>
                 <div class="d-flex align-items-center justify-content-between gap-6">
-
+                    
                 </div>
             </div>
         </div>

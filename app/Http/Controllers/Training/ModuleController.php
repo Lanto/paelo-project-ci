@@ -17,21 +17,13 @@ class ModuleController extends Controller
      */
     public function store(Request $request, $locale)
     {
-        if($request->category_id == 1){
-            $validated = $request->validate([
-                'name' => 'required',
-                'type' => 'required',
-            ]);
-        }else{
-            $validated = $request->validate([
-                'name' => 'required',
-            ]);
-        }
-
+        $validated = $request->validate([
+            'name' => 'required',
+            'type' => 'required',
+        ]);
         Log::info('Validated : ', $validated);
 
         $data = $request->all();
-
         unset($data['_token']);
 
         $id = $request->input('id');
@@ -42,7 +34,7 @@ class ModuleController extends Controller
         $training_id = $data['training_id'];
 
         $data = $this->get_not_null($data);
-        if ($module)
+        if ($module) 
         {
             $this->check_company($module);
             $module->update($data);
@@ -52,7 +44,7 @@ class ModuleController extends Controller
             $module = Module::create($data);
             $module->trainings()->attach([$training_id]);
         }
-
+        
         return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_registered'));
     }
 
@@ -64,7 +56,7 @@ class ModuleController extends Controller
         $id = $request->id;
         $module = Module::find($id);
 
-        if ($module)
+        if ($module) 
         {
             $this->check_company($module);
 
@@ -72,8 +64,8 @@ class ModuleController extends Controller
             $module->delete();
 
             return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_deleted'));
-        }
-        else
+        } 
+        else 
         {
             return redirect()->route('training.view', [$locale, $training_id])->with('error', __('message.error_deleting'));
         }
@@ -99,16 +91,21 @@ class ModuleController extends Controller
      */
     public function view(Request $request)
     {
+        $training_id = $request->training_id;
+
         $module = Module::find($request->id);
-        $data['module'] = $module;
-        $data['training_id'] = $request->training_id;
-        if ($module)
+        if ($module) 
         {
             $this->check_company($module);
+            
+            $training = Training::find($training_id);
 
+            $data['module'] = $module;
+            $data['training_id'] = $training_id;
+            $data['training'] = $training;
             $data['tasks'] = $module->tasks;
 
-            $documents = $this->unserialize($module->documents);
+            $documents = $this->unserialize($module->documents);   
             $data['documents'] = $documents;
             Session::put('downloads', $documents);
         }
@@ -116,6 +113,7 @@ class ModuleController extends Controller
         {
             $this->not_found();
         }
+
         return view('training.module.view', $data);
     }
 }

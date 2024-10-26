@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 // lang/en/app.php
 
@@ -316,14 +316,25 @@ return [
     "here" => "Here",
     "trainee_progress" => "Trainee progress",
     "select_the_correct_answer" => "Select the correct answer",
+    "select_the_correct_answers" => "Select the correct answer(s)",
+    "reorder_the_following_list_to_reflect_the_correct_order" => "Reorder the following list to reflect the correct order",
+    "select_the_correct_answer_to_make_the_sentence_correct" => "Select the correct answer to make the sentence correct",
+    "fill_the_correct_number_in_the_field" => "Fill the correct number in the field",
+    "show_image_answers_and_start_the_timer" => "Show image, answers, and start the timer",
     "stop_training" => "Stop training",
     "submit_next" => "Submit (next)",
-    "select_users" => "Select users",
-    "username" => "Username",
-    "nas" => "NAS",
-    "select_trainees" => "Select trainees",
-    "attestation" => "Attestation",
-    "certification" => "Certification",
-    "rev" => "Revision",
-    'user_training' => 'User training'
+    "time_left" => "Time Left",
+    "seconds" => "Seconds",
+    "result_exam" => "Result Exam",
+    "try_again" => "Try Again",
+    "next" => "Next",
+    "result_exam_ok" => "That is correct. Well done !!!",
+    "result_exam_ko" => "That is not correct. Please try again...",
+    "result_exam_neutral" => "Thanks !!!",
+    "i_read_the_procedure" => "I read the procedure",
+    "read" => "Read",
+    "in_progress" => "In progress",
+    "total" => "Total",
+    "count" => "Count",
+    "not_completed" => "Not completed",
 ];

@@ -1,7 +1,7 @@
 <?php
 // app/Http/Controllers/CompetencyUserController.php
 
-namespace App\Http\Controllers\Competency_Cards;
+namespace App\Http\Controllers\Competency_cards;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
@@ -21,6 +21,7 @@ class CompetencyUserController extends Controller
     {
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
+            ->orderBy('id', 'asc') // Tri par le prénom de l'utilisateur
             ->get();
         $competencies = Competency::all();
         $services = TrainingService::all();

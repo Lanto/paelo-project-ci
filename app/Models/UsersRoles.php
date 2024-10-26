@@ -11,6 +11,10 @@ class UsersRoles extends Model
     use HasFactory;
 
     protected $table = 'users_roles';
+    protected $fillable = [
+        'user_id',
+        'role_id',
+    ];
 
     /**
      * Get the role

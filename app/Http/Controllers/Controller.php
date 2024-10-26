@@ -98,6 +98,22 @@ abstract class Controller
     }
 
     /**
+     * sec_to_time_full
+     */
+    public function sec_to_time_full($seconds)
+    {
+        return gmdate("H:i:s", $seconds);
+        // CarbonInterval::seconds(3600)->cascade()->forHumans('His');
+        $duration = Carbon::now()->subSeconds($seconds);
+        $placeholder = [
+            'h' => $duration->format('H'),
+            'm' => $duration->format('i'),
+            's' => $duration->format('s')
+        ];
+        return __(':h::m::s', $placeholder);
+    }
+
+    /**
      * second_to_time
      */
     public function second_to_time($seconds)

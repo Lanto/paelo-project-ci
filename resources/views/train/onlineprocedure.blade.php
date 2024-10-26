@@ -26,20 +26,20 @@
 
     <div class="container my-5">
         <h1 class="mb-4">Lecture du PDF</h1>
-        @foreach ($user_trainings as $user_training)
-        @php
-            $images = $user_training->training->image;
-            $image_name = '';
-            $image_path = 'assets/images/backgrounds/active-bg.png'; // Valeur par défaut
 
-            if (!empty($images)) {
-                foreach ($images as $key => $val) {
-                    $image_name = $key;
-                    $image_path = $val;
-                }
-            }
+        @php
+            $pdfUrl = null; // Initialisation de la variable pour le PDF
         @endphp
-    @endforeach
+
+        @foreach ($user_trainings as $user_training)
+            @php
+                $images = $user_training->training->image;
+                if (!empty($images)) {
+                    $pdfUrl = $images[0]; // On suppose que $images est un tableau ; ajustez si nécessaire
+                }
+            @endphp
+        @endforeach
+
         <!-- Outils pour le zoom et l'édition -->
         <div class="toolbar">
             <button class="btn btn-primary" id="zoomIn">Zoomer</button>
@@ -49,6 +49,10 @@
         </div>
 
         <div id="pdf-viewer"></div>
+
+        @if (empty($pdfUrl))
+            <p>Aucun PDF n'est disponible.</p>
+        @endif
     </div>
 
     <!-- PDF.js et Bootstrap -->
@@ -64,7 +68,7 @@
         let context = canvas.getContext('2d');
         let isAnnotating = false;
         const pdfViewer = document.getElementById('pdf-viewer');
-        
+
         // Démarre le suivi du temps au chargement de la page
         window.onload = function() {
             startTime = new Date().getTime();
@@ -96,12 +100,15 @@
             sendTimeSpent(timeSpent);
         };
 
-        // Chargement du PDF
-        const pdfjsLib = window['pdfjs-dist/build/pdf'];
-        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.10.377/pdf.worker.min.js';
-
-        @if ($image_name)
-            const pdfUrl = '{{ Storage::url($image_path) }}';
+        // Charger et afficher le PDF
+        @if (!empty($pdfUrl))
+            const pdfUrl = '{{ asset($pdfUrl) }}'; // Utilisez asset() pour le chemin public
+            pdfjsLib.getDocument(pdfUrl).promise.then(function(pdf) {
+                pdfDoc = pdf;
+                renderPage(currentPage, scale);
+            }).catch(function(error) {
+                console.error('Erreur lors du chargement du PDF :', error);
+            });
         @else
             console.error("Aucun PDF n'est disponible.");
         @endif
@@ -174,11 +181,5 @@
             canvas.removeEventListener('mousemove', draw);
             canvas.removeEventListener('mouseup', stopDrawing);
         }
-
-        // Charger et afficher le PDF
-        pdfjsLib.getDocument(pdfUrl).promise.then(function(pdf) {
-            pdfDoc = pdf;
-            renderPage(currentPage, scale);
-        });
     </script>
 @endsection
