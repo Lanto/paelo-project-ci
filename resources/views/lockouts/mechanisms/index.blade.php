@@ -61,9 +61,6 @@
                                                     <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
                                                 </button>
                                             </form>
-{{--                                            <a href="{{ route('mechanisms.destroy', [$locale, 'mechanisms' => $mechanism]) }}" onclick="set_data_delete('{{ route('mechanisms.destroy', [$locale, 'mechanisms' => $mechanism]) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">--}}
-{{--                                                <i class="ti ti-trash fs-5 text-danger"></i>--}}
-{{--                                            </a>--}}
                                         </td>
                                     </tr>
                                 @endforeach

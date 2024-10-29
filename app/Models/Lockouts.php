@@ -9,6 +9,11 @@ class Lockouts extends Model
 {
     use HasFactory;
 
+    const STORAGE = "lockouts/equipment/images";
+    const PUBLIC_STORAGE = "assets/lockouts/equipment/images/";
+
+    const DEFAULT_IMAGE = "no-image.png";
+
     protected $guarded = [];
 
     protected $with = ['company', 'location', 'department', 'subDepartment', 'createdBy', 'approvedBy'];
@@ -61,5 +66,10 @@ class Lockouts extends Model
     public function approvedBy()
     {
         return $this->belongsTo(User::class, 'approved_by');
+    }
+
+    public function getEquipmentImageAttribute($value)
+    {
+        return $value ? asset(Lockouts::PUBLIC_STORAGE . $value) : asset(Lockouts::PUBLIC_STORAGE . Lockouts::DEFAULT_IMAGE);
     }
 }

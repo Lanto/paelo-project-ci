@@ -7,7 +7,9 @@ use App\Models\Department;
 use App\Models\Location;
 use App\Models\Lockouts;
 use App\Models\Subdepartment;
+use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\Request;
+use Storage;
 
 class LockoutsController extends Controller
 {
@@ -37,20 +39,13 @@ class LockoutsController extends Controller
 
     public function create()
     {
-        $departments = Department::where('company_id', auth()->user()->company_id)->get();
-        $subDepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
-        $locations = Location::where('company_id', auth()->user()->company_id)->get();
+        $data = $this->getDependencies();
 
-        return view('lockouts.create', [
-            'departments' => $departments,
-            'subDepartments' => $subDepartments,
-            'locations' => $locations
-        ]);
+        return view('lockouts.create', $data);
     }
 
     public function store(Request $request)
     {
-        // dd('here');
         $validated = $request->validate([
             'equipment_id' => 'required|string|max:255',
             'equipment_description' => 'required|string|max:255',
@@ -65,10 +60,13 @@ class LockoutsController extends Controller
         ]);
 
         if($validated) {
+            $imageName = time().'.'.$request->equipment_image->extension();
+            $request->equipment_image->move(Lockouts::STORAGE, $imageName);
+
             $lockout = new Lockouts();
             $lockout->equipment_id = $validated['equipment_id'];
             $lockout->equipment_description = $validated['equipment_description'];
-            $lockout->equipment_image = $validated['equipment_image'];
+            $lockout->equipment_image = $imageName;
             $lockout->code = $validated['code'];
             $lockout->version = $validated['version'];
             $lockout->title = $validated['title'];
@@ -84,24 +82,69 @@ class LockoutsController extends Controller
         return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.create_lockout_success'));
     }
 
-    public function edit(Lockouts $lockout)
+    public function edit($locale, Lockouts $lockout)
     {
-
+        $data = $this->getDependencies();
+        return view('lockouts.edit', $data + compact('lockout'));
     }
 
     public function update(Request $request, $locale, Lockouts $lockout)
     {
+        $validated = $request->validate([
+           'equipment_id' => 'required|string|max:255',
+            'equipment_description' => 'required|string|max:255',
+            'equipment_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'equipment_location' => 'required|string|max:255',
+            'code' => 'required|string|max:255',
+            'version' => 'required|string|max:255',
+            'title' => 'required|string|max:255',
+            'department_id' => 'required|exists:departments,id',
+            'sub_department_id' => 'required|exists:subdepartments,id',
+            'location_id' => 'required|exists:locations,id',
+        ]);
 
+        if($validated) {
+            if ($request->hasFile('equipment_image')) {
+                $equipment_image = $request->file('equipment_image');
+
+                if ($equipment_image->isValid()) {
+                    if ($lockout->equipment_image && $lockout->equipment_image !== Lockouts::DEFAULT_IMAGE) {
+                        Storage::delete(Lockouts::STORAGE . '/' . $lockout->equipment_image);
+                    }
+
+                    $imageName = time() . '_' . $equipment_image->getClientOriginalName();
+                    $equipment_image->storeAs(Lockouts::STORAGE, $imageName);
+                    $lockout->equipment_image = $imageName;
+                } else {
+                    return back()->withErrors(['equipment_image' => 'L\'image de la fiche n\'est pas valide.'])->withInput();
+                }
+            }
+
+            $lockout->update($validated);
+        }
+
+
+
+        return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.update_lockout_success'));
     }
 
-    public function show(Lockouts $lockout)
+    public function show($locale, Lockouts $lockout)
     {
-
+        return view('lockouts.show', compact('lockout'));
     }
 
-    public function destroy(Lockouts $lockout)
+    public function destroy($locale, Lockouts $lockout)
     {
-
+        $lockout->delete();
+        return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.delete_lockout_success'));
     }
 
+    private function getDependencies()
+    {
+        return [
+            'departments' => Department::where('company_id', auth()->user()->company_id)->get(),
+            'subDepartments' => Subdepartment::where('company_id', auth()->user()->company_id)->get(),
+            'locations' => Location::where('company_id', auth()->user()->company_id)->get()
+        ];
+    }
 }
