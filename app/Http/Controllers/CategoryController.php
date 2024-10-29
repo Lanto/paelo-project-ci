@@ -26,7 +26,7 @@ class CategoryController extends Controller
             'cat_name' => 'required|string|max:60',
             'cat_num' => 'required|string|max:6',
             'new_name' => 'required|string|max:60',
-            'image' => 'nullable|image|max:2048',
+            'image' => 'nullable|image|max:20048',
             'video_fr' => 'nullable|mimes:mp4,mov,ogg,qt|max:20000',
             'video_en' => 'nullable|mimes:mp4,mov,ogg,qt|max:20000',
         ]);
@@ -72,7 +72,7 @@ class CategoryController extends Controller
             'cat_name' => 'required|string|max:60',
             'cat_num' => 'required|string|max:6',
             'new_name' => 'required|string|max:60',
-            'image' => 'nullable|image|max:5048',
+            'image' => 'nullable|image|max:20048',
             'video_fr' => 'nullable|mimes:mp4,mov,ogg,qt|max:50000',
             'video_en' => 'nullable|mimes:mp4,mov,ogg,qt|max:50000',
         ]);

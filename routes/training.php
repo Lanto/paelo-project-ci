@@ -1,9 +1,11 @@
 <?php
 
 use App\Http\Controllers\AppController;
+use App\Http\Controllers\PDFController;
 use App\Http\Controllers\Training\ActivityController;
 use App\Http\Controllers\Training\ActivityPresentielController;
 use App\Http\Controllers\Training\AnswerController;
+use App\Http\Controllers\Training\UserAssignController;
 use App\Http\Controllers\Training\AssignedTrainingController;
 use App\Http\Controllers\Training\FormController;
 use App\Http\Controllers\Training\FormFieldController;
@@ -19,7 +21,8 @@ use App\Http\Controllers\Training\TrainingCostTypeController;
 use App\Http\Controllers\Training\TrainingLevelController;
 use App\Http\Controllers\Training\TrainingDemandController;
 use App\Http\Controllers\Training\UserFormController;
-use App\Models\AssignedTraining;
+use App\Http\Controllers\Training\UserReportController;
+use App\Http\Controllers\Training\UserTrainingController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
@@ -48,6 +51,12 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('presentiel.destroy-user-form');
         Route::delete('/delete_file/{filename}', [PresentielController::class, 'delete_file'])
             ->name('presentiel.file.delete');
+    });
+
+    Route::prefix('assign-groups')->group(function () 
+    {
+        Route::get('/', [UserAssignController::class, 'groups'])
+            ->name('assign-groups.list');
     });
 
     Route::prefix('activity-presentiel')->group(function () 
@@ -94,22 +103,66 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('assigned-training.get');
     });
 
+    Route::prefix('assign-users')->group(function () 
+    {
+        Route::get('/', [UserAssignController::class, 'users'])
+            ->name('assign-users.list');
+        Route::get('/view/{id}', [UserAssignController::class, 'view'])
+            ->name('assign-users.view');
+    });
+
+    Route::prefix('user-training')->group(function () 
+    {
+        Route::get('/create/{user_id}/{category_id}', [UserTrainingController::class, 'create'])
+            ->name('user-training.create');
+        Route::post('/create', [UserTrainingController::class, 'store'])
+            ->name('user-training.store');
+        Route::get('/create-group/{user_id}/{category_id}', [UserTrainingController::class, 'create_group'])
+            ->name('user-training.create-group');
+        Route::get('/create-job-itinerary/{user_id}/{category_id}', [UserTrainingController::class, 'create_job_itinerary'])
+            ->name('user-training.create-job-itinerary');
+        Route::get('/create-department/{user_id}/{category_id}', [UserTrainingController::class, 'create_department'])
+            ->name('user-training.create-department');
+        Route::post('/create-other', [UserTrainingController::class, 'store_other'])
+            ->name('user-training.store-other');
+        Route::get('/view/{id}', [UserTrainingController::class, 'view'])
+            ->name('user-training.view');
+        Route::delete('/', [UserTrainingController::class, 'destroy'])
+            ->name('user-training.destroy');
+        Route::get('/view-attestation/{id}', [PDFController::class, 'user_training_attestation'])
+            ->name('user-training.view-attestation');
+    });
+    
     Route::prefix('user-form')->group(function () 
     {
-        Route::get('/create/{assigned_training_id}', [UserFormController::class, 'create'])
-            ->name('user-form.create-form');
+        Route::get('/create/presentiel/{assigned_training_id}', [UserFormController::class, 'create_presentiel'])
+            ->name('user-form.create-presentiel');
+        Route::get('/create/{user_id}/{category_id}', [UserFormController::class, 'create'])
+            ->name('user-form.create');
         Route::get('/view/{assigned_training_id}', [UserFormController::class, 'view'])
             ->name('user-form.view-form');
         Route::get('/edit/{assigned_training_id}', [UserFormController::class, 'edit'])
             ->name('user-form.edit-form');
+        Route::post('/presentiel', [UserFormController::class, 'store_presentiel'])
+            ->name('user-form.store-presentiel');
         Route::post('/', [UserFormController::class, 'store'])
             ->name('user-form.store');
-        Route::delete('/{form_id}', [UserFormController::class, 'destroy'])
+        Route::delete('/', [UserFormController::class, 'destroy'])
             ->name('user-form.destroy');
         Route::get('/presentiel/{presentiel_id}/{user_id}', [UserFormController::class, 'edit'])
             ->name('user-form.presentiel');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('user-form.get');
+    });
+
+    Route::prefix('user-report')->group(function () 
+    {
+        Route::get('/create/{user_id}/{category_id}', [UserReportController::class, 'create'])
+            ->name('user-report.create');
+        Route::post('/', [UserReportController::class, 'store'])
+            ->name('user-report.store');
+        Route::delete('/', [UserReportController::class, 'destroy'])
+            ->name('user-report.destroy');
     });
 
     Route::prefix('training')->group(function () 
@@ -134,6 +187,10 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.module.select');
         Route::delete('/delete_file/{filename}', [TrainingController::class, 'delete_file'])
             ->name('training.file.delete');
+        Route::post('/disable', [TrainingController::class, 'disable'])
+            ->name('training.disable');
+        Route::post('/enable', [TrainingController::class, 'enable'])
+            ->name('training.enable');
     });
 
     Route::prefix('form')->group(function () 
@@ -333,4 +390,5 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
         Route::delete('/', [TrainingDemandController::class, 'destroy'])
             ->name('training-demand.destroy');
     });
+
 });

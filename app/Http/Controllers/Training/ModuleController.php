@@ -91,13 +91,18 @@ class ModuleController extends Controller
      */
     public function view(Request $request)
     {
+        $training_id = $request->training_id;
+
         $module = Module::find($request->id);
-        $data['module'] = $module;
-        $data['training_id'] = $request->training_id;
         if ($module) 
         {
             $this->check_company($module);
             
+            $training = Training::find($training_id);
+
+            $data['module'] = $module;
+            $data['training_id'] = $training_id;
+            $data['training'] = $training;
             $data['tasks'] = $module->tasks;
 
             $documents = $this->unserialize($module->documents);   
@@ -108,6 +113,7 @@ class ModuleController extends Controller
         {
             $this->not_found();
         }
+
         return view('training.module.view', $data);
     }
 }

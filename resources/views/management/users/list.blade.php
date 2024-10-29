@@ -54,7 +54,7 @@ th, td {
                         <tr>
                             <th class="sticky-search-button">#</th>
                             <th class="sticky-search-button">{{ __('users.actions') }}</th>
-                            <th>{{ __('users.id_matricule_num') }}</th>
+                           <!-- <th>{{ __('users.id_matricule_num') }}</th> !-->
                             <th>{{ __('users.first_name') }}</th>
                             <th>{{ __('users.last_name') }}</th>
                             <th>{{ __('users.username') }}</th>
@@ -100,7 +100,7 @@ th, td {
                                         </svg>
                                 </a>
                             </td>
-                            <td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->ref }}</a></td>
+                            <!--<td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->ref }}</a></td>!-->
                             <td>{{ $user->fname }}</td>
                             <td>{{ $user->lname }}</td>
                             <td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->username }}</a></td>

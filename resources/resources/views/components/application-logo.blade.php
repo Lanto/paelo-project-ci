@@ -1,0 +1,1 @@
+<img src="assets/images/logo.svg" alt="" width="100px" srcset="">

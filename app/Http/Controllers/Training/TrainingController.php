@@ -14,9 +14,12 @@ use App\Models\Report;
 use App\Models\RList;
 use App\Models\Signer;
 use App\Models\Subdepartment;
+use App\Models\TrackRecord;
+use App\Models\TrackRecordAnswer;
 use App\Models\Training;
 use App\Models\TrainingLevel;
 use App\Models\TrainingResult;
+use App\Models\UserTraining;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
@@ -342,5 +345,113 @@ class TrainingController extends Controller
         {
             return redirect()->route('training.index', $locale)->with('error', __('message.error_deleting'));
         }
+    }
+
+    /**
+     * disable
+     */
+    public function disable(Request $request, $locale)
+    {
+        $training_id = $request->input('training_id');
+        $training = Training::find($training_id);
+        
+        if ($training)
+        {
+            $training->disable = 1;
+            $training->save();
+
+            return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * enable
+     */
+    public function enable(Request $request, $locale)
+    {
+        $training_id = $request->input('training_id');
+        $training = Training::find($training_id);
+        
+        if ($training)
+        {
+            $training->disable = 0;
+            $training->save();
+
+            $tasks = [];
+            foreach ($training->modules as $module)
+            {
+                foreach ($module->tasks as $task)
+                {
+                    $tasks[$task->id] = ['task' => $task, 'module' => $module];
+                }
+            }
+
+            $tasks_new = $tasks;
+            $user_trainings = UserTraining::where('training_id', $training->id)->get();
+            foreach ($user_trainings as $user_training)
+            {
+                foreach ($user_training->track_records as $track_record)
+                {
+                    $task_id = $track_record->task->id;
+                    unset($tasks_new[$task_id]);
+                }
+
+                foreach ($tasks_new as $task_id => $task)
+                {
+                    $module = $task['module'];
+                    $task = $task['task'];
+                    $this->create_track_record($user_training, $module, $task);
+                }
+            }
+            
+            return redirect()->route('training.index', [$locale])->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * create_track_record
+     */
+    protected function create_track_record($user_training, $module, $task)
+    {
+        $track_record = new TrackRecord();
+        $track_record->user_training_id = $user_training->id;
+        $track_record->module_id = $module->id;
+        $track_record->module_order = $module->pivot->order;
+        $track_record->module_name = $module->name;
+        $track_record->task_id = $task->id;
+        $track_record->task_order = $task->order;
+        $track_record->task_title = $task->title;
+        $track_record->task_data_path = $task->data_path;
+        $track_record->data_type = $task->data_type;
+        $track_record->trainee = 0;
+        $track_record->instructor = 0;
+        $track_record->supervisor = 0;
+        $track_record->question = $task->question;
+        $track_record->answer_type = $task->answer_type;
+        $track_record->answer_points = -1;
+        $track_record->task_duration = $task->duration;
+        $track_record->save();
+
+        foreach ($task->answers as $answer)
+        {
+            $track_record_answer = new TrackRecordAnswer();
+            $track_record_answer->track_record_id = $track_record->id;
+            $track_record_answer->answer = $answer->answer;
+            $track_record_answer->correct = $answer->correct;
+            $track_record_answer->feedback = $answer->feedback;
+            $track_record_answer->filename = $answer->filename;
+            $track_record_answer->filepath = $answer->filepath;
+            $track_record_answer->save();
+        }
+
+        return $track_record;
     }
 }

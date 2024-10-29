@@ -1,0 +1,94 @@
+<?php
+
+use App\Http\Controllers\Lockouts\DeviceIconsController;
+use App\Http\Controllers\Lockouts\EnergiesController;
+use App\Http\Controllers\Lockouts\InstructionsController;
+use App\Http\Controllers\Lockouts\LockoutsController;
+use App\Http\Controllers\Lockouts\MechanismsController;
+use App\Http\Controllers\Lockouts\NotesController;
+use App\Http\Controllers\Lockouts\PositionsController;
+use App\Http\Controllers\Lockouts\TradeController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth', 'access')->group(function () {
+    // user
+    Route::prefix('{locale}')->group(function () {
+        Route::prefix('/lockouts')->group(function () {
+            Route::get('', [LockoutsController::class, 'index'])->name('lockouts.index');
+            Route::get('/download-pdf', [LockoutsController::class, 'downloadPdf'])->name('lockouts.download-pdf');
+        });
+
+
+        Route::prefix('/mechanisms')->group(function () {
+            Route::get('', [MechanismsController::class, 'index'])->name('mechanisms.index');
+            Route::get('/create', [MechanismsController::class, 'create'])->name('mechanisms.create');
+            Route::get('/show/{mechanisms}', [MechanismsController::class, 'show'])->name('mechanisms.show');
+            Route::get('/edit/{mechanisms}', [MechanismsController::class, 'edit'])->name('mechanisms.edit');
+            Route::put('/update/{mechanisms}', [MechanismsController::class, 'update'])->name('mechanisms.update');
+            Route::post('/store', [MechanismsController::class, 'store'])->name('mechanisms.store');
+            Route::delete('/destroy/{mechanisms}', [MechanismsController::class, 'destroy'])->name('mechanisms.destroy');
+        });
+
+        Route::prefix('/notes')->group(function () {
+            Route::get('', [NotesController::class, 'index'])->name('notes.index');
+            Route::get('/create', [NotesController::class, 'create'])->name('notes.create');
+            Route::get('/show/{note}', [NotesController::class, 'show'])->name('notes.show');
+            Route::get('/edit/{note}', [NotesController::class, 'edit'])->name('notes.edit');
+            Route::put('/update/{note}', [NotesController::class, 'update'])->name('notes.update');
+            Route::post('/store', [NotesController::class, 'store'])->name('notes.store');
+            Route::delete('/destroy/{note}', [NotesController::class, 'destroy'])->name('notes.destroy');
+        });
+
+        Route::prefix('/trades')->group(function () {
+            Route::get('', [TradeController::class, 'index'])->name('trades.index');
+            Route::get('/create', [TradeController::class, 'create'])->name('trades.create');
+            Route::get('/show/{trade}', [TradeController::class, 'show'])->name('trades.show');
+            Route::get('/edit/{trade}', [TradeController::class, 'edit'])->name('trades.edit');
+            Route::put('/update/{trade}', [TradeController::class, 'update'])->name('trades.update');
+            Route::post('/store', [TradeController::class, 'store'])->name('trades.store');
+            Route::delete('/destroy/{trade}', [TradeController::class, 'destroy'])->name('trades.destroy');
+        });
+
+        Route::prefix('/energies')->group(function () {
+            Route::get('', [EnergiesController::class, 'index'])->name('energies.index');
+            Route::get('/create', [EnergiesController::class, 'create'])->name('energies.create');
+            Route::get('/show/{energy}', [EnergiesController::class, 'show'])->name('energies.show');
+            Route::get('/edit/{energy}', [EnergiesController::class, 'edit'])->name('energies.edit');
+            Route::put('/update/{energy}', [EnergiesController::class, 'update'])->name('energies.update');
+            Route::post('/store', [EnergiesController::class, 'store'])->name('energies.store');
+            Route::delete('/destroy/{energy}', [EnergiesController::class, 'destroy'])->name('energies.destroy');
+        });
+
+        Route::prefix('/positions')->group(function () {
+            Route::get('', [PositionsController::class, 'index'])->name('positions.index');
+            Route::get('/create', [PositionsController::class, 'create'])->name('positions.create');
+            Route::get('/show/{position}', [PositionsController::class, 'show'])->name('positions.show');
+            Route::get('/edit/{position}', [PositionsController::class, 'edit'])->name('positions.edit');
+            Route::put('/update/{position}', [PositionsController::class, 'update'])->name('positions.update');
+            Route::post('/store', [PositionsController::class, 'store'])->name('positions.store');
+            Route::delete('/destroy/{position}', [PositionsController::class, 'destroy'])->name('positions.destroy');
+        });
+
+        Route::prefix('/instructions')->group(function () {
+            Route::get('', [InstructionsController::class, 'index'])->name('instructions.index');
+            Route::get('/create', [InstructionsController::class, 'create'])->name('instructions.create');
+            Route::get('/show/{instruction}', [InstructionsController::class, 'show'])->name('instructions.show');
+            Route::get('/edit/{instruction}', [InstructionsController::class, 'edit'])->name('instructions.edit');
+            Route::put('/update/{instruction}', [InstructionsController::class, 'update'])->name('instructions.update');
+            Route::post('/store', [InstructionsController::class, 'store'])->name('instructions.store');
+            Route::delete('/destroy/{instruction}', [InstructionsController::class, 'destroy'])->name('instructions.destroy');
+        });
+
+        Route::prefix('/device_icons')->group(function () {
+            Route::get('', [DeviceIconsController::class, 'index'])->name('device_icons.index');
+            Route::get('/create', [DeviceIconsController::class, 'create'])->name('device_icons.create');
+            Route::get('/show/{deviceIcon}', [DeviceIconsController::class, 'show'])->name('device_icons.show');
+            Route::get('/edit/{deviceIcon}', [DeviceIconsController::class, 'edit'])->name('device_icons.edit');
+            Route::put('/update/{deviceIcon}', [DeviceIconsController::class, 'update'])->name('device_icons.update');
+            Route::post('/store', [DeviceIconsController::class, 'store'])->name('device_icons.store');
+            Route::delete('/destroy/{deviceIcon}', [DeviceIconsController::class, 'destroy'])->name('device_icons.destroy');
+        });
+    });
+});
+
+

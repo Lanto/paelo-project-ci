@@ -144,7 +144,7 @@
                     <i class="ti ti-arrow-back-up fs-4"></i>
                     {{ __("app.back") }}
                 </a>
-                <a href="{{ route('training.index', [$locale]) . '#' . $category->code }}" class="btn btn-success ms-6">
+                <a href="#" class="btn btn-success ms-6" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-enable" onclick="open_dialig_enable(this)">
                     <i class="ti ti-clipboard-check fs-4"></i>
                     {{ __('app.enable_training_and_go_to_trainings') }}
                 </a>
@@ -373,5 +373,7 @@
         $("#table#training-module-list tbody").disableSelection();
     });
 </script>
+
+@include('lib.training-confirm-dialog')
 
 @endsection

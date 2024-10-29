@@ -1,0 +1,129 @@
+<div class="tab-pane fade" id="pills-notifications" role="tabpanel" aria-labelledby="pills-notifications-tab" tabindex="0">
+    <div class="row justify-content-center">
+        <div class="main-content container-fluid">
+            <section class="section">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-4 d-flex align-items-center  gap-6">
+                                <a href="{{ route('assign-users.view', [$locale, $user->id]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                    {{ __('users.edit_user_trainings') }}
+                                </a>
+                                <br>
+                                <a href="#" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-trainee">
+                                    {{ __('app.download') }}
+                                </a>
+                            </div>
+                            <div class="col-md-2 text-end">
+                                <h4 class="mb-4 card-title">{{ __('app.legend') }} : </h4>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <button type="button" class="btn d-flex bg-success-subtle w-100 d-block text-success ">
+                                            {{ __('users.completed_trainings') }}
+                                            <span class="badge ms-auto text-bg-success">{{ 0 }}</span>
+                                        </button>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger ">
+                                            {{ __('users.not_completed_trainings') }}
+                                            <span class="badge ms-auto text-bg-danger">{{ 0 }}</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                @php
+                $color_disable_training = "--bs-table-bg: pink;";
+                $color_paid_training = "";
+                $color_immutable_training = "--bs-table-bg: #c5fcc8;";
+                @endphp
+
+                <!-- online_training_and_evaluation -->
+                @php
+                $category_id = 1;
+                $training_name = "online_training_and_evaluation";
+                $training_iconify_icon = "healthicons:i-training-class-outline";
+                $user_trainings = $user_trainings_1;
+                @endphp
+                @include("training.user-assign.training-list")
+
+                <!-- online_reading_procedures -->
+                @php
+                $category_id = 2;
+                $training_name = "online_reading_procedures";
+                $training_iconify_icon = "ant-design:delivered-procedure-outlined";
+                $user_trainings = $user_trainings_2;
+                @endphp
+                @include("training.user-assign.training-list")
+
+                <!-- interactive_apprentice_booklet -->
+                @php
+                $category_id = 3;
+                $training_name = "interactive_apprentice_booklet";
+                $training_iconify_icon = "lucide:notebook";
+                $user_trainings = $user_trainings_3;
+                @endphp
+                @include("training.user-assign.training-list")
+
+                <!-- interactive_survey -->
+                @php
+                $category_id = 4;
+                $training_name = "interactive_survey";
+                $training_iconify_icon = "fluent-mdl2:survey-questions";
+                $user_trainings = $user_trainings_4;
+                @endphp
+                @include("training.user-assign.training-list")
+
+                <!-- personal_survey -->
+                @php
+                $category_id = 5;
+                $training_name = "personal_survey";
+                $training_iconify_icon = "wpf:survey";
+                $user_trainings = $user_trainings_5;
+                @endphp
+                @include("training.user-assign.training-list")
+
+                <!-- inspection_of_equipment_in_3d -->
+                @php
+                $category_id = 6;
+                $training_name = "inspection_of_equipment_in_3d";
+                $training_iconify_icon = "tdesign:map-3d";
+                $user_trainings = $user_trainings_6;
+                @endphp
+                @include("training.user-assign.training-list")
+
+                <!-- form -->
+                @php
+                $category_id = 7;
+                $training_name = "form";
+                $training_iconify_icon = "fluent:notepad-edit-16-regular";
+                $user_forms = $user_forms_7;
+                @endphp
+                @include("training.user-assign.form-list")
+
+                <!-- reports -->
+                @php
+                $category_id = 8;
+                $training_name = "reports";
+                $training_iconify_icon = "mdi:report-multiple";
+                $user_reports = $user_reports;
+                @endphp
+                @include("training.user-assign.report-list")
+
+                <!-- work_card -->
+                @php
+                $category_id = 9;
+                $training_name = "work_card";
+                $training_iconify_icon = "entypo:v-card";
+                $user_forms = $user_forms_9;
+                @endphp
+                @include("training.user-assign.form-list")
+            </section>
+        </div>
+    </div>
+</div>

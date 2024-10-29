@@ -21,6 +21,7 @@ class CompetencyUserController extends Controller
     {
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
+            ->orderBy('id', 'asc') // Tri par le prénom de l'utilisateur
             ->get();
         $competencies = Competency::all();
         $services = TrainingService::all();

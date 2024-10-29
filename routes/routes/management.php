@@ -1,0 +1,201 @@
+<?php
+
+use App\Http\Controllers\User\UserController;
+use App\Http\Controllers\Clasify_Organise\EmployerController;
+use App\Http\Controllers\Clasify_Organise\LocationController;
+use App\Http\Controllers\Clasify_Organise\TraininglocationController;
+use App\Http\Controllers\Clasify_Organise\DepartmentController;
+use App\Http\Controllers\Clasify_Organise\SubdepartmentController;
+use App\Http\Controllers\Clasify_Organise\WorkController;
+use App\Http\Controllers\Clasify_Organise\SectionController;
+use App\Http\Controllers\Clasify_Organise\TeamController;
+use App\Http\Controllers\Clasify_Organise\EmployeCategoryController;
+use App\Http\Controllers\Clasify_Organise\PlaceOfBirthController;
+use App\Http\Controllers\Clasify_Organise\PortOfRegistryController;
+use App\Http\Controllers\Competency_Cards\CompetencyCardsController;
+use App\Http\Controllers\Competency_Cards\CompetencyUserController;
+use App\Http\Controllers\Competency_Cards\CompetencyServiceController;
+use App\Http\Controllers\Competency_Cards\CompetencyCardsRequestController;
+use App\Http\Controllers\Competency_Cards\CompetencyUserViewController;
+
+use Illuminate\Support\Facades\Route;
+
+
+// users
+Route::middleware('auth', 'access')->group(function () {
+    // user
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/users/list/{is_temporary}', [UserController::class, 'index'])->name('users.index');
+        Route::get('/management/users/list/', [UserController::class, 'list'])->name('users.list');
+        Route::post('/management/users/search', [UserController::class, 'search'])->name('users.search');
+        Route::get('/management/users/view/{id}', [UserController::class, 'view'])->name('users.view');
+        Route::get('/management/users/edit/{id}', [UserController::class, 'edit'])->name('users.edit');
+        Route::get('/management/users/create', [UserController::class, 'create'])->name('users.create');
+        Route::post('/management/users/save', [UserController::class, 'store'])->name('users.store');
+        Route::put('/management/users/{id}', [UserController::class, 'update'])->name('users.update');
+        Route::delete('/management/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
+    });
+
+
+    // EMPLOYER
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/employers', [EmployerController::class, 'index'])->name('employer.index');
+        Route::get('/management/clasify_and_organise/employers/create', [EmployerController::class, 'create'])->name('employer.create');
+        Route::post('/management/clasify_and_organise/employers', [EmployerController::class, 'store'])->name('employer.store');
+        Route::get('/management/clasify_and_organise/employers/{id}/edit', [EmployerController::class, 'edit'])->name('employer.edit');
+        Route::put('/management/clasify_and_organise/employers/{id}', [EmployerController::class, 'update'])->name('employer.update');
+        Route::delete('/management/clasify_and_organise/employers/{id}', [EmployerController::class, 'destroy'])->name('employer.destroy');
+    });
+    // Location_division
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/location_division', [LocationController::class, 'index'])->name('location.index');
+        Route::get('/management/clasify_and_organise/location_division/create', [LocationController::class, 'create'])->name('location.create');
+        Route::post('/management/clasify_and_organise/location_division', [LocationController::class, 'store'])->name('location.store');
+        Route::get('/management/clasify_and_organise/location_division/{id}/edit', [LocationController::class, 'edit'])->name('location.edit');
+        Route::put('/management/clasify_and_organise/location_division/{id}', [LocationController::class, 'update'])->name('location.update');
+        Route::delete('/management/clasify_and_organise/location_division/{id}', [LocationController::class, 'destroy'])->name('location.destroy');
+    });
+
+    // Training Location
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/training_locations', [TraininglocationController::class, 'index'])->name('training_location.index');
+        Route::get('/management/clasify_and_organise/training_locations/create', [TraininglocationController::class, 'create'])->name('training_location.create');
+        Route::post('/management/clasify_and_organise/training_locations', [TraininglocationController::class, 'store'])->name('training_location.store');
+        Route::get('/management/clasify_and_organise/training_locations/{id}/edit', [TraininglocationController::class, 'edit'])->name('training_location.edit');
+        Route::put('/management/clasify_and_organise/training_locations/{id}', [TraininglocationController::class, 'update'])->name('training_location.update');
+        Route::delete('/management/clasify_and_organise/training_locations/{id}', [TraininglocationController::class, 'destroy'])->name('training_location.destroy');
+    });
+
+    // Departement
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/departments', [DepartmentController::class, 'index'])->name('department.index');
+        Route::get('/management/clasify_and_organise/departments/create', [DepartmentController::class, 'create'])->name('department.create');
+        Route::post('/management/clasify_and_organise/departments', [DepartmentController::class, 'store'])->name('department.store');
+        Route::get('/management/clasify_and_organise/departments/{id}/edit', [DepartmentController::class, 'edit'])->name('department.edit');
+        Route::put('/management/clasify_and_organise/departments/{id}', [DepartmentController::class, 'update'])->name('department.update');
+        Route::delete('/management/clasify_and_organise/departments/{id}', [DepartmentController::class, 'destroy'])->name('department.destroy');
+    });
+    // Subdepartement
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/sub_departments', [SubdepartmentController::class, 'index'])->name('subdepartment.index');
+        Route::get('/management/clasify_and_organise/sub_departments/create', [SubdepartmentController::class, 'create'])->name('subdepartment.create');
+        Route::post('/management/clasify_and_organise/sub_departments', [SubdepartmentController::class, 'store'])->name('subdepartment.store');
+        Route::get('/management/clasify_and_organise/sub_departments/{id}/edit', [SubdepartmentController::class, 'edit'])->name('subdepartment.edit');
+        Route::put('/management/clasify_and_organise/sub_departments/{id}', [SubdepartmentController::class, 'update'])->name('subdepartment.update');
+        Route::delete('/management/clasify_and_organise/sub_departments/{id}', [SubdepartmentController::class, 'destroy'])->name('subdepartment.destroy');
+    });
+    // Jobs/works
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/jobs', [WorkController::class, 'index'])->name('work.index');
+        Route::get('/management/clasify_and_organise/jobs/create', [WorkController::class, 'create'])->name('work.create');
+        Route::post('/management/clasify_and_organise/jobs', [WorkController::class, 'store'])->name('work.store');
+        Route::get('/management/clasify_and_organise/jobs/{id}/edit', [WorkController::class, 'edit'])->name('work.edit');
+        Route::put('/management/clasify_and_organise/jobs/{id}', [WorkController::class, 'update'])->name('work.update');
+        Route::delete('/management/clasify_and_organise/jobs/{id}', [WorkController::class, 'destroy'])->name('work.destroy');
+    });
+    // Sections
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/sections', [SectionController::class, 'index'])->name('section.index');
+        Route::get('/management/clasify_and_organise/sections/create', [SectionController::class, 'create'])->name('section.create');
+        Route::post('/management/clasify_and_organise/sections', [SectionController::class, 'store'])->name('section.store');
+        Route::get('/management/clasify_and_organise/sections/{id}/edit', [SectionController::class, 'edit'])->name('section.edit');
+        Route::put('/management/clasify_and_organise/sections/{id}', [SectionController::class, 'update'])->name('section.update');
+        Route::delete('/management/clasify_and_organise/sections/{id}', [SectionController::class, 'destroy'])->name('section.destroy');
+    });
+
+    // Teams
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/teams', [TeamController::class, 'index'])->name('team.index');
+        Route::get('/management/clasify_and_organise/teams/create', [TeamController::class, 'create'])->name('team.create');
+        Route::post('/management/clasify_and_organise/teams', [TeamController::class, 'store'])->name('team.store');
+        Route::get('/management/clasify_and_organise/teams/{id}/edit', [TeamController::class, 'edit'])->name('team.edit');
+        Route::put('/management/clasify_and_organise/teams/{id}', [TeamController::class, 'update'])->name('team.update');
+        Route::delete('/management/clasify_and_organise/teams/{id}', [TeamController::class, 'destroy'])->name('team.destroy');
+    });
+
+    // Employe Category
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/employee_categories', [EmployeCategoryController::class, 'index'])->name('employecategory.index');
+        Route::get('/management/clasify_and_organise/employee_categories/create', [EmployeCategoryController::class, 'create'])->name('employecategory.create');
+        Route::post('/management/clasify_and_organise/employee_categories', [EmployeCategoryController::class, 'store'])->name('employecategory.store');
+        Route::get('/management/clasify_and_organise/employee_categories/{id}/edit', [EmployeCategoryController::class, 'edit'])->name('employecategory.edit');
+        Route::put('/management/clasify_and_organise/employee_categories/{id}', [EmployeCategoryController::class, 'update'])->name('employecategory.update');
+        Route::delete('/management/clasify_and_organise/employee_categories/{id}', [EmployeCategoryController::class, 'destroy'])->name('employecategory.destroy');
+    });
+
+    // Place Of Birth
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/place_of_birth', [PlaceOfBirthController::class, 'index'])->name('placeofbirth.index');
+        Route::get('/management/clasify_and_organise/place_of_birth/create', [PlaceOfBirthController::class, 'create'])->name('placeofbirth.create');
+        Route::post('/management/clasify_and_organise/place_of_birth', [PlaceOfBirthController::class, 'store'])->name('placeofbirth.store');
+        Route::get('/management/clasify_and_organise/place_of_birth/{id}/edit', [PlaceOfBirthController::class, 'edit'])->name('placeofbirth.edit');
+        Route::put('/management/clasify_and_organise/place_of_birth/{id}', [PlaceOfBirthController::class, 'update'])->name('placeofbirth.update');
+        Route::delete('/management/clasify_and_organise/place_of_birth/{id}', [PlaceOfBirthController::class, 'destroy'])->name('placeofbirth.destroy');
+    });
+
+    // Port of Registry
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/port_of_registry', [PortOfRegistryController::class, 'index'])->name('portofregistry.index');
+        Route::get('/management/clasify_and_organise/port_of_registry/create', [PortOfRegistryController::class, 'create'])->name('portofregistry.create');
+        Route::post('/management/clasify_and_organise/port_of_registry', [PortOfRegistryController::class, 'store'])->name('portofregistry.store');
+        Route::get('/management/clasify_and_organise/port_of_registry/{id}/edit', [PortOfRegistryController::class, 'edit'])->name('portofregistry.edit');
+        Route::put('/management/clasify_and_organise/port_of_registry/{id}', [PortOfRegistryController::class, 'update'])->name('portofregistry.update');
+        Route::delete('/management/clasify_and_organise/port_of_registry/{id}', [PortOfRegistryController::class, 'destroy'])->name('portofregistry.destroy');
+    });
+
+    // competency_cards
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/competency_cards/competency_cards', [CompetencyCardsController::class, 'list'])->name('competency.list');
+        Route::get('/management/competency_cards/competency', [CompetencyCardsController::class, 'index'])->name('competency.index');
+        Route::get('/management/competency_cards/competency/create', [CompetencyCardsController::class, 'create'])->name('competency.create');
+        Route::post('/management/competency_cards/competency', [CompetencyCardsController::class, 'store'])->name('competency.store');
+        Route::get('/management/competency_cards/competency/{id}/edit', [CompetencyCardsController::class, 'edit'])->name('competency.edit');
+        Route::put('/management/competency_cards/competency/{id}', [CompetencyCardsController::class, 'update'])->name('competency.update');
+        Route::delete('/management/competency_cards/competency/{id}', [CompetencyCardsController::class, 'destroy'])->name('competency.destroy');
+        Route::get('/management/competency_cards/competencyuser', [CompetencyCardsController::class, 'createusercompetency'])->name('competency.createusercompetency');
+    });
+    
+    // competency_user
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/competency_cards/competency_user/list', [CompetencyUserController::class, 'list'])->name('competencyuser.list');
+        Route::get('/management/competency_cards/competency_user', [CompetencyUserController::class, 'index'])->name('competencyuser.index');
+        Route::get('/management/competency_cards/competency_user/create', [CompetencyUserController::class, 'create'])->name('competencyuser.create');
+        Route::post('/management/competency_cards/competency_user', [CompetencyUserController::class, 'store'])->name('competencyuser.store');
+        Route::get('/management/competency_cards/competency_user/{id}/edit', [CompetencyUserController::class, 'edit'])->name('competencyuser.edit');
+        Route::put('/management/competency_cards/competency_user/{id}', [CompetencyUserController::class, 'update'])->name('competencyuser.update');
+        Route::delete('/management/competency_cards/competency_user/{id}', [CompetencyUserController::class, 'destroy'])->name('competencyuser.destroy');
+    });
+
+    // competency_service(Training_service)
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/competency_cards/services/list', [CompetencyServiceController::class, 'list'])->name('competencyservice.list');
+        Route::get('/management/competency_cards/services', [CompetencyServiceController::class, 'index'])->name('competencyservice.index');
+        Route::get('/management/competency_cards/services/create', [CompetencyServiceController::class, 'create'])->name('competencyservice.create');
+        Route::post('/management/competency_cards/services', [CompetencyServiceController::class, 'store'])->name('competencyservice.store');
+        Route::get('/management/competency_cards/services/{id}/edit', [CompetencyServiceController::class, 'edit'])->name('competencyservice.edit');
+        Route::put('/management/competency_cards/services/{id}', [CompetencyServiceController::class, 'update'])->name('competencyservice.update');
+        Route::delete('/management/competency_cards/services/{id}', [CompetencyServiceController::class, 'destroy'])->name('competencyservice.destroy');
+    });
+
+    // competency_cards_Request
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/competency_cards/competency_card_requests', [CompetencyCardsRequestController::class, 'list'])->name('competencycardrequests.list');
+        Route::get('/management/competency_cards/competency_card_requests', [CompetencyCardsRequestController::class, 'index'])->name('competencycardrequests.index');
+        Route::get('/management/competency_cards/competency_card_requests/create', [CompetencyCardsRequestController::class, 'create'])->name('competencycardrequests.create');
+        Route::post('/management/competency_cards/competency_card_requests', [CompetencyCardsRequestController::class, 'store'])->name('competencycardrequests.store');
+        Route::get('/management/competency_cards/competency_card_requests/{id}/edit', [CompetencyCardsRequestController::class, 'edit'])->name('competencycardrequests.edit');
+        Route::put('/management/competency_cards/competency_card_requests/{id}', [CompetencyCardsRequestController::class, 'update'])->name('competencycardrequests.update');
+        Route::delete('/management/competency_cards/competency_card_requests/{id}', [CompetencyCardsRequestController::class, 'destroy'])->name('competencycardrequests.destroy');
+    });
+
+    // competency_cards_Request
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/competency_cards/competency_view', [CompetencyUserViewController::class, 'list'])->name('competencyview.list');
+        Route::get('/management/competency_cards/competency_view', [CompetencyUserViewController::class, 'index'])->name('competencyview.index');
+        Route::get('/management/competency_cards/competency_view/create', [CompetencyUserViewController::class, 'create'])->name('competencyview.create');
+        Route::post('/management/competency_cards/competency_view', [CompetencyUserViewController::class, 'store'])->name('competencyview.store');
+        Route::get('/management/competency_cards/competency_view/{id}/edit', [CompetencyUserViewController::class, 'edit'])->name('competencyview.edit');
+        Route::put('/management/competency_cards/competency_view/{id}', [CompetencyUserViewController::class, 'update'])->name('competencyview.update');
+        Route::delete('/management/competency_cards/competency_view/{id}', [CompetencyUserViewController::class, 'destroy'])->name('competencyview.destroy');
+    });
+});

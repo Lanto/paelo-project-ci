@@ -27,7 +27,7 @@
                     <div class="mb-3">
                         <label for="existingService" class="form-label">{{ __('users.select_formation_exist') }} </label>
                         <select class="form-select" name="existingService">
-                            <option {{ $competency->id == null ? 'selected' : '' }}>Select a service</option>
+                            <option>Select a service</option>
                             @foreach($services as $service)
                             <option value="{{ $service->id }}" {{ $competency->id == $service->id ? 'selected' : '' }}>
                                 {{ $service->name }}

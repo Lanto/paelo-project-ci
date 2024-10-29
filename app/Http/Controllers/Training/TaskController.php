@@ -3,12 +3,14 @@
 namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\PDFController;
 use App\Models\Module;
 use App\Models\Task;
 use App\Models\Training;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+
 
 class TaskController extends Controller
 {
@@ -116,12 +118,20 @@ class TaskController extends Controller
                 {
                     $validation['upload'] = 'required|file|mimes:zip';
                 }
-                else
+                else if ($data_type == 'media')
                 {
                     $validation['upload'] = 'required|file|mimes:jpg,jpeg,png,bmp,gif,svg,webp,mp4,mov,avi,wmv,flv,m3u8,ts,3gp';
+                    if ($training->category->id == 2)
+                    {
+                        $validation['upload'] .= ',pdf';
+                    }
+                }
+                else
+                {
+                    $validation['data_path'] = 'required';
                 }
             }
-            $validated = $request->validate($validation);
+            $request->validate($validation);
             
             $data_type = $task ? $task->data_type : $request->input('data_type');
             $title = $request->input('title');
@@ -153,11 +163,33 @@ class TaskController extends Controller
 
                 $file = $request->file('upload');
                 $mime_type = $file->getClientMimeType();
+                $data_extension = $file->getClientOriginalExtension();
                 if ($data_type == 'media')
                 {
-                    $data_type = explode('/', $mime_type)[0];
+                    if ($data_extension != 'pdf')
+                    {
+                        $data_type = explode('/', $mime_type)[0];
+                    }
                 }
-                $file_paths = $this->store_files($request->file('upload'), $data_type . 's');
+                if ($data_type == 'media' && $data_extension == 'pdf')
+                {
+                    $file_paths = $this->store_files($request->file('upload'), 'documents');
+                    reset($file_paths);
+                    $filename = key($file_paths);
+                    $filepath = current($file_paths);
+                    $file_name = pathinfo($filepath, PATHINFO_FILENAME);
+                    $path_directories = $this->get_path('directories');
+                    $path_directories .= $file_name . '/';
+                    if (Storage::makeDirectory($path_directories))
+                    {
+                        $images_path = PDFController::pdf_to_images($filepath, $path_directories); 
+                        $file_paths = $images_path; 
+                    }
+                }
+                else
+                {
+                    $file_paths = $this->store_files($request->file('upload'), $data_type . 's');
+                }
                 $data_path = $file_paths;
                 if ($data_type == 'scorm')
                 {
@@ -202,6 +234,11 @@ class TaskController extends Controller
                     $data['data_path'] = serialize($data_path);
                 }
             }
+            if ($data_type == 'url')
+            {
+                $data['data_path'] = $request->input('data_path');
+            }
+            
             $data['question'] = $question;
             $data['scorm_version'] = $scorm_version;
             if ($task) 
@@ -292,6 +329,17 @@ class TaskController extends Controller
             $data_path_name = end($data_path_name);
             $data_path = Storage::url(end($data_path));
         }
+        if (in_array($task->data_type, array('media')))
+        {
+            $data_path_name = $task->title;
+            $data_path = $this->unserialize($task->data_path);
+            $new_data_path = [];
+            foreach ($data_path as $key_data_path => $val_data_path)
+            {
+                $new_data_path[$key_data_path] = Storage::url($val_data_path);
+            }
+            $data_path = $new_data_path;
+        }
         $data['data_path'] = $data_path;
         $data['data_path_name'] = $data_path_name;
 
@@ -334,6 +382,17 @@ class TaskController extends Controller
             $data_path_name = end($data_path_name);
             $data_path = Storage::url(end($data_path));
         }
+        if (in_array($task->data_type, array('media')))
+        {
+            $data_path_name = $task->title;
+            $data_path = $this->unserialize($task->data_path);
+            $new_data_path = [];
+            foreach ($data_path as $key_data_path => $val_data_path)
+            {
+                $new_data_path[$key_data_path] = Storage::url($val_data_path);
+            }
+            $data_path = $new_data_path;
+        }
         $data['data_path'] = $data_path;
         $data['data_path_name'] = $data_path_name;
 
@@ -369,6 +428,17 @@ class TaskController extends Controller
             $data_path_name = array_keys($data_path);
             $data_path_name = end($data_path_name);
             $data_path = Storage::url(end($data_path));
+        }
+        if (in_array($task->data_type, array('media')))
+        {
+            $data_path_name = $task->title;
+            $data_path = $this->unserialize($task->data_path);
+            $new_data_path = [];
+            foreach ($data_path as $key_data_path => $val_data_path)
+            {
+                $new_data_path[$key_data_path] = Storage::url($val_data_path);
+            }
+            $data_path = $new_data_path;
         }
         $data['data_path'] = $data_path;
         $data['data_path_name'] = $data_path_name;

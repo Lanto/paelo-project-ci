@@ -16,4 +16,6 @@ require __DIR__ . '/permission.php';
 
 require __DIR__ . '/training.php';
 
+require __DIR__ . '/train.php';
+
 require __DIR__ . '/lockouts.php';

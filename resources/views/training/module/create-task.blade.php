@@ -56,13 +56,16 @@
                                 <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_url" value="url" {{ $data_type_checked_url }} required>
                                 <label class="form-check-label" for="data_type_url">{{ __('app.url') }}</label>
                             </div>
+                            @if ($training->category->id != 2)
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_scorm" value="scorm" {{ $data_type_checked_scorm }} required>
                                 <label class="form-check-label" for="data_type_scorm">{{ __('app.scorm') }}</label>
                             </div>
+                            @endif
                             @error('data_type')<div class="alert alert-danger">{{ $message }}</div>@enderror
                         </div>
                     </div>
+                    @if ($training->category->id != 2)
                     <div class="row div_scorm_quiz_2004_version div_task">
                         <div class="col-md-12">
                             <br />
@@ -84,6 +87,7 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                     <div class="row div_data_path div_task">
                         <div class="col-md-12 mt-3">
                             <div class="form-floating mb-3">
@@ -102,6 +106,7 @@
                             </div>
                         </div>
                     </div>
+                    @if ($training->category->id != 2)
                     <div class="row div_upload_scorm_package_zip_file div_task">
                         <div class="col-md-12 mt-3">
                             <span class="mb-1 badge  bg-info-subtle text-info" style="padding: 20px;width: 100%;text-align: left;">
@@ -141,6 +146,7 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                     <div class="form-actions">
                         <div class="card-body border-top text-center">
                             <button type="submit" class="btn btn-primary">

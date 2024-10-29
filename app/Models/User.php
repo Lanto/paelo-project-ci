@@ -18,6 +18,7 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $table = 'users';
+    
     protected $fillable = [
         'uid', 'fname', 'lname', 'username', 'password', 'password_ref', 'name', 'email_verified_at',
         'remember_token', 'authkey', 'authkey_expiry', 'password_reset_token', 'status', 'email', 'email2',
@@ -200,5 +201,15 @@ class User extends Authenticatable
     public function user_reports()
     {
         return $this->hasMany(UserReport::class, 'user_id', 'id')->orderBy('id');
+    }
+
+    /**
+     * Get the user_trainings
+     * 
+     * @return UserTraining Object
+     */
+    public function user_trainings()
+    {
+        return $this->hasMany(UserTraining::class, 'user_id', 'id')->orderBy('category_id');
     }
 }

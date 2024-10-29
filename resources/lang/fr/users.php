@@ -81,4 +81,12 @@ return [
 "display" => "Affichage",
 "approuved" => "Approuver",
 "by" => "par",
+"validate" => "Validé",
+"certificate" => "Certificat",
+"years" => "ans",
+"timespent"=>"Temps passé",
+"orderdisplay"=>"Ordre D'affichage",
+"videoname"=>"Nom du Vidéo",
+"addvideo"=>"Ajouter une vidéo dans la bibliothèque",
+"url_video_and_uploid"=>"La vidéothèque prend en charge une URL externe ou une vidéo téléchargée. En ajoutant une URL externe, vous ne pourrez pas télécharger de fichier vidéo.",
 ];

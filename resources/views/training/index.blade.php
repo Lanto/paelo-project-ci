@@ -98,7 +98,7 @@
             </div>
         </div>
     </div>
-    @php 
+    @php
     $color_disable_training = "--bs-table-bg: pink;";
     $color_paid_training = "";
     $color_immutable_training = "--bs-table-bg: #c5fcc8;";
@@ -112,7 +112,7 @@
         $trainings = $training_1;
         $training_button_create = "create";
         @endphp
-        @include("training.list")
+        @include("training.training-list")
 
         <!-- online_reading_procedures -->
         @php
@@ -122,7 +122,7 @@
         $trainings = $training_2;
         $training_button_create = "add_a_new_procedure";
         @endphp
-        @include("training.list")
+        @include("training.training-list")
         @include("training.modal-choose-procedure-type")
 
         <!-- interactive_apprentice_booklet -->
@@ -133,7 +133,7 @@
         $trainings = $training_3;
         $training_button_create = "create";
         @endphp
-        @include("training.list")
+        @include("training.training-list")
 
         <!-- interactive_survey -->
         @php
@@ -143,7 +143,7 @@
         $trainings = $training_4;
         $training_button_create = "create";
         @endphp
-        @include("training.list")
+        @include("training.training-list")
 
         <!-- personal_survey -->
         @php
@@ -153,7 +153,7 @@
         $trainings = $training_5;
         $training_button_create = "create";
         @endphp
-        @include("training.list")
+        @include("training.training-list")
 
         <!-- inspection_of_equipment_in_3d -->
         @php
@@ -163,7 +163,7 @@
         $trainings = $training_6;
         $training_button_create = "create";
         @endphp
-        @include("training.list")
+        @include("training.training-list")
 
         <!-- form -->
         @php
@@ -196,4 +196,7 @@
         @include("training.form-list")
     </section>
 </div>
+
+@include('lib.training-confirm-dialog')
+
 @endsection

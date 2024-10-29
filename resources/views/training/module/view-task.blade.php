@@ -26,8 +26,15 @@
                         <img src="{{ $data_path }}" style="max-width:70%;height:auto;" title="{{ $data_path_name }}">
                         @endif
                         @if ($task->data_type == 'video' && $data_path_name)
-                        <div class="ratio ratio-16x9">
-                            <iframe class="embed-responsive-item" src="{{ $data_path }}" title="{{ $data_path_name }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        <div class="text-center">
+                            <video id="task-video"
+                                src="{{ $data_path }}"
+                                title="{{ $data_path_name }}"
+                                controls=""
+                                autoplay=""
+                                controlslist="nodownload" style="width:75%;height:auto;margin:auto;display:block;">
+                                {{ __('message.your_browser_does_not_support_the_video_tag') }}
+                            </video>
                         </div>
                         @endif
                         @if ($task->data_type == 'url' && $data_path)
@@ -39,12 +46,26 @@
                                 <label>{{ __('app.provided_url') }}</label>
                                 <div>{{ $data_path }}</div>
                             </div>
-                            <!-- <iframe width="600" height="300" class="embed-responsive-item" src="{{ $data_path }}" title="{{ $task->name }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe> -->
+                            <iframe width="600" height="400" class="embed-responsive-item"
+                                src="{{ $data_path }}" title="{{ $task->name }}"
+                                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                allowfullscreen>
+                            </iframe>
                             @endif
+                        </div>
+                        @endif
+                        @if ($task->data_type == 'media')
+                        <div class="image-container">
+                            @foreach ($data_path as $data_path_key => $data_path_val)
+                            <div>
+                                <img src="{{ $data_path_val }}" style="width:100%;height:auto;" title="{{ $data_path_key }}">
+                            </div>
+                            @endforeach
                         </div>
                         @endif
                     </div>
                 </div>
+                @if ($training->category->id != 2)
                 @if ($task->question /*&& $task->question != 'yes'*/)
                 <div class="row">
                     <div class="col-md-12">
@@ -109,6 +130,7 @@
                         </tbody>
                     </table>
                 </div>
+                @endif
                 @endif
                 <div class="form-actions mt-3">
                     <div class="card-body border-top text-center">
