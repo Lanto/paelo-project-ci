@@ -35,24 +35,31 @@
         </div>
         <div class="tab-pane fade" id="v-pills-control" role="tabpanel">
             <!-- Contenu du contrôle -->
+            @include('lockouts.configure.control')
         </div>
         <div class="tab-pane fade" id="v-pills-equipment" role="tabpanel">
             <!-- Contenu du matériel requis -->
+            @include('lockouts.configure.equipment')
         </div>
         <div class="tab-pane fade" id="v-pills-business" role="tabpanel">
             <!-- Contenu métier -->
+            @include('lockouts.configure.trades')
         </div>
         <div class="tab-pane fade" id="v-pills-preparation" role="tabpanel">
             <!-- Contenu préparation et arrêt -->
+            @include('lockouts.configure.preparation')
         </div>
         <div class="tab-pane fade" id="v-pills-lockout" role="tabpanel">
             <!-- Contenu consignation -->
+            @include('lockouts.configure.consignation')
         </div>
         <div class="tab-pane fade" id="v-pills-release" role="tabpanel">
             <!-- Contenu déconsignation -->
+            @include('lockouts.configure.deconsignation')
         </div>
         <div class="tab-pane fade" id="v-pills-deficiencies" role="tabpanel">
             <!-- Contenu déficiences -->
+            @include('lockouts.configure.deficiencies')
         </div>
     </div>
 </div>
