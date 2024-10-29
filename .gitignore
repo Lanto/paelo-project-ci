@@ -7,3 +7,5 @@ public/build
 composer.lock
 package-lock.json
 yarn.lock
+storage/
+public/lockouts/
