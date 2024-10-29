@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
-<<<<<<< HEAD
 use App\Models\Department;
 use App\Models\Location;
 use App\Models\Lockouts;
@@ -11,23 +10,15 @@ use App\Models\Subdepartment;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\Request;
 use Storage;
-=======
-use Illuminate\Http\Request;
->>>>>>> main
 
 class LockoutsController extends Controller
 {
     public function index()
     {
-<<<<<<< HEAD
         $lockouts = Lockouts::latest()->paginate(env('PAGINATION_DEFAULT_LIMIT', 10));
 
         return view('lockouts.index', [
             'lockouts' => $lockouts
-=======
-        return view('lockouts.index', [
-//            'user' => User::findOrFail($id)
->>>>>>> main
         ]);
     }
 
@@ -45,7 +36,6 @@ class LockoutsController extends Controller
         }
         return response()->download($file, trans('lockouts.lockout_blank_filename'), $headers);
     }
-<<<<<<< HEAD
 
     public function create()
     {
@@ -182,6 +172,4 @@ class LockoutsController extends Controller
             'locations' => Location::where('company_id', auth()->user()->company_id)->get()
         ];
     }
-=======
->>>>>>> main
 }
