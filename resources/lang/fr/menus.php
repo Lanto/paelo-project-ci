@@ -109,7 +109,6 @@ return [
 	"custom_theme"=>"Ici pour pérsonnaliser votre Theme",
 	"tuto"=>"Pour revoir le tuto",
 	"dark"=>"Mode Sombre",
-<<<<<<< HEAD
     'lockouts' => 'Consignations',
     'mechanisms' => "Mécanismes",
     'devices' => "Dispositifs",
@@ -120,8 +119,3 @@ return [
     'device_icons' => "Icônes de dispositifs",
     'instructions' => "Instructions",
 ];
-=======
-	
-
-];
->>>>>>> main

@@ -111,7 +111,6 @@ return [
 	"custom_theme"=>"Custome your Theme here",
 	"tuto"=>"See again the tutoriel",
 	"dark"=>"Dark Mod",
-<<<<<<< HEAD
 	"lockouts"=>"Lockouts",
     'mechanisms' => "Mechanisms",
     'devices' => "Devices",
@@ -122,8 +121,3 @@ return [
     'device_icons' => "Device Icons",
     'instructions' => "Instructions",
 ];
-=======
-	
-
-];
->>>>>>> main
