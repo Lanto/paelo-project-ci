@@ -73,7 +73,7 @@
                                     title="{{ $data_path_name }}"
                                     controls
                                     autoplay
-                                    controlslist="nodownload" 
+                                    controlslist="nodownload"
                                     style="width:75%;height:auto;margin:auto;display:block;">
                                     {{ __('message.your_browser_does_not_support_the_video_tag') }}
                                 </video>
@@ -99,6 +99,7 @@
                             @endif
                         </div>
                     </div>
+                    @if ($task->answer_type && count($task->answers))
                     @if (in_array($task->answer_type, array(1, 2, 3, 6)))
                     <div class="mt-5 fs-5">
                         <b>{{ __('app.question') }} : </b>
@@ -217,6 +218,7 @@
                         @endswitch
                         @error('answer')<div class="alert alert-danger mt-3">{{ $message }}</div>@enderror
                     </div>
+                    @endif
                 </div>
             </div>
             <div class="card">
@@ -268,21 +270,20 @@
                     <br />
                     <div class="row m-9 fs-7">
                         <div class="col-md-12">
+                            @if ($track_record->module->type != 'Exam')
                             @if (Session::get('answer') == 'OK')
+                            @if ($track_record->task->answer_type && count($track_record->task->answers))
                             <div id="result-exam-ok" class="row">
                                 <div class="col-md-2">
                                     <i class="ti ti-circle-check text-success fs-10"></i>
                                 </div>
                                 <div class="col-md-10">
                                     <span class="mb-1 badge text-bg-success fs-7 p-2">
-                                        @if (!$track_record->task->answer_type || !count($track_record->task->answers))
-                                        {{ __('app.result_exam_neutral') }}
-                                        @else
                                         {{ __('app.result_exam_ok') }}
-                                        @endif
                                     </span>
                                 </div>
                             </div>
+                            @endif
                             @endif
                             @if (Session::get('answer') == 'KO')
                             <div id="result-exam-ko" class="row">
@@ -296,14 +297,15 @@
                                 </div>
                             </div>
                             @endif
+                            @endif
                         </div>
                     </div>
                 </div>
                 <hr />
                 <div class="modal-footer">
-                    @if (Session::get('answer') == 'OK')
+                    @if (Session::get('answer') == 'OK' || $track_record->module->type == 'Exam')
                     @if ($is_last)
-                    <a href="{{ route('track-record.review', [$locale, $track_record->user_training->id, $track_record->module->id]) }}" class="btn btn-primary">
+                    <a href="{{ route('track-record.review', [$locale, $track_record->user_training->id, $track_record->module->id]) }}" class="btn btn-primary">
                         <i class="ti ti-circle-check fs-4"></i>
                         {{ __('app.done') }}
                     </a>
@@ -314,7 +316,7 @@
                     </button>
                     @endif
                     @endif
-                    @if (Session::get('answer') == 'KO')
+                    @if (Session::get('answer') == 'KO' && $track_record->module->type != 'Exam')
                     <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}" class="btn btn-danger">
                         <i class="ti ti-refresh fs-4"></i>
                         {{ __('app.try_again') }}

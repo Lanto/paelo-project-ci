@@ -7,6 +7,7 @@ return [
 	"meeting" => "Meeting",
 	"tm" => "TM",
 	"trainings" => "Trainings",
+	"my_trainings" => "My Trainings",
 	"calendar" => "Calendar",
 	"management" => "Management",
 	"logout" => "Logout",

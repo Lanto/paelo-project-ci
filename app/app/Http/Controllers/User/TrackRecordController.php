@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\PDFController;
 use App\Models\TrackRecord;
 use App\Models\TrackRecordAnswer;
 use App\Models\UserTraining;
@@ -65,7 +66,8 @@ class TrackRecordController extends Controller
                 $track_record_modules[$track_record->module->id][] = $track_record;
             }
             $status_modules = [];
-            $completed_training = true;
+            $completed_training = count($user_training->track_records) ? true : false;
+            $completed_tasks = 0;
             foreach ($track_record_modules as $module_id => $list_task)
             {
                 $completed = true;
@@ -76,20 +78,39 @@ class TrackRecordController extends Controller
                     {
                         $timestamp = $track_record->last_stop;
                     }
-                    if ($track_record->answer_points == -1)
+                    if ($user_training->training->category->id == 2)
                     {
-                        $completed = false;
-                        $completed_training = false;
+                        if ($track_record->trainee == 0)
+                        {
+                            $completed = false;
+                            $completed_training = false;
+                        }
+                        else
+                        {
+                            $completed_tasks++;
+                        }
+                    }
+                    else
+                    {
+                        if ($track_record->answer_points == -1)
+                        {
+                            $completed = false;
+                            $completed_training = false;
+                        }
                     }
                     if ($timestamp < $track_record->last_stop)
                     {
                         $timestamp = $track_record->last_stop;
                     }
+                    $track_record->last_stop_date = $track_record->last_stop ? date("Y-m-d", $track_record->last_stop) : '';
                 }
                 $status_modules[$module_id]['completed'] = $completed;
                 $status_modules[$module_id]['date'] = date("Y-m-d", $timestamp);
             }
-            
+            $tasks_total = count($user_training->track_records);
+            $tasks_status = [$tasks_total, $completed_tasks, $tasks_total - $completed_tasks];
+            $data['tasks_status'] = $tasks_status;
+
             $user_training->estimated_time = $this->sec_to_time_full($estimated_time_second);
             $user_training->estimated_time_second = $estimated_time_second;
 
@@ -175,6 +196,77 @@ class TrackRecordController extends Controller
             $data['progress_bar_count'] = "$number / $count";
             
             return view('train.exam', $data);
+        } 
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * read
+     */
+    public function read(Request $request)
+    {
+        $data = [];
+
+        $track_record_id = $request->track_record_id;
+        $track_record = TrackRecord::find($track_record_id);
+
+        if ($track_record) 
+        {
+            $data['track_record'] = $track_record;
+
+            $task = $track_record->task;
+            $data_path = $task->data_path;
+            $data_path_name = "";
+            if (in_array($task->data_type, array('image', 'video')))
+            {
+                $data_path = $this->unserialize($task->data_path);
+                $data_path_name = array_keys($data_path);
+                $data_path_name = end($data_path_name);
+                $data_path = Storage::url(end($data_path));
+            }
+            if (in_array($task->data_type, array('media')))
+            {
+                $data_path_name = $task->title;
+                $data_path = $this->unserialize($task->data_path);
+                $new_data_path = [];
+                foreach ($data_path as $key_data_path => $val_data_path)
+                {
+                    $new_data_path[$key_data_path] = Storage::url($val_data_path);
+                }
+                $data_path = $new_data_path;
+            }
+            $data['task'] = $task;
+            $data['data_path'] = $data_path;
+            $data['data_path_name'] = $data_path_name;
+            
+            $last_start = strtotime('now');
+            Session::put('last_start', $last_start);
+
+            $track_records = TrackRecord::select('id')
+                                    ->where('user_training_id', $track_record->user_training->id)
+                                    ->where('module_id', $track_record->module->id)
+                                    ->orderBy('module_order', 'asc')
+                                    ->orderBy('task_order', 'asc')
+                                    ->get();
+
+            $count = count($track_records);
+            foreach ($track_records as $i => $track_record_line)
+            {
+                $number = $i + 1;
+                if ($track_record_line->id == $track_record->id)
+                {
+                    break;
+                }
+            }
+            $progress_bar = round((100 / $count) * $number);
+            $progress_bar = $count == $number ? 100 : $progress_bar;
+            $data['progress_bar'] = $progress_bar;
+            $data['progress_bar_count'] = "$number / $count";
+            
+            return view('train.read', $data);
         } 
         else 
         {
@@ -285,6 +377,46 @@ class TrackRecordController extends Controller
                 Session::put('answer', 'OK');
             }
             return redirect()->route('track-record.exam', [$locale, $track_record_id])->with('success', __('message.successfully_registered'));
+        }
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * store_read
+     */
+    public function store_read(Request $request, $locale)
+    {
+        $trainee = $request->input('trainee', 0);
+
+        $last_start = Session::get('last_start');
+        $last_stop = strtotime('now');
+
+        $track_record_id = $request->input('track_record_id');
+
+        $track_record = TrackRecord::find($track_record_id);
+        if ($track_record) 
+        {
+            $duration = $last_stop - $last_start;
+
+            $track_record->trainee = $trainee;
+            $track_record->last_start = $last_start;
+            $track_record->last_stop = $last_stop;
+            $track_record->duration = $duration;
+            $track_record->save();
+
+            $user_training_id = $track_record->user_training->id;
+
+            if ($track_record->trainee)
+            {
+                return redirect()->route('track-record.view', [$locale, $user_training_id])->with('success', __('message.successfully_registered'));
+            }
+            else
+            {
+                return redirect()->route('track-record.read', [$locale, $track_record_id])->with('success', __('message.successfully_registered'));
+            }
         }
         else 
         {

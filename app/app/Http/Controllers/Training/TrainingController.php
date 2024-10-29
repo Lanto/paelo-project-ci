@@ -38,7 +38,7 @@ class TrainingController extends Controller
         $data = array();
         
         $data['category'] = Category::find($request->category_id);
-        $data['platforms'] = Platform::get();
+        $data['platforms'] = $request->category_id == 1 ? Platform::get() : Platform::where("id", 1)->get();
         $data['training_result'] = TrainingResult::get();
         $data['training_levels'] = TrainingLevel::where('company_id', $this->company->id)->get();
         $data['departments'] = Department::where('company_id', $this->company->id)->get();
@@ -390,18 +390,21 @@ class TrainingController extends Controller
                 }
             }
 
+            $tasks_new = $tasks;
             $user_trainings = UserTraining::where('training_id', $training->id)->get();
             foreach ($user_trainings as $user_training)
             {
                 foreach ($user_training->track_records as $track_record)
                 {
                     $task_id = $track_record->task->id;
-                    if (!array_key_exists($task_id, $tasks))
-                    {
-                        $module = $tasks[$task_id]['module'];
-                        $task = $tasks[$task_id]['task'];
-                        $this->create_track_record($user_training, $module, $task);
-                    }
+                    unset($tasks_new[$task_id]);
+                }
+
+                foreach ($tasks_new as $task_id => $task)
+                {
+                    $module = $task['module'];
+                    $task = $task['task'];
+                    $this->create_track_record($user_training, $module, $task);
                 }
             }
             

@@ -188,11 +188,13 @@ class UserTrainingController extends Controller
                 list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer);
                 if ($survey)
                 {
+                    /*
                     list($user_survey, $assigned_survey) = $this->store_template($survey, $user, $start_date, $end_date, $trainer);
                     $user_training->survey_id = $user_survey->id;
                     $user_training->save();
                     $assigned_training->survey_id = $user_survey->id;
                     $assigned_training->save();
+                    */
                 }
             }
         }

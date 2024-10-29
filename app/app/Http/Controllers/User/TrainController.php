@@ -59,7 +59,7 @@ class TrainController extends Controller
      */
     protected function completed_info($user_training)
     {
-        $completed = true;
+        $completed = count($user_training->track_records) ? true : false;
         $timestamp = false;
 
         foreach ($user_training->track_records as $i => $track_record)

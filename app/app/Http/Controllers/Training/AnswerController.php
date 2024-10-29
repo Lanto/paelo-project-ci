@@ -52,14 +52,17 @@ class AnswerController extends Controller
         {
             $this->not_found();
         }
-        if (count($task->answers) < 2)
+        
+        if (in_array($task->answer_type, array(4, 5)) && !count($task->answers))
+        {
+            return redirect()->route('answer.index', [$locale, $training_id, $module_id, $id])->with('error_stay', __('message.you_must_set_1_answer_correct'));
+        }
+        else if (count($task->answers) < 2)
         {
             return redirect()->route('answer.index', [$locale, $training_id, $module_id, $id])->with('error_stay', __('message.not_enough_answers'));
         }
-        else
-        {
-            return redirect()->route('module.view', [$locale, $module_id, $training_id])->with('success', __('message.successfully_registered'));
-        }
+        
+        return redirect()->route('module.view', [$locale, $module_id, $training_id])->with('success', __('message.successfully_registered'));
     }
 
     /**

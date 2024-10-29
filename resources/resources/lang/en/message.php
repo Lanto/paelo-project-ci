@@ -41,6 +41,7 @@ return [
     "confirmation_delete_job_training_group" => "Are you sure you want to remove the training from the group",
     "your_browser_does_not_support_the_video_tag" => "Your browser does not support the video tag.",
     "not_enough_answers" => "Not enough answers. Minimum of 2 answers required.",
+    "you_must_set_1_answer_correct" => "You must set 1 answer correct.",
     "competency_cards" => "Competency Cards",
     "create_form" => "Create form",
     "trainee_activity" => "Trainee Activity",
@@ -54,6 +55,7 @@ return [
     "confirmation_disabled_training" => "You will start editing this training. This will disable the training for all users. Additionally the training will not be assignable. You can enable it from this page after you have finished the editing.",
     "confirmation_enable_training" => "This will enable this training for all the users that it has been assigned.",
     "category_tutorial_video" => "Category Tutorial Video",
+    "tutorial_video" => "Tutorial Video",
     "no_tutorial_video" => "No tutorial video",
     "skip" => "Skip",
 ];

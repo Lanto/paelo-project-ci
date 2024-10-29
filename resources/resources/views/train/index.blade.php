@@ -50,9 +50,10 @@
                     @endphp
                     <div class="col-lg-4 col-md-6 card-hover">
                         <div class="card" style="cursor: pointer;">
-                            <div class="card-header text-bg-primary">
+                            <div class="card-header text-bg-{{ $user_training->is_completed ? 'success' : 'primary' }}">
                                 <h4 class="mb-0 text-white card-title">{{ $user_training->training->name }}</h4>
                             </div>
+                            @if (!in_array($user_training->training->category->id, array(2)))
                             <div class="h-200px">
                                 @if ($image_name)
                                 <img class="card-img-top img-responsive w-100 h-200px" src="{{ Storage::url($image_path) }}" alt="{{ $image_name }}">
@@ -60,6 +61,7 @@
                                 <img class="card-img-top img-responsive w-100 h-200px" src="{{ url($image_path) }}">
                                 @endif
                             </div>
+                            @endif
                             @if ($user_training->is_completed && $user_training->date)
                             <div class="text-overlay text-primary">
                                 {{ __('app.attestation') }} {{ $user_training->date }}
@@ -67,7 +69,7 @@
                             @endif
                             <div class="card-body">
                                 <div class="row">
-                                    <div class="col-md-8">
+                                    <div class="col-md-7">
                                         <div>
                                             <b>{{ __('app.department') }} : </b>
                                             <span>{{ $user_training->training->department->name ? : '-' }}</span>
@@ -85,33 +87,35 @@
                                             <span>{{ 'xxxx' ? : '-' }}</span>
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-5">
                                         <div>
                                             <b>{{ __('app.time_taken') }} : </b>
                                             <span>{{ $user_training->track_record_duration }}</span>
                                         </div>
                                         <div>
                                             @if (!$user_training->track_record_duration_second)
-                                            <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-md btn-success align-items-center gap-1 fs-3">
+                                            <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
                                                 <i class="ti ti-player-play fs-4"></i>
                                                 {{ __('app.start') }}
                                             </a>
                                             @else
-                                            <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-md btn-danger align-items-center gap-1 fs-3">
+                                            @if ($user_training->is_completed)
+                                            <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-danger align-items-center gap-1 fs-3 mt-1 w-100">
                                                 {{ __('app.completed') }}
                                             </a>
+                                            @else
+                                            <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
+                                                <i class="ti ti-player-play fs-4"></i>
+                                                {{ __('app.start') }}
+                                            </a>
                                             @endif
+                                            @endif
+                                            <a class="btn btn-xs btn-warning align-items-center gap-1 fs-3 mt-1 w-100" data-id="{{ $user_training->training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-details-training" id="details-training">
+                                                <i class="ti ti-info-circle fs-4"></i>
+                                                {{ __('app.details') }}
+                                            </a>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-1"></div>
-                                    <div class="col-md-10 text-center">
-                                        <a class="btn btn-xs btn-warning align-items-center gap-1 fs-3" data-id="{{ $user_training->training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-details-training" id="details-training">
-                                            {{ __('app.details') }}
-                                        </a>
-                                    </div>
-                                    <div class="col-md-1"></div>
                                 </div>
                             </div>
                         </div>

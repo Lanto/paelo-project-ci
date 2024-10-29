@@ -90,4 +90,8 @@ return [
     "user" => "User",
     "edit_user_trainings" => "Edit User Trainings",
     "timespent"=>"Time Spent",
+    "orderdisplay"=>"Display Order",
+    "videoname"=>"Video Name",
+    "addvideo"=>"Add a video to the library",
+    "url_video_and_uploid"=>"The video library supports either an external URL or an uploaded video. By adding an external URL, you will not be able to upload a video file",
 ];

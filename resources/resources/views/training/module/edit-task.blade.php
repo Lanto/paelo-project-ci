@@ -38,7 +38,7 @@
                         </div>
                     </div>
                     @php
-                    $data_type_checked_media = old('data_type') == 'media' ? 'checked' : (in_array($task->data_type, array('image', 'video')) ? 'checked' : '');
+                    $data_type_checked_media = old('data_type') == 'media' ? 'checked' : (in_array($task->data_type, array('image', 'video', 'media')) ? 'checked' : '');
                     $data_type_checked_url = old('data_type') == 'url' ? 'checked' : (in_array($task->data_type, array('url')) ? 'checked' : '');
                     $data_type_checked_scorm = old('data_type') == 'scorm' ? 'checked' : (in_array($task->data_type, array('scorm')) ? 'checked' : '');
                     @endphp
@@ -99,24 +99,35 @@
                         <div class="col-md-12">
                             <div class="form">
                                 <label class="form-label" for="upload">{{ __('app.upload') }}</label>
-                                <input class="form-control" type="file" id="upload" name="upload" placeholder="{{ __('app.upload') }}">
-                                @if ($task->data_type == 'image' && $data_path_name)
-                                <img src="{{ $data_path }}" style="max-width:70%;height:auto;" title="{{ $data_path_name }}">
-                                @endif
-                                @if ($task->data_type == 'video' && $data_path_name)
-                                <div class="ratio ratio-16x9">
-                                    <iframe class="embed-responsive-item" src="{{ $data_path }}" title="{{ $data_path_name }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-                                </div>
-                                @endif
-                                @if ($task->data_type == 'url' && $data_path)
-                                <div class="embed-responsive embed-responsive-16by9">
-                                    @if (strpos($data_path, 'iframe') !== false)
-                                    {!! $data_path !!}
-                                    @else
-                                    <iframe class="embed-responsive-item" src="{{ $data_path }}" title="{{ $task->name }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                <input class="form-control mb-3" type="file" id="upload" name="upload" placeholder="{{ __('app.upload') }}">
+                                <div class="text-center">
+                                    @if ($task->data_type == 'image' && $data_path_name)
+                                    <img src="{{ $data_path }}" style="max-width:70%;height:auto;" title="{{ $data_path_name }}">
+                                    @endif
+                                    @if ($task->data_type == 'video' && $data_path_name)
+                                    <div class="ratio ratio-16x9">
+                                        <iframe class="embed-responsive-item" src="{{ $data_path }}" title="{{ $data_path_name }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                    </div>
+                                    @endif
+                                    @if ($task->data_type == 'url' && $data_path)
+                                    <div class="embed-responsive embed-responsive-16by9">
+                                        @if (strpos($data_path, 'iframe') !== false)
+                                        {!! $data_path !!}
+                                        @else
+                                        <iframe class="embed-responsive-item" src="{{ $data_path }}" title="{{ $task->name }}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                                        @endif
+                                    </div>
+                                    @endif
+                                    @if ($task->data_type == 'media')
+                                    <div class="image-container">
+                                        @foreach ($data_path as $data_path_key => $data_path_val)
+                                        <div>
+                                            <img src="{{ $data_path_val }}" style="width:100%;height:auto;" title="{{ $data_path_key }}">
+                                        </div>
+                                        @endforeach
+                                    </div>
                                     @endif
                                 </div>
-                                @endif
                             </div>
                         </div>
                     </div>

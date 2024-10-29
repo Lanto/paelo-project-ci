@@ -1,5 +1,5 @@
 @extends('layouts.app-bo')
-@section('title','Dashboard')
+@section('title', __('app.dashboard'))
 @section('content')
 <style>
   .info-box {
@@ -41,17 +41,13 @@
 
   .notAllowed {
     cursor: not-allowed;
-    /* opacity: 0.8;*/
     box-shadow: none;
     pointer-events: none;
-    /* Désactive tous les événements de la souris */
   }
 
   .notAllowed:hover {
     transform: none;
-    /* Empêche l'effet de transformation au survol */
     box-shadow: none;
-    /* Empêche l'effet d'ombre au survol */
   }
 
   .card {
@@ -74,413 +70,463 @@
     width: 100%;
   }
 
-
   .card-body {
     padding: 10px;
   }
 </style>
 
-<div class="body-wrapper">
-  <div class="container-fluid">
-    <div class="d-md-flex align-items-center justify-content-between mb-7">
-      <div class="mb-4 mb-md-0">
-        <h4 class="fs-6 mb-0">Dashboard</h4>
-        <nav aria-label="breadcrumb">
-          <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item">
-              <a class="text-muted text-decoration-none" href="../main/index.html">Home</a>
-            </li>
-            <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
-          </ol>
-        </nav>
-      </div>
 
+<div class="container-fluid">
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <a href="{{ route('training-demand.list', [$locale]) }}" class="btn btn-info mb-3 w-100 fs-7">
+        {{ __("app.training_requests") }}
+      </a>
     </div>
+    <div class="col-md-6">
+      <a href="#" class="btn btn-info mb-3 w-100 fs-7">
+        {{ __("app.contractor_inventory_consultation") }}
+      </a>
+    </div>
+  </div>
 
-    <div class="row">
-      <div class="col-lg-7">
-        <div class="card uncover-exciting-enhancements notAllowed">
-          <div class="card-body position-relative z-1 row p-7 py-5">
-            <div class="col-xl-7 col-xxl-10">
-              <h2 class="mb-6 lh-sm pb-1">{{ __('other.disabled') }} {{ __('menus.trainings') }}
-              </h2>
-              <div class="row gap-2">
-                <div class="col-md-5">
-                  <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                    {{ __('menus.online_training_and_evaluation') }}
-                    <span class="badge ms-auto text-bg-primary">20</span>
-                  </button>
-                </div>
-                <div class="col-md-5">
-                  <button type="button" class="btn d-flex bg-info-subtle w-100 d-block text-info ">
-                    {{ __('menus.external_presentiel') }} <span class="badge ms-auto text-bg-info">2</span>
-                  </button>
-                </div>
-                <div class="col-md-5">
-                  <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning ">
-                    {{ __('menus.online_reading_procedures') }}
-                    <span class="badge ms-auto text-bg-warning">3</span>
-                  </button>
-                </div>
-                <div class="col-md-5">
-                  <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger ">
-                    {{ __('menus.interactive_apprentice_booklet') }} <span class="badge ms-auto text-bg-danger">4</span>
-                  </button>
-                </div>
-
+  <div class="row">
+    <div class="col-lg-7">
+      <div class="card uncover-exciting-enhancements notAllowed">
+        <div class="card-body position-relative z-1 row p-3">
+          <div class="col-xl-7 col-xxl-10">
+            <h2 class="mb-2 lh-sm pb-1">{{ __('menus.assign_trainings') }}</h2>
+            <div class="row gap-2">
+              <div class="col-md-7">
+                <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                  {{ __('menus.assign_trainings') }}
+                  <span class="badge ms-auto text-bg-primary">{{ $assign_trainings }}</span>
+                </button>
               </div>
-              <h2 class="mb-6 lh-sm pb-1">{{ __('menus.assign_trainings') }}
-              </h2>
-              <div class="row gap-2">
-                <div class="col-md-5">
-                  <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                    {{ __('menus.assign_trainings') }}
-                    <span class="badge ms-auto text-bg-primary">1</span>
-                  </button>
-                </div>
-                <div class="col-md-5">
-                  <button type="button" class="btn d-flex bg-info-subtle w-100 d-block text-info ">
-                    {{ __('users.completed_trainings') }}<span class="badge ms-auto text-bg-info">2</span>
-                  </button>
-                </div>
-                <div class="col-md-5">
-                  <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning ">
-                    {{ __('users.timespent') }}
-                    <span class="badge ms-auto text-bg-warning">00:00:00</span>
-                  </button>
-                </div>
-
+              <div class="col-md-7">
+                <button type="button" class="btn d-flex bg-success-subtle w-100 d-block text-success ">
+                  {{ __('users.completed_trainings') }}
+                  <span class="badge ms-auto text-bg-success">{{ $completed_trainings }}</span>
+                </button>
+              </div>
+              <div class="col-md-7">
+                <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning ">
+                  {{ __('users.timespent') }}
+                  <span class="badge ms-auto text-bg-warning">{{ $timespent }}</span>
+                </button>
               </div>
             </div>
-          </div>
-        </div>
-        <div class="row">
-          <div class="col-md-6">
-            <div class="card">
-              <div class="card-body">
-                <div class="hstack justify-content-between py-3">
-                  <h5 class="mb-0 fw-medium"><a href="">{{ __('other.how_this_webpage_works') }}</a> <br> <a href="">{{ __('other.how_to_use_the_training_plateform') }}</a> <br>
-                    <a href="">{{ __('other.watch_video') }}</a>
-                  </h5>
-                  <div class="hstack gap-9">
-                    <i class="ti ti-book text-warning fs-13 flex-shrink-0"></i>
-                    <h2 class="mb-0 fw-medium fs-10 hstack align-items-start">
-                    </h2>
-                  </div>
-                </div>
+            <h2 class="mb-6 mt-5 lh-sm pb-1">{{ __('other.disabled') }} {{ __('menus.trainings') }}</h2>
+            <div class="row gap-2">
+              <div class="col-md-7">
+                <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                  {{ __('menus.online_training_and_evaluation') }}
+                  <span class="badge ms-auto text-bg-primary">{{ $online_training_and_evaluation }}</span>
+                </button>
               </div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card notAllowed">
-              <div class="card-body">
-                <div class="hstack justify-content-between py-3">
-                  <h5 class="mb-0 fw-medium">Formations complétées
-                  </h5>
-                  <div class="hstack gap-9">
-                    <i class="ti ti-check text-success fs-13 flex-shrink-0"></i>
-                    <h2 class="mb-0 fw-medium fs-10 hstack align-items-start">15</h2>
-                  </div>
-                </div>
+              <div class="col-md-7">
+                <button type="button" class="btn d-flex bg-info-subtle w-100 d-block text-info ">
+                  {{ __('menus.external_presentiel') }}
+                  <span class="badge ms-auto text-bg-info">{{ $external_presentiel }}</span>
+                </button>
+              </div>
+              <div class="col-md-7">
+                <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning ">
+                  {{ __('menus.online_reading_procedures') }}
+                  <span class="badge ms-auto text-bg-warning">{{ $online_reading_procedures }}</span>
+                </button>
+              </div>
+              <div class="col-md-7">
+                <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger ">
+                  {{ __('menus.interactive_apprentice_booklet') }}
+                  <span class="badge ms-auto text-bg-danger">{{ $interactive_apprentice_booklet }}</span>
+                </button>
               </div>
             </div>
           </div>
         </div>
       </div>
-      <div class="col-lg-5">
-        <div class="row">
-          <div class="col-md-6">
-            <div class="card text-bg-success ">
-              <div class="card-body">
-                <h5 class="text-white fw-normal">Total Profit</h5>
-              </div>
-              <div id="total-profit"></div>
-              <div class="card-body">
-                <h5 class="fs-6 text-white mb-1">43.16%</h5>
-                <h6 class="text-white fw-medium mb-0">Avg. Commission</h6>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card text-bg-primary ">
-              <div class="card-body">
-                <h5 class="text-white fw-normal">Total Profit</h5>
-              </div>
-              <div id="total-profit2"></div>
-              <div class="card-body">
-                <h5 class="fs-6 text-white mb-1">24.3K</h5>
-                <h6 class="text-white fw-medium mb-0">New Candidates</h6>
-              </div>
-            </div>
-          </div>
-          <div class="col-md-6">
-            <div class="card coverage-bg ">
-              <div class="card-body pb-3">
-                <h5 class="text-white fw-normal">Coverage</h5>
-              </div>
-              <div id="coverage"></div>
-              <div class="card-body pt-2">
-                <h5 class="fs-6 text-white mb-1">24.3K</h5>
-                <h6 class="text-white fw-medium mb-0">New Candidates</h6>
+    </div>
+    <div class="col-lg-5">
+      <div class="row">
+        <div class="col-md-12">
+          <div class="card">
+            <div class="card-body">
+              <div class="hstack justify-content-between py-1">
+                <h5 class="mb-0 fw-medium text-center">
+                  <span data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial">
+                    <div class="p-1">
+                      <i class="ti ti-world-www text-primary fs-5"></i>
+                      {{ __('other.how_this_webpage_works') }}
+                    </div>
+                    <div class="p-1">
+                      <i class="ti ti-info-circle text-info fs-5"></i>
+                      {{ __('other.how_to_use_the_training_plateform') }}
+                    </div>
+                    <div class="p-1">
+                      <i class="ti ti-video fs-5 text-primary"></i>
+                      {{ __('other.watch_video') }}
+                    </div>
+                  </span>
+                </h5>
+                <div class="hstack gap-9">
+                  <i class="ti ti-book text-warning fs-13 h1 flex-shrink-0"></i>
+                  <h2 class="mb-0 fw-medium fs-13 hstack align-items-start"></h2>
+                </div>
               </div>
             </div>
           </div>
-          <div class="col-md-6">
-            <div class="card text-bg-secondary ">
-              <div class="card-body">
-                <h5 class="text-white fw-normal">Pending Tasks</h5>
-              </div>
-              <div id="pending-tasks"></div>
-              <div class="card-body">
-                <h5 class="fs-6 text-white mb-1">18 Days</h5>
-                <h6 class="text-white fw-medium mb-0">Time to finish</h6>
+        </div>
+        <div class="col-md-6">
+          <div class="card text-bg-primary ">
+            <div class="card-body">
+              <h5 class="text-white fw-normal">{{ __('app.nothing_assigned') }}</h5>
+            </div>
+            <div class="card-body">
+              <h5 class="fs-6 text-white mb-1">{{ $nothing_assigned_category }}</h5>
+              <h6 class="text-white fw-medium mb-0">{{ $nothing_assigned_training }} {{ __('app.training') }}(s)</h6>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card text-bg-danger">
+            <div class="card-body">
+              <h5 class="text-white fw-normal">{{ __('app.not_started') }}</h5>
+            </div>
+            <div class="card-body">
+              <h5 class="fs-6 text-white mb-1">{{ $not_started_category }}</h5>
+              <h6 class="text-white fw-medium mb-0">{{ $not_started_training }} {{ __('app.training') }}(s)</h6>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card text-bg-warning">
+            <div class="card-body pb-3">
+              <h5 class="text-white fw-normal">{{ __('app.in_progress') }}</h5>
+            </div>
+            <div class="card-body pt-2">
+              <h5 class="fs-6 text-white mb-1">{{ $in_progress_category }}</h5>
+              <h6 class="text-white fw-medium mb-0">{{ $in_progress_training }} {{ __('app.training') }}(s)</h6>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="card text-bg-success">
+            <div class="card-body">
+              <h5 class="text-white fw-normal">{{ __('app.all_done') }}</h5>
+            </div>
+            <div class="card-body">
+              <h5 class="fs-6 text-white mb-1">{{ $all_done_category }}</h5>
+              <h6 class="text-white fw-medium mb-0">{{ $all_done_training }} {{ __('app.training') }}(s)</h6>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-8">
+          <div class="card notAllowed h-100">
+            <div class="card-body">
+              <div class="hstack justify-content-between py-1">
+                <h3 class="mb-0 fw-medium">{{ __('app.completed_trainings') }}</h3>
+                <div class="hstack gap-9">
+                  <i class="ti ti-check text-success fs-13 flex-shrink-0"></i>
+                  <h2 class="mb-0 fw-medium fs-10 hstack align-items-start">{{ $completed_trainings }}</h2>
+                </div>
               </div>
             </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <a href="#" class="btn btn-info w-100 h-100 fs-7" data-bs-toggle="modal" data-bs-target="#modal-dialog-my-qr-code" id="my-qr-code">
+            {{ __('menus.my_qr_code') }}
+          </a>
+        </div>
+      </div>
+    </div>
+    <div class="container mt-3">
+      <!--
+      <div class="row">
+        <div class="col-12">
+          <div class="legend-box">
+            <span class="nothing-assigned"></span>{{ __('app.nothing_assigned') }}
+            <span class="not-started"></span>{{ __('app.not_started') }}
+            <span class="in-progress"></span>{{ __('app.in_progress') }}
+            <span class="all-done"></span>{{ __('app.all_done') }}
           </div>
         </div>
       </div>
-      <div class="container mt-3">
-        <div class="row">
-          <div class="col-4">
-            <a href="#" class="btn btn-primary w-100">
-              {{ __('menus.my_qr_code') }}
-            </a>
-          </div>
-          <div class="col-4">
-            <a href="#" class="btn btn-primary w-100">
-              {{ __('menus.training_requests') }}
-            </a>
-          </div>
-          <div class="col-4">
-            <a href="#" class="btn btn-primary w-100">
-              {{ __('menus.contractor_inventory_consultation') }}
-            </a>
-          </div>
-        </div>
-
-        <div class="row">
-          <div class="col-12">
-            <div class="legend-box">
-              <p>
-                Legend:
-              </p>
-              <span class="nothing-assigned">
-              </span>
-              Nothing assigned
-              <span class="not-started">
-              </span>
-              Not Started
-              <span class="in-progress">
-              </span>
-              In progress
-              <span class="all-done">
-              </span>
-              All Done
+      -->
+      <div class="row">
+        @foreach($categories as $category)
+        <div class="col-sm-6 col-xxl-4">
+          <div class="card overflow-hidden rounded-2 border">
+            <div class="position-relative">
+              <a href="{{ url(app()->getLocale() . '/users/dashboard/' . $category->id) }}" class="hover-img d-block overflow-hidden">
+                <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
+              </a>
+              <a href="javascript:void(0)" class="text-bg-primary rounded-circle p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3">
+                <i class="ti ti-basket fs-4"></i>
+              </a>
             </div>
-          </div>
-        </div>
-        <div class="row">
-          @foreach($categories as $category)
-          <div class="col-sm-6 col-xxl-4">
-            <div class="card overflow-hidden rounded-2 border">
-              <div class="position-relative">
-                <a href="{{ url(app()->getLocale() . '/users/dashboard/' . $category->id) }}" class="hover-img d-block overflow-hidden">
-                  <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
-                </a>
-                <a href="javascript:void(0)" class="text-bg-primary rounded-circle p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3">
-                  <i class="ti ti-basket fs-4"></i>
-                </a>
-              </div>
-              <div class="card-body pt-3 p-4">
-                <h6 class="fw-semibold fs-4">{{ __("menus.$category->code") }}</h6>
-                <div class="d-flex align-items-center justify-content-between">
-                  <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
-                  <ul class="list-unstyled d-flex align-items-center mb-0">
-                    <li><i class="ti ti-star text-warning"></i></li>
-                    <li><i class="ti ti-star text-warning"></i></li>
-                    <li><i class="ti ti-star text-warning"></i></li>
-                    <li><i class="ti ti-star text-warning"></i></li>
-                    <li><i class="ti ti-star text-warning"></i></li>
-                  </ul>
-                </div>
+            <div class="card-body pt-3 p-4">
+              <h6 class="fw-semibold fs-4">{{ __("menus.$category->code") }}</h6>
+              <div class="d-flex align-items-center justify-content-between">
+                <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
+                <ul class="list-unstyled d-flex align-items-center mb-0">
+                  <li><i class="ti ti-star text-warning"></i></li>
+                  <li><i class="ti ti-star text-warning"></i></li>
+                  <li><i class="ti ti-star text-warning"></i></li>
+                  <li><i class="ti ti-star text-warning"></i></li>
+                  <li><i class="ti ti-star text-warning"></i></li>
+                </ul>
               </div>
             </div>
           </div>
-          @endforeach
         </div>
+        @endforeach
+      </div>
 
+      <div class="col-lg-12">
+        <H1>Catalogue Training</H1>
+      </div>
 
-
-        <div class="col-lg-12">
-          <H1>Catalogue Training</H1>
-        </div>
-
-
-
-        <div id="carouselExampleControls" class="carousel carousel-dark slide" data-bs-ride="carousel">
-          <div class="carousel-inner">
-            <div class="carousel-item active">
-              <div class="row">
-                <div class="col-lg-4">
-                  <div class="card">
-                    <a href="javascript:void(0)">
-                      <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img1.jpg')}}" alt="Card" />
-                    </a>
-                    <div class="card-body">
-                      <div class="hstack mb-6">
-                        <h2>20 May 2024</h2>
-                        <div class="ms-auto">
-                          <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
-                            <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
-                          </a>
-                        </div>
+      <div id="carouselExampleControls" class="carousel carousel-dark slide" data-bs-ride="carousel">
+        <div class="carousel-inner">
+          <div class="carousel-item active">
+            <div class="row">
+              <div class="col-lg-4">
+                <div class="card">
+                  <a href="javascript:void(0)">
+                    <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img1.jpg')}}" alt="Card" />
+                  </a>
+                  <div class="card-body">
+                    <div class="hstack mb-6">
+                      <h2>20 May 2024</h2>
+                      <div class="ms-auto">
+                        <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
+                          <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
+                        </a>
                       </div>
-                      <h4 class="mb-0">
-                        Featured Hydroflora Pots Garden & Outdoors
-                      </h4>
                     </div>
+                    <h4 class="mb-0">
+                      Featured Hydroflora Pots Garden & Outdoors
+                    </h4>
                   </div>
                 </div>
-
-
-
-                <div class="col-lg-4">
-                  <div class="card">
-                    <a href="javascript:void(0)">
-                      <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img2.jpg')}}" alt="Card" />
-                    </a>
-                    <div class="card-body">
-                      <div class="hstack mb-6">
-                        <h2>20 May 2024</h2>
-                        <div class="ms-auto">
-                          <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
-                            <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
-                          </a>
-                        </div>
-                      </div>
-                      <h4 class="mb-0">
-                        Featured Hydroflora Pots Garden & Outdoors
-                      </h4>
-                    </div>
-                  </div>
-                </div>
-                <div class="col-lg-4">
-                  <div class="card">
-                    <a href="javascript:void(0)">
-                      <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img3.jpg')}}" alt="Card" />
-                    </a>
-                    <div class="card-body">
-                      <div class="hstack mb-6">
-                        <h2>20 May 2024</h2>
-                        <div class="ms-auto">
-                          <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
-                            <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
-                          </a>
-                        </div>
-                      </div>
-                      <h4 class="mb-0">
-                        Featured Hydroflora Pots Garden & Outdoors
-                      </h4>
-                    </div>
-                  </div>
-                </div>
-
               </div>
 
 
 
+              <div class="col-lg-4">
+                <div class="card">
+                  <a href="javascript:void(0)">
+                    <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img2.jpg')}}" alt="Card" />
+                  </a>
+                  <div class="card-body">
+                    <div class="hstack mb-6">
+                      <h2>20 May 2024</h2>
+                      <div class="ms-auto">
+                        <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
+                          <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
+                        </a>
+                      </div>
+                    </div>
+                    <h4 class="mb-0">
+                      Featured Hydroflora Pots Garden & Outdoors
+                    </h4>
+                  </div>
+                </div>
+              </div>
+              <div class="col-lg-4">
+                <div class="card">
+                  <a href="javascript:void(0)">
+                    <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img3.jpg')}}" alt="Card" />
+                  </a>
+                  <div class="card-body">
+                    <div class="hstack mb-6">
+                      <h2>20 May 2024</h2>
+                      <div class="ms-auto">
+                        <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
+                          <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
+                        </a>
+                      </div>
+                    </div>
+                    <h4 class="mb-0">
+                      Featured Hydroflora Pots Garden & Outdoors
+                    </h4>
+                  </div>
+                </div>
+              </div>
+
             </div>
-            <div class="carousel-item">
 
 
 
-              <div class="row">
+          </div>
+          <div class="carousel-item">
 
-                <div class="col-lg-4">
-                  <div class="card">
-                    <a href="javascript:void(0)">
-                      <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img1.jpg')}}" alt="Card" />
-                    </a>
-                    <div class="card-body">
-                      <div class="hstack mb-6">
-                        <h2>20 May 2024</h2>
-                        <div class="ms-auto">
-                          <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
-                            <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
-                          </a>
-                        </div>
+
+
+            <div class="row">
+
+              <div class="col-lg-4">
+                <div class="card">
+                  <a href="javascript:void(0)">
+                    <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img1.jpg')}}" alt="Card" />
+                  </a>
+                  <div class="card-body">
+                    <div class="hstack mb-6">
+                      <h2>20 May 2024</h2>
+                      <div class="ms-auto">
+                        <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
+                          <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
+                        </a>
                       </div>
-                      <h4 class="mb-0">
-                        Featured Hydroflora Pots Garden & Outdoors
-                      </h4>
                     </div>
+                    <h4 class="mb-0">
+                      Featured Hydroflora Pots Garden & Outdoors
+                    </h4>
                   </div>
                 </div>
+              </div>
 
-                <div class="col-lg-4">
-                  <div class="card">
-                    <a href="javascript:void(0)">
-                      <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img1.jpg')}}" alt="Card" />
-                    </a>
-                    <div class="card-body">
-                      <div class="hstack mb-6">
-                        <h2>20 May 2024</h2>
-                        <div class="ms-auto">
-                          <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
-                            <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
-                          </a>
-                        </div>
+              <div class="col-lg-4">
+                <div class="card">
+                  <a href="javascript:void(0)">
+                    <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img1.jpg')}}" alt="Card" />
+                  </a>
+                  <div class="card-body">
+                    <div class="hstack mb-6">
+                      <h2>20 May 2024</h2>
+                      <div class="ms-auto">
+                        <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
+                          <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
+                        </a>
                       </div>
-                      <h4 class="mb-0">
-                        Featured Hydroflora Pots Garden & Outdoors
-                      </h4>
                     </div>
+                    <h4 class="mb-0">
+                      Featured Hydroflora Pots Garden & Outdoors
+                    </h4>
                   </div>
                 </div>
-
-
-                <div class="col-lg-4">
-                  <div class="card">
-                    <a href="javascript:void(0)">
-                      <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img1.jpg')}}" alt="Card" />
-                    </a>
-                    <div class="card-body">
-                      <div class="hstack mb-6">
-                        <h2>20 May 2024</h2>
-                        <div class="ms-auto">
-                          <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
-                            <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
-                          </a>
-                        </div>
-                      </div>
-                      <h4 class="mb-0">
-                        Featured Hydroflora Pots Garden & Outdoors
-                      </h4>
-                    </div>
-                  </div>
-                </div>
-
               </div>
 
 
+              <div class="col-lg-4">
+                <div class="card">
+                  <a href="javascript:void(0)">
+                    <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img1.jpg')}}" alt="Card" />
+                  </a>
+                  <div class="card-body">
+                    <div class="hstack mb-6">
+                      <h2>20 May 2024</h2>
+                      <div class="ms-auto">
+                        <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
+                          <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
+                        </a>
+                      </div>
+                    </div>
+                    <h4 class="mb-0">
+                      Featured Hydroflora Pots Garden & Outdoors
+                    </h4>
+                  </div>
+                </div>
+              </div>
+
             </div>
 
+
           </div>
-          <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
-            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Previous</span>
-          </button>
-          <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="next">
-            <span class="carousel-control-next-icon" aria-hidden="true"></span>
-            <span class="visually-hidden">Next</span>
-          </button>
+
         </div>
+        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
+          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="next">
+          <span class="carousel-control-next-icon" aria-hidden="true"></span>
+          <span class="visually-hidden">Next</span>
+        </button>
       </div>
     </div>
   </div>
-  <button class="btn btn-primary p-3 rounded-circle d-flex align-items-center justify-content-center customizer-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
-    <i class="icon ti ti-settings fs-7"></i>
-  </button>
+</div>
+<button class="btn btn-primary p-3 rounded-circle d-flex align-items-center justify-content-center customizer-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
+  <i class="icon ti ti-settings fs-7"></i>
+</button>
 </div>
 
+<!-- Modal dialog video -->
+<div id="modal-dialog-tutorial-video" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-tutorial-video-label" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg">
+    <div class="modal-content">
+      <div class="modal-header modal-colored-header bg-primary text-white">
+        <h4 class="modal-title text-white" id="modal-dialog-tutorial-video-label">
+          {{ __('message.tutorial_video') }}
+        </h4>
+      </div>
+      <div class="modal-body">
+        <div class="text-center">
+          @if ($tutorial_video)
+          <video id="tutorial-video"
+            src="{{ $tutorial_video }}"
+            title="{{ __('message.tutorial_video') }}"
+            controls
+            autoplay
+            controlslist="nodownload"
+            style="width:100%;height:auto;margin:auto;display:block;">
+            {{ __('message.your_browser_does_not_support_the_video_tag') }}
+          </video>
+          @else
+          <h1>{{ __('message.no_tutorial_video') }}</h1>
+          @endif
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="button-tutorial-video" data-bs-dismiss="modal">
+          <i class="ti ti-player-skip-forward fs-4"></i>
+          {{ __('message.skip') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal dialog my-qr-code -->
+<div id="modal-dialog-my-qr-code" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-my-qr-code-label" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-scrollable modal-lg">
+    <div class="modal-content">
+      <div class="modal-header modal-colored-header bg-primary text-white">
+        <h4 class="modal-title text-white" id="modal-dialog-my-qr-code-label">
+          {{ __('menus.my_qr_code') }}
+        </h4>
+      </div>
+      <div class="modal-body">
+        <div class="text-center">
+          <h1>{{ __('menus.my_qr_code') }}</h1>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-info" id="button-my-qr-code" data-bs-dismiss="modal">
+          <i class="ti ti-square-rounded-x fs-4"></i>
+          {{ __('app.close') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Javascript -->
+<script type="text/javascript">
+  $(function() {
+    $("#watch-tutorial").click(function() {
+      var video = $("#tutorial-video").get(0);
+      video.play();
+    });
+
+    $("#button-tutorial-video").click(function() {
+      var video = $("#tutorial-video").get(0);
+      video.pause();
+      video.currentTime = 0;
+    });
+  });
+</script>
 @endsection
