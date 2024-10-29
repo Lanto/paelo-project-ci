@@ -66,17 +66,20 @@
                                             <a href="{{ route('lockouts.edit', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('app.button.title.edit') }}">
                                                 <i class="ti ti-edit fs-5 text-success"></i>
                                             </a>
-                                            <a href="#" class="text-primary check" title="{{ __('app.button.title.configure') }}">
+                                            <a href="{{ route('lockouts.configure', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('app.button.title.configure') }}">
                                                 <i class="ti ti-settings fs-5 text-primary"></i>
                                             </a>
-                                            <a href="#" class="text-primary check" title="{{ __('app.button.title.print') }}">
+                                            <a href="{{ route('lockouts.print', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('app.button.title.print') }}">
                                                 <i class="ti ti-printer fs-5 text-success"></i>
                                             </a>
-                                            <a href="#" class="text-primary check" title="{{ __('app.button.title.copy') }}">
+                                            <a href="{{ route('lockouts.copy', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('app.button.title.copy') }}">
                                                 <i class="ti ti-copy fs-5 text-success"></i>
                                             </a>
-                                            <a href="#" class="text-primary check" title="{{ __('app.button.title.link') }}">
+                                            <a href="{{ route('lockouts.link', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('app.button.title.link') }}">
                                                 <i class="ti ti-link fs-5 text-success"></i>
+                                            </a>
+                                            <a href="{{ route('lockouts.merge', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('app.button.title.merge') }}">
+                                                <i class="ti ti-plus fs-5 text-success"></i>
                                             </a>
                                             <form action="{{ route('lockouts.destroy', [$locale, 'lockout' => $lockout]) }}" method="POST" class="d-inline">
                                                 @csrf

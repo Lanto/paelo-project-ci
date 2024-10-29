@@ -133,6 +133,31 @@ class LockoutsController extends Controller
         return view('lockouts.show', compact('lockout'));
     }
 
+    public function print($locale, Lockouts $lockout)
+    {
+        return view('lockouts.print', compact('lockout'));
+    }
+
+    public function copy($locale, Lockouts $lockout)
+    {
+        return view('lockouts.copy', compact('lockout'));
+    }
+
+    public function link($locale, Lockouts $lockout)
+    {
+        return view('lockouts.link', compact('lockout'));
+    }
+
+    public function merge($locale, Lockouts $lockout)
+    {
+        return view('lockouts.merge', compact('lockout'));
+    }
+
+    public function configure($locale, Lockouts $lockout)
+    {
+        return view('lockouts.configure', compact('lockout'));
+    }
+
     public function destroy($locale, Lockouts $lockout)
     {
         $lockout->delete();

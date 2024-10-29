@@ -19,6 +19,11 @@ Route::middleware('auth', 'access')->group(function () {
             Route::get('/download-pdf', [LockoutsController::class, 'downloadPdf'])->name('lockouts.download-pdf');
             Route::get('/create', [LockoutsController::class, 'create'])->name('lockouts.create');
             Route::get('/show/{lockout}', [LockoutsController::class, 'show'])->name('lockouts.show');
+            Route::get('/configure/{lockout}', [LockoutsController::class, 'configure'])->name('lockouts.configure');
+            Route::get('/print/{lockout}', [LockoutsController::class, 'print'])->name('lockouts.print');
+            Route::get('/copy/{lockout}', [LockoutsController::class, 'copy'])->name('lockouts.copy');
+            Route::get('/link/{lockout}', [LockoutsController::class, 'link'])->name('lockouts.link');
+            Route::get('/merge/{lockout}', [LockoutsController::class, 'merge'])->name('lockouts.merge');
             Route::get('/edit/{lockout}', [LockoutsController::class, 'edit'])->name('lockouts.edit');
             Route::put('/update/{lockout}', [LockoutsController::class, 'update'])->name('lockouts.update');
             Route::post('/store', [LockoutsController::class, 'store'])->name('lockouts.store');
