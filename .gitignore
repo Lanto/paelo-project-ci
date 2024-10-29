@@ -3,3 +3,6 @@
 public/assets/lockouts
 /node_modules/
 /public/build/
+composer.lock
+public/lockouts/
+storage/
