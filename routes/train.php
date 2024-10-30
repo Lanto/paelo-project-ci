@@ -41,19 +41,10 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
 
     Route::prefix('users')->group(function ()
     {
-        Route::get('/dashboard/{category_id}/procedure', [OnlineProcedureReadingController::class, 'show'])
-            ->name('training-procedure.show');
-        Route::post('/', [OnlineProcedureReadingController::class, 'store'])
-            ->name('training-procedure.store');
-        Route::delete('/', [OnlineProcedureReadingController::class, 'destroy'])
-            ->name('training-procedure.destroy');
-    });
-    Route::prefix('users')->group(function ()
-    {
         Route::get('/dashboard/{category_id}/library_video/index', [VideoLibraryController::class, 'index'])
             ->name('training-library_video.index');
-        Route::get('/dashboard/{category_id}/library_video', [VideoLibraryController::class, 'show'])
-            ->name('training-library_video.show');
+        Route::get('/dashboard/{category_id}/library_video/view', [VideoLibraryController::class, 'view'])
+            ->name('training-library_video.view');
         Route::get('/dashboard/{category_id}/library_video/create', [VideoLibraryController::class, 'create'])
             ->name('training-library_video.create');
         Route::post('/store', [VideoLibraryController::class, 'store'])

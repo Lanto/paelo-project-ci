@@ -60,12 +60,14 @@ class PDFController extends Controller
             $width = $page->getImageWidth();
             $height = $page->getImageHeight();
 
+            $page->setImageFormat('jpg');
+            $page->setImageCompressionQuality(100);
+
             $width = $page->getImageWidth();
             $height = $page->getImageHeight();
             $page->resizeImage($width, $height, Imagick::FILTER_LANCZOS, 1);
+            $page->setImageCompression(Imagick::COMPRESSION_JPEG);
 
-            $page->setImageFormat('jpeg');
-            $page->setImageCompressionQuality(100);
 
             $imageName = 'page-' . ($i + 1) . '.jpg';
             $imagePath = $files_path . $imageName;

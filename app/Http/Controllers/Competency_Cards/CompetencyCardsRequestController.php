@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Controllers\Competency_Cards;
+namespace App\Http\Controllers\Competency_cards;
 
 use App\Http\Controllers\Controller;
 use App\Models\TrainingService;
@@ -25,7 +25,7 @@ class CompetencyCardsRequestController extends Controller
         return view('management.competency_cards.competency_cards_requests_create', compact('competencies','users'));
     }
 
-    /**
+    /**   
      * Show the form for creating a new resource.
      */
     public function create()
@@ -98,7 +98,7 @@ class CompetencyCardsRequestController extends Controller
         //
         $competencies = Competency::all(); // assuming you have a Competency model
         return view('management.competancy_cards.competencycardrequests.edit', compact('competencies'));
-
+    
     }
 
     /**

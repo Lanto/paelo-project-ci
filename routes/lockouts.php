@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Lockouts\DeviceIconsController;
-use App\Http\Controllers\Lockouts\DevicesController;
 use App\Http\Controllers\Lockouts\EnergiesController;
 use App\Http\Controllers\Lockouts\InstructionsController;
 use App\Http\Controllers\Lockouts\LockoutsController;
@@ -17,17 +16,6 @@ Route::middleware('auth', 'access')->group(function () {
         Route::prefix('/lockouts')->group(function () {
             Route::get('', [LockoutsController::class, 'index'])->name('lockouts.index');
             Route::get('/download-pdf', [LockoutsController::class, 'downloadPdf'])->name('lockouts.download-pdf');
-            Route::get('/create', [LockoutsController::class, 'create'])->name('lockouts.create');
-            Route::get('/show/{lockout}', [LockoutsController::class, 'show'])->name('lockouts.show');
-            Route::get('/configure/{lockout}', [LockoutsController::class, 'configure'])->name('lockouts.configure');
-            Route::get('/print/{lockout}', [LockoutsController::class, 'print'])->name('lockouts.print');
-            Route::get('/copy/{lockout}', [LockoutsController::class, 'copy'])->name('lockouts.copy');
-            Route::get('/link/{lockout}', [LockoutsController::class, 'link'])->name('lockouts.link');
-            Route::get('/merge/{lockout}', [LockoutsController::class, 'merge'])->name('lockouts.merge');
-            Route::get('/edit/{lockout}', [LockoutsController::class, 'edit'])->name('lockouts.edit');
-            Route::put('/update/{lockout}', [LockoutsController::class, 'update'])->name('lockouts.update');
-            Route::post('/store', [LockoutsController::class, 'store'])->name('lockouts.store');
-            Route::delete('/destroy/{lockout}', [LockoutsController::class, 'destroy'])->name('lockouts.destroy');
         });
 
 
@@ -99,16 +87,6 @@ Route::middleware('auth', 'access')->group(function () {
             Route::put('/update/{deviceIcon}', [DeviceIconsController::class, 'update'])->name('device_icons.update');
             Route::post('/store', [DeviceIconsController::class, 'store'])->name('device_icons.store');
             Route::delete('/destroy/{deviceIcon}', [DeviceIconsController::class, 'destroy'])->name('device_icons.destroy');
-        });
-
-        Route::prefix('/devices')->group(function () {
-            Route::get('', [DevicesController::class, 'index'])->name('devices.index');
-            Route::get('/create', [DevicesController::class, 'create'])->name('devices.create');
-            Route::get('/show/{device}', [DevicesController::class, 'show'])->name('devices.show');
-            Route::get('/edit/{device}', [DevicesController::class, 'edit'])->name('devices.edit');
-            Route::put('/update/{device}', [DevicesController::class, 'update'])->name('devices.update');
-            Route::post('/store', [DevicesController::class, 'store'])->name('devices.store');
-            Route::delete('/destroy/{device}', [DevicesController::class, 'destroy'])->name('devices.destroy');
         });
     });
 });

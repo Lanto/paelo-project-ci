@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 // lang/es/menus.php
 
@@ -87,13 +87,4 @@ return [
 	"routes" => "Routes",
 	"white_list_ips" => "White list IPs",
 	"logo" => "Logo",
-    "lockouts" => "Consignación",
-    'mechanisms' => "Mecanismos",
-    'devices' => "Dispositivos",
-    'notes' => "Notas",
-    'trades' => "Trades",
-    'energies' => "Energías",
-    'positions' => "Puestos",
-    'device_icons' => "Iconos de dispositivos",
-    'instructions' => "Instrucciones",
 ];

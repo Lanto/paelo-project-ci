@@ -21,10 +21,11 @@ class VideoLibraryController extends Controller
         // Récupère la catégorie et les emplois
         $category = Category::find($category_id);
         $jobs = Work::all();
+        $libraryVideos = LibraryVideo::all(); // Renommé pour le pluriel pour plus de clarté
 
         // Vérifie si l'utilisateur et l'entreprise existent
         if (!isset($this->company) || !isset($this->user)) {
-            abort(404, 'Utilisateur ou entreprise non trouvé.');
+            abort(404, __('messages.user_or_company_not_found')); // Utilisation d'une chaîne traduite
         }
 
         // Récupère les départements associés à l'entreprise
@@ -35,38 +36,37 @@ class VideoLibraryController extends Controller
             $data['category'] = $category;
 
             // Récupère les formations utilisateur associées à la catégorie
-            $user_trainings = UserTraining::where('user_id', $this->user->id)
-                                ->where('company_id', $this->company->id)
-                                ->where('category_id', $category_id)
-                                ->orderBy('id')
-                                ->get();
+            $userTrainings = UserTraining::where('user_id', $this->user->id)
+                ->where('company_id', $this->company->id)
+                ->where('category_id', $category_id)
+                ->orderBy('id')
+                ->get();
 
-            foreach ($user_trainings as $i => $user_training) {
+            foreach ($userTrainings as $i => $userTraining) {
                 // Désérialisation de l'image de formation
-                $image = $this->unserialize($user_training->training->image);
-                $user_training->training->image = $image;
+                $image = $this->unserialize($userTraining->training->image);
+                $userTraining->training->image = $image;
 
                 // Calcule la durée totale des enregistrements de suivi
-                $track_record_duration = 0;
-                foreach ($user_training->track_records as $track_record) {
-                    $track_record_duration += $track_record->duration;
-                }
+                $trackRecordDuration = $userTraining->track_records->sum('duration'); // Utilisation de la méthode sum()
 
                 // Met à jour les informations de la formation utilisateur
-                $user_training->track_record_duration_second = $track_record_duration;
-                $user_training->track_record_duration = $this->sec_to_time_full($track_record_duration);
-                $completed_info = $this->completed_info($user_training);
-                $user_training->is_completed = $completed_info['completed'];
-                $user_training->date = $completed_info['date'];
-                $user_trainings[$i] = $user_training;
+                $userTraining->track_record_duration_second = $trackRecordDuration;
+                $userTraining->track_record_duration = $this->sec_to_time_full($trackRecordDuration);
+                $completedInfo = $this->completed_info($userTraining);
+                $userTraining->is_completed = $completedInfo['completed'];
+                $userTraining->date = $completedInfo['date'];
+                $userTrainings[$i] = $userTraining;
             }
 
             // Prépare les données pour la vue
-            $data["user_trainings"] = $user_trainings;
-            $data["departments"] = $departments;
-            $data["jobs"] = $jobs;
+            $data['user_trainings'] = $userTrainings;
+            $data['departments'] = $departments;
+            $data['category_id'] = $category_id;
+            $data['jobs'] = $jobs;
+            $data['libraryvideo'] = $libraryVideos; // Utilisé le pluriel
         } else {
-            return abort(404, 'Catégorie non trouvée.');
+            return abort(404, __('messages.category_not_found')); // Utilisation d'une chaîne traduite
         }
 
         return view('libraryvideo.index', $data);
@@ -75,16 +75,32 @@ class VideoLibraryController extends Controller
     /**
      * Show the form for creating a new resource.
      */
-    public function create($locale, $category_id)
+    public function create($locale,$category_id)
     {
-        // Récupère les départements et la catégorie pour le formulaire
+        // Récupère les départements et les emplois pour le formulaire
         $departments = Department::where('company_id', $this->company->id)->get();
-        $category = Category::find($category_id);
         $jobs = Work::all();
-        
-        return view('libraryvideo.create', compact('category', 'departments', 'jobs'));
+        $category = Category::find($category_id);
+
+        return view('libraryvideo.create', compact('departments', 'jobs','category'));
     }
 
+    public function viewVideos(Request $request, $locale, $category_id)
+    {
+        // Récupère la catégorie et les vidéos de la bibliothèque
+        $category = Category::find($category_id);
+        $libraryvideo = LibraryVideo::where('category_id', $category_id)->get(); // Modifiez ici si nécessaire
+
+        if (!$category) {
+            return abort(404, 'Catégorie non trouvée.');
+        }
+
+        return view('view', [
+            'libraryvideo' => $libraryvideo,
+            'category' => $category,
+        ]);
+    
+    }
     /**
      * Store a newly created resource in storage.
      */
@@ -93,47 +109,40 @@ class VideoLibraryController extends Controller
         // Validation des données d'entrée
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
-            'company_id' => 'required|integer',
             'department_id' => 'nullable|integer',
             'work_id' => 'nullable|integer',
             'date_creation' => 'nullable|date',
-            'image' => 'nullable|image|max:20048',
+            'image' => 'nullable|image|max:20480', // Correction de la limite à 20 Mo
             'video' => 'nullable|mimes:mp4,mov,ogg,qt|max:50000',
             'url' => 'nullable|string|max:512',
             'display_order' => 'required|integer',
         ]);
-        dd($validatedData);
-        // Vous pouvez retirer cette ligne si vous avez déjà la company_id dans $this->company
-        $validatedData['company_id'] = 1; // Remplacez par la valeur appropriée
 
-        // Gestion des fichiers vidéo
-        if ($request->hasFile('video')) {
-            $validatedData['filename'] = $request->file('video')->store('videos', 'public');
-            $validatedData['filetype'] = 'file';
-        } else {
-            $validatedData['filename'] = $request->input('url');
-            $validatedData['filetype'] = 'url';
-        }
-
-        // Gestion des fichiers d'image
+        // Ajoute la company_id si nécessaire
+        $validatedData['company_id'] = $this->company->id;
+        
+        // Stockage des fichiers
         if ($request->hasFile('image')) {
             $validatedData['image'] = $request->file('image')->store('images', 'public');
         }
+        if ($request->hasFile('video')) {
+            // Stockez le fichier vidéo et récupérez son chemin
+            $validatedData['filename'] = $request->file('video')->store('videos', 'public'); // Enregistrez le chemin dans `filename`
+        }
 
         // Création de la nouvelle vidéo dans la base de données
-        LibraryVideo::create($validatedData);
-
         try {
             LibraryVideo::create($validatedData);
             return redirect()->route('training-library_video.index', [
                 'locale' => app()->getLocale()
-            ])->with('success', 'Vidéo ajoutée avec succès');
+            ])->with('success', __('messages.video_added_successfully')); // Utilisation d'une chaîne traduite
         } catch (\Exception $e) {
             \Log::error('Erreur lors de l\'insertion de la vidéo : ' . $e->getMessage());
-            return redirect()->back()->withErrors('Erreur lors de l\'insertion de la vidéo.')->withInput();
+            return redirect()->back()->withErrors(__('messages.error_adding_video'))->withInput(); // Utilisation d'une chaîne traduite
         }
-        
     }
+
+    
 
     protected function completed_info($user_training)
     {
