@@ -189,4 +189,14 @@ class Training extends Model
     {
         return $this->hasMany(Form::class, 'training_id', 'id')->orderBy('form_id');
     }
+
+    /**
+     * Get the user_trainings
+     * 
+     * @return UserTraining Object
+     */
+    public function user_trainings()
+    {
+        return $this->hasMany(UserTraining::class, 'training_id', 'id')->orderBy('id');
+    }
 }

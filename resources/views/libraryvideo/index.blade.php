@@ -113,7 +113,6 @@
         <div class="modal-content">
             <div class="modal-header">
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                <button type="button" class="btn btn-outline-primary" id="fullscreen-btn">{{ __('app.fullscreen') }}</button>
             </div>
             <div class="modal-body p-0">
                 <div class="ratio ratio-16x9" id="video-container">

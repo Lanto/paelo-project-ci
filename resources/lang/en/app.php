@@ -344,5 +344,11 @@ return [
     "in_progress" => "In progress",
     "all_done" => "All Done",
     "dashboard" => "Dashboard",
-    "soon_available" => "Soon Available"
+    "soon_available" => "Soon Available",
+    "training_catalog" => "Training Catalog",
+    "previous" => "Previous",
+    "next" => "Next",
+    "home" => "Home",
+    "calendar" => "Calendar",
+    "report" => "Report",
 ];

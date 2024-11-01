@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 use App\Models\Category;
 use App\Http\Controllers\Controller;
 use App\Models\AssignedTraining;
+use App\Models\Training;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -20,6 +21,18 @@ class AdminController extends Controller
         $tutorial_video = "videos/$locale-tutorial.mp4";
         $tutorial_video = Storage::url($tutorial_video);
         
+        $trainings = Training::where('category_id', 1)
+                        ->select('id', 'name', 'prefix')
+                        ->get();
+        $training_catalogs = [];
+        foreach ($trainings as $i => $training)
+        {
+            $j = $i % 3;
+            $image = $this->unserialize($training->image);
+            $training->image = $image;
+            $training_catalogs[$j][] = $training;
+        }
+
         $assigned_trainings = AssignedTraining::where('user_id', $this->user->id)->get();
         
         $nothing_assigned_category = 3;
@@ -68,7 +81,8 @@ class AdminController extends Controller
             'online_training_and_evaluation',
             'external_presentiel',
             'online_reading_procedures',
-            'interactive_apprentice_booklet'
+            'interactive_apprentice_booklet',
+            'training_catalogs'
         );
         return view('admin.dashboard', $data);
     }

@@ -23,7 +23,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Favicon icon-->
-    <link rel="shortcut icon" href="{{url('assets/images/favicon.svg')}}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{url('assets/images/favicon-paelo.png')}}" type="image/x-icon">
 
     <!-- Core Css -->
     <link rel="stylesheet" href="{{ url ('assets/css/styles.css') }}" />
