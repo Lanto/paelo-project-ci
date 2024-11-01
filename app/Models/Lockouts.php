@@ -68,6 +68,11 @@ class Lockouts extends Model
         return $this->belongsTo(User::class, 'approved_by');
     }
 
+    public function trades()
+    {
+        return $this->belongsToMany(Trades::class, 'lockouts_trades', 'lockout_id', 'trade_id')->withPivot('order')->orderBy('order');
+    }
+
     public function getEquipmentImageAttribute($value)
     {
         return $value ? asset(Lockouts::PUBLIC_STORAGE . $value) : asset(Lockouts::PUBLIC_STORAGE . Lockouts::DEFAULT_IMAGE);

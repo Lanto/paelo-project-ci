@@ -7,6 +7,7 @@ use App\Models\Department;
 use App\Models\Location;
 use App\Models\Lockouts;
 use App\Models\Subdepartment;
+use App\Models\Trades;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\Request;
 use Storage;
@@ -155,7 +156,33 @@ class LockoutsController extends Controller
 
     public function configure($locale, Lockouts $lockout)
     {
-        return view('lockouts.configure', compact('lockout'));
+        $trades = Trades::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
+            $query->where('lockouts.id', $lockout->id);
+        })->get();
+        return view('lockouts.configure', compact('lockout', 'trades'));
+    }
+
+    public function storeTrades($locale, Lockouts $lockout, Request $request)
+    {
+        $validated = $request->validate([
+            'trade_id' => 'required|exists:trades,id'
+        ]);
+
+        $nextOrder = $lockout->trades()->max('order') ?? 0;
+        $lockout->trades()->attach($validated['trade_id'], ['order' => $nextOrder + 1]);
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.add_trade_success'));
+    }
+
+    public function destroyTrade($locale, Lockouts $lockout, Trades $trade)
+    {
+        $lockout->trades()->detach($trade->id);
+        $lockout->trades()->orderBy('order')->get()->each(function ($trade, $index) {
+            $trade->pivot->update(['order' => $index + 1]);
+        });
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.delete_trade_success'));
     }
 
     public function destroy($locale, Lockouts $lockout)
