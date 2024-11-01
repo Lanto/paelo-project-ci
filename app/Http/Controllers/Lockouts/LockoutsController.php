@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
 use App\Models\Department;
+use App\Models\Devices;
 use App\Models\Location;
 use App\Models\Lockouts;
 use App\Models\Notes;
@@ -165,7 +166,23 @@ class LockoutsController extends Controller
             $query->where('lockouts_notes.lockout_id', $lockout->id);
         })->get();
 
-        return view('lockouts.configure', compact('lockout', 'trades', 'notes'));
+        $devices = Devices::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
+            $query->where('lockouts_devices.lockout_id', $lockout->id);
+        })->get();
+
+        return view('lockouts.configure', compact('lockout', 'trades', 'notes', 'devices'));
+    }
+
+    public function storeDevices($locale, Lockouts $lockout, Request $request)
+    {
+        $validated = $request->validate([
+            'device_id' => 'required|exists:devices,id'
+        ]);
+
+        $lockout->devices()->attach($validated['device_id']);
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.add_device_success'));
     }
 
     public function storeNotesPreparation($locale, Lockouts $lockout, Request $request)

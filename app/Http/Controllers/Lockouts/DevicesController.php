@@ -54,14 +54,14 @@ class DevicesController extends Controller
     {
         $validated = $request->validate([
             'device_id' => 'required|string|max:255|unique:devices,device_id',
-            'icon' => 'required|exists:device_icons,id',
-            'energy' => 'required|exists:energies,id',
-            'position' => 'required|exists:positions,id',
+            'icon_id' => 'required|exists:device_icons,id',
+            'energy_id' => 'required|exists:energies,id',
+            'position_id' => 'required|exists:positions,id',
             'description' => 'required|string|max:255',
             'emplacement' => 'required|string|max:255',
-            'instruction' => 'required|exists:instructions,id',
-            'mechanism' => 'required|exists:mechanisms,id',
-            'position_decad' => 'required|string|max:255',
+            'instruction_id' => 'required|exists:instructions,id',
+            'mechanism_id' => 'required|exists:mechanisms,id',
+            'position_decad_id' => 'required|string|max:255',
             'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
@@ -71,16 +71,16 @@ class DevicesController extends Controller
 
             $device = new Devices();
             $device->device_id = $validated['device_id'];
-            $device->icon = $validated['icon'];
-            $device->energy = $validated['energy'];
-            $device->position = $validated['position'];
+            $device->icon_id = $validated['icon_id'];
+            $device->energy_id = $validated['energy_id'];
+            $device->position_id = $validated['position_id'];
             $device->description = $validated['description'];
             $device->emplacement = $validated['emplacement'];
-            $device->instruction = $validated['instruction'];
-            $device->mechanism = $validated['mechanism'];
-            $device->position_decad = $validated['position_decad'];
-            $device->image = $validated['image'];
-            $device->company = auth()->user()->company_id;
+            $device->instruction_id = $validated['instruction_id'];
+            $device->mechanism_id = $validated['mechanism_id'];
+            $device->position_decad_id = $validated['position_decad_id'];
+            $device->image = $imageName;
+            $device->company_id = auth()->user()->company_id;
             $device->save();
         }
 

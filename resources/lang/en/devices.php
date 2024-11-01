@@ -19,6 +19,7 @@ return [
         ],
     ],
     'table' => [
+        'device_id' => 'Device id',
         'position' => 'Position',
         'description' => 'Description',
         'emplacement' => 'Emplacement',
@@ -27,6 +28,15 @@ return [
         'need_lockpad' => 'Need lockpad',
         'mechanism' => 'Mechanism',
         'position_decad' => 'Position Decad',
+        'order' => 'Order',
+        'icon' => 'Icon',
+        'energy' => 'Energy',
+        'cadenas' => 'Cadenas',
+    ],
+    'message' => [
+        'success' => [
+            'create' => 'Device created successfully',
+        ],
     ],
 ];
 

@@ -45,6 +45,7 @@
                                     <tr>
                                         <td>{{ $key+1 }}</td>
                                         <td>{{ $device->id }}</td>
+                                        <td>{{ $device->device_id }}</td>
                                         <td><img src="{{ $device->icon?->icon }}" alt="{{ $device->icon?->icon }}" title="{{ $device->icon?->title }}" class="img-fluid" style="max-width: 50px;"></td>
                                         <td>{{ $device->energy->label }}</td>
                                         <td>{{ $device->mechanism->type }}</td>
