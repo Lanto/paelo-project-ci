@@ -36,7 +36,7 @@ class AdminController extends Controller
 
         $assign_trainings = $assigned_trainings->count();
         $completed_trainings = 0;
-        $timespent = '00:12:05';
+        $timespent = '01:12:05';
 
         $online_training_and_evaluation = 4;
         $external_presentiel = 2;

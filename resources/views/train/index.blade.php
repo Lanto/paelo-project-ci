@@ -39,6 +39,7 @@
                 <div class="row">
                     @foreach ($user_trainings as $user_training)
                     @php
+                    if (!$user_training->training->name) continue;
                     $images = $user_training->training->image;
                     $image_name = '';
                     $image_path = 'assets/images/backgrounds/active-bg.png';
@@ -122,6 +123,24 @@
                     </div>
                     @endforeach
                 </div>
+                @if (!count($user_trainings))
+                <style>
+                    .overlay-text {
+                        position: absolute;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        color: white;
+                        background-color: rgba(0, 0, 0, 0.5);
+                        padding: 10px 20px;
+                        border-radius: 5px;
+                    }
+                </style>
+                <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ __('menus.' . $category->code) }}">
+                <div class="overlay-text">
+                    <h1 style="color: white;">{{ __("app.soon_available") }}</h1>
+                </div>
+                @endif
             </div>
         </div>
     </section>

@@ -31,6 +31,11 @@ return [
     'new'=>'Nouveau',
     'video'=>'Vidéo',
     'image'=>'Image',
+    'initialise'=>'Reinitialiser',
+    'recherche'=>'Rechercher',
+    'historique'=>'Historique',
+    'historiqueOthercompanies'=>'Historique d\'autre  Companies',
+    'addelement'=>'AJOUT UN ELEMENT',
     
 
 ];

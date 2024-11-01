@@ -45,7 +45,7 @@
 
                             <div class="form-group mb-3">
                                 <label for="video">{{ __("other.uploid") }} {{ __("other.video") }}</label>
-                                <input type="file" class="form-control" id="video" name="video" accept="video/*" required>
+                                <input type="file" class="form-control" id="video" name="video" accept="video/*">
                                 @error('video')
                                 <div class="text-danger">{{ $message }}</div>
                                 @enderror

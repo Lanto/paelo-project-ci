@@ -76,8 +76,8 @@
 </style>
 
 
-<div class="container-fluid">
-  <div class="row mb-3">
+<div class="container-fluid" >
+  <div class="row mb-3" hidden>
     <div class="col-md-6">
       <a href="{{ route('training-demand.list', [$locale]) }}" class="btn btn-info mb-3 w-100 fs-7">
         {{ __("app.training_requests") }}

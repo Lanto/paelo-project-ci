@@ -39,7 +39,13 @@ return [
     'uploid'=>'Uploid',
     'new'=>'New',
     'video'=>'Video',
-    "image"=>"Picture",
+    'image'=>"Picture",
+    'initialise'=>'Initialize',
+    'recherche'=>'Search',
+    'historique'=>'History',
+    'historiqueOthercompanies'=>'History of Other Companies',
+    'addelement'=>'ADD AN ITEM',
+
     
 
 

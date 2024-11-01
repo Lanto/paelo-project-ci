@@ -344,4 +344,5 @@ return [
     "in_progress" => "In progress",
     "all_done" => "All Done",
     "dashboard" => "Dashboard",
+    "soon_available" => "Soon Available"
 ];

@@ -109,6 +109,7 @@ return [
 	"custom_theme"=>"Ici pour pérsonnaliser votre Theme",
 	"tuto"=>"Pour revoir le tuto",
 	"dark"=>"Mode Sombre",
+	"name_video"=>"Nom de la Vidéo",
 	
 
 ];

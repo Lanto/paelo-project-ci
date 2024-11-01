@@ -111,6 +111,8 @@ return [
 	"custom_theme"=>"Custome your Theme here",
 	"tuto"=>"See again the tutoriel",
 	"dark"=>"Dark Mod",
+	"name_video"=>"Video Name",
+
 	
 
 ];

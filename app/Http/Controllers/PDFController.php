@@ -55,7 +55,7 @@ class PDFController extends Controller
         $images = [];
         foreach ($imagick as $i => $page) 
         {
-            $page->setResolution(300, 300);
+            $page->setResolution(480, 480);
 
             $width = $page->getImageWidth();
             $height = $page->getImageHeight();
