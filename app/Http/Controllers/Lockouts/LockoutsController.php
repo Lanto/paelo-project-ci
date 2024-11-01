@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Location;
 use App\Models\Lockouts;
+use App\Models\Notes;
 use App\Models\Subdepartment;
 use App\Models\Trades;
 use Illuminate\Auth\Events\Lockout;
@@ -80,7 +81,7 @@ class LockoutsController extends Controller
             $lockout->save();
         }
 
-        return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.create_lockout_success'));
+        return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.message.create_lockout_success'));
     }
 
     public function edit($locale, Lockouts $lockout)
@@ -126,7 +127,7 @@ class LockoutsController extends Controller
 
 
 
-        return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.update_lockout_success'));
+        return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.message.update_lockout_success'));
     }
 
     public function show($locale, Lockouts $lockout)
@@ -159,7 +160,37 @@ class LockoutsController extends Controller
         $trades = Trades::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
             $query->where('lockouts.id', $lockout->id);
         })->get();
-        return view('lockouts.configure', compact('lockout', 'trades'));
+
+        $notes = Notes::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
+            $query->where('lockouts_notes.lockout_id', $lockout->id);
+        })->get();
+
+        return view('lockouts.configure', compact('lockout', 'trades', 'notes'));
+    }
+
+    public function storeNotesPreparation($locale, Lockouts $lockout, Request $request)
+    {
+        $validated = $request->validate([
+            'note_id' => 'required|exists:notes,id'
+        ]);
+
+        $nextOrder = $lockout->notes()->max('order') ?? 0;
+        $lockout->notes()->attach($validated['note_id'], ['order' => $nextOrder + 1]);
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.add_note_success'));
+    }
+
+    public function destroyNotesPreparation($locale, Lockouts $lockout, Notes $note)
+    {
+        $lockout->notes()->detach($note->id);
+
+        $lockout->notes()->orderBy('order')->get()->each(function ($note, $index) {
+            $note->pivot->update(['order' => $index + 1]);
+        });
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.delete_note_success'));
     }
 
     public function storeTrades($locale, Lockouts $lockout, Request $request)
@@ -172,7 +203,7 @@ class LockoutsController extends Controller
         $lockout->trades()->attach($validated['trade_id'], ['order' => $nextOrder + 1]);
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
-            ->with('success', trans('lockouts.add_trade_success'));
+            ->with('success', trans('lockouts.message.add_trade_success'));
     }
 
     public function destroyTrade($locale, Lockouts $lockout, Trades $trade)
@@ -182,13 +213,13 @@ class LockoutsController extends Controller
             $trade->pivot->update(['order' => $index + 1]);
         });
         return redirect()->route('lockouts.configure', [$locale, $lockout])
-            ->with('success', trans('lockouts.delete_trade_success'));
+            ->with('success', trans('lockouts.message.delete_trade_success'));
     }
 
     public function destroy($locale, Lockouts $lockout)
     {
         $lockout->delete();
-        return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.delete_lockout_success'));
+        return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.message.delete_lockout_success'));
     }
 
     private function getDependencies()

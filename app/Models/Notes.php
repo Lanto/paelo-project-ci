@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Notes extends Model
 {
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
 
     const STORAGE = "lockouts/notes/images";
 
@@ -25,7 +25,7 @@ class Notes extends Model
         'label_fr',
         'label_en',
         'image',
-        'company',
+        'company_id',
     ];
 
     /**
@@ -45,9 +45,19 @@ class Notes extends Model
         return $this->belongsTo(Company::class, 'company');
     }
 
+    public function lockouts()
+    {
+        return $this->belongsToMany(Lockouts::class, 'lockouts_notes', 'note_id', 'lockout_id')->withPivot('order', 'type')->orderBy('order');
+    }
+
     public function getLabelFullAttribute()
     {
         return "FR: {$this->label_fr}<br>EN: {$this->label_en}";
+    }
+
+    public function getLabelAttribute()
+    {
+        return $this->label_fr . ' / ' . $this->label_en;
     }
 
     public function getImageAttribute($value)

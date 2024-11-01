@@ -73,6 +73,16 @@ class Lockouts extends Model
         return $this->belongsToMany(Trades::class, 'lockouts_trades', 'lockout_id', 'trade_id')->withPivot('order')->orderBy('order');
     }
 
+    public function notes()
+    {
+        return $this->belongsToMany(Notes::class, 'lockouts_notes', 'lockout_id', 'note_id')->withPivot('order', 'type')->orderBy('order');
+    }
+
+    public function devices()
+    {
+        return $this->belongsToMany(Devices::class, 'lockouts_devices', 'lockout_id', 'device_id')->withPivot('order', 'position_operation_id', 'position_cad_id', 'instruction_id', 'mechanism_id', 'note_id')->orderBy('order');
+    }
+
     public function getEquipmentImageAttribute($value)
     {
         return $value ? asset(Lockouts::PUBLIC_STORAGE . $value) : asset(Lockouts::PUBLIC_STORAGE . Lockouts::DEFAULT_IMAGE);

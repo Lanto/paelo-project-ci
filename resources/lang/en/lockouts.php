@@ -32,5 +32,14 @@ return [
     'status' => [
         'draft' => 'Brouillon',
         'validated' => 'Validé',
+    ],
+    'message' => [
+        'delete_lockout_success' => 'Consignation supprimée avec succès',
+        'create_lockout_success' => 'Consignation créée avec succès',
+        'update_lockout_success' => 'Consignation modifiée avec succès',
+        'add_note_success' => 'Note ajoutée avec succès',
+        'delete_note_success' => 'Note supprimée avec succès',
+        'add_trade_success' => 'Métier ajouté avec succès',
+        'delete_trade_success' => 'Métier supprimé avec succès',
     ]
 ];
