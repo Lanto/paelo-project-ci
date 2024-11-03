@@ -64,9 +64,15 @@
                     @endforeach
                 </select>
             </div>
+            {{-- <div class="row">or</div> --}}
             {{-- <div class="form-group">
-                <label for="order">{{ __("trades.table.order") }}</label>
-                <input type="number" name="order" id="order" class="form-control">
+                <label for="note_id">{{ __("devices.table.note") }}</label>
+                <select name="note_id" id="note_id" class="form-control">
+                    <option value="">{{ __("app.select") }}</option>
+                    @foreach ($device_notes as $note)
+                        <option value="{{ $note->id }}">{{ $note->label }}</option>
+                    @endforeach
+                </select>
             </div> --}}
             <button type="submit" class="btn btn-primary mt-3">{{ __("app.add") }}</button>
         </form> 

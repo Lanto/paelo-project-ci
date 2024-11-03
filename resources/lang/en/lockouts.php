@@ -1,6 +1,7 @@
 <?php
 
 return [
+    'create_lockout' => 'Create lockout',
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Fiche équipement',
@@ -15,6 +16,20 @@ return [
         'created_by' => 'Créer par',
         'code' => 'Code',
         'version' => 'Version',
+    ],
+    'form' => [
+        'label' => [
+            'equipment_id' => 'Fiche équipement',
+            'equipment_description' => 'Description',
+            'equipment_location' => 'Localisation',
+            'equipment_image' => 'Image',
+            'code' => 'Code',
+            'version' => 'Version',
+            'title' => 'Titre',
+            'department' => 'Département',
+            'sub_department' => 'Sous-département',
+            'location' => 'Lieu-Division',
+        ]
     ],
     'links' => [
         'blank_lockout_sheet' => 'Fiche de consignation vierge',

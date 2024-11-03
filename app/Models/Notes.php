@@ -50,6 +50,11 @@ class Notes extends Model
         return $this->belongsToMany(Lockouts::class, 'lockouts_notes', 'note_id', 'lockout_id')->withPivot('order', 'type')->orderBy('order');
     }
 
+    public function lockouts_notes()
+    {
+        return $this->belongsToMany(Lockouts::class, 'lockouts_devices', 'note_id', 'lockout_id')->withPivot('order', 'type')->orderBy('order');
+    }
+
     public function getLabelFullAttribute()
     {
         return "FR: {$this->label_fr}<br>EN: {$this->label_en}";

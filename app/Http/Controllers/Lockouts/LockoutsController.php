@@ -162,6 +162,7 @@ class LockoutsController extends Controller
             $query->where('lockouts.id', $lockout->id);
         })->get();
 
+        //filter for lockouts_notes.type = PREPARATION only
         $notes = Notes::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
             $query->where('lockouts_notes.lockout_id', $lockout->id);
         })->get();
@@ -169,6 +170,11 @@ class LockoutsController extends Controller
         $devices = Devices::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
             $query->where('lockouts_devices.lockout_id', $lockout->id);
         })->get();
+
+        // $device_notes = Notes::where('company_id', auth()->user()->company_id)->get();
+        //->whereDoesntHave('lockouts', function ($query) use ($lockout) {
+            // $query->where('lockouts_notes.lockout_id', $lockout->id);
+        //})->get();
 
         return view('lockouts.configure', compact('lockout', 'trades', 'notes', 'devices'));
     }
@@ -179,10 +185,24 @@ class LockoutsController extends Controller
             'device_id' => 'required|exists:devices,id'
         ]);
 
-        $lockout->devices()->attach($validated['device_id']);
+        $nextOrder = $lockout->devices()->max('order') ?? 0;
+        $lockout->devices()->attach($validated['device_id'], ['order' => $nextOrder + 1]);
+
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans('lockouts.message.add_device_success'));
+    }
+
+    public function destroyDevices($locale, Lockouts $lockout, Devices $device)
+    {
+        $lockout->devices()->detach($device->id);
+
+        $lockout->devices()->orderBy('order')->get()->each(function ($device, $index) {
+            $device->pivot->update(['order' => $index + 1]);
+        });
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.delete_device_success'));
     }
 
     public function storeNotesPreparation($locale, Lockouts $lockout, Request $request)

@@ -3,6 +3,7 @@
 return [
     'create_device' => 'Create device',
     'edit_device' => 'Edit device',
+    'device_management' => 'Device management',
     'form' => [
         'label' => [
             'position_decad' => 'Position Decad',
@@ -19,6 +20,7 @@ return [
         ],
     ],
     'table' => [
+        'id' => 'ID',
         'device_id' => 'Device id',
         'position' => 'Position',
         'description' => 'Description',
