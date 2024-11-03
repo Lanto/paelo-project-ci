@@ -73,6 +73,18 @@ class Lockouts extends Model
         return $this->belongsToMany(Trades::class, 'lockouts_trades', 'lockout_id', 'trade_id')->withPivot('order')->orderBy('order');
     }
 
+    public function notesPreparation()
+    {
+        //filter notes by type preparation
+        return $this->belongsToMany(Notes::class, 'lockouts_notes', 'lockout_id', 'note_id')->withPivot('order')->orderBy('order')->where('type', 'PREPA');
+    }
+
+    public function notesDeconsignation()
+    {
+        //filter notes by type deconsignation
+        return $this->belongsToMany(Notes::class, 'lockouts_notes', 'lockout_id', 'note_id')->withPivot('order')->orderBy('order')->where('type', 'DECAD');
+    }
+
     public function notes()
     {
         return $this->belongsToMany(Notes::class, 'lockouts_notes', 'lockout_id', 'note_id')->withPivot('order', 'type')->orderBy('order');

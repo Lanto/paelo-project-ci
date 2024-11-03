@@ -11,7 +11,7 @@
             </tr>
             </thead>
             <tbody class="{{ $setting->table_tbody_class }}">
-                @foreach ($lockout->notes as $note)
+                @foreach ($lockout->notesPreparation as $note)
                     <tr>
                         <td>{{ $loop->iteration }}</td>
                         <td>{{ $note->id }}</td>
@@ -42,7 +42,7 @@
                 <label for="note_id">{{ __("notes.table.label") }}</label>
                 <select name="note_id" id="note_id" class="form-control">
                     <option value="">{{ __("app.select") }}</option>
-                    @foreach ($notes as $note)
+                    @foreach ($notesPreparation as $note)
                         <option value="{{ $note->id }}">{{ $note->label }}</option>
                     @endforeach
                 </select>

@@ -2,6 +2,7 @@
 
 return [
     'create_lockout' => 'Create lockout',
+    'lockout_configuration' => 'Lockout configuration',
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Fiche équipement',

@@ -163,9 +163,14 @@ class LockoutsController extends Controller
         })->get();
 
         //filter for lockouts_notes.type = PREPARATION only
-        $notes = Notes::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
-            $query->where('lockouts_notes.lockout_id', $lockout->id);
+        $notesPreparation = Notes::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
+            $query->where('lockouts_notes.lockout_id', $lockout->id)->where('lockouts_notes.type', 'PREPA');
         })->get();
+
+        //filter for lockouts_notes.type = DECONSIGNATION only
+        $notesDeconsignation = Notes::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
+            $query->where('lockouts_notes.lockout_id', $lockout->id)->where('lockouts_notes.type', 'DECAD');
+        })->get();  
 
         $devices = Devices::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
             $query->where('lockouts_devices.lockout_id', $lockout->id);
@@ -176,7 +181,21 @@ class LockoutsController extends Controller
             // $query->where('lockouts_notes.lockout_id', $lockout->id);
         //})->get();
 
-        return view('lockouts.configure', compact('lockout', 'trades', 'notes', 'devices'));
+        return view('lockouts.configure', compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices'));
+    }
+
+    public function storeNotesDeconsignation($locale, Lockouts $lockout, Request $request)
+    {
+        $validated = $request->validate([
+            'note_id' => 'required|exists:notes,id'
+        ]);
+
+        $nextOrder = $lockout->notesDeconsignation()->max('order') ?? 0;
+        $lockout->notes()->attach($validated['note_id'], ['order' => $nextOrder + 1, 'type' => 'DECAD']);
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.add_note_success'));
+
     }
 
     public function storeDevices($locale, Lockouts $lockout, Request $request)
@@ -211,18 +230,30 @@ class LockoutsController extends Controller
             'note_id' => 'required|exists:notes,id'
         ]);
 
-        $nextOrder = $lockout->notes()->max('order') ?? 0;
+        $nextOrder = $lockout->notesPreparation()->max('order') ?? 0;
         $lockout->notes()->attach($validated['note_id'], ['order' => $nextOrder + 1]);
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans('lockouts.message.add_note_success'));
     }
 
+    public function destroyNotesDeconsignation($locale, Lockouts $lockout, Notes $note)
+    {
+        $lockout->notes()->detach($note->id);
+
+        $lockout->notesDeconsignation()->orderBy('order')->get()->each(function ($note, $index) {
+            $note->pivot->update(['order' => $index + 1]);
+        });
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.delete_note_success'));
+    }
+
     public function destroyNotesPreparation($locale, Lockouts $lockout, Notes $note)
     {
         $lockout->notes()->detach($note->id);
 
-        $lockout->notes()->orderBy('order')->get()->each(function ($note, $index) {
+        $lockout->notesPreparation()->orderBy('order')->get()->each(function ($note, $index) {
             $note->pivot->update(['order' => $index + 1]);
         });
 
