@@ -15,17 +15,32 @@
         @media print {
             margin: 0;
             padding: 0;
+            
+            h2 {
+                font-size: 1.2rem;
+            }   
+            h3 {
+                font-size: 1rem;
+            }
         }
         .page-break-before {
             page-break-before: always;
         }
+        
     </style>
 </head>
 
 <body>
     <div class="container-fluid">
         @include('lockouts.configure.header')
-        
+        <div class="page-break-before"></div>
+        @include('lockouts.configure.control')
+        <div class="page-break-before"></div>
+        @include('lockouts.configure.equipment')
+        <div class="page-break-before"></div>
+        @include('lockouts.configure.trades')
+        <div class="page-break-before"></div>
+        @include('lockouts.configure.preparation')
     </div>
 </body>
 

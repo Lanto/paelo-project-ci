@@ -12,6 +12,7 @@ use App\Models\Notes;
 use App\Models\Subdepartment;
 use App\Models\Trades;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Storage;
 
 class LockoutsController extends Controller
@@ -144,11 +145,11 @@ class LockoutsController extends Controller
 
         $html = view('lockouts.print', compact('lockout'))->render();
 
-        // return $html;
+        return $html;
         $pdf = App::make('snappy.pdf')->getOutputFromHtml($html);
         $filename = $lockout->code . '_' . $lockout->version . '.pdf';
 
-        return response()->download($pdf, $filename, [
+        return new Response($pdf, 200, [
             'Content-Type' => 'application/pdf',
         ]);
     }
