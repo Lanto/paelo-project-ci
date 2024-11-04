@@ -569,4 +569,36 @@ class TrackRecordController extends Controller
             $this->not_found();
         }
     }
+
+    public function validateModule(string $locale, int $module_id, int $user_training_id)
+    {
+        // Get all track records for this module and user training
+        $trackRecords = TrackRecord::where('module_id', $module_id)
+            ->where('user_training_id', $user_training_id)
+            ->get();
+
+        $isSupervisor = true;
+        $isInstructor = false;
+
+        foreach ($trackRecords as $trackRecord) {
+            // Only update if trainee hasn't already validated
+            if($isSupervisor){
+                if ($trackRecord->supervisor !== 1) {
+                    $trackRecord->supervisor = 1; // Set to "mastered" status
+                }
+                $trackRecord->supervisor_date = date('Y-m-d H:i:s');
+                $trackRecord->save();
+            }
+
+            if($isInstructor){
+                if ($trackRecord->instructor !== 1) {
+                    $trackRecord->instructor = 1; // Set to "mastered" status
+                }
+                $trackRecord->instructor_date = date('Y-m-d H:i:s');
+                $trackRecord->save();
+            }
+        }
+
+        return redirect()->back()->with('success', __('All tasks in module have been validated'));
+    }
 }
