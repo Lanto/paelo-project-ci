@@ -200,4 +200,9 @@ Route::middleware('auth', 'access')->group(function () {
         Route::put('/management/competency_cards/competency_view/{id}', [CompetencyUserViewController::class, 'update'])->name('competencyview.update');
         Route::delete('/management/competency_cards/competency_view/{id}', [CompetencyUserViewController::class, 'destroy'])->name('competencyview.destroy');
     });
+
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/my_trainees', [UserController::class, 'myTrainees'])->name('users.mytrainees');
+        Route::get('/management/my_trainees/{trainee_id}', [UserController::class, 'traineeDetails'])->name('users.traineedetails');
+    });
 });

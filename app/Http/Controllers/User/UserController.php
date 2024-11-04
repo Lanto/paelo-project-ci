@@ -510,5 +510,80 @@ class UserController extends Controller
 
     }
 
+    public function myTrainees($locale){
+        $trainees = User::select('id', 'fname', 'lname')
+            ->where('company_id', auth()->user()->company_id)
+            ->orderBy('lname')
+            ->get();
+
+
+        return view('management.users.mytrainees', [
+            'trainees' => $trainees
+        ]);
+    }
+
+    public function traineeDetails($locale, $trainee_id){
+        $trainee = User::findOrFail($trainee_id);
+
+        // Get all categories for the trainee
+        $categories = Category::select('id', 'cat_name', 'new_name')
+            ->where('id', '<', 9)
+            ->orderBy('id')
+            ->get();
+
+        $supervisors = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+            ->where('user_training.user_id', $trainee_id)
+            ->where('supervisors.user_id', auth()->user()->id)
+            ->get();
+
+        $instructors = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
+            ->where('user_training.user_id', $trainee_id)
+            ->where('instructors.user_id', auth()->user()->id)
+            ->get();
+
+        $progress_a = 0;
+        $progress_i = 0;
+        $progress_s = 0;
+
+        // //check role of user connected
+        // $user = auth()->user()->id;
+        // $user_role = UsersRoles::find(['user_id' => $user])->first;
+        // $role_id = $user_role->role_id->role_id;
+
+        // $isTrainee = $role_id == 4 ? true : false;
+        // $isInstructor = $role_id == 3 ? true : false;
+        // $isSupervisor = $role_id == 2 ? true : false;
+
+        $isTrainee = true;
+        $isSupervisor = true;
+        $isInstructor = false;
+
+
+        if($isSupervisor){
+            $trainings = $supervisors;
+            // $progress_s = $this->calculateProgress($trainings->user_training_id);
+        } else if($isInstructor){
+            $trainings = $instructors;
+            // $progress_i = $this->calculateProgress($trainings->user_training_id);
+        } else {
+            $trainings = null;
+            // $progress_a = $this->calculateProgress($trainings->user_training_id);
+        }
+
+        return view('management.users.traineedetails', [
+            'trainee_id' => $trainee_id,
+            'categories' => $categories,
+            'trainings' => $trainings,
+            'progress_a' => $progress_a,
+            'progress_i' => $progress_i,
+            'progress_s' => $progress_s,
+            'isTrainee' => $isTrainee,
+            'isInstructor' => $isInstructor,
+            'isSupervisor' => $isSupervisor,
+            'supervisors' => $supervisors,
+            'instructors' => $instructors
+        ]);
+    }
+
 
 }
