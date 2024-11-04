@@ -33,8 +33,9 @@
     </div>
 </div>
 
-<div class="row py-3">
-    <div class="col-12">
+@if (isset($mode) && $mode == 'configure')
+    <div class="row py-3">
+        <div class="col-12">
         <!-- create form to add notes preparation to the lockout-->
         <form action="{{ route('lockouts.configure.notes_preparation.store', [$locale, $lockout]) }}" method="post">
             @csrf
@@ -53,7 +54,8 @@
             </div> --}}
             <button type="submit" class="btn btn-primary mt-3">{{ __("app.add") }}</button>
         </form> 
+        </div>
     </div>
-</div>
+@endif
 
 

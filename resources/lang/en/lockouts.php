@@ -3,6 +3,7 @@
 return [
     'create_lockout' => 'Create lockout',
     'lockout_configuration' => 'Lockout configuration',
+    'lockout_filename' => 'Fiche de consignation',
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Fiche équipement',

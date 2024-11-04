@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Lockouts;
 
+use App;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Devices;
@@ -10,7 +11,6 @@ use App\Models\Lockouts;
 use App\Models\Notes;
 use App\Models\Subdepartment;
 use App\Models\Trades;
-use Illuminate\Auth\Events\Lockout;
 use Illuminate\Http\Request;
 use Storage;
 
@@ -138,7 +138,19 @@ class LockoutsController extends Controller
 
     public function print($locale, Lockouts $lockout)
     {
-        return view('lockouts.print', compact('lockout'));
+        App::make('snappy.pdf')->setOption('enable-local-file-access', true);
+        App::make('snappy.pdf')->setOption('encoding', 'UTF-8');
+        App::make('snappy.pdf')->setOption('no-stop-slow-scripts', true);
+
+        $html = view('lockouts.print', compact('lockout'))->render();
+
+        // return $html;
+        $pdf = App::make('snappy.pdf')->getOutputFromHtml($html);
+        $filename = $lockout->code . '_' . $lockout->version . '.pdf';
+
+        return response()->download($pdf, $filename, [
+            'Content-Type' => 'application/pdf',
+        ]);
     }
 
     public function copy($locale, Lockouts $lockout)
@@ -181,7 +193,10 @@ class LockoutsController extends Controller
             // $query->where('lockouts_notes.lockout_id', $lockout->id);
         //})->get();
 
-        return view('lockouts.configure', compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices'));
+        //to show the configure form
+        $mode = 'configure';
+
+        return view('lockouts.configure', compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'mode'));
     }
 
     public function storeNotesDeconsignation($locale, Lockouts $lockout, Request $request)

@@ -33,27 +33,29 @@
     </div>
 </div>
 
-<div class="row py-3">
-    <div class="col-12">
+@if (isset($mode) && $mode == 'configure')
+    <div class="row py-3">
+        <div class="col-12">
         <!-- create form to add notes deconsignation to the lockout-->
-        <form action="{{ route('lockouts.configure.notes_deconsignation.store', [$locale, $lockout]) }}" method="post">
-            @csrf
-            <div class="form-group">
-                <label for="note_id">{{ __("notes.table.label") }}</label>
-                <select name="note_id" id="note_id" class="form-control">
-                    <option value="">{{ __("app.select") }}</option>
-                    @foreach ($notesDeconsignation as $note)
-                        <option value="{{ $note->id }}">{{ $note->label }}</option>
-                    @endforeach
-                </select>
-            </div>
-            {{-- <div class="form-group">
-                <label for="order">{{ __("trades.table.order") }}</label>
-                <input type="number" name="order" id="order" class="form-control">
-            </div> --}}
-            <button type="submit" class="btn btn-primary mt-3">{{ __("app.add") }}</button>
-        </form> 
+            <form action="{{ route('lockouts.configure.notes_deconsignation.store', [$locale, $lockout]) }}" method="post">
+                @csrf
+                <div class="form-group">
+                    <label for="note_id">{{ __("notes.table.label") }}</label>
+                    <select name="note_id" id="note_id" class="form-control">
+                        <option value="">{{ __("app.select") }}</option>
+                        @foreach ($notesDeconsignation as $note)
+                            <option value="{{ $note->id }}">{{ $note->label }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                {{-- <div class="form-group">
+                    <label for="order">{{ __("trades.table.order") }}</label>
+                    <input type="number" name="order" id="order" class="form-control">
+                </div> --}}
+                <button type="submit" class="btn btn-primary mt-3">{{ __("app.add") }}</button>
+            </form> 
+        </div>
     </div>
-</div>
+@endif
 
 
