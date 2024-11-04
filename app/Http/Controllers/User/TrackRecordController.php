@@ -4,6 +4,8 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\PDFController;
+use App\Models\Instructor;
+use App\Models\Supervisor;
 use App\Models\TrackRecord;
 use App\Models\TrackRecordAnswer;
 use App\Models\UserTraining;
