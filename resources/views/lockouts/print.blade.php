@@ -41,6 +41,13 @@
         @include('lockouts.configure.trades')
         <div class="page-break-before"></div>
         @include('lockouts.configure.preparation')
+        <div class="page-break-before"></div>
+        @include('lockouts.configure.consignation')
+        <div class="page-break-before"></div>
+        @include('lockouts.configure.deconsignation')
+        <div class="page-break-before"></div>
+        @include('lockouts.configure.deficiencies')
+        <div class="page-break-before"></div>
     </div>
 </body>
 

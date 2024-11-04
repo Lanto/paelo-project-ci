@@ -7,7 +7,9 @@
                 <th>{{ __("ID") }}</th>
                 <th>{{ __("notes.table.order") }}</th>
                 <th>{{ __("notes.table.label") }}</th>
-                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
+                @if (isset($mode) && $mode == 'configure')
+                    <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
+                @endif
             </tr>
             </thead>
             <tbody class="{{ $setting->table_tbody_class }}">
@@ -17,15 +19,17 @@
                         <td>{{ $note->id }}</td>
                         <td>{{ $note->pivot->order }}</td>
                         <td>{{ $note->label }}</td>
-                        <td>
-                            <form action="{{ route('lockouts.configure.notes_preparation.destroy', [$locale, $lockout, $note]) }}" method="post">
-                                @csrf
+                        @if (isset($mode) && $mode == 'configure')
+                            <td>
+                                <form action="{{ route('lockouts.configure.notes_preparation.destroy', [$locale, $lockout, $note]) }}" method="post">
+                                    @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.delete_trade') }}')">
                                     <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
                                 </button>
-                            </form>
-                        </td>
+                                </form>
+                            </td>
+                        @endif
                     </tr>
                 @endforeach
             </tbody>

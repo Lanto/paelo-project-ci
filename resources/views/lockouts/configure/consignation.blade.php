@@ -15,7 +15,9 @@
                 <th>{{ __("devices.table.position") }}</th>
                 <th>{{ __("devices.table.cadenas") }}</th>
                 <th>{{ __("devices.table.mechanism") }}</th>
-                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
+                @if (isset($mode) && $mode == 'configure')
+                    <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
+                @endif
             </tr>
             </thead>
             <tbody class="{{ $setting->table_tbody_class }}">
@@ -34,15 +36,17 @@
                         <td>{{ $device->position->label }}</td>
                         <td>{{ $device->need_lockpad ? __('app.yes') : __('app.no') }}</td>
                         <td>{{ $device->mechanism->type }}</td>
-                        <td>
-                            <form action="{{ route('lockouts.configure.devices.destroy', [$locale, $lockout, $device]) }}" method="post">
-                                @csrf
+                        @if (isset($mode) && $mode == 'configure')
+                            <td>
+                                <form action="{{ route('lockouts.configure.devices.destroy', [$locale, $lockout, $device]) }}" method="post">
+                                    @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.delete_device') }}')">
                                     <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
                                 </button>
-                            </form>
-                        </td>
+                                </form>
+                            </td>
+                        @endif
                     </tr>
                 @endforeach
             </tbody>
@@ -50,6 +54,7 @@
     </div>
 </div>
 
+@if (isset($mode) && $mode == 'configure')
 <div class="row py-3">
     <div class="col-12">
         <!-- create form to add devices to the lockout-->
@@ -78,5 +83,6 @@
         </form> 
     </div>
 </div>
+@endif
 
 
