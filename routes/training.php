@@ -131,6 +131,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.destroy');
         Route::get('/view-attestation/{id}', [PDFController::class, 'user_training_attestation'])
             ->name('user-training.view-attestation');
+        Route::get('/trainee/{id}', [UserTrainingController::class, 'trainee'])
+            ->name('user-training.trainee');
     });
     
     Route::prefix('user-form')->group(function () 

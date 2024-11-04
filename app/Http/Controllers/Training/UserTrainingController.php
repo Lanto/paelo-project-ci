@@ -18,6 +18,8 @@ use App\Models\UserTraining;
 use App\Models\UserTrainingModule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\Instructor;
+use App\Models\Supervisor;
 
 class UserTrainingController extends Controller
 {
@@ -431,5 +433,24 @@ class UserTrainingController extends Controller
         {
             $this->not_found();
         }
+    }
+
+    public function trainee($locale, $id){
+        $model = UserTraining::find($id);
+
+        $trackRecords = TrackRecord::select(['id','module_id', 'module_name', 'user_training_id', 'task_id', 'task_title', 'trainee', 'trainee_date', 'instructor', 'instructor_date', 'supervisor', 'supervisor_date', 'instructor_id', 'supervisor_id', 'comments', 'comments2', 'comments3'])
+            ->where('user_training_id', '=', $id)
+            ->orderBy('module_order', 'ASC')
+            ->orderBy('task_order', 'ASC')
+            ->distinct()
+            ->get();
+
+        $supervisor = Supervisor::where('user_training_id', $id)->get();
+        $instructors = Instructor::where('user_training_id', $id)->get();
+
+        if ($model !== null) {
+            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisor, 'id' => $id, 'instructors' => $instructors]);
+        }
+
     }
 }
