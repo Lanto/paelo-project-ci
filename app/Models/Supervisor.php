@@ -9,5 +9,5 @@ class Supervisor extends Model
 {
     use HasFactory;
 
-    protected $table = 'supervisor';
+    protected $table = 'supervisors';
 }
