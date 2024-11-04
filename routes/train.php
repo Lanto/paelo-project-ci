@@ -39,6 +39,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('track-record.store.documents');
         Route::get('/validate-module/{module_id}/{user_training_id}', [TrackRecordController::class, 'validateModule'])
             ->name('track-record.validate-module');
+        Route::match(['get', 'post'], '/test/{track_record}', [TrackRecordController::class, 'test'])
+            ->name('track-record.test');
     });
 
     Route::prefix('users')->group(function ()

@@ -601,4 +601,93 @@ class TrackRecordController extends Controller
 
         return redirect()->back()->with('success', __('All tasks in module have been validated'));
     }
+
+    public function test($locale, Request $request, TrackRecord $track_record)
+    {
+        $isTrainee = true;
+        $isInstructor = false;
+        $isSupervisor = false;
+        $isTrainer = false;
+
+
+        $userID = auth()->id();
+        $trainee = UserTraining::find($track_record->user_training_id);
+        $instructors = Instructor::where('user_training_id', $track_record->user_training_id)->get();
+        $supervisors = Supervisor::where('user_training_id', $track_record->user_training_id)->get();
+
+        // Logic for checkboxes and user roles
+
+        $tasks = TrackRecord::where('user_training_id', $track_record->user_training_id)
+            ->where('module_id', $track_record->module_id)
+            ->orderBy('task_order')
+            ->get();
+
+        // Déterminez la première et la dernière tâche
+        $firstTask = $tasks->first();
+        $lastTask = $tasks->last();
+
+        $nextTaskOrder = $track_record->task_order + 1;
+        $nextTask = TrackRecord::where(['user_training_id' => $track_record->user_training_id])
+            ->where(['module_id' => $track_record->module_id])
+            ->where(['task_order' => $nextTaskOrder])
+            ->first();
+
+        $prevTaskOrder = $track_record->task_order - 1;
+        $prevTask = TrackRecord::where(['user_training_id' => $track_record->user_training_id])
+            ->where(['module_id' => $track_record->module_id])
+            ->where(['task_order' => $prevTaskOrder])
+            ->first();
+
+        //    Déterminez le nom de la tâche courante
+        if ($track_record->id == $firstTask->id) {
+            $currentTaskName = 'first_task';
+        } elseif (!$nextTask) {
+            $currentTaskName = 'last_task';
+        } else {
+            $currentTaskName = 'next_task';
+        }
+
+        if($request->isMethod('post')) {
+            if($isTrainee){
+                $validated = $request->validate([
+                    'trainee' => 'integer',
+                    'comments' => 'string',
+                ]);
+            }else if($isInstructor){
+                $validated = $request->validate([
+                    'instructor' => 'integer|nullable',
+                    'comments2' => 'string',
+                ]);
+            }else{
+                $validated = $request->validate([
+                    'supervisor' => 'integer|nullable',
+                    'comments3' => 'string',
+                ]);
+            }
+
+            if($validated && $isTrainee){
+                $track_record->trainee = $validated['trainee'];
+                $track_record->trainee_date = date('Y-m-d H:i:s');
+                $track_record->comments = $validated['comments'];
+            } else if($validated && $isInstructor){
+                $track_record->instructor = $validated['instructor'] ?? 0;
+                $track_record->instructor_id = auth()->id();
+                $track_record->instructor_date = date('Y-m-d H:i:s');
+                $track_record->comments2 = $validated['comments2'];
+            } else if($validated && $isSupervisor){
+                $track_record->supervisor = $validated['supervisor'] ?? 0;
+                $track_record->supervisor_id = auth()->id();
+                $track_record->supervisor_date = date('Y-m-d H:i:s');
+                $track_record->comments3 = $validated['comments3'];
+            }
+            if($track_record->save() && $nextTask){
+                return redirect()->route('track-record.test', [$locale, $nextTask]);
+            }else{
+                return redirect()->route('user-training.trainee', [$locale, $track_record->user_training_id]);
+            }
+        }
+
+        return view('train.test', compact('track_record', 'isTrainee', 'isTrainer', 'isInstructor', 'isSupervisor', 'nextTask', 'prevTask', 'currentTaskName'));
+    }
+
 }
