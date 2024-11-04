@@ -4,6 +4,8 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\CompetencyUser;
+use App\Models\Instructor;
+use App\Models\Supervisor;
 use App\Models\TrainingService;
 use App\Models\User;
 use App\Models\Competency; 
@@ -404,4 +406,109 @@ class UserController extends Controller
 
         $this->data = $data;
     }
+
+    public function select($locale, $role, $userID, $userTrainingID)
+    {
+        // Determine roles based on the input role
+        $roles = $role == "Instructor" ? ["3", "5", "1"] : ["2", "5", "1"];
+
+        // Fetch all users with the specified roles
+        $modelAll = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            //->where('users.company_id', auth()->user()->company_id)
+            ->whereIn('users_roles.role_id', $roles)
+            ->select('users.id', 'users.fname', 'users.lname')
+            ->get();
+
+        $utr = request()->get('id');
+        $alreadyAssigned = [];
+
+        // Fetch assigned supervisors and instructors
+        $sups = Supervisor::where('user_training_id', $utr)->get();
+        $insts = Instructor::where('user_training_id', $utr)->get();
+
+        // Collect already assigned user IDs
+        foreach ($sups as $sup) {
+            $alreadyAssigned[] = $sup->user_id;
+        }
+        foreach ($insts as $inst) {
+            $alreadyAssigned[] = $inst->user_id;
+        }
+
+        // Filter users not already assigned
+        $model = $modelAll->filter(function ($m) use ($alreadyAssigned) {
+            return !in_array($m->user_id, $alreadyAssigned);
+        });
+
+        // Return the select view with available users
+        return view('management.users.select', ['model' => $model, 'role' => $role, 'userID' => $userID, 'userTrainingID' => $userTrainingID]);
+    }
+
+    public function saveSelect(Request $request, $locale, $role, $userID, $userTrainingID)
+    {
+        if($request->isMethod('post')) {
+            $sel = $request->selection;
+
+            if ($sel !== null) {
+                $trID = $userTrainingID;
+
+                foreach ($sel as $s) {
+                    // Determine the model based on the role
+                    if ($role == 'Instructor') {
+                        $mod = new Instructor();
+                    } elseif ($role == 'Supervisor') {
+                        $mod = new Supervisor();
+                    } else {
+                        return view('select', ['model' => $model]);
+                    }
+
+                    $mod->user_id = $s;
+                    $mod->user_training_id = $trID;
+
+                    // Fetch user details
+                    $u = User::find($mod->user_id);
+                    $mod->fname = $u->fname;
+                    $mod->lname = $u->lname;
+
+                    $mod->save();
+                }
+
+                // Redirect to the user training view
+                return redirect()->route('user-training.trainee', [$locale, 'id' => $trID]);
+            }
+        }
+        // Determine roles based on the input role
+        $roles = $role == "Instructor" ? ["3", "5", "1"] : ["2", "5", "1"];
+
+        // Fetch all users with the specified roles
+        $modelAll = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            //->where('users.company_id', auth()->user()->company_id)
+            ->whereIn('users_roles.role_id', $roles)
+            ->select('users.id', 'users.fname', 'users.lname')
+            ->get();
+
+        $utr = request()->get('id');
+        $alreadyAssigned = [];
+
+        // Fetch assigned supervisors and instructors
+        $sups = Supervisor::where('user_training_id', $utr)->get();
+        $insts = Instructor::where('user_training_id', $utr)->get();
+
+        // Collect already assigned user IDs
+        foreach ($sups as $sup) {
+            $alreadyAssigned[] = $sup->user_id;
+        }
+        foreach ($insts as $inst) {
+            $alreadyAssigned[] = $inst->user_id;
+        }
+
+        // Filter users not already assigned
+        $model = $modelAll->filter(function ($m) use ($alreadyAssigned) {
+            return !in_array($m->user_id, $alreadyAssigned);
+        });
+
+        return view('management.users.select', ['model' => $model, 'role' => $role, 'userID' => $userID, 'userTrainingID' => $userTrainingID]);
+
+    }
+
+
 }

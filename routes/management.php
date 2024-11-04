@@ -34,6 +34,8 @@ Route::middleware('auth', 'access')->group(function () {
         Route::post('/management/users/save', [UserController::class, 'store'])->name('users.store');
         Route::put('/management/users/{id}', [UserController::class, 'update'])->name('users.update');
         Route::delete('/management/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::get('/management/users/select/{role}/{userID}/{userTrainingID}', [UserController::class, 'select'])->name('users.select');
+        Route::post('/management/users/save-select/{role}/{userID}/{userTrainingID}', [UserController::class, 'saveSelect'])->name('users.saveSelect');
     });
 
 
