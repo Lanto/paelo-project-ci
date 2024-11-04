@@ -96,7 +96,7 @@
                                             @endphp
 
                                             <h4>
-                                                <a href="{{ route('user-training.trainee', [$locale, $training->id]) }}">
+                                                <a href="{{ route('user-training.manage-trainee', [$locale, $training->id]) }}">
                                                     {{ $training->name }}
                                                 </a>
                                             </h4>

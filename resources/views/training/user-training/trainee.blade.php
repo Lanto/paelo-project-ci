@@ -230,11 +230,13 @@
                                     @if ($index === 0)
                                         <td rowspan="{{ $rowCount }}">
                                             <p> {{ $moduleName }} </p>
-                                            <p>
-                                                <a href="{{ route('track-record.validate-module', [$locale, $trackrecord->module_id, $trackrecord->user_training_id]) }}" class="btn btn-warning btn-sm" onclick="return confirm('{{ __('Are you sure you want to validate all tasks in this module?') }}')">
+                                            @if($isSupervisor)
+                                                <p>
+                                                    <a href="{{ route('track-record.validate-module', [$locale, $trackrecord->module_id, $trackrecord->user_training_id]) }}" class="btn btn-warning btn-sm" onclick="return confirm('{{ __('Are you sure you want to validate all tasks in this module?') }}')">
                                                     <iconify-icon icon="codicon:check" class="text-white"></iconify-icon> Valider toutes les tâches du module
                                                 </a>
                                             </p>
+                                            @endif
 
                                         </td>
 

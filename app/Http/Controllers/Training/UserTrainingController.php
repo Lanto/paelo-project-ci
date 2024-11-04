@@ -448,8 +448,35 @@ class UserTrainingController extends Controller
         $supervisor = Supervisor::where('user_training_id', $id)->get();
         $instructors = Instructor::where('user_training_id', $id)->get();
 
+        $isSupervisor = false;
+        $isInstructor = false;
+        $isTrainee = true;
+
         if ($model !== null) {
-            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisor, 'id' => $id, 'instructors' => $instructors]);
+            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisor, 'id' => $id, 'instructors' => $instructors, 'isSupervisor' => $isSupervisor]);
+        }
+
+    }
+
+    public function manageTrainee($locale, $id){
+        $model = UserTraining::find($id);
+
+        $trackRecords = TrackRecord::select(['id','module_id', 'module_name', 'user_training_id', 'task_id', 'task_title', 'trainee', 'trainee_date', 'instructor', 'instructor_date', 'supervisor', 'supervisor_date', 'instructor_id', 'supervisor_id', 'comments', 'comments2', 'comments3'])
+            ->where('user_training_id', '=', $id)
+            ->orderBy('module_order', 'ASC')
+            ->orderBy('task_order', 'ASC')
+            ->distinct()
+            ->get();
+
+        $supervisor = Supervisor::where('user_training_id', $id)->get();
+        $instructors = Instructor::where('user_training_id', $id)->get();
+
+        $isSupervisor = true;
+        $isInstructor = false;
+        $isTrainee = false;
+
+        if ($model !== null) {
+            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisor, 'id' => $id, 'instructors' => $instructors, 'isSupervisor' => $isSupervisor]);
         }
 
     }

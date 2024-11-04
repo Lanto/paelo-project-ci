@@ -78,20 +78,20 @@
                                         </div>
                                     @endif
                                 <!-- Instructor Checkbox -->
-                                    @if ($isInstructor)
-                                        <div class="mt-3">
-                                            <input type="checkbox" name="instructor" value="1" {{ old('instructor') ? 'checked' : '' }}>
-                                            <label>{{ __('The trainee can perform the task autonomously and safely') }}</label>
-                                        </div>
-                                    @endif
+                                    
+                                <div class="mt-3">
+                                    <input type="checkbox" name="instructor" value="1" {{ old('instructor') ? 'checked' : '' }} {{$isInstructor ? '' : 'disabled' }}>
+                                        <label>{{ __('The trainee can perform the task autonomously and safely') }}</label>
+                                </div>
+                                  
 
                                 <!-- Supervisor Checkbox -->
-                                    @if ($isSupervisor)
+                                    
                                         <div class="mt-3">
-                                            <input type="checkbox" name="supervisor" value="1" {{ old('supervisor') ? 'checked' : '' }}>
+                                            <input type="checkbox" name="supervisor" value="1" {{ old('supervisor') ? 'checked' : '' }} {{$isSupervisor ? '' : 'disabled' }}>
                                             <label>{{ __('The trainee has mastered the task') }}</label>
                                         </div>
-                                    @endif
+                                    
                                 </div>
                             </div>
 

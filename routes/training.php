@@ -133,6 +133,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.view-attestation');
         Route::get('/trainee/{id}', [UserTrainingController::class, 'trainee'])
             ->name('user-training.trainee');
+        Route::get('/manage-trainee/{id}', [UserTrainingController::class, 'manageTrainee'])
+            ->name('user-training.manage-trainee');
     });
     
     Route::prefix('user-form')->group(function () 
