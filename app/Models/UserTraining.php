@@ -150,4 +150,49 @@ class UserTraining extends Model
     {
         return $this->hasMany(TrackRecord::class, 'user_training_id', 'id')->orderBy('module_order')->orderBy('task_order');
     }
+
+    public static function calculateProgress($user_training_id){
+        $isTrainee = true;
+        $isInstructor = true;
+        $isSupervisor = true;
+        $progress = 0;
+        // Count total tasks and completed tasks for this training
+        $totalTasks = TrackRecord::where('user_training_id', $user_training_id)
+            ->count();
+
+        $completedTasks = TrackRecord::where('user_training_id', $user_training_id)
+            ->where(function($query) use ($isTrainee, $isInstructor, $isSupervisor) {
+                if($isTrainee) {
+                    $query->where('trainee', 3);
+                } else if($isInstructor) {
+                    $query->where('instructor', 1);
+                } else if($isSupervisor) {
+                    $query->where('supervisor', 1);
+                }
+            })
+            ->count();
+        // Count completed tasks for each role
+        $completedTasksA = TrackRecord::where('user_training_id', $user_training_id)
+            ->where('trainee', 3)
+            ->count();
+
+        $completedTasksI = TrackRecord::where('user_training_id', $user_training_id)
+            ->where('instructor', 1)
+            ->count();
+
+        $completedTasksS = TrackRecord::where('user_training_id', $user_training_id)
+            ->where('supervisor', 1)
+            ->count();
+
+        // Calculate percentages
+        $progress_a = $totalTasks > 0 ? ($completedTasksA / $totalTasks) * 100 : 0;
+        $progress_i = $totalTasks > 0 ? ($completedTasksI / $totalTasks) * 100 : 0;
+        $progress_s = $totalTasks > 0 ? ($completedTasksS / $totalTasks) * 100 : 0;
+
+        return [
+            'progress_a' => $progress_a,
+            'progress_i' => $progress_i,
+            'progress_s' => $progress_s
+        ];
+    }
 }
