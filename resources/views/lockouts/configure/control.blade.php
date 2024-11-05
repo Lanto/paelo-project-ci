@@ -1,5 +1,5 @@
 <div class="row mb-3">
-    <div class="col-12">
+    <div class="col-12 {{ isset($mode) && $mode == 'print' ? 'text-center' : '' }}">
         <h3 class="underline">SECTION DE CONTRÔLE / CONTROL SECTION</h3>
         <label class="form-label" for="">Raison du consignation / Lockout reason:</label>
         <hr style="margin-bottom: 4vh;">
