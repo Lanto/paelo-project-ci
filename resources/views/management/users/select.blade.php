@@ -6,7 +6,7 @@
         <div class="card">
             <div class="card-body">
 
-                <h3>Select users for {{ $role }}</h3>
+                <h3>{{ __('app.select_users_for') }} {{ __('app.' . $role) }}</h3>
 
                 <form method="POST" action="{{ route('users.saveSelect', [$locale, 'role' => $role, 'userID' => $userID, 'userTrainingID' => $userTrainingID]) }}">
                     @csrf
@@ -17,8 +17,8 @@
                                 <th>
                                     <input type="checkbox" id="checkAll" />
                                 </th>
-                                <th>{{ __('First Name') }}</th>
-                                <th>{{ __('Last Name') }}</th>
+                                <th>{{ __('app.first_name') }}</th>
+                                <th>{{ __('app.last_name') }}</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -36,8 +36,8 @@
                     </div>
 
                     <div class="form-group">
-                        <a href="{{ url()->previous() }}" class="btn btn-danger me-2"><iconify-icon icon="ph:arrow-left-bold"></iconify-icon> {{ __('Back') }}</a>
-                        <button type="submit" class="btn btn-success"><iconify-icon icon="ph:plus-bold"></iconify-icon> {{ __('Add') }}</button>
+                        <a href="{{ url()->previous() }}" class="btn btn-danger me-2"><iconify-icon icon="ph:arrow-left-bold"></iconify-icon> {{ __('app.back') }}</a>
+                        <button type="submit" class="btn btn-success"><iconify-icon icon="ph:plus-bold"></iconify-icon> {{ __('app.add') }}</button>
                     </div>
                 </form>
             </div>

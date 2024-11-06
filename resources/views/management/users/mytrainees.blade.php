@@ -10,9 +10,9 @@
                         <table class="table table-hover">
                             <thead>
                             <tr>
-                                <th>{{ __('Last Name') }}</th>
-                                <th>{{ __('First Name') }}</th>
-                                <th>{{ __('Actions') }}</th>
+                                <th>{{ __('app.last_name') }}</th>
+                                <th>{{ __('app.first_name') }}</th>
+                                <th>{{ __('app.actions') }}</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -23,14 +23,14 @@
                                     <td>
                                         <a href="{{ route('users.traineedetails', [$locale, 'trainee_id' => $trainee->id]) }}" class="btn btn-sm btn-primary">
                                             <iconify-icon icon="ph:select"></iconify-icon>
-                                            {{ __('Select') }}
+                                            {{ __('app.select') }}
                                         </a>
 
                                     </td>
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="3" class="text-center">{{ __('No trainees found') }}</td>
+                                    <td colspan="3" class="text-center">{{ __('app.no_trainees_found') }}</td>
                                 </tr>
                             @endforelse
                             </tbody>

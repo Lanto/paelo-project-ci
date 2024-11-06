@@ -9,16 +9,16 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-6">
-                            <h4>{{ __('Supervisors') }}</h4>
+                            <h4>{{ __('app.supervisors') }}</h4>
                             <table class="table table-bordered">
                                 <thead>
                                 <tr>
-                                    <th style="text-align:center; width:70px;">{{ __('Primary') }}</th>
-                                    <th>{{ __('First Name') }}</th>
-                                    <th>{{ __('Last Name') }}</th>
+                                    <th style="text-align:center; width:70px;">{{ __('app.primary') }}</th>
+                                    <th>{{ __('app.first_name') }}</th>
+                                    <th>{{ __('app.last_name') }}</th>
                                     <th>
                                         <a href="{{ route('users.select', [$locale, 'role' => 'Supervisor', 'userID' => auth()->user()->id, 'userTrainingID' => $id]) }}" class="btn btn-success btn-sm">
-                                            <iconify-icon icon="codicon:add" class="text-white"></iconify-icon> &nbsp; {{ __('Add New') }}
+                                            <iconify-icon icon="codicon:add" class="text-white"></iconify-icon> &nbsp; {{ __('app.add_new') }}
                                         </a>
                                     </th>
                                 </tr>
@@ -82,16 +82,16 @@
                             </table>
                         </div>
                         <div class="col-6">
-                            <h4>{{ __('Instructeurs') }}</h4>
+                            <h4>{{ __('app.instructors') }}</h4>
                             <table class="table table-bordered">
                                 <thead>
                                 <tr>
-                                    <th style="text-align:center; width:70px;">{{ __('Primary') }}</th>
-                                    <th>{{ __('First Name') }}</th>
-                                    <th>{{ __('Last Name') }}</th>
+                                    <th style="text-align:center; width:70px;">{{ __('app.primary') }}</th>
+                                    <th>{{ __('app.first_name') }}</th>
+                                    <th>{{ __('app.last_name') }}</th>
                                     <th>
                                         <a href="{{ route('users.select', [$locale, 'role' => 'Instructor', 'userID' => auth()->user()->id, 'userTrainingID' => $id]) }}" class="btn btn-success btn-sm">
-                                            <iconify-icon icon="codicon:add" class="text-white"></iconify-icon> Add new
+                                            <iconify-icon icon="codicon:add" class="text-white"></iconify-icon> {{ __('app.add_new') }}
                                         </a>
                                     </th>
                                 </tr>
@@ -165,17 +165,17 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-8">
-                            <h2 class="tasks">{{ __('Tasks') }}</h2>
+                            <h2 class="tasks">{{ __('app.tasks') }}</h2>
                         </div>
                         <div class="col-4" >
 
-                            <p><span class="fas fa-times text-danger"></span> {{ __('Task not started') }} </p>
+                            <p><span class="fas fa-times text-danger"></span> {{ __('app.task_not_started') }} </p>
 
-                            <p><span class="fas fa-check text-warning"></span> {{ __('I read the task') }} </p>
+                            <p><span class="fas fa-check text-warning"></span> {{ __('app.i_read_the_task') }} </p>
 
-                            <p> <span class="fas fa-cog text-primary"></span> {{ __('I read the task and it is in progress') }} </p>
+                            <p> <span class="fas fa-cog text-primary"></span> {{ __('app.i_read_the_task_and_it_is_in_progress') }} </p>
 
-                            <p><iconify-icon icon="codicon:check-all" class="text-success"></iconify-icon> {{ __('I understand and have mastered the task') }} </p>
+                            <p><iconify-icon icon="codicon:check-all" class="text-success"></iconify-icon> {{ __('app.i_understand_and_have_mastered_the_task') }} </p>
 
                         </div>
 
@@ -191,16 +191,16 @@
                     <table class="table table-bordered">
                         <thead>
                         <tr>
-                            <th>{{ __('Module') }}</th>
-                            <th>{{ __('Titre') }}</th>
-                            <th>{{ __('A') }}</th>
-                            <th>{{ __('Date') }}</th>
-                            <th>{{ __('I') }}</th>
-                            <th>{{ __('Instructeur') }}</th>
-                            <th>{{ __('S') }}</th>
-                            <th>{{ __('Superviseur') }}</th>
-                            <th>{{ __('Comments') }}</th>
-                            <th>{{ __('Actions') }}</th>
+                            <th>{{ __('app.module') }}</th>
+                            <th>{{ __('app.title') }}</th>
+                            <th>{{ __('app.a') }}</th>
+                            <th>{{ __('app.date') }}</th>
+                            <th>{{ __('app.i') }}</th>
+                            <th>{{ __('app.instructor') }}</th>
+                            <th>{{ __('app.s') }}</th>
+                            <th>{{ __('app.supervisor') }}</th>
+                            <th>{{ __('app.comments') }}</th>
+                            <th>{{ __('app.actions') }}</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -216,8 +216,8 @@
                                             <p> {{ $moduleName }} </p>
                                             @if($isSupervisor)
                                                 <p>
-                                                    <a href="{{ route('track-record.validate-module', [$locale, $trackrecord->module_id, $trackrecord->user_training_id]) }}" class="btn btn-warning btn-sm" onclick="return confirm('{{ __('Are you sure you want to validate all tasks in this module?') }}')">
-                                                    <iconify-icon icon="codicon:check" class="text-white"></iconify-icon> Valider toutes les tâches du module
+                                                    <a href="{{ route('track-record.validate-module', [$locale, $trackrecord->module_id, $trackrecord->user_training_id]) }}" class="btn btn-warning btn-sm" onclick="return confirm('{{ __('app.validate_all_tasks_in_this_module') }}')">
+                                                    <iconify-icon icon="codicon:check" class="text-white"></iconify-icon> {{ __('app.validate_all_tasks_in_this_module') }}
                                                 </a>
                                             </p>
                                             @endif
@@ -278,17 +278,17 @@
                                         <div class="collapse" id="comments-{{$trackrecord->id}}">
                                             <div class="card card-body">
                                                 @if($trackrecord->comments)
-                                                    <p><strong>{{ __('Trainee Comments') }}:</strong><br>
+                                                    <p><strong>{{ __('app.trainee_comments') }}:</strong><br>
                                                         {{ $trackrecord->comments }}</p>
                                                 @endif
 
                                                 @if($trackrecord->comments2)
-                                                    <p><strong>{{ __('Instructor Comments') }}:</strong><br>
+                                                    <p><strong>{{ __('app.instructor_comments') }}:</strong><br>
                                                         {{ $trackrecord->comments2 }}</p>
                                                 @endif
 
                                                 @if($trackrecord->comments3)
-                                                    <p><strong>{{ __('Supervisor Comments') }}:</strong><br>
+                                                    <p><strong>{{ __('app.supervisor_comments') }}:</strong><br>
                                                         {{ $trackrecord->comments3 }}</p>
                                                 @endif
                                             </div>
