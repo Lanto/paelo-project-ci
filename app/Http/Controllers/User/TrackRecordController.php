@@ -650,37 +650,37 @@ class TrackRecordController extends Controller
         }
 
         if($request->isMethod('post')) {
-            if($isTrainee){
-                $validated = $request->validate([
-                    'trainee' => 'integer',
-                    'comments' => 'string',
-                ]);
-            }else if($isInstructor){
-                $validated = $request->validate([
-                    'instructor' => 'integer|nullable',
-                    'comments2' => 'string',
-                ]);
-            }else{
-                $validated = $request->validate([
-                    'supervisor' => 'integer|nullable',
-                    'comments3' => 'string',
-                ]);
-            }
+            // if($isTrainee){
+            //     $validated = $request->validate([
+            //         'trainee' => 'integer',
+            //         'comments' => 'string',
+            //     ]);
+            // }else if($isInstructor){
+            //     $validated = $request->validate([
+            //         'instructor' => 'integer|nullable',
+            //         'comments2' => 'string',
+            //     ]);
+            // }else{
+            //     $validated = $request->validate([
+            //         'supervisor' => 'integer|nullable',
+            //         'comments3' => 'string',
+            //     ]);
+            // }
 
-            if($validated && $isTrainee){
-                $track_record->trainee = $validated['trainee'];
+            if($isTrainee){
+                $track_record->trainee = $request->trainee;
                 $track_record->trainee_date = date('Y-m-d H:i:s');
-                $track_record->comments = $validated['comments'];
-            } else if($validated && $isInstructor){
-                $track_record->instructor = $validated['instructor'] ?? 0;
+                $track_record->comments = $request->comments;
+            } else if($isInstructor){
+                $track_record->instructor = $request->instructor ?? 0;
                 $track_record->instructor_id = auth()->id();
                 $track_record->instructor_date = date('Y-m-d H:i:s');
-                $track_record->comments2 = $validated['comments2'];
-            } else if($validated && $isSupervisor){
-                $track_record->supervisor = $validated['supervisor'] ?? 0;
+                $track_record->comments2 = $request->comments2;
+            } else if($isSupervisor){
+                $track_record->supervisor = $request->supervisor ?? 0;
                 $track_record->supervisor_id = auth()->id();
                 $track_record->supervisor_date = date('Y-m-d H:i:s');
-                $track_record->comments3 = $validated['comments3'];
+                $track_record->comments3 = $request->comments3;
             }
             if($track_record->save() && $nextTask){
                 return redirect()->route('track-record.test', [$locale, $nextTask]);

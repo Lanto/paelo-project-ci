@@ -4,23 +4,7 @@
 
     <div class="main-content container-fluid">
         <section>
-            <div class="card">
-                <div class="card-body">
-                    <div class="d-md-flex align-items-center justify-content-between">
-                        <div class="mb-4 mb-md-0">
-                            <h4 class="card-title">
-                                {{ __("app.training") }}
-                            </h4>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-body">
-                    <h5>Statistiques</h5>
-                </div>
-
-            </div>
+           
             <div class="card">
                 <div class="card-body">
                     <div class="row">
@@ -253,7 +237,7 @@
                                         @elseif ($trackrecord->trainee === 3)
                                             <p><iconify-icon icon="codicon:check-all" class="text-success"></iconify-icon></p>
                                         @else
-                                            <p>{{ __('Unknown status') }}</p>
+                                            <p><i class="fas fa-times text-danger"></i></p>
                                         @endif
                                     </td>
                                     <td>
@@ -321,13 +305,6 @@
                         @endforeach
                         </tbody>
                     </table>
-                </div>
-
-            </div>
-
-            <div class="card">
-                <div class="card-body">
-                    <h5>Documents de formation</h5>
                 </div>
 
             </div>

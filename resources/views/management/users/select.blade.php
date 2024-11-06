@@ -36,10 +36,8 @@
                     </div>
 
                     <div class="form-group">
-                        <button type="button" class="btn btn-danger" onclick="goBack()">
-                            {{ __('Go Back') }}
-                        </button>
-                        <button type="submit" class="btn btn-success">{{ __('Add') }}</button>
+                        <a href="{{ url()->previous() }}" class="btn btn-danger me-2"><iconify-icon icon="ph:arrow-left-bold"></iconify-icon> {{ __('Back') }}</a>
+                        <button type="submit" class="btn btn-success"><iconify-icon icon="ph:plus-bold"></iconify-icon> {{ __('Add') }}</button>
                     </div>
                 </form>
             </div>
