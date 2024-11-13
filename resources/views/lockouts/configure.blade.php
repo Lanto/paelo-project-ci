@@ -4,6 +4,13 @@
         .bg-color-draft {
             background-color: #d5cea9;
         }
+        .bg-color-writed {
+            background-color: #0074ba;
+            color: #fff;
+        }
+        .bg-color-writed h3 {
+            color: #fff !important;
+        }
     </style>
 @section('content')
 

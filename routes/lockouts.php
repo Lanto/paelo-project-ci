@@ -26,6 +26,7 @@ Route::middleware('auth', 'access')->group(function () {
             Route::get('/merge/{lockout}', [LockoutsController::class, 'merge'])->name('lockouts.merge');
             Route::get('/edit/{lockout}', [LockoutsController::class, 'edit'])->name('lockouts.edit');
             Route::put('/update/{lockout}', [LockoutsController::class, 'update'])->name('lockouts.update');
+            Route::put('/update/header/{lockout}', [LockoutsController::class, 'updateHeader'])->name('lockouts.update.header');
             Route::post('/store', [LockoutsController::class, 'store'])->name('lockouts.store');
             Route::post('/configure/trades/store/{lockout}', [LockoutsController::class, 'storeTrades'])->name('lockouts.configure.trades.store');
             Route::post('/configure/notes_preparation/store/{lockout}', [LockoutsController::class, 'storeNotesPreparation'])->name('lockouts.configure.notes_preparation.store');

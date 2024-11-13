@@ -132,6 +132,53 @@ class LockoutsController extends Controller
         return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.message.update_lockout_success'));
     }
 
+    public function updateHeader(Request $request, $locale, Lockouts $lockout)
+    {
+        $validated = $request->validate([
+            'equipment_id' => 'required|string|max:255',
+            'equipment_description' => 'required|string|max:255',
+            'equipment_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'equipment_location' => 'required|string|max:255',
+            'code' => 'required|string|max:255',
+            'version' => 'required|string|max:255',
+            'title' => 'required|string|max:255',
+            'department_id' => 'required|exists:departments,id',
+            'sub_department_id' => 'required|exists:subdepartments,id',
+            'location_id' => 'required|exists:locations,id',
+            'status' => 'required|string|max:255',
+        ]);
+
+        
+
+        if($validated) {
+            if ($request->hasFile('equipment_image')) {
+                $equipment_image = $request->file('equipment_image');
+
+                if ($equipment_image->isValid()) {
+                    if ($lockout->equipment_image && $lockout->equipment_image !== Lockouts::DEFAULT_IMAGE) {
+                        Storage::delete(Lockouts::STORAGE . '/' . $lockout->equipment_image);
+                    }
+
+                    $imageName = time() . '_' . $equipment_image->getClientOriginalName();
+                    $equipment_image->storeAs(Lockouts::STORAGE, $imageName);
+                    $lockout->equipment_image = $imageName;
+                } else {
+                    return back()->withErrors(['equipment_image' => 'L\'image de la fiche n\'est pas valide.'])->withInput();
+                }
+            }
+
+            if($lockout->status == 'draft' && $validated['status'] == 'writed') {
+                $lockout->status = 'writed';
+            }
+
+            $lockout->update($validated);
+        }
+
+
+
+        return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.message.update_lockout_success'));
+    }
+
     public function show($locale, Lockouts $lockout)
     {
         return view('lockouts.show', compact('lockout'));
