@@ -6,7 +6,6 @@ use App\Models\LibraryVideo;
 use App\Models\Category;
 use App\Models\UserTraining;
 use App\Models\Department;
-use App\Models\User;
 use App\Models\Work;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
@@ -14,156 +13,144 @@ use Illuminate\Http\Request;
 class VideoLibraryController extends Controller
 {
     /**
-     * Display a listing of the resource.
+     * Affiche la liste des vidéos de formation dans la bibliothèque.
      */
     public function index(Request $request, $locale, $category_id)
     {
-        // Récupère la catégorie et les emplois
-        $category = Category::find($category_id);
+        $category = Category::findOrFail($category_id);
+        $departments = Department::where('company_id', $this->company->id)->get();
         $jobs = Work::all();
 
-        // Vérifie si l'utilisateur et l'entreprise existent
-        if (!isset($this->company) || !isset($this->user)) {
-            abort(404, 'Utilisateur ou entreprise non trouvé.');
-        }
+        // Récupère les formations utilisateur associées à la catégorie
+        $userTrainings = UserTraining::where('user_id', $this->user->id)
+            ->where('company_id', $this->company->id)
+            ->where('category_id', $category_id)
+            ->get()
+            ->map(function ($userTraining) {
+                $userTraining->training->image = $this->unserialize($userTraining->training->image);
+                $trackRecordDuration = $userTraining->track_records->sum('duration');
+                $userTraining->track_record_duration_second = $trackRecordDuration;
+                $userTraining->track_record_duration = $this->sec_to_time_full($trackRecordDuration);
+                $completionInfo = $this->completed_info($userTraining);
+                $userTraining->is_completed = $completionInfo['completed'];
+                $userTraining->date = $completionInfo['date'];
+                return $userTraining;
+            });
 
-        // Récupère les départements associés à l'entreprise
-        $departments = Department::where('company_id', $this->company->id)->get();
+        // Récupérez les vidéos sans filtrer par category_id
+        $libraryVideos = LibraryVideo::all()->map(function ($video) {
+            // Vérifie si le champ filename est vide et utilise l'URL si c'est le cas
+            $video->filename = empty($video->filename) ? $video->url : Storage::url($video->filename);
 
-        if ($category) {
-            $data['tutorial_video'] = $this->get_tutorial_video($category, $locale);
-            $data['category'] = $category;
+            // Vérifie si l'URL est un lien YouTube et transforme-le en lien d'intégration
+            $video->url = $this->getYouTubeEmbedUrl($video->url);
 
-            // Récupère les formations utilisateur associées à la catégorie
-            $user_trainings = UserTraining::where('user_id', $this->user->id)
-                                ->where('company_id', $this->company->id)
-                                ->where('category_id', $category_id)
-                                ->orderBy('id')
-                                ->get();
+            return $video;
+        });
 
-            foreach ($user_trainings as $i => $user_training) {
-                // Désérialisation de l'image de formation
-                $image = $this->unserialize($user_training->training->image);
-                $user_training->training->image = $image;
-
-                // Calcule la durée totale des enregistrements de suivi
-                $track_record_duration = 0;
-                foreach ($user_training->track_records as $track_record) {
-                    $track_record_duration += $track_record->duration;
-                }
-
-                // Met à jour les informations de la formation utilisateur
-                $user_training->track_record_duration_second = $track_record_duration;
-                $user_training->track_record_duration = $this->sec_to_time_full($track_record_duration);
-                $completed_info = $this->completed_info($user_training);
-                $user_training->is_completed = $completed_info['completed'];
-                $user_training->date = $completed_info['date'];
-                $user_trainings[$i] = $user_training;
-            }
-
-            // Prépare les données pour la vue
-            $data["user_trainings"] = $user_trainings;
-            $data["departments"] = $departments;
-            $data["jobs"] = $jobs;
-        } else {
-            return abort(404, 'Catégorie non trouvée.');
-        }
-
-        return view('libraryvideo.index', $data);
+        return view('libraryvideo.index', [
+            'tutorial_video' => $this->get_tutorial_video($category, $locale),
+            'category' => $category,
+            'user_trainings' => $userTrainings,
+            'departments' => $departments,
+            'category_id' => $category_id,
+            'jobs' => $jobs,
+            'libraryVideo' => $libraryVideos,
+        ]);
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Affiche le formulaire pour créer une nouvelle vidéo.
      */
     public function create($locale, $category_id)
     {
-        // Récupère les départements et la catégorie pour le formulaire
         $departments = Department::where('company_id', $this->company->id)->get();
-        $category = Category::find($category_id);
         $jobs = Work::all();
-        
-        return view('libraryvideo.create', compact('category', 'departments', 'jobs'));
+        $category = Category::findOrFail($category_id);
+
+        return view('libraryvideo.create', compact('departments', 'jobs', 'category'));
     }
 
     /**
-     * Store a newly created resource in storage.
+     * Stocke une nouvelle vidéo dans la bibliothèque.
      */
-    public function store($locale, Request $request)
+    public function store(Request $request, $locale)
     {
-        // Validation des données d'entrée
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
-            'company_id' => 'required|integer',
             'department_id' => 'nullable|integer',
             'work_id' => 'nullable|integer',
             'date_creation' => 'nullable|date',
-            'image' => 'nullable|image|max:20048',
+            'image' => 'nullable|image|max:20480',
             'video' => 'nullable|mimes:mp4,mov,ogg,qt|max:50000',
             'url' => 'nullable|string|max:512',
             'display_order' => 'required|integer',
         ]);
-        dd($validatedData);
-        // Vous pouvez retirer cette ligne si vous avez déjà la company_id dans $this->company
-        $validatedData['company_id'] = 1; // Remplacez par la valeur appropriée
 
-        // Gestion des fichiers vidéo
-        if ($request->hasFile('video')) {
-            $validatedData['filename'] = $request->file('video')->store('videos', 'public');
-            $validatedData['filetype'] = 'file';
-        } else {
-            $validatedData['filename'] = $request->input('url');
-            $validatedData['filetype'] = 'url';
-        }
+        $validatedData['company_id'] = $this->company->id;
 
-        // Gestion des fichiers d'image
         if ($request->hasFile('image')) {
             $validatedData['image'] = $request->file('image')->store('images', 'public');
         }
 
-        // Création de la nouvelle vidéo dans la base de données
-        LibraryVideo::create($validatedData);
+        if ($request->hasFile('video')) {
+            $validatedData['filename'] = $request->file('video')->store('videos', 'public');
+        }
 
         try {
             LibraryVideo::create($validatedData);
-            return redirect()->route('training-library_video.index', [
-                'locale' => app()->getLocale()
-            ])->with('success', 'Vidéo ajoutée avec succès');
+            return redirect()->route('training-library_video.index', ['locale' => $locale])
+                ->with('success', __('messages.video_added_successfully'));
         } catch (\Exception $e) {
             \Log::error('Erreur lors de l\'insertion de la vidéo : ' . $e->getMessage());
-            return redirect()->back()->withErrors('Erreur lors de l\'insertion de la vidéo.')->withInput();
+            return redirect()->back()->withErrors(__('messages.error_adding_video'))->withInput();
         }
-        
     }
 
-    protected function completed_info($user_training)
+    /**
+     * Récupère la vidéo tutorielle pour une catégorie.
+     */
+    protected function get_tutorial_video($category, $locale)
     {
-        $completed = count($user_training->track_records) ? true : false;
-        $timestamp = false;
+        $videoField = "video_$locale";
+        return Storage::url($category->$videoField ?? 'videos/default-category-tutorial-video.mp4');
+    }
 
-        foreach ($user_training->track_records as $i => $track_record) {
-            if (!$track_record->answer_points) {
-                $track_record->answer_points = -1;
-            }
-            if ($i == 0) {
-                $timestamp = $track_record->last_stop;
-            }
-            if ($track_record->answer_points == -1) {
+    /**
+     * Récupère les informations de complétion de la formation.
+     */
+    protected function completed_info($userTraining)
+    {
+        $completed = true;
+        $lastStopTimestamp = null;
+
+        foreach ($userTraining->track_records as $trackRecord) {
+            $trackRecord->answer_points = $trackRecord->answer_points ?? -1;
+            if ($trackRecord->answer_points == -1) {
                 $completed = false;
                 break;
             }
-            if ($timestamp < $track_record->last_stop) {
-                $timestamp = $track_record->last_stop;
+            if (!$lastStopTimestamp || $trackRecord->last_stop > $lastStopTimestamp) {
+                $lastStopTimestamp = $trackRecord->last_stop;
             }
         }
 
-        $date = $timestamp ? date("Y-m-d", $timestamp) : false;
+        $date = $lastStopTimestamp ? date("Y-m-d", $lastStopTimestamp) : null;
         return ['completed' => $completed, 'date' => $date];
     }
 
-    protected function get_tutorial_video($category, $locale)
-    {
-        $video = "video_$locale";
-        $tutorial_video = $category->$video ?? 'videos/default-category-tutorial-video.mp4';
-        return Storage::url($tutorial_video);
+    /**
+     * Transforme une URL YouTube en URL d'intégration.
+     */
+    function getYouTubeEmbedUrl($url) {
+        // Utilise une expression régulière pour extraire l'ID de la vidéo de l'URL
+        preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/', $url, $matches);
+    
+        if (!empty($matches[1])) {
+            // Crée une URL d'intégration sans paramètres supplémentaires
+            return 'https://www.youtube.com/embed/' . $matches[1];
+        }
+    
+        return $url; // Si l'URL n'est pas reconnue, la renvoie telle quelle
     }
 }

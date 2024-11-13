@@ -39,6 +39,7 @@
                 <div class="row">
                     @foreach ($user_trainings as $user_training)
                     @php
+                    if (!$user_training->training->name) continue;
                     $images = $user_training->training->image;
                     $image_name = '';
                     $image_path = 'assets/images/backgrounds/active-bg.png';
@@ -50,7 +51,7 @@
                     @endphp
                     <div class="col-lg-4 col-md-6 card-hover">
                         <div class="card" style="cursor: pointer;">
-                            <div class="card-header text-bg-{{ $user_training->is_completed ? 'success' : 'primary' }}">
+                            <div class="card-header text-bg-{{ $user_training->is_completed ? 'success' : ($user_training->track_record_duration_second ? 'warning' : 'danger') }}">
                                 <h4 class="mb-0 text-white card-title">{{ $user_training->training->name }}</h4>
                             </div>
                             @if (!in_array($user_training->training->category->id, array(2)))
@@ -99,9 +100,16 @@
                                                 {{ __('app.start') }}
                                             </a>
                                             @else
+                                            @if ($user_training->is_completed)
                                             <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-danger align-items-center gap-1 fs-3 mt-1 w-100">
                                                 {{ __('app.completed') }}
                                             </a>
+                                            @else
+                                            <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
+                                                <i class="ti ti-player-play fs-4"></i>
+                                                {{ __('app.start') }}
+                                            </a>
+                                            @endif
                                             @endif
                                             <a class="btn btn-xs btn-warning align-items-center gap-1 fs-3 mt-1 w-100" data-id="{{ $user_training->training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-details-training" id="details-training">
                                                 <i class="ti ti-info-circle fs-4"></i>
@@ -115,6 +123,24 @@
                     </div>
                     @endforeach
                 </div>
+                @if (!count($user_trainings))
+                <style>
+                    .overlay-text {
+                        position: absolute;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        color: white;
+                        background-color: rgba(0, 0, 0, 0.5);
+                        padding: 10px 20px;
+                        border-radius: 5px;
+                    }
+                </style>
+                <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ __('menus.' . $category->code) }}">
+                <div class="overlay-text">
+                    <h1 style="color: white;">{{ __("app.soon_available") }}</h1>
+                </div>
+                @endif
             </div>
         </div>
     </section>

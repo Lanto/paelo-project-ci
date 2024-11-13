@@ -94,11 +94,11 @@ th, td {
                                             <path d="M12 4c-4.9 0-8.8 5.1-8.8 6s3.9 6 8.8 6 8.8-5.1 8.8-6-3.9-6-8.8-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z" />
                                         </svg>
                                 </a>
-                                <a href="{{ route('users.edit', [$locale, $user->id]) }}" class="btn icon btn-warning" title="Edit">
+                                {{-- <a href="{{ route('users.edit', [$locale, $user->id]) }}" class="btn icon btn-warning" title="Edit">
                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                             <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
                                         </svg>
-                                </a>
+                                </a> --}}
                             </td>
                             <!--<td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->ref }}</a></td>!-->
                             <td>{{ $user->fname }}</td>

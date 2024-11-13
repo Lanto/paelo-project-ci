@@ -52,11 +52,11 @@
                     @elseif ($track_record->id == $track_record_id_here)
                     <i class="ti ti-arrow-big-right fs-6 text-primary"></i>
                     @elseif ($track_record->answer_points && $track_record->answer_points < -1)
-                        <i class="ti ti-alert-circle fs-6 text-danger"></i>
-                        @else
-                        <i class="ti ti-info-circle fs-6 text-default"></i>
-                        @endif
-                        {{ $task->title }}
+                    <i class="ti ti-alert-circle fs-6 text-danger"></i>
+                    @else
+                    <i class="ti ti-info-circle fs-6 text-default"></i>
+                    @endif
+                    {{ $task->title }}
                 </td>
                 <td>{{ $track_record->time_taken }}</td>
                 <td class="text-center">

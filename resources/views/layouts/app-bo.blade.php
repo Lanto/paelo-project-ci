@@ -23,7 +23,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Favicon icon-->
-    <link rel="shortcut icon" href="{{url('assets/images/favicon.svg')}}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{url('assets/images/favicon-paelo.png')}}" type="image/x-icon">
 
     <!-- Core Css -->
     <link rel="stylesheet" href="{{ url ('assets/css/styles.css') }}" />
@@ -133,6 +133,11 @@
     <!-- Toast -->
     <script src="{{ url('assets/js/plugins/toastr-init.js') }}"></script>
     @include('layouts.toast')
+
+    <!-- Calendar & Report-->
+    <script src="{{ url('assets/libs/fullcalendar/index.global.min.js') }}"></script>
+    <script src="{{ url('assets/js/apps/calendar-init.js') }}"></script>
+    <script src="{{ url('assets/js/dashboards/dashboard4.js') }}"></script>
 
     <!-- jQuery UI -->
     <script src="https://code.jquery.com/ui/1.13.3/jquery-ui.js"></script>

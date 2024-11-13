@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 // lang/en/app.php
 
@@ -59,6 +59,7 @@ return [
     "subdepartment" => "Sub-Department",
     "location" => "Location",
     "location_division" => "Location / Division",
+    "equipment" => "Equipment",
     "form" => "Form",
     "personal_survey" => "Personal Survey",
     "details" => "Details",
@@ -112,6 +113,7 @@ return [
     "scorm_quiz_2004_version" => "Please note that to grade a SCORM quiz, the SCORM package needs to be in 2004 version!",
     "upload_scorm_package_zip_file" => "Please upload the SCORM package in a ZIP file.",
     "scorm_version" => "SCORM Version",
+    "select" => "Select",
     "trainers" => "Trainers",
     "add_trainers" => "Add Trainers",
     "last_name" => "Last Name",
@@ -218,6 +220,7 @@ return [
     "final_status" => "Final status",
     "demand_date" => "Demand Date",
     "user" => "User",
+    "platform" => "Platform",
     "team" => "Team",
     "date_of_training" => "Date of training",
     "training_location" => "Training Location",
@@ -267,22 +270,9 @@ return [
     "print" => "Print",
     "clear_signature" => "Clear Signature",
     "save_form" => "Save Form",
-    "lockout_management" => "Lockouts management",
-    'button' => [
-        'validate' => 'Validate',
-        'cancel' => 'Cancel',
-        'add' => 'Add',
-        'save' => 'Save',
-        'close' => 'Close',
-        'edit' => 'Edit',
-        'delete' => 'Delete',
-        'back_to_list' => 'Back to list',
-        'title' => [
-            'show' => 'See more',
-            'delete' => 'Delete',
-            'edit' => 'Edit'
-        ]
-    ],
+    "add_remove_trainee" => "Add/Remove Trainee",
+    "add_documents" => "Add Documents",
+    "add_activity" => "Add Activity",
     "assign_training_by_users" => "Assign Training By Users",
     "assign_training_by_groups" => "Assign Training By Groups",
     "nap" => "NAP",
@@ -305,6 +295,7 @@ return [
     "assign_training_group_to_user" => "Assign Training Group to User",
     "assign_job_itinerary_to_user" => "Assign Job Itinerary to User",
     "assign_department_trainings_to_user" => "Assign Department Trainings to User",
+    "select_training" => "Select training",
     "add_training_group" => "Add Training Group",
     "add_job_itinerary" => "Add Job Itinerary",
     "add_department_trainings" => "Add Department Trainings",
@@ -346,4 +337,18 @@ return [
     "total" => "Total",
     "count" => "Count",
     "not_completed" => "Not completed",
+    "contractor_inventory_consultation" => "Contractor inventory consultation",
+    "completed_trainings" => "Completed trainings",
+    "nothing_assigned" => "Nothing assigned",
+    "not_started" => "Not Started",
+    "in_progress" => "In progress",
+    "all_done" => "All Done",
+    "dashboard" => "Dashboard",
+    "soon_available" => "Soon Available",
+    "training_catalog" => "Training Catalog",
+    "previous" => "Previous",
+    "next" => "Next",
+    "home" => "Home",
+    "calendar" => "Calendar",
+    "report" => "Report",
 ];

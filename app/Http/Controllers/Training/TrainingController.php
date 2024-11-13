@@ -38,7 +38,7 @@ class TrainingController extends Controller
         $data = array();
         
         $data['category'] = Category::find($request->category_id);
-        $data['platforms'] = Platform::get();
+        $data['platforms'] = $request->category_id == 1 ? Platform::get() : Platform::where("id", 1)->get();
         $data['training_result'] = TrainingResult::get();
         $data['training_levels'] = TrainingLevel::where('company_id', $this->company->id)->get();
         $data['departments'] = Department::where('company_id', $this->company->id)->get();
