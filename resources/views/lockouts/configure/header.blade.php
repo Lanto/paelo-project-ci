@@ -85,7 +85,7 @@
         </h2>
         <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
             <div class="accordion-body">
-                @include('lockouts.form_edit')
+                @include('lockouts.configure.form.header')
             </div>
         </div>
     </div>
