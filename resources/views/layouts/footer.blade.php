@@ -1,9 +1,8 @@
 <footer>
     <div class="footer clearfix mb-0 text-muted text-bg-secondary">
         <div class="float">
-            <p align="center" style="color:white;margin-top: 20px;">© Global Formation Inc. 2024 - Click here to view our privacy and confidentiality policy</p>
+            <p align="center" style="color:white;margin-top: 20px;">© Global Formation Inc. 2024 - <a href="https://paelo.ca/politique-de-confidentialite/" target="_blank">{{ __('layouts.click_here_to_view_our_privacy_and_confidentiality_policy') }}</a></p>
         </div>
-
     </div>
 </footer>
 
