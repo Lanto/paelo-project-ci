@@ -112,6 +112,15 @@ return [
 	"tuto"=>"See again the tutoriel",
 	"dark"=>"Dark Mod",
 	"name_video"=>"Video Name",
+	"lockouts"=>"Lockouts",
+	"mechanisms"=>"Mechanisms",
+	"devices"=>"Devices",
+	"notes"=>"Notes",
+	"trades"=>"Trades",
+	"energies" => "Energies",
+	"positions" => "Positions",
+	"device_icons" => "Device Icons",
+	'instructions' => 'Instructions',
 
 	
 
