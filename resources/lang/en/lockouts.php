@@ -6,6 +6,7 @@ return [
     'lockout_filename' => 'Fiche de consignation',
     'select_location' => 'Select location',
     'select_user' => 'Select user',
+    'form_edit' => 'Form edit',
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Fiche équipement',

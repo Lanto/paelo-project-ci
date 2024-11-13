@@ -95,7 +95,7 @@ class LockoutsController extends Controller
     public function update(Request $request, $locale, Lockouts $lockout)
     {
         $validated = $request->validate([
-           'equipment_id' => 'required|string|max:255',
+            'equipment_id' => 'required|string|max:255',
             'equipment_description' => 'required|string|max:255',
             'equipment_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
             'equipment_location' => 'required|string|max:255',
