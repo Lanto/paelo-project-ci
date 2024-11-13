@@ -11,6 +11,13 @@ class Lockouts extends Model
 
     const STORAGE = "lockouts/equipment/images";
     const PUBLIC_STORAGE = "assets/lockouts/equipment/images/";
+    const STATUSES = [
+        'draft' => 'draft',
+        'writed' => 'writed',
+        'verified' => 'verified',
+        'approved' => 'approved',
+        'in_verification' => 'in_verification',
+    ];
 
     const DEFAULT_IMAGE = "no-image.png";
 

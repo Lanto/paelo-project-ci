@@ -196,8 +196,10 @@ class LockoutsController extends Controller
 
         //to show the configure form
         $mode = 'configure';
+        $statuses = Lockouts::STATUSES;
+        $data = $this->getDependencies();
 
-        return view('lockouts.configure', compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'mode'));
+        return view('lockouts.configure', $data + compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'mode', 'statuses'));
     }
 
     public function storeNotesDeconsignation($locale, Lockouts $lockout, Request $request)

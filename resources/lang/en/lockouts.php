@@ -4,6 +4,8 @@ return [
     'create_lockout' => 'Create lockout',
     'lockout_configuration' => 'Lockout configuration',
     'lockout_filename' => 'Fiche de consignation',
+    'select_location' => 'Select location',
+    'select_user' => 'Select user',
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Fiche équipement',
@@ -18,6 +20,9 @@ return [
         'created_by' => 'Créer par',
         'code' => 'Code',
         'version' => 'Version',
+        'location' => 'Localisation',
+        'status' => 'Etat',
+        'equipment_location' => 'Equipement location',
     ],
     'form' => [
         'label' => [
@@ -47,8 +52,11 @@ return [
         'deficiencies' => 'Deficiences',
     ],
     'status' => [
-        'draft' => 'Brouillon',
-        'validated' => 'Validé',
+        'draft' => 'Draft',
+        'writed' => 'In writing',
+        'verified' => 'Verified',
+        'approved' => 'Approved',
+        'in_verification' => 'In verification',
     ],
     'message' => [
         'delete_lockout_success' => 'Consignation supprimée avec succès',

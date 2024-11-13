@@ -340,6 +340,7 @@ return [
 "home" => "Accueil",
 "calendar" => "Calendrier",
 "report" => "Rapport",
+"select_subdepartment" => "Sélectionner le sous-département",
 
 
 ];

@@ -351,4 +351,5 @@ return [
     "home" => "Home",
     "calendar" => "Calendar",
     "report" => "Report",
+    'select_subdepartment' => 'Select sub-department',
 ];
