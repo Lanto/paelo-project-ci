@@ -62,9 +62,14 @@ class DevicesController extends Controller
             'instruction_id' => 'required|exists:instructions,id',
             'mechanism_id' => 'required|exists:mechanisms,id',
             'position_decad_id' => 'required|string|max:255',
-            'need_lockpad' => 'boolean',
             'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
+
+        if($request->has('need_lockpad')) {
+            $validated['need_lockpad'] = true;
+        } else {
+            $validated['need_lockpad'] = false;
+        }
 
         if($validated) {
             $imageName = time() . '_' . $request->file('image')->getClientOriginalName();
@@ -80,6 +85,7 @@ class DevicesController extends Controller
             $device->instruction_id = $validated['instruction_id'];
             $device->mechanism_id = $validated['mechanism_id'];
             $device->position_decad_id = $validated['position_decad_id'];
+            $device->need_lockpad = $validated['need_lockpad'];
             $device->image = $imageName;
             $device->company_id = auth()->user()->company_id;
             $device->save();
