@@ -114,7 +114,7 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
-                <input type="checkbox" class="form-check-input" id="need_lockpad" name="need_lockpad" value="{{$device->need_lockpad}}" required>
+                <input type="checkbox" class="form-check-input" id="need_lockpad" name="need_lockpad" value="{{$device->need_lockpad}}">
                 <label for="need_lockpad">{{ __('devices.form.label.need_lockpad') }}</label>
                 @error("need_lockpad")
                 <div>{{ $message }}</div>
