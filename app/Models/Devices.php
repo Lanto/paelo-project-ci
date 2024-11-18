@@ -72,4 +72,9 @@ class Devices extends Model
     {
         return $this->belongsToMany(Lockouts::class, 'lockouts_devices', 'device_id', 'lockout_id')->withPivot('order');
     }
+
+    public function getImageAttribute($value)
+    {
+        return $value ? asset(self::PUBLIC_STORAGE . $value) : asset(self::PUBLIC_STORAGE . self::DEFAULT_IMAGE);
+    }
 }

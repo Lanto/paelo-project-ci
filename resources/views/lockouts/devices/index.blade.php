@@ -35,6 +35,7 @@
                                 <th width="10%">{{ __("devices.table.emplacement") }}</th>
                                 <th width="5%">{{ __("devices.table.position") }}</th>
                                 <th width="20%">{{ __("devices.table.instruction") }}</th>
+                                <th width="5%">{{ __("devices.table.image") }}</th>
                                 <th width="5%">{{ __("devices.table.position_decad") }}</th>
                                 <th>{{ __("devices.table.need_lockpad") }}</th>
                                 <th>{{ __("devices.table.mechanism") }}</th>
@@ -53,6 +54,7 @@
                                         <td>{{ $device->emplacement }}</td>
                                         <td>{{ $device->position?->label }}</td>
                                         <td>{{ $device->instruction?->label }}</td>
+                                        <td><img src="{{ $device->image }}" alt="{{ $device->image }}" title="{{ $device->image }}" class="img-fluid" style="max-width: 50px;"></td>
                                         <td>{{ $device->position_decad?->label }}</td>
                                         <td>{!! $device->need_lockpad ? '<iconify-icon icon="ph:check-bold" style="font-size: 24px; color: green;"></iconify-icon>' : '<iconify-icon icon="ph:x-bold" style="font-size: 24px; color: red;"></iconify-icon>' !!}</td>
                                         <td>

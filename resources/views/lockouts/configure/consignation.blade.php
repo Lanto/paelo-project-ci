@@ -5,17 +5,15 @@
 </div>
 <div class="row border py-3">
     <div class="{{ $setting->table_div_class }}">
-        <table class="{{ $setting->table_class }}">
+        <table class="table mb-0 table-hover display">
             <thead class="{{ $setting->table_thead_class }}">
             <tr>
-                <th class="table-reference">#</th>
-                <th>{{ __("ID") }}</th>
                 <th>{{ __("devices.table.order") }}</th>
                 <th>{{ __("devices.table.device_id") }}</th>
                 <th>{{ __("devices.table.icon") }}</th>
                 <th>{{ __("devices.table.energy") }}</th>
                 <th>{{ __("devices.table.emplacement") }}</th>
-                <th>{{ __("devices.table.instruction") }}</th>
+                <th width="20%">{{ __("devices.table.instruction") }}</th>
                 <th>{{ __("devices.table.image") }}</th>
                 <th>{{ __("devices.table.position") }}</th>
                 <th>{{ __("devices.table.cadenas") }}</th>
@@ -27,10 +25,7 @@
             </thead>
             <tbody class="{{ $setting->table_tbody_class }}">
                 @foreach ($lockout->devices as $device)
-                {{-- @dd($device->energy->label) --}}
                     <tr>
-                        <td>{{ $loop->iteration }}</td>
-                        <td>{{ $device->id }}</td>
                         <td>{{ $device->pivot->order }}</td>
                         <td>{{ $device->device_id }}</td>
                         <td><img src="{{ $device->icon->icon }}" alt="{{ $device->icon->icon }}" title="{{ $device->icon->icon }}" class="img-fluid" style="max-width: 50px;"></td>
@@ -40,7 +35,9 @@
                         <td><img src="{{ $device->image }}" alt="{{ $device->image }}" title="{{ $device->image }}" class="img-fluid" style="max-width: 50px;"></td>
                         <td>{{ $device->position->label }}</td>
                         <td>{{ $device->need_lockpad ? __('app.yes') : __('app.no') }}</td>
-                        <td>{{ $device->mechanism->type }}</td>
+                        <td>
+                            <img src="{{ $device->mechanism->icon }}" alt="{{ $device->mechanism->type }}" title="{{ $device->mechanism->title }}" class="img-fluid" style="max-width: 50px;">
+                        </td>
                         @if (isset($mode) && $mode == 'configure')
                             <td>
                                 <form action="{{ route('lockouts.configure.devices.destroy', [$locale, $lockout, $device]) }}" method="post">
