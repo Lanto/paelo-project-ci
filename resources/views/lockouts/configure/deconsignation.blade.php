@@ -6,8 +6,6 @@
         <table class="{{ $setting->table_class }}">
             <thead class="{{ $setting->table_thead_class }}">
             <tr>
-                <th class="table-reference">#</th>
-                <th>{{ __("ID") }}</th>
                 <th>{{ __("notes.table.order") }}</th>
                 <th>{{ __("notes.table.label") }}</th>
                 @if (isset($mode) && $mode == 'configure')
@@ -18,8 +16,6 @@
             <tbody class="{{ $setting->table_tbody_class }}">
                 @foreach ($lockout->notesDeconsignation as $note)
                     <tr>
-                        <td>{{ $loop->iteration }}</td>
-                        <td>{{ $note->id }}</td>
                         <td>{{ $note->pivot->order }}</td>
                         <td>{{ $note->label }}</td>
                         @if (isset($mode) && $mode == 'configure')

@@ -6,8 +6,6 @@
         <table class="{{ $setting->table_class }}">
             <thead class="{{ $setting->table_thead_class }}">
             <tr>
-                <th class="table-reference">#</th>
-                <th>{{ __("ID") }}</th>
                 <th>{{ __("trades.table.order") }}</th>
                 <th>{{ __("trades.table.name") }}</th>
                 <th>{{ __("trades.table.details") }}</th>
@@ -19,8 +17,6 @@
             <tbody class="{{ $setting->table_tbody_class }}">
                 @foreach ($lockout->trades as $trade)
                     <tr>
-                        <td>{{ $loop->iteration }}</td>
-                        <td>{{ $trade->id }}</td>
                         <td>{{ $trade->pivot->order }}</td>
                         <td>{{ $trade->name }}</td>
                         <td>{{ $trade->details }}</td>
