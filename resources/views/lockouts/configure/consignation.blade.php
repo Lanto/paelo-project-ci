@@ -1,3 +1,8 @@
+<div class="row d-flex">
+    <div class="col-12">
+        <h4 class="text-center">Consignation</h4>
+    </div>
+</div>
 <div class="row border py-3">
     <div class="{{ $setting->table_div_class }}">
         <table class="{{ $setting->table_class }}">

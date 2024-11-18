@@ -1,3 +1,6 @@
+<div class="col-md-12">
+    <h4 class="text-center">Préparation et arrêt / Preparation and shutdown</h4>
+</div>
 <div class="row border py-3">
     <div class="{{ $setting->table_div_class }}">
         <table class="{{ $setting->table_class }}">
