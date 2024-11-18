@@ -60,7 +60,7 @@ class DevicesController extends Controller
             'description' => 'required|string|max:255',
             'emplacement' => 'required|string|max:255',
             'instruction_id' => 'required|exists:instructions,id',
-            'mechanism_id' => 'required|exists:mechanisms,id',
+            'mechanism_id' => 'nullable|exists:mechanisms,id',
             'position_decad_id' => 'required|string|max:255',
             'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
@@ -119,15 +119,15 @@ class DevicesController extends Controller
     {
         $validated = $request->validate([
             'device_id' => 'required|string|max:255|unique:devices,device_id,' . $device->id,
-            'icon' => 'required|exists:device_icons,id',
-            'energy' => 'required|exists:energies,id',
-            'position' => 'required|exists:positions,id',
+            'icon_id' => 'required|exists:device_icons,id',
+            'energy_id' => 'required|exists:energies,id',
+            'position_id' => 'required|exists:positions,id',
             'description' => 'required|string|max:255',
             'emplacement' => 'required|string|max:255',
-            'instruction' => 'required|exists:instructions,id',
-            'mechanism' => 'required|exists:mechanisms,id',
-            'position_decad' => 'required|string|max:255',
-            'image' => 'image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'instruction_id' => 'required|exists:instructions,id',
+            'mechanism_id' => 'nullable|exists:mechanisms,id',
+            'position_decad_id' => 'required|string|max:255',
+            'image' => 'nullable|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
         if($request->has('need_lockpad')) {

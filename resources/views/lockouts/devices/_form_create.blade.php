@@ -122,7 +122,7 @@
         <div class="col-md-6">
             <div class="form-group mb-3">
                 <label for="mechanism_id">{{ __('devices.form.label.mechanism') }}</label>
-                <select class="form-control" id="mechanism_id" name="mechanism_id" required>
+                <select class="form-control" id="mechanism_id" name="mechanism_id">
                     <option value="">{{ __('devices.form.label.choose_mechanism') }}</option>
                     @foreach ($mechanisms as $mechanism)
                         <option value="{{ $mechanism->id }}">{{ $mechanism->type }}</option>
