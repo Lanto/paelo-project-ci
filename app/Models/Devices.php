@@ -68,9 +68,14 @@ class Devices extends Model
         return $this->belongsTo(Company::class, 'company_id');
     }
 
-    public function lockouts()
+    // public function lockouts()
+    // {
+    //     return $this->belongsToMany(Lockouts::class, 'lockouts_devices', 'device_id', 'lockout_id')->withPivot('order');
+    // }
+
+    public function lockoutItems()
     {
-        return $this->belongsToMany(Lockouts::class, 'lockouts_devices', 'device_id', 'lockout_id')->withPivot('order');
+        return $this->morphMany(LockoutItems::class, 'itemable');
     }
 
     public function getImageAttribute($value)

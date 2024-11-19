@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Devices;
 use App\Models\Location;
+use App\Models\LockoutItems;
 use App\Models\Lockouts;
 use App\Models\Notes;
 use App\Models\Subdepartment;
@@ -232,21 +233,20 @@ class LockoutsController extends Controller
             $query->where('lockouts_notes.lockout_id', $lockout->id)->where('lockouts_notes.type', 'DECAD');
         })->get();  
 
-        $devices = Devices::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
-            $query->where('lockouts_devices.lockout_id', $lockout->id);
+        $devices = Devices::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockoutItems', function ($query) use ($lockout) {
+            $query->where('lockout_items.lockout_id', $lockout->id);
         })->get();
 
-        // $device_notes = Notes::where('company_id', auth()->user()->company_id)->get();
-        //->whereDoesntHave('lockouts', function ($query) use ($lockout) {
-            // $query->where('lockouts_notes.lockout_id', $lockout->id);
-        //})->get();
+        $device_notes = Notes::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockoutItems', function ($query) use ($lockout) {
+            $query->where('lockout_items.lockout_id', $lockout->id);
+        })->get();
 
         //to show the configure form
         $mode = 'configure';
         $statuses = Lockouts::STATUSES;
         $data = $this->getDependencies();
 
-        return view('lockouts.configure', $data + compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'mode', 'statuses'));
+        return view('lockouts.configure', $data + compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'device_notes', 'mode', 'statuses'));
     }
 
     public function storeNotesDeconsignation($locale, Lockouts $lockout, Request $request)
@@ -263,30 +263,49 @@ class LockoutsController extends Controller
 
     }
 
-    public function storeDevices($locale, Lockouts $lockout, Request $request)
+    public function storeItems($locale, Lockouts $lockout, Request $request)
     {
         $validated = $request->validate([
-            'device_id' => 'required|exists:devices,id'
+            'device_id' => 'nullable|exists:devices,id',
+            'note_id' => 'nullable|exists:notes,id'
         ]);
 
-        $nextOrder = $lockout->devices()->max('order') ?? 0;
-        $lockout->devices()->attach($validated['device_id'], ['order' => $nextOrder + 1]);
+        if(isset($validated['device_id'])) {
+            // Configuration pour un device
+            $itemableType = Devices::class;
+            $itemableId = $validated['device_id'];
+            
+            $successMessage = 'lockouts.message.add_device_success';
+        }
 
+        if(isset($validated['note_id'])) {
+            // Configuration pour une note
+            $itemableType = Notes::class;
+            $itemableId = $validated['note_id'];
+            $successMessage = 'lockouts.message.add_note_success';
+        }
+
+        // Créer l'item
+        $lockout->lockoutItems()->create([
+            'itemable_type' => $itemableType,
+            'itemable_id' => $itemableId,
+            'order' => ($lockout->lockoutItems()->max('order') ?? 0) + 1,
+        ]);
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
-            ->with('success', trans('lockouts.message.add_device_success'));
+            ->with('success', trans($successMessage));
     }
 
-    public function destroyDevices($locale, Lockouts $lockout, Devices $device)
+    public function destroyItems($locale, Lockouts $lockout, LockoutItems $item)
     {
-        $lockout->devices()->detach($device->id);
+        $item->delete();
 
-        $lockout->devices()->orderBy('order')->get()->each(function ($device, $index) {
-            $device->pivot->update(['order' => $index + 1]);
+        $lockout->lockoutItems()->orderBy('order')->get()->each(function ($item, $index) {
+            $item->update(['order' => $index + 1]);
         });
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
-            ->with('success', trans('lockouts.message.delete_device_success'));
+            ->with('success', trans('lockouts.message.delete_item_success'));
     }
 
     public function storeNotesPreparation($locale, Lockouts $lockout, Request $request)

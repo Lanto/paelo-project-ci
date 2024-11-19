@@ -50,10 +50,15 @@ class Notes extends Model
         return $this->belongsToMany(Lockouts::class, 'lockouts_notes', 'note_id', 'lockout_id')->withPivot('order', 'type')->orderBy('order');
     }
 
-    public function lockouts_notes()
+    public function lockoutItems()
     {
-        return $this->belongsToMany(Lockouts::class, 'lockouts_devices', 'note_id', 'lockout_id')->withPivot('order', 'type')->orderBy('order');
+        return $this->morphMany(LockoutItems::class, 'itemable');
     }
+
+    // public function lockouts_notes()
+    // {
+    //     return $this->belongsToMany(Lockouts::class, 'lockouts_devices', 'note_id', 'lockout_id')->withPivot('order', 'type')->orderBy('order');
+    // }
 
     public function getLabelFullAttribute()
     {

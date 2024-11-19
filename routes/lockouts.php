@@ -34,8 +34,8 @@ Route::middleware('auth', 'access')->group(function () {
             Route::delete('/configure/notes_preparation/destroy/{lockout}/{note}', [LockoutsController::class, 'destroyNotesPreparation'])->name('lockouts.configure.notes_preparation.destroy');
             Route::post('/configure/notes_deconsignation/store/{lockout}', [LockoutsController::class, 'storeNotesDeconsignation'])->name('lockouts.configure.notes_deconsignation.store');
             Route::delete('/configure/notes_deconsignation/destroy/{lockout}/{note}', [LockoutsController::class, 'destroyNotesDeconsignation'])->name('lockouts.configure.notes_deconsignation.destroy');
-            Route::post('/configure/devices/store/{lockout}', [LockoutsController::class, 'storeDevices'])->name('lockouts.configure.devices.store');
-            Route::delete('/configure/devices/destroy/{lockout}/{device}', [LockoutsController::class, 'destroyDevices'])->name('lockouts.configure.devices.destroy');
+            Route::post('/configure/items/store/{lockout}', [LockoutsController::class, 'storeItems'])->name('lockouts.configure.items.store');
+            Route::delete('/configure/items/destroy/{lockout}/{item}', [LockoutsController::class, 'destroyItems'])->name('lockouts.configure.items.destroy');
             Route::delete('/destroy/{lockout}', [LockoutsController::class, 'destroy'])->name('lockouts.destroy');
         });
 

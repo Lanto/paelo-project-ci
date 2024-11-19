@@ -12,8 +12,9 @@
     <div class="col-6 text-left"> 
         <h4>
             <span class="text-center border rounded p-2">{{ $lockout->devices->filter(function($device) {
-            return $device->mechanism !== null;
-        })->count() }}</span>&nbsp;Mécanismes | mechanisms</h4>
+                return $device->mechanism !== null;
+            })->count() }}</span>&nbsp;Mécanismes | mechanisms
+        </h4>
     </div>
 </div>
 

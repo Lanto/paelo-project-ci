@@ -24,23 +24,24 @@
             </tr>
             </thead>
             <tbody class="{{ $setting->table_tbody_class }}">
-                @foreach ($lockout->devices as $device)
+                @foreach ($lockout->allItems as $item)
+                @if ($lockout->isDevice($item))
                     <tr>
-                        <td>{{ $device->pivot->order }}</td>
-                        <td>{{ $device->device_id }}</td>
-                        <td><img src="{{ $device->icon->icon }}" alt="{{ $device->icon->icon }}" title="{{ $device->icon->icon }}" class="img-fluid" style="max-width: 50px;"></td>
-                        <td>{{ $device->energy->label }}</td>
-                        <td>{{ $device->emplacement }}</td>
-                        <td>{{ $device->instruction->label }}</td>
-                        <td><img src="{{ $device->image }}" alt="{{ $device->image }}" title="{{ $device->image }}" class="img-fluid" style="max-width: 50px;"></td>
-                        <td>{{ $device->position->label }}</td>
-                        <td>{{ $device->need_lockpad ? __('app.yes') : __('app.no') }}</td>
+                        <td>{{ $item->order }}</td>
+                        <td>{{ $item->itemable->device_id }}</td>
+                        <td><img src="{{ $item->itemable->icon->icon }}" alt="{{ $item->itemable->icon->icon }}" title="{{ $item->itemable->icon->icon }}" class="img-fluid" style="max-width: 50px;"></td>
+                        <td>{{ $item->itemable->energy->label }}</td>
+                        <td>{{ $item->itemable->emplacement }}</td>
+                        <td>{{ $item->itemable->instruction->label }}</td>
+                        <td><img src="{{ $item->itemable->image }}" alt="{{ $item->itemable->image }}" title="{{ $item->itemable->image }}" class="img-fluid" style="max-width: 50px;"></td>
+                        <td>{{ $item->itemable->position->label }}</td>
+                        <td>{{ $item->itemable->need_lockpad ? __('app.yes') : __('app.no') }}</td>
                         <td>
-                            <img src="{{ $device->mechanism->icon }}" alt="{{ $device->mechanism->type }}" title="{{ $device->mechanism->title }}" class="img-fluid" style="max-width: 50px;">
+                            <img src="{{ $item->itemable->mechanism->icon }}" alt="{{ $item->itemable->mechanism->type }}" title="{{ $item->itemable->mechanism->title }}" class="img-fluid" style="max-width: 50px;">
                         </td>
                         @if (isset($mode) && $mode == 'configure')
                             <td>
-                                <form action="{{ route('lockouts.configure.devices.destroy', [$locale, $lockout, $device]) }}" method="post">
+                                <form action="{{ route('lockouts.configure.items.destroy', [$locale, $lockout, $item]) }}" method="post">
                                     @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.delete_device') }}')">
@@ -50,6 +51,27 @@
                             </td>
                         @endif
                     </tr>
+                @elseif ($lockout->isNote($item))
+                    <tr>
+                        <td>{{ $item->order }}</td>
+                        <td colspan="9">
+                            {!! $item->itemable->labelFull !!}
+                            <div width="100%" class="text-center">
+                                <img src="{{ $item->itemable->image }}" alt="{{ $item->itemable->title }}" title="{{ $item->itemable->title }}" class="img-thumbnail" style="max-width: 100px;">
+                            </div>
+                        </td>
+                        @if (isset($mode) && $mode == 'configure')
+                            <td>
+                                <form action="{{ route('lockouts.configure.items.destroy', [$locale, $lockout, $item]) }}" method="post">
+                                    @csrf
+                                @method('DELETE')
+                                <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.delete_note') }}')">
+                                    <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
+                                </button>
+                            </form>
+                        @endif
+                    </tr>
+                @endif
                 @endforeach
             </tbody>
         </table>
@@ -60,7 +82,7 @@
 <div class="row py-3">
     <div class="col-12">
         <!-- create form to add devices to the lockout-->
-        <form action="{{ route('lockouts.configure.devices.store', [$locale, $lockout]) }}" method="post">
+        <form action="{{ route('lockouts.configure.items.store', [$locale, $lockout]) }}" method="post">
             @csrf
             <div class="form-group">
                 <label for="device_id">{{ __("devices.table.device_id") }}</label>
@@ -71,8 +93,8 @@
                     @endforeach
                 </select>
             </div>
-            {{-- <div class="row">or</div> --}}
-            {{-- <div class="form-group">
+            <div class="row">or</div>
+            <div class="form-group">
                 <label for="note_id">{{ __("devices.table.note") }}</label>
                 <select name="note_id" id="note_id" class="form-control">
                     <option value="">{{ __("app.select") }}</option>
@@ -80,7 +102,7 @@
                         <option value="{{ $note->id }}">{{ $note->label }}</option>
                     @endforeach
                 </select>
-            </div> --}}
+            </div>
             <button type="submit" class="btn btn-primary mt-3">{{ __("app.add") }}</button>
         </form> 
     </div>
