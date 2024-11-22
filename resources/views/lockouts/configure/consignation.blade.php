@@ -103,6 +103,15 @@
                     @endforeach
                 </select>
             </div>
+            <div class="form-group">
+                <label for="order">{{ __("notes.table.order") }}</label>
+                <select name="order" id="order" class="form-control">
+                    <option value="">{{ __("app.select") }}</option>
+                    @foreach ($lockout->allItems as $item)
+                        <option value="{{ $item->order }}">{{ $item->order }}</option>
+                    @endforeach
+                </select>
+            </div>
             <button type="submit" class="btn btn-primary mt-3">{{ __("app.add") }}</button>
         </form> 
     </div>

@@ -219,8 +219,9 @@ class LockoutsController extends Controller
 
     public function configure($locale, Lockouts $lockout)
     {
+        //filter trades where not in the lockout
         $trades = Trades::where('company_id', auth()->user()->company_id)->whereDoesntHave('lockouts', function ($query) use ($lockout) {
-            $query->where('lockouts.id', $lockout->id);
+            $query->where('lockouts_trades.lockout_id', $lockout->id);
         })->get();
 
         //filter for lockouts_notes.type = PREPARATION only
@@ -252,11 +253,21 @@ class LockoutsController extends Controller
     public function storeNotesDeconsignation($locale, Lockouts $lockout, Request $request)
     {
         $validated = $request->validate([
-            'note_id' => 'required|exists:notes,id'
+            'note_id' => 'required|exists:notes,id',
+            'order' => 'nullable|integer|min:1'
         ]);
 
-        $nextOrder = $lockout->notesDeconsignation()->max('order') ?? 0;
-        $lockout->notes()->attach($validated['note_id'], ['order' => $nextOrder + 1, 'type' => 'DECAD']);
+        if(isset($validated['order'])) {
+            $nextOrder = intval($validated['order']);
+        } else {
+            $nextOrder = ($lockout->notesDeconsignation()->max('order') ?? 0) + 1;
+        }
+
+        $lockout->notesDeconsignation()->attach($validated['note_id'], ['order' => $nextOrder, 'type' => 'DECAD']);
+
+        $lockout->notesDeconsignation()->where('order', '>=', $nextOrder)->where('lockouts_notes.note_id', '!=', $validated['note_id'])->orderBy('order')->get()->each(function ($note) {
+            $note->pivot->update(['order' => $note->pivot->order + 1]);
+        });
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans('lockouts.message.add_note_success'));
@@ -267,8 +278,15 @@ class LockoutsController extends Controller
     {
         $validated = $request->validate([
             'device_id' => 'nullable|exists:devices,id',
-            'note_id' => 'nullable|exists:notes,id'
+            'note_id' => 'nullable|exists:notes,id',
+            'order' => 'nullable|integer|min:1'
         ]);
+
+        if(isset($validated['order'])) {
+            $nextOrder = intval($validated['order']);
+        } else {
+            $nextOrder = ($lockout->lockoutItems()->max('order') ?? 0) + 1;
+        }
 
         if(isset($validated['device_id'])) {
             // Configuration pour un device
@@ -289,8 +307,12 @@ class LockoutsController extends Controller
         $lockout->lockoutItems()->create([
             'itemable_type' => $itemableType,
             'itemable_id' => $itemableId,
-            'order' => ($lockout->lockoutItems()->max('order') ?? 0) + 1,
-        ]);
+            'order' => $nextOrder,
+        ]);        
+
+        $lockout->lockoutItems()->where('order', '>=', $nextOrder)->where('lockout_items.itemable_id', '!=', $itemableId)->orderBy('order')->get()->each(function ($item) {
+            $item->update(['order' => $item->order + 1]);
+        });
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans($successMessage));
@@ -311,11 +333,21 @@ class LockoutsController extends Controller
     public function storeNotesPreparation($locale, Lockouts $lockout, Request $request)
     {
         $validated = $request->validate([
-            'note_id' => 'required|exists:notes,id'
+            'note_id' => 'required|exists:notes,id',
+            'order' => 'nullable|integer|min:1'
         ]);
 
-        $nextOrder = $lockout->notesPreparation()->max('order') ?? 0;
-        $lockout->notes()->attach($validated['note_id'], ['order' => $nextOrder + 1]);
+        if(isset($validated['order'])) {
+            $nextOrder = intval($validated['order']);   
+        } else {
+            $nextOrder = ($lockout->notesPreparation()->max('order') ?? 0) + 1;
+        }
+
+        $lockout->notesPreparation()->attach($validated['note_id'], ['order' => $nextOrder]);
+
+        $lockout->notesPreparation()->where('order', '>=', $nextOrder)->where('lockouts_notes.note_id', '!=', $validated['note_id'])->orderBy('order')->get()->each(function ($note) {
+            $note->pivot->update(['order' => $note->pivot->order + 1]);
+        });
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans('lockouts.message.add_note_success'));
@@ -335,7 +367,7 @@ class LockoutsController extends Controller
 
     public function destroyNotesPreparation($locale, Lockouts $lockout, Notes $note)
     {
-        $lockout->notes()->detach($note->id);
+        $lockout->notesPreparation()->detach($note->id);
 
         $lockout->notesPreparation()->orderBy('order')->get()->each(function ($note, $index) {
             $note->pivot->update(['order' => $index + 1]);
@@ -348,11 +380,22 @@ class LockoutsController extends Controller
     public function storeTrades($locale, Lockouts $lockout, Request $request)
     {
         $validated = $request->validate([
-            'trade_id' => 'required|exists:trades,id'
+            'trade_id' => 'required|exists:trades,id',
+            'order' => 'nullable|integer|min:1'
         ]);
 
-        $nextOrder = $lockout->trades()->max('order') ?? 0;
-        $lockout->trades()->attach($validated['trade_id'], ['order' => $nextOrder + 1]);
+        
+        if(isset($validated['order'])) {
+            $nextOrder = intval($validated['order']);
+        } else {
+            $nextOrder = ($lockout->trades()->max('order') ?? 0) + 1;
+        }
+
+        $lockout->trades()->attach($validated['trade_id'], ['order' => $nextOrder]);
+
+        $lockout->trades()->where('order', '>=', $nextOrder)->where('lockouts_trades.trade_id', '!=', $validated['trade_id'])->orderBy('order')->get()->each(function ($trade) {
+            $trade->pivot->update(['order' => $trade->pivot->order + 1]);
+        });
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans('lockouts.message.add_trade_success'));

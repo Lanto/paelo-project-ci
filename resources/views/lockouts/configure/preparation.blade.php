@@ -51,10 +51,15 @@
                     @endforeach
                 </select>
             </div>
-            {{-- <div class="form-group">
-                <label for="order">{{ __("trades.table.order") }}</label>
-                <input type="number" name="order" id="order" class="form-control">
-            </div> --}}
+            <div class="form-group">
+                <label for="order">{{ __("notes.table.order") }}</label>
+                <select name="order" id="order" class="form-control">
+                    <option value="">{{ __("app.select") }}</option>
+                    @foreach ($lockout->notesPreparation as $note)
+                        <option value="{{ $note->pivot->order }}">{{ $note->pivot->order }}</option>
+                    @endforeach
+                </select>
+            </div>
             <button type="submit" class="btn btn-primary mt-3">{{ __("app.add") }}</button>
         </form> 
         </div>

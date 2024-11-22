@@ -47,17 +47,24 @@
                 @csrf
                 <div class="form-group">
                     <label for="trade_id">{{ __("trades.table.name") }}</label>
-                    <select name="trade_id" id="trade_id" class="form-control">
+                    <select name="trade_id" id="trade_id" class="form-control" required>
                         <option value="">{{ __("app.select") }}</option>
                         @foreach ($trades as $trade)
                             <option value="{{ $trade->id }}">{{ $trade->name }}</option>
                         @endforeach
                     </select>
                 </div>
-                {{-- <div class="form-group">
+                {{-- the trade can be inserted at a custom order --}}
+                <div class="form-group">
                     <label for="order">{{ __("trades.table.order") }}</label>
-                    <input type="number" name="order" id="order" class="form-control">
-                </div> --}}
+                    {{-- must be list of all trades order, disable if the trade is already in the lockout --}}  
+                    <select name="order" id="order" class="form-control">
+                        <option value="">{{ __("app.select") }}</option>
+                        @foreach ($lockout->trades as $trade)
+                            <option value="{{ $trade->pivot->order }}">{{ $trade->pivot->order }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <button type="submit" class="btn btn-primary mt-3">{{ __("app.add") }}</button>
             </form> 
         </div>
