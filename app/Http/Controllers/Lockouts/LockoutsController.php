@@ -359,6 +359,36 @@ class LockoutsController extends Controller
             ->withFragment('preparation');
     }
 
+    public function moveUpNotesPreparation($locale, Lockouts $lockout, $note_id)
+    {
+        $note = $lockout->notesPreparation()->get()->where('id', $note_id)->first();    
+
+        $lockout->notesPreparation()->updateExistingPivot($note_id, ['order' => $note->pivot->order - 1]);
+
+        $lockout->notesPreparation()->where('lockouts_notes.order', '=', $note->pivot->order-1)->where('lockouts_notes.note_id', '!=', $note_id)->get()->each(function ($note) {
+            $note->pivot->update(['order' => $note->pivot->order + 1]);
+        });
+        
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.move_note_success'))
+            ->withFragment('preparation');
+    }
+
+    public function moveDownNotesPreparation($locale, Lockouts $lockout, $note_id)
+    {
+        $note = $lockout->notesPreparation()->get()->where('id', $note_id)->first();
+
+        $lockout->notesPreparation()->updateExistingPivot($note_id, ['order' => $note->pivot->order + 1]);
+
+        $lockout->notesPreparation()->where('lockouts_notes.order', '=', $note->pivot->order+1)->where('lockouts_notes.note_id', '!=', $note_id)->get()->each(function ($note) {
+            $note->pivot->update(['order' => $note->pivot->order - 1]);
+        });
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.move_note_success'))
+            ->withFragment('preparation');
+    }
+
     public function destroyNotesDeconsignation($locale, Lockouts $lockout, Notes $note)
     {
         $lockout->notes()->detach($note->id);

@@ -28,12 +28,17 @@ Route::middleware('auth', 'access')->group(function () {
             Route::put('/update/{lockout}', [LockoutsController::class, 'update'])->name('lockouts.update');
             Route::put('/update/header/{lockout}', [LockoutsController::class, 'updateHeader'])->name('lockouts.update.header');
             Route::post('/store', [LockoutsController::class, 'store'])->name('lockouts.store');
+            
             Route::post('/configure/trades/store/{lockout}', [LockoutsController::class, 'storeTrades'])->name('lockouts.configure.trades.store');
-            Route::post('/configure/notes_preparation/store/{lockout}', [LockoutsController::class, 'storeNotesPreparation'])->name('lockouts.configure.notes_preparation.store');
             Route::delete('/configure/trades/destroy/{lockout}/{trade}', [LockoutsController::class, 'destroyTrade'])->name('lockouts.configure.trades.destroy');
             Route::post('/configure/trades/move/up/ {lockout}/{trade}', [LockoutsController::class, 'moveUpTrade'])->name('lockouts.configure.trades.move.up');
             Route::post('/configure/trades/move/down/{lockout}/{trade}', [LockoutsController::class, 'moveDownTrade'])->name('lockouts.configure.trades.move.down');
+            
+            Route::post('/configure/notes_preparation/store/{lockout}', [LockoutsController::class, 'storeNotesPreparation'])->name('lockouts.configure.notes_preparation.store');
             Route::delete('/configure/notes_preparation/destroy/{lockout}/{note}', [LockoutsController::class, 'destroyNotesPreparation'])->name('lockouts.configure.notes_preparation.destroy');
+            Route::post('/configure/notes_preparation/move/up/{lockout}/{note}', [LockoutsController::class, 'moveUpNotesPreparation'])->name('lockouts.configure.notes_preparation.move.up');
+            Route::post('/configure/notes_preparation/move/down/{lockout}/{note}', [LockoutsController::class, 'moveDownNotesPreparation'])->name('lockouts.configure.notes_preparation.move.down');
+            
             Route::post('/configure/notes_deconsignation/store/{lockout}', [LockoutsController::class, 'storeNotesDeconsignation'])->name('lockouts.configure.notes_deconsignation.store');
             Route::delete('/configure/notes_deconsignation/destroy/{lockout}/{note}', [LockoutsController::class, 'destroyNotesDeconsignation'])->name('lockouts.configure.notes_deconsignation.destroy');
             Route::post('/configure/items/store/{lockout}', [LockoutsController::class, 'storeItems'])->name('lockouts.configure.items.store');

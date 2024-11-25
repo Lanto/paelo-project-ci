@@ -20,6 +20,22 @@
                         <td>{{ $note->label }}</td>
                         @if (isset($mode) && $mode == 'configure')
                             <td>
+                                @if ($note->pivot->order > 1)
+                                <form action="{{ route('lockouts.configure.notes_preparation.move.up', [$locale, $lockout, $note->id]) }}" method="post">
+                                    @csrf
+                                    <button type="submit" class="btn btn-link p-0">
+                                        <i class="ti ti-arrow-up fs-5 text-primary" title="{{ __('app.button.title.move_up') }}"></i>
+                                    </button>
+                                </form> 
+                                @endif
+                                @if ($note->pivot->order < count($lockout->notesPreparation))
+                                <form action="{{ route('lockouts.configure.notes_preparation.move.down', [$locale, $lockout, $note->id]) }}" method="post">
+                                    @csrf
+                                    <button type="submit" class="btn btn-link p-0">
+                                        <i class="ti ti-arrow-down fs-5 text-primary" title="{{ __('app.button.title.move_down') }}"></i>
+                                    </button>
+                                </form>
+                                @endif
                                 <form action="{{ route('lockouts.configure.notes_preparation.destroy', [$locale, $lockout, $note]) }}" method="post">
                                     @csrf
                                 @method('DELETE')
