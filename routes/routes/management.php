@@ -34,6 +34,8 @@ Route::middleware('auth', 'access')->group(function () {
         Route::post('/management/users/save', [UserController::class, 'store'])->name('users.store');
         Route::put('/management/users/{id}', [UserController::class, 'update'])->name('users.update');
         Route::delete('/management/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::get('/management/users/select/{role}/{userID}/{userTrainingID}', [UserController::class, 'select'])->name('users.select');
+        Route::post('/management/users/save-select/{role}/{userID}/{userTrainingID}', [UserController::class, 'saveSelect'])->name('users.saveSelect');
     });
 
 
@@ -197,5 +199,10 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/competency_cards/competency_view/{id}/edit', [CompetencyUserViewController::class, 'edit'])->name('competencyview.edit');
         Route::put('/management/competency_cards/competency_view/{id}', [CompetencyUserViewController::class, 'update'])->name('competencyview.update');
         Route::delete('/management/competency_cards/competency_view/{id}', [CompetencyUserViewController::class, 'destroy'])->name('competencyview.destroy');
+    });
+    
+     Route::prefix('{locale}')->group(function () {
+        Route::get('/management/my_trainees', [UserController::class, 'myTrainees'])->name('users.mytrainees');
+        Route::get('/management/my_trainees/{trainee_id}', [UserController::class, 'traineeDetails'])->name('users.traineedetails');
     });
 });

@@ -6,7 +6,7 @@
     .text-overlay {
         position: absolute;
         top: 50%;
-        left: 25%;
+        left: 17%;
         font-weight: bold;
         text-shadow: 2px 2px 5px rgba(0, 255, 0, 0.7);
     }
@@ -39,6 +39,7 @@
                 <div class="row">
                     @foreach ($user_trainings as $user_training)
                     @php
+                    if (!$user_training->training->name) continue;
                     $images = $user_training->training->image;
                     $image_name = '';
                     $image_path = 'assets/images/backgrounds/active-bg.png';
@@ -47,10 +48,11 @@
                     $image_name = $key;
                     $image_path = $val;
                     }
+                    $tuitile_class = $user_training->is_completed ? 'success' : ($user_training->track_record_duration_second ? 'warning' : 'danger');
                     @endphp
                     <div class="col-lg-4 col-md-6 card-hover">
                         <div class="card" style="cursor: pointer;">
-                            <div class="card-header text-bg-{{ $user_training->is_completed ? 'success' : 'primary' }}">
+                            <div class="card-header text-bg-{{ $tuitile_class }}">
                                 <h4 class="mb-0 text-white card-title">{{ $user_training->training->name }}</h4>
                             </div>
                             @if (!in_array($user_training->training->category->id, array(2)))
@@ -63,8 +65,16 @@
                             </div>
                             @endif
                             @if ($user_training->is_completed && $user_training->date)
-                            <div class="text-overlay text-primary">
-                                {{ __('app.attestation') }} {{ $user_training->date }}
+                            <div class="text-overlay text-{{ $tuitile_class }} fs-6">
+                                <div>
+                                    @if ($user_training->attestation)
+                                    {{ __('app.attestation') }}
+                                    @else
+                                    {{ __('app.certification') }}
+                                    @endif
+
+                                    {{ $user_training->date }}
+                                </div>
                             </div>
                             @endif
                             <div class="card-body">
@@ -84,7 +94,7 @@
                                         </div>
                                         <div>
                                             <b>{{ __('app.renewal_date') }} : </b>
-                                            <span>{{ 'xxxx' ? : '-' }}</span>
+                                            <span>{{ '-' ? : '-' }}</span>
                                         </div>
                                     </div>
                                     <div class="col-md-5">
@@ -94,17 +104,17 @@
                                         </div>
                                         <div>
                                             @if (!$user_training->track_record_duration_second)
-                                            <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
+                                            <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
                                                 <i class="ti ti-player-play fs-4"></i>
                                                 {{ __('app.start') }}
                                             </a>
                                             @else
                                             @if ($user_training->is_completed)
-                                            <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-danger align-items-center gap-1 fs-3 mt-1 w-100">
+                                            <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-danger align-items-center gap-1 fs-3 mt-1 w-100">
                                                 {{ __('app.completed') }}
                                             </a>
                                             @else
-                                            <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
+                                            <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
                                                 <i class="ti ti-player-play fs-4"></i>
                                                 {{ __('app.start') }}
                                             </a>
@@ -122,6 +132,24 @@
                     </div>
                     @endforeach
                 </div>
+                @if (!count($user_trainings))
+                <style>
+                    .overlay-text {
+                        position: absolute;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        color: white;
+                        background-color: rgba(0, 0, 0, 0.5);
+                        padding: 10px 20px;
+                        border-radius: 5px;
+                    }
+                </style>
+                <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ __('menus.' . $category->code) }}">
+                <div class="overlay-text">
+                    <h1 style="color: white;">{{ __("app.soon_available") }}</h1>
+                </div>
+                @endif
             </div>
         </div>
     </section>

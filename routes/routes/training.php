@@ -79,26 +79,50 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
 
     Route::prefix('activity')->group(function () 
     {
-        Route::get('/', [ActivityController::class, 'index'])
+        Route::get('/list/{assigned_training_id}', [ActivityController::class, 'index'])
             ->name('activity.list');
-        Route::get('/create', [ActivityController::class, 'create'])
+        Route::get('/create/{assigned_training_id}', [ActivityController::class, 'create'])
             ->name('activity.create');
-        Route::get('/view/{id}', [ActivityController::class, 'view'])
-            ->name('activity.view');
+        Route::get('/complete/{id}', [ActivityController::class, 'complete'])
+            ->name('activity.complete');
         Route::post('/', [ActivityController::class, 'store'])
             ->name('activity.store');
         Route::delete('/{presentiel_id}', [ActivityController::class, 'destroy'])
             ->name('activity.destroy');
+        Route::get('/upload/{id}', [ActivityController::class, 'upload'])
+            ->name('activity.upload');
+        Route::post('/store-upload', [ActivityController::class, 'store_upload'])
+            ->name('activity.upload.store');
+        Route::get('/get-full', [ActivityController::class, 'get'])
+            ->name('activity.get-full');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('activity.get');
     });
 
     Route::prefix('assigned-training')->group(function () 
     {
-        Route::get('/{presentiel_id}/{assigned_training_id}', [AssignedTrainingController::class, 'attestation_remove'])
+        Route::get('/attestation/{presentiel_id}/{assigned_training_id}', [AssignedTrainingController::class, 'attestation_remove'])
             ->name('assigned-training.attestation-remove');
-        Route::post('/', [AssignedTrainingController::class, 'attestation_update'])
+        Route::post('/attestation', [AssignedTrainingController::class, 'attestation_update'])
             ->name('assigned-training.attestation-update');
+        Route::get('/filter', [AssignedTrainingController::class, 'filter'])
+            ->name('assigned-training.filter');
+        Route::get('/result', [AssignedTrainingController::class, 'result'])
+            ->name('assigned-training.result');
+        Route::delete('/', [AssignedTrainingController::class, 'destroy'])
+            ->name('assigned-training.destroy');
+        Route::post('/', [AssignedTrainingController::class, 'store'])
+            ->name('assigned-training.store');
+        Route::get('/upload/{id}', [AssignedTrainingController::class, 'upload'])
+            ->name('assigned-training.upload');
+        Route::post('/store-upload', [AssignedTrainingController::class, 'store_upload'])
+            ->name('assigned-training.upload.store');
+        Route::get('/get-full', [AssignedTrainingController::class, 'get'])
+            ->name('assigned-training.get-full');
+        Route::get('/export-csv', [AssignedTrainingController::class, 'export_csv'])
+            ->name('assigned-training.export-csv');
+        Route::post('/export', [AssignedTrainingController::class, 'export_activity'])
+            ->name('assigned-training.export-activity');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('assigned-training.get');
     });
@@ -131,6 +155,10 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.destroy');
         Route::get('/view-attestation/{id}', [PDFController::class, 'user_training_attestation'])
             ->name('user-training.view-attestation');
+        Route::get('/trainee/{id}', [UserTrainingController::class, 'trainee'])
+            ->name('user-training.trainee');
+        Route::get('/manage-trainee/{id}', [UserTrainingController::class, 'manageTrainee'])
+            ->name('user-training.manage-trainee');
     });
     
     Route::prefix('user-form')->group(function () 
@@ -151,6 +179,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-form.destroy');
         Route::get('/presentiel/{presentiel_id}/{user_id}', [UserFormController::class, 'edit'])
             ->name('user-form.presentiel');
+        Route::get('/list/{user_id}/{presentiel_id}', [UserFormController::class, 'list'])
+            ->name('user-form.list');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('user-form.get');
     });

@@ -80,7 +80,7 @@
                             </td>
                             <td>
                                 <div class="btn-group">
-                                    <a href="#" class="btn btn-info" title="View">
+                                     <a href="#" class="btn btn-info" title="View" data-bs-toggle="modal" data-bs-target="#view-location-modal-{{ $location->id }}">
                                         <i class="fa fa-eye"></i>
                                     </a>
                                     <a href="#" class="btn icon btn-warning" title="Edit" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $location->id }}">
@@ -255,12 +255,19 @@ $(document).ready(function() {
     });
 });
 
-
-
-
-
 </script>
 @endforeach
+@endforeach
+
+@foreach($competencyUsers as $location)
+<div class="modal fade" id="view-location-modal-{{ $location->id }}" tabindex="-1" role="dialog" aria-labelledby="viewLocationModalLabel-{{ $location->id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+           <img src="{{ asset('/assets/images/competencycard/view.jpg') }}" alt="competency_card" class="img-fluid">
+
+        </div>
+    </div>
+</div>
 @endforeach
 
 @endsection

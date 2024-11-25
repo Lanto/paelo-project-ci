@@ -35,7 +35,7 @@
             <li class="nav-item search-box d-none d-xl-flex align-items-center">
               <div class="nav-link">
                 <form class="app-search position-relative">
-                  <input type="text" class="form-control rounded-pill border-0 shadow-none" placeholder="Search for..." />
+                  <input type="text" class="form-control rounded-pill border-0 shadow-none" placeholder="{{ __('layouts.search_for') }}..." />
                   <a href="javascript:void(0)" class="srh-btn">
                     <iconify-icon icon="solar:magnifer-linear" class="position-absolute top-50 end-0 translate-middle-y me-2 fs-5"></iconify-icon>
                   </a>
@@ -192,7 +192,7 @@
             <li class="nav-item search-box d-none d-xl-flex align-items-center">
               <div class="nav-link">
                 <form class="app-search position-relative">
-                  <input type="text" class="form-control rounded-pill border-0 shadow-none" placeholder="Search for..." />
+                  <input type="text" class="form-control rounded-pill border-0 shadow-none" placeholder="{{ __('layouts.search_for') }}..." />
                   <a href="javascript:void(0)" class="srh-btn">
                     <iconify-icon icon="solar:magnifer-linear" class="position-absolute top-50 end-0 translate-middle-y me-2 fs-5"></iconify-icon>
                   </a>

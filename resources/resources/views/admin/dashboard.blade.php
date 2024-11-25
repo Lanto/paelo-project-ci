@@ -2,6 +2,12 @@
 @section('title', __('app.dashboard'))
 @section('content')
 <style>
+#carouselExampleControls .card {
+    margin-bottom: 15px; /* Ajustez la marge si nécessaire */
+    height: 100%; /* Assure que les cartes ont une hauteur égale */
+}
+
+
   .info-box {
     background-color: #fff3cd;
     padding: 10px;
@@ -77,7 +83,7 @@
 
 
 <div class="container-fluid">
-  <div class="row mb-3">
+  <div class="row mb-3" hidden>
     <div class="col-md-6">
       <a href="{{ route('training-demand.list', [$locale]) }}" class="btn btn-info mb-3 w-100 fs-7">
         {{ __("app.training_requests") }}
@@ -147,11 +153,19 @@
         </div>
       </div>
     </div>
-    <div class="col-lg-5">
+       <div class="col-lg-5">
       <div class="row">
         <div class="col-md-12">
           <div class="card">
             <div class="card-body">
+              <div class="brand-logo d-flex justify-content-center text-center">
+                <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap logo-img">
+                  <img src="{{ url('assets/images/logos/dark-logo.svg') }}" alt="Logo" class="dark-logo" width="100px" />
+                  <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" class="light-logo" width="100px" />
+                </a>
+              </div>
+
+              <br><br><br><br>
               <div class="hstack justify-content-between py-1">
                 <h5 class="mb-0 fw-medium text-center">
                   <span data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial">
@@ -177,6 +191,7 @@
             </div>
           </div>
         </div>
+        <!--       
         <div class="col-md-6">
           <div class="card text-bg-primary ">
             <div class="card-body">
@@ -220,7 +235,7 @@
               <h6 class="text-white fw-medium mb-0">{{ $all_done_training }} {{ __('app.training') }}(s)</h6>
             </div>
           </div>
-        </div>
+        </div> 
         <div class="col-md-8">
           <div class="card notAllowed h-100">
             <div class="card-body">
@@ -233,10 +248,17 @@
               </div>
             </div>
           </div>
-        </div>
-        <div class="col-md-4">
-          <a href="#" class="btn btn-info w-100 h-100 fs-7" data-bs-toggle="modal" data-bs-target="#modal-dialog-my-qr-code" id="my-qr-code">
-            {{ __('menus.my_qr_code') }}
+        </div> -->
+        <div class="col-md-12">
+
+          <a href="#" class="btn btn-info w-100 h-100 fs-7" style='font-size:25px' data-bs-toggle="modal" data-bs-target="#modal-dialog-my-qr-code" id="my-qr-code">
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="currentColor" class="bi bi-qr-code" viewBox="0 0 16 16">
+              <path d="M2 2h2v2H2z" />
+              <path d="M6 0v6H0V0zM5 1H1v4h4zM4 12H2v2h2z" />
+              <path d="M6 10v6H0v-6zm-5 1v4h4v-4zm11-9h2v2h-2z" />
+              <path d="M10 0v6h6V0zm5 1v4h-4V1zM8 1V0h1v2H8v2H7V1zm0 5V4h1v2zM6 8V7h1V6h1v2h1V7h5v1h-4v1H7V8zm0 0v1H2V8H1v1H0V7h3v1zm10 1h-1V7h1zm-1 0h-1v2h2v-1h-1zm-4 0h2v1h-1v1h-1zm2 3v-1h-1v1h-1v1H9v1h3v-2zm0 0h3v1h-2v1h-1zm-4-1v1h1v-2H7v1z" />
+              <path d="M7 12h1v3h4v1H7zm9 2v2h-3v-1h2v-1z" />
+            </svg> {{ __('menus.my_qr_code') }}
           </a>
         </div>
       </div>
@@ -259,9 +281,19 @@
         <div class="col-sm-6 col-xxl-4">
           <div class="card overflow-hidden rounded-2 border">
             <div class="position-relative">
+              @if ($category->id == 11)
+              <a href="{{ route('training-library_video.index', [$locale, $category->id]) }}" class="hover-img d-block overflow-hidden">
+                <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
+              </a>
+              @elseif ($category->id == 8)
+              <a href="{{ route('admin.report', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
+              </a>
+              @else
               <a href="{{ url(app()->getLocale() . '/users/dashboard/' . $category->id) }}" class="hover-img d-block overflow-hidden">
                 <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
               </a>
+              @endif
               <a href="javascript:void(0)" class="text-bg-primary rounded-circle p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3">
                 <i class="ti ti-basket fs-4"></i>
               </a>
@@ -285,173 +317,70 @@
       </div>
 
       <div class="col-lg-12">
-        <H1>Catalogue Training</H1>
+        <h1>{{ __('app.training_catalog') }}</h1>
       </div>
 
-      <div id="carouselExampleControls" class="carousel carousel-dark slide" data-bs-ride="carousel">
-        <div class="carousel-inner">
-          <div class="carousel-item active">
-            <div class="row">
-              <div class="col-lg-4">
-                <div class="card">
-                  <a href="javascript:void(0)">
-                    <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img1.jpg')}}" alt="Card" />
-                  </a>
-                  <div class="card-body">
-                    <div class="hstack mb-6">
-                      <h2>20 May 2024</h2>
-                      <div class="ms-auto">
-                        <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
-                          <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
+<div id="carouselExampleControls" class="carousel carousel-dark slide" data-bs-ride="carousel">
+    <div class="carousel-inner">
+        @foreach ($training_catalogs as $j => $training_catalog)
+        <div class="carousel-item {{ $j == 0 ? 'active' : '' }}">
+            <div class="row justify-content-center"> <!-- Center the cards -->
+                @foreach ($training_catalog as $i => $training)
+                @php
+                $images = $training->image;
+                $image_name = '';
+                $image_path = 'assets/images/backgrounds/active-bg.png';
+                foreach ($images as $key => $val)
+                {
+                    $image_name = $key;
+                    $image_path = $val;
+                }
+                @endphp
+                <div class="col-lg-2 col-md-4 col-sm-6 mb-4"> <!-- 6 cards per line -->
+                    <div class="card">
+                        <a href="javascript:void(0)">
+                            @if ($image_name)
+                            <img class="card-img-top img-responsive" src="{{ Storage::url($image_path) }}" alt="{{ $image_name }}" />
+                            @else
+                            <img class="card-img-top img-responsive" src="{{ url($image_path) }}"/>
+                            @endif
                         </a>
-                      </div>
+                        <div class="card-body">
+                            <div class="hstack mb-6">
+                                
+                            </div>
+                            <h4 class="mb-0">
+                                {{ $training->name }}
+                            </h4>
+                        </div>
                     </div>
-                    <h4 class="mb-0">
-                      Featured Hydroflora Pots Garden & Outdoors
-                    </h4>
-                  </div>
                 </div>
-              </div>
-
-
-
-              <div class="col-lg-4">
-                <div class="card">
-                  <a href="javascript:void(0)">
-                    <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img2.jpg')}}" alt="Card" />
-                  </a>
-                  <div class="card-body">
-                    <div class="hstack mb-6">
-                      <h2>20 May 2024</h2>
-                      <div class="ms-auto">
-                        <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
-                          <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
-                        </a>
-                      </div>
-                    </div>
-                    <h4 class="mb-0">
-                      Featured Hydroflora Pots Garden & Outdoors
-                    </h4>
-                  </div>
-                </div>
-              </div>
-              <div class="col-lg-4">
-                <div class="card">
-                  <a href="javascript:void(0)">
-                    <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img3.jpg')}}" alt="Card" />
-                  </a>
-                  <div class="card-body">
-                    <div class="hstack mb-6">
-                      <h2>20 May 2024</h2>
-                      <div class="ms-auto">
-                        <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
-                          <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
-                        </a>
-                      </div>
-                    </div>
-                    <h4 class="mb-0">
-                      Featured Hydroflora Pots Garden & Outdoors
-                    </h4>
-                  </div>
-                </div>
-              </div>
-
+                @endforeach
             </div>
-
-
-
-          </div>
-          <div class="carousel-item">
-
-
-
-            <div class="row">
-
-              <div class="col-lg-4">
-                <div class="card">
-                  <a href="javascript:void(0)">
-                    <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img1.jpg')}}" alt="Card" />
-                  </a>
-                  <div class="card-body">
-                    <div class="hstack mb-6">
-                      <h2>20 May 2024</h2>
-                      <div class="ms-auto">
-                        <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
-                          <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
-                        </a>
-                      </div>
-                    </div>
-                    <h4 class="mb-0">
-                      Featured Hydroflora Pots Garden & Outdoors
-                    </h4>
-                  </div>
-                </div>
-              </div>
-
-              <div class="col-lg-4">
-                <div class="card">
-                  <a href="javascript:void(0)">
-                    <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img1.jpg')}}" alt="Card" />
-                  </a>
-                  <div class="card-body">
-                    <div class="hstack mb-6">
-                      <h2>20 May 2024</h2>
-                      <div class="ms-auto">
-                        <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
-                          <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
-                        </a>
-                      </div>
-                    </div>
-                    <h4 class="mb-0">
-                      Featured Hydroflora Pots Garden & Outdoors
-                    </h4>
-                  </div>
-                </div>
-              </div>
-
-
-              <div class="col-lg-4">
-                <div class="card">
-                  <a href="javascript:void(0)">
-                    <img class="card-img-top img-responsive" src="{{ asset('assets/images/blog/blog-img1.jpg')}}" alt="Card" />
-                  </a>
-                  <div class="card-body">
-                    <div class="hstack mb-6">
-                      <h2>20 May 2024</h2>
-                      <div class="ms-auto">
-                        <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
-                          <i class="ti ti-message-circle-2 fs-5"></i>3 Comments
-                        </a>
-                      </div>
-                    </div>
-                    <h4 class="mb-0">
-                      Featured Hydroflora Pots Garden & Outdoors
-                    </h4>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-
-
-          </div>
-
         </div>
-        <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
-          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-          <span class="visually-hidden">Previous</span>
-        </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="next">
-          <span class="carousel-control-next-icon" aria-hidden="true"></span>
-          <span class="visually-hidden">Next</span>
-        </button>
-      </div>
+        @endforeach
+    </div>
+    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">{{ __('app.previous') }}</span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">{{ __('app.next') }}</span>
+    </button>
+</div>
+
+      
+      
     </div>
   </div>
 </div>
+<br/>
+<!--
 <button class="btn btn-primary p-3 rounded-circle d-flex align-items-center justify-content-center customizer-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
   <i class="icon ti ti-settings fs-7"></i>
 </button>
+-->
 </div>
 
 <!-- Modal dialog video -->
@@ -526,7 +455,7 @@
       var video = $("#tutorial-video").get(0);
       video.pause();
       video.currentTime = 0;
-    });
+    }).click();
   });
 </script>
 @endsection
