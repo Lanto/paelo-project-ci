@@ -27,16 +27,16 @@
         </tr>
     </thead>
     <tbody>
-        @foreach ($lockout->devicesWithMechanism()->unique('mechanism.id') as $key => $item)
+        @foreach ($lockout->devicesWithMechanism()->unique('itemable.mechanism_id') as $item)
             <tr>
-                <td>{{ $key + 1 }}</td>
+                <td>{{ $loop->index + 1 }}</td>
                 <td>
                     <img src="{{ $item->itemable->mechanism->icon }}" alt="{{ $item->itemable->mechanism->type }}" title="{{ $item->itemable->mechanism->title }}" class="img-fluid" style="max-width: 50px;">
                 </td>
                 <td>{{ $item->itemable->mechanism->type }}</td>
                 <td>
                     {{ $lockout->devicesWithMechanism()->filter(function($_item) use ($item) {
-                        return $item->mechanism_id === $_item->mechanism_id;
+                        return $item->itemable->mechanism_id === $_item->itemable->mechanism_id;
                     })->count() }}
                 </td>
             </tr>
