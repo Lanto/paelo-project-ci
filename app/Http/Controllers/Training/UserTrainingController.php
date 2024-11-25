@@ -283,7 +283,7 @@ class UserTrainingController extends Controller
         if (!$trainer)
         {
             $trainer = Trainer::where('company_id', $this->company->id)
-                            ->where('name', $training->platform->name)
+                            ->where('lname', $training->platform->type)
                             ->first();
         }
         $trainer_id = $trainer ? $trainer->id : 0;

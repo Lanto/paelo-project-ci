@@ -140,7 +140,7 @@ class User extends Authenticatable
      */
     public function role_user(): HasOne
     {
-        return $this->hasOne(UsersRoles::class, 'role_id');
+        return $this->hasOne(UsersRoles::class, 'user_id', 'id');
     }
 
     /**

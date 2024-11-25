@@ -606,10 +606,26 @@ class TrackRecordController extends Controller
 
     public function test($locale, Request $request, TrackRecord $track_record)
     {
-        $isTrainee = true;
+        $connected_user = auth()->user();
+        $role_id = optional(optional($connected_user->role_user)->role)->id;
+
+        $isTrainee = false;
         $isInstructor = false;
         $isSupervisor = false;
         $isTrainer = false;
+
+        if($role_id == 4){
+            $isTrainee = true;
+        }
+        if($role_id == 3){
+            $isInstructor = true;
+        }
+        if($role_id == 2){
+            $isSupervisor = true;
+        }
+        if($role_id == 5){
+            $isTrainer = true;
+        }
 
 
         $userID = auth()->id();
