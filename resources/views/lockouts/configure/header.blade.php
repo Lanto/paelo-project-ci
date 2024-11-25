@@ -75,20 +75,22 @@
     </div>
 </div>
 
-{{-- create bootstrap accordion --}}
-<div class="accordion mt-4" id="accordionExample">
-    <div class="accordion-item">
-        <h2 class="accordion-header" id="headingOne">
-            <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
-                <h4 class="card-title">
-                    {{ __('lockouts.form_edit') }}
-                </h4>
-            </button>
-        </h2>
-        <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
-            <div class="accordion-body">
-                @include('lockouts.configure.form.header')
+@if(isset($mode) && $mode == 'configure')
+    {{-- create bootstrap accordion --}}
+    <div class="accordion mt-4" id="accordionExample">
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headingOne">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                    <h4 class="card-title">
+                        {{ __('lockouts.form_edit') }}
+                    </h4>
+                </button>
+            </h2>
+            <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
+                <div class="accordion-body">
+                    @include('lockouts.configure.form.header')
+                </div>
             </div>
-        </div>
+        </div> 
     </div>
-</div>
+@endif

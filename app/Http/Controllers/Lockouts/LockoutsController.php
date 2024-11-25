@@ -196,7 +196,7 @@ class LockoutsController extends Controller
 
         $html = view('lockouts.print', compact('lockout'))->render();
 
-        return $html;
+        // return $html;
         $pdf = App::make('snappy.pdf')->getOutputFromHtml($html);
         $filename = $lockout->code . '_' . $lockout->version . '.pdf';
 
@@ -245,14 +245,9 @@ class LockoutsController extends Controller
             $query->where('lockout_items.lockout_id', $lockout->id);
         })->get();
 
-        //to show the configure form
         $mode = 'configure';
         $statuses = Lockouts::STATUSES;
         $data = $this->getDependencies();
-
-        // $test = $lockout->devicesWithMechanism();
-        // dump($test);die;
-
 
         return view('lockouts.configure', $data + compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'device_notes', 'mode', 'statuses'));
     }
