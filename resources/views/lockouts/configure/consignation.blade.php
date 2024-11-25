@@ -41,13 +41,31 @@
                         </td>
                         @if (isset($mode) && $mode == 'configure')
                             <td>
-                                <form action="{{ route('lockouts.configure.items.destroy', [$locale, $lockout, $item]) }}" method="post">
-                                    @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.delete_device') }}')">
-                                    <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
-                                </button>
-                                </form>
+                                <div class="d-inline-flex">
+                                    @if ($item->order > 1)
+                                        <form action="{{ route('lockouts.configure.items.move.up', [$locale, $lockout, $item->itemable_id]) }}" method="post">
+                                            @csrf
+                                            <button type="submit" class="btn btn-link p-0">
+                                                <i class="ti ti-arrow-up fs-5 text-primary" title="{{ __('app.button.title.move_up') }}"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                    @if ($item->order < count($lockout->allItems))
+                                        <form action="{{ route('lockouts.configure.items.move.down', [$locale, $lockout, $item->itemable_id]) }}" method="post">
+                                            @csrf
+                                            <button type="submit" class="btn btn-link p-0">
+                                                <i class="ti ti-arrow-down fs-5 text-primary" title="{{ __('app.button.title.move_down') }}"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                    <form action="{{ route('lockouts.configure.items.destroy', [$locale, $lockout, $item]) }}" method="post">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.delete_device') }}')">
+                                            <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
+                                        </button>
+                                    </form>
+                                </div>  
                             </td>
                         @endif
                     </tr>
@@ -62,13 +80,32 @@
                         </td>
                         @if (isset($mode) && $mode == 'configure')
                             <td>
-                                <form action="{{ route('lockouts.configure.items.destroy', [$locale, $lockout, $item]) }}" method="post">
-                                    @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.delete_note') }}')">
-                                    <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
-                                </button>
-                            </form>
+                                <div class="d-inline-flex">
+                                    @if ($item->order > 1)
+                                        <form action="{{ route('lockouts.configure.items.move.up', [$locale, $lockout, $item->itemable_id]) }}" method="post">
+                                            @csrf
+                                            <button type="submit" class="btn btn-link p-0">
+                                                <i class="ti ti-arrow-up fs-5 text-primary" title="{{ __('app.button.title.move_up') }}"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                    @if ($item->order < count($lockout->allItems))
+                                        <form action="{{ route('lockouts.configure.items.move.down', [$locale, $lockout, $item->itemable_id]) }}" method="post">
+                                            @csrf
+                                        <button type="submit" class="btn btn-link p-0">
+                                            <i class="ti ti-arrow-down fs-5 text-primary" title="{{ __('app.button.title.move_down') }}"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                    <form action="{{ route('lockouts.configure.items.destroy', [$locale, $lockout, $item]) }}" method="post">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.delete_note') }}')">
+                                            <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
+                                        </button>
+                                    </form>
+                                </div>  
+                            </td>
                         @endif
                     </tr>
                 @endif

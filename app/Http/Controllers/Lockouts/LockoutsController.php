@@ -352,6 +352,36 @@ class LockoutsController extends Controller
             ->withFragment('lockout');
     }
 
+    public function moveUpItems($locale, Lockouts $lockout, $item_id)
+    {
+        $item = $lockout->lockoutItems()->where('lockout_items.itemable_id', '=', $item_id)->first();
+
+        $item->update(['order' => $item->order-1]);
+
+        $lockout->lockoutItems()->where('lockout_items.order', '=', $item->order)->where('lockout_items.itemable_id', '!=', $item_id)->get()->each(function ($_item) {
+            $_item->update(['order' => $_item->order+1]);
+        });
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.move_item_success'))
+            ->withFragment('lockout');
+    }
+
+    public function moveDownItems($locale, Lockouts $lockout, $item_id)
+    {
+        $item = $lockout->lockoutItems()->where('lockout_items.itemable_id', '=', $item_id)->first();
+
+        $item->update(['order' => $item->order+1]);
+
+        $lockout->lockoutItems()->where('lockout_items.order', '=', $item->order)->where('lockout_items.itemable_id', '!=', $item_id)->get()->each(function ($_item) {
+            $_item->update(['order' => $_item->order-1]);
+        });
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.move_item_success'))
+            ->withFragment('lockout');
+    }
+
     public function destroyItems($locale, Lockouts $lockout, LockoutItems $item)
     {
         $item->delete();
