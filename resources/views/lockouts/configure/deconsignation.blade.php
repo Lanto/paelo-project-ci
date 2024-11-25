@@ -20,13 +20,31 @@
                         <td>{{ $note->label }}</td>
                         @if (isset($mode) && $mode == 'configure')
                             <td>
-                                <form action="{{ route('lockouts.configure.notes_deconsignation.destroy', [$locale, $lockout, $note]) }}" method="post">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.delete_trade') }}')">
-                                    <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
-                                </button>
-                                </form>
+                                <div class="d-inline-flex">
+                                    @if ($note->pivot->order > 1)
+                                        <form action="{{ route('lockouts.configure.notes_deconsignation.move.up', [$locale, $lockout, $note->id]) }}" method="post" class="me-2">
+                                            @csrf
+                                            <button type="submit" class="btn btn-link p-0">
+                                                <i class="ti ti-arrow-up fs-5 text-primary" title="{{ __('app.button.title.move_up') }}"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                    @if ($note->pivot->order < count($lockout->notesDeconsignation))
+                                        <form action="{{ route('lockouts.configure.notes_deconsignation.move.down', [$locale, $lockout, $note->id]) }}" method="post" class="me-2">
+                                            @csrf
+                                            <button type="submit" class="btn btn-link p-0">
+                                                <i class="ti ti-arrow-down fs-5 text-primary" title="{{ __('app.button.title.move_down') }}"></i>
+                                            </button>
+                                        </form>
+                                    @endif
+                                    <form action="{{ route('lockouts.configure.notes_deconsignation.destroy', [$locale, $lockout, $note]) }}" method="post">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.delete_trade') }}')">
+                                            <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
+                                        </button>
+                                    </form>
+                                </div>
                             </td>
                         @endif
                     </tr>

@@ -20,9 +20,10 @@
                         <td>{{ $trade->pivot->order }}</td>
                         <td>{{ $trade->name }}</td>
                         <td>{{ $trade->details }}</td>
-                        @if (isset($mode) && $mode == 'configure')
+                        @if (   isset($mode) && $mode == 'configure')
                             <td>
-                                {{-- if first trade, do not show move up button --}}
+                                <div class="d-inline-flex">
+                                    {{-- if first trade, do not show move up button --}}
                                 @if ($trade->pivot->order != 1)
                                     <form action="{{ route('lockouts.configure.trades.move.up', [$locale, $lockout, $trade]) }}" method="post">
                                         @csrf
@@ -37,18 +38,19 @@
                                     <form action="{{ route('lockouts.configure.trades.move.down', [$locale, $lockout, $trade]) }}" method="post">
                                         @csrf
                                         <button type="submit" class="btn btn-link p-0" title="{{ __('app.button.title.move_down') }}">
-                                        <i class="ti ti-arrow-down fs-5 text-primary" title="{{ __('app.button.title.move_down') }}"></i>
-                                        </button>
+                                            <i class="ti ti-arrow-down fs-5 text-primary" title="{{ __('app.button.title.move_down') }}"></i>
+                                            </button>
                                     </form>
                                 @endif
 
-                                <form action="{{ route('lockouts.configure.trades.destroy', [$locale, $lockout, $trade]) }}" method="post">
-                                    @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.delete_trade') }}')">
-                                    <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
-                                </button>
-                                </form>
+                                    <form action="{{ route('lockouts.configure.trades.destroy', [$locale, $lockout, $trade]) }}" method="post">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.delete_trade') }}')">
+                                            <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
+                                        </button>
+                                    </form>
+                                </div>  
                             </td>
                         @endif
                     </tr>

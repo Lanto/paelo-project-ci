@@ -277,6 +277,36 @@ class LockoutsController extends Controller
 
     }
 
+    public function moveUpNotesDeconsignation($locale, Lockouts $lockout, $note_id)
+    {
+        $note = $lockout->notesDeconsignation()->get()->where('id', $note_id)->first();
+
+        $lockout->notesDeconsignation()->updateExistingPivot($note_id, ['order' => $note->pivot->order - 1]);
+
+        $lockout->notesDeconsignation()->where('lockouts_notes.order', '=', $note->pivot->order-1)->where('lockouts_notes.note_id', '!=', $note_id)->get()->each(function ($note) {
+            $note->pivot->update(['order' => $note->pivot->order + 1]);
+        });
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.move_note_success'))
+            ->withFragment('release');
+    }
+
+    public function moveDownNotesDeconsignation($locale, Lockouts $lockout, $note_id)
+    {
+        $note = $lockout->notesDeconsignation()->get()->where('id', $note_id)->first();
+
+        $lockout->notesDeconsignation()->updateExistingPivot($note_id, ['order' => $note->pivot->order + 1]);
+
+        $lockout->notesDeconsignation()->where('lockouts_notes.order', '=', $note->pivot->order+1)->where('lockouts_notes.note_id', '!=', $note_id)->get()->each(function ($note) {
+            $note->pivot->update(['order' => $note->pivot->order - 1]);
+        });
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.move_note_success'))
+            ->withFragment('release');
+    }
+
     public function storeItems($locale, Lockouts $lockout, Request $request)
     {
         $validated = $request->validate([

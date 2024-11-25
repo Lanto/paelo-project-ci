@@ -41,6 +41,9 @@ Route::middleware('auth', 'access')->group(function () {
             
             Route::post('/configure/notes_deconsignation/store/{lockout}', [LockoutsController::class, 'storeNotesDeconsignation'])->name('lockouts.configure.notes_deconsignation.store');
             Route::delete('/configure/notes_deconsignation/destroy/{lockout}/{note}', [LockoutsController::class, 'destroyNotesDeconsignation'])->name('lockouts.configure.notes_deconsignation.destroy');
+            Route::post('/configure/notes_deconsignation/move/up/{lockout}/{note}', [LockoutsController::class, 'moveUpNotesDeconsignation'])->name('lockouts.configure.notes_deconsignation.move.up');
+            Route::post('/configure/notes_deconsignation/move/down/{lockout}/{note}', [LockoutsController::class, 'moveDownNotesDeconsignation'])->name('lockouts.configure.notes_deconsignation.move.down');
+
             Route::post('/configure/items/store/{lockout}', [LockoutsController::class, 'storeItems'])->name('lockouts.configure.items.store');
             Route::delete('/configure/items/destroy/{lockout}/{item}', [LockoutsController::class, 'destroyItems'])->name('lockouts.configure.items.destroy');
             Route::delete('/destroy/{lockout}', [LockoutsController::class, 'destroy'])->name('lockouts.destroy');
