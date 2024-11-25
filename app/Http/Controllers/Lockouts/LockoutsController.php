@@ -177,7 +177,9 @@ class LockoutsController extends Controller
 
 
 
-        return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.message.update_lockout_success'));
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.update_lockout_success'))
+            ->withFragment('header');
     }
 
     public function show($locale, Lockouts $lockout)
@@ -270,7 +272,8 @@ class LockoutsController extends Controller
         });
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
-            ->with('success', trans('lockouts.message.add_note_success'));
+            ->with('success', trans('lockouts.message.add_note_success'))
+            ->withFragment('release');
 
     }
 
@@ -315,7 +318,8 @@ class LockoutsController extends Controller
         });
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
-            ->with('success', trans($successMessage));
+            ->with('success', trans($successMessage))
+            ->withFragment('lockout');
     }
 
     public function destroyItems($locale, Lockouts $lockout, LockoutItems $item)
@@ -327,7 +331,8 @@ class LockoutsController extends Controller
         });
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
-            ->with('success', trans('lockouts.message.delete_item_success'));
+            ->with('success', trans('lockouts.message.delete_item_success'))
+            ->withFragment('lockout');
     }
 
     public function storeNotesPreparation($locale, Lockouts $lockout, Request $request)
@@ -350,7 +355,8 @@ class LockoutsController extends Controller
         });
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
-            ->with('success', trans('lockouts.message.add_note_success'));
+            ->with('success', trans('lockouts.message.add_note_success'))
+            ->withFragment('preparation');
     }
 
     public function destroyNotesDeconsignation($locale, Lockouts $lockout, Notes $note)
@@ -362,7 +368,8 @@ class LockoutsController extends Controller
         });
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
-            ->with('success', trans('lockouts.message.delete_note_success'));
+            ->with('success', trans('lockouts.message.delete_note_success'))
+            ->withFragment('release');
     }
 
     public function destroyNotesPreparation($locale, Lockouts $lockout, Notes $note)
@@ -374,7 +381,8 @@ class LockoutsController extends Controller
         });
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
-            ->with('success', trans('lockouts.message.delete_note_success'));
+            ->with('success', trans('lockouts.message.delete_note_success'))
+            ->withFragment('preparation');
     }
 
     public function storeTrades($locale, Lockouts $lockout, Request $request)
@@ -445,7 +453,8 @@ class LockoutsController extends Controller
     public function destroy($locale, Lockouts $lockout)
     {
         $lockout->delete();
-        return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.message.delete_lockout_success'));
+        return redirect()->route('lockouts.index', app()->getLocale())
+            ->with('success', trans('lockouts.message.delete_lockout_success'));
     }
 
     private function getDependencies()
