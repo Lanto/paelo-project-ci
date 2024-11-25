@@ -1,6 +1,12 @@
 <?php
 
 return [
+    'create_lockout' => 'Create lockout',
+    'lockout_configuration' => 'Lockout configuration',
+    'lockout_filename' => 'Fiche de consignation',
+    'select_location' => 'Select location',
+    'select_user' => 'Select user',
+    'form_edit' => 'Form edit',
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Fiche équipement',
@@ -15,6 +21,23 @@ return [
         'created_by' => 'Créer par',
         'code' => 'Code',
         'version' => 'Version',
+        'location' => 'Localisation',
+        'status' => 'Etat',
+        'equipment_location' => 'Equipement location',
+    ],
+    'form' => [
+        'label' => [
+            'equipment_id' => 'Fiche équipement',
+            'equipment_description' => 'Description',
+            'equipment_location' => 'Localisation',
+            'equipment_image' => 'Image',
+            'code' => 'Code',
+            'version' => 'Version',
+            'title' => 'Titre',
+            'department' => 'Département',
+            'sub_department' => 'Sous-département',
+            'location' => 'Lieu-Division',
+        ]
     ],
     'links' => [
         'blank_lockout_sheet' => 'Fiche de consignation vierge',
@@ -30,7 +53,19 @@ return [
         'deficiencies' => 'Deficiences',
     ],
     'status' => [
-        'draft' => 'Brouillon',
-        'validated' => 'Validé',
+        'draft' => 'Draft',
+        'writed' => 'In writing',
+        'verified' => 'Verified',
+        'approved' => 'Approved',
+        'in_verification' => 'In verification',
+    ],
+    'message' => [
+        'delete_lockout_success' => 'Consignation supprimée avec succès',
+        'create_lockout_success' => 'Consignation créée avec succès',
+        'update_lockout_success' => 'Consignation modifiée avec succès',
+        'add_note_success' => 'Note ajoutée avec succès',
+        'delete_note_success' => 'Note supprimée avec succès',
+        'add_trade_success' => 'Métier ajouté avec succès',
+        'delete_trade_success' => 'Métier supprimé avec succès',
     ]
 ];

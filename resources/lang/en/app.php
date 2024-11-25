@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 // lang/en/app.php
 
@@ -387,7 +387,7 @@ return [
     "Supervisor" => "supervisor",
     "Instructor" => "Instructor",
     "the_trainee_can_perform_the_task_autonomously_and_safely" => "The trainee can perform the task autonomously and safely",
-    "the_trainee_has_mastered_the_task" => "The trainee has mastered the task", 
+    "the_trainee_has_mastered_the_task" => "The trainee has mastered the task",
     "comments" => "Comments",
     "i_read_the_task_and_it_is_in_progress" => "I read the task and it is in progress",
     "i_read_the_task" => "I read the task",
@@ -399,5 +399,5 @@ return [
     "show" => "Show",
     "stop" => "Stop",
     "no_trainees_found" => "No trainees found",
-
+    'select_subdepartment' => 'Select sub-department',
 ];

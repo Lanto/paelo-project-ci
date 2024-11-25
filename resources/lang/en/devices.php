@@ -3,6 +3,7 @@
 return [
     'create_device' => 'Create device',
     'edit_device' => 'Edit device',
+    'device_management' => 'Device management',
     'form' => [
         'label' => [
             'position_decad' => 'Position Decad',
@@ -19,6 +20,8 @@ return [
         ],
     ],
     'table' => [
+        'id' => 'ID',
+        'device_id' => 'Device id',
         'position' => 'Position',
         'description' => 'Description',
         'emplacement' => 'Emplacement',
@@ -27,6 +30,15 @@ return [
         'need_lockpad' => 'Need lockpad',
         'mechanism' => 'Mechanism',
         'position_decad' => 'Position Decad',
+        'order' => 'Order',
+        'icon' => 'Icon',
+        'energy' => 'Energy',
+        'cadenas' => 'Cadenas',
+    ],
+    'message' => [
+        'success' => [
+            'create' => 'Device created successfully',
+        ],
     ],
 ];
 

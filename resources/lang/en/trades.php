@@ -9,7 +9,8 @@ return [
     'table' => [
         'id' => 'ID',
         'name' => 'Name',
-        'details' => 'Details'
+        'details' => 'Details',
+        'order' => 'Order'
     ],
     'form' => [
         'label' => [

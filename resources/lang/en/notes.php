@@ -10,6 +10,7 @@ return [
         'id' => 'ID',
         'label' => 'Label',
         'image' => 'Image',
+        'order' => 'Order',
     ],
     'form' => [
         'label' => [
