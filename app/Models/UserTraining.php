@@ -150,7 +150,8 @@ class UserTraining extends Model
     {
         return $this->hasMany(TrackRecord::class, 'user_training_id', 'id')->orderBy('module_order')->orderBy('task_order');
     }
-
+    
+    
     public static function calculateProgress($user_training_id){
         $isTrainee = true;
         $isInstructor = true;
@@ -195,4 +196,5 @@ class UserTraining extends Model
             'progress_s' => $progress_s
         ];
     }
+
 }

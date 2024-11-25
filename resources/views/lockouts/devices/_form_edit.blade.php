@@ -1,7 +1,6 @@
 <form action="{{ route('devices.update', [$locale, 'device' => $device]) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @method('PUT')
-    @dump($errors)
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
@@ -16,13 +15,13 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
-                <label for="icon_id">{{ __('devices.form.label.icon') }}</label>
-                <select class="form-control" id="icon_id" name="icon_id" required>
+                <label for="icon">{{ __('devices.form.label.icon') }}</label>
+                <select class="form-control" id="icon" name="icon" required>
                     @foreach ($icons as $icon)
                         <option value="{{ $icon->id }}" {{ $icon->id == $device->icon_id ? 'selected' : '' }}>{{ $icon->description }}</option>
                     @endforeach
                 </select>
-                @error("icon_id")
+                @error("icon")
                 <div>{{ $message }}</div>
                 @enderror
             </div>
@@ -31,14 +30,14 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
-                <label for="energy_id">{{ __('devices.form.label.energy') }}</label>
-                <select class="form-control" id="energy_id" name="energy_id" required>
+                <label for="energy">{{ __('devices.form.label.energy') }}</label>
+                <select class="form-control" id="energy" name="energy" required>
                     <option value="">{{ __('devices.form.label.choose_energy') }}</option>
                     @foreach ($energies as $energy)
                         <option value="{{ $energy->id }}" {{ $energy->id == $device->energy_id ? 'selected' : '' }}>{{ $energy->label }}</option>
                     @endforeach
                 </select>
-                @error("energy_id")
+                @error("energy")
                 <div>{{ $message }}</div>
                 @enderror
             </div>
@@ -47,14 +46,14 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
-                <label for="position_id">{{ __('devices.form.label.position') }}</label>
-                <select class="form-control" id="position_id" name="position_id" required>
+                <label for="position">{{ __('devices.form.label.position') }}</label>
+                <select class="form-control" id="position" name="position" required>
                     <option value="">{{ __('devices.form.label.choose_position') }}</option>
                     @foreach ($positions as $position)
                         <option value="{{ $position->id }}" {{ $position->id == $device->position_id ? 'selected' : '' }}>{{ $position->label }}</option>
                     @endforeach
                 </select>
-                @error("position_id")
+                @error("position")
                 <div>{{ $message }}</div>
                 @enderror
             </div>
@@ -85,14 +84,14 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
-                <label for="instruction_id">{{ __('devices.form.label.instruction') }}</label>
-                <select class="form-control" id="instruction_id" name="instruction_id" required>
+                <label for="instruction">{{ __('devices.form.label.instruction') }}</label>
+                <select class="form-control" id="instruction" name="instruction" required>
                     <option value="">{{ __('devices.form.label.choose_instruction') }}</option>
                     @foreach ($instructions as $instruction)
                         <option value="{{ $instruction->id }}" {{ $instruction->id == $device->instruction_id ? 'selected' : '' }}>{{ $instruction->label }}</option>
                     @endforeach
                 </select>
-                @error("instruction_id")
+                @error("instruction")
                 <div>{{ $message }}</div>
                 @enderror
             </div>
@@ -115,7 +114,7 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
-                <input type="checkbox" class="form-check-input" id="need_lockpad" name="need_lockpad" value="{{$device->need_lockpad}}">
+                <input type="checkbox" class="form-check-input" id="need_lockpad" name="need_lockpad" value="{{$device->need_lockpad}}" required>
                 <label for="need_lockpad">{{ __('devices.form.label.need_lockpad') }}</label>
                 @error("need_lockpad")
                 <div>{{ $message }}</div>
@@ -126,14 +125,14 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
-                <label for="mechanism_id">{{ __('devices.form.label.mechanism') }}</label>
-                <select class="form-control" id="mechanism_id" name="mechanism_id">
+                <label for="mechanism">{{ __('devices.form.label.mechanism') }}</label>
+                <select class="form-control" id="mechanism" name="mechanism" required>
                     <option value="">{{ __('devices.form.label.choose_mechanism') }}</option>
                     @foreach ($mechanisms as $mechanism)
                         <option value="{{ $mechanism->id }}" {{ $mechanism->id == $device->mechanism_id ? 'selected' : '' }}>{{ $mechanism->type }}</option>
                     @endforeach
                 </select>
-                @error("mechanism_id")
+                @error("mechanism")
                 <div>{{ $message }}</div>
                 @enderror
             </div>
@@ -142,14 +141,14 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
-                <label for="position_decad_id">{{ __('devices.form.label.position_decad') }}</label>
-                <select class="form-control" id="position_decad_id" name="position_decad_id" required>
+                <label for="position_decad">{{ __('devices.form.label.position_decad') }}</label>
+                <select class="form-control" id="position_decad" name="position_decad" required>
                     <option value="">{{ __('devices.form.label.choose_position_decad') }}</option>
                     @foreach ($positions as $position)
                         <option value="{{ $position->id }}" {{ $position->id == $device->position_decad_id ? 'selected' : '' }}>{{ $position->label }}</option>
                     @endforeach
                 </select>
-                @error("position_decad_id")
+                @error("position_decad")
                 <div>{{ $message }}</div>
                 @enderror
             </div>

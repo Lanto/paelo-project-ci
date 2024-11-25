@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\AssignedTraining;
 use App\Models\Category;
 use App\Models\Form;
+use App\Models\Presentiel;
 use App\Models\User;
 use App\Models\UserForm;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Session;
 
 class UserFormController extends Controller
 {
@@ -267,5 +269,50 @@ class UserFormController extends Controller
         {
             $this->not_found();
         }
+    }
+
+    /**
+     * list
+     */
+    public function list(Request $request, $locale)
+    {
+        $data = [];
+
+        $user_id = $request->user_id;
+        $presentiel_id = $request->presentiel_id;
+
+        $presentiel = Presentiel::find($presentiel_id);
+
+        $assigned_training = AssignedTraining::where('company_id', $this->company->id)
+                            ->where('user_id', $user_id)
+                            ->where('presentiel_id', $presentiel_id)
+                            ->first();
+
+        $user_forms = [];
+        if ($assigned_training)
+        {
+            if ($assigned_training->user_form->form->name)
+            {
+                $user_forms[$assigned_training->user_form_id] = $assigned_training->user_form;
+            }
+
+            foreach ($assigned_training->user_forms as $user_form)
+            {
+                if ($user_form->form->name)
+                {
+                    $user_forms[$user_form->id] = $user_form;
+                }
+            }
+        }
+
+        $parameters = Session::get('assigned_training_filter', []);
+        $parameters['locale'] = $locale;
+        $data['parameters'] = $parameters;
+
+        $data['presentiel'] = $presentiel;
+        $data['assigned_training'] = $assigned_training;
+        $data['user_forms'] = $user_forms;
+
+        return view('training.user-form.list', $data);
     }
 }

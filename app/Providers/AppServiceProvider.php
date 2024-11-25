@@ -10,7 +10,6 @@ use Illuminate\Support\ServiceProvider;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Lang;
-use Illuminate\Support\Facades\Schema;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -159,7 +158,5 @@ class AppServiceProvider extends ServiceProvider
             );
             $view->with('menus', $list);
         });
-
-        Schema::defaultStringLength(191);
     }
 }

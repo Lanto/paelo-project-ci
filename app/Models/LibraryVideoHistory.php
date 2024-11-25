@@ -26,18 +26,16 @@ class LibraryVideoHistory extends Model
      * 
      * @return LibraryVideo Object
      */
-    public function library_video(): HasOne
+    public function video(): HasOne
     {
         return $this->hasOne(LibraryVideo::class, 'id', 'library_video_id')->withDefault();
     }
 
-    /**
-     * Get the user
-     * 
-     * @return User Object
-     */
     public function user(): HasOne
     {
         return $this->hasOne(User::class, 'id', 'user_id')->withDefault();
     }
+    protected $casts = [
+        'date_creation' => 'date', // Cast automatique en objet Carbon
+    ];
 }

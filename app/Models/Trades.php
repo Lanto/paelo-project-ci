@@ -13,16 +13,11 @@ class Trades extends Model
     protected $fillable = [
         'name',
         'details',
-        'company_id',
+        'company',
     ];
 
     public function company()
     {
         return $this->belongsTo(Company::class);
-    }
-
-    public function lockouts()
-    {
-        return $this->belongsToMany(Lockouts::class, 'lockouts_trades', 'trade_id', 'lockout_id');
     }
 }

@@ -6,7 +6,7 @@ return [
     "update" => "Update",
     "update_paelo" => "Update on " . env('APP_NAME'),
     "update_installed" => "Installed update",
-    "update_comming" => "Comming update",
+    "update_comming" => "Future update",
     "number" => "Number",
     "description" => "Description",
     "concerned_role" => "Concerned role",
@@ -32,11 +32,11 @@ return [
     'select' => 'Select',
     'disabled'=>'Disabled',
     'click_here'=>'Click Here',
-    'how_this_webpage_works'=>'How this webpage works ',
+    'how_this_webpage_works'=>'How this webpage works',
     'how_to_use_the_training_plateform'=>'How to use the training platform',
     'watch_video'=>'Watch Video',
     'view'=>'View',
-    'uploid'=>'Uploid',
+    'uploid'=>'Upload',
     'new'=>'New',
     'video'=>'Video',
     'image'=>"Picture",
@@ -44,7 +44,7 @@ return [
     'recherche'=>'Search',
     'historique'=>'History',
     'historiqueOthercompanies'=>'History of Other Companies',
-    'addelement'=>'ADD AN ITEM',
+    'addelement'=>'Add an item',
 
     
 

@@ -1,7 +1,6 @@
 <?php
 
 use App\Http\Controllers\Lockouts\DeviceIconsController;
-use App\Http\Controllers\Lockouts\DevicesController;
 use App\Http\Controllers\Lockouts\EnergiesController;
 use App\Http\Controllers\Lockouts\InstructionsController;
 use App\Http\Controllers\Lockouts\LockoutsController;
@@ -17,39 +16,6 @@ Route::middleware('auth', 'access')->group(function () {
         Route::prefix('/lockouts')->group(function () {
             Route::get('', [LockoutsController::class, 'index'])->name('lockouts.index');
             Route::get('/download-pdf', [LockoutsController::class, 'downloadPdf'])->name('lockouts.download-pdf');
-            Route::get('/create', [LockoutsController::class, 'create'])->name('lockouts.create');
-            Route::get('/show/{lockout}', [LockoutsController::class, 'show'])->name('lockouts.show');
-            Route::get('/configure/{lockout}', [LockoutsController::class, 'configure'])->name('lockouts.configure');
-            Route::get('/print/{lockout}', [LockoutsController::class, 'print'])->name('lockouts.print');
-            Route::get('/copy/{lockout}', [LockoutsController::class, 'copy'])->name('lockouts.copy');
-            Route::get('/link/{lockout}', [LockoutsController::class, 'link'])->name('lockouts.link');
-            Route::get('/merge/{lockout}', [LockoutsController::class, 'merge'])->name('lockouts.merge');
-            Route::get('/edit/{lockout}', [LockoutsController::class, 'edit'])->name('lockouts.edit');
-            Route::put('/update/{lockout}', [LockoutsController::class, 'update'])->name('lockouts.update');
-            Route::put('/update/header/{lockout}', [LockoutsController::class, 'updateHeader'])->name('lockouts.update.header');
-            Route::post('/store', [LockoutsController::class, 'store'])->name('lockouts.store');
-            
-            Route::post('/configure/trades/store/{lockout}', [LockoutsController::class, 'storeTrades'])->name('lockouts.configure.trades.store');
-            Route::delete('/configure/trades/destroy/{lockout}/{trade}', [LockoutsController::class, 'destroyTrade'])->name('lockouts.configure.trades.destroy');
-            Route::post('/configure/trades/move/up/ {lockout}/{trade}', [LockoutsController::class, 'moveUpTrade'])->name('lockouts.configure.trades.move.up');
-            Route::post('/configure/trades/move/down/{lockout}/{trade}', [LockoutsController::class, 'moveDownTrade'])->name('lockouts.configure.trades.move.down');
-            
-            Route::post('/configure/notes_preparation/store/{lockout}', [LockoutsController::class, 'storeNotesPreparation'])->name('lockouts.configure.notes_preparation.store');
-            Route::delete('/configure/notes_preparation/destroy/{lockout}/{note}', [LockoutsController::class, 'destroyNotesPreparation'])->name('lockouts.configure.notes_preparation.destroy');
-            Route::post('/configure/notes_preparation/move/up/{lockout}/{note}', [LockoutsController::class, 'moveUpNotesPreparation'])->name('lockouts.configure.notes_preparation.move.up');
-            Route::post('/configure/notes_preparation/move/down/{lockout}/{note}', [LockoutsController::class, 'moveDownNotesPreparation'])->name('lockouts.configure.notes_preparation.move.down');
-            
-            Route::post('/configure/notes_deconsignation/store/{lockout}', [LockoutsController::class, 'storeNotesDeconsignation'])->name('lockouts.configure.notes_deconsignation.store');
-            Route::delete('/configure/notes_deconsignation/destroy/{lockout}/{note}', [LockoutsController::class, 'destroyNotesDeconsignation'])->name('lockouts.configure.notes_deconsignation.destroy');
-            Route::post('/configure/notes_deconsignation/move/up/{lockout}/{note}', [LockoutsController::class, 'moveUpNotesDeconsignation'])->name('lockouts.configure.notes_deconsignation.move.up');
-            Route::post('/configure/notes_deconsignation/move/down/{lockout}/{note}', [LockoutsController::class, 'moveDownNotesDeconsignation'])->name('lockouts.configure.notes_deconsignation.move.down');
-
-            Route::post('/configure/items/store/{lockout}', [LockoutsController::class, 'storeItems'])->name('lockouts.configure.items.store');
-            Route::delete('/configure/items/destroy/{lockout}/{item}', [LockoutsController::class, 'destroyItems'])->name('lockouts.configure.items.destroy');
-            Route::post('/configure/items/move/up/{lockout}/{item}', [LockoutsController::class, 'moveUpItems'])->name('lockouts.configure.items.move.up'); 
-            Route::post('/configure/items/move/down/{lockout}/{item}', [LockoutsController::class, 'moveDownItems'])->name('lockouts.configure.items.move.down');
-
-            Route::delete('/destroy/{lockout}', [LockoutsController::class, 'destroy'])->name('lockouts.destroy');
         });
 
 
@@ -121,16 +87,6 @@ Route::middleware('auth', 'access')->group(function () {
             Route::put('/update/{deviceIcon}', [DeviceIconsController::class, 'update'])->name('device_icons.update');
             Route::post('/store', [DeviceIconsController::class, 'store'])->name('device_icons.store');
             Route::delete('/destroy/{deviceIcon}', [DeviceIconsController::class, 'destroy'])->name('device_icons.destroy');
-        });
-
-        Route::prefix('/devices')->group(function () {
-            Route::get('', [DevicesController::class, 'index'])->name('devices.index');
-            Route::get('/create', [DevicesController::class, 'create'])->name('devices.create');
-            Route::get('/show/{device}', [DevicesController::class, 'show'])->name('devices.show');
-            Route::get('/edit/{device}', [DevicesController::class, 'edit'])->name('devices.edit');
-            Route::put('/update/{device}', [DevicesController::class, 'update'])->name('devices.update');
-            Route::post('/store', [DevicesController::class, 'store'])->name('devices.store');
-            Route::delete('/destroy/{device}', [DevicesController::class, 'destroy'])->name('devices.destroy');
         });
     });
 });

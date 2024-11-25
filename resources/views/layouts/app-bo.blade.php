@@ -23,7 +23,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <!-- Favicon icon-->
-    <link rel="shortcut icon" href="{{url('assets/images/favicon-paelo.png')}}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{url('assets/images/favicon.svg')}}" type="image/x-icon">
 
     <!-- Core Css -->
     <link rel="stylesheet" href="{{ url ('assets/css/styles.css') }}" />
@@ -37,6 +37,9 @@
 
     <!-- Select 2 -->
     <link rel="stylesheet" href="{{ url ('assets/libs/select2/dist/css/select2.min.css') }}">
+
+    <!-- Date range picker -->
+    <link rel="stylesheet" href="{{ url ('assets/libs/daterangepicker/daterangepicker.css') }}">
 
     <!-- jQuery UI CSS -->
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.3/themes/base/jquery-ui.css">
@@ -94,7 +97,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfobject/2.2.7/pdfobject.min.js"></script>
 
     <!-- Import Js Files -->
-     
     <script src="{{ url('assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ url('assets/libs/simplebar/dist/simplebar.min.js') }}"></script>
     <!-- <script src="{{ url('assets/js/theme/app.init.js') }}"></script> -->
@@ -126,6 +128,11 @@
     <script src="{{ url('assets/libs/select2/dist/js/select2.full.min.js') }}"></script>
     <script src="{{ url('assets/libs/select2/dist/js/select2.min.js') }}"></script>
     <script src="{{ url('assets/js/forms/select2.init.js') }}"></script>
+
+    <!-- Date range picker -->
+    <script src="{{ url('assets/js/extra-libs/moment/moment.min.js') }}"></script>
+    <script src="{{ url('assets/libs/daterangepicker/daterangepicker.js') }}"></script>
+    <script src="{{ url('assets/js/forms/daterangepicker-init.js') }}"></script>
 
     <!-- Validation -->
     <script src="{{ url('assets/js/plugins/bootstrap-validation-init.js') }}"></script>

@@ -14,12 +14,12 @@ use App\Models\Trainer;
 use App\Models\Training;
 use App\Models\TrainingGroup;
 use App\Models\User;
+use App\Models\Supervisor;
+use App\Models\Instructor;
 use App\Models\UserTraining;
 use App\Models\UserTrainingModule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use App\Models\Instructor;
-use App\Models\Supervisor;
 
 class UserTrainingController extends Controller
 {
@@ -283,7 +283,7 @@ class UserTrainingController extends Controller
         if (!$trainer)
         {
             $trainer = Trainer::where('company_id', $this->company->id)
-                            ->where('lname', $training->platform->type)
+                            ->where('name', $training->platform->name)
                             ->first();
         }
         $trainer_id = $trainer ? $trainer->id : 0;
@@ -434,7 +434,7 @@ class UserTrainingController extends Controller
             $this->not_found();
         }
     }
-
+    
     public function trainee($locale, $id){
         $model = UserTraining::find($id);
 

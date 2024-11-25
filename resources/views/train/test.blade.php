@@ -97,22 +97,22 @@
                                         </div>
                                     @endif
                                 <!-- Instructor Checkbox -->
-                                @if ($isInstructor)
-                                    <div class="mt-3">
-                                        <img src="{{ asset('assets/images/booklet/instructor.jpg') }}" class="img-responsive" style="width:10%;">
-                                        <input type="checkbox" name="instructor" value="1" {{ old('instructor') ? 'checked' : '' }} {{$isInstructor ? '' : 'disabled' }}>
-                                            <label style="font-size: 11px;">{{ __('app.the_trainee_can_perform_the_task_autonomously_and_safely') }}</label>
-                                    </div>
-                                @endif
+                                    
+                                <div class="mt-3">
+                                    <img src="{{ asset('assets/images/booklet/instructor.jpg') }}" class="img-responsive" style="width:10%;">
+                                    <input type="checkbox" name="instructor" value="1" {{ old('instructor') ? 'checked' : '' }} {{$isInstructor ? '' : 'disabled' }}>
+                                        <label style="font-size: 11px;">{{ __('app.the_trainee_can_perform_the_task_autonomously_and_safely') }}</label>
+                                </div>
+                                  
 
                                 <!-- Supervisor Checkbox -->
-                                @if ($isSupervisor)
+                                    
                                         <div class="mt-3">
                                             <img src="{{ asset('assets/images/booklet/supervisor.jpg') }}" class="img-responsive" style="width:10%;">
                                             <input type="checkbox" name="supervisor" value="1" {{ old('supervisor') ? 'checked' : '' }} {{$isSupervisor ? '' : 'disabled' }}>
                                             <label style="font-size: 11px">{{ __('app.the_trainee_has_mastered_the_task') }}</label>
                                         </div>
-                                @endif
+                                    
                                 </div>
                             </div>
 

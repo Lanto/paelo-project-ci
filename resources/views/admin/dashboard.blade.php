@@ -153,11 +153,19 @@
         </div>
       </div>
     </div>
-    <div class="col-lg-5">
+       <div class="col-lg-5">
       <div class="row">
         <div class="col-md-12">
           <div class="card">
             <div class="card-body">
+              <div class="brand-logo d-flex justify-content-center text-center">
+                <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap logo-img">
+                  <img src="{{ url('assets/images/logos/dark-logo.svg') }}" alt="Logo" class="dark-logo" width="100px" />
+                  <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" class="light-logo" width="100px" />
+                </a>
+              </div>
+
+              <br><br><br><br>
               <div class="hstack justify-content-between py-1">
                 <h5 class="mb-0 fw-medium text-center">
                   <span data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial">
@@ -183,6 +191,7 @@
             </div>
           </div>
         </div>
+        <!--       
         <div class="col-md-6">
           <div class="card text-bg-primary ">
             <div class="card-body">
@@ -226,7 +235,7 @@
               <h6 class="text-white fw-medium mb-0">{{ $all_done_training }} {{ __('app.training') }}(s)</h6>
             </div>
           </div>
-        </div>
+        </div> 
         <div class="col-md-8">
           <div class="card notAllowed h-100">
             <div class="card-body">
@@ -239,10 +248,17 @@
               </div>
             </div>
           </div>
-        </div>
-        <div class="col-md-4">
-          <a href="#" class="btn btn-info w-100 h-100 fs-7" data-bs-toggle="modal" data-bs-target="#modal-dialog-my-qr-code" id="my-qr-code">
-            {{ __('menus.my_qr_code') }}
+        </div> -->
+        <div class="col-md-12">
+
+          <a href="#" class="btn btn-info w-100 h-100 fs-7" style='font-size:25px' data-bs-toggle="modal" data-bs-target="#modal-dialog-my-qr-code" id="my-qr-code">
+            <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="currentColor" class="bi bi-qr-code" viewBox="0 0 16 16">
+              <path d="M2 2h2v2H2z" />
+              <path d="M6 0v6H0V0zM5 1H1v4h4zM4 12H2v2h2z" />
+              <path d="M6 10v6H0v-6zm-5 1v4h4v-4zm11-9h2v2h-2z" />
+              <path d="M10 0v6h6V0zm5 1v4h-4V1zM8 1V0h1v2H8v2H7V1zm0 5V4h1v2zM6 8V7h1V6h1v2h1V7h5v1h-4v1H7V8zm0 0v1H2V8H1v1H0V7h3v1zm10 1h-1V7h1zm-1 0h-1v2h2v-1h-1zm-4 0h2v1h-1v1h-1zm2 3v-1h-1v1h-1v1H9v1h3v-2zm0 0h3v1h-2v1h-1zm-4-1v1h1v-2H7v1z" />
+              <path d="M7 12h1v3h4v1H7zm9 2v2h-3v-1h2v-1z" />
+            </svg> {{ __('menus.my_qr_code') }}
           </a>
         </div>
       </div>
@@ -331,12 +347,7 @@
                         </a>
                         <div class="card-body">
                             <div class="hstack mb-6">
-                                <h2>{{ $training->prefix }}</h2>
-                                <div class="ms-auto">
-                                    <a href="javascript:void(0)" class="link hstack gap-1 lh-1 fw-light link-primary fs-3 fw-normal text-muted">
-                                        <i class="ti ti-user fs-5"></i>{{ count($training->user_trainings) }} {{ __('app.trainee') }}(s)
-                                    </a>
-                                </div>
+                                
                             </div>
                             <h4 class="mb-0">
                                 {{ $training->name }}
