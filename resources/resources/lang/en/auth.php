@@ -17,5 +17,11 @@ return [
     'password' => 'The provided password is incorrect.',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
     'login' => 'Login',
-
+    'company_type_filter_list' => 'Company (type to filter the list)',
+    'email_or_username' => 'Email or Username',
+    'password' => 'Password',
+    'remember_me' => 'Remember me',
+    'forgot_your_password' => 'Forgot your password?',
+    'or' => 'OR',
+    'log_in' => 'Log in'
 ];

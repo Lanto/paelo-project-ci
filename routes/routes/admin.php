@@ -64,4 +64,9 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         Route::put('/categories/{id}', [CategoryController::class, 'update'])->name('categorie.update');
         Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])->name('categorie.destroy');
     });
+
+    Route::get('/{locale}/calendar', [AdminController::class, 'calendar'])
+        ->name('admin.calendar');
+    Route::get('/{locale}/report', [AdminController::class, 'report'])
+        ->name('admin.report');
 });

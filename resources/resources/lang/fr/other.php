@@ -1,36 +1,53 @@
 <?php
-// lang/fr/other.php
+
+// lang/en/other.php
+
 return [
+    "update" => "Mettre à jour",
+    "update_paelo" => "Mise à jour sur " . env('APP_NAME'),
+    "update_installed" => "Mise à jour installée",
+    "update_comming" => "Mise à jour à venir",
+    "number" => "Numéro",
+    "description" => "Description",
+    "concerned_role" => "Rôle concerné",
+    "date" => "Date",
+    "file" => "Fichier",
     'dashboard' => 'Tableau de bord',
     'title' => 'Employeurs',
     'create' => 'Créer',
-    'update' => 'Mettre à jour',
     'name' => 'Nom',
     'company_id' => 'ID de l\'entreprise',
     'company_actions' => 'Actions de l\'entreprise',
     'company_name' => 'Nom de l\'entreprise',
-    'manually_matricule' => 'Numéro de matricule manuel',
+    'manually_matricule' => 'Numéro de matricule saisi manuellement',
     'action' => 'Action',
-    'edit' => 'Modifier',
+    'edit' => 'Éditer',
     'delete' => 'Supprimer',
-    'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer cet élément?',
+    'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer cet élément ?',
     'close' => 'Fermer',
     'save' => 'Enregistrer',
-    'location' => 'Location',
+    'location' => 'Emplacement',
     'code' => 'code',
     'training' => 'Formation',
-    'select' => 'Séléctioné',
-    'competency_required' => 'Compétence ne peut être vide.',
-    'disabled'=>'Desactivé',
-    'click_here'=>'Click ici',
-    'how_this_webpage_works'=>'Comment Fonctionne cette page',
-    'how_to_use_the_training_plateform'=>'Comment utiliser la platform de formation',
-    'watch_video'=>'Regarder Video',
+    'select' => 'Sélectionner',
+    'disabled'=>'Désactivé',
+    'click_here'=>'Cliquez ici',
+    'how_this_webpage_works'=>'Comment fonctionne cette page web',
+    'how_to_use_the_training_plateform'=>'Comment utiliser la plateforme',
+    'watch_video'=>'Regarder la vidéo',
     'view'=>'Voir',
-    'uploid'=>'Importer',
+    'uploid'=>'Téléverser',
     'new'=>'Nouveau',
     'video'=>'Vidéo',
-    'image'=>'Image',
+    'image'=>"Picture",
+    'initialise'=>'Initialiser',
+    'recherche'=>'Recherche',
+    'historique'=>'Historique',
+    'historiqueOthercompanies'=>'Historique d\'autres entreprises',
+    'addelement'=>'Ajouter un élément',
+
     
+
+
 
 ];

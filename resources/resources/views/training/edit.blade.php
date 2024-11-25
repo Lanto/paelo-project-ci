@@ -72,7 +72,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="form-floating mb-3">
-                                <input type="text" class="form-control" id="cost" name="cost" value="{{ old('cost') ? : (isset($training) ? $training->cost : '') }}" placeholder="{{ __('app.cost') }}" />
+                                <input type="number" step="any" class="form-control" id="cost" name="cost" value="{{ old('cost') ? : (isset($training) ? $training->cost : '') }}" placeholder="{{ __('app.cost') }}" />
                                 <label for="cost">{{ __('app.cost') }}</label>
                             </div>
                         </div>

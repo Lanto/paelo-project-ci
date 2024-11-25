@@ -25,12 +25,26 @@
                 </div>
             </div>
         </div>
-        @if (!$module_question_ok)
+        @if ($module->type == 'Exam' && !$module_exam_ok)
+        <span class="mb-4 badge  bg-danger-subtle text-danger fs-4" style="padding: 20px;width: 100%;text-align: left;">
+            <i class="ti ti-alert-circle text-danger"></i>
+            {{ __('message.you_have_failed_this_exam') }}
+        </span>
+        @endif
+        @if ($module->type != 'Exam' && !$module_question_ok)
         <span class="mb-4 badge  bg-danger-subtle text-danger fs-4" style="padding: 20px;width: 100%;text-align: left;">
             <i class="ti ti-alert-circle text-danger"></i>
             {{ __('message.you_have_not_answered_all_questions') }}
         </span>
         @endif
+        @if ($module->type == 'Exam')
+        <h3 class="text-center">
+            {!! __('message.you_have_scored_in_this_exam', ['score_module' => $score_module]) !!}
+        </h3>
+        <h3 class="text-center">
+            {!! __('message.the_passing_grade_is', ['passing_grade' => $passing_grade]) !!}
+        </h3>
+        @endif;
         <div class="card">
             <div class="card-body">
                 <div class="row">
@@ -86,10 +100,20 @@
             </div>
             <div class="modal-body">
                 <div class="text-start">
-                    @if ($module_question_ok)
+                    @if ($module->type == 'Exam' && !$module_exam_ok)
+                    <span class="mb-4 badge  bg-danger-subtle text-danger fs-4" style="padding: 20px;width: 100%;text-align: left;">
+                        <i class="ti ti-alert-circle text-danger"></i>
+                        {{ __('message.you_have_failed_this_exam') }}
+                    </span>
+                    @endif
+                    @if ($module->type != 'Exam' && !$module_question_ok)
+                    <span class="mb-4 badge  bg-danger-subtle text-danger fs-4" style="padding: 20px;width: 100%;text-align: left;">
+                        <i class="ti ti-alert-circle text-danger"></i>
+                        {{ __('message.you_have_not_answered_all_questions') }}
+                    </span>
+                    @endif
+                    @if ($module_question_ok || $module_exam_ok)
                     {!! __("message.congratulation_module_go_next") !!}
-                    @else
-                    {{ __('message.you_have_not_answered_all_questions')}}
                     @endif
                 </div>
             </div>
