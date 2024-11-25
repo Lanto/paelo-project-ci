@@ -114,6 +114,20 @@ class Lockouts extends Model
             ->with('itemable');
     }
 
+    public function devicesWithLockpad()
+    {
+        return $this->devices()->get()->filter(function($device) {
+            return $device->itemable->need_lockpad;
+        });
+    }
+
+    public function devicesWithMechanism()
+    {
+        return $this->devices()->get()->filter(function($device) {
+            return $device->itemable->mechanism !== null;
+        });
+    }
+
     public function notes()
     {
         return $this->lockoutItems()

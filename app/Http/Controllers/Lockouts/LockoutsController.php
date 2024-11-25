@@ -14,6 +14,7 @@ use App\Models\Subdepartment;
 use App\Models\Trades;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use PHPUnit\Framework\MockObject\Generator\DuplicateMethodException;
 use Storage;
 
 class LockoutsController extends Controller
@@ -248,6 +249,10 @@ class LockoutsController extends Controller
         $mode = 'configure';
         $statuses = Lockouts::STATUSES;
         $data = $this->getDependencies();
+
+        // $test = $lockout->devicesWithMechanism();
+        // dump($test);die;
+
 
         return view('lockouts.configure', $data + compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'device_notes', 'mode', 'statuses'));
     }

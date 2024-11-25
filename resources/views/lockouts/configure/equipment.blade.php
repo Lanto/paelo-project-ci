@@ -6,14 +6,12 @@
 <div class="row">
     <div class="col-6 text-left">
         <h4>
-            <span class="text-center border rounded p-2">{{ $lockout->devices->where('need_lockpad', true)->count() }}</span>&nbsp;Cadenas | Padlock
+            <span class="text-center border rounded p-2">{{ $lockout->devicesWithLockpad()->count() }}</span>&nbsp;Cadenas | Padlock
         </h4>
     </div>
     <div class="col-6 text-left"> 
         <h4>
-            <span class="text-center border rounded p-2">{{ $lockout->devices->filter(function($device) {
-                return $device->mechanism !== null;
-            })->count() }}</span>&nbsp;Mécanismes | mechanisms
+            <span class="text-center border rounded p-2">{{ $lockout->devicesWithMechanism()->count() }}</span>&nbsp;Mécanismes | mechanisms
         </h4>
     </div>
 </div>
@@ -29,18 +27,16 @@
         </tr>
     </thead>
     <tbody>
-        @foreach ($lockout->devices->filter(function($device) {
-            return $device->mechanism !== null;
-        })->unique('mechanism.id') as $key => $device)
+        @foreach ($lockout->devicesWithMechanism()->unique('mechanism.id') as $key => $item)
             <tr>
                 <td>{{ $key + 1 }}</td>
                 <td>
-                    <img src="{{ $device->mechanism->icon }}" alt="{{ $device->mechanism->type }}" title="{{ $device->mechanism->title }}" class="img-fluid" style="max-width: 50px;">
+                    <img src="{{ $item->itemable->mechanism->icon }}" alt="{{ $item->itemable->mechanism->type }}" title="{{ $item->itemable->mechanism->title }}" class="img-fluid" style="max-width: 50px;">
                 </td>
-                <td>{{ $device->mechanism->type }}</td>
+                <td>{{ $item->itemable->mechanism->type }}</td>
                 <td>
-                    {{ $lockout->devices->filter(function($_device) use ($device) {
-                        return $device->mechanism_id === $_device->mechanism_id;
+                    {{ $lockout->devicesWithMechanism()->filter(function($_item) use ($item) {
+                        return $item->mechanism_id === $_item->mechanism_id;
                     })->count() }}
                 </td>
             </tr>
