@@ -22,6 +22,26 @@
                         <td>{{ $trade->details }}</td>
                         @if (isset($mode) && $mode == 'configure')
                             <td>
+                                {{-- if first trade, do not show move up button --}}
+                                @if ($trade->pivot->order != 1)
+                                    <form action="{{ route('lockouts.configure.trades.move.up', [$locale, $lockout, $trade]) }}" method="post">
+                                        @csrf
+                                    <button type="submit" class="btn btn-link p-0" title="{{ __('app.button.title.move_up') }}">
+                                        <i class="ti ti-arrow-up fs-5 text-primary" title="{{ __('app.button.title.move_up') }}"></i>
+                                        </button>
+                                    </form>
+                                @endif
+
+                                {{-- if last trade, do not show move down button --}}
+                                @if ($trade->pivot->order != $lockout->trades->count())
+                                    <form action="{{ route('lockouts.configure.trades.move.down', [$locale, $lockout, $trade]) }}" method="post">
+                                        @csrf
+                                        <button type="submit" class="btn btn-link p-0" title="{{ __('app.button.title.move_down') }}">
+                                        <i class="ti ti-arrow-down fs-5 text-primary" title="{{ __('app.button.title.move_down') }}"></i>
+                                        </button>
+                                    </form>
+                                @endif
+
                                 <form action="{{ route('lockouts.configure.trades.destroy', [$locale, $lockout, $trade]) }}" method="post">
                                     @csrf
                                 @method('DELETE')
@@ -54,10 +74,8 @@
                         @endforeach
                     </select>
                 </div>
-                {{-- the trade can be inserted at a custom order --}}
                 <div class="form-group">
                     <label for="order">{{ __("trades.table.order") }}</label>
-                    {{-- must be list of all trades order, disable if the trade is already in the lockout --}}  
                     <select name="order" id="order" class="form-control">
                         <option value="">{{ __("app.select") }}</option>
                         @foreach ($lockout->trades as $trade)

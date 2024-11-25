@@ -398,7 +398,8 @@ class LockoutsController extends Controller
         });
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
-            ->with('success', trans('lockouts.message.add_trade_success'));
+            ->with('success', trans('lockouts.message.add_trade_success'))
+            ->withFragment('business');
     }
 
     public function destroyTrade($locale, Lockouts $lockout, Trades $trade)
@@ -408,7 +409,37 @@ class LockoutsController extends Controller
             $trade->pivot->update(['order' => $index + 1]);
         });
         return redirect()->route('lockouts.configure', [$locale, $lockout])
-            ->with('success', trans('lockouts.message.delete_trade_success'));
+            ->with('success', trans('lockouts.message.delete_trade_success'))
+            ->withFragment('business');
+    }
+
+    public function moveUpTrade($locale, Lockouts $lockout, $trade_id)
+    {
+        $trade = $lockout->trades()->get()->where('id', $trade_id)->first();
+        $lockout->trades()->updateExistingPivot($trade_id, ['order' => $trade->pivot->order - 1]);
+
+        $lockout->trades()->where('lockouts_trades.order', '=', $trade->pivot->order-1)->where('lockouts_trades.trade_id', '!=', $trade_id)->orderBy('order')->get()->each(function ($trade) {
+            $trade->pivot->update(['order' => $trade->pivot->order + 1]);
+        });
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.move_trade_success'))
+            ->withFragment('business');
+    }
+
+    public function moveDownTrade($locale, Lockouts $lockout, $trade_id)
+    {
+        $trade = $lockout->trades()->get()->where('id', $trade_id)->first();
+
+        $lockout->trades()->updateExistingPivot($trade_id, ['order' => $trade->pivot->order + 1]);
+
+        $lockout->trades()->where('lockouts_trades.order', '=', $trade->pivot->order+1)->where('lockouts_trades.trade_id', '!=', $trade_id)->get()->each(function ($trade) {
+            $trade->pivot->update(['order' => $trade->pivot->order - 1]);
+        });
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.move_trade_success'))
+            ->withFragment('business');
     }
 
     public function destroy($locale, Lockouts $lockout)

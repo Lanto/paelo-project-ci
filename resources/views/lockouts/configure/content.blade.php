@@ -63,3 +63,11 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(document).ready(function() {
+        var url = window.location.href;
+        var activeTab = '#v-pills-' + url.substring(url.indexOf("#") + 1) + '-tab';
+        $(activeTab).tab('show');
+    });
+</script>
