@@ -4,6 +4,13 @@
         .bg-color-draft {
             background-color: #d5cea9;
         }
+        .bg-color-writed {
+            background-color: #0074ba;
+            color: #fff;
+        }
+        .bg-color-writed h3 {
+            color: #fff !important;
+        }
     </style>
 @section('content')
 
@@ -20,6 +27,9 @@
                         </div>
 
                         <div class="d-flex align-items-center justify-content-between gap-6 mb-2">
+                            <a href="{{ route('lockouts.print', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('app.button.title.print') }}">
+                                <i class="ti ti-printer fs-5 text-success"></i>
+                            </a>
                             <a href="{{ route('lockouts.index', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <iconify-icon icon="tabler:arrow-left"></iconify-icon>
                                 {{ __("app.back") }}

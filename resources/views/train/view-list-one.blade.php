@@ -46,7 +46,7 @@
                     @endif
                 </td>
                 @endif
-                <td @if ($track_record->answer_points > 0) class="text-success" @endif>
+                <td @if ($track_record->answer_points > 0) style="background: lightgreen;" @endif>
                     @if ($track_record->answer_points > 0)
                     <i class="ti ti-check fs-6 text-success"></i>
                     @elseif ($track_record->id == $track_record_id_here)
@@ -60,8 +60,7 @@
                 </td>
                 <td>{{ $track_record->time_taken }}</td>
                 <td class="text-center">
-                    @if ($j == 0 || $track_record->answer_points != -1 || $track_record->id == $track_record_id_here || $track_record->duration)
-                    @if (!$track_record->duration || 1)
+                    @if ($j == 0 || $track_record->answer_points != -1 || $track_record->id == $track_record_id_here)
                     <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
                         @if ($track_record->module->type == 'Exam')
                         <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
@@ -69,7 +68,6 @@
                         <i class="ti ti-player-play fs-6 text-primary"></i>
                         @endif
                     </a>
-                    @endif
                     @endif
                 </td>
                 <td class="text-center">
