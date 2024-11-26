@@ -28,6 +28,11 @@ class Devices extends Model
         'position_decad_id',
     ];
 
+    protected $casts = [
+        'need_lockpad' => 'boolean',
+        'device_id' => 'string',
+    ];
+
     public function icon()
     {
         return $this->belongsTo(DeviceIcons::class, 'icon_id');
@@ -61,5 +66,20 @@ class Devices extends Model
     public function company()
     {
         return $this->belongsTo(Company::class, 'company_id');
+    }
+
+    // public function lockouts()
+    // {
+    //     return $this->belongsToMany(Lockouts::class, 'lockouts_devices', 'device_id', 'lockout_id')->withPivot('order');
+    // }
+
+    public function lockoutItems()
+    {
+        return $this->morphMany(LockoutItems::class, 'itemable');
+    }
+
+    public function getImageAttribute($value)
+    {
+        return $value ? asset(self::PUBLIC_STORAGE . $value) : asset(self::PUBLIC_STORAGE . self::DEFAULT_IMAGE);
     }
 }

@@ -1,200 +1,169 @@
-@extends('layouts.app-bo')
-@section('title', __('other.dashboard'))
-@section('content')
-<div class="main-content container-fluid">
-    <div class="page-title">
-        <div class="row">
-            <div class="col-12 col-md-6 order-md-1 order-last">
-                <h3>{{ __('users.department') }}</h3>
-            </div>
-        </div>
+<div class="library-video-search">
+
+    <form id="searchForm" action="/index.php/fr/library-video/index" method="get" data-pjax="1">
+    <div class="row">
+        <div class="col-lg-3 col-md-3">
+            <div class="form-group field-nameInput">
+<label class="control-label" for="nameInput">Nom de la vidéo</label>
+<input type="text" id="nameInput" class="form-control" name="LibraryVideoSearch[name]">
+
+<p class="help-block help-block-error"></p>
+</div>        </div>
+        <div class="col-lg-3 col-md-3">
+            <div class="form-group field-departmentInput">
+<label class="control-label" for="departmentInput">Département</label>
+<select id="departmentInput" class="form-control" name="LibraryVideoSearch[departmentID]">
+<option value="">Selectionner...</option>
+<option value="612">Bureau/ administration</option>
+<option value="455">departement test 27 mars  malala</option>
+<option value="734">Department 1</option>
+<option value="735">Department 2</option>
+<option value="736">Department 3</option>
+<option value="614">Direction</option>
+<option value="49">Entrepôt</option>
+<option value="50">Environnement</option>
+<option value="51">Human Resources (HR)</option>
+<option value="657">MADA</option>
+<option value="659">MADA12</option>
+<option value="46">Maintenance </option>
+<option value="69">Maintenance  2</option>
+<option value="613">Mécaniciens</option>
+<option value="45">Mine</option>
+<option value="717">PAELO</option>
+<option value="611">Production</option>
+<option value="44">Ressources Humaines</option>
+<option value="43">Santé-Sécurité</option>
+<option value="48">Services Surface</option>
+<option value="737">SODA</option>
+</select>
+
+<p class="help-block help-block-error"></p>
+</div>        </div>
+        <div class="col-lg-3 col-md-3">
+            <div class="form-group field-jobInput">
+<label class="control-label" for="jobInput">Poste</label>
+<select id="jobInput" class="form-control" name="LibraryVideoSearch[jobID]">
+<option value="">Selectionner...</option>
+<option value="2788">Administration</option>
+<option value="108">Contremaitre</option>
+<option value="107">Coordonnateur-trice</option>
+<option value="2789">Directeur(trice)</option>
+<option value="2908">Électricien</option>
+<option value="113">Formateur</option>
+<option value="2787">Journalier</option>
+<option value="2907">Mécanicien</option>
+<option value="112">Mécanicien machinerie mobile</option>
+<option value="529">Opérateur</option>
+<option value="110">Opérateur Usine</option>
+<option value="3474">PAELO</option>
+<option value="2670">Poste Mai</option>
+<option value="2519">poste test 27 mars malala</option>
+<option value="109">Surintendant(e)</option>
+</select>
+
+<p class="help-block help-block-error"></p>
+</div>        </div>
+        <div class="col-lg-3 col-md-3">
+            <div class="form-group field-dateInput">
+<label class="control-label" for="dateInput">Date de la création</label>
+<input type="date" id="dateInput" class="form-control" name="LibraryVideoSearch[date_creation]">
+
+<p class="help-block help-block-error"></p>
+</div>        </div>
     </div>
-    <section class="section">
-        <div class="card">
-            <div class="card-header">
-                <a class="btn btn-outline-success" href="{{ route('training-library_video.create', [$locale, $category->id])  }}">{{ __('users.addvideo') }}</a>
-                <a href="{{ route('training-library_video.index', [$locale, $category->id]) }}" class="btn btn-secondary">
-                    {{ __("users.back") }}
-                </a>
-            </div>
-            <div class="card-body table-responsive">
-                <table id="default_order" class="table table-striped table-bordered display text-nowrap">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>{{ __('other.action') }}</th>
-                            <th>{{ __('menus.name_video') }}</th>
-                            <th>{{ __('menus.departments') }}</th>
-                            <th>{{ __('menus.jobs') }}</th>
-                            <th>{{ __('users.Date_of_issue') }}</th>
-                            <th>{{ __('apps.file_name') }}</th>
-                            <th>{{ __('apps.image') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($libraryVideos as $location)
-                        <tr>
-                            <td>{{ $location->id }}</td>
-                            <td>
-                                <div class="btn-location" role="location" aria-label="Company Actions">
-                                    <a href="javascript:void(0)" class="btn icon btn-warning" title="Edit" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $location->id }}">
-                                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
-                                            <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
-                                        </svg>
-                                    </a>&nbsp;
-                                    <form action="{{ route('training-library_video.destroy', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="POST" style="display: inline;">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn icon btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this item?');">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
-                                                <path d="M19 5h-4.2l-.8-1H9.97l-.8 1H5v2h14V5zm-3 12H8l-.6-7.6h10.3L16 17zm-2.25-8.75c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm-3.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm6.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25z" />
-                                            </svg>
-                                        </button>
-                                    </form>
-                                </div>
-                            </td>
-                            <td>{{ $location->name }}</td>
-                            <td>{{ $location->department->name }}</td>
-                            <td>{{ $location->work->name }}</td>
-                            <td>{{ $location->date_creation }}</td>
-                            <td>
-                                @if (!empty($location->filename))
-                                <span style="color: green;">&#10003;</span> <!-- Icône verte (✓) pour fichier existant -->
-                                @else
-                                <span style="color: red;">&#10060;</span> <!-- Icône rouge (✗) pour fichier manquant -->
-                                @endif
-                            </td>
-                            <td>
-                                @if (!empty($location->image))
-                                <span style="color: green;">&#10003;</span> <!-- Icône verte (✓) pour image existante -->
-                                @else
-                                <span style="color: red;">&#10060;</span> <!-- Icône rouge (✗) pour image manquante -->
-                                @endif
-                            </td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </section>
+
+    <div class="form-group">
+        <button type="submit" class="btn btn-success">Chercher</button>        <button type="button" id="resetButton" class="btn btn-default" onclick="resetButtonClicked()">Réinitialiser</button>        <!-- <a class="btn btn-success" href="/index.php/fr/library-video/create">Téléverser une vidéo dans la bibliothèque</a> -->
+        <a class="btn btn-primary" href="/index.php/fr/library-video/view">Ajouter un nouvel élément</a>        <a class="btn btn-warning" href="/index.php/fr/library-video-history/index">Voir historique</a>        <span class="not-allowed">
+            <a class="btn btn-info disabled" href="/index.php/fr/library-video/group-videos" disabled title="Non disponible, car il n&#039;y a pas d&#039;entreprises dans les mêmes groupes que le vôtre pour le moment.">Voir les vidéos des autres sociétés de mon groupe</a>        </span>     
+    </div>
+
+    </form>
 </div>
 
-@foreach($libraryVideos as $location)
-<!-- Edit Location Modal -->
-<div class="modal fade" id="edit-location-modal-{{ $location->id }}" tabindex="-1" role="dialog" aria-labelledby="editLocationModalLabel-{{ $location->id }}" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog modal-xl" role="document">
-        <div class="modal-content">
-            <div class="modal-header bg-warning">
-                <h5 class="modal-title white" id="editLocationModalLabel-{{ $location->id }}">
-                    {{ __('other.update') }} {{ __('other.video') }}
-                </h5>
-                <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="container" style="margin-top:20px;">
-                    <div class="company-edit">
-                        <div class="company-form">
-                            <form id="edit-form-{{ $location->id }}" action="{{ route('training-library_video.update', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="post" enctype="multipart/form-data">
-                                @csrf
-                                @method('PUT')
-                                <div class="row">
-                                    <!-- Première colonne -->
-                                    <div class="col-md-6">
-                                        <div class="form-group mb-3">
-                                            <label for="name">{{ __("users.videoname") }}</label>
-                                            <input type="text" id="name" class="form-control" name="name" value="{{ old('name', $location->name) }}" maxlength="255" required>
-                                            @error('name')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <div class="form-group mb-3">
-                                            <label for="department_id">{{ __("users.department") }}</label>
-                                            <select id="department_id" class="form-control" name="department_id" required>
-                                                <option value="">Sélectionner...</option>
-                                                @foreach ($departments as $dept)
-                                                <option value="{{ $dept->id }}" {{ old('department_id', $location->department_id) == $dept->id ? 'selected' : '' }}>
-                                                    {{ $dept->name }}
-                                                </option>
-                                                @endforeach
-                                            </select>
-                                            @error('department_id')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <div class="form-group mb-3">
-                                            <label for="url">Url {{ __("other.video") }}</label>
-                                            <input type="text" id="url" class="form-control" name="url" value="{{ old('url', $location->url) }}" maxlength="512" oninput="toggleVideoInput(this)">
-                                            @error('url')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <div class="form-group mb-3">
-                                            <label for="video">{{ __("other.uploid") }} {{ __("other.video") }}</label>
-                                            <input type="file" class="form-control" id="video" name="video" accept="video/*">
-                                            @error('video')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <!-- Deuxième colonne -->
-                                    <div class="col-md-6">
-                                        <div class="form-group mb-3">
-                                            <label for="work_id">{{ __("users.job") }}</label>
-                                            <select id="work_id" class="form-control" name="work_id" required>
-                                                <option value="">Sélectionner...</option>
-                                                @foreach ($works as $work)
-                                                <option value="{{ $work->id }}" {{ old('work_id', $location->work_id) == $work->id ? 'selected' : '' }}>
-                                                    {{ $work->name }}
-                                                </option>
-                                                @endforeach
-                                            </select>
-                                            @error('work_id')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <div class="form-group mb-3">
-                                            <label for="image">{{ __("other.image") }}</label>
-                                            <input type="file" class="form-control" id="image" name="image" accept="image/*">
-                                            @error('image')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                        <div class="form-group mb-3">
-                                            <label for="date_creation">{{ __("other.creationdate") }}</label>
-                                            <input type="text" id="date_creation" class="form-control" name="date_creation" value="{{ old('date_creation', $location->date_creation) }}" required>
-                                            @error('date_creation')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                        <div class="form-group mb-3">
-                                            <label for="display_order">{{ __("users.orderdisplay") }}</label>
-                                            <input type="number" id="display_order" class="form-control" name="display_order" value="{{ old('display_order', $location->display_order) }}" required>
-                                            @error('display_order')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-
-                                    </div>
+<div class="card">
+    <div class="card-body">
+        <div class="row">
+            @foreach ($user_trainings as $user_training)
+            @php
+            $images = $user_training->training->image;
+            $image_name = '';
+            $image_path = 'assets/images/backgrounds/active-bg.png';
+            foreach ($images as $key => $val)
+            {
+            $image_name = $key;
+            $image_path = $val;
+            }
+            @endphp
+            <div class="col-lg-4 col-md-6 card-hover">
+                <div class="card" style="cursor: pointer;">
+                    <div class="card-header text-bg-primary">
+                        <h4 class="mb-0 text-white card-title">{{ $user_training->training->name }}</h4>
+                    </div>
+                    <div class="h-200px">
+                        @if ($image_name)
+                        <img class="card-img-top img-responsive w-100 h-200px" src="{{ Storage::url($image_path) }}" alt="{{ $image_name }}">
+                        @else
+                        <img class="card-img-top img-responsive w-100 h-200px" src="{{ url($image_path) }}">
+                        @endif
+                    </div>
+                    @if ($user_training->is_completed && $user_training->date)
+                    <div class="text-overlay text-primary">
+                        {{ __('app.attestation') }} {{ $user_training->date }}
+                    </div>
+                    @endif
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div>
+                                    <b>{{ __('app.department') }} : </b>
+                                    <span>{{ $user_training->training->department->name ? : '-' }}</span>
                                 </div>
-
-                                <div class="modal-footer">
-                                    <button type="submit" class="btn btn-primary">{{ __('other.update') }}</button>
-                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('other.close') }}</button>
+                                <div>
+                                    <b>{{ __('app.prefix') }} : </b>
+                                    <span>{{ $user_training->training->prefix ? : '-' }}</span>
                                 </div>
-                            </form>
+                                <div>
+                                    <b>{{ __('app.revision') }} : </b>
+                                    <span>{{ $user_training->training->rev ? : '-' }}</span>
+                                </div>
+                                <div>
+                                    <b>{{ __('app.renewal_date') }} : </b>
+                                    <span>{{ 'xxxx' ? : '-' }}</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div>
+                                    <b>{{ __('app.time_taken') }} : </b>
+                                    <span>{{ $user_training->track_record_duration }}</span>
+                                </div>
+                                <div>
+                                    @if (!$user_training->track_record_duration_second)
+                                    <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-md btn-success align-items-center gap-1 fs-3">
+                                        <i class="ti ti-player-play fs-4"></i>
+                                        {{ __('app.start') }}
+                                    </a>
+                                    @else
+                                    <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-md btn-danger align-items-center gap-1 fs-3">
+                                        {{ __('app.completed') }}
+                                    </a>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-1"></div>
+                            <div class="col-md-10 text-center">
+                                <a class="btn btn-xs btn-warning align-items-center gap-1 fs-3" data-id="{{ $user_training->training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-details-training" id="details-training">
+                                    {{ __('app.details') }}
+                                </a>
+                            </div>
+                            <div class="col-md-1"></div>
                         </div>
                     </div>
                 </div>
             </div>
+            @endforeach
         </div>
     </div>
 </div>
-@endforeach
-@endsection

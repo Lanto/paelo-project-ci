@@ -1281,7 +1281,7 @@
 
     <div class="container">
       <div class="copyright">
-        © Global Formation Inc. 2024 - Click here to view our privacy and confidentiality policy
+        © Global Formation Inc. 2024 - {{ __('layouts.click_here_to_view_our_privacy_and_confidentiality_policy') }}
       </div>
 
     </div>

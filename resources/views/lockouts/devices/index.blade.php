@@ -23,20 +23,22 @@
                         </div>
                     </div>
                     <div class="{{ $setting->table_div_class }}">
-                        <table class="{{ $setting->table_class }}">
+                        <table class="table mb-0 table-hover display">
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>
                                 <th class="table-reference">#</th>
                                 <th>{{ __("devices.table.id") }}</th>
                                 <th>{{ __("devices.table.device_id") }}</th>
+                                <th width="15%">{{ __("devices.table.description") }}</th>
                                 <th>{{ __("devices.table.icon") }}</th>
-                                <th>{{ __("devices.table.energy") }}</th>
+                                <th width="5%">{{ __("devices.table.energy") }}</th>
+                                <th width="10%">{{ __("devices.table.emplacement") }}</th>
+                                <th width="5%">{{ __("devices.table.position") }}</th>
+                                <th width="20%">{{ __("devices.table.instruction") }}</th>
+                                <th width="5%">{{ __("devices.table.image") }}</th>
+                                <th width="5%">{{ __("devices.table.position_decad") }}</th>
+                                <th>{{ __("devices.table.need_lockpad") }}</th>
                                 <th>{{ __("devices.table.mechanism") }}</th>
-                                <th>{{ __("devices.table.instruction") }}</th>
-                                <th>{{ __("devices.table.position") }}</th>
-                                <th>{{ __("devices.table.position_decad") }}</th>
-                                <th>{{ __("devices.table.description") }}</th>
-                                <th>{{ __("devices.table.emplacement") }}</th>
                                 <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                             </thead>
@@ -45,14 +47,19 @@
                                     <tr>
                                         <td>{{ $key+1 }}</td>
                                         <td>{{ $device->id }}</td>
+                                        <td>{{ $device->device_id }}</td>
+                                        <td>{{ $device->description }}</td>
                                         <td><img src="{{ $device->icon?->icon }}" alt="{{ $device->icon?->icon }}" title="{{ $device->icon?->title }}" class="img-fluid" style="max-width: 50px;"></td>
                                         <td>{{ $device->energy->label }}</td>
-                                        <td>{{ $device->mechanism->type }}</td>
-                                        <td>{{ $device->instruction?->label }}</td>
-                                        <td>{{ $device->position?->label }}</td>
-                                        <td>{{ $device->position_decad?->label }}</td>
-                                        <td>{{ $device->description }}</td>
                                         <td>{{ $device->emplacement }}</td>
+                                        <td>{{ $device->position?->label }}</td>
+                                        <td>{{ $device->instruction?->label }}</td>
+                                        <td><img src="{{ $device->image }}" alt="{{ $device->image }}" title="{{ $device->image }}" class="img-fluid" style="max-width: 50px;"></td>
+                                        <td>{{ $device->position_decad?->label }}</td>
+                                        <td>{!! $device->need_lockpad ? '<iconify-icon icon="ph:check-bold" style="font-size: 24px; color: green;"></iconify-icon>' : '<iconify-icon icon="ph:x-bold" style="font-size: 24px; color: red;"></iconify-icon>' !!}</td>
+                                        <td>
+                                            <img src="{{ $device->mechanism->icon }}" alt="{{ $device->mechanism->type }}" title="{{ $device->mechanism->title }}" class="img-fluid" style="max-width: 50px;">
+                                        </td>
                                         <td class="sticky-search-button">
                                             <a href="{{ route('devices.show', [$locale, 'device' => $device]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                                 <i class="ti ti-eye fs-5"></i>

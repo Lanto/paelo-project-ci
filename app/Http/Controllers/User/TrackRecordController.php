@@ -4,15 +4,14 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\PDFController;
+use App\Models\Instructor;
+use App\Models\Supervisor;
 use App\Models\TrackRecord;
 use App\Models\TrackRecordAnswer;
 use App\Models\UserTraining;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
-use App\Models\Instructor;
-use App\Models\Module;
-use App\Models\Supervisor;
 
 class TrackRecordController extends Controller
 {
@@ -46,7 +45,7 @@ class TrackRecordController extends Controller
                 $track_records[$track_record->module->id][$track_record->task->id] = $track_record;
                 $track_record_duration += $track_record->duration;
 
-                if (($track_record->answer_points == -1 && !$found) || ($track_record->duration && !$found))
+                if ($track_record->answer_points == -1 && !$found)
                 {
                     $track_record_id_here = $track_record->id;
                     $found = true;
@@ -142,7 +141,7 @@ class TrackRecordController extends Controller
     /**
      * exam
      */
-    public function exam(Request $request, $locale)
+    public function exam(Request $request)
     {
         $data = [];
 
@@ -151,13 +150,6 @@ class TrackRecordController extends Controller
 
         if ($track_record) 
         {
-            /*
-            if ($track_record->module->type == 'Exam' && $track_record->duration) 
-            {
-                return redirect()->route('track-record.view', [$locale, $track_record->user_training->id]);
-            }
-            */
-            
             if (!session('success'))
             {
                 Session::put('answer', 'EXAM');
@@ -318,35 +310,17 @@ class TrackRecordController extends Controller
             {
                 foreach ($task->answers as $answer)
                 {
-                    if (in_array($task->answer_type, array(4, 5)))
+                    if ($answer_id == $answer->id)
                     {
-                        if ($answer_id == $answer->answer)
+                        if ($answer->correct == 1)
                         {
-                            if ($answer->correct == 1)
-                            {
-                                $track_record->answer_points = $answer_id;
-                            }
-                            else
-                            {
-                                $track_record->answer_points = -1 * $answer_id;
-                            }
-                            break;
+                            $track_record->answer_points = $answer_id;
                         }
-                    }
-                    else
-                    {
-                        if ($answer_id == $answer->id)
+                        else
                         {
-                            if ($answer->correct == 1)
-                            {
-                                $track_record->answer_points = $answer_id;
-                            }
-                            else
-                            {
-                                $track_record->answer_points = -1 * $answer_id;
-                            }
-                            break;
+                            $track_record->answer_points = -1 * $answer_id;
                         }
+                        break;
                     }
                 }
             }
@@ -550,55 +524,26 @@ class TrackRecordController extends Controller
                                 ->get();
         if (count($track_records)) 
         {
-            $count_question = count($track_records);
-            $count_score_module = 0;
-            $passing_grade = 80;
             $module_question_ok = true;
             foreach ($track_records as $track_record)
             {
                 if ($track_record->answer_points <= -1)
                 {
                     $module_question_ok = false;
-                }
-                else
-                {
-                    $count_score_module++;
+                    break;
                 }
             }
-            if ($count_question == $count_score_module)
-            {
-                $score_module = 100;
-            }
-            else
-            {
-                $score_module = round(($count_score_module * 100) / $count_question, 0);
-            }
-            $module_exam_ok = $score_module >= $passing_grade;
-            $style_score_module = $module_exam_ok ? 'text-success' : 'text-danger';
-            $style_passing_grade = 'text-success';
-
             $track_record = $track_records[0];
             $data['module_question_ok'] = $module_question_ok;
-            $data['module_exam_ok'] = $module_exam_ok;
             $data['track_records'] = $track_records;
             $data['user_training'] = $track_record->user_training;
             $data['module'] = $track_record->module;
-            $data['score_module'] = '<span class="fs-9 '.$style_score_module.'">' . $score_module . '%</span>';
-            $data['passing_grade'] = '<span class="fs-8 '.$style_passing_grade.'">' . $passing_grade . '%</span>';
 
             return view('train.review', $data);
         }
         else 
         {
-            $user_training = UserTraining::find($user_training_id);
-            $module = Module::find($module_id);
-
-            $data['module_question_ok'] = true;
-            $data['user_training'] = $user_training;
-            $data['module'] = $module;
-            $data['track_records'] = [];
-
-            return view('train.review', $data);
+            $this->not_found();
         }
     }
 
@@ -626,7 +571,7 @@ class TrackRecordController extends Controller
             $this->not_found();
         }
     }
-    
+
     public function validateModule(string $locale, int $module_id, int $user_training_id)
     {
         // Get all track records for this module and user training
@@ -661,10 +606,26 @@ class TrackRecordController extends Controller
 
     public function test($locale, Request $request, TrackRecord $track_record)
     {
-        $isTrainee = true;
+        $connected_user = auth()->user();
+        $role_id = optional(optional($connected_user->role_user)->role)->id;
+
+        $isTrainee = false;
         $isInstructor = false;
         $isSupervisor = false;
         $isTrainer = false;
+
+        if($role_id == 4){
+            $isTrainee = true;
+        }
+        if($role_id == 3){
+            $isInstructor = true;
+        }
+        if($role_id == 2){
+            $isSupervisor = true;
+        }
+        if($role_id == 5){
+            $isTrainer = true;
+        }
 
 
         $userID = auth()->id();
