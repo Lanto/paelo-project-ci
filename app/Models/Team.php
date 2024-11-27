@@ -10,6 +10,7 @@ class Team extends Model
     use HasFactory;
 
     protected $table = 'teams';
+    
     protected $fillable = [
         'name',
         'company_id',
