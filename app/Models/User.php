@@ -140,17 +140,7 @@ class User extends Authenticatable
      */
     public function role_user(): HasOne
     {
-        return $this->hasOne(UsersRoles::class, 'role_id')->withDefault();
-    }
-
-    /**
-     * Get the team
-     * 
-     * @return Team Object
-     */
-    public function team(): HasOne
-    {
-        return $this->hasOne(Team::class, 'id', 'team_id')->withDefault();
+        return $this->hasOne(UsersRoles::class, 'user_id', 'id');
     }
 
     /**

@@ -21,5 +21,4 @@
         @endforeach
     </div>
 </div>
-
 @endsection

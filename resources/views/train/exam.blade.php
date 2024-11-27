@@ -3,10 +3,10 @@
 @section('content')
 <style>
     .exam {
-        border: 1px solid;
+        border: 1px solid black;
         border-radius: 8px;
-        padding: 10px 10px 10px 10px;
-        /* background-color: #FFF8DC; */
+        padding: 5px 5px 5px 5px;
+        background-color: #FFF8DC;
     }
 
     .exam-answer-sortable {
@@ -14,12 +14,10 @@
         border-radius: 20px;
     }
 
-    /*
     .exam-answer-sortable:focus,
     .exam-answer-sortable:hover {
         background-color: #eee;
     }
-    */
 </style>
 <div class="main-content container-fluid">
     <section class="section">
@@ -229,11 +227,7 @@
                         <div class="col-md-6 text-center">
                             <button type="submit" class="btn btn-danger" id="stop_training">
                                 <i class="ti ti-player-stop fs-4"></i>
-                                @if ($track_record->module->type == 'Exam')
-                                {{ __('app.stop_exam') }}
-                                @else
                                 {{ __('app.stop_training') }}
-                                @endif
                             </button>
                         </div>
                         <div class="col-md-6 text-center">
@@ -258,8 +252,7 @@
                 <input type="hidden" name="track_record_id" value="{{ $track_record->id }}" />
                 <div class="modal-header modal-colored-header bg-info text-white">
                     <h4 class="modal-title text-white" id="modal-dialog-result-exam-label">
-                        <!-- {{ __('app.feedback') }} : -->
-                        {{ $track_record->user_training->training->name }}
+                        {{ __('app.feedback') }} : {{ $track_record->user_training->training->name }}
                     </h4>
                 </div>
                 <div class="modal-body">
