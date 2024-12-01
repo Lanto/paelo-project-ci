@@ -14,7 +14,7 @@ th.table-actions, td.table-actions {
     position: sticky;
     top: 0;
     right: 0;
-    z-index: 1000;
+    z-index: 8;
     /* Assurez-vous qu'il reste au-dessus des autres éléments */
     background-color: #fff;
     /* Arrière-plan blanc pour s'assurer qu'il est visible */

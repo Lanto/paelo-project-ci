@@ -74,9 +74,11 @@
                         <td>{{ $item->order }}</td>
                         <td colspan="9">
                             {!! $item->itemable->labelFull !!}
-                            <div width="100%" class="text-center">
-                                <img src="{{ $item->itemable->image }}" alt="{{ $item->itemable->title }}" title="{{ $item->itemable->title }}" class="img-thumbnail" style="max-width: 100px;">
-                            </div>
+                            @if ($item->itemable->image)
+                                <div width="100%" class="text-center">
+                                    <img src="{{ $item->itemable->image }}" alt="{{ $item->itemable->title }}" title="{{ $item->itemable->title }}" class="img-thumbnail" style="max-width: 100px;">
+                                </div>
+                            @endif
                         </td>
                         @if (isset($mode) && $mode == 'configure')
                             <td>

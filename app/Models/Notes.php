@@ -72,6 +72,10 @@ class Notes extends Model
 
     public function getImageAttribute($value)
     {
+        if(is_null($value)) {
+            return null;
+        }
+
         if(file_exists(public_path(self::PUBLIC_STORAGE . $value))) {
             return asset(self::PUBLIC_STORAGE  . $value);
         }
