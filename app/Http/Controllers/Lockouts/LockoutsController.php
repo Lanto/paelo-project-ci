@@ -212,7 +212,7 @@ class LockoutsController extends Controller
 
         return new Response($output, 200, [
             'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'inline; filename="' . $filename . '"'
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"'
         ]);
     }
 
