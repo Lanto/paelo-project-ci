@@ -26,6 +26,9 @@
         .page-break-before {
             page-break-before: always;
         }
+        table.no-border {
+            border-color: #fff !important;
+        }
         
     </style>
 </head>

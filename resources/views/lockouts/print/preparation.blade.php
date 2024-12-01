@@ -1,7 +1,7 @@
 <div class="col-12">
     <h4 class="text-center">Préparation et arrêt / Preparation and shutdown</h4>
 </div>
-<div class="row border py-3">
+<div class="row py-3">
     <div class="col-12">
         <table class="table table-bordered">
             <thead>

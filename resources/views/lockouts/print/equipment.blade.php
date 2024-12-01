@@ -3,18 +3,20 @@
         <h4 class="text-center">Materiel requis / Material required</h4>
     </div>
 </div>
-<div class="row mb-4">
-    <div class="col-6">
-        <h4>
-            <span class="text-center border rounded p-2 d-inline-block">{{ $lockout->devicesWithLockpad()->count() }}</span>&nbsp;Cadenas | Padlock
-        </h4>
-    </div>
-    <div class="col-6">
-        <h4>
-            <span class="text-center border rounded p-2 d-inline-block">{{ $lockout->devicesWithMechanism()->count() }}</span>&nbsp;Mécanismes | mechanisms
-        </h4>
-    </div>
-</div>
+<table class="table no-border" style="width:100%">
+    <tr>
+        <td style="width:50%">
+            <h4>
+                <span class="text-center border rounded p-2 d-inline-block">{{ $lockout->devicesWithLockpad()->count() }}</span>&nbsp;Cadenas | Padlock
+            </h4>
+        </td>
+        <td style="width:50%">
+            <h4>
+                <span class="text-center border rounded p-2 d-inline-block">{{ $lockout->devicesWithMechanism()->count() }}</span>&nbsp;Mécanismes | mechanisms
+            </h4>
+        </td>
+    </tr>
+</table>
 
 <table class="table table-bordered" style="width:100%">
     <thead>

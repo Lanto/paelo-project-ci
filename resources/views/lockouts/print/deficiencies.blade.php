@@ -178,8 +178,8 @@
             <label class="form-check-label text-danger" for="deficiency_other">
                 Autre / Other :
             </label>
-            <div class="border-bottom mt-2">&nbsp;</div>
-            <div class="border-bottom mt-2">&nbsp;</div>
+            <div class="mt-2">&nbsp;</div>
+            <div class="mt-2">&nbsp;</div>
         </div>
     </div>
 </div>
@@ -187,32 +187,36 @@
 <div class="row mb-3">
     <div class="col-12">
         <label class="form-label">Détail(s) / Details :</label>
-        <div class="border-bottom mt-2">&nbsp;</div>
-        <div class="border-bottom mt-2">&nbsp;</div>
+        <div class="mt-2">&nbsp;</div>
+        <div class="mt-2">&nbsp;</div>
     </div>
 </div>
 
 <div class="row mb-3">
     <div class="col-12">
         <label class="form-label">Déficience rapportée par : / Deficiency reported by :</label>
-        <div class="row text-center mt-2">
-            <div class="col-4">
-                <div class="row">
-                    <div class="col-4 border-bottom text-end">/</div>
-                    <div class="col-4 border-bottom text-end">/</div>
-                    <div class="col-4 border-bottom">&nbsp;</div>
-                </div>
-                <small>Date(JJ/MM/AAAA)<br>Date(DD/MM/YYYY)</small>
-            </div>
-            <div class="col-4">
-                <div class="border-bottom">&nbsp;</div>
-                <small>Nom (lettres moulées)<br>Name (block letter)</small>
-            </div>
-            <div class="col-4">
-                <div class="border-bottom">&nbsp;</div>
-                <small>Signature<br>Sign</small>
-            </div>
-        </div>
+        <table class="w-100 text-center mt-2 no-border">
+            <tr>
+                <td style="width:33%">
+                    <table class="w-100 no-border">
+                        <tr>
+                            <td style="width:33%" class="text-end">/</td>
+                            <td style="width:33%" class="text-end">/</td>
+                            <td style="width:33%" class="text-end">&nbsp;</td>
+                        </tr>
+                    </table>
+                    <small>Date(JJ/MM/AAAA)<br>Date(DD/MM/YYYY)</small>
+                </td>
+                <td style="width:33%">
+                    <div class="border-bottom">&nbsp;</div>
+                    <small>Nom (lettres moulées)<br>Name (block letter)</small>
+                </td>
+                <td style="width:33%">
+                    <div class="border-bottom">&nbsp;</div>
+                    <small>Signature<br>Sign</small>
+                </td>
+            </tr>
+        </table>
     </div>
 </div>
 
@@ -229,23 +233,27 @@
 <div class="row mb-3">
     <div class="col-12">
         <label class="form-label">Superviseur - Contremaitre / Supervisor - Foreman :</label>
-        <div class="row text-center mt-2">
-            <div class="col-4">
-                <div class="row">
-                    <div class="col-4 border-bottom text-end">/</div>
-                    <div class="col-4 border-bottom text-end">/</div>
-                    <div class="col-4 border-bottom">&nbsp;</div>
-                </div>
-                <small>Date(JJ/MM/AAAA)<br>Date(DD/MM/YYYY)</small>
-            </div>
-            <div class="col-4">
-                <div class="border-bottom">&nbsp;</div>
-                <small>Nom (lettres moulées)<br>Name (block letter)</small>
-            </div>
-            <div class="col-4">
-                <div class="border-bottom">&nbsp;</div>
-                <small>Signature<br>Sign</small>
-            </div>
-        </div>
+        <table class="no-border" style="width:100%; text-align:center">
+            <tr>
+                <td style="width:33.33%">
+                    <table class="no-border" style="width:100%">
+                        <tr>
+                            <td style="width:33%" class="border-bottom text-end">/</td>
+                            <td style="width:33%" class="border-bottom text-end">/</td>
+                            <td style="width:33%" class="border-bottom">&nbsp;</td>
+                        </tr>
+                    </table>
+                    <small>Date(JJ/MM/AAAA)<br>Date(DD/MM/YYYY)</small>
+                </td>
+                <td style="width:33.33%">
+                    <div class="border-bottom">&nbsp;</div>
+                    <small>Nom (lettres moulées)<br>Name (block letter)</small>
+                </td>
+                <td style="width:33.33%">
+                    <div class="border-bottom">&nbsp;</div>
+                    <small>Signature<br>Sign</small>
+                </td>
+            </tr>
+        </table>
     </div>
 </div>
