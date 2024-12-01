@@ -32,21 +32,21 @@
 
 <body>
     <div class="container-fluid">
-        @include('lockouts.configure.header')
+        @include('lockouts.print.header')
         <div class="page-break-before"></div>
-        @include('lockouts.configure.control')
+        @include('lockouts.print.control')
         <div class="page-break-before"></div>
-        @include('lockouts.configure.equipment')
+        @include('lockouts.print.equipment')
         <div class="page-break-before"></div>
-        @include('lockouts.configure.trades')
+        @include('lockouts.print.trades')
         <div class="page-break-before"></div>
-        @include('lockouts.configure.preparation')
+        @include('lockouts.print.preparation')
         <div class="page-break-before"></div>
-        @include('lockouts.configure.consignation')
+        @include('lockouts.print.consignation')
         <div class="page-break-before"></div>
-        @include('lockouts.configure.deconsignation')
+        @include('lockouts.print.deconsignation')
         <div class="page-break-before"></div>
-        @include('lockouts.configure.deficiencies')
+        @include('lockouts.print.deficiencies')
         <div class="page-break-before"></div>
     </div>
 </body>
