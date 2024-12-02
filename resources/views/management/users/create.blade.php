@@ -2,6 +2,88 @@
 @section('title', __('users.create_users'))
 @section('content')
 
+<style>
+    .readonly {
+        background-color: #e9ecef;
+    }
+
+    /* Added styles */
+    .card {
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        border-radius: 8px;
+    }
+
+    .card-body {
+        padding: 2rem;
+    }
+
+    .page-title h3 {
+        color: #2c3e50;
+        font-weight: 600;
+        margin-bottom: 2rem;
+    }
+
+    .form-control {
+        border-radius: 4px;
+        border: 1px solid #dce4ec;
+    }
+
+    .form-control:focus {
+        border-color: #3498db;
+        box-shadow: 0 0 0 0.2rem rgba(52,152,219,0.25);
+    }
+
+    .btn {
+        border-radius: 4px;
+        padding: 8px 16px;
+        font-weight: 500;
+    }
+
+    .btn-success {
+        background-color: #2ecc71;
+        border-color: #27ae60;
+    }
+
+    .btn-success:hover {
+        background-color: #27ae60;
+        border-color: #219a52;
+    }
+
+    .btn-info {
+        background-color: #3498db;
+        border-color: #2980b9;
+    }
+
+    .btn-info:hover {
+        background-color: #2980b9;
+        border-color: #2472a4;
+    }
+
+    .control-label {
+        font-weight: 500;
+        color: #34495e;
+    }
+
+    .checkbox-label {
+        font-weight: normal;
+    }
+
+    hr {
+        border-top: 1px solid #eee;
+        margin: 2rem 0;
+    }
+
+    .alert-danger {
+        border-radius: 4px;
+    }
+
+    .help-block-error {
+        color: #e74c3c;
+        font-size: 0.875rem;
+        margin-top: 5px;
+    }
+</style>
+
 <div class="main-content container-fluid">
     <div class="page-title text-center">
         <h3>{{ __('users.create_users') }}</h3>
@@ -12,7 +94,7 @@
         <div class="card w-100">
             <div class="card-body">
                 <div class="text-center">
-                    <button type="button" id="btn-generate" class="btn btn-success" name="" value="" style="margin: 5px" onclick="generate()">{{ __("users.generate_username_password_matricule") }}</button>
+                    <button type="button" id="btn-generate" class="btn btn-success" name="" value="" style="margin: 5px" onclick="generate()">{{ __("users.generate_username_password_matricule") }}</button>
                 </div>
                 <br />
                 <section class="section">
@@ -378,17 +460,22 @@
                                 </div>
                             </div>
                             <div class="col-lg-4">
+                                <div class="form-group field-authassignment-item_name required">
+                                    <label class="control-label" for="authassignment-item_name">Role</label>
+                                    <select id="authassignment-item_name" class="form-control input-lg" name="ref" onchange="test();" aria-required="true" required>
+                                        <option value="">Select ...</option>
+                                        @foreach ($rols as $rol)
+                                        <option value="{{ $rol->id }}">{{ $rol->name }}</option>
+                                        @endforeach
+                                    </select>
 
+                                    <p class="help-block help-block-error"></p>
+                                </div>
                             </div>
                             <div class="col-lg-4">
                                 <div class="form-group field-users-companyid">
                                     <label class="control-label" for="users-companyid">{{ __('users.company') }}</label>
-                                    <select id="users-companyid" class="form-control input-lg" name="company_id">
-                                        <option value="">Select ...</option>
-                                        @foreach ($companies as $compani)
-                                        <option value="{{ $compani->id }}">{{ $compani->name }}</option>
-                                        @endforeach
-                                    </select>
+                                    <input type="text" id="users-company" class="form-control input-lg readonly" value="{{ $company->name }}" readonly>
 
                                     <p class="help-block help-block-error"></p>
                                 </div>
@@ -408,48 +495,11 @@
                                     <input type="password" id="users-password" class="form-control input-lg" name="password" maxlength="64" autocomplete="new-password" aria-required="true" aria-invalid="false">
 
                                     <p class="help-block help-block-error"></p>
-                                </div> <input type="checkbox" id="reveal-password" name="reveal-password" value="1" style="margin-right: 10px; margin-left: 10px; margin-top: 0px; left: 100px;"><label for="reveal-password">{{ __('users.show_password') }}</label>
+                                </div> <input type="checkbox" id="reveal-password" name="reveal-password" value="1" style="margin-right: 10px; margin-left: 10px; margin-top: 0px; left: 100px;"><label for="reveal-password">{{ __('app.show_password') }}</label>
                             </div>
                             <div class="col-lg-4">
                             </div>
-                            <div class="col-lg-4">
-                                <div class="form-group field-authassignment-item_name required">
-                                    <label class="control-label" for="authassignment-item_name">Role</label>
-                                    <select id="authassignment-item_name" class="form-control input-lg" name="ref" onchange="test();" aria-required="true">
-                                        <option value="">Select ...</option>
-                                        @foreach ($rols as $rol)
-                                        <option value="{{ $rol->id }}">{{ $rol->name }}</option>
-                                        @endforeach
-                                    </select>
-
-                                    <p class="help-block help-block-error"></p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-lg-4">
-
-                            </div>
-                            <div class="col-lg-4">
-
-                            </div>
-                            <div class="col-lg-4">
-                                <div class="form-group field-users-islockoutresp has-success">
-                                    <div class="checkbox">
-                                        <label class="checkbox-label" for="users-islockoutresp">
-                                            <input type="hidden" name="is_lockout_resp" value="0"><input type="checkbox" id="users-islockoutresp" name="isLockoutResp" value="1" aria-invalid="false">
-                                            {{ __('users.is_responsible_lockout') }}
-                                        </label>
-                                        <p class="help-block help-block-error"></p>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-lg-4">
+                            <div class="col-lg-4 mt-4">
                                 <div class="form-group field-users-isadminreq has-success">
                                     <div class="checkbox">
                                         <label class="checkbox-label" for="users-isadminreq">
@@ -460,12 +510,17 @@
 
                                     </div>
                                 </div>
-                            </div>
-                            <div class="col-lg-4">
+                                <div class="form-group field-users-islockoutresp has-success">
+                                    <div class="checkbox">
+                                        <label class="checkbox-label" for="users-islockoutresp">
+                                            <input type="hidden" name="is_lockout_resp" value="0"><input type="checkbox" id="users-islockoutresp" name="isLockoutResp" value="1" aria-invalid="false">
+                                            {{ __('users.is_responsible_lockout') }}
+                                        </label>
+                                        <p class="help-block help-block-error"></p>
 
+                                    </div>
+                                </div>
 
-                            </div>
-                            <div class="col-lg-4">
                                 <div class="form-group field-users-isprocedureresp has-success">
                                     <div class="checkbox">
                                         <label class="checkbox-label" for="users-isprocedureresp">
@@ -476,38 +531,17 @@
 
                                     </div>
                                 </div>
+                                
                             </div>
                         </div>
 
                         <div class="row">
-                            <div class="col-lg-4">
-
-                            </div>
-                            <div class="col-lg-4">
-
-                            </div>
-                            <div class="col-lg-4">
-
-                            </div>
-                        </div>
-
-
-                        <div class="row">
-                            <div class="col-lg-4">
-
-                            </div>
-                        </div>
-
-                        <div class="row" style="display: flex; align-items: center; justify-content: center;">
-                        </div>
-
-                        <div class="row">
-                            <div class="form-group" style="display: flex; align-items: center; justify-content: center;">
-                                <a href="{{ route('users.index', [$locale, $is_temporary]) }}" class="btn btn-info">
+                            <div class="form-group mb-4" style="display: flex; align-items: center; justify-content: center;">
+                                <a href="{{ route('users.index', [$locale, $is_temporary]) }}" class="btn btn-info">
                                     <span class="glyphicon glyphicon-circle-arrow-left"></span>  {{ __('users.back') }}
                                 </a>
                                 &nbsp;
-                                <button type="submit" class="btn btn-success"> {{ __('users.save') }}</button>
+                                <button type="submit" class="btn btn-success"> {{ __('app.save') }}</button>
                             </div>
                         </div>
 
@@ -520,21 +554,120 @@
 </div>
 </div>
 <script>
-    function generate() {
-        var fname = document.getElementById('fname_field').value.trim();
-        var lname = document.getElementById('lname_field').value.trim();
-        if (fname && lname) {
-            var username = (fname + '' + lname).toLowerCase();
-            document.getElementById('username_field').value = username;
+   
+    // Function to toggle password visibility
+    $(document).ready(function() {
+        $('#reveal-password').change(function() {
+            if ($(this).is(':checked')) {
+                $('#users-password').attr('type', 'text');
+            } else {
+                $('#users-password').attr('type', 'password'); 
+            }
+        });
 
-            // Vous pouvez également générer d'autres champs ici si nécessaire
-            // Par exemple, pour générer un matricule ou un mot de passe
-            // var matricule = ...;
-            // document.getElementById('matricule_field').value = matricule;
-        } else {
-            alert('Veuillez remplir les champs Prénom et Nom.');
+        $('#id_field').addClass('readonly');
+        $('#already-has-matricule').change(function() {
+            if ($(this).is(':checked')) {
+                $('#id_field').val(''); 
+                document.getElementById('id_field').readOnly = false; 
+                $('#id_field').removeClass('readonly');
+        
+            }
+            else {
+                document.getElementById('id_field').readOnly = true;
+                $('#id_field').addClass('readonly');
+                $('#id_field').val(companyInitial);
+            }
+        });
+
+    $("[id^=txtPhoneNo]").keydown(function(e) {
+        if (e.key === "Backspace" || e.key === "Delete") return;
+        if ($(this).val().length == 3) {
+            $(this).val($(this).val() + "-");
+        } else if ($(this).val().length == 7) {
+            $(this).val($(this).val() + "-");
         }
+
+        const keyCode = event.keyCode;
+        const excludedKeys = [8, 37, 39, 46];
+
+        if (!((keyCode >= 48 && keyCode <= 57) ||
+        (keyCode >= 96 && keyCode <= 105) ||
+        (excludedKeys.includes(keyCode)))) {
+        event.preventDefault();
+        }
+    });
+
+    $("[id^=txtPhoneNoEmer]").keydown(function(e) {
+        if (e.key === "Backspace" || e.key === "Delete") return;
+        if ($(this).val().length == 3) {
+            $(this).val($(this).val() + "-");
+        } else if ($(this).val().length == 7) {
+            $(this).val($(this).val() + "-");
+        }
+
+        const keyCode = event.keyCode;
+        const excludedKeys = [8, 37, 39, 46];
+
+        if (!((keyCode >= 48 && keyCode <= 57) ||
+        (keyCode >= 96 && keyCode <= 105) ||
+        (excludedKeys.includes(keyCode)))) {
+        event.preventDefault();
+            }
+        });
+    });
+
+    function generate() {    
+        if($('#lname_field').val() === "" || $('#fname_field').val() === ""){
+            alert("{{ __('Please fill both first and last name.') }}");
+            return;
+        }
+
+        var login = $('#lname_field').val() + '.' + $('#fname_field').val();
+        login = login.replace(" ", "_");
+
+        // Get matricule ID via AJAX
+        var xmlHttp = new XMLHttpRequest();
+        xmlHttp.open("GET", "{{ route('users.generate-matricule-id', ['locale' => $locale, 'company_id' => $company->id]) }}", false); // false for synchronous request
+        xmlHttp.send(null);
+        //parse response
+        let response = JSON.parse(xmlHttp.responseText);
+        let id = response.matricule;
+        
+        //set value
+        $('#username_field').val(login.toLowerCase());
+        // $('#id_field').val(companyInitial);
+        $('#id_field').val(id);
+        
+        random();
+
     }
+
+    function random() {
+        const length = 10;
+        const uppercaseChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // Excluding 'O'
+        const lowercaseChars = 'abcdefghijkmnpqrstuvwxyz'; // Excluding 'o'
+        const numbers = '123456789'; // Excluding '0'
+
+        // Ensure we have at least one of each required character type
+        let password = '';
+        password += uppercaseChars[Math.floor(Math.random() * uppercaseChars.length)];
+        password += lowercaseChars[Math.floor(Math.random() * lowercaseChars.length)];
+        password += numbers[Math.floor(Math.random() * numbers.length)]; 5
+
+        // Create the remaining part of the password
+        const allChars = uppercaseChars + lowercaseChars + numbers;
+        for (let i = 3; i < length; i++) {
+            password += allChars[Math.floor(Math.random() * allChars.length)];
+        }
+
+        // Shuffle the password to avoid predictable patterns
+        password = password.split('').sort(() => 0.5 - Math.random()).join('');
+
+        console.log(password);
+        $('#users-password').val(password);
+    }
+
 
     // Fonction pour activer/désactiver le mode lecture seule du champ ID
     function matriculeExists(checkbox) {

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\CompetencyUser;
 use App\Models\Instructor;
 use App\Models\Supervisor;
+use App\Models\UserTraining;
 use App\Models\TrainingService;
 use App\Models\User;
 use App\Models\Competency; 
@@ -517,14 +518,67 @@ class UserController extends Controller
     }
 
     public function myTrainees($locale){
-        $trainees = User::select('id', 'fname', 'lname')
+
+         //$connected user
+         $connected_user = auth()->user();
+
+         //check role
+         $isSupervisor = false;
+         $isInstructor = false;
+         $isSuper_trainer = false;
+         $isTrainee = false;
+         $isContractor = false;
+         $isTrainer = false;
+ 
+         if($connected_user->role_user->role_id == 2){
+             $isSupervisor = true;
+         }
+         if($connected_user->role_user->role_id == 3){  
+             $isInstructor = true;
+         }
+         if($connected_user->role_user->role_id == 1){
+             $isSuper_trainer = true;
+         }
+ 
+         if($connected_user->role_user->role_id == 4){
+             $isTrainee = true;
+         }
+ 
+         if($connected_user->role_user->role_id == 5){
+             $isTrainer = true;
+         }
+ 
+         if($connected_user->role_user->role_id == 6){
+             $isContractor = true;
+         }
+
+         if($isSupervisor){
+            $trainees = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+                ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('supervisors.user_id', auth()->user()->id)
+                ->select('users.id', 'users.fname', 'users.lname')  // Specify exactly which columns you want
+                ->groupBy('users.id', 'users.fname', 'users.lname') // Include all non-aggregated columns
+                ->get();
+        } else if($isInstructor){
+            $trainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
+                ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('instructors.user_id', auth()->user()->id)
+                ->select('users.id', 'users.fname', 'users.lname')  // Specify exactly which columns you want
+                ->groupBy('users.id', 'users.fname', 'users.lname') // Include all non-aggregated columns
+                ->get();
+        } else {
+            $trainees = User::select('id', 'fname', 'lname')
             ->where('company_id', auth()->user()->company_id)
             ->orderBy('lname')
             ->get();
 
+        }
+
 
         return view('management.users.mytrainees', [
-            'trainees' => $trainees
+            'trainees' => $trainees,
+            'isSupervisor' => $isSupervisor,
+            'isInstructor' => $isInstructor
         ]);
     }
 
@@ -537,6 +591,11 @@ class UserController extends Controller
             ->orderBy('id')
             ->get();
 
+        $Othertrainings = UserTraining::join('training', 'user_training.training_id', '=', 'training.id')
+            ->where('user_training.user_id', $trainee_id)
+            ->where('user_training.category_id', '!=', 3)
+            ->get();
+    
         $supervisors = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
             ->where('user_training.user_id', $trainee_id)
             ->where('supervisors.user_id', auth()->user()->id)
@@ -595,7 +654,9 @@ class UserController extends Controller
             'isInstructor' => $isInstructor,
             'isSupervisor' => $isSupervisor,
             'supervisors' => $supervisors,
-            'instructors' => $instructors
+            'instructors' => $instructors,
+            'Othertrainings' => $Othertrainings,
+            
         ]);
     }
 
@@ -644,13 +705,19 @@ class UserController extends Controller
     public function loginAs(Request $request, $locale, $user_id)
     {
         // Store original user id in session
-        session(['original_user_id' => auth()->id()]);
-        
+        session(['original_user_id' => auth()->id()]);        
 
         // Login as the requested user
         Auth::loginUsingId($user_id);
 
         return redirect()->route('admin.dashboard', $locale)->with('success', __('app.logged_in_as_user'));
+    }
+
+    public function generate_matricule_id($locale, $company_id = NULL)
+    {
+        $user = new User();
+        $matricule = $user->generate_matricule_id($company_id);
+        return response()->json(['matricule' => $matricule]);
     }
 
 }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\User\TrackRecordController;
+use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\User\TrainController;
 use App\Http\Controllers\OnlineProcedureReadingController;
 use App\Http\Controllers\VideoLibraryController;
@@ -15,6 +16,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('train-user.index');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('train-user.training.get');
+        Route::get('/generate-matricule-id/{company_id}', [UserController::class, 'generate_matricule_id'])
+            ->name('users.generate-matricule-id');
     });
 
     Route::prefix('track-record')->group(function () 

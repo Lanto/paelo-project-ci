@@ -21,6 +21,9 @@ class AccessMiddleware
         {
             $route_name = $request->route()->getName();
             $user_id = Auth::user()->id;
+            
+            $role_id = optional(optional(Auth::user()->role_user)->role)->id;
+            dd($role_id);
             $routes = DB::table('routes')
                             ->leftJoin('roles_routes', 'roles_routes.route_id', 'routes.id')
                             ->leftJoin('users_roles', 'users_roles.role_id', 'roles_routes.role_id')
@@ -30,7 +33,7 @@ class AccessMiddleware
                             ->first();
             if (!$routes)
             {
-                if (!in_array($user_id, array(1, 2, 3, 4, 5, 6, 7)))
+                if (!in_array($role_id, array(1, 2, 3, 4, 5, 6, 7)))
                 {
                     abort(403, __("message.unauthorized_access"));
                 }

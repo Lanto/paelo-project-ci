@@ -85,7 +85,7 @@
                                     @endif
                                 </div>
                                 <div class="col-5">
-                                    @if ($isTrainee)
+                                    @if($isTrainee)
                                         <div class="d-flex align-items-center">
                                             <img src="{{ asset('assets/images/booklet/apprenti.jpg') }}" class="img-responsive me-2" style="width:10%;">
                                             <select name="trainee" id="trainee" class="form-control" style="font-size: 12px; width: 80%;">

@@ -46,6 +46,7 @@ class TrainController extends Controller
                 $user_trainings[$i] = $user_training;
             }
             $data["user_trainings"] = $user_trainings;
+            $data["category_id"] = $category_id;
         }
         else
         {

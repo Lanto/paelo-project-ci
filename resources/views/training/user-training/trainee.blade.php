@@ -5,16 +5,21 @@
     <div class="main-content container-fluid">
         <section>
             <div class="card">
-                
-                <div class="card-body">
-                    @include('training.user-training._statistic_training', ['training' => $model])
+                <div class="card-header">
+                    <div class="mb-4">
+                        <a href="{{ route('train-user.index', [$locale, 3]) }}" class="btn btn-info">
+                            <iconify-icon icon="ph:arrow-left-bold"></iconify-icon>
+                            {{ __('app.back') }}
+                        </a>
+                    </div>
+                    <h4>{{ $model->name }}</h4>
                 </div>
             </div>                      
             <div class="card">
                 <div class="card-body">
                     <div class="row">
                         <div class="col-6">
-                            <h4>{{ __('app.supervisors') }}</h4>
+                                                        <h4>{{ __('app.supervisors') }}</h4>
                             <table class="table table-bordered">
                                 <thead>
                                 <tr>
@@ -22,9 +27,11 @@
                                     <th>{{ __('app.first_name') }}</th>
                                     <th>{{ __('app.last_name') }}</th>
                                     <th>
+                                        @if($isSuper_trainer || $isTrainer)
                                         <a href="{{ route('users.select', [$locale, 'role' => 'Supervisor', 'userID' => auth()->user()->id, 'userTrainingID' => $id]) }}" class="btn btn-success btn-sm">
-                                            <iconify-icon icon="codicon:add" class="text-white"></iconify-icon> &nbsp; {{ __('app.add_new') }}
-                                        </a>
+                                                <iconify-icon icon="codicon:add" class="text-white"></iconify-icon> &nbsp; {{ __('app.add_new') }}
+                                            </a>
+                                        @endif
                                     </th>
                                 </tr>
                                 </thead>
@@ -101,14 +108,17 @@
                                     <th>{{ __('app.first_name') }}</th>
                                     <th>{{ __('app.last_name') }}</th>
                                     <th>
+                                        @if($isSuper_trainer || $isTrainer)
                                         <a href="{{ route('users.select', [$locale, 'role' => 'Instructor', 'userID' => auth()->user()->id, 'userTrainingID' => $id]) }}" class="btn btn-success btn-sm">
                                             <iconify-icon icon="codicon:add" class="text-white"></iconify-icon> {{ __('app.add_new') }}
                                         </a>
+                                        @endif
                                     </th>
                                 </tr>
                                 </thead>
                                 <tbody>
                                 @foreach ($instructors as $instructor)
+                              
                                     <tr>
                                         <td style="text-align:center;">
                                             @if($instructor->prime)
@@ -208,12 +218,17 @@
                             <th>{{ __('app.title') }}</th>
                             <th>{{ __('app.a') }}</th>
                             <th>{{ __('app.date') }}</th>
-                            <th>{{ __('app.i') }}</th>
-                            <th>{{ __('app.instructor') }}</th>
-                            <th>{{ __('app.s') }}</th>
-                            <th>{{ __('app.supervisor') }}</th>
+                            @if($isInstructor || $isSupervisor)
+                                <th>{{ __('app.i') }}</th>
+                                <th>{{ __('app.instructor') }}</th>
+                            @endif
+                            @if($isSupervisor)
+                                <th>{{ __('app.s') }}</th>
+                                <th>{{ __('app.supervisor') }}</th>
+                            @endif
                             <th>{{ __('app.comments') }}</th>
                             <th>{{ __('app.actions') }}</th>
+                        
                         </tr>
                         </thead>
                         <tbody>
@@ -227,7 +242,7 @@
                                     @if ($index === 0)
                                         <td rowspan="{{ $rowCount }}">
                                             <p> {{ $moduleName }} </p>
-                                            @if($isSupervisor)
+                                            @if($isSupervisor || $isInstructor)
                                                 <p>
                                                     <a href="{{ route('track-record.validate-module', [$locale, $trackrecord->module_id, $trackrecord->user_training_id]) }}" class="btn btn-warning btn-sm" onclick="return confirm('{{ __('app.validate_all_tasks_in_this_module') }}')">
                                                     <iconify-icon icon="codicon:check" class="text-white"></iconify-icon> {{ __('app.validate_all_tasks_in_this_module') }}
@@ -259,31 +274,35 @@
                                             <small>{{ $trackrecord->trainee_date }}</small>
                                         @endif
                                     </td>
-                                    <td>
-                                        @if ($trackrecord->instructor === 0)
-                                            <p><span class="fas fa-times text-danger"></span></p>
-                                        @elseif ($trackrecord->instructor === 1)
-                                            <p><span class="fas fa-check text-success"></span></p>
-                                        @endif
+                                    @if($isInstructor || $isSupervisor)
+                                        <td>
+                                            @if ($trackrecord->instructor === 0)
+                                                <p><span class="fas fa-times text-danger"></span></p>
+                                            @elseif ($trackrecord->instructor === 1)
+                                                <p><span class="fas fa-check text-success"></span></p>
+                                            @endif
 
-                                    </td>
-                                    <td>
-                                        @if($trackrecord->instructor_user)
-                                            {{ $trackrecord->instructor_user->fname }} {{ $trackrecord->instructor_user->lname }}
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if($trackrecord->supervisor === 0)
-                                            <p><span class="fas fa-times text-danger"></span></p>
-                                        @elseif($trackrecord->supervisor === 1)
-                                            <p><span class="fas fa-check text-success"></span></p>
-                                        @endif
-                                    </td>
-                                    <td>
-                                        @if($trackrecord->supervisor_user)
-                                            {{ $trackrecord->supervisor_user->fname }} {{ $trackrecord->supervisor_user->lname }}
-                                        @endif
-                                    </td>
+                                        </td>
+                                        <td>
+                                            @if($trackrecord->instructor_user)
+                                                {{ $trackrecord->instructor_user->fname }} {{ $trackrecord->instructor_user->lname }}
+                                            @endif
+                                        </td>
+                                    @endif
+                                    @if($isSupervisor)
+                                        <td>
+                                            @if($trackrecord->supervisor === 0)
+                                                <p><span class="fas fa-times text-danger"></span></p>
+                                            @elseif($trackrecord->supervisor === 1)
+                                                <p><span class="fas fa-check text-success"></span></p>
+                                            @endif
+                                        </td>
+                                        <td>
+                                            @if($trackrecord->supervisor_user)
+                                                {{ $trackrecord->supervisor_user->fname }} {{ $trackrecord->supervisor_user->lname }}
+                                            @endif
+                                        </td>
+                                    @endif
                                     <td>
                                         <a href="#" class="btn btn-link" data-bs-toggle="collapse" data-bs-target="#comments-{{$trackrecord->id}}" aria-expanded="false">
                                             <iconify-icon icon="mdi:comment-text-outline"></iconify-icon>

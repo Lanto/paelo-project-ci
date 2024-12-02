@@ -212,4 +212,48 @@ class User extends Authenticatable
     {
         return $this->hasMany(UserTraining::class, 'user_id', 'id')->orderBy('category_id');
     }
+
+    public function generate_matricule_id($company_id = NULL){
+        if(!$company_id){
+            $company_id = $this->company_id;
+        } 
+        $prefix = '';
+        $company_model = Company::where('id', $company_id)->first();
+
+        if($company_model->id == -1){
+            $prefix = '';
+        } else {
+            if($company_model->companyName == 'Forage Nordik Drilling'){
+                $prefix = "FNK";
+            } 
+            elseif($company_model->companyName == 'Groupe Lebel - Pohénégamook'){
+                $prefix = "POH";
+            } 
+            elseif($company_model->companyName == 'Groupe Lebel - Kamouraska'){
+                $prefix = "KAM";
+            } 
+            elseif($company_model->companyName == 'Groupe Minier Windfall'){
+                $prefix = "GMW";
+            } 
+            elseif($company_model->companyName == 'PH Tech'){
+                $prefix = "PHT";
+            } 
+            else {
+                $prefix = mb_substr($company_model->name, 0, 3);
+            }
+        }
+
+        $matricule = Matricule::where('companyID', $company_id)->first();
+        $counter = $matricule->counter;
+
+        while($d = User::where(['company_id' => $company_id, 'id' => $prefix . str_pad($counter, 5, '0', STR_PAD_LEFT)])->first()){
+            $counter++;
+        }
+        $matricule->counter = $counter;
+        $matricule->save();
+
+        return strtoupper($prefix . str_pad($counter, 5, '0', STR_PAD_LEFT));
+    }
+
+
 }
