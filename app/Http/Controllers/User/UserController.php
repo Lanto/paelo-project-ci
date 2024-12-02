@@ -4,8 +4,6 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\CompetencyUser;
-use App\Models\Instructor;
-use App\Models\Supervisor;
 use App\Models\TrainingService;
 use App\Models\User;
 use App\Models\Competency; 
@@ -40,7 +38,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Auth;
+use App\Models\Instructor;
+use App\Models\Supervisor;
+
 class UserController extends Controller
 {
     protected $data;
@@ -406,7 +406,8 @@ class UserController extends Controller
 
         $this->data = $data;
     }
-
+    
+    
     public function select($locale, $role, $userID, $userTrainingID)
     {
         // Determine roles based on the input role
@@ -419,25 +420,20 @@ class UserController extends Controller
             ->select('users.id', 'users.fname', 'users.lname')
             ->get();
 
-            
-
-        $utr = $userTrainingID;
+        $utr = request()->get('id');
         $alreadyAssigned = [];
 
         // Fetch assigned supervisors and instructors
         $sups = Supervisor::where('user_training_id', $utr)->get();
         $insts = Instructor::where('user_training_id', $utr)->get();
 
-        // Get user IDs from supervisors and instructors
-        $assignedUserIds = array_merge(
-            $sups->pluck('user_id')->toArray(),
-            $insts->pluck('user_id')->toArray()
-        );
-
-        // Filter out users that are already assigned
-        $modelAll = $modelAll->filter(function($user) use ($assignedUserIds) {
-            return !in_array($user->id, $assignedUserIds);
-        });
+        // Collect already assigned user IDs
+        foreach ($sups as $sup) {
+            $alreadyAssigned[] = $sup->user_id;
+        }
+        foreach ($insts as $inst) {
+            $alreadyAssigned[] = $inst->user_id;
+        }
 
         // Filter users not already assigned
         $model = $modelAll->filter(function ($m) use ($alreadyAssigned) {
@@ -510,12 +506,11 @@ class UserController extends Controller
         $model = $modelAll->filter(function ($m) use ($alreadyAssigned) {
             return !in_array($m->user_id, $alreadyAssigned);
         });
-        
 
         return view('management.users.select', ['model' => $model, 'role' => $role, 'userID' => $userID, 'userTrainingID' => $userTrainingID]);
 
     }
-
+    
     public function myTrainees($locale){
         $trainees = User::select('id', 'fname', 'lname')
             ->where('company_id', auth()->user()->company_id)
@@ -551,26 +546,18 @@ class UserController extends Controller
         $progress_i = 0;
         $progress_s = 0;
 
-        $connected_user = auth()->user();
-        $role_id = optional(optional($connected_user->role_user)->role)->id;
+        // //check role of user connected
+        // $user = auth()->user()->id;
+        // $user_role = UsersRoles::find(['user_id' => $user])->first;
+        // $role_id = $user_role->role_id->role_id;
 
-        $isTrainee = false;
+        // $isTrainee = $role_id == 4 ? true : false;
+        // $isInstructor = $role_id == 3 ? true : false;
+        // $isSupervisor = $role_id == 2 ? true : false;
+
+        $isTrainee = true;
+        $isSupervisor = true;
         $isInstructor = false;
-        $isSupervisor = false;
-        $isTrainer = false;
-
-        if($role_id == 4){
-            $isTrainee = true;
-        }
-        if($role_id == 3){
-            $isInstructor = true;
-        }
-        if($role_id == 2){
-            $isSupervisor = true;
-        }
-        if($role_id == 5){
-            $isTrainer = true;
-        }
 
 
         if($isSupervisor){
@@ -599,58 +586,5 @@ class UserController extends Controller
         ]);
     }
 
-    public function deleteSupervisorInstructor(Request $request, $locale, $role, $user_id, $user_training_id)
-    {
-        if ($role === 'supervisor') {
-            // Delete supervisor record
-            Supervisor::where('user_id', $user_id)
-                     ->where('user_training_id', $user_training_id)
-                     ->delete();
-        } else if ($role === 'instructor') {
-            // Delete instructor record 
-            Instructor::where('user_id', $user_id)
-                     ->where('user_training_id', $user_training_id)                     
-                     ->delete();
-        }
-
-        return redirect()->back()->with('success', __('app.deleted_successfully'));
-    }
-
-    public function setPrime(Request $request, $locale, $role, $user_id, $user_training_id)
-    {
-        if ($role === 'supervisor') {
-            // First set all supervisors for this training to not prime
-            Supervisor::where('user_training_id', $user_training_id)
-                     ->update(['prime' => false]);
-            
-            // Then set the selected supervisor as prime
-            Supervisor::where('user_id', $user_id)
-                     ->where('user_training_id', $user_training_id)
-                     ->update(['prime' => true]);
-        } else if ($role === 'instructor') {
-            // First set all instructors for this training to not prime 
-            Instructor::where('user_training_id', $user_training_id)
-                     ->update(['prime' => false]);
-            
-            // Then set the selected instructor as prime
-            Instructor::where('user_id', $user_id)
-                     ->where('user_training_id', $user_training_id)
-                     ->update(['prime' => true]);
-        }
-
-        return redirect()->back()->with('success', __('app.updated_successfully'));
-    }
-
-    public function loginAs(Request $request, $locale, $user_id)
-    {
-        // Store original user id in session
-        session(['original_user_id' => auth()->id()]);
-        
-
-        // Login as the requested user
-        Auth::loginUsingId($user_id);
-
-        return redirect()->route('admin.dashboard', $locale)->with('success', __('app.logged_in_as_user'));
-    }
 
 }

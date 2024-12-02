@@ -23,6 +23,6 @@ class UsersRoles extends Model
      */
     public function role(): HasOne
     {
-        return $this->hasOne(Role::class, 'id', 'role_id');
+        return $this->hasOne(Role::class, 'id')->withDefault();
     }
 }

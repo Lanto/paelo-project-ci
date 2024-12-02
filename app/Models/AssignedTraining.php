@@ -160,4 +160,14 @@ class AssignedTraining extends Model
     {
         return $this->hasMany(UserForm::class, 'assigned_training_id', 'id')->orderBy('id');
     }
+
+    /**
+     * Get the activities
+     * 
+     * @return Activity Object
+     */
+    public function activities()
+    {
+        return $this->hasMany(Activity::class, 'assigned_training_id', 'id')->orderBy('id');
+    }
 }
