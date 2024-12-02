@@ -145,8 +145,12 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-form.create');
         Route::get('/view/{assigned_training_id}', [UserFormController::class, 'view'])
             ->name('user-form.view-form');
-        Route::get('/edit/{assigned_training_id}', [UserFormController::class, 'edit'])
+        Route::get('/edit/assigned-training/{assigned_training_id}', [UserFormController::class, 'edit'])
             ->name('user-form.edit-form');
+        Route::get('/edit/{user_form_id}', [UserFormController::class, 'edit'])
+            ->name('user-form.edit-form-id');
+        Route::get('/edit/presentiel/{presentiel_id}/{user_id}', [UserFormController::class, 'edit'])
+            ->name('user-form.edit-form-presentiel');
         Route::post('/presentiel', [UserFormController::class, 'store_presentiel'])
             ->name('user-form.store-presentiel');
         Route::post('/', [UserFormController::class, 'store'])
