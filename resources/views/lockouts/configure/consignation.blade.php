@@ -65,7 +65,7 @@
                                             <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
                                         </button>
                                     </form>
-                                </div>  
+                                </div>
                             </td>
                         @endif
                     </tr>
@@ -74,9 +74,11 @@
                         <td>{{ $item->order }}</td>
                         <td colspan="9">
                             {!! $item->itemable->labelFull !!}
-                            <div width="100%" class="text-center">
-                                <img src="{{ $item->itemable->image }}" alt="{{ $item->itemable->title }}" title="{{ $item->itemable->title }}" class="img-thumbnail" style="max-width: 100px;">
-                            </div>
+                            @if ($item->itemable->image)
+                                <div width="100%" class="text-center">
+                                    <img src="{{ $item->itemable->image }}" alt="{{ $item->itemable->title }}" title="{{ $item->itemable->title }}" class="img-thumbnail" style="max-width: 100px;">
+                                </div>
+                            @endif
                         </td>
                         @if (isset($mode) && $mode == 'configure')
                             <td>
@@ -104,7 +106,7 @@
                                             <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
                                         </button>
                                     </form>
-                                </div>  
+                                </div>
                             </td>
                         @endif
                     </tr>
@@ -150,7 +152,7 @@
                 </select>
             </div>
             <button type="submit" class="btn btn-primary mt-3">{{ __("app.add") }}</button>
-        </form> 
+        </form>
     </div>
 </div>
 @endif

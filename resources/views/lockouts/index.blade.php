@@ -1,5 +1,13 @@
 @extends('layouts.app-bo')
 @section('title', __('app.lockout_management'))
+<style>
+    .bg-draft {
+        background-color: #ff9f89;
+    }
+    .bg-writed {
+        background-color: #ff9f89;
+    }
+</style>
 @section('content')
 
     <div class="main-content container-fluid">
@@ -35,7 +43,6 @@
                                 <th>{{ __("lockouts.table.equipment_description") }}</th>
                                 <th>{{ __("lockouts.table.equipment_localisation") }}</th>
                                 <th>{{ __("lockouts.table.title") }}</th>
-                                <th>{{ __("lockouts.table.state") }}</th>
                                 <th>{{ __("lockouts.table.created_at") }}</th>
                                 <th>{{ __("lockouts.table.lieu_division") }}</th>
                                 <th>{{ __("lockouts.table.department") }}</th>
@@ -47,19 +54,18 @@
                             <tbody class="{{ $setting->table_tbody_class }}">
                                 @foreach ($lockouts as $lockout)
                                     <tr>
+                                        <td>{{ $loop->index + 1 }}</td>
                                         <td>{{ $lockout->id }}</td>
-                                        <td>{{ $lockout->id }}</td>
-                                        <td>{{ $lockout->equipment_id }}</td>
+                                        <td>{{ $lockout->equipment_id }}&nbsp;<span class="badge bg-{{ $lockout->status }}">{{ __("lockouts.status.$lockout->status") }}</span></td>
                                         <td>{{ $lockout->equipment_description }}</td>
                                         <td>{{ $lockout->equipment_location }}</td>
                                         <td>{{ $lockout->title }}</td>
-                                        <td>{{ $lockout->status }}</td>
                                         <td>{{ $lockout->created_at }}</td>
                                         <td>{{ $lockout->location->name }}</td>
                                         <td>{{ $lockout->department->name }}</td>
                                         <td>{{ $lockout->subDepartment->name }}</td>
                                         <td>{{ $lockout->createdBy->name }}</td>
-                                        <td>
+                                        <td class="sticky-search-button table-actions">
                                             <a href="{{ route('lockouts.show', [$locale, 'lockout' => $lockout]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                                 <i class="ti ti-eye fs-5"></i>
                                             </a>

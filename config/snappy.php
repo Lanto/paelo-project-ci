@@ -35,9 +35,13 @@ return [
     
     'pdf' => [
         'enabled' => true,
-        'binary'  => env('WKHTML_PDF_BINARY', '/usr/local/bin/wkhtmltopdf'),
+        'binary'  => base_path(env('WKHTML_PDF_BINARY', '/usr/local/bin/wkhtmltopdf')),
         'timeout' => false,
-        'options' => [],
+        'options' => [
+            'enable-local-file-access' => true,
+            'encoding' => 'UTF-8',
+            'no-stop-slow-scripts' => true,
+        ],
         'env'     => [],
     ],
     
@@ -45,7 +49,11 @@ return [
         'enabled' => true,
         'binary'  => env('WKHTML_IMG_BINARY', '/usr/local/bin/wkhtmltoimage'),
         'timeout' => false,
-        'options' => [],
+        'options' => [
+            'enable-local-file-access' => true,
+            'encoding' => 'UTF-8',
+            'no-stop-slow-scripts' => true,
+        ],
         'env'     => [],
     ],
 

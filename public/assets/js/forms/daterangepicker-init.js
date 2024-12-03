@@ -1,7 +1,11 @@
 /*******************************************/
 // Basic Date Range Picker
 /*******************************************/
-$(".daterange").daterangepicker();
+$(".daterange").daterangepicker({
+  locale: {
+    format: 'DD/MM/YYYY'
+  }
+});
 
 /*******************************************/
 // Date & Time
