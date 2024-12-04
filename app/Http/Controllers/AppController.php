@@ -40,4 +40,47 @@ class AppController extends Controller
 
         return $object;
     }
+
+    /**
+     * completed_info
+     */
+    public static function completed_info($user_training)
+    {
+        $completed = count($user_training->track_records) ? true : false;
+        $timestamp = false;
+
+        $duration = 0;
+        foreach ($user_training->track_records as $track_record)
+        {
+            $duration += $track_record->duration;
+        }
+
+        foreach ($user_training->track_records as $i => $track_record)
+        {
+            if (!$track_record->answer_points)
+            {
+                $track_record->answer_points = -1;
+            }
+            if ($i == 0)
+            {
+                $timestamp = $track_record->last_stop;
+            }
+            if ($track_record->answer_points == -1)
+            {
+                $completed = false;
+                break;
+            }
+            if ($timestamp < $track_record->last_stop)
+            {
+                $timestamp = $track_record->last_stop;
+            }
+        }
+
+        $date = false;
+        if ($timestamp) 
+        {
+            $date = date("Y-m-d", $timestamp);
+        }
+        return ['completed' => $completed, 'date' => $date, 'duration' => $duration];
+    }
 }

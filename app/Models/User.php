@@ -144,6 +144,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the team
+     * 
+     * @return Team Object
+     */
+    public function team(): HasOne
+    {
+        return $this->hasOne(Team::class, 'id', 'team_id')->withDefault();
+    }
+    
+    /**
      * Get the employe_category
      * 
      * @return EmployeCategory Object

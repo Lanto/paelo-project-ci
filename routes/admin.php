@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\CompaniesController;
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\User\UserController;
@@ -65,8 +66,12 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         Route::delete('/categories/{id}', [CategoryController::class, 'destroy'])->name('categorie.destroy');
     });
 
-    Route::get('/{locale}/calendar', [AdminController::class, 'calendar'])
+    // Calendar
+    Route::get('/{locale}/calendar', [CalendarController::class, 'index'])
         ->name('admin.calendar');
+    Route::get('/{locale}/calendar/training-details', [CalendarController::class, 'training_details'])
+        ->name('admin.training-details');
+    
     Route::get('/{locale}/report', [AdminController::class, 'report'])
         ->name('admin.report');
 });

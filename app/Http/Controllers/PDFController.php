@@ -20,7 +20,8 @@ class PDFController extends Controller
         $id = $request->id;
         $user_training = UserTraining::find($id);
 
-        if ($user_training) {
+        if ($user_training) 
+        {
             $this->check_company($user_training);
 
             $title = $this->user->fname . " " . $this->user->lname . " - " . $user_training->training->name;
@@ -32,9 +33,11 @@ class PDFController extends Controller
 
             $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
             $pdf->setPaper('letter', 'landscape');
-
+            
             return $pdf->stream("$title.pdf");
-        } else {
+        } 
+        else 
+        {
             $this->not_found();
         }
     }
@@ -47,13 +50,14 @@ class PDFController extends Controller
         $pdf_file = Storage::path($pdf_path);
 
         $imagick = new Imagick();
-
+        
         // Définir une haute résolution avant de charger le fichier PDF
         $imagick->setResolution(600, 600);
         $imagick->readImage($pdf_file);
 
         $images = [];
-        foreach ($imagick as $i => $page) {
+        foreach ($imagick as $i => $page) 
+        {
             // Définir le format et la qualité de l'image sans redimensionner
             $page->setImageFormat('jpg');
             $page->setImageCompression(Imagick::COMPRESSION_JPEG);
@@ -64,7 +68,6 @@ class PDFController extends Controller
 
             // Sauvegarder l'image dans le chemin spécifié
             $page->writeImage(Storage::path($imagePath));
-
             // Ajouter le chemin de l'image au tableau
             $images[$imageName] = $imagePath;
 

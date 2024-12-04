@@ -16,10 +16,17 @@
                         -->
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
+                        @if ($assigned_training)
                         <a href="{{ route('presentiel.view', [$locale, $assigned_training->presentiel_id]) }}" class="btn btn-info align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
                         </a>
+                        @else
+                        <a href="{{ route('train-user.index', [$locale, 7]) }}" class="btn btn-info align-items-center gap-1 fs-3 py-2 px-9">
+                            <i class="ti ti-arrow-back-up fs-4"></i>
+                            {{ __("app.back") }}
+                        </a>
+                        @endif
                         @if ($is_view)
                         <a href="#" class="btn btn-info align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-printer fs-4"></i>
@@ -44,11 +51,12 @@
             <div class="card-body">
                 @if (!$is_view)
                 <form action="{{ route('user-form.store-presentiel', $locale) }}" method="POST" class="needs-validation" novalidate>
-                    @if (isset($assigned_training))
                     @csrf
-                    <input type="hidden" name="assigned_training_id" value="{{ $assigned_training->id }}" />
-                    <input type="hidden" name="user_form_id" value="{{ isset($user_form) ? $user_form->id : '' }}" />
+                    @if (isset($assigned_training))
+                    <input type="hidden" name="assigned_training_id" value="{{ $assigned_training->id ?? '' }}" />
                     @endif
+                    <input type="hidden" name="user_form_id" value="{{ isset($user_form) ? $user_form->id : '' }}" />
+                    @if ($assigned_training)
                     <div class="col-md-12">
                         <div class="form-floating mb-3 select2-auto-height">
                             <select class="form-select" name="user_id" disabled>
@@ -62,6 +70,7 @@
                         </div>
                     </div>
                     <hr/>
+                    @endif
                 @endif
                     @foreach ($form_fields as $i => $form_field)
                         @include('lib.form-field')

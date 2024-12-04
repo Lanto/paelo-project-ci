@@ -97,7 +97,7 @@
 
                     <div class="form-group d-flex justify-content-between">
                         <button type="submit" class="btn btn-success">{{ __("other.save") }}</button>
-                        <a href="{{ route('training-library_video.index', [$locale, $category->id]) }}" class="btn btn-secondary">
+                        <a href="{{ route('training-library_video.list', [$locale, $category->id]) }}" class="btn btn-secondary">
                             {{ __("users.back") }}
                         </a>
                     </div>
