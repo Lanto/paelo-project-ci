@@ -100,10 +100,15 @@ class AssignedTrainingController extends Controller
      * filter
      */
     public function filter(Request $request, $locale)
-    {
+    {   
         $data = $this->set_data();
-
-        $parameters = Session::get('assigned_training_filter', []);
+        
+        $request_data = $request->all();
+        $parameters = [];
+        if (count($request_data))
+        {
+            $parameters = Session::get('assigned_training_filter', []);
+        }
         $data['parameters'] = $parameters;
 
         return view('training.assigned.filter', $data);
@@ -182,108 +187,45 @@ class AssignedTrainingController extends Controller
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training_demand', 'training_demand.id', '=', 'assigned_training.training_demand_id');
         $assigned_trainings_qb = $assigned_trainings_qb->where('assigned_training.company_id', $this->company->id);
 
-        $assigned_trainings_qb = $this->set_qb('matricule_id', 'users.ref', 'like', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('user_id', 'users.id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('username', 'users.username', 'like', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('role_id', 'users_roles.role_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('department_id', 'users.department_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('subdepartment_id', 'users.subdepartment_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('employer_id', 'users.employer_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('location_id', 'users.location_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('team_id', 'users.team_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('employe_category_id', 'users.employe_category_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('place_of_birth_id', 'users.place_of_birth_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('minority', 'users.minority', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('sex', 'users.sex', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('job_status', 'users.job_status', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('procedure', 'users.is_procedure_resp', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('lockout', 'users.is_lockout_resp', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('lang', 'users.lang', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('user_status', 'users.status', '=', $assigned_trainings_qb);
+        $this->set_qb('matricule_id', 'users.ref', 'like', $assigned_trainings_qb);
+        $this->set_qb('user_id', 'users.id', '=', $assigned_trainings_qb);
+        $this->set_qb('username', 'users.username', 'like', $assigned_trainings_qb);
+        $this->set_qb('role_id', 'users_roles.role_id', '=', $assigned_trainings_qb);
+        $this->set_qb('department_id', 'users.department_id', '=', $assigned_trainings_qb);
+        $this->set_qb('subdepartment_id', 'users.subdepartment_id', '=', $assigned_trainings_qb);
+        $this->set_qb('employer_id', 'users.employer_id', '=', $assigned_trainings_qb);
+        $this->set_qb('location_id', 'users.location_id', '=', $assigned_trainings_qb);
+        $this->set_qb('team_id', 'users.team_id', '=', $assigned_trainings_qb);
+        $this->set_qb('employe_category_id', 'users.employe_category_id', '=', $assigned_trainings_qb);
+        $this->set_qb('place_of_birth_id', 'users.place_of_birth_id', '=', $assigned_trainings_qb);
+        $this->set_qb('minority', 'users.minority', '=', $assigned_trainings_qb);
+        $this->set_qb('sex', 'users.sex', '=', $assigned_trainings_qb);
+        $this->set_qb('job_status', 'users.job_status', '=', $assigned_trainings_qb);
+        $this->set_qb('procedure', 'users.is_procedure_resp', '=', $assigned_trainings_qb);
+        $this->set_qb('lockout', 'users.is_lockout_resp', '=', $assigned_trainings_qb);
+        $this->set_qb('lang', 'users.lang', '=', $assigned_trainings_qb);
+        $this->set_qb('user_status', 'users.status', '=', $assigned_trainings_qb);
 
-        $assigned_trainings_qb = $this->set_qb('platform_id', 'training.platform_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('category_id', 'training.category_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('training_id', 'training.id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('training_prefix', 'training.prefix', 'like', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('assigned_date', 'assigned_training.start_date', 'between', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('due_date', 'assigned_training.due_date', 'between', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('completion_date', 'assigned_training.completion_date', 'between', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('refresh_date', 'assigned_training.refresh_date', 'between', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('activity_date', 'activities.date', 'between', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('training_status', 'assigned_training.status', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('training_department_id', 'training.department_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('training_subdepartment_id', 'training.subdepartment_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('training_location_id', 'training.location_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('trainer_id', 'assigned_training.trainer_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('training_demand_team_id', 'training_demand.team_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('training_demand_id', 'assigned_training.training_demand_id', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('comments', 'assigned_training.comments', '=', $assigned_trainings_qb);
-        $assigned_trainings_qb = $this->set_qb('result', 'training.result', '=', $assigned_trainings_qb);
+        $this->set_qb('platform_id', 'training.platform_id', '=', $assigned_trainings_qb);
+        $this->set_qb('category_id', 'training.category_id', '=', $assigned_trainings_qb);
+        $this->set_qb('training_id', 'training.id', '=', $assigned_trainings_qb);
+        $this->set_qb('training_prefix', 'training.prefix', 'like', $assigned_trainings_qb);
+        $this->set_qb('assigned_date', 'assigned_training.start_date', 'between', $assigned_trainings_qb);
+        $this->set_qb('due_date', 'assigned_training.due_date', 'between', $assigned_trainings_qb);
+        $this->set_qb('completion_date', 'assigned_training.completion_date', 'between', $assigned_trainings_qb);
+        $this->set_qb('refresh_date', 'assigned_training.refresh_date', 'between', $assigned_trainings_qb);
+        $this->set_qb('activity_date', 'activities.date', 'between', $assigned_trainings_qb);
+        $this->set_qb('training_status', 'assigned_training.status', '=', $assigned_trainings_qb);
+        $this->set_qb('training_department_id', 'training.department_id', '=', $assigned_trainings_qb);
+        $this->set_qb('training_subdepartment_id', 'training.subdepartment_id', '=', $assigned_trainings_qb);
+        $this->set_qb('training_location_id', 'training.location_id', '=', $assigned_trainings_qb);
+        $this->set_qb('trainer_id', 'assigned_training.trainer_id', '=', $assigned_trainings_qb);
+        $this->set_qb('training_demand_team_id', 'training_demand.team_id', '=', $assigned_trainings_qb);
+        $this->set_qb('training_demand_id', 'assigned_training.training_demand_id', '=', $assigned_trainings_qb);
+        $this->set_qb('comments', 'assigned_training.comments', '=', $assigned_trainings_qb);
+        $this->set_qb('result', 'training.result', '=', $assigned_trainings_qb);
 
         return $assigned_trainings_qb;
-    }
-
-    /**
-     * set_qb
-     */
-    private function set_qb($key, $column, $operator, $query_builder) 
-    {
-        if ($operator == 'like')
-        {
-            $value = $this->request_data[$key] ?? false;
-            $query_builder = $value ? $query_builder->where($column, $operator, "%$value%") : $query_builder;
-        }
-        else if ($operator == '=')
-        {
-            $value = $this->request_data[$key] ?? false;
-            $query_builder = $value != "" ? $query_builder->where($column, $operator, $value) : $query_builder;
-        }
-        else if ($operator == 'between')
-        {
-            $start = $this->request_data[$key]['start'] ?? false;
-            $end = $this->request_data[$key]['end'] ?? false;
-            if (in_array($key, ['completion_date']))
-            {
-                if ($start && $end)
-                {
-                    $query_builder = $query_builder->where(function ($query) use ($start, $end) {
-                        $query->whereBetween('assigned_training.cert_date', [$start, $end])
-                            ->orwhereBetween('assigned_training.attest_date', [$start, $end]);
-                    });
-                }
-                else if ($start)
-                {
-                    $query_builder = $query_builder->where(function ($query) use ($start, $end) {
-                        $query->whereBetween('assigned_training.cert_date', '>=', $start)
-                            ->orwhereBetween('assigned_training.attest_date', '>=', $start);
-                    });
-                }
-                else if ($end)
-                {
-                    $query_builder = $query_builder->where(function ($query) use ($start, $end) {
-                        $query->whereBetween('assigned_training.cert_date', '<=', $end)
-                            ->orwhereBetween('assigned_training.attest_date', '<=', $end);
-                    });
-                }
-            }
-            else
-            {
-                if ($start && $end)
-                {
-                    $query_builder = $query_builder->whereBetween($column, [$start, $end]);
-                }
-                else if ($start)
-                {
-                    $query_builder = $query_builder->where($column, '>=', $start);
-                }
-                else if ($end)
-                {
-                    $query_builder = $query_builder->where($column, '<=', $end);
-                }
-            }
-        }
-        
-        return $query_builder;
     }
 
     /**

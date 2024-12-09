@@ -427,6 +427,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-demand.create');
         Route::get('/view', [TrainingDemandController::class, 'view'])
             ->name('training-demand.view');
+        Route::get('/edit', [TrainingDemandController::class, 'edit'])
+            ->name('training-demand.edit');
         Route::post('/close', [TrainingDemandController::class, 'close'])
             ->name('training-demand.close');
         Route::post('/', [TrainingDemandController::class, 'store'])
@@ -435,9 +437,11 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-demand.destroy');
         Route::get('/training-list', [TrainingDemandController::class, 'training_list'])
             ->name('training-demand.training-list');
+        Route::get('/export/{type}', [TrainingDemandController::class, 'export'])
+            ->name('training-demand.export');
     });
 
-    Route::prefix('training-demand-level')->group(function () 
+    Route::prefix('training-demand-level')->group(function ()
     {
         Route::get('/', [TrainingDemandLevelController::class, 'index'])
             ->name('training-demand-level.list');

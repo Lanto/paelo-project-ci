@@ -583,8 +583,8 @@ class TrackRecordController extends Controller
             $data['track_records'] = $track_records;
             $data['user_training'] = $track_record->user_training;
             $data['module'] = $track_record->module;
-            $data['score_module'] = '<span class="fs-9 '.$style_score_module.'">' . $score_module . '%</span>';
-            $data['passing_grade'] = '<span class="fs-8 '.$style_passing_grade.'">' . $passing_grade . '%</span>';
+            $data['score_module'] = '<span class="fs-9 ' . $style_score_module . '">' . $score_module . '%</span>';
+            $data['passing_grade'] = '<span class="fs-8 ' . $style_passing_grade . '">' . $passing_grade . '%</span>';
 
             return view('train.review', $data);
         }

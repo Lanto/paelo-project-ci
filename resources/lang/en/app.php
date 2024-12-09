@@ -512,4 +512,7 @@ return [
     "training_department" => "Training Department",
     "search_by_name_or_family_name_or_matricule_id" => "Search by Name or Family Name or MatriculeID",
     "field_required" => "Field Mandatory",
+    "completed_date" => "Completed Date",
+    "csv" => "CSV",
+    "excel" => "Excel",
 ];

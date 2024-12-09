@@ -32,6 +32,8 @@ abstract class Controller
     protected $path_directories;
     protected $path_scorms;
 
+    protected $request_data;
+
     /**
      * contruct
      */
@@ -127,7 +129,17 @@ abstract class Controller
      */
     public function time_to_second($time) 
     {
-        list($hours, $minutes, $seconds) = explode(':', $time, 3);
+        $list_time = explode(':', $time, 3);
+        if (count($list_time) == 1) 
+        {
+            $list_time[] = 0;
+            $list_time[] = 0;
+        }
+        else if (count($list_time) == 2) 
+        {
+            $list_time[] = 0;
+        }
+        list($hours, $minutes, $seconds) = $list_time;
         return ($hours * 3600) + ($minutes * 60) + $seconds;
     }
 
@@ -147,7 +159,17 @@ abstract class Controller
      */
     public function time_to_minute($time) 
     {
-        list($hours, $minutes, $seconds) = explode(':', $time, 3);
+        $list_time = explode(':', $time, 3);
+        if (count($list_time) == 1) 
+        {
+            $list_time[] = 0;
+            $list_time[] = 0;
+        }
+        else if (count($list_time) == 2) 
+        {
+            $list_time[] = 0;
+        }
+        list($hours, $minutes, $seconds) = $list_time;
         return ($hours * 60) + $minutes;
     }
 
@@ -342,5 +364,68 @@ abstract class Controller
             $array = [];
         }
         return $array;
+    }
+
+    /**
+     * set_qb
+     */
+    protected function set_qb($key, $column, $operator, &$query_builder) 
+    {
+        if ($operator == 'like')
+        {
+            $value = $this->request_data[$key] ?? false;
+            $query_builder = $value ? $query_builder->where($column, $operator, "%$value%") : $query_builder;
+        }
+        else if ($operator == '=')
+        {
+            $value = $this->request_data[$key] ?? false;
+            $query_builder = $value != "" ? $query_builder->where($column, $operator, $value) : $query_builder;
+        }
+        else if ($operator == 'between')
+        {
+            $start = $this->request_data[$key]['start'] ?? false;
+            $end = $this->request_data[$key]['end'] ?? false;
+            if (in_array($key, ['completion_date']))
+            {
+                if ($start && $end)
+                {
+                    $query_builder = $query_builder->where(function ($query) use ($start, $end) {
+                        $query->whereBetween('assigned_training.cert_date', [$start, $end])
+                            ->orwhereBetween('assigned_training.attest_date', [$start, $end]);
+                    });
+                }
+                else if ($start)
+                {
+                    $query_builder = $query_builder->where(function ($query) use ($start, $end) {
+                        $query->whereBetween('assigned_training.cert_date', '>=', $start)
+                            ->orwhereBetween('assigned_training.attest_date', '>=', $start);
+                    });
+                }
+                else if ($end)
+                {
+                    $query_builder = $query_builder->where(function ($query) use ($start, $end) {
+                        $query->whereBetween('assigned_training.cert_date', '<=', $end)
+                            ->orwhereBetween('assigned_training.attest_date', '<=', $end);
+                    });
+                }
+            }
+            else
+            {
+                if ($start && $end)
+                {
+                    $query_builder = $query_builder->whereBetween($column, [$start, $end]);
+                }
+                else if ($start)
+                {
+                    $query_builder = $query_builder->where($column, '>=', $start);
+                }
+                else if ($end)
+                {
+                    $query_builder = $query_builder->where($column, '<=', $end);
+                }
+            }
+        }
+        
+        return $query_builder;
     }
 }
