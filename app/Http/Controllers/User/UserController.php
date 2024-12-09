@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Mail\UserCreated;
 use App\Models\CompetencyUser;
 use App\Models\Instructor;
 use App\Models\Supervisor;
@@ -37,11 +38,16 @@ use App\Models\Signer;
 use App\Models\TrainingLevel;
 use App\Models\TrainingResult;
 use App\Models\UsersRoles;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+
 class UserController extends Controller
 {
     protected $data;
@@ -232,9 +238,11 @@ class UserController extends Controller
     }
 
     /**
-     * Store a newly created user in the database.
+     * Handle an incoming registration request.
+     *
+     * @throws \Illuminate\Validation\ValidationException
      */
-    public function store($locale, Request $request)
+    public function store($locale, Request $request): RedirectResponse
     {
         $validatedData = $request->validate([
             'uid' => 'nullable|string|max:64',
@@ -282,6 +290,20 @@ class UserController extends Controller
             'team_id' => 'nullable|string|max:255',
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
         ]);
+
+        // need to check if email or email2 is not empty
+        if (!$request->email && !$request->email2) {
+            $validatedData['email'] = $request->email;
+            $validatedData['email2'] = $request->email2;
+            
+            // create form error for each field
+            $validator = $request->validate([
+                'email' => 'required|email',
+                'email2' => 'required|email',
+            ]);
+
+            return redirect()->back()->withErrors($validator);
+        }
     
         if ($request->hasFile('avatar')) {
             $file_paths = $this->store_files($request->file('avatar'), 'images');
@@ -301,7 +323,11 @@ class UserController extends Controller
             'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
             'role_id' => $request->input('ref'),  // Récupérer l'ID du rôle du formulaire
         ]);
-    
+
+        // choose email and send email here with password
+        $email = $user->email ? $user->email : $user->email2;
+        Mail::to($email)->send(new UserCreated($user, $request->password, $email));
+
         return redirect()->route('users.list', $locale)->with('success', 'User created successfully.');
     }
     
