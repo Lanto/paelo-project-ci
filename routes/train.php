@@ -20,6 +20,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('train-user.training.get');
         Route::get('/generate-matricule-id/{company_id}', [UserController::class, 'generate_matricule_id'])
             ->name('users.generate-matricule-id');
+        Route::get('/export', [UserController::class, 'export'])
+            ->name('users.export');
     });
 
     Route::prefix('track-record')->group(function ()

@@ -479,4 +479,8 @@ return [
     "cert_date" => "Cert Date",
     "cat_name" => "Cat Name",
     "training_passed" => "Training Passed",
+    "export" => "Export",
+    "create_users" => "Create Users",
+    "users" => "Users",
+    
 ];

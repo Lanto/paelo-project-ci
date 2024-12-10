@@ -42,6 +42,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use App\Models\Matricule;
 class UserController extends Controller
 {
     protected $data;
@@ -297,7 +298,7 @@ class UserController extends Controller
         $user = User::create($validatedData);
 
         if($user){
-            $matricule = Matricule::find()->where('company_id', auth()->user()->company_id)->first();
+            $matricule = Matricule::where('companyID', auth()->user()->company_id)->first();
             $matricule->counter = $matricule->counter + 1;
             $matricule->save();
         }
@@ -724,6 +725,69 @@ class UserController extends Controller
         $user = new User();
         $matricule = $user->generate_matricule_id($company_id);
         return response()->json(['matricule' => $matricule]);
+    }
+
+    /**
+     * Export users to Excel file
+     */
+    public function export() 
+    {
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+        // Set headers
+        $sheet->setCellValue('A1', 'ID');
+        $sheet->setCellValue('B1', 'Name');
+        $sheet->setCellValue('C1', 'Email');
+        $sheet->setCellValue('D1', 'Company');
+        $sheet->setCellValue('E1', 'Department');
+        $sheet->setCellValue('F1', 'Position');
+        $sheet->setCellValue('G1', 'Start Date');
+        $sheet->setCellValue('H1', 'Matricule');
+        $sheet->setCellValue('I1', 'Status');
+        $sheet->setCellValue('J1', 'Langage');
+        $sheet->setCellValue('K1', 'Sous département');
+        $sheet->setCellValue('L1', 'Location');
+        $sheet->setCellValue('N1', 'Responsable cadenassage');
+
+
+        // Get users data
+        $users = User::with(['company', 'department', 'work'])->get();
+
+        $row = 2;
+        foreach($users as $user) {
+            $sheet->setCellValue('A' . $row, $user->id);
+            $sheet->setCellValue('B' . $row, $user->name);
+            $sheet->setCellValue('C' . $row, $user->email);
+            $sheet->setCellValue('D' . $row, $user->company ? $user->company->name : '');
+            $sheet->setCellValue('E' . $row, $user->department ? $user->department->name : '');
+            $sheet->setCellValue('F' . $row, $user->work ? $user->work->name : '');
+            $sheet->setCellValue('G' . $row, $user->datestart);
+            $sheet->setCellValue('H' . $row, $user->matricule);
+            $sheet->setCellValue('I' . $row, $user->status);
+            $sheet->setCellValue('J' . $row, $user->langage);
+            $sheet->setCellValue('K' . $row, $user->sous_departement);
+            $sheet->setCellValue('L' . $row, $user->location->name);
+            $sheet->setCellValue('N' . $row, $user->responsable_cadenassage);
+            $row++;
+        }
+
+        // Auto size columns
+        foreach(range('A','G') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        // Create Excel file
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        
+        $filename = 'users_' . date('Y-m-d') . '.xlsx';
+        
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="' . $filename . '"');
+        header('Cache-Control: max-age=0');
+
+        $writer->save('php://output');
+        exit;
     }
 
 }
