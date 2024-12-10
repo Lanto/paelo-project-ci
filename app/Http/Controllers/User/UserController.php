@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Mail\FriendlyReminderMail;
 use App\Mail\UserCreated;
 use App\Models\CompetencyUser;
 use App\Models\Instructor;
@@ -744,6 +745,36 @@ class UserController extends Controller
         $user = new User();
         $matricule = $user->generate_matricule_id($company_id);
         return response()->json(['matricule' => $matricule]);
+    }
+
+    public function sendNotification($locale, User $user)
+    {
+        return view('management.users.sendNotification', ['user' => $user]);
+    }
+
+    public function notify(Request $request, $locale, User $user)
+    {
+        $notification_type = $request->notification_type;
+        // Send a friendly reminder to the user
+        $email = $user->email ? $user->email : $user->email2;
+        
+        // if not email, thorw an error
+        if (!$email) {
+            return redirect()->route('users.index', [$locale, $request->session()->get('management.users.list.is_temporary')])->with('error', __('app.no_email_found'));
+        }
+
+        switch ($notification_type) {
+            case User::FRIENDLY_REMINDER_NOTIFICATION:
+                $this->sendFriendlyReminder($user, $email);
+                break;
+        }
+
+        return redirect()->route('users.index', [$locale, $request->session()->get('management.users.list.is_temporary')])->with('success', __('app.notification_sent_successfully'));
+    }
+
+    private function sendFriendlyReminder(User $user, $email)
+    {
+        Mail::to($email)->send(new FriendlyReminderMail($user));
     }
 
 }

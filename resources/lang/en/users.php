@@ -94,4 +94,10 @@ return [
     "videoname"=>"Video Name",
     "addvideo"=>"Add a video to the library",
     "url_video_and_uploid"=>"The video library supports either an external URL or an uploaded video. By adding an external URL, you will not be able to upload a video file",
+    "send_notification" => "Send Notification",
+    "user_information" => "User Information",
+    "notification_type" => "Notification Type",
+    "select_notification_type" => "Select Notification Type",
+    "friendly_reminder" => "Friendly Reminder",
+    "send" => "Send",
 ];

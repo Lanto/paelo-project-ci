@@ -11,6 +11,12 @@ class User extends Authenticatable
 {
     use HasFactory, Notifiable;
 
+    const NOTIFICATION_TYPE = [
+        self::FRIENDLY_REMINDER_NOTIFICATION,
+    ];
+
+    const FRIENDLY_REMINDER_NOTIFICATION = 'friendly_reminder';
+
     /**
      * The attributes that are mass assignable.
      *
