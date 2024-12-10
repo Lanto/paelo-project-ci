@@ -39,6 +39,8 @@ Route::middleware('auth', 'access')->group(function () {
         Route::delete('/management/users/delete-supervisor-instructor/{role}/{user_id}/{user_training_id}', [UserController::class, 'deleteSupervisorInstructor'])->name('users.delete-supervisor-instructor');
         Route::post('/management/users/set-prime/{role}/{user_id}/{user_training_id}', [UserController::class, 'setPrime'])->name('users.set-prime');
         Route::get('/management/users/login-as/{user_id}', [UserController::class, 'loginAs'])->name('users.loginAs');
+        Route::get('/management/users/send-notification/{user}', [UserController::class, 'sendNotification'])->name('users.sendNotification');
+        Route::post('/management/users/notify/{user}', [UserController::class, 'notify'])->name('users.notify');
     });
 
 

@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -11,6 +10,12 @@ use Illuminate\Notifications\Notifiable;
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
+
+    const NOTIFICATION_TYPE = [
+        self::FRIENDLY_REMINDER_NOTIFICATION,
+    ];
+
+    const FRIENDLY_REMINDER_NOTIFICATION = 'friendly_reminder';
 
     /**
      * The attributes that are mass assignable.
@@ -264,6 +269,4 @@ class User extends Authenticatable
 
         return strtoupper($prefix . str_pad($counter, 5, '0', STR_PAD_LEFT));
     }
-
-
 }
