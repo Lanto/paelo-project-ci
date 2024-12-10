@@ -7,6 +7,7 @@ use App\Http\Controllers\OnlineProcedureReadingController;
 use App\Http\Controllers\LibraryVideo\VideoLibraryController;
 use App\Http\Controllers\LibraryVideo\LibraryVideoHistoryController;
 use App\Http\Controllers\User\UserController;
+
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()

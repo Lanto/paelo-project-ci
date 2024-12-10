@@ -220,6 +220,7 @@
     </script>
     <script src="{{ url('assets/libs/apexcharts/dist/apexcharts.min.js') }}"></script>
     <script src="{{ url('assets/js/dashboards/dashboard3.js') }}"></script>
+    @yield('scripts')
 
 </body>
 

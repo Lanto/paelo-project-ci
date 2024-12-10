@@ -83,6 +83,37 @@ th, td {
                             <th>{{ __('users.last_login') }}</th>
                             <th>#</th>
                         </tr>
+                        <tr class="no-sort">
+                            <th><input type="text" class="form-control" placeholder="Rechercher..."></th>
+                            <th></th> <!-- Vide pour la colonne actions -->
+                            <th><input type="text" class="form-control" placeholder="Rechercher prénom"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher nom"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher nom d'utilisateur"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher date de naissance"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher lieu de naissance"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher ID personne"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher rôle"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher emploi"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher email pro"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher email perso"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher langue"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher sexe"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher date début"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher date fin"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher département"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher sous-département"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher division"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher catégorie"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher employeur"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher resp. verrouillage"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher resp. procédure"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher admin"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher minorité"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher statut emploi"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher statut"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher dernière connexion"></th>
+                            <th><input type="text" class="form-control" placeholder="Rechercher #"></th>
+                        </tr>
                     </thead>
                     <tbody>
                         @foreach ($users as $user)
@@ -144,15 +175,22 @@ th, td {
         </div>
     </section>
 </div>
+@endsection
+
+@section('scripts')
 <script>
     $(document).ready(function() {
-    var table = $('#example').DataTable({
-        scrollX: true,
-        fixedColumns: {
-            leftColumns: 3
-        }
+        let table = new DataTable('#default_order');
+        
+        table.columns().every(function() {
+            var column = this;
+            $('input', this.header()).on('keyup change clear', function() {
+                if (column.search() !== this.value) {
+                    column.search(this.value).draw();
+                }
+            });
+        });
     });
-});
-
 </script>
 @endsection
+

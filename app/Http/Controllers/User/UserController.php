@@ -318,6 +318,12 @@ class UserController extends Controller
     
         // Créer l'utilisateur et obtenir son ID
         $user = User::create($validatedData);
+
+        if($user){
+            $matricule = Matricule::find()->where('company_id', auth()->user()->company_id)->first();
+            $matricule->counter = $matricule->counter + 1;
+            $matricule->save();
+        }
     
         // Insérer l'entrée dans la table user_role
         UsersRoles::create([
