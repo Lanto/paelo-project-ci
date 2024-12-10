@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -14,6 +13,12 @@ use App\Models\Company;
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
+
+    const NOTIFICATION_TYPE = [
+        self::FRIENDLY_REMINDER_NOTIFICATION,
+    ];
+
+    const FRIENDLY_REMINDER_NOTIFICATION = 'friendly_reminder';
 
     /**
      * The attributes that are mass assignable.
@@ -147,6 +152,16 @@ class User extends Authenticatable
     }
 
     /**
+     * Get the team
+     * 
+     * @return Team Object
+     */
+    public function team(): HasOne
+    {
+        return $this->hasOne(Team::class, 'id', 'team_id')->withDefault();
+    }
+    
+    /**
      * Get the employe_category
      * 
      * @return EmployeCategory Object
@@ -257,6 +272,4 @@ class User extends Authenticatable
 
         return strtoupper($prefix . str_pad($counter, 5, '0', STR_PAD_LEFT));
     }
-
-
 }

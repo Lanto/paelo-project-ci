@@ -40,7 +40,7 @@
                                                 <i class="fas fa-search"></i> <!-- Icône recherche -->
                                             </button>
 
-                                            <!-- Bouton de réinitialisation
+                                            <!-- Bouton de réinitialisation 
                         <a href="" class="btn btn-secondary btn-sm" title="Réinitialiser les filtres">
                             <i class="fas fa-redo"></i>  -->
                                             </a>
@@ -102,10 +102,15 @@
             </div>
     </section>
 
+
+
+
+
     <!-- Pagination -->
 
     <div class="d-flex justify-content-center mt-4">
         {{ $history->links() }}
     </div>
 </div>
+
 @endsection

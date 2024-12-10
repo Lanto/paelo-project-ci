@@ -253,6 +253,11 @@
                                 <a href="{{ route('users.loginAs', [$locale, $user->id]) }}" class="btn icon btn-success" title="Login As">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 11V8l5 4l-5 4v-3H1v-2zm-7.542 4h2.124A8.003 8.003 0 0 0 20 12A8 8 0 0 0 4.582 9H2.458C3.732 4.943 7.522 2 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10c-4.478 0-8.268-2.943-9.542-7"/></svg>
                                 </a>
+                                @if ($user->email || $user->email)
+                                    <a href="{{ route('users.sendNotification', [$locale, $user]) }}" class="btn icon btn-primary" title="Send Email">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6h-5v-1c0-1.1-.9-2-2-2s-2 .9-2 2v1H6V9c0-2.21-1.79-4-4-4S2 6.79 2 9v6h8v7h4v-7h5V9c0-2.21-1.79-4-4-4s-4 1.79-4 4v1h8z"/></svg>
+                                    </a>
+                                @endif
                             </td>
                             <!--<td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->ref }}</a></td>!-->
                             <td>{{ $user->fname }}</td>

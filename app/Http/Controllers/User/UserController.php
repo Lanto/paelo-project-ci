@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Mail\FriendlyReminderMail;
+use App\Mail\UserCreated;
 use App\Models\CompetencyUser;
 use App\Models\Instructor;
 use App\Models\Supervisor;
@@ -37,12 +39,17 @@ use App\Models\Signer;
 use App\Models\TrainingLevel;
 use App\Models\TrainingResult;
 use App\Models\UsersRoles;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use App\Models\Matricule;
+
 class UserController extends Controller
 {
     protected $data;
@@ -235,7 +242,7 @@ class UserController extends Controller
     /**
      * Store a newly created user in the database.
      */
-    public function store($locale, Request $request)
+    public function store($locale, Request $request): RedirectResponse
     {
         $validatedData = $request->validate([
             'uid' => 'nullable|string|max:64',
@@ -283,7 +290,21 @@ class UserController extends Controller
             'team_id' => 'nullable|string|max:255',
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
         ]);
-    
+
+        // need to check if email or email2 is not empty
+        if (!$request->email && !$request->email2) {
+            $validatedData['email'] = $request->email;
+            $validatedData['email2'] = $request->email2;
+
+            // create form error for each field
+            $validator = $request->validate([
+                'email' => 'required|email',
+                'email2' => 'required|email',
+            ]);
+
+            return redirect()->back()->withErrors($validator);
+        }
+
         if ($request->hasFile('avatar')) {
             $file_paths = $this->store_files($request->file('avatar'), 'images');
             reset($file_paths);
@@ -308,7 +329,11 @@ class UserController extends Controller
             'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
             'role_id' => $request->input('ref'),  // Récupérer l'ID du rôle du formulaire
         ]);
-    
+
+        // choose email and send email here with password
+        $email = $user->email ? $user->email : $user->email2;
+        Mail::to($email)->send(new UserCreated($user, $request->password, $email));
+
         return redirect()->route('users.list', $locale)->with('success', 'User created successfully.');
     }
     
@@ -730,7 +755,7 @@ class UserController extends Controller
     /**
      * Export users to Excel file
      */
-    public function export() 
+    public function export()
     {
         $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
@@ -779,15 +804,45 @@ class UserController extends Controller
 
         // Create Excel file
         $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
-        
+
         $filename = 'users_' . date('Y-m-d') . '.xlsx';
-        
+
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="' . $filename . '"');
         header('Cache-Control: max-age=0');
 
         $writer->save('php://output');
         exit;
+    }
+
+    public function sendNotification($locale, User $user)
+    {
+        return view('management.users.sendNotification', ['user' => $user]);
+    }
+
+    public function notify(Request $request, $locale, User $user)
+    {
+        $notification_type = $request->notification_type;
+        // Send a friendly reminder to the user
+        $email = $user->email ? $user->email : $user->email2;
+
+        // if not email, thorw an error
+        if (!$email) {
+            return redirect()->route('users.index', [$locale, $request->session()->get('management.users.list.is_temporary')])->with('error', __('app.no_email_found'));
+        }
+
+        switch ($notification_type) {
+            case User::FRIENDLY_REMINDER_NOTIFICATION:
+                $this->sendFriendlyReminder($user, $email);
+                break;
+        }
+
+        return redirect()->route('users.index', [$locale, $request->session()->get('management.users.list.is_temporary')])->with('success', __('app.notification_sent_successfully'));
+    }
+
+    private function sendFriendlyReminder(User $user, $email)
+    {
+        Mail::to($email)->send(new FriendlyReminderMail($user));
     }
 
 }

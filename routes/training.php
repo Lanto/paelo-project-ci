@@ -20,9 +20,11 @@ use App\Http\Controllers\Training\TrainingController;
 use App\Http\Controllers\Training\TrainingCostTypeController;
 use App\Http\Controllers\Training\TrainingLevelController;
 use App\Http\Controllers\Training\TrainingDemandController;
+use App\Http\Controllers\Training\TrainingDemandLevelController;
 use App\Http\Controllers\Training\UserFormController;
 use App\Http\Controllers\Training\UserReportController;
 use App\Http\Controllers\Training\UserTrainingController;
+use App\Models\TrainingDemandLevel;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
@@ -79,26 +81,50 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
 
     Route::prefix('activity')->group(function () 
     {
-        Route::get('/', [ActivityController::class, 'index'])
+        Route::get('/list/{assigned_training_id}', [ActivityController::class, 'index'])
             ->name('activity.list');
-        Route::get('/create', [ActivityController::class, 'create'])
+        Route::get('/create/{assigned_training_id}', [ActivityController::class, 'create'])
             ->name('activity.create');
-        Route::get('/view/{id}', [ActivityController::class, 'view'])
-            ->name('activity.view');
+        Route::get('/complete/{id}', [ActivityController::class, 'complete'])
+            ->name('activity.complete');
         Route::post('/', [ActivityController::class, 'store'])
             ->name('activity.store');
         Route::delete('/{presentiel_id}', [ActivityController::class, 'destroy'])
             ->name('activity.destroy');
+        Route::get('/upload/{id}', [ActivityController::class, 'upload'])
+            ->name('activity.upload');
+        Route::post('/store-upload', [ActivityController::class, 'store_upload'])
+            ->name('activity.upload.store');
+        Route::get('/get-full', [ActivityController::class, 'get'])
+            ->name('activity.get-full');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('activity.get');
     });
 
     Route::prefix('assigned-training')->group(function () 
     {
-        Route::get('/{presentiel_id}/{assigned_training_id}', [AssignedTrainingController::class, 'attestation_remove'])
+        Route::get('/attestation/{presentiel_id}/{assigned_training_id}', [AssignedTrainingController::class, 'attestation_remove'])
             ->name('assigned-training.attestation-remove');
-        Route::post('/', [AssignedTrainingController::class, 'attestation_update'])
+        Route::post('/attestation', [AssignedTrainingController::class, 'attestation_update'])
             ->name('assigned-training.attestation-update');
+        Route::get('/filter', [AssignedTrainingController::class, 'filter'])
+            ->name('assigned-training.filter');
+        Route::get('/result', [AssignedTrainingController::class, 'result'])
+            ->name('assigned-training.result');
+        Route::delete('/', [AssignedTrainingController::class, 'destroy'])
+            ->name('assigned-training.destroy');
+        Route::post('/', [AssignedTrainingController::class, 'store'])
+            ->name('assigned-training.store');
+        Route::get('/upload/{id}', [AssignedTrainingController::class, 'upload'])
+            ->name('assigned-training.upload');
+        Route::post('/store-upload', [AssignedTrainingController::class, 'store_upload'])
+            ->name('assigned-training.upload.store');
+        Route::get('/get-full', [AssignedTrainingController::class, 'get'])
+            ->name('assigned-training.get-full');
+        Route::get('/export-csv', [AssignedTrainingController::class, 'export_csv'])
+            ->name('assigned-training.export-csv');
+        Route::post('/export', [AssignedTrainingController::class, 'export_activity'])
+            ->name('assigned-training.export-activity');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('assigned-training.get');
     });
@@ -159,6 +185,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-form.destroy');
         Route::get('/presentiel/{presentiel_id}/{user_id}', [UserFormController::class, 'edit'])
             ->name('user-form.presentiel');
+        Route::get('/list/{user_id}/{presentiel_id}', [UserFormController::class, 'list'])
+            ->name('user-form.list');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('user-form.get');
     });
@@ -393,10 +421,35 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
     {
         Route::get('/', [TrainingDemandController::class, 'index'])
             ->name('training-demand.list');
+        Route::get('/all-closed', [TrainingDemandController::class, 'closed'])
+            ->name('training-demand.list-closed');
+        Route::get('/create', [TrainingDemandController::class, 'create'])
+            ->name('training-demand.create');
+        Route::get('/view', [TrainingDemandController::class, 'view'])
+            ->name('training-demand.view');
+        Route::get('/edit', [TrainingDemandController::class, 'edit'])
+            ->name('training-demand.edit');
+        Route::post('/close', [TrainingDemandController::class, 'close'])
+            ->name('training-demand.close');
         Route::post('/', [TrainingDemandController::class, 'store'])
             ->name('training-demand.store');
         Route::delete('/', [TrainingDemandController::class, 'destroy'])
             ->name('training-demand.destroy');
+        Route::get('/training-list', [TrainingDemandController::class, 'training_list'])
+            ->name('training-demand.training-list');
+        Route::get('/export/{type}', [TrainingDemandController::class, 'export'])
+            ->name('training-demand.export');
     });
 
+    Route::prefix('training-demand-level')->group(function ()
+    {
+        Route::get('/', [TrainingDemandLevelController::class, 'index'])
+            ->name('training-demand-level.list');
+        Route::get('/create/{level}', [TrainingDemandLevelController::class, 'create'])
+            ->name('training-demand-level.create');
+        Route::post('/', [TrainingDemandLevelController::class, 'store'])
+            ->name('training-demand-level.store');
+        Route::delete('/', [TrainingDemandLevelController::class, 'destroy'])
+            ->name('training-demand-level.destroy');
+    });
 });
