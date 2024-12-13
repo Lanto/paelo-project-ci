@@ -145,6 +145,6 @@ class CalendarController extends Controller
         $data['presentiel'] = $presentiel;
         $data['is_modal'] = true;
 
-        return view('training.presentiel-view-tpl', $data);
+        return view('training.presentiel.view-tpl', $data);
     }
 }

@@ -71,4 +71,7 @@ return [
     "confirmation_close_demand" => "Are you sure you want to close this demand ?",
     "training_demand_entry" => "Training Demand Entry",
     "loading_please_wait" => "Loading please wait ...",
+    "view_training_cost_analysis" => "View Training Cost Analysis",
+    "add_training_cost" => "Add Training Cost",
+    "no_module_selected" => "No module selected",
 ];

@@ -80,4 +80,14 @@ class Presentiel extends Model
     {
         return $this->hasMany(AssignedTraining::class, 'presentiel_id', 'id')->orderBy('id');
     }
+
+    /**
+     * Get the training_costs
+     * 
+     * @return TrainingCost Object
+     */
+    public function training_costs()
+    {
+        return $this->hasMany(TrainingCost::class, 'presentiel_id', 'id')->orderBy('id');
+    }
 }

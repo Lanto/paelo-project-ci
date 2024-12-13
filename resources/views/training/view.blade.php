@@ -220,7 +220,7 @@
 </form>
 
 <!-- Modal dialog select module -->
-<form action="{{ route('training.module.select', $locale) }}" method="POST" id="modal-dialog-select-module-form">
+<form action="{{ route('training.module.duplicate', $locale) }}" method="POST" id="modal-dialog-select-module-form">
     @csrf
     <input type="hidden" name="training_id" value="{{ $training->id }}" />
     <div id="modal-dialog-select-module" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-select-module-label" aria-hidden="true">
@@ -253,7 +253,8 @@
                                 <tr>
                                     <td class="table-reference">
                                         <div class="form-check">
-                                            <input type="checkbox" class="form-check-input module-select" id="module_select_{{ $module->id }}" name="module_id[{{ $module->id }}]" value="{{ $module->id }}" title="{{ $module->name }}" data-bs-toggle="tooltip" {{ in_array($module->id, $module_ids) ? 'checked' : '' }}>
+                                            <!-- <input type="checkbox" class="form-check-input module-select" id="module_select_{{ $module->id }}" name="module_id[{{ $module->id }}]" value="{{ $module->id }}" title="{{ $module->name }}" data-bs-toggle="tooltip" {{ in_array($module->id, $module_ids) ? 'checked' : '' }}> -->
+                                            <input type="checkbox" class="form-check-input module-select" id="module_select_{{ $module->id }}" name="module_id[{{ $module->id }}]" value="{{ $module->id }}" title="{{ $module->name }}" data-bs-toggle="tooltip">
                                         </div>
                                     </td>
                                     <td>{{ $module->name }}</td>

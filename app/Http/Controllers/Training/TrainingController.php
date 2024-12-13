@@ -315,6 +315,81 @@ class TrainingController extends Controller
     }
 
     /**
+     * module_duplicate
+     */
+    public function module_duplicate(Request $request, $locale)
+    {
+        $module_ids = $request->module_id;
+        $training_id = $request->training_id;
+        $training = Training::find($training_id);
+        if ($training) 
+        {
+            $this->check_company($training);
+
+            if ($module_ids)
+            {
+                $modules = Module::whereIn('id', $module_ids)->get();
+                $new_module_ids = [];
+                foreach ($modules as $module)
+                {
+                    $new_module = $module->replicate();
+                    $new_module->save();
+                    $new_module_id = $new_module->id;
+                    $new_module_ids[] = $new_module_id;
+                    foreach ($module->tasks as $task)
+                    {
+                        $new_task = $task->replicate();
+                        $new_task->module_id = $new_module_id;
+                        if (in_array($task->data_type, array('image', 'video')))
+                        {
+                            $new_task->data_path = serialize([]);
+                            $data_path = $this->unserialize($task->data_path);
+                            if (count($data_path))
+                            {
+                                $new_data_path = [];
+                                foreach ($data_path as $key_dp => $val_dp)
+                                {
+                                    $file_info = pathinfo($val_dp);
+                                    $new_path = $file_info['dirname'] . '/' . $file_info['filename'] . '_' . $new_module_id . '.' . $file_info['extension'];
+                                    Storage::copy($val_dp, $new_path);
+                                    $new_data_path[$key_dp] = $new_path;
+                                }
+                                $new_task->data_path = serialize($new_data_path);
+                            }
+                        }
+                        $documents = $this->unserialize($task->documents);
+                        $new_task->documents = serialize([]);
+                        if (count($documents))
+                        {
+                            $new_documents = [];
+                            foreach ($documents as $key_doc => $val_doc)
+                            {
+                                $file_info = pathinfo($val_doc);
+                                $new_path = $file_info['dirname'] . '/' . $file_info['filename'] . '_' . $new_module_id . '.' . $file_info['extension'];
+                                Storage::copy($val_doc, $new_path);
+                                $new_documents[$key_doc] = $new_path;
+                            }
+                            $new_task->documents = serialize($new_documents);
+                        }
+                        $new_task->save();
+                    }
+                    $new_module->trainings()->attach([$training_id]);
+                }
+
+                return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_registered'));
+            }
+            else
+            {
+                return redirect()->route('training.view', [$locale, $training_id])->with('warning', __('message.no_module_selected'));
+            }
+        }
+        else
+        {
+            return redirect()->route('training.index', $locale)->with('error', __('message.error_training_not_found'));
+        }
+    }
+
+    /**
      * delete_file
      */
     public function delete_file(Request $request, $locale, $filename)
