@@ -374,6 +374,42 @@
 
 <script type="text/javascript">
     // Dropzone.autoDiscover = false;
+    $(function() {
+        $("#platform_id").change(function() {
+            var platform_id = $(this).val();
+            if (platform_id == 2) {
+                $("#max_attendancy").removeAttr("disabled");
+                $("#requires_theory").removeAttr("disabled");
+                $("#requires_practice").removeAttr("disabled");
+            } else {
+                $("#max_attendancy").attr("disabled", true);
+                $("#requires_theory").attr("disabled", true);
+                $("#requires_practice").attr("disabled", true);
+            }
+        }).change();
+
+        $("#requires_theory").change(function() {
+            var requires_theory = $(this).val();
+            if (requires_theory == 1) {
+                $("#duration_th").removeAttr("disabled");
+                $("#needs_exam_th").removeAttr("disabled");
+            } else {
+                $("#duration_th").attr("disabled", true);
+                $("#needs_exam_th").attr("disabled", true);
+            }
+        }).change();
+
+        $("#requires_practice").change(function() {
+            var requires_practice = $(this).val();
+            if (requires_practice == 1) {
+                $("#duration_pr").removeAttr("disabled");
+                $("#needs_exam_pr").removeAttr("disabled");
+            } else {
+                $("#duration_pr").attr("disabled", true);
+                $("#needs_exam_pr").attr("disabled", true);
+            }
+        }).change();
+    });
 </script>
 
 @endsection

@@ -35,7 +35,7 @@ class PresentielController extends Controller
             $data['presentiels'][$i] = $presentiel;
         }
 
-        return view('training.presentiel', $data);
+        return view('training.presentiel.index', $data);
     }
 
     /**
@@ -54,7 +54,7 @@ class PresentielController extends Controller
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
         $data['training_locations'] = TrainingLocation::where('company_id', 0)->get();
         
-        return view('training.presentiel-edit', $data);
+        return view('training.presentiel.edit', $data);
     }
 
     /**
@@ -119,7 +119,7 @@ class PresentielController extends Controller
             $data['selected_trainees'][$assign_training->user_id] = $assign_training->user_id;
         }
         
-        return view('training.presentiel-view', $data);
+        return view('training.presentiel.view', $data);
     }
 
     /**
@@ -370,5 +370,22 @@ class PresentielController extends Controller
         {
             return redirect()->route('presentiel.list', $locale)->with('error', __('message.error_deleting'));
         }
+    }
+
+    /**
+     * update_cost
+     */
+    public static function update_cost($presentiel)
+    {
+        $cost = 0;
+        foreach ($presentiel->training_costs as $training_cost)
+        {
+            $cost += $training_cost->cost;
+        }
+        
+        $presentiel->cost = $cost;
+        $presentiel->save();
+
+        return $cost;
     }
 }

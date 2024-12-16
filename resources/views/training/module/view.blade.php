@@ -44,7 +44,11 @@
                             <tr>
                                 <th class="table-reference"></th>
                                 <th class="table-reference">#</th>
-                                <th class="table-reference"><i class="ti ti-layout-sidebar-left-expand fs-6"></i></th>
+                                <th class="table-reference">
+                                    <a href="javascript:void(0)" id="collapse_all">
+                                        <i class="ti ti-layout-sidebar-left-expand fs-6"></i>
+                                    </a>
+                                </th>
                                 <th class="table-reference">
                                     <div class="form-check">
                                         <input type="checkbox" class="form-check-input" id="task_select_all" title="{{ __('app.select_all') }}" data-bs-toggle="tooltip">
@@ -68,7 +72,7 @@
                                 <td class="table-reference drag-handle" style="cursor: move;"><i class="ti ti-arrows-up-down fs-5"></i></td>
                                 <td class="table-reference">{{ $task->id }}</td>
                                 <td class="table-reference">
-                                    <a data-bs-toggle="collapse" data-bs-target="#collapse-task-{{ $task->id }}" aria-expanded="false" aria-controls="collapse-task-{{ $task->id }}">
+                                    <a href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#collapse-task-{{ $task->id }}" aria-expanded="false" aria-controls="collapse-task-{{ $task->id }}">
                                         <i class="ti ti-layout-bottombar-collapse fs-6"></i>
                                     </a>
                                 </td>
@@ -96,7 +100,7 @@
                                 <td></td>
                                 <td></td>
                                 <td colspan="3">
-                                    <img src="test.png">
+                                    <!-- <img src="test.png"> -->
                                     <h5>{{ __('app.question') }}</h5>
                                     <p>{{ $task->question }}</p>
                                     <div class="d-md-flex align-items-center justify-content-between">
@@ -227,6 +231,27 @@
             }
         });
         $("#table#module-task-list tbody").disableSelection();
+
+        $("#collapse_all").click(function() {
+            const $icon = $(this).find('i');
+            const target = $("tr.collapse");
+            target.on('shown.bs.collapse', function() {
+                $icon.removeClass('ti-layout-sidebar-left-expand').addClass('ti-layout-navbar-expand');
+            });
+            target.on('hidden.bs.collapse', function() {
+                $icon.removeClass('ti-layout-navbar-expand').addClass('ti-layout-sidebar-left-expand');
+            });
+
+            if ($icon.hasClass("ti-layout-sidebar-left-expand")) {
+                $('tr.collapse').each(function() {
+                    $(this).collapse('show');
+                });
+            } else {
+                $('tr.collapse').each(function() {
+                    $(this).collapse('hide');
+                });
+            }
+        });
     });
 
     function get_selected_ids() {

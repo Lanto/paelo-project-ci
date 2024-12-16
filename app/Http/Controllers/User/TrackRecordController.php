@@ -205,6 +205,10 @@ class TrackRecordController extends Controller
             $data['progress_bar'] = $progress_bar;
             $data['progress_bar_count'] = "$number / $count";
             
+            $documents = $this->unserialize($task->documents);
+            $data['documents'] = $documents;
+            Session::put('downloads', $documents);
+
             return view('train.exam', $data);
         } 
         else 

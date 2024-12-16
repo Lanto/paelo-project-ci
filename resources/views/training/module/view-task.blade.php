@@ -132,6 +132,45 @@
                 </div>
                 @endif
                 @endif
+                @if ($task->extra_link)
+                <div class="mt-5 fs-3">
+                    <b>{{ __('app.additional_information') }} : </b>
+                    <div class="">
+                        <a href="{{ $task->extra_link }}" target="_blank">{{ $task->extra_link }}</a>
+                    </div>
+                </div>
+                @endif
+                @if ($task->extra_link)
+                <div class="mt-5 fs-3">
+                    <b>{{ __('app.documents') }} : </b>
+                    <div class="{{ $setting->table_div_class }}">
+                        <table class="{{ $setting->table_class }}">
+                            <tbody class="{{ $setting->table_tbody_class }}">
+                                @foreach ($documents as $document_name => $document_path)
+                                @php
+                                $link_path = route('other.download', [$locale, $document_name]);
+                                @endphp
+                                <tr>
+                                    <td>
+                                        <a href="{{ $link_path }}">
+                                            <h5>{{ $document_name }}</h5>
+                                        </a>
+                                    </td>
+                                    <td class="table-actions">
+                                        <a href="{{ $link_path }}" class="text-primary edit">
+                                            <i class="ti ti-download fs-5"></i>
+                                        </a>
+                                        <a href="{{ str_replace('public/', '/storage/', $document_path) }}" target="_blank" class="text-primary edit">
+                                            <i class="ti ti-eye fs-5"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                @endif
                 <div class="form-actions mt-3">
                     <div class="card-body border-top text-center">
                         <a href="{{ route('module.view', [$locale, $module->id, $training->id]) }}" class="btn btn-default ms-6">

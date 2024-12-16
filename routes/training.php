@@ -17,6 +17,7 @@ use App\Http\Controllers\Training\TaskController;
 use App\Http\Controllers\Training\TrainerController;
 use App\Http\Controllers\Training\TrainingCategoryController;
 use App\Http\Controllers\Training\TrainingController;
+use App\Http\Controllers\Training\TrainingCostController;
 use App\Http\Controllers\Training\TrainingCostTypeController;
 use App\Http\Controllers\Training\TrainingLevelController;
 use App\Http\Controllers\Training\TrainingDemandController;
@@ -53,6 +54,18 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('presentiel.destroy-user-form');
         Route::delete('/delete_file/{filename}', [PresentielController::class, 'delete_file'])
             ->name('presentiel.file.delete');
+    });
+
+    Route::prefix('training-cost')->group(function () 
+    {
+        Route::get('/', [TrainingCostController::class, 'index'])
+            ->name('training-cost.list');
+        Route::get('/add', [TrainingCostController::class, 'add'])
+            ->name('training-cost.add');
+        Route::post('/', [TrainingCostController::class, 'store'])
+            ->name('training-cost.store');
+        Route::delete('/', [TrainingCostController::class, 'destroy'])
+            ->name('training-cost.destroy');
     });
 
     Route::prefix('assign-groups')->group(function () 
@@ -221,6 +234,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.destroy');
         Route::post('/select', [TrainingController::class, 'module_select'])
             ->name('training.module.select');
+        Route::post('/duplicate', [TrainingController::class, 'module_duplicate'])
+            ->name('training.module.duplicate');
         Route::delete('/delete_file/{filename}', [TrainingController::class, 'delete_file'])
             ->name('training.file.delete');
         Route::post('/disable', [TrainingController::class, 'disable'])

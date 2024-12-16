@@ -1,4 +1,4 @@
-<?php
+<?php 
 
 // lang/en/app.php
 
@@ -388,7 +388,7 @@ return [
     "Supervisor" => "supervisor",
     "Instructor" => "Instructor",
     "the_trainee_can_perform_the_task_autonomously_and_safely" => "The trainee can perform the task autonomously and safely",
-    "the_trainee_has_mastered_the_task" => "The trainee has mastered the task",
+    "the_trainee_has_mastered_the_task" => "The trainee has mastered the task", 
     "comments" => "Comments",
     "i_read_the_task_and_it_is_in_progress" => "I read the task and it is in progress",
     "i_read_the_task" => "I read the task",
@@ -515,7 +515,6 @@ return [
     "completed_date" => "Completed Date",
     "csv" => "CSV",
     "excel" => "Excel",
-    "export" => "Export",
-    "create_users" => "Create Users",
-    "users" => "Users",
+    "amount" => "Amount",
+    "additional_information" => "Additional Information",
 ];

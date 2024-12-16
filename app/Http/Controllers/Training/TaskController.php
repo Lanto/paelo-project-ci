@@ -8,6 +8,7 @@ use App\Models\Module;
 use App\Models\Task;
 use App\Models\Training;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -396,6 +397,10 @@ class TaskController extends Controller
         $data['data_path'] = $data_path;
         $data['data_path_name'] = $data_path_name;
 
+        $documents = $this->unserialize($task->documents);
+        $data['documents'] = $documents;
+        Session::put('downloads', $documents);
+        
         return view('training.module.view-task', $data);
     }
 
