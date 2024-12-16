@@ -13,13 +13,13 @@ return new class extends Migration
     {
         Schema::table('lockouts_devices', function (Blueprint $table) {
             // Suppression des clés étrangères
-            $table->dropForeign(['lockout_id']);
-            $table->dropForeign(['device_id']);
-            $table->dropForeign(['position_operation_id']);
-            $table->dropForeign(['position_cad_id']);
-            $table->dropForeign(['instruction_id']);
-            $table->dropForeign(['mechanism_id']);
-            $table->dropForeign(['note_id']);
+            // $table->dropForeign(['lockout_id']);
+            // $table->dropForeign(['device_id']);
+            // $table->dropForeign(['position_operation_id']);
+            // $table->dropForeign(['position_cad_id']);
+            // $table->dropForeign(['instruction_id']);
+            // $table->dropForeign(['mechanism_id']);
+            // $table->dropForeign(['note_id']);
         });
         Schema::dropIfExists('lockouts_devices');
     }
