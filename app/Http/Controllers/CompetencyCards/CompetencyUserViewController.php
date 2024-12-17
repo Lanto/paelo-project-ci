@@ -1,7 +1,8 @@
 <?php
-namespace App\Http\Controllers\Competency_cards;
+
+namespace App\Http\Controllers\CompetencyCards;
+
 use App\Http\Controllers\Controller;
-use App\Models\Competency;
 use Illuminate\Http\Request;
 
 class CompetencyUserViewController extends Controller

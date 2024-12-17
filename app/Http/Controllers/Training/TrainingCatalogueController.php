@@ -1,6 +1,8 @@
 <?php
+
 namespace App\Http\Controllers\Training;
-namespace App\Http\Controllers;
+
+use App\Http\Controllers\Controller;
 use App\Models\TrainingCatalogue;
 use Illuminate\Http\Request;
 

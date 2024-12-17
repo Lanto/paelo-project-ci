@@ -1,7 +1,6 @@
 <?php
-// app/Http/Controllers/CompetencyUserController.php
 
-namespace App\Http\Controllers\Competency_cards;
+namespace App\Http\Controllers\CompetencyCards;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
