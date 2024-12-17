@@ -420,6 +420,7 @@ return [
         'back_to_list' => 'Retour à la liste',
         'validate' => 'Valider',
         'cancel' => 'Annuler',
-    ]
+    ],
+    'lockout_management' => 'Gestion des consignations',
 
 ];
