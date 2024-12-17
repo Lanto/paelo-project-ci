@@ -17,6 +17,12 @@ return [
             'need_lockpad' => 'Need lockpad',
             'mechanism' => 'Mechanism',
             'position_decad' => 'Position Decad',
+            'energy' => 'Energy',
+            'choose_energy' => 'Choose energy',
+            'choose_position' => 'Choose position',
+            'choose_instruction' => 'Choose instruction',
+            'choose_mechanism' => 'Choose mechanism',
+            'choose_position_decad' => 'Choose position decad',
         ],
     ],
     'table' => [

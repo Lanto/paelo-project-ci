@@ -36,7 +36,7 @@ class PositionsController extends Controller
         ]);
 
         if($validatedData) {
-            $validatedData['company'] = auth()->user()->company->id;
+            $validatedData['company_id'] = auth()->user()->company->id;
 
             Positions::create($validatedData);
         }

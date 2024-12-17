@@ -8,7 +8,7 @@ trait ModelForCompanyTrait
     {
         return $query
             ->select($columns)
-            ->where('company', auth()->user()->company_id)
+            ->where('company_id', auth()->user()->company_id)
             ->latest()
             ->get();
     }
