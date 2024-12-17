@@ -36,3 +36,13 @@ Lorsque demandé :
 ## 5. Vider le cache de l'application
 >php artisan cache:clear
 
+## 6. Lancer les migrations
+>php artisan migrate
+
+## 7. Lancer les seeders
+>php artisan db:seed --class=CustomClassSeeder
+
+## 8. Permissions sur les fichiers
+>chmod -R 755 storage/app/lockouts/
+
+
