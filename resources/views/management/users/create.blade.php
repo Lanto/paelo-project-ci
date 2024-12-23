@@ -514,12 +514,12 @@
 
                                     <p class="help-block help-block-error"></p>
                                 </div>
-                                <div class="form-group field-users-companyid">
+                                {{-- <div class="form-group field-users-companyid">
 
-                                    <input type="hidden" id="users-companyid" class="form-control" name="company_id" value="19">
+                                    <input type="hidden" id="users-companyid" class="form-control" name="company_id" value="">
 
                                     <p class="help-block help-block-error"></p>
-                                </div>
+                                </div> --}}
                             </div>
                         </div>
 

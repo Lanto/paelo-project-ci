@@ -7,6 +7,8 @@
     "require": {
         "php": "^8.2",
         "barryvdh/laravel-snappy": "^1.0",
+        "endroid/qr-code": "^6.0",
+        "endroid/qr-code-bundle": "*",
         "h4cc/wkhtmltoimage-amd64": "0.12.x",
         "h4cc/wkhtmltopdf-amd64": "0.12.x",
         "laravel/framework": "^11.0",
@@ -66,7 +68,8 @@
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "php-http/discovery": true
+            "php-http/discovery": true,
+            "endroid/installer": true
         }
     },
     "minimum-stability": "stable",

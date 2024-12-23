@@ -80,7 +80,7 @@
         position: sticky;
         top: 0;
         left: 0;
-        z-index: 1000;
+        z-index: 10000;
         background-color: #fff;
         padding: 12px;
         border: 1px solid #e9ecef;
@@ -144,7 +144,7 @@
                         <tr>
                             <th class="sticky-search-button">#</th>
                             <th class="sticky-search-button">{{ __('users.actions') }}</th>
-                           <!-- <th>{{ __('users.id_matricule_num') }}</th> !-->
+                            <th>{{ __('users.id_matricule_num') }}</th>
                             <th>{{ __('users.first_name') }}</th>
                             <th>{{ __('users.last_name') }}</th>
                             <th>{{ __('users.username') }}</th>
@@ -176,6 +176,7 @@
                         <tr class="no-sort">
                             <th><input type="text" class="form-control" placeholder="Rechercher..."></th>
                             <th></th> <!-- Vide pour la colonne actions -->
+                            <th><input type="text" class="form-control" placeholder="matricule"></th>
                             <th><input type="text" class="form-control" placeholder="prénom"></th>
                             <th><input type="text" class="form-control" placeholder="nom"></th>
                             <th><input type="text" class="form-control" placeholder="nom d'utilisateur"></th>
@@ -260,9 +261,10 @@
                                 @endif
                             </td>
                             <!--<td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->ref }}</a></td>!-->
-                            <td>{{ $user->fname }}</td>
-                            <td>{{ $user->lname }}</td>
-                            <td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->username }}</a></td>
+                            <td class="sticky-search-button">{{ $user->uid }}</td>
+                            <td class="sticky-search-button">{{ $user->fname }}</td>
+                            <td class="sticky-search-button">{{ $user->lname }}</td>
+                            <td ><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->username }}</a></td>
                             <td>{{ $user->dateofbirth }}</td>
                             <td>{{ optional($user->place_of_birth)->name }}</td>
                             <td>{{ $user->person_id }}</td>
@@ -284,7 +286,7 @@
                             <td><span class="badge {{ $user->is_adminreq == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_adminreq == 1 ? 'Yes' : 'No' }}</span></td>
                             <td><span class="badge {{ $user->minority == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->minority == 1 ? 'Yes' : 'No' }}</span></td>
                             <td>{{ $user->job_status  }}</td>
-                            <td><span class="badge {{ $user->status == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->status == 1 ? 'Active' : 'Inactive' }}</span></td>
+                            <td><span class="badge {{ $user->status == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->status == 1 ? 'Yes' : 'No' }}</span></td>
                             <td>{{ $user->last_login_at }}</td>
                             <td>{{ $user->id }}</td>
                         </tr>
