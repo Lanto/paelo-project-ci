@@ -23,6 +23,9 @@ use App\Models\UserTraining;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
+use App\Models\LiveReading;
+use App\Models\User;
+use App\Models\Groups;
 
 class TrainingController extends Controller
 {
@@ -528,5 +531,144 @@ class TrainingController extends Controller
         }
 
         return $track_record;
+    }
+
+    public function live_reading($locale)
+    {
+        $data = [];
+        $request = request();
+        $data['category'] = Category::whereIn('id', [1, 2])->get();
+
+        if($request->isMethod('post')) {
+            $category_id = $request->input('category_id');
+            $training_id = $request->input('training_id');
+            return redirect()->route('trainings.select-trainee', [
+                'locale' => $locale,
+                'category_id' => $category_id,
+                'training_id' => $training_id
+            ]);
+        }
+        return view('training.live_reading', compact('data'));
+    }
+
+    public function get_by_category($locale, $category_id)
+    {
+        $trainings = Training::where('category_id', $category_id)->get();
+        return response()->json($trainings);
+    }
+
+    public function select_trainee($locale, $category_id, $training_id)
+    {
+        $request = request();
+        $search = null;
+        $depId = null;
+        $subdepId = null;
+        $locId = null;
+        $liveMembers = [];
+
+        if ($request->isMethod('post')) {
+            $search = $request->input('search');
+            $depId = $request->input('departments');
+            $subdepId = $request->input('subdepartments'); 
+            $locId = $request->input('locations');
+            $liveMembers = $request->input('live_members', []);
+
+            if ($request->has('proceed') && (!empty($liveMembers))) {
+                $history = new LiveReading();
+                $history->training_id = $training_id;
+                $history->user_id = auth()->id();
+                $history->start_time = now();
+                $history->status = 'in_progress';
+                $history->save();
+
+                foreach ($liveMembers as $memberId) {
+                    $participant = new LiveReading();
+                    $participant->training_id = $training_id;
+                    $participant->user_id = $memberId;
+                    $participant->start_time = now();
+                    $participant->status = 'in_progress';
+                    $participant->save();
+                }
+
+                return redirect()->route('trainings.start', [
+                    'locale' => $locale,
+                    'training_id' => $training_id,
+                    'history_id' => $history->id
+                ]);
+            }
+        }
+
+        $users = User::where('company_id', $this->company->id)
+            ->where('username', '!=', 'admin')
+            ->where('status', '>', 0)
+            ->whereNotIn('id', $liveMembers);
+
+        if ($search) {
+            $users->where(function($query) use ($search) {
+                $query->where('lname', 'like', "%$search%")
+                    ->orWhere('fname', 'like', "%$search%")
+                    ->orWhere('id', $search);
+            });
+        }
+
+        if ($depId) {
+            $users->where('department_id', $depId);
+        }
+        if ($subdepId) {
+            $users->where('subdepartment_id', $subdepId);
+        }
+        if ($locId) {
+            $users->where('location_id', $locId);
+        }
+
+        $availUsers = $users->orderBy('lname')
+            ->orderBy('fname')
+            ->get()
+            ->mapWithKeys(function($user) {
+                $name = $user->lname . ' ' . $user->fname . ' (' . $user->id . ')';
+                if ($user->employee_id) {
+                    $name .= ' [' . str_pad($user->employee_id, 3, "0", STR_PAD_LEFT) . ']';
+                }
+                return [$user->id => $name];
+            })->toArray();
+
+        $members = User::whereIn('id', isset($model->live_members) ? $model->live_members : [])
+            ->where('company_id', $this->company->id)
+            ->get()
+            ->mapWithKeys(function($user) {
+                $name = $user->lname . ' ' . $user->fname . ' (' . $user->id . ')';
+                if ($user->employee_id) {
+                    $name .= ' [' . $user->employee_id . ']';
+                }
+                return [$user->id => $name];
+            })->toArray();
+
+        $userGroups = Groups::where('company_id', $this->company->id)
+            ->get()
+            ->mapWithKeys(function($group) {
+                return [$group->id => $group->name];
+            })->toArray();
+
+        $departments = Department::where('company_id', $this->company->id)
+            ->orderBy('name')
+            ->get();
+            
+        $subdepartments = Subdepartment::where('company_id', $this->company->id)
+            ->orderBy('name')
+            ->get();
+
+        $locations = Location::where('company_id', $this->company->id)
+            ->orderBy('name')
+            ->get();
+
+        return view('training.select_trainee', [
+            'availUsers' => $availUsers,
+            'userGroups' => $userGroups,
+            'members' => $members,
+            'departments' => $departments,
+            'subdepartments' => $subdepartments,
+            'locations' => $locations,
+            'search' => $search
+        ]);
     }
 }

@@ -44,6 +44,11 @@
                                     {{ __('menus.my_profile') }}
                                 </a>
                                 <div class="dropdown-divider"></div>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('users.viewqr', [$locale, auth()->user()->id]) }}">
+                                    <iconify-icon icon="solar:user-linear" class="fs-5 text-primary"></iconify-icon>
+                                    QR Code
+                                </a>
+                                <div class="dropdown-divider"></div>
                                 <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('logout', $locale)}}">
                                     <iconify-icon icon="solar:login-2-linear" class="fs-5 text-primary"></iconify-icon>
                                     {{ __('menus.logout') }}

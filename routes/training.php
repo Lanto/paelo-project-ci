@@ -467,4 +467,15 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
         Route::delete('/', [TrainingDemandLevelController::class, 'destroy'])
             ->name('training-demand-level.destroy');
     });
+
+    Route::prefix('trainings')->group(function () {
+        Route::match(['get', 'post'], '/live_reading', [TrainingController::class, 'live_reading'])
+            ->name('trainings.live_reading');
+
+        Route::get('/get-by-category/{category_id}', [TrainingController::class, 'get_by_category'])
+            ->name('trainings.get-by-category');
+
+        Route::get('/select-trainee/{category_id}/{training_id}', [TrainingController::class, 'select_trainee'])
+            ->name('trainings.select-trainee');
+    });
 });

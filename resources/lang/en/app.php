@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 // lang/en/app.php
 
@@ -388,7 +388,7 @@ return [
     "Supervisor" => "supervisor",
     "Instructor" => "Instructor",
     "the_trainee_can_perform_the_task_autonomously_and_safely" => "The trainee can perform the task autonomously and safely",
-    "the_trainee_has_mastered_the_task" => "The trainee has mastered the task", 
+    "the_trainee_has_mastered_the_task" => "The trainee has mastered the task",
     "comments" => "Comments",
     "i_read_the_task_and_it_is_in_progress" => "I read the task and it is in progress",
     "i_read_the_task" => "I read the task",
@@ -515,6 +515,33 @@ return [
     "completed_date" => "Completed Date",
     "csv" => "CSV",
     "excel" => "Excel",
+    "export" => "Export",
+    "create_users" => "Create Users",
+    "users" => "Users",
+    "reset" => "Reset",
+    "scan_code" => "Scan Code",
+    "department" => "Department",
+    "subdepartment" => "Subdepartment",
+    "location" => "Location",
+    "group" => "Group",
+    "user_group" => "User Group",
+    "user_groups" => "User Groups",
+    "members" => "Members",
+    "available_users" => "Available Users",
+    "users_in_group" => "Users in Group",
+    "select_group" => "Select Group",
+    "select_user_group" => "Select User Group",
+    "select_user_groups" => "Select User Groups",
+    "select_members" => "Select Members",
+    "select_available_users" => "Select Available Users",
+    "select_users_in_group" => "Select Users in Group",
+    "select_department" => "Select Department",
+    "select_subdepartment" => "Select Subdepartment",
+    "select_location" => "Select Location",
+    "select_group" => "Select Group",
+    "show_full_list" => "Show full list",
+    "selected_users" => "Selected Users",
+    "select_group_label" => "Select Group Label",
     "amount" => "Amount",
     "additional_information" => "Additional Information",
     "button" => [
