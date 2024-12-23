@@ -13,7 +13,7 @@
         "h4cc/wkhtmltopdf-amd64": "0.12.x",
         "laravel/framework": "^11.0",
         "laravel/tinker": "^2.9",
-      "phpoffice/phpspreadsheet": "^3.6"
+        "phpoffice/phpspreadsheet": "^3.6"
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.14",
@@ -70,7 +70,6 @@
             "pestphp/pest-plugin": true,
             "php-http/discovery": true,
             "endroid/installer": true
-            "php-http/discovery": true
         },
         "platform": {
             "php": "8.2"
