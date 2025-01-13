@@ -551,5 +551,6 @@ return [
         'back_to_list' => 'Back to list',
         'validate' => 'Validate',
         'cancel' => 'Cancel',
-    ]
+    ],
+    'lockout_management' => 'Lockout Management',
 ];

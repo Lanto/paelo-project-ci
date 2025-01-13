@@ -66,11 +66,11 @@
 
 <div class="row border py-3">
     <div class="col-6 py-0">
-        <label class="form-label mb-0">{{ __('lockouts.label.label.redacted_by') }} :</label>
+        <label class="form-label mb-0">{{ __('lockouts.form.label.redacted_by') }} :</label>
         <div>John Doe</div>
     </div>
     <div class="col-6 py-0">
-        <label class="form-label mb-0">{{ __('lockouts.label.label.redacted_at') }} :</label>
+        <label class="form-label mb-0">{{ __('lockouts.form.label.redacted_at') }} :</label>
         <div>12/12/2024</div>
     </div>
 </div>
