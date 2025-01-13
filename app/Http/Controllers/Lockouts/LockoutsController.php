@@ -119,8 +119,9 @@ class LockoutsController extends Controller
                     }
 
                     $imageName = time() . '_' . $equipment_image->getClientOriginalName();
+
                     $equipment_image->storeAs(Lockouts::STORAGE, $imageName);
-                    $lockout->equipment_image = $imageName;
+                    $validated['equipment_image'] = $imageName;
                 } else {
                     return back()->withErrors(['equipment_image' => 'L\'image de la fiche n\'est pas valide.'])->withInput();
                 }
