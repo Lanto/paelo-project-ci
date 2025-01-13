@@ -133,9 +133,7 @@
 </form>
 
 <script>
-    console.log('we are here');
     function previewImage(input) {
-        console.log('we are here', input);
         const $preview = $('#preview');
         if (input.files && input.files[0]) {
             const reader = new FileReader();
