@@ -27,10 +27,10 @@
         <div class="col-md-6">
             <div class="form-group mb-3">
                 <label for="equipment_image">{{ __('lockouts.form.label.equipment_image') }}</label>
+                <input type="file" class="form-control" id="equipment_image" name="equipment_image" value="{{ $lockout->equipment_image }}" onchange="previewImage(this)">
                 @if ($lockout->equipment_image)
-                    <img src="{{ $lockout->equipment_image }}" alt="Image actuelle" class="img-thumbnail" style="max-width: 100px;">
+                    <img id="preview" src="{{ $lockout->equipment_image }}" alt="Image actuelle" class="img-thumbnail" style="max-width: 200px; margin-top: 10px;">
                 @endif
-                <input type="file" class="form-control" id="equipment_image" name="equipment_image" value="{{ $lockout->equipment_image }}">
                 @error("equipment_image")
                 <div>{{ $message }}</div>
                 @enderror
@@ -134,3 +134,20 @@
         </div>
     </div>
 </form>
+
+<script>
+    function previewImage(input) {
+        const $preview = $('#preview');
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                $preview.attr('src', e.target.result)
+                       .show();
+            }
+            reader.readAsDataURL(input.files[0]);
+        } else {
+            $preview.attr('src', '#')
+                   .hide();
+        }
+    }
+</script>
