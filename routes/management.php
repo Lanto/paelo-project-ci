@@ -41,6 +41,7 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/login-as/{user_id}', [UserController::class, 'loginAs'])->name('users.loginAs');
         Route::get('/management/users/send-notification/{user}', [UserController::class, 'sendNotification'])->name('users.sendNotification');
         Route::post('/management/users/notify/{user}', [UserController::class, 'notify'])->name('users.notify');
+        Route::post('/management/users/documents/{user}', [UserController::class, 'ExternalTrainingFolder'])->name('users.ExternalTrainingFolder');
     });
 
 

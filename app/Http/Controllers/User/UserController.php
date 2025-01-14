@@ -38,7 +38,9 @@ use App\Models\RList;
 use App\Models\Signer;
 use App\Models\TrainingLevel;
 use App\Models\TrainingResult;
+use App\Models\JobTrainingGroup;
 use App\Models\UsersRoles;
+use App\Models\ExternalTrainingFolder;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -70,7 +72,12 @@ class UserController extends Controller
     {
         $request->session()->put('management.users.list.is_temporary', $is_temporary);
 
-        $users = User::all();
+        $users = User::all(); $job_training_groups = JobTrainingGroup::where('company_id', $this->company->id)->get();
+        $data['job_training_groups'] = $job_training_groups;
+
+        $categories = Category::where('id', '<=', 6)->get();
+        $data['categories'] = $categories;
+
         return view('management.users.list', compact('users'));
     }
 
@@ -100,10 +107,12 @@ class UserController extends Controller
         $jobs = Work::all();
         $rols = Role::all();
         $langues = Langs::all();
+        $documents = ExternalTrainingFolder::where('user_id', $id)->get();
         // $trainings = $training_name = Training::where('company_id', $this->company->id)->get();
         $is_temporary = $request->session()->get('management.users.list.is_temporary');
         $data = array();
-
+        $job_training_groups = JobTrainingGroup::where('company_id', $this->company->id)->get();
+        $data['job_training_groups'] = $job_training_groups;
         $trainers = Trainer::where('company_id', $this->company->id)->get();
         $trainer_ids = [];
         foreach ($trainers as $trainer) {
@@ -114,8 +123,6 @@ class UserController extends Controller
         $trainer_users = User::where('company_id', $this->company->id)->whereNotIn('id', $trainer_ids)->get();
         $data['trainer_users'] = $trainer_users;
         //TRAINING AFFICHAGE
-        $data = array();
-
         $categories = Category::where('id', '<=', 6)->get();
         foreach ($categories as $category) {
             $data['training_' . $category->id] = array();
@@ -196,7 +203,7 @@ class UserController extends Controller
             'trainers',
             // 'trainings',
             // 'training_name',
-            'competencies', 'competencyUsers', 'services', 'users'
+            'competencies', 'competencyUsers', 'services', 'users','job_training_groups','documents'
         ));
     }
 
@@ -844,5 +851,28 @@ class UserController extends Controller
     {
         Mail::to($email)->send(new FriendlyReminderMail($user));
     }
+
+    public function ExternalTrainingFolder(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'description' => 'nullable|string|max:64',
+            'filetype' => 'required|mimes:pdf,docx,doc|max:50000',
+        ]);
+        // Sauvegarde du fichier
+        $filename = $request->file('filetype')->getClientOriginalName();
+        $path = $request->file('filetype')->storeAs('documents', $filename, 'public');
+    
+        $folders = new ExternalTrainingFolder();
+        $folders->user_id = $validated['user_id'];
+        $folders->description = $validated['description'];
+        $folders->filename = $filename;
+        $folders->filetype = $path;
+        $folders->save();
+    
+        return redirect()->back()->with('success', 'Document sauvegardé avec succès.');
+    
+    }
+    
 
 }

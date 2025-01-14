@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\Training\ActivityController;
@@ -15,6 +16,8 @@ use App\Http\Controllers\Training\PresentielController;
 use App\Http\Controllers\Training\ReportController;
 use App\Http\Controllers\Training\TaskController;
 use App\Http\Controllers\Training\TrainerController;
+use App\Http\Controllers\Training\LiveReadingController;
+use App\Http\Controllers\Training\StatisticController;
 use App\Http\Controllers\Training\TrainingCategoryController;
 use App\Http\Controllers\Training\TrainingController;
 use App\Http\Controllers\Training\TrainingCostController;
@@ -22,7 +25,11 @@ use App\Http\Controllers\Training\TrainingCostTypeController;
 use App\Http\Controllers\Training\TrainingLevelController;
 use App\Http\Controllers\Training\TrainingDemandController;
 use App\Http\Controllers\Training\TrainingDemandLevelController;
+use App\Http\Controllers\Training\TrainingGroupController;
+use App\Http\Controllers\Training\TrainingReportController;
+use App\Http\Controllers\Training\TrainingSubReportController;
 use App\Http\Controllers\Training\UserFormController;
+use App\Http\Controllers\Training\UserGroupController;
 use App\Http\Controllers\Training\UserReportController;
 use App\Http\Controllers\Training\UserTrainingController;
 use App\Models\TrainingDemandLevel;
@@ -414,6 +421,18 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-level.get');
     });
 
+    Route::prefix('/trainings/live_reading')->group(function () 
+    {
+        Route::get('/', [LiveReadingController::class, 'index'])
+            ->name('training-live-reading.index');
+        Route::post('/', [LiveReadingController::class, 'store'])
+            ->name('training-live-reading.store');
+        Route::delete('/', [LiveReadingController::class, 'destroy'])
+            ->name('training-live-reading.destroy');
+        Route::get('/get', [AppController::class, 'get_object'])
+            ->name('training-live-reading.get');
+    });
+
     Route::prefix('job-training')->group(function () 
     {
         Route::get('/', [JobTrainingController::class, 'index'])
@@ -467,4 +486,91 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
         Route::delete('/', [TrainingDemandLevelController::class, 'destroy'])
             ->name('training-demand-level.destroy');
     });
+
+    Route::prefix('training-group')->group(function ()
+    {
+        Route::get('/', [TrainingGroupController::class, 'index'])
+            ->name('training-group.list');
+        Route::get('/create', [TrainingGroupController::class, 'create'])
+            ->name('training-group.create');
+        Route::get('/copy', [TrainingGroupController::class, 'copy'])
+            ->name('training-group.copy');
+        Route::post('/', [TrainingGroupController::class, 'store'])
+            ->name('training-group.store');
+        Route::delete('/', [TrainingGroupController::class, 'destroy'])
+            ->name('training-group.destroy');
+        Route::get('/view/{id}', [TrainingGroupController::class, 'view'])
+            ->name('training-group.view');
+        Route::post('/select', [TrainingGroupController::class, 'training_select'])
+            ->name('training-group.training.select');
+        Route::delete('/detach/{id}', [TrainingGroupController::class, 'training_detach'])
+            ->name('training-group.training.detach');
+        Route::get('/get', [AppController::class, 'get_object'])
+            ->name('training-group.get');
+    });
+
+    Route::prefix('user-group')->group(function ()
+    {
+        Route::get('/', [UserGroupController::class, 'index'])
+            ->name('user-group.list');
+        Route::post('/', [UserGroupController::class, 'store'])
+            ->name('user-group.store');
+        Route::delete('/', [UserGroupController::class, 'destroy'])
+            ->name('user-group.destroy');
+        Route::get('/view/{id}', [UserGroupController::class, 'view'])
+            ->name('user-group.view');
+        Route::post('/users', [UserGroupController::class, 'store_users'])
+            ->name('user-group.store-users');
+        Route::get('/get', [AppController::class, 'get_object'])
+            ->name('user-group.get');
+    });
+
+    Route::prefix('training-report')->group(function () 
+    {
+        Route::get('/', [TrainingReportController::class, 'index'])
+            ->name('training-report.list');
+        Route::get('/view/{id}', [TrainingReportController::class, 'view'])
+            ->name('training-report.view');
+        Route::get('/create', [TrainingReportController::class, 'create'])
+            ->name('training-report.create');
+        Route::get('/edit/{id}', [TrainingReportController::class, 'edit'])
+            ->name('training-report.edit');
+        Route::post('/', [TrainingReportController::class, 'store'])
+            ->name('training-report.store');
+        Route::delete('/', [TrainingReportController::class, 'destroy'])
+            ->name('training-report.destroy');
+        Route::get('/generate/{id}', [TrainingReportController::class, 'generate'])
+            ->name('training-report.generate');
+    });
+
+    Route::prefix('training-subreport')->group(function () 
+    {
+        Route::get('/create/{training_report_id}', [TrainingSubReportController::class, 'create'])
+            ->name('training-subreport.create');
+        Route::get('/edit/{id}', [TrainingSubReportController::class, 'edit'])
+            ->name('training-subreport.edit');
+        Route::post('/', [TrainingSubReportController::class, 'store'])
+            ->name('training-subreport.store');
+        Route::delete('/', [TrainingSubReportController::class, 'destroy'])
+            ->name('training-subreport.destroy');
+        Route::post('/order', [TrainingSubReportController::class, 'update_order'])
+            ->name('training-subreport.update.order');
+    });
+
+    Route::get('/users/counter', [StatisticController::class, 'counter'])
+        ->name('statistic.users.counter');
+    Route::get('/users/counter/result', [StatisticController::class, 'counter_result'])
+        ->name('statistic.users.counter.result');
+    Route::get('/users/counter/export', [StatisticController::class, 'counter_export'])
+        ->name('statistic.users.counter.export');
+    Route::get('/users/stats', [StatisticController::class, 'stats'])
+        ->name('statistic.users.stats');
+    Route::get('/user-training/result', [StatisticController::class, 'user_training_result'])
+        ->name('statistic.user-training.result');
+    Route::get('/user-training/export', [StatisticController::class, 'user_training_export'])
+        ->name('statistic.user-training.export');
+    Route::get('training-group/export', [StatisticController::class, 'training_group_export'])
+        ->name('statistic.training-group.export');
+    Route::get('/job-training/export', [StatisticController::class, 'job_training_export'])
+        ->name('statistic.job-training.export');
 });

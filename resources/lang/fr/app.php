@@ -413,5 +413,8 @@ return [
     "login_as_user" => "Se connecter en tant qu'utilisateur",
     "generate_matricule_id_success" => "ID de matricule généré avec succès",
     "generate_matricule_id_error" => "Erreur lors de la génération de l'ID de matricule",
+    "not_available" => "Pas disponible",
+    "external_file" => "Fichier externe",
+    "duplicate" => "Dupliquer",
 
 ];
