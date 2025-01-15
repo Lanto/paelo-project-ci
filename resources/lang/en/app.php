@@ -3,6 +3,14 @@
 // lang/en/app.php
 
 return [
+    "button" => [
+        'add' => 'Add',
+        'edit' => 'Edit',
+        'delete' => 'Delete',
+        'back_to_list' => 'Back to list',
+        'validate' => 'Validate',
+        'cancel' => 'Cancel',
+    ],
     "training" => "Training Course",
     "trainings" => "Trainings Courses",
     "name" => "Name",
