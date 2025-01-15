@@ -11,7 +11,7 @@ use App\Models\Supervisor;
 use App\Models\UserTraining;
 use App\Models\TrainingService;
 use App\Models\User;
-use App\Models\Competency; 
+use App\Models\Competency;
 use App\Models\PlaceOfBirth;
 use App\Models\Company;
 use App\Models\Trainer;
@@ -38,7 +38,9 @@ use App\Models\RList;
 use App\Models\Signer;
 use App\Models\TrainingLevel;
 use App\Models\TrainingResult;
+use App\Models\JobTrainingGroup;
 use App\Models\UsersRoles;
+use App\Models\ExternalTrainingFolder;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -62,7 +64,7 @@ class UserController extends Controller
     {
         $users = User::all();
         return view('management.users.list', compact('users'));
-    
+
     }
 
     /**
@@ -72,7 +74,12 @@ class UserController extends Controller
     {
         $request->session()->put('management.users.list.is_temporary', $is_temporary);
 
-        $users = User::all();
+        $users = User::all(); $job_training_groups = JobTrainingGroup::where('company_id', $this->company->id)->get();
+        $data['job_training_groups'] = $job_training_groups;
+
+        $categories = Category::where('id', '<=', 6)->get();
+        $data['categories'] = $categories;
+
         return view('management.users.list', compact('users'));
     }
 
@@ -102,10 +109,12 @@ class UserController extends Controller
         $jobs = Work::all();
         $rols = Role::all();
         $langues = Langs::all();
+        $documents = ExternalTrainingFolder::where('user_id', $id)->get();
         // $trainings = $training_name = Training::where('company_id', $this->company->id)->get();
         $is_temporary = $request->session()->get('management.users.list.is_temporary');
         $data = array();
-
+        $job_training_groups = JobTrainingGroup::where('company_id', $this->company->id)->get();
+        $data['job_training_groups'] = $job_training_groups;
         $trainers = Trainer::where('company_id', $this->company->id)->get();
         $trainer_ids = [];
         foreach ($trainers as $trainer) {
@@ -116,8 +125,6 @@ class UserController extends Controller
         $trainer_users = User::where('company_id', $this->company->id)->whereNotIn('id', $trainer_ids)->get();
         $data['trainer_users'] = $trainer_users;
         //TRAINING AFFICHAGE
-        $data = array();
-
         $categories = Category::where('id', '<=', 6)->get();
         foreach ($categories as $category) {
             $data['training_' . $category->id] = array();
@@ -178,7 +185,7 @@ class UserController extends Controller
         }
         $data['user_reports'] = $user->user_reports;
         $data['is_assign'] = false;
-        
+
         return view('management.users.view', $data, compact(
             'user',
             'langues',
@@ -198,7 +205,12 @@ class UserController extends Controller
             'trainers',
             // 'trainings',
             // 'training_name',
-            'competencies', 'competencyUsers', 'services', 'users'
+            'competencies',
+            'competencyUsers',
+            'services',
+            'users',
+            'job_training_groups',
+            'documents'
         ));
     }
 
@@ -259,7 +271,7 @@ class UserController extends Controller
             'lang' => 'nullable|string|max:2',
             'email' => 'nullable|string|max:64',
             'email2' => 'nullable|string|max:64',
-            // 'company_id' => 'nullable|string|max:64',
+            'company_id' => 'nullable|string|max:64',
             'department_id' => 'nullable|string|max:64',
             'datestart' => 'nullable|string|max:64',
             'datestop' => 'nullable|string|max:64',
@@ -314,10 +326,9 @@ class UserController extends Controller
             $filepath = current($file_paths);
             $validatedData['avatar'] = $filepath;
         }
-    
+
         $validatedData['ref'] = hash('sha256', $validatedData['username'] . '-' . $validatedData['company_id']);
-        $validatedData['company_id'] = auth()->user()->company_id;
-    
+
         // Créer l'utilisateur et obtenir son ID
         $user = User::create($validatedData);
 
@@ -326,7 +337,7 @@ class UserController extends Controller
             $matricule->counter = $matricule->counter + 1;
             $matricule->save();
         }
-    
+
         // Insérer l'entrée dans la table user_role
         UsersRoles::create([
             'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
@@ -339,7 +350,7 @@ class UserController extends Controller
 
         return redirect()->route('users.list', $locale)->with('success', 'User created successfully.');
     }
-    
+
     /**
      * Show the form for editing the specified user.
      */
@@ -455,7 +466,7 @@ class UserController extends Controller
             ->select('users.id', 'users.fname', 'users.lname')
             ->get();
 
-            
+
 
         $utr = $userTrainingID;
         $alreadyAssigned = [];
@@ -546,7 +557,7 @@ class UserController extends Controller
         $model = $modelAll->filter(function ($m) use ($alreadyAssigned) {
             return !in_array($m->user_id, $alreadyAssigned);
         });
-        
+
 
         return view('management.users.select', ['model' => $model, 'role' => $role, 'userID' => $userID, 'userTrainingID' => $userTrainingID]);
 
@@ -564,25 +575,25 @@ class UserController extends Controller
          $isTrainee = false;
          $isContractor = false;
          $isTrainer = false;
- 
+
          if($connected_user->role_user->role_id == 2){
              $isSupervisor = true;
          }
-         if($connected_user->role_user->role_id == 3){  
+         if($connected_user->role_user->role_id == 3){
              $isInstructor = true;
          }
          if($connected_user->role_user->role_id == 1){
              $isSuper_trainer = true;
          }
- 
+
          if($connected_user->role_user->role_id == 4){
              $isTrainee = true;
          }
- 
+
          if($connected_user->role_user->role_id == 5){
              $isTrainer = true;
          }
- 
+
          if($connected_user->role_user->role_id == 6){
              $isContractor = true;
          }
@@ -630,7 +641,7 @@ class UserController extends Controller
             ->where('user_training.user_id', $trainee_id)
             ->where('user_training.category_id', '!=', 3)
             ->get();
-    
+
         $supervisors = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
             ->where('user_training.user_id', $trainee_id)
             ->where('supervisors.user_id', auth()->user()->id)
@@ -691,7 +702,7 @@ class UserController extends Controller
             'supervisors' => $supervisors,
             'instructors' => $instructors,
             'Othertrainings' => $Othertrainings,
-            
+
         ]);
     }
 
@@ -703,9 +714,9 @@ class UserController extends Controller
                      ->where('user_training_id', $user_training_id)
                      ->delete();
         } else if ($role === 'instructor') {
-            // Delete instructor record 
+            // Delete instructor record
             Instructor::where('user_id', $user_id)
-                     ->where('user_training_id', $user_training_id)                     
+                     ->where('user_training_id', $user_training_id)
                      ->delete();
         }
 
@@ -718,16 +729,16 @@ class UserController extends Controller
             // First set all supervisors for this training to not prime
             Supervisor::where('user_training_id', $user_training_id)
                      ->update(['prime' => false]);
-            
+
             // Then set the selected supervisor as prime
             Supervisor::where('user_id', $user_id)
                      ->where('user_training_id', $user_training_id)
                      ->update(['prime' => true]);
         } else if ($role === 'instructor') {
-            // First set all instructors for this training to not prime 
+            // First set all instructors for this training to not prime
             Instructor::where('user_training_id', $user_training_id)
                      ->update(['prime' => false]);
-            
+
             // Then set the selected instructor as prime
             Instructor::where('user_id', $user_id)
                      ->where('user_training_id', $user_training_id)
@@ -740,7 +751,7 @@ class UserController extends Controller
     public function loginAs(Request $request, $locale, $user_id)
     {
         // Store original user id in session
-        session(['original_user_id' => auth()->id()]);        
+        session(['original_user_id' => auth()->id()]);
 
         // Login as the requested user
         Auth::loginUsingId($user_id);
@@ -848,6 +859,29 @@ class UserController extends Controller
         Mail::to($email)->send(new FriendlyReminderMail($user));
     }
 
+    public function ExternalTrainingFolder(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'description' => 'nullable|string|max:64',
+            'filetype' => 'required|mimes:pdf,docx,doc|max:50000',
+        ]);
+        // Sauvegarde du fichier
+        $filename = $request->file('filetype')->getClientOriginalName();
+        $path = $request->file('filetype')->storeAs('documents', $filename, 'public');
+
+        $folders = new ExternalTrainingFolder();
+        $folders->user_id = $validated['user_id'];
+        $folders->description = $validated['description'];
+        $folders->filename = $filename;
+        $folders->filetype = $path;
+        $folders->save();
+
+        return redirect()->back()->with('success', 'Document sauvegardé avec succès.');
+
+    }
+
+
     /**
      * View QR code for a user
      */
@@ -863,14 +897,14 @@ class UserController extends Controller
         } else {
             $code = $user->id . '_' . str_replace($a, $b, $user->lname) . ', ' . str_replace($a, $b, $user->fname);
         }
-        
+
         $writer = new \Endroid\QrCode\Writer\PngWriter();
-    
+
         // Create QR code
         $qrCode = new \Endroid\QrCode\QrCode($code);
-    
+
         $result = $writer->write($qrCode);
-        
+
         return view('management.users.viewqr', [
             'qrCode' => $result,
             'id' => $id,

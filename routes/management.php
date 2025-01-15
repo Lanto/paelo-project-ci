@@ -42,6 +42,7 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/send-notification/{user}', [UserController::class, 'sendNotification'])->name('users.sendNotification');
         Route::post('/management/users/notify/{user}', [UserController::class, 'notify'])->name('users.notify');
         Route::get('/management/users/viewqr/{id}', [UserController::class, 'viewQr'])->name('users.viewqr');
+        Route::post('/management/users/documents/{user}', [UserController::class, 'ExternalTrainingFolder'])->name('users.ExternalTrainingFolder');
     });
 
 
@@ -162,7 +163,7 @@ Route::middleware('auth', 'access')->group(function () {
         Route::delete('/management/competency_cards/competency/{id}', [CompetencyCardsController::class, 'destroy'])->name('competency.destroy');
         Route::get('/management/competency_cards/competencyuser', [CompetencyCardsController::class, 'createusercompetency'])->name('competency.createusercompetency');
     });
-    
+
     // competency_user
     Route::prefix('{locale}')->group(function () {
         Route::get('/management/competency_cards/competency_user/list', [CompetencyUserController::class, 'list'])->name('competencyuser.list');

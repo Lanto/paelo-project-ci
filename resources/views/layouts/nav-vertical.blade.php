@@ -5,6 +5,11 @@
     $menus_active = $menus['menus_active'];
 @endphp
 <!-- Sidebar Start -->
+<style>
+    .index {
+        z-index: 1001;
+    }
+</style>
 <aside class="left-sidebar with-vertical">
     <!-- ---------------------------------- -->
     <!-- Start Vertical Layout Sidebar -->

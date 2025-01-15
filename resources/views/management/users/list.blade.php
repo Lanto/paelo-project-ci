@@ -5,7 +5,7 @@
     /* General page styles */
     .main-content {
         padding: 2rem;
-        background-color: #f8f9fa;
+        /* background-color: #f8f9fa;*/
     }
 
     /* Header styles */
@@ -23,7 +23,7 @@
 
     .btn:hover {
         transform: translateY(-2px);
-        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
     }
 
     .btn-primary {
@@ -41,14 +41,14 @@
         overflow-x: auto;
         margin: 1rem 0;
         border-radius: 8px;
-        box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
     }
 
     .card {
         border: none;
         border-radius: 12px;
-        box-shadow: 0 0 25px rgba(0,0,0,0.05);
-        background: #fff;
+        box-shadow: 0 0 25px rgba(0, 0, 0, 0.05);
+        /*background: #fff;*/
     }
 
     table {
@@ -57,7 +57,8 @@
         width: 100%;
     }
 
-    th, td {
+    th,
+    td {
         padding: 12px 16px;
         border: 1px solid #e9ecef;
         text-align: left;
@@ -80,11 +81,11 @@
         position: sticky;
         top: 0;
         left: 0;
-        z-index: 10000;
+        z-index: 1000;
         background-color: #fff;
         padding: 12px;
         border: 1px solid #e9ecef;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     }
 
     /* Form control styles */
@@ -144,7 +145,7 @@
                         <tr>
                             <th class="sticky-search-button">#</th>
                             <th class="sticky-search-button">{{ __('users.actions') }}</th>
-                            <th>{{ __('users.id_matricule_num') }}</th>
+                            <!-- <th>{{ __('users.id_matricule_num') }}</th> !-->
                             <th>{{ __('users.first_name') }}</th>
                             <th>{{ __('users.last_name') }}</th>
                             <th>{{ __('users.username') }}</th>
@@ -176,7 +177,6 @@
                         <tr class="no-sort">
                             <th><input type="text" class="form-control" placeholder="Rechercher..."></th>
                             <th></th> <!-- Vide pour la colonne actions -->
-                            <th><input type="text" class="form-control" placeholder="matricule"></th>
                             <th><input type="text" class="form-control" placeholder="prénom"></th>
                             <th><input type="text" class="form-control" placeholder="nom"></th>
                             <th><input type="text" class="form-control" placeholder="nom d'utilisateur"></th>
@@ -242,29 +242,34 @@
                             <td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->id }}</a></td>
                             <td class="sticky-search-button">
                                 <a href="{{ route('users.view', [$locale, $user->id]) }}" class="btn icon btn-info" title="View">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
-                                            <path d="M12 4c-4.9 0-8.8 5.1-8.8 6s3.9 6 8.8 6 8.8-5.1 8.8-6-3.9-6-8.8-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z" />
-                                        </svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
+                                        <path d="M12 4c-4.9 0-8.8 5.1-8.8 6s3.9 6 8.8 6 8.8-5.1 8.8-6-3.9-6-8.8-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z" />
+                                    </svg>
                                 </a>
                                 <a href="{{ route('users.edit', [$locale, $user->id]) }}" class="btn icon btn-warning" title="Edit">
-                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
-                                            <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
-                                        </svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
+                                        <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
+                                    </svg>
                                 </a>
                                 <a href="{{ route('users.loginAs', [$locale, $user->id]) }}" class="btn icon btn-success" title="Login As">
-                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M10 11V8l5 4l-5 4v-3H1v-2zm-7.542 4h2.124A8.003 8.003 0 0 0 20 12A8 8 0 0 0 4.582 9H2.458C3.732 4.943 7.522 2 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10c-4.478 0-8.268-2.943-9.542-7"/></svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                                        <path fill="currentColor" d="M10 11V8l5 4l-5 4v-3H1v-2zm-7.542 4h2.124A8.003 8.003 0 0 0 20 12A8 8 0 0 0 4.582 9H2.458C3.732 4.943 7.522 2 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10c-4.478 0-8.268-2.943-9.542-7" />
+                                    </svg>
                                 </a>
                                 @if ($user->email || $user->email)
-                                    <a href="{{ route('users.sendNotification', [$locale, $user]) }}" class="btn icon btn-primary" title="Send Email">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24"><path fill="currentColor" d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6h-5v-1c0-1.1-.9-2-2-2s-2 .9-2 2v1H6V9c0-2.21-1.79-4-4-4S2 6.79 2 9v6h8v7h4v-7h5V9c0-2.21-1.79-4-4-4s-4 1.79-4 4v1h8z"/></svg>
-                                    </a>
+                                <a href="{{ route('users.sendNotification', [$locale, $user]) }}" class="btn icon btn-primary" title="Send Email">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-mail">
+                                        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                        <polyline points="22,6 12,13 2,6"></polyline>
+                                    </svg>
+
+                                </a>
                                 @endif
                             </td>
                             <!--<td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->ref }}</a></td>!-->
-                            <td class="sticky-search-button">{{ $user->uid }}</td>
-                            <td class="sticky-search-button">{{ $user->fname }}</td>
-                            <td class="sticky-search-button">{{ $user->lname }}</td>
-                            <td ><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->username }}</a></td>
+                            <td>{{ $user->fname }}</td>
+                            <td>{{ $user->lname }}</td>
+                            <td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->username }}</a></td>
                             <td>{{ $user->dateofbirth }}</td>
                             <td>{{ optional($user->place_of_birth)->name }}</td>
                             <td>{{ $user->person_id }}</td>
@@ -286,7 +291,7 @@
                             <td><span class="badge {{ $user->is_adminreq == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_adminreq == 1 ? 'Yes' : 'No' }}</span></td>
                             <td><span class="badge {{ $user->minority == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->minority == 1 ? 'Yes' : 'No' }}</span></td>
                             <td>{{ $user->job_status  }}</td>
-                            <td><span class="badge {{ $user->status == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->status == 1 ? 'Yes' : 'No' }}</span></td>
+                            <td><span class="badge {{ $user->status == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->status == 1 ? 'Active' : 'Inactive' }}</span></td>
                             <td>{{ $user->last_login_at }}</td>
                             <td>{{ $user->id }}</td>
                         </tr>
@@ -303,10 +308,10 @@
 <script>
     $(document).ready(function() {
         let table = new DataTable('#default_order');
-        
+
         table.columns().every(function() {
             var column = this;
-            
+
             // Handle both input and select elements
             $('input, select', this.header()).on('keyup change clear', function() {
                 if (column.search() !== this.value) {
