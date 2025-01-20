@@ -193,6 +193,7 @@ class TrainingReportController extends Controller
         $data = $this->data;
 
         $training_report = new TrainingReport();
+        $training_report->recipients = [];
         $data['training_report'] = $training_report;
 
         return view('training.report.edit', $data);

@@ -232,8 +232,8 @@ class StatisticController extends Controller
         $data['count_inactive'] = json_encode(array_values($count_inactive));
         $data['count_temporary'] = json_encode(array_values($count_temporary));
 
-        $data['count_min'] = min($count_total);
-        $data['count_max'] = max($count_total);
+        $data['count_min'] = $count_total ? min($count_total) : 0;
+        $data['count_max'] = $count_total ? max($count_total) : 1;
         $data['days'] = $days;
         $data['average'] = round(($data['count_min'] + $data['count_max']) / 2);
 
