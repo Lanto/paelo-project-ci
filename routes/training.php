@@ -581,7 +581,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
         Route::get('/get-by-category/{category_id}', [TrainingController::class, 'get_by_category'])
             ->name('trainings.get-by-category');
 
-        Route::get('/select-trainee/{category_id}/{training_id}', [TrainingController::class, 'select_trainee'])
+        Route::match(['get', 'post'], '/select-trainee/{category_id}/{training_id}', [TrainingController::class, 'select_trainee'])
             ->name('trainings.select-trainee');
     });
 });

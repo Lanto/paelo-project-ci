@@ -593,7 +593,8 @@ class TrainingController extends Controller
                 return redirect()->route('trainings.start', [
                     'locale' => $locale,
                     'training_id' => $training_id,
-                    'history_id' => $history->id
+                    'history_id' => $history->id,
+                    'category_id' => $category_id
                 ]);
             }
         }
@@ -668,7 +669,10 @@ class TrainingController extends Controller
             'departments' => $departments,
             'subdepartments' => $subdepartments,
             'locations' => $locations,
-            'search' => $search
+            'search' => $search,
+            'category_id' => $category_id,
+            'training_id' => $training_id
         ]);
     }
 }
+

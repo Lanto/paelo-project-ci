@@ -4,136 +4,172 @@
 
 <div class="main-content container-fluid">
     <section class="section">
-        <div class="card shadow-sm">
+        <div class="card shadow">
+            <div class="card-header bg-light py-3">
+                <h4 class="mb-0"><i class="fas fa-users me-2"></i>{{ __('app.live_reading') }}</h4>
+            </div>
             <div class="card-body p-4">
-                <form id="thisForm">
+                
+                <form id="thisForm" method="POST" action="{{ route('trainings.select-trainee', ['locale' => $locale, 'category_id' => $category_id, 'training_id' => $training_id]) }}">
                     @csrf
-                    <div class="row mt-5">
-                        <div class="col-lg-5">
-                            <div class="row g-3">
-                                <div class="col-md-4 px-0">
-                                    <label class="form-label fw-bold">{{ __('app.department') }}</label>
-                                    <select name="departments" id="departments" class="form-select select2">
-                                        <option value="">{{ __('app.select_department') }}</option>
-                                        @foreach($departments as $department)
-                                            <option value="{{ $department->id }}">{{ $department->name }}</option>
-                                        @endforeach
-                                    </select>
+                    <div class="row mt-4">
+                        <div class="col-lg-6">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-header bg-light py-3">
+                                    <h5 class="mb-0"><i class="fas fa-filter me-2"></i>{{ __('app.filters') }}</h5>
                                 </div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-4">
+                                            <label class="form-label fw-bold">{{ __('app.department') }}</label>
+                                            <select name="departments" id="departments" class="form-select select2">
+                                                <option value="">{{ __('app.select_department') }}</option>
+                                                @foreach($departments as $department)
+                                                    <option value="{{ $department->id }}" {{ request('departments') == $department->id ? 'selected' : '' }}>{{ $department->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
 
-                                <div class="col-md-5 px-0">
-                                    <label class="form-label fw-bold">{{ __('app.subdepartment') }}</label>
-                                    <select name="subdepartments" id="subdepartments" class="form-select select2">
-                                        <option value="">{{ __('app.select_subdepartment') }}</option>
-                                        @foreach($subdepartments as $subdepartment)
-                                            <option value="{{ $subdepartment->id }}">{{ $subdepartment->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
+                                        <div class="col-md-5">
+                                            <label class="form-label fw-bold">{{ __('app.subdepartment') }}</label>
+                                            <select name="subdepartments" id="subdepartments" class="form-select select2">
+                                                <option value="">{{ __('app.select_subdepartment') }}</option>
+                                                @foreach($subdepartments as $subdepartment)
+                                                    <option value="{{ $subdepartment->id }}" {{ request('subdepartments') == $subdepartment->id ? 'selected' : '' }}>{{ $subdepartment->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
 
-                                <div class="col-md-3 px-0">
-                                    <label class="form-label fw-bold">{{ __('app.location') }}</label>
-                                    <select name="locations" id="locations" class="form-select select2">
-                                        <option value="">{{ __('app.select_location') }}</option>
-                                        @foreach($locations as $location)
-                                            <option value="{{ $location->id }}">{{ $location->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                            </div>
-
-                            <div class="row mt-3">
-                                <div class="col-md-12 px-0">
-                                    <input type="text" name="search" class="form-control" placeholder="{{ __('app.search') }}" value="{{ $search ?? '' }}">
-                                </div>
-                            </div>
-
-                            <div class="row mt-3">
-                                <div class="col-md-6 text-center">
-                                    <button type="submit" id="search" class="btn btn-primary w-75 shadow-sm" onclick="sendSubmit(this)">
-                                        <i class="fas fa-search me-2"></i>{{ __('app.search') }}
-                                    </button>
-                                </div>
-                                <div class="col-md-6 text-center">
-                                    <button type="submit" id="reset" name="reset" value="reset" class="btn btn-success w-75 shadow-sm" onclick="sendSubmit(this)">
-                                        <i class="fas fa-list me-2"></i>{{ __('app.show_full_list') }}
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div class="row mt-4">
-                                <div class="col-md-12">
-                                    <label class="form-label fw-bold">{{ __('app.available_users') }}</label>
-                                    <div class="mb-2">
-                                        <input type="checkbox" id="selectAllAvailable" onclick="toggleAllAvailable()">
-                                        <label for="selectAllAvailable">Select All</label>
+                                        <div class="col-md-3">
+                                            <label class="form-label fw-bold">{{ __('app.location') }}</label>
+                                            <select name="locations" id="locations" class="form-select select2">
+                                                <option value="">{{ __('app.select_location') }}</option>
+                                                @foreach($locations as $location)
+                                                    <option value="{{ $location->id }}" {{ request('locations') == $location->id ? 'selected' : '' }}>{{ $location->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </div>
                                     </div>
-                                    <select name="available_users[]" id="available_users" class="form-select" multiple style="height:500px" onchange="user_selected()">
-                                        @foreach($availUsers as $id => $name)
+
+                                    <div class="row mt-3">
+                                        <div class="col-12">
+                                            <div class="input-group">
+                                                <span class="input-group-text"><i class="fas fa-search"></i></span>
+                                                <input type="text" name="search" class="form-control" placeholder="{{ __('app.search_by_name_or_family_name_or_matricule_id') }}" value="{{ request('search') }}">
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mt-3">
+                                        <div class="col-md-6">
+                                            <button type="submit" id="search" class="btn btn-primary w-100 shadow-sm">
+                                                <i class="fas fa-search me-2"></i>{{ __('app.search') }}
+                                            </button>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <button type="submit" id="reset" name="reset" value="reset" class="btn btn-outline-secondary w-100 shadow-sm" onclick="resetFilters(event)">
+                                                <i class="fas fa-redo me-2"></i>{{ __('app.reset') }}
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="row mt-4">
+                                        <div class="col-12">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                                <label class="form-label fw-bold mb-0">{{ __('app.available_users') }}</label>
+                                                <div class="form-check">
+                                                    <input type="checkbox" id="selectAllAvailable" class="form-check-input" onclick="toggleAllAvailable()">
+                                                    <label class="form-check-label" for="selectAllAvailable">{{ __('app.select_all_available') }}</label>
+                                                </div>
+                                            </div>
+                                            <div class="list-group border rounded" style="height:400px; overflow-y:auto;">
+                                                @foreach($availUsers as $id => $name)
+                                                    <div class="list-group-item list-group-item-action">
+                                                        <input type="checkbox" name="available_users[]" id="available_user_{{ $id }}" value="{{ $id }}" class="form-check-input me-2" onchange="user_selected()">
+                                                        <label for="available_user_{{ $id }}" class="form-check-label">{{ $name }}</label>
+                                                    </div>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3">
+                            <div class="card shadow-sm text-center h-100">
+                                <div class="card-body d-flex flex-column justify-content-center">
+                                    <div class="mb-4">
+                                        <h5 class="fw-bold text-muted mb-2">{{ __('app.selected_users') }}</h5>
+                                        <h3 id="selected_users" class="text-primary mb-0">0</h3>
+                                    </div>
+
+                                    <button type="button" class="btn btn-success mb-3 shadow-sm" onclick="addParticipant()">
+                                        {{ __('app.add') }} <i class="fas fa-arrow-right ms-2"></i>
+                                    </button>
+                                    
+                                    <button type="button" class="btn btn-danger mb-4 shadow-sm" onclick="removeParticipant()">
+                                        <i class="fas fa-arrow-left me-2"></i>{{ __('app.remove') }}
+                                    </button>
+                                    
+                                    <div id="reader" class="mb-3"></div>
+                                    
+                                    <div class="input-group">
+                                        <span class="input-group-text"><i class="fas fa-qrcode"></i></span>
+                                        <input type="text" name="matriculeID" id="matriculeID" placeholder="{{ __('app.scan_code') }}" class="form-control text-center" autocomplete="off" autofocus>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-3">
+                            <div class="card shadow-sm h-100">
+                                <div class="card-header bg-light py-3">
+                                    <h5 class="mb-0"><i class="fas fa-user-check me-2"></i>{{ __('app.selected_members') }}</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div class="form-check">
+                                            <input type="checkbox" id="selectAllMembers" class="form-check-input" onclick="toggleAllMembers()">
+                                            <label class="form-check-label" for="selectAllMembers">{{ __('app.select_all_members') }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="list-group members-container border rounded" style="height:400px; overflow-y:auto;">
+                                        @foreach($members as $id => $name)
+                                            <div class="list-group-item list-group-item-action">
+                                                <input type="checkbox" name="live_members[]" id="member_{{ $id }}" value="{{ $id }}" class="form-check-input me-2">
+                                                <label for="member_{{ $id }}" class="form-check-label">{{ $name }}</label>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-lg-6 offset-lg-3">
+                            <div class="card shadow-sm">
+                                <div class="card-body">
+                                    <label class="form-label fw-bold">{{ __('app.select_group_label') }}</label>
+                                    <select name="groupID" id="groupID" class="form-select" onchange="groupSelect(this)">
+                                        <option value="">{{ __('app.select') }}</option>
+                                        @foreach($userGroups as $id => $name)
                                             <option value="{{ $id }}">{{ $name }}</option>
                                         @endforeach
                                     </select>
                                 </div>
                             </div>
                         </div>
-
-                        <div class="col-lg-2 text-center">
-                            <div class="mt-5 pt-5">
-                                <h4 class="fw-bold">{{ __('app.selected_users') }}</h4>
-                                <h4 id="selected_users" class="text-primary">0</h4>
-                            </div>
-
-                            <button type="button" class="btn btn-success w-75 mt-4 shadow-sm" onclick="addParticipant()">
-                                {{ __('app.add') }} <i class="fas fa-arrow-right ms-2"></i>
-                            </button>
-                            
-                            <button type="button" class="btn btn-danger w-75 mt-3 shadow-sm" onclick="removeParticipant()">
-                                <i class="fas fa-arrow-left me-2"></i>{{ __('app.remove') }}
-                            </button>
-                            
-                            <div id="reader" class="mt-4 w-100"></div>
-                            
-                            <input type="text" name="matriculeID" id="matriculeID" placeholder="QRCode scanner field" class="form-control text-center mt-3" autocomplete="off" autofocus>
-                        </div>
-
-                        <div class="col-lg-5">
-                            {{-- <label class="form-label fw-bold">{{ __('app.users_in_group') }}: <span id="added_users">{{ count($members) }}</span></label> --}}
-                            <div class="mb-2">
-                                <input type="checkbox" id="selectAllMembers" onclick="toggleAllMembers()">
-                                <label for="selectAllMembers">Select All</label>
-                            </div>
-                            <select name="live_members[]" id="live_members" class="form-select" multiple style="height:660px">
-                                @foreach($members as $id => $name)
-                                    <option value="{{ $id }}">
-                                        <input type="checkbox" id="member_{{ $id }}" class="me-2">
-                                        {{ $name }}
-                                    </option>
-                                @endforeach
-                            </select>
-                        </div>
                     </div>
 
-                    <div class="row mt-5">
-                        <div class="col-lg-6 offset-lg-3">
-                            <div class="form-group">
-                                <label class="form-label fw-bold">{{ __('app.select_group_label') }}</label>
-                                <select name="groupID" id="groupID" class="form-select" onchange="groupSelect(this)">
-                                    <option value="">{{ __('app.select') }}</option>
-                                    @foreach($userGroups as $id => $name)
-                                        <option value="{{ $id }}">{{ $name }}</option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row mt-5 mb-3 text-center">
+                    <div class="row mt-4 mb-3 text-center">
                         <div class="col-12">
-                            <a href="{{ route('trainings.live_reading', ['locale' => app()->getLocale()]) }}" class="btn btn-info me-3 shadow-sm">
-                                <i class="fas fa-arrow-circle-left me-2"></i>{{ __('app.back') }}
+                            <a href="{{ route('trainings.live_reading', ['locale' => app()->getLocale()]) }}" class="btn btn-secondary me-3 shadow-sm">
+                                <i class="fas fa-arrow-left me-2"></i>{{ __('app.back') }}
                             </a>
 
-                            <button type="submit" id="proceed" name="proceed" value="proceed" class="btn btn-success shadow-sm" onclick="sendSubmit(this)">
+                            <button type="submit" id="proceed" name="proceed" value="proceed" class="btn btn-primary shadow-sm" onclick="sendSubmit(this)">
                                 <i class="fas fa-play me-2"></i>{{ __('app.start_live_reading') }}
                             </button>
                         </div>
@@ -198,6 +234,19 @@
                     .select2-container--default .select2-selection--single .select2-selection__arrow {
                         height: 36px !important;
                     }
+
+                    .list-group-item-action:hover {
+                        background-color: #f8f9fa;
+                    }
+
+                    .card {
+                        border: none;
+                        transition: transform 0.2s;
+                    }
+
+                    .card:hover {
+                        transform: translateY(-2px);
+                    }
                 </style>
 
                 <script>
@@ -206,20 +255,20 @@
                     const codeScanner = document.getElementById('matriculeID');
 
                     function toggleAllAvailable() {
-                        let list = document.getElementById('available_users');
+                        let checkboxes = document.getElementsByName('available_users[]');
                         let checked = document.getElementById('selectAllAvailable').checked;
-                        for(let i = 0; i < list.options.length; i++) {
-                            list.options[i].selected = checked;
-                        }
+                        checkboxes.forEach(function(checkbox) {
+                            checkbox.checked = checked;
+                        });
                         user_selected();
                     }
 
                     function toggleAllMembers() {
-                        let list = document.getElementById('live_members');
+                        let checkboxes = document.getElementsByName('live_members[]');
                         let checked = document.getElementById('selectAllMembers').checked;
-                        for(let i = 0; i < list.options.length; i++) {
-                            list.options[i].selected = checked;
-                        }
+                        checkboxes.forEach(function(checkbox) {
+                            checkbox.checked = checked;
+                        });
                     }
 
                     function toast(data, success, duration) {
@@ -232,9 +281,9 @@
 
                     function user_selected(){
                         let selected = 0;
-                        let list = document.getElementsByName('available_users[]');
-                        list.forEach(function(item){
-                            if(item.selected) {
+                        let checkboxes = document.getElementsByName('available_users[]');
+                        checkboxes.forEach(function(checkbox){
+                            if(checkbox.checked) {
                                 selected++;
                             }
                         });
@@ -242,19 +291,17 @@
                     }
 
                     function scanSuccess(data, showToast){
-                        let list = document.getElementById('available_users');
-                        for(let i = 0; i < list.options.length; i++) {
-                            let option = list.options[i];
-                            if(option.value === data) {
-                                option.selected = true;
+                        let checkboxes = document.getElementsByName('available_users[]');
+                        checkboxes.forEach(function(checkbox) {
+                            if(checkbox.value === data) {
+                                checkbox.checked = true;
                                 addParticipant();
                                 if(showToast) {
-                                    toast(option.text + " {{ __('app.successfully_added') }}", true, 3000);
+                                    toast(checkbox.nextElementSibling.textContent + " {{ __('app.successfully_added') }}", true, 3000);
                                 }
                                 document.getElementById('selected_users').innerText++;
-                                break;
                             }
-                        }
+                        });
                     }
 
                     function onScanSuccess(decodedText, decodedResult) {
@@ -285,39 +332,75 @@
                     html5QrcodeScanner.render(onScanSuccess, onScanFailure);
 
                     function addParticipant(){
-                        let availList = document.getElementById('available_users');
-                        let liveList = document.getElementById('live_members');
+                        let availableUsers = document.getElementsByName('available_users[]');
+                        let membersContainer = document.querySelector('.members-container');
                         
-                        for(let i = availList.options.length-1; i >= 0; i--) {
-                            let option = availList.options[i];
-                            if(option.selected) {
-                                liveList.add(option);
-                                document.getElementById('selected_users').innerText--;
-                                document.getElementById('added_users').innerText++;
+                        // Convert to array to avoid issues with live HTMLCollection
+                        Array.from(availableUsers).forEach(function(checkbox) {
+                            if(checkbox.checked) {
+                                let id = checkbox.value;
+                                let label = checkbox.nextElementSibling.textContent;
+                                
+                                // Check if user already exists in members list
+                                let existingMember = document.getElementById('member_' + id);
+                                if (!existingMember) {
+                                    let newItem = document.createElement('div');
+                                    newItem.className = 'list-group-item list-group-item-action';
+                                    newItem.innerHTML = `
+                                        <input type="checkbox" name="live_members[]" id="member_${id}" value="${id}" class="form-check-input me-2">
+                                        <label for="member_${id}" class="form-check-label">${label}</label>
+                                    `;
+                                    
+                                    membersContainer.appendChild(newItem);
+                                    checkbox.parentElement.remove();
+                                    
+                                    document.getElementById('selected_users').innerText--;
+                                }
                             }
-                        }
+                        });
+                        
+                        document.getElementById('selectAllAvailable').checked = false;
                         document.getElementById('matriculeID').focus();
                     }
 
+                    function resetFilters(event) {
+                        event.preventDefault();
+                        document.getElementById('departments').value = '';
+                        document.getElementById('subdepartments').value = '';
+                        document.getElementById('locations').value = '';
+                        document.querySelector('input[name="search"]').value = '';
+                        document.getElementById('thisForm').submit();
+                    }
+
                     function removeParticipant(){
-                        let availList = document.getElementById('available_users');
-                        let liveList = document.getElementById('live_members');
+                        let members = document.getElementsByName('live_members[]');
+                        let availableContainer = document.querySelector('.list-group');
                         
-                        for(let i = liveList.options.length-1; i >= 0; i--) {
-                            let option = liveList.options[i];
-                            if(option.selected) {
-                                availList.add(option);
-                                document.getElementById('added_users').innerText--;
+                        Array.from(members).forEach(function(checkbox) {
+                            if(checkbox.checked) {
+                                let id = checkbox.value;
+                                let label = checkbox.nextElementSibling.textContent;
+                                
+                                let newItem = document.createElement('div');
+                                newItem.className = 'list-group-item list-group-item-action';
+                                newItem.innerHTML = `
+                                    <input type="checkbox" name="available_users[]" id="available_user_${id}" value="${id}" class="form-check-input me-2" onchange="user_selected()">
+                                    <label for="available_user_${id}" class="form-check-label">${label}</label>
+                                `;
+                                
+                                availableContainer.appendChild(newItem);
+                                checkbox.parentElement.remove();
                             }
-                        }
+                        });
+                        document.getElementById('selectAllMembers').checked = false;
                         document.getElementById('matriculeID').focus();
                     }
 
                     function sendSubmit(el){
-                        let liveList = document.getElementById('live_members');
-                        for(let i = 0; i < liveList.options.length; i++) {
-                            liveList.options[i].selected = true;
-                        }
+                        let members = document.getElementsByName('live_members[]');
+                        members.forEach(function(checkbox) {
+                            checkbox.checked = true;
+                        });
 
                         if(el.id == "reset"){
                             document.getElementById('departments').value = '';
