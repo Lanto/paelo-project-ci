@@ -583,5 +583,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
 
         Route::match(['get', 'post'], '/select-trainee/{category_id}/{training_id}', [TrainingController::class, 'select_trainee'])
             ->name('trainings.select-trainee');
+
+        Route::get('/live-reading/{training_id}/{members}', [UserTrainingController::class, 'liveReading'])
+            ->name('trainings.live-reading');
     });
 });

@@ -572,29 +572,36 @@ class TrainingController extends Controller
             $subdepId = $request->input('subdepartments'); 
             $locId = $request->input('locations');
             $liveMembers = $request->input('live_members', []);
+            if (is_string($liveMembers)) {
+                $liveMembers = explode(',', $liveMembers);
+            }
+            $liveMembers = array_filter($liveMembers); // Remove empty values
+            
+            if (!empty($liveMembers)) {
+                // $history = new LiveReading();
+                // $history->training_id = $training_id;
+                // $history->user_id = auth()->id();
+                // $history->start_time = now();
+                // $history->status = 'in_progress';
+                // $history->save();
 
-            if ($request->has('proceed') && (!empty($liveMembers))) {
-                $history = new LiveReading();
-                $history->training_id = $training_id;
-                $history->user_id = auth()->id();
-                $history->start_time = now();
-                $history->status = 'in_progress';
-                $history->save();
-
-                foreach ($liveMembers as $memberId) {
-                    $participant = new LiveReading();
-                    $participant->training_id = $training_id;
-                    $participant->user_id = $memberId;
-                    $participant->start_time = now();
-                    $participant->status = 'in_progress';
+                foreach ($liveMembers as $member_id) {
+                    $participant = new Livereading();
+                    $participant->trainingID = $training_id;
+                    $participant->companyID = auth()->user()->company_id;
+                    $participant->trainees = $member_id;
+                    $participant->date = now();
+                    $participant->completed = false;
+                    $participant->trainerID = auth()->id();
+                    $participant->duration = 0;
+                    $participant->updated_at = now();
                     $participant->save();
                 }
 
-                return redirect()->route('trainings.start', [
+                return redirect()->route('trainings.live-reading', [
                     'locale' => $locale,
                     'training_id' => $training_id,
-                    'history_id' => $history->id,
-                    'category_id' => $category_id
+                    'members' => implode(',', $liveMembers)
                 ]);
             }
         }
@@ -671,7 +678,8 @@ class TrainingController extends Controller
             'locations' => $locations,
             'search' => $search,
             'category_id' => $category_id,
-            'training_id' => $training_id
+            'training_id' => $training_id,
+            'members' => $members
         ]);
     }
 }
