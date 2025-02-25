@@ -20,6 +20,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Instructor;
 use App\Models\Supervisor;
+use App\Models\LiveReading;
+use App\Models\TrainingModule;
+
 
 class UserTrainingController extends Controller
 {
@@ -559,145 +562,70 @@ class UserTrainingController extends Controller
 
     public function liveReading($locale, $training_id, $members)
     {
-        $training = Training::find($training_id);
-
-        dd($training);
-
-        $record = Trackrecord::findOne($recordID);
-        $modelUtr = Usertraining::findOne(['userID' => Yii::$app->user->identity->userID, 'trainingID' => $trainingID]);
-        $module_count = Trainingmodules::find()->where(['trainingID' => $trainingID])->count();
-        $trmodule = Trainingmodules::find()->where(['trainingID' => $trainingID, 'moduleOrder' => $record->moduleOrder])->orderBy(['moduleOrder' => SORT_ASC])->one();
-        $history = Livereading::findOne($h);
-        // $module       = Modules::findOne($record->moduleID);
-
-        $utrs = $usertrainings;
-
-        if (Yii::$app->request->post()) {
-            // Get timer
-            $record = Trackrecord::findOne(Yii::$app->request->post('task'));
-            $stop = time();
-            if ($record->lastStop < $record->lastStart) {
-                $record->lastStop = $stop;
-                $record->duration = $record->lastStop - $record->lastStart;
-                $record->save(FALSE);
-            }
-
-            // Get task trackrecords
-            $livetrackrecords = Trackrecord::find()
-                ->where(['in', 'usertrainingID', $utrs])
-                ->andWhere(['moduleID' => $record->moduleID])
-                ->andWhere(['taskOrder' => $record->taskOrder])
-                ->all();
-
-            // Get number of module tasks
-            $trackrecords = Trackrecord::find()
-                ->where(['usertrainingID' => $record->usertrainingID])
-                ->andWhere(['moduleID' => $record->moduleID])
-                ->orderBy(['taskOrder' => SORT_ASC])
-                ->count();
-
-
-            if (!$record->question) {
-                $correct = $this->checkNoQuestionTasks($livetrackrecords, $record);
-                // $record = Trackrecord::findOne(Yii::$app->request->post('task'));
-            } else {
-                $correct = $this->checkQuestionTasks($record, $livetrackrecords, Yii::$app->request->post('selection'), $record->module);
-                // $record = Trackrecord::findOne(Yii::$app->request->post('task'));
-            }
-
-            if ($record->taskOrder < $trackrecords && ($correct || $record->module->type == "Exam")) {
-                // Get next task
-                $record = Trackrecord::find()
-                    ->where(['usertrainingID' => $record->usertrainingID])
-                    ->andWhere(['moduleID' => $record->moduleID])
-                    ->andWhere(['taskOrder' => $record->taskOrder + 1])
-                    ->one();
-
-            } else if ($record->taskOrder == $trackrecords && ($correct || $record->module->type == "Exam")) {
-
-                foreach ($livetrackrecords as $tr) {
-                    if($this->gradegeneral($tr->trackrecordID, $record)){
-                        $history->completed = TRUE;
-                        $history->save();
-                    };
-                }
-
-                if ($record->moduleOrder < $module_count) {
-                    $i = 1;
-                    $nextrecord = NULL;
-                    while ($record->moduleOrder + $i <= $module_count) {
-                        $nextrecord = Trackrecord::find()
-                            ->where(['usertrainingID' => $record->usertrainingID])
-                            ->andWhere(['moduleOrder' => $record->moduleOrder + $i])
-                            ->andWhere(['taskOrder' => 1])
-                            ->one();
-
-                        if ($nextrecord)
-                            break;
-                        $i++;
-
-                    }
-                    if ($nextrecord) {
-                        $record = $nextrecord;
-                        $trackrecords = Trackrecord::find()
-                            ->where(['usertrainingID' => $record->usertrainingID])
-                            ->andWhere(['moduleID' => $record->moduleID])
-                            ->orderBy(['taskOrder' => SORT_ASC])
-                            ->count();
-                    }
-                }
-            }
-            // Adminview::dd("Here 2");
-        } else {
-            $trackrecords = Trackrecord::find()
-                ->where(['usertrainingID' => $modelUtr->usertrainingID])
-                ->andWhere(['moduleID' => $trmodule->moduleID])
-                ->orderBy(['taskOrder' => SORT_ASC])
-                ->count();
-        }
-
-        $record->lastStart = time();
-        $record->save(FALSE);
-
-        $utrs = Usertraining::find()->where(['usertrainingID' => $usertrainings])->all();
-        $total = Trackrecord::find()->select('duration')->where(['usertrainingID' => $modelUtr->usertrainingID])->sum('duration');
-        // $history = Livereading::findOne($h);
-        // $history->completed = TRUE;
-        $history->duration = intval($total);
-        $history->save();
-        foreach ($utrs as $utr) {
-
-            $tracks = Trackrecord::find()->where(['usertrainingID' => $utr->usertrainingID])->andWhere(['<', 'answerpoints', 0])->count();
-            if ($tracks > 0)
-                continue;
-
-            $assignedTraining = Assignedtraining::find()
-                ->where(['usertrainingID' => $utr->usertrainingID])
-                ->one();
-
-            if ($assignedTraining) {
-                $activity = Activities::find()
-                    ->where(['assignedtrainingID' => $assignedTraining->id])
-                    ->orderBy(['activityID' => SORT_DESC])
-                    ->one();
-
-                $activity->Status = 'Completed';
-                $activity->completed = 1;
-                $activity->Duration = intval($total);
-                $activity->save();
-            }
-        }
+        // Get training and members
+        $training = Training::findOrFail($training_id); 
+        $memberIds = explode(',', $members);
+  
         
-        $file = 'lgr_start';
-        if($training->platform == 5){
-            $file = 'lmeet_start';
+        // Create user training records for each member
+        $userTrainings = [];
+        foreach ($memberIds as $memberId) {
+            $userTraining = UserTraining::where([
+                'user_id' => $memberId,
+                'training_id' => $training_id
+            ])->first();
+
+            dd($userTraining);
+            
+            if ($userTraining) {
+                $userTrainings[] = $userTraining->id;
+            }
         }
 
-        return $this->render($file, [
-            'utr' => $modelUtr,
+        // Get first module and create track record
+        $firstModule = TrainingModule::where('training_id', $training_id)
+            ->orderBy('order', 'asc')
+            ->first();
+
+        if (!$firstModule) {
+            return redirect()->back()->with('error', 'No modules found for this training');
+        }
+
+        dd($userTrainings);
+
+        $trackRecord = TrackRecord::where([
+            'user_training_id' => $userTrainings[0],
+            'module_id' => $firstModule->id,
+            'task_order' => 1
+        ])->first();
+
+        if (!$trackRecord) {
+            return redirect()->back()->with('error', 'No track records found');
+        }
+
+        // Create live reading history
+        $history = LiveReading::create([
+            'user_training_ids' => json_encode($userTrainings),
+            'started_at' => now(),
+            'completed' => false,
+            'duration' => 0
+        ]);
+
+        // Start timer for first task
+        $trackRecord->last_start = time();
+        $trackRecord->save();
+
+        // Get total tasks for first module
+        $totalTasks = TrackRecord::where([
+            'user_training_id' => $userTrainings[0],
+            'module_id' => $firstModule->id
+        ])->count();
+
+        return view('training.live-reading', [
+            'userTraining' => UserTraining::find($userTrainings[0]),
             'training' => $training,
-            'trrec' => $record,
-            'task_nr' => $trackrecords,
+            'trackRecord' => $trackRecord,
+            'totalTasks' => $totalTasks
         ]);
     }
 }
