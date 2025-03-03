@@ -662,4 +662,5 @@ return [
     "start_live_reading" => "Start live reading",
     "selected_members" => "Selected members",
     "live_reading" => "Live reading",
+    "click_here_to_enlarge" => "Click here to enlarge",
 ];

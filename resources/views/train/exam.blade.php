@@ -99,6 +99,54 @@
                                 @endif
                             </div>
                             @endif
+                            @if ($task->data_type == 'scorm' && $data_path)
+                            <script>
+                                let version = parseInt("{{ $scorm_manifest['version'] }}");
+                                let debug = parseInt('{{ $scorm_debug }}');
+                                var data_scorm = JSON.parse('{!! $scorm_data !!}');
+                                let _token = "{{ csrf_token() }}";
+                                let _id = "{{ $track_record->id }}";
+                                let _url = "{{ route('track-record.store.scorm', [$locale]) }}";
+                            </script>
+                            <script src="{{ url('assets/js/scorm/function.js') }}"></script>
+                            <script src="{{ url('assets/js/scorm/api.js') }}"></script>
+                            @foreach($scorm_manifest['sco'] as $i => $line)
+                            @php $launch = $line['launch']; @endphp
+                            <div class="p-3 text-center" id="contentTable" oncontextmenu="return false;">
+                                <button type="button" class="btn btn-success btn-lg mb-4" onclick="openFullscreen(this);">
+                                    {{ __('app.click_here_to_enlarge') }}
+                                    &nbsp;
+                                    <i class="ti ti-arrows-maximize"></i>
+                                </button>
+                                <iframe id="extContent"
+                                    width="1024"
+                                    height="576"
+                                    src="{{ $data_path }}{{ $launch }}{{ $scorm_debug ? '?ShowDebug=1' : '' }}"
+                                    frameborder="0"
+                                    allowfullscreen=""
+                                    allow-same-origin="">
+                                </iframe>
+                            </div>
+                            @endforeach
+                            @if ($scorm_debug)
+                            <div id="logDisplay" style="background-color: #000000; color: #FFFFFF;" class="text-start m-3 p-3">
+                                <u>SCROM VERSION</u> : <strong>{{ $scorm_manifest['schemaversion'] }}</strong>
+                            </div>
+                            @else
+                            <div id="logDisplay" style="display: none;"></div>
+                            @endif
+                            <script>
+                                document.addEventListener("DOMContentLoaded", function() {
+                                    let cont = document.getElementById("extContent");
+                                    if (cont) {
+                                        var w = document.getElementById("contentTable").offsetWidth;
+                                        cont.style.width = 853 * w / 853;
+                                        cont.style.height = 480 * w / 853;
+                                    }
+                                    data = data_scorm;
+                                });
+                            </script>
+                            @endif
                         </div>
                     </div>
                     @if ($task->answer_type && count($task->answers))

@@ -6,6 +6,7 @@ use App\Http\Controllers\User\TrainController;
 use App\Http\Controllers\OnlineProcedureReadingController;
 use App\Http\Controllers\LibraryVideo\VideoLibraryController;
 use App\Http\Controllers\LibraryVideo\LibraryVideoHistoryController;
+use App\Http\Controllers\User\ScromController;
 use App\Http\Controllers\User\UserController;
 
 use Illuminate\Support\Facades\Route;
@@ -48,6 +49,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('track-record.validate-module');
         Route::match(['get', 'post'], '/test/{track_record}', [TrackRecordController::class, 'test'])
             ->name('track-record.test');
+        Route::post('/store-scorm', [ScromController::class, 'store'])
+            ->name('track-record.store.scorm');
     });
 
     Route::prefix('users')->group(function ()
