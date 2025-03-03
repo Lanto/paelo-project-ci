@@ -203,20 +203,29 @@ class TaskController extends Controller
                     $res_zip = $zip->open(Storage::path($filepath));
                     if ($res_zip === true)
                     {
+                        $firstDirectory = "";
                         for ($i = 0; $i < $zip->numFiles; $i++) 
                         {
                             $stat = $zip->statIndex($i);
                             $file_Name = $stat['name'];
-                            if (substr($file_Name, -1) === '/') 
+                            if (substr($file_Name, -1) === '/')
                             {
                                 $firstDirectory = $file_Name;
                                 break;
                             }
                         }
+                        if (!$firstDirectory)
+                        {
+                            $path_directories_extract = $path_directories . $file_name . "/";
+                        }
+                        else
+                        {
+                            $path_directories_extract = $path_directories . $firstDirectory;
+                        }
 
-                        $zip->extractTo(Storage::path($path_directories));
+                        $zip->extractTo(Storage::path($path_directories_extract));
                         $zip->close();
-                        $scorm_data_old = $path_directories . $firstDirectory;
+                        $scorm_data_old = $firstDirectory;
                         $scorm_data_new = $path_directories . $file_name  . '/';
                         Storage::move($scorm_data_old, $scorm_data_new);
                         // $data['scorm_data'] = serialize([$firstDirectory => $scorm_data_new]);

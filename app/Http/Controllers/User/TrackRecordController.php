@@ -168,7 +168,7 @@ class TrackRecordController extends Controller
             $task = $track_record->task;
             $data_path = $task->data_path;
             $data_path_name = "";
-            if (in_array($task->data_type, array('image', 'video')))
+            if (in_array($task->data_type, array('image', 'video', 'scorm')))
             {
                 $data_path = $this->unserialize($task->data_path);
                 $data_path_name = array_keys($data_path);
@@ -209,6 +209,20 @@ class TrackRecordController extends Controller
             $data['documents'] = $documents;
             Session::put('downloads', $documents);
 
+            if ($track_record->task->data_type == 'scorm')
+            {
+                $scorm_manifest = ScromController::parse_manifest($data_path);
+                $scorm_data = ScromController::get_scorm_data($scorm_manifest, $track_record);
+                $data['scorm_manifest'] = $scorm_manifest;
+                $data['scorm_data'] = $scorm_data;
+                $data['scorm_debug'] = $request->debug ? true : false;
+
+                if (!$track_record->scorm_data)
+                {
+                    $track_record->scorm_data = $scorm_data;
+                    $track_record->save();
+                }
+            }
             return view('train.exam', $data);
         } 
         else 

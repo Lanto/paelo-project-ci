@@ -20,6 +20,9 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Instructor;
 use App\Models\Supervisor;
+use App\Models\LiveReading;
+use App\Models\TrainingModule;
+
 
 class UserTrainingController extends Controller
 {
@@ -554,5 +557,75 @@ class UserTrainingController extends Controller
             return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisorList, 'id' => $id, 'instructors' => $instructorsList, 'isSupervisor' => $isSupervisor, 'isInstructor' => $isInstructor, 'isSuper_trainer' => $isSuper_trainer, 'isTrainee' => $isTrainee, 'isTrainer' => $isTrainer]);
         }
 
+    }
+
+
+    public function liveReading($locale, $training_id, $members)
+    {
+        // Get training and members
+        $training = Training::findOrFail($training_id); 
+        $memberIds = explode(',', $members);
+  
+        
+        // Create user training records for each member
+        $userTrainings = [];
+        foreach ($memberIds as $memberId) {
+            $userTraining = UserTraining::where([
+                'user_id' => $memberId,
+                'training_id' => $training_id
+            ])->first();
+
+            dd($userTraining);
+            
+            if ($userTraining) {
+                $userTrainings[] = $userTraining->id;
+            }
+        }
+
+        // Get first module and create track record
+        $firstModule = TrainingModule::where('training_id', $training_id)
+            ->orderBy('order', 'asc')
+            ->first();
+
+        if (!$firstModule) {
+            return redirect()->back()->with('error', 'No modules found for this training');
+        }
+
+        dd($userTrainings);
+
+        $trackRecord = TrackRecord::where([
+            'user_training_id' => $userTrainings[0],
+            'module_id' => $firstModule->id,
+            'task_order' => 1
+        ])->first();
+
+        if (!$trackRecord) {
+            return redirect()->back()->with('error', 'No track records found');
+        }
+
+        // Create live reading history
+        $history = LiveReading::create([
+            'user_training_ids' => json_encode($userTrainings),
+            'started_at' => now(),
+            'completed' => false,
+            'duration' => 0
+        ]);
+
+        // Start timer for first task
+        $trackRecord->last_start = time();
+        $trackRecord->save();
+
+        // Get total tasks for first module
+        $totalTasks = TrackRecord::where([
+            'user_training_id' => $userTrainings[0],
+            'module_id' => $firstModule->id
+        ])->count();
+
+        return view('training.live-reading', [
+            'userTraining' => UserTraining::find($userTrainings[0]),
+            'training' => $training,
+            'trackRecord' => $trackRecord,
+            'totalTasks' => $totalTasks
+        ]);
     }
 }
