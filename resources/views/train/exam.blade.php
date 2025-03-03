@@ -3,10 +3,10 @@
 @section('content')
 <style>
     .exam {
-        border: 1px solid black;
+        border: 1px solid;
         border-radius: 8px;
-        padding: 5px 5px 5px 5px;
-        background-color: #FFF8DC;
+        padding: 10px 10px 10px 10px;
+        /* background-color: #FFF8DC; */
     }
 
     .exam-answer-sortable {
@@ -14,10 +14,12 @@
         border-radius: 20px;
     }
 
+    /*
     .exam-answer-sortable:focus,
     .exam-answer-sortable:hover {
         background-color: #eee;
     }
+    */
 </style>
 <div class="main-content container-fluid">
     <section class="section">
@@ -96,6 +98,54 @@
                                 </div>
                                 @endif
                             </div>
+                            @endif
+                            @if ($task->data_type == 'scorm' && $data_path)
+                            <script>
+                                let version = parseInt("{{ $scorm_manifest['version'] }}");
+                                let debug = parseInt('{{ $scorm_debug }}');
+                                var data_scorm = JSON.parse('{!! $scorm_data !!}');
+                                let _token = "{{ csrf_token() }}";
+                                let _id = "{{ $track_record->id }}";
+                                let _url = "{{ route('track-record.store.scorm', [$locale]) }}";
+                            </script>
+                            <script src="{{ url('assets/js/scorm/function.js') }}"></script>
+                            <script src="{{ url('assets/js/scorm/api.js') }}"></script>
+                            @foreach($scorm_manifest['sco'] as $i => $line)
+                            @php $launch = $line['launch']; @endphp
+                            <div class="p-3 text-center" id="contentTable" oncontextmenu="return false;">
+                                <button type="button" class="btn btn-success btn-lg mb-4" onclick="openFullscreen(this);">
+                                    {{ __('app.click_here_to_enlarge') }}
+                                    &nbsp;
+                                    <i class="ti ti-arrows-maximize"></i>
+                                </button>
+                                <iframe id="extContent"
+                                    width="1024"
+                                    height="576"
+                                    src="{{ $data_path }}{{ $launch }}{{ $scorm_debug ? '?ShowDebug=1' : '' }}"
+                                    frameborder="0"
+                                    allowfullscreen=""
+                                    allow-same-origin="">
+                                </iframe>
+                            </div>
+                            @endforeach
+                            @if ($scorm_debug)
+                            <div id="logDisplay" style="background-color: #000000; color: #FFFFFF;" class="text-start m-3 p-3">
+                                <u>SCROM VERSION</u> : <strong>{{ $scorm_manifest['schemaversion'] }}</strong>
+                            </div>
+                            @else
+                            <div id="logDisplay" style="display: none;"></div>
+                            @endif
+                            <script>
+                                document.addEventListener("DOMContentLoaded", function() {
+                                    let cont = document.getElementById("extContent");
+                                    if (cont) {
+                                        var w = document.getElementById("contentTable").offsetWidth;
+                                        cont.style.width = 853 * w / 853;
+                                        cont.style.height = 480 * w / 853;
+                                    }
+                                    data = data_scorm;
+                                });
+                            </script>
                             @endif
                         </div>
                     </div>
@@ -219,6 +269,45 @@
                         @error('answer')<div class="alert alert-danger mt-3">{{ $message }}</div>@enderror
                     </div>
                     @endif
+                    @if ($task->extra_link)
+                    <div class="mt-5 fs-5">
+                        <b>{{ __('app.additional_information') }} : </b>
+                        <div class="">
+                            <a href="{{ $task->extra_link }}" target="_blank">{{ $task->extra_link }}</a>
+                        </div>
+                    </div>
+                    @endif
+                    @if ($task->extra_link)
+                    <div class="mt-5 fs-5">
+                        <b>{{ __('app.documents') }} : </b>
+                        <div class="{{ $setting->table_div_class }}">
+                            <table class="{{ $setting->table_class }}">
+                                <tbody class="{{ $setting->table_tbody_class }}">
+                                    @foreach ($documents as $document_name => $document_path)
+                                    @php
+                                    $link_path = route('other.download', [$locale, $document_name]);
+                                    @endphp
+                                    <tr>
+                                        <td>
+                                            <a href="{{ $link_path }}">
+                                                <h5>{{ $document_name }}</h5>
+                                            </a>
+                                        </td>
+                                        <td class="table-actions">
+                                            <a href="{{ $link_path }}" class="text-primary edit">
+                                                <i class="ti ti-download fs-5"></i>
+                                            </a>
+                                            <a href="{{ str_replace('public/', '/storage/', $document_path) }}" target="_blank" class="text-primary edit">
+                                                <i class="ti ti-eye fs-5"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    @endif
                 </div>
             </div>
             <div class="card">
@@ -227,7 +316,11 @@
                         <div class="col-md-6 text-center">
                             <button type="submit" class="btn btn-danger" id="stop_training">
                                 <i class="ti ti-player-stop fs-4"></i>
+                                @if ($track_record->module->type == 'Exam')
+                                {{ __('app.stop_exam') }}
+                                @else
                                 {{ __('app.stop_training') }}
+                                @endif
                             </button>
                         </div>
                         <div class="col-md-6 text-center">
@@ -252,7 +345,8 @@
                 <input type="hidden" name="track_record_id" value="{{ $track_record->id }}" />
                 <div class="modal-header modal-colored-header bg-info text-white">
                     <h4 class="modal-title text-white" id="modal-dialog-result-exam-label">
-                        {{ __('app.feedback') }} : {{ $track_record->user_training->training->name }}
+                        <!-- {{ __('app.feedback') }} : -->
+                        {{ $track_record->user_training->training->name }}
                     </h4>
                 </div>
                 <div class="modal-body">

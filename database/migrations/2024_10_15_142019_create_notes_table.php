@@ -15,10 +15,12 @@ return new class extends Migration
             $table->id();
             $table->text('label_fr');
             $table->text('label_en');
-            $table->string('image');
-            $table->integer('company');
+            $table->string('image')->nullable();
+            $table->integer('company_id')->index('fk_notes_companies');
             $table->timestamps();
             $table->softDeletes();
+
+            $table->foreign('company_id')->references('id')->on('companies')->onDelete('cascade');
         });
     }
 

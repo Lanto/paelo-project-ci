@@ -17,7 +17,9 @@ return new class extends Migration
             $table->text('details');
             $table->timestamps();
             $table->softDeletes();
-            $table->integer('company')->index('fk_trades_company');
+            $table->integer('company_id')->index('fk_trades_company');
+
+            $table->foreign('company_id')->references('id')->on('companies')->onDelete('cascade');
         });
     }
 

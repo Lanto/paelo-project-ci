@@ -24,174 +24,99 @@
                                                 <p class="mt-1 text-sm text-gray-600">{{ __("Update your account's profile information and email address.") }}</p>
                                             </header>
                                             <table class="table table-bordered">
-                                                <thead>
-                                                    <tr>
-                                                        <th>Clé</th>
-                                                        <th>Valeur</th>
-                                                    </tr>
-                                                </thead>
+                                               
                                                 <tbody>
+                                                    <!-- Section Informations personnelles -->
+                                                    <tr>
+                                                        <th colspan="4" class="text-center bg-light">Informations personnelles</th>
+                                                    </tr>
                                                     <tr>
                                                         <td>UID</td>
                                                         <td>{{ $user->uid }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Prénom</td>
+                                                        <td>{{ __('app.first_name') }}</td>
                                                         <td>{{ $user->fname }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td>Nom</td>
+                                                        <td>{{ __('app.last_name') }}</td>
                                                         <td>{{ $user->lname }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Nom d'utilisateur</td>
-                                                        <td>{{ $user->username }}</td>
-                                                    </tr>
-
-                                                    <tr>
-                                                        <td>Nom complet</td>
-                                                        <td>{{ $user->name }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>ID Personne</td>
-                                                        <td>{{ $user->person_id }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Référence</td>
-                                                        <td>{{ $user->ref }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Langue</td>
-                                                        <td>{{ $user->lang ? optional($langues->find($user->lang))->name : 'N/A' }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Email</td>
-                                                        <td>{{ $user->email }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Email 2</td>
-                                                        <td>{{ $user->email2 }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Entreprise</td>
-                                                        <td>{{ $user->company_id ? $companies->find($user->company_id)->name : '' }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Département</td>
-                                                        <td>
-                                                            {{ $user->department_id && $departments->find($user->department_id) ? $departments->find($user->department_id)->name : '' }}
-                                                        </td>
-
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Date de début</td>
-                                                        <td>{{ $user->datestart }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Date de fin</td>
-                                                        <td>{{ $user->datestop }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Lieu de travail</td>
-                                                        <td>{{ $user->work_id ? $jobs->find($user->work_id)->name : '' }}</td>
-                                                    </tr>
-                                                    <tr>
                                                         <td>NAS</td>
                                                         <td>{{ $user->nas }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td>Sexe</td>
                                                         <td>{{ $user->sex }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Minorité</td>
-                                                        <td>{{ $user->minority }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Sous-département</td>
-                                                        <td>
-                                                            {{ $user->subdepartment_id && $subdepartments->find($user->subdepartment_id) ? $subdepartments->find($user->subdepartment_id)->name : '' }}
-                                                        </td>
-
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Employeur</td>
-                                                        <td>{{ $user->employer_id ? $employers->find($user->employer_id)->name : '' }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Statut</td>
-                                                        <td>{{ $user->status }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Lieu</td>
-                                                        <td>{{ $user->location_id ? $locations->find($user->location_id)->name : '' }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Statut du poste</td>
-                                                        <td>{{ $user->job_status }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Section</td>
-                                                        <td>{{ $user->section_id ? $sections->find($user->section_id)->name : '' }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Date de naissance</td>
+                                                        <td>{{ __('users.date_of_birth') }}</td>
                                                         <td>{{ $user->dateofbirth }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td>Catégorie d'employé</td>
-                                                        <td>{{ $user->employe_category_id ? $employeeCategories->find($user->employe_category_id)->name : '' }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Lieu de naissance</td>
-                                                        <td>{{ $user->place_of_birth_id ? $placeofbirths->find($user->place_of_birth_id)->name : '' }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Port de rattachement</td>
-                                                        <td>{{ $user->port_attach_id ? $portofregistrys->find($user->port_attach_id)->name : '' }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Adresse</td>
-                                                        <td>{{ $user->adress }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Numéro de téléphone</td>
+                                                        <td>{{ __('users.personal_e_mail') }}</td>
+                                                        <td>{{ $user->email }}</td>
+                                                        <td>{{ __('users.phone_number') }}</td>
                                                         <td>{{ $user->phone_number }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td>Contact d'urgence</td>
-                                                        <td>{{ $user->emergency_contact }}</td>
+                                                        <td>{{ __('users.place_of_birth') }}</td>
+                                                        <td>{{ $user->place_of_birth_id ? $placeofbirths->find($user->place_of_birth_id)->name : '' }}</td>
+                                                        <td>{{ __('users.adress') }}</td>
+                                                        <td>{{ $user->adress }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td>Numéro de téléphone d'urgence</td>
+                                                        <td>{{ __('users.emergency_contact') }}</td>
+                                                        <td>{{ $user->emergency_contact }}</td>
+                                                        <td>{{ __('users.emergency_phone_number') }}</td>
                                                         <td>{{ $user->emergency_phone_number }}</td>
                                                     </tr>
+
+                                                    <!-- Section Informations professionnelles -->
                                                     <tr>
-                                                        <td>Réponse au verrouillage</td>
-                                                        <td>{{ $user->is_lockout_resp }}</td>
+                                                        <th colspan="4" class="text-center bg-light">Informations professionnelles</th>
                                                     </tr>
                                                     <tr>
-                                                        <td>Requêtes administratives</td>
+                                                        <td>{{ __('app.company_id') }}</td>
+                                                        <td>{{ $user->company_id ? $companies->find($user->company_id)->name : '' }}</td>
+                                                        <td>{{ __('app.department') }}</td>
+                                                        <td>{{ $user->department_id && $departments->find($user->department_id) ? $departments->find($user->department_id)->name : '' }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>{{ __('users.work_id') }}</td>
+                                                        <td>{{ $user->work_id ? $jobs->find($user->work_id)->name : '' }}</td>
+                                                        <td>{{ __('users.status') }}</td>
+                                                        <td>{{ $user->status }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>{{ __('users.job_status') }}</td>
+                                                        <td>{{ $user->job_status }}</td>
+                                                        <td>{{ __('users.start_date') }}</td>
+                                                        <td>{{ $user->datestart }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>{{ __('users.stop_date') }}</td>
+                                                        <td>{{ $user->datestop }}</td>
+                                                        <td>{{ __('users.section') }}</td>
+                                                        <td>{{ $user->section_id ? $sections->find($user->section_id)->name : '' }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>{{ __('users.team') }}</td>
+                                                        <td>{{ $user->team_id ? $teams->find($user->team_id)->name : '' }}</td>
+                                                        <td>{{ __('users.location_division') }}</td>
+                                                        <td>{{ $user->location_id ? $locations->find($user->location_id)->name : '' }}</td>
+                                                    </tr>
+                                                    <tr>
+                                                        <td>{{ __('users.employee_categories') }}</td>
+                                                        <td>{{ $user->employe_category_id ? $employeeCategories->find($user->employe_category_id)->name : '' }}</td>
+                                                        <td>{{ __('users.requisition_s_adminnistrator') }}</td>
                                                         <td>{{ $user->is_adminreq }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td>Responsable des procédures</td>
-                                                        <td>{{ $user->is_procedure_resp }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Équipe</td>
-                                                        <td>{{ $user->team_id ? $teams->find($user->team_id)->name : '' }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Date de création</td>
+                                                        <td>{{ __('users.date_create') }}</td>
                                                         <td>{{ $user->created_at }}</td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td>Dernière mise à jour</td>
+                                                        <td>{{ __('users.date_modify') }}</td>
                                                         <td>{{ $user->updated_at }}</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
+
+
                                         </section>
                                     </div>
                                 </div>

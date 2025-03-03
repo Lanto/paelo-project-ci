@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('notes', function (Blueprint $table) {
-            $table->foreign(['company'], 'fk_notes_company')->references(['id'])->on('companies')->onUpdate('restrict')->onDelete('restrict');
+            $table->foreign(['company_id'], 'fk_notes_company')->references(['id'])->on('companies')->onUpdate('restrict')->onDelete('restrict');
         });
     }
 

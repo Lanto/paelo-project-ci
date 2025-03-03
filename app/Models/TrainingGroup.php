@@ -28,6 +28,16 @@ class TrainingGroup extends Model
      */
     public function trainings()
     {
-        return $this->belongsToMany(Training::class, 'training_selection', 'training_group_id', 'training_id');
+        return $this->belongsToMany(Training::class, 'training_selection', 'training_group_id', 'training_id')->orderBy('id');
+    }
+
+    /**
+     * Get the users
+     * 
+     * @return User Object
+     */
+    public function users()
+    {
+        return $this->belongsToMany(User::class, 'user_training_group', 'training_group_id', 'user_id')->orderBy('id');
     }
 }

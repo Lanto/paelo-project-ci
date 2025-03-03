@@ -11,7 +11,6 @@
         text-shadow: 2px 2px 5px rgba(0, 255, 0, 0.7);
     }
 </style>
-
 <div class="main-content container-fluid">
     <section class="section">
         <div class="card">
@@ -37,6 +36,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="row">
+                 
                     @foreach ($user_trainings as $user_training)
                     @php
                     if (!$user_training->training->name) continue;
@@ -49,8 +49,45 @@
                     $image_path = $val;
                     }
                     @endphp
+                    @php
+                        $traineeCompletedCount = \App\Models\TrackRecord::where('trainee', 3)
+                            ->where('user_training_id', $user_training->id)
+                            ->count();
+
+                        $instructorCompletedCount = \App\Models\TrackRecord::where('instructor', 1)
+                            ->where('user_training_id', $user_training->id)
+                            ->count();
+
+                        $supervisorCompletedCount = \App\Models\TrackRecord::where('supervisor', 1)
+                            ->where('user_training_id', $user_training->id)
+                            ->count();
+                            
+                        $totalTrackRecords = \App\Models\TrackRecord::where('user_training_id', $user_training->id)
+                            ->count();
+                            
+                        $isTraineeCompleted = ($traineeCompletedCount > 0 && $traineeCompletedCount == $totalTrackRecords);
+                        $isInstructorCompleted = ($instructorCompletedCount > 0 && $instructorCompletedCount == $totalTrackRecords);
+                        $isSupervisorCompleted = ($supervisorCompletedCount > 0 && $supervisorCompletedCount == $totalTrackRecords);
+                    @endphp
+                
+               
                     <div class="col-lg-4 col-md-6 card-hover">
                         <div class="card" style="cursor: pointer;">
+                            @if($isTraineeCompleted)
+                                <div class="text-overlay text-dark" style="background-color: turquoise; position: absolute; top: 60px; left: 0; padding: 5px 10px; border-radius: 0 0 0 5px;">
+                                    {{ __('app.completed_by_trainee') }}
+                                </div>
+                            @endif
+                            @if($isInstructorCompleted)
+                                <div class="text-overlay text-dark" style="background-color: turquoise; position: absolute; top: 100px; left: 0; padding: 5px 10px; border-radius: 0 0 0 5px;">
+                                    {{ __('app.completed_by_instructor') }}
+                                </div>
+                            @endif
+                            @if($isSupervisorCompleted)
+                                <div class="text-overlay text-dark" style="background-color: turquoise; position: absolute; top: 140px; left: 0; padding: 5px 10px; border-radius: 0 0 0 5px;">
+                                    {{ __('app.completed_by_supervisor') }}
+                                </div>
+                            @endif
                             <div class="card-header text-bg-{{ $user_training->is_completed ? 'success' : ($user_training->track_record_duration_second ? 'warning' : 'danger') }}">
                                 <h4 class="mb-0 text-white card-title">{{ $user_training->training->name }}</h4>
                             </div>
@@ -95,17 +132,17 @@
                                         </div>
                                         <div>
                                             @if (!$user_training->track_record_duration_second)
-                                            <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
+                                            <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
                                                 <i class="ti ti-player-play fs-4"></i>
                                                 {{ __('app.start') }}
                                             </a>
                                             @else
                                             @if ($user_training->is_completed)
-                                            <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-danger align-items-center gap-1 fs-3 mt-1 w-100">
+                                            <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-danger align-items-center gap-1 fs-3 mt-1 w-100">
                                                 {{ __('app.completed') }}
                                             </a>
                                             @else
-                                            <a href="{{ route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
+                                            <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
                                                 <i class="ti ti-player-play fs-4"></i>
                                                 {{ __('app.start') }}
                                             </a>

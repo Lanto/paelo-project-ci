@@ -1,6 +1,6 @@
 <div class="d-flex">
     <!-- Sidebar avec les onglets -->
-    <div class="nav flex-column nav-pills me-3 border-end" style="width: 250px;" id="v-pills-tab" role="tablist" aria-orientation="vertical">
+    <div class="nav flex-column nav-pills me-3 border-end" style="min-width: 15vw;" id="v-pills-tab" role="tablist" aria-orientation="vertical">
         <button class="nav-link active text-start" id="v-pills-header-tab" data-bs-toggle="pill" data-bs-target="#v-pills-header" type="button" role="tab">
             <i class="ti ti-file-description me-2"></i>{{ __('lockouts.sections.header') }}
         </button>
@@ -63,3 +63,11 @@
         </div>
     </div>
 </div>
+
+<script>
+    $(document).ready(function() {
+        var url = window.location.href;
+        var activeTab = '#v-pills-' + url.substring(url.indexOf("#") + 1) + '-tab';
+        $(activeTab).tab('show');
+    });
+</script>

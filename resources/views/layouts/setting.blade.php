@@ -1,4 +1,11 @@
-<button id="themesetup" class="btn btn-primary p-3 rounded-circle d-flex align-items-center justify-content-center customizer-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
+
+<style>
+    .index {
+        z-index: 1001;
+
+    }
+</style>
+<button id="themesetup" class="btn btn-primary p-3 rounded-circle d-flex align-items-center justify-content-center customizer-btn index" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
     <i class="icon ti ti-settings fs-7"></i>
 </button>
 

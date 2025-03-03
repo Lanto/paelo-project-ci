@@ -23,6 +23,9 @@ use App\Models\UserTraining;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
+use App\Models\LiveReading;
+use App\Models\User;
+use App\Models\Groups;
 
 class TrainingController extends Controller
 {
@@ -315,6 +318,81 @@ class TrainingController extends Controller
     }
 
     /**
+     * module_duplicate
+     */
+    public function module_duplicate(Request $request, $locale)
+    {
+        $module_ids = $request->module_id;
+        $training_id = $request->training_id;
+        $training = Training::find($training_id);
+        if ($training) 
+        {
+            $this->check_company($training);
+
+            if ($module_ids)
+            {
+                $modules = Module::whereIn('id', $module_ids)->get();
+                $new_module_ids = [];
+                foreach ($modules as $module)
+                {
+                    $new_module = $module->replicate();
+                    $new_module->save();
+                    $new_module_id = $new_module->id;
+                    $new_module_ids[] = $new_module_id;
+                    foreach ($module->tasks as $task)
+                    {
+                        $new_task = $task->replicate();
+                        $new_task->module_id = $new_module_id;
+                        if (in_array($task->data_type, array('image', 'video')))
+                        {
+                            $new_task->data_path = serialize([]);
+                            $data_path = $this->unserialize($task->data_path);
+                            if (count($data_path))
+                            {
+                                $new_data_path = [];
+                                foreach ($data_path as $key_dp => $val_dp)
+                                {
+                                    $file_info = pathinfo($val_dp);
+                                    $new_path = $file_info['dirname'] . '/' . $file_info['filename'] . '_' . $new_module_id . '.' . $file_info['extension'];
+                                    Storage::copy($val_dp, $new_path);
+                                    $new_data_path[$key_dp] = $new_path;
+                                }
+                                $new_task->data_path = serialize($new_data_path);
+                            }
+                        }
+                        $documents = $this->unserialize($task->documents);
+                        $new_task->documents = serialize([]);
+                        if (count($documents))
+                        {
+                            $new_documents = [];
+                            foreach ($documents as $key_doc => $val_doc)
+                            {
+                                $file_info = pathinfo($val_doc);
+                                $new_path = $file_info['dirname'] . '/' . $file_info['filename'] . '_' . $new_module_id . '.' . $file_info['extension'];
+                                Storage::copy($val_doc, $new_path);
+                                $new_documents[$key_doc] = $new_path;
+                            }
+                            $new_task->documents = serialize($new_documents);
+                        }
+                        $new_task->save();
+                    }
+                    $new_module->trainings()->attach([$training_id]);
+                }
+
+                return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_registered'));
+            }
+            else
+            {
+                return redirect()->route('training.view', [$locale, $training_id])->with('warning', __('message.no_module_selected'));
+            }
+        }
+        else
+        {
+            return redirect()->route('training.index', $locale)->with('error', __('message.error_training_not_found'));
+        }
+    }
+
+    /**
      * delete_file
      */
     public function delete_file(Request $request, $locale, $filename)
@@ -454,4 +532,155 @@ class TrainingController extends Controller
 
         return $track_record;
     }
+
+    public function live_reading($locale)
+    {
+        $data = [];
+        $request = request();
+        $data['category'] = Category::whereIn('id', [1, 2])->get();
+
+        if($request->isMethod('post')) {
+            $category_id = $request->input('category_id');
+            $training_id = $request->input('training_id');
+            return redirect()->route('trainings.select-trainee', [
+                'locale' => $locale,
+                'category_id' => $category_id,
+                'training_id' => $training_id
+            ]);
+        }
+        return view('training.live_reading', compact('data'));
+    }
+
+    public function get_by_category($locale, $category_id)
+    {
+        $trainings = Training::where('category_id', $category_id)->get();
+        return response()->json($trainings);
+    }
+
+    public function select_trainee($locale, $category_id, $training_id)
+    {
+        $request = request();
+        $search = null;
+        $depId = null;
+        $subdepId = null;
+        $locId = null;
+        $liveMembers = [];
+
+        if ($request->isMethod('post')) {
+            $search = $request->input('search');
+            $depId = $request->input('departments');
+            $subdepId = $request->input('subdepartments'); 
+            $locId = $request->input('locations');
+            $liveMembers = $request->input('live_members', []);
+            if (is_string($liveMembers)) {
+                $liveMembers = explode(',', $liveMembers);
+            }
+            $liveMembers = array_filter($liveMembers); // Remove empty values
+            
+            if (!empty($liveMembers)) {
+                // $history = new LiveReading();
+                // $history->training_id = $training_id;
+                // $history->user_id = auth()->id();
+                // $history->start_time = now();
+                // $history->status = 'in_progress';
+                // $history->save();
+
+                foreach ($liveMembers as $member_id) {
+                    $participant = new Livereading();
+                    $participant->trainingID = $training_id;
+                    $participant->companyID = auth()->user()->company_id;
+                    $participant->trainees = $member_id;
+                    $participant->date = now();
+                    $participant->completed = false;
+                    $participant->trainerID = auth()->id();
+                    $participant->duration = 0;
+                    $participant->updated_at = now();
+                    $participant->save();
+                }
+
+                return redirect()->route('trainings.live-reading', [
+                    'locale' => $locale,
+                    'training_id' => $training_id,
+                    'members' => implode(',', $liveMembers)
+                ]);
+            }
+        }
+
+        $users = User::where('company_id', $this->company->id)
+            ->where('username', '!=', 'admin')
+            ->where('status', '>', 0)
+            ->whereNotIn('id', $liveMembers);
+
+        if ($search) {
+            $users->where(function($query) use ($search) {
+                $query->where('lname', 'like', "%$search%")
+                    ->orWhere('fname', 'like', "%$search%")
+                    ->orWhere('id', $search);
+            });
+        }
+
+        if ($depId) {
+            $users->where('department_id', $depId);
+        }
+        if ($subdepId) {
+            $users->where('subdepartment_id', $subdepId);
+        }
+        if ($locId) {
+            $users->where('location_id', $locId);
+        }
+
+        $availUsers = $users->orderBy('lname')
+            ->orderBy('fname')
+            ->get()
+            ->mapWithKeys(function($user) {
+                $name = $user->lname . ' ' . $user->fname . ' (' . $user->id . ')';
+                if ($user->employee_id) {
+                    $name .= ' [' . str_pad($user->employee_id, 3, "0", STR_PAD_LEFT) . ']';
+                }
+                return [$user->id => $name];
+            })->toArray();
+
+        $members = User::whereIn('id', isset($model->live_members) ? $model->live_members : [])
+            ->where('company_id', $this->company->id)
+            ->get()
+            ->mapWithKeys(function($user) {
+                $name = $user->lname . ' ' . $user->fname . ' (' . $user->id . ')';
+                if ($user->employee_id) {
+                    $name .= ' [' . $user->employee_id . ']';
+                }
+                return [$user->id => $name];
+            })->toArray();
+
+        $userGroups = Groups::where('company_id', $this->company->id)
+            ->get()
+            ->mapWithKeys(function($group) {
+                return [$group->id => $group->name];
+            })->toArray();
+
+        $departments = Department::where('company_id', $this->company->id)
+            ->orderBy('name')
+            ->get();
+            
+        $subdepartments = Subdepartment::where('company_id', $this->company->id)
+            ->orderBy('name')
+            ->get();
+
+        $locations = Location::where('company_id', $this->company->id)
+            ->orderBy('name')
+            ->get();
+
+        return view('training.select_trainee', [
+            'availUsers' => $availUsers,
+            'userGroups' => $userGroups,
+            'members' => $members,
+            'departments' => $departments,
+            'subdepartments' => $subdepartments,
+            'locations' => $locations,
+            'search' => $search,
+            'category_id' => $category_id,
+            'training_id' => $training_id,
+            'members' => $members
+        ]);
+    }
 }
+

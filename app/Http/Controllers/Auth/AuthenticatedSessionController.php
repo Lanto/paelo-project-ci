@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-
+use App\Models\User;
 class AuthenticatedSessionController extends Controller
 {
     /**
@@ -54,6 +54,13 @@ class AuthenticatedSessionController extends Controller
      */
     public function destroy(Request $request): RedirectResponse
     {
+        // If we're logged in as another user, return to the original user instead of logging out
+        if ($request->session()->has('original_user_id')) {
+            $originalUser = User::find($request->session()->get('original_user_id'));
+            Auth::login($originalUser);
+            $request->session()->forget('original_user_id');
+            return redirect()->route('admin.dashboard', ['locale' => App::currentLocale()]);
+        }
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

@@ -31,7 +31,7 @@ class Energies extends Model
 
     public function company()
     {
-        return $this->belongsTo(Company::class, 'company');
+        return $this->belongsTo(Company::class, 'company_id');
     }
 
     public function getLabelFullAttribute($value)

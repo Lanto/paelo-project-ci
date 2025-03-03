@@ -23,25 +23,31 @@
             <li class="nav-item" role="presentation">
                 <button class="nav-link position-relative rounded-0 active d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-account-tab" data-bs-toggle="pill" data-bs-target="#pills-account" type="button" role="tab" aria-controls="pills-account" aria-selected="true">
                     <i class="ti ti-user-circle me-2 fs-6"></i>
-                    <span class="d-none d-md-block">Account</span>
+                    <span class="d-none d-md-block">{{ __('users.account') }} </span>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-notifications-tab" data-bs-toggle="pill" data-bs-target="#pills-notifications" type="button" role="tab" aria-controls="pills-notifications" aria-selected="false">
                     <i class="ti ti-bell me-2 fs-6"></i>
-                    <span class="d-none d-md-block">Training</span>
+                    <span class="d-none d-md-block">{{ __('app.training') }} </span>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-bills-tab" data-bs-toggle="pill" data-bs-target="#pills-bills" type="button" role="tab" aria-controls="pills-bills" aria-selected="false">
                     <i class="ti ti-article me-2 fs-6"></i>
-                    <span class="d-none d-md-block">Competancy Cards</span>
+                    <span class="d-none d-md-block">{{ __('users.competency_card') }} </span>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
-                <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-security-tab" data-bs-toggle="pill" data-bs-target="#pills-security" type="button" role="tab" aria-controls="pills-security" aria-selected="false">
-                    <i class="ti ti-lock me-2 fs-6"></i>
-                    <span class="d-none d-md-block">Security</span>
+                <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-itinerary-tab" data-bs-toggle="pill" data-bs-target="#pills-itinerary" type="button" role="tab" aria-controls="pills-itinerary" aria-selected="false">
+                    <i class="ti ti-map me-2 fs-6"></i>
+                    <span class="d-none d-md-block">{{ __('app.job_itineraries') }} </span>
+                </button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-document-tab" data-bs-toggle="pill" data-bs-target="#pills-document" type="button" role="tab" aria-controls="pills-document" aria-selected="false">
+                    <i class="ti ti-briefcase me-2 fs-6"></i>
+                    <span class="d-none d-md-block">{{ __('app.documents') }} </span>
                 </button>
             </li>
         </ul>
@@ -53,7 +59,9 @@
 
                 @include('management.users.competency-cards')
 
-                @include('management.users.security')
+                @include('management.users.jobitinerary')
+                
+                @include('management.users.document')
             </div>
         </div>
     </div>

@@ -1,3 +1,6 @@
+<div class="col-md-12">
+    <h4 class="text-center">Déficience(s) / Deficiencies</h4>
+</div>
 <div class="row mb-3">
     <div class="col-md-6">
         <label class="form-label" for="">Déficience(s) à cette procédure?</label>

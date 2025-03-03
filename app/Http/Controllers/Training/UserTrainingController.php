@@ -18,6 +18,11 @@ use App\Models\UserTraining;
 use App\Models\UserTrainingModule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use App\Models\Instructor;
+use App\Models\Supervisor;
+use App\Models\LiveReading;
+use App\Models\TrainingModule;
+
 
 class UserTrainingController extends Controller
 {
@@ -183,6 +188,8 @@ class UserTrainingController extends Controller
                             ->where('category_id', 5)
                             ->where('active', 1)
                             ->first();
+
+            $user_training_ids = [];
             foreach ($trainings as $training)
             {
                 list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer);
@@ -196,11 +203,15 @@ class UserTrainingController extends Controller
                     $assigned_training->save();
                     */
                 }
+                $user_training_ids[] = $user_training->id;
             }
         }
         else
         {
             $this->not_found();
+        }
+        if($trainings[0]->category_id == 3){
+            return redirect()->route('user-training.trainee', [$locale, $user_training_ids[0]])->with('success', __('message.successfully_registered'));
         }
         return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_registered'));
     }
@@ -281,7 +292,7 @@ class UserTrainingController extends Controller
         if (!$trainer)
         {
             $trainer = Trainer::where('company_id', $this->company->id)
-                            ->where('name', $training->platform->name)
+                            ->where('lname', $training->platform->type)
                             ->first();
         }
         $trainer_id = $trainer ? $trainer->id : 0;
@@ -431,5 +442,190 @@ class UserTrainingController extends Controller
         {
             $this->not_found();
         }
+    }
+
+    public function trainee($locale, $id){
+        $model = UserTraining::find($id);
+
+        $trackRecords = TrackRecord::select(['track_record.id','module_id', 'module_name', 'user_training_id', 'task_id', 'task_title', 'trainee', 'trainee_date', 'instructor', 'instructor_date', 'supervisor', 'supervisor_date', 'instructor_id', 'supervisor_id', 'comments', 'comments2', 'comments3', 'user_training.user_id'])
+            ->join('user_training', 'track_record.user_training_id', '=', 'user_training.id')
+            ->where('user_training_id', '=', $id)
+            ->orderBy('module_order', 'ASC')
+            ->orderBy('task_order', 'ASC')
+            ->distinct()
+            ->get();
+
+        $supervisorList = Supervisor::where('user_training_id', $id)->get();
+        $instructorsList = Instructor::where('user_training_id', $id)->get();         
+
+        $isTrainee = false;
+        $isInstructor = false;
+        $isSupervisor = false;
+        foreach($trackRecords as $trackRecord){
+            if($trackRecord->user_id == auth()->user()->id){
+                $isTrainee = true;
+            }
+
+             // Check if current user is an instructor for this training
+            $instructors = Instructor::where('user_training_id', $trackRecord->user_training_id)
+                ->where('user_id', auth()->user()->id)
+                ->get();
+
+            $isInstructor = $instructors->contains('user_id', auth()->id());
+
+            // Check if current user is a supervisor for this training
+            $supervisors = Supervisor::where('user_training_id', $trackRecord->user_training_id)
+                ->where('user_id', auth()->user()->id)
+                ->get();
+
+            $isSupervisor = $supervisors->contains('user_id', auth()->id()); 
+        }
+
+        // //check role    
+        $connected_user = auth()->user();
+        $isSuper_trainer = false;        
+        $isTrainer = false;
+ 
+        if($connected_user->role_user->role_id == 1){
+            $isSuper_trainer = true;
+        }
+
+ 
+        if($connected_user->role_user->role_id == 5){
+            $isTrainer = true;
+        }
+     
+
+        if ($model !== null) {
+            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisorList, 'id' => $id, 'instructors' => $instructorsList, 'isSupervisor' => $isSupervisor, 'isInstructor' => $isInstructor, 'isSuper_trainer' => $isSuper_trainer, 'isTrainee' => $isTrainee, 'isTrainer' => $isTrainer]);
+        }
+
+    }
+
+    public function manageTrainee($locale, $id){
+        $model = UserTraining::find($id);
+
+        $trackRecords = TrackRecord::select(['id','module_id', 'module_name', 'user_training_id', 'task_id', 'task_title', 'trainee', 'trainee_date', 'instructor', 'instructor_date', 'supervisor', 'supervisor_date', 'instructor_id', 'supervisor_id', 'comments', 'comments2', 'comments3'])
+            ->where('user_training_id', '=', $id)
+            ->orderBy('module_order', 'ASC')
+            ->orderBy('task_order', 'ASC')
+            ->distinct()
+            ->get();
+
+        $supervisorList = Supervisor::where('user_training_id', $id)->get();
+        $instructorsList = Instructor::where('user_training_id', $id)->get();
+
+     
+        $isTrainee = false;
+        $isInstructor = false;
+        $isSupervisor = false;
+        foreach($trackRecords as $trackRecord){
+            if($trackRecord->user_id == auth()->user()->id){
+                $isTrainee = true;
+            }
+
+             // Check if current user is an instructor for this training
+            $instructors = Instructor::where('user_training_id', $trackRecord->user_training_id)
+                ->where('user_id', auth()->user()->id)
+                ->get();
+
+            $isInstructor = $instructors->contains('user_id', auth()->id());
+
+            // Check if current user is a supervisor for this training
+            $supervisors = Supervisor::where('user_training_id', $trackRecord->user_training_id)
+                ->where('user_id', auth()->user()->id)
+                ->get();
+
+            $isSupervisor = $supervisors->contains('user_id', auth()->id()); 
+        }
+
+        // //check role    
+        $connected_user = auth()->user();
+        $isSuper_trainer = false;        
+        $isTrainer = false;
+ 
+        if($connected_user->role_user->role_id == 1){
+            $isSuper_trainer = true;
+        }
+
+ 
+        if($connected_user->role_user->role_id == 5){
+            $isTrainer = true;
+        }
+
+        if ($model !== null) {
+            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisorList, 'id' => $id, 'instructors' => $instructorsList, 'isSupervisor' => $isSupervisor, 'isInstructor' => $isInstructor, 'isSuper_trainer' => $isSuper_trainer, 'isTrainee' => $isTrainee, 'isTrainer' => $isTrainer]);
+        }
+
+    }
+
+
+    public function liveReading($locale, $training_id, $members)
+    {
+        // Get training and members
+        $training = Training::findOrFail($training_id); 
+        $memberIds = explode(',', $members);
+  
+        
+        // Create user training records for each member
+        $userTrainings = [];
+        foreach ($memberIds as $memberId) {
+            $userTraining = UserTraining::where([
+                'user_id' => $memberId,
+                'training_id' => $training_id
+            ])->first();
+
+            dd($userTraining);
+            
+            if ($userTraining) {
+                $userTrainings[] = $userTraining->id;
+            }
+        }
+
+        // Get first module and create track record
+        $firstModule = TrainingModule::where('training_id', $training_id)
+            ->orderBy('order', 'asc')
+            ->first();
+
+        if (!$firstModule) {
+            return redirect()->back()->with('error', 'No modules found for this training');
+        }
+
+        dd($userTrainings);
+
+        $trackRecord = TrackRecord::where([
+            'user_training_id' => $userTrainings[0],
+            'module_id' => $firstModule->id,
+            'task_order' => 1
+        ])->first();
+
+        if (!$trackRecord) {
+            return redirect()->back()->with('error', 'No track records found');
+        }
+
+        // Create live reading history
+        $history = LiveReading::create([
+            'user_training_ids' => json_encode($userTrainings),
+            'started_at' => now(),
+            'completed' => false,
+            'duration' => 0
+        ]);
+
+        // Start timer for first task
+        $trackRecord->last_start = time();
+        $trackRecord->save();
+
+        // Get total tasks for first module
+        $totalTasks = TrackRecord::where([
+            'user_training_id' => $userTrainings[0],
+            'module_id' => $firstModule->id
+        ])->count();
+
+        return view('training.live-reading', [
+            'userTraining' => UserTraining::find($userTrainings[0]),
+            'training' => $training,
+            'trackRecord' => $trackRecord,
+            'totalTasks' => $totalTasks
+        ]);
     }
 }

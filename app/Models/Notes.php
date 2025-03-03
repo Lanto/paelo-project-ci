@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Trait\ModelForCompanyTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Notes extends Model
 {
-    use SoftDeletes;
+    use HasFactory, SoftDeletes, ModelForCompanyTrait;
 
     const STORAGE = "lockouts/notes/images";
 
@@ -25,7 +26,7 @@ class Notes extends Model
         'label_fr',
         'label_en',
         'image',
-        'company',
+        'company_id',
     ];
 
     /**
@@ -45,13 +46,37 @@ class Notes extends Model
         return $this->belongsTo(Company::class, 'company');
     }
 
+    public function lockouts()
+    {
+        return $this->belongsToMany(Lockouts::class, 'lockouts_notes', 'note_id', 'lockout_id')->withPivot('order', 'type')->orderBy('order');
+    }
+
+    public function lockoutItems()
+    {
+        return $this->morphMany(LockoutItems::class, 'itemable');
+    }
+
+    // public function lockouts_notes()
+    // {
+    //     return $this->belongsToMany(Lockouts::class, 'lockouts_devices', 'note_id', 'lockout_id')->withPivot('order', 'type')->orderBy('order');
+    // }
+
     public function getLabelFullAttribute()
     {
         return "FR: {$this->label_fr}<br>EN: {$this->label_en}";
     }
 
+    public function getLabelAttribute()
+    {
+        return $this->label_fr . ' / ' . $this->label_en;
+    }
+
     public function getImageAttribute($value)
     {
+        if(is_null($value)) {
+            return null;
+        }
+
         if(file_exists(public_path(self::PUBLIC_STORAGE . $value))) {
             return asset(self::PUBLIC_STORAGE  . $value);
         }

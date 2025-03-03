@@ -26,7 +26,7 @@ class LibraryVideoHistory extends Model
      * 
      * @return LibraryVideo Object
      */
-    public function library_video(): HasOne
+    public function video(): HasOne
     {
         return $this->hasOne(LibraryVideo::class, 'id', 'library_video_id')->withDefault();
     }

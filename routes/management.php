@@ -34,6 +34,15 @@ Route::middleware('auth', 'access')->group(function () {
         Route::post('/management/users/save', [UserController::class, 'store'])->name('users.store');
         Route::put('/management/users/{id}', [UserController::class, 'update'])->name('users.update');
         Route::delete('/management/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::get('/management/users/select/{role}/{userID}/{userTrainingID}', [UserController::class, 'select'])->name('users.select');
+        Route::post('/management/users/save-select/{role}/{userID}/{userTrainingID}', [UserController::class, 'saveSelect'])->name('users.saveSelect');
+        Route::delete('/management/users/delete-supervisor-instructor/{role}/{user_id}/{user_training_id}', [UserController::class, 'deleteSupervisorInstructor'])->name('users.delete-supervisor-instructor');
+        Route::post('/management/users/set-prime/{role}/{user_id}/{user_training_id}', [UserController::class, 'setPrime'])->name('users.set-prime');
+        Route::get('/management/users/login-as/{user_id}', [UserController::class, 'loginAs'])->name('users.loginAs');
+        Route::get('/management/users/send-notification/{user}', [UserController::class, 'sendNotification'])->name('users.sendNotification');
+        Route::post('/management/users/notify/{user}', [UserController::class, 'notify'])->name('users.notify');
+        Route::get('/management/users/viewqr/{id}', [UserController::class, 'viewQr'])->name('users.viewqr');
+        Route::post('/management/users/documents/{user}', [UserController::class, 'ExternalTrainingFolder'])->name('users.ExternalTrainingFolder');
     });
 
 
@@ -154,7 +163,7 @@ Route::middleware('auth', 'access')->group(function () {
         Route::delete('/management/competency_cards/competency/{id}', [CompetencyCardsController::class, 'destroy'])->name('competency.destroy');
         Route::get('/management/competency_cards/competencyuser', [CompetencyCardsController::class, 'createusercompetency'])->name('competency.createusercompetency');
     });
-    
+
     // competency_user
     Route::prefix('{locale}')->group(function () {
         Route::get('/management/competency_cards/competency_user/list', [CompetencyUserController::class, 'list'])->name('competencyuser.list');
@@ -197,5 +206,10 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/competency_cards/competency_view/{id}/edit', [CompetencyUserViewController::class, 'edit'])->name('competencyview.edit');
         Route::put('/management/competency_cards/competency_view/{id}', [CompetencyUserViewController::class, 'update'])->name('competencyview.update');
         Route::delete('/management/competency_cards/competency_view/{id}', [CompetencyUserViewController::class, 'destroy'])->name('competencyview.destroy');
+    });
+
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/my_trainees', [UserController::class, 'myTrainees'])->name('users.mytrainees');
+        Route::get('/management/my_trainees/{trainee_id}', [UserController::class, 'traineeDetails'])->name('users.traineedetails');
     });
 });
