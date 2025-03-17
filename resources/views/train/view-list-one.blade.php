@@ -62,13 +62,17 @@
                 <td class="text-center">
                     @if ($j == 0 || $track_record->answer_points != -1 || $track_record->id == $track_record_id_here || $track_record->duration)
                     @if (!$track_record->duration || 1)
-                    <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
                         @if ($track_record->module->type == 'Exam')
-                        <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
+                            @if ($track_record->answer_points == -1)
+                            <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
+                                <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
+                            </a>
+                            @endif
                         @else
-                        <i class="ti ti-player-play fs-6 text-primary"></i>
+                        <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
+                            <i class="ti ti-player-play fs-6 text-primary"></i>
+                        </a>
                         @endif
-                    </a>
                     @endif
                     @endif
                 </td>

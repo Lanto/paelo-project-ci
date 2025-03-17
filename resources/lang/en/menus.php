@@ -121,7 +121,5 @@ return [
 	"positions" => "Positions",
 	"device_icons" => "Device Icons",
 	'instructions' => 'Instructions',
-
-	
-
+	"meeting_presentation" => "Meeting / Presentation",
 ];

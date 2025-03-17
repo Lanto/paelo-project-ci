@@ -663,4 +663,12 @@ return [
     "selected_members" => "Selected members",
     "live_reading" => "Live reading",
     "click_here_to_enlarge" => "Click here to enlarge",
+    "select_category" => "Select category",
+    "select_participants" => "Select Participants",
+    "live_readings_history" => "Live Readings History",
+    "live_readings" => "Live Readings",
+    "live_reading_select_participants" => "Live Reading - Select Participants",
+    "select_a_group_of_users_to_participate_in_the_live_reading" => "Select a group of users to participate in the live reading",
+    "start_live_reading" => "Start Live Reading",
+    "qrcode_scanner_field" => "QRCode scanner field",
 ];

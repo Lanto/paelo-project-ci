@@ -1,7 +1,6 @@
 <?php
 
 return [
-    'show_title' => 'Mechanism details',
     'table' => [
         'id' => 'MCH',
         'type' => 'Mechanism type',

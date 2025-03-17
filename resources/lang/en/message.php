@@ -85,4 +85,6 @@ return [
     "report_has_been_queued_for_generation" => "The report has been queued for generation and will be sent to your email in record as soon as it is ready.",
     "filter_assigned_date" => "Filter Assigned Date",
     "please_select_a_date_range_up_to_3_months" => "Please select a date range up to 3 months.",
+    "live_readin_delete_training_users_profils" => "This will remove the incomplete training or procedure from the users profiles.",
+    "live_reading_training_queued_assignment" => "The training(s) has/have been queued for assignment, and they will show in the user's profile as soon as possible.",
 ];

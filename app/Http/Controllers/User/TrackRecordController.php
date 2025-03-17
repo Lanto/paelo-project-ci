@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\PDFController;
+use App\Http\Controllers\Training\LiveReadingController;
 use App\Models\TrackRecord;
 use App\Models\TrackRecordAnswer;
 use App\Models\UserTraining;
@@ -21,6 +22,8 @@ class TrackRecordController extends Controller
      */
     public function view(Request $request)
     {
+        session()->put('live_reading_id', false);
+
         $data = [];
 
         $user_training_id = $request->user_training_id;
@@ -46,7 +49,7 @@ class TrackRecordController extends Controller
                 $track_records[$track_record->module->id][$track_record->task->id] = $track_record;
                 $track_record_duration += $track_record->duration;
 
-                if (($track_record->answer_points == -1 && !$found) || ($track_record->duration && !$found))
+                if (($track_record->answer_points == -1 && !$found) || ($track_record->answer_points == -1 && $track_record->duration && !$found))
                 {
                     $track_record_id_here = $track_record->id;
                     $found = true;
@@ -494,6 +497,11 @@ class TrackRecordController extends Controller
 
             $user_training_id = $track_record->user_training->id;
 
+            if (session()->get('live_reading_id', false))
+            {
+                return redirect()->route('training.live-reading.index', [$locale]);
+            }
+
             return redirect()->route('track-record.view', [$locale, $user_training_id])->with('success', __('message.successfully_registered'));
         }
         else 
@@ -507,6 +515,13 @@ class TrackRecordController extends Controller
      */
     public function next(Request $request, $locale)
     {
+        $liveReadingController = new LiveReadingController($request);
+        $result_live_reading = $liveReadingController->redirect_live_reading($locale);
+        if ($result_live_reading)
+        {
+            return $result_live_reading;
+        }
+
         Session::put('answer', 'NEXT');
 
         $track_record_id = $request->input('track_record_id') ? : $request->track_record_id;
@@ -553,6 +568,13 @@ class TrackRecordController extends Controller
      */
     public function review(Request $request, $locale)
     {
+        $liveReadingController = new LiveReadingController($request);
+        $result_live_reading = $liveReadingController->redirect_live_reading($locale);
+        if ($result_live_reading)
+        {
+            return $result_live_reading;
+        }
+
         $data = [];
 
         Session::put('answer', 'REVIEW');
