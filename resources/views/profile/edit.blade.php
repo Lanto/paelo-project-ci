@@ -131,13 +131,13 @@
                                                         @csrf
                                                         @method('patch')
 
-                                                        <div>
+                                                        <div class="mb-3">
                                                             <x-input-label for="name" :value="__('profile.name')" class="form-label" />
                                                             <x-text-input id="name" name="name" type="text" class="form-control" :value="old('name', $user->name)" required autofocus autocomplete="name" />
                                                             <x-input-error class="mt-2" :messages="$errors->get('name')" />
                                                         </div>
 
-                                                        <div>
+                                                        <div class="mb-3">
                                                             <x-input-label for="email" :value="__('profile.email')" class="form-label" />
                                                             <x-text-input id="email" name="email" type="email" class="form-control" :value="old('email', $user->email)" required autocomplete="username" />
                                                             <x-input-error class="mt-2" :messages="$errors->get('email')" />
@@ -160,16 +160,16 @@
                                                             @endif
                                                         </div>
 
-                                                        <div class="form-group field-id_field required has-error">
+                                                        <div class="form-group field-id_field required has-error mb-3">
                                                             <label class="control-label" for="id_field">{{ __('profile.id_matricule_number') }}</label>
-                                                            <input type="text" id="id_field" class="form-control input-lg" name="uid" maxlength="64" aria-required="true" aria-invalid="true" readonly>
+                                                            <input type="text" id="id_field" class="form-control input-lg" name="uid" maxlength="64" aria-required="true" aria-invalid="true" readonly value="{{ $user->uid }}" required>
                                                         </div>
 
-                                                        <div class="form-group field-already-has-matricule">
+                                                        <div class="form-group field-already-has-matricule mb-3">
                                                             <div class="checkbox">
                                                                 <label for="already-has-matricule">
                                                                     <input type="hidden" name="Users[useAutomaticMatricule]" value="0">
-                                                                    <input type="checkbox" id="already-has-matricule" name="Users[useAutomaticMatricule]" value="1" onchange="matriculeExists(this);">
+                                                                    <input type="checkbox" class="form-check-inline" id="already-has-matricule" name="Users[useAutomaticMatricule]" value="1" onchange="matriculeExists(this);">
                                                                     {{ __('profile.manually_enter_the_matricule_number') }}
                                                                 </label>
                                                                 <p class="help-block help-block-error"></p>
@@ -197,10 +197,12 @@
         </div>
 
         <script>
-            document.getElementById('submitBtn').addEventListener('click', function() {
+            if (document.getElementById('submitBtn')) {
+                document.getElementById('submitBtn').addEventListener('click', function() {
                 document.getElementById('form1').submit();
                 document.getElementById('form2').submit();
             });
+            }
 
             function matriculeExists(checkbox) {
                 var idField = document.getElementById('id_field');

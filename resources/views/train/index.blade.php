@@ -238,21 +238,31 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" id="button-category-tutorial-video" data-bs-dismiss="modal">
-                    <i class="ti ti-player-skip-forward fs-4"></i>
-                    {{ __('message.skip') }}
-                </button>
+                <div class="row w-100">
+                    <div class="col-md-6 text-start">
+                        <input type="checkbox" class="form-check-inline" id="do_not_show_again" value="1" {{ session()->get("do_not_show_again", 0) ? 'checked' : '' }}>
+                        <label for="do_not_show_again">{{ __('app.do_not_show_again') }}</label>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <button type="button" class="btn btn-secondary" id="button-category-tutorial-video" data-bs-dismiss="modal">
+                            <i class="ti ti-player-skip-forward fs-4"></i>
+                            {{ __('message.skip') }}
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 <!-- Javascript -->
+@if (!session()->get("do_not_show_again", 0))
 <script type="text/javascript">
     $(function() {
         $("#modal-dialog-category-tutorial-video").modal("show");
     });
 </script>
+@endif
 
 <script type="text/javascript">
     $(function() {
@@ -288,6 +298,19 @@
                     }
                 }
             });
+        });
+    });
+
+    $("#do_not_show_again").click(function() {
+        var do_not_show_again = $(this).is(":checked") ? 1 : 0;
+        $.ajax({
+            url: '{{ route("train-user.do_not_show_again", [$locale]) }}',
+            type: 'POST',
+            data: {
+                _token: '{{ csrf_token() }}',
+                do_not_show_again: do_not_show_again
+            },
+            dataType: 'json'
         });
     });
 </script>

@@ -9,6 +9,13 @@
     .index {
         z-index: 1001;
     }
+    .btn-link-block {
+        display: block;
+        text-decoration: none;
+    }
+    .btn-link-bloc:hover {
+        transform: none;
+    }
 </style>
 <aside class="left-sidebar with-vertical">
     <!-- ---------------------------------- -->
@@ -49,11 +56,6 @@
                                     {{ __('menus.my_profile') }}
                                 </a>
                                 <div class="dropdown-divider"></div>
-                                <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('users.viewqr', [$locale, auth()->user()->id]) }}">
-                                    <iconify-icon icon="solar:user-linear" class="fs-5 text-primary"></iconify-icon>
-                                    QR Code
-                                </a>
-                                <div class="dropdown-divider"></div>
                                 <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('logout', $locale)}}">
                                     <iconify-icon icon="solar:login-2-linear" class="fs-5 text-primary"></iconify-icon>
                                     {{ __('menus.logout') }}
@@ -71,12 +73,12 @@
                 </li>
                 <!-- User Profile-->
                 @foreach ($menus_left as $key_level1 => $val_level1)
-                    <li class="nav-small-cap">
+                    <li class="nav-small-cap btn btn-link btn-link-block" data-bs-toggle="collapse" data-bs-target="#{{ $key_level1 }}">
                         <iconify-icon icon="solar:menu-dots-linear" class="mini-icon"></iconify-icon>
                         <span class="hide-menu">{{ __("menus.".$key_level1) }}</span>
                     </li>
                     @if (is_string($val_level1))
-                        <li class="sidebar-item">
+                        <li class="sidebar-item collapse" id="{{ $key_level1 }}">
                             <a href="{{ $val_level1 }}" class="sidebar-link">
                                 <iconify-icon icon="{{ $menus_icon[$key_level1] }}"></iconify-icon>
                                 <span class="hide-menu">{{ __("menus.".$key_level1) }}</span>
@@ -85,14 +87,14 @@
                     @else
                         @foreach ($val_level1 as $key_level2 => $val_level2)
                             @if (is_string($val_level2))
-                                <li class="sidebar-item">
+                                <li class="sidebar-item collapse" id="{{ $key_level1 }}">
                                     <a class="sidebar-link" href="{{ $val_level2 }}">
                                         <iconify-icon icon="{{ $menus_icon[$key_level1.$key_level2] }}"></iconify-icon>
                                         <span class="hide-menu">{{ __("menus.".$key_level2) }}</span>
                                     </a>
                                 </li>
                             @else
-                                <li class="sidebar-item">
+                                <li class="sidebar-item collapse" id="{{ $key_level1 }}">
                                     <a class="sidebar-link has-arrow" href="javascript:void(0)" aria-expanded="false">
                                         <iconify-icon icon="{{ $menus_icon[$key_level1.$key_level2] }}"></iconify-icon>
                                         <span class="hide-menu">{{ __("menus.".$key_level2) }}</span>
@@ -131,3 +133,31 @@
         </div>
     </div>
 </aside>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        let activeItem = document.querySelector(".sidebar-item .active");
+        if (activeItem) {
+            let parent = activeItem.closest(".collapse");
+            while (parent) {
+                parent.classList.add("show");
+                Array.from(parent.parentElement.children).forEach(child => {
+                    if (parent.id == child.id) {
+                        child.classList.add("show");
+                    }
+                });
+                let parentLink = document.querySelector(`[data-bs-target="#${parent.id}"]`);
+                if (parentLink) {
+                    parentLink.classList.add("active");
+                }
+                parent = parent.parentElement.closest(".collapse");
+            }
+        } else {
+            let homeItem = document.querySelector(".sidebar-item#home");
+            if (homeItem) {
+                let parent = homeItem.closest(".collapse");
+                parent.classList.add("show");
+            }
+        }
+    });
+</script>

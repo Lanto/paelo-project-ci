@@ -341,7 +341,7 @@ class TrackRecordController extends Controller
                 {
                     if (in_array($task->answer_type, array(4, 5)))
                     {
-                        if ($answer_id == $answer->answer)
+                        if (($task->answer_type == 4 && $answer_id == $answer->id) || ($task->answer_type == 5 && $answer_id == $answer->answer))
                         {
                             if ($answer->correct == 1)
                             {

@@ -40,6 +40,7 @@ class ProfileController extends Controller
     {
         $request->validate([
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
+            'uid' => 'required',
         ]);
 
         $user = $request->user();

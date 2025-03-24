@@ -509,17 +509,28 @@
                             </div>
                             <div class="col-lg-4">
                                 <div class="form-group field-users-companyid">
+
                                     <label class="control-label" for="users-companyid">{{ __('users.company') }}</label>
-                                    <input type="text" id="users-company" class="form-control input-lg readonly" value="{{ $company->name }}" readonly>
+                                     <select id="users-company"  class="form-control input-lg @error('company_id') is-invalid @enderror" name="company_id" onchange="test();" aria-required="true" >
+                                        <option value="">Select ...</option>
+                                         @foreach ($companies as $company)
+                                        <option value="{{ $company->id }}" {{ old('company_ID') == $company->id  ? 'selected' : '' }}>{{ $company->name }}</option>
+                                        @endforeach
+
+                                    </select> 
+                                    @error('company_id')
+                                        <div class="help-block help-block-error">{{ $message }}</div>
+                                    @enderror
+                                   <?php //<input type="text" id="users-company" class="form-control input-lg readonly" value="{{ $company->name }}" readonly> ?>
 
                                     <p class="help-block help-block-error"></p>
                                 </div>
-                                {{-- <div class="form-group field-users-companyid">
+                                <div class="form-group field-users-companyid">
 
-                                    <input type="hidden" id="users-companyid" class="form-control" name="company_id" value="">
+                                    <input type="hidden" id="users-companyid" class="form-control" name="company_id" value="19">
 
                                     <p class="help-block help-block-error"></p>
-                                </div> --}}
+                                </div>
                             </div>
                         </div>
 

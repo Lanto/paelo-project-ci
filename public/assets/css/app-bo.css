@@ -11,19 +11,15 @@ td.table-actions {
 }
 
 .sticky-search-button {
-    position: -webkit-sticky;
-    /* Pour Safari */
-    position: sticky;
+    position: -webkit-sticky !important; /* Pour Safari */
+    position: sticky !important;
     top: 0;
+    left: 0;
     right: 0;
-    /* z-index: 1000; */
-    /* Assurez-vous qu'il reste au-dessus des autres éléments */
-    background-color: #fff;
-    /* Arrière-plan blanc pour s'assurer qu'il est visible */
-    padding: 5px;
-    /* Ajouter du padding pour l'espacement */
-    border: 0px solid #eee;
-    /* Ajouter une bordure pour le style */
+    z-index: 8; /* Assurez-vous qu'il reste au-dessus des autres éléments */
+    background-color: #fff; /* Arrière-plan blanc pour s'assurer qu'il est visible */
+    padding: 5px; /* Ajouter du padding pour l'espacement */
+    border: 0px solid #eee; /* Ajouter une bordure pour le style */
 }
 
 .btn-xs {
@@ -43,4 +39,12 @@ td.table-actions {
     overflow-y: auto;
     border: 1px solid #ccc;
     background-color: white;
+}
+
+.left-sidebar.with-vertical {
+    overflow: auto;
+}
+
+.left-sidebar #sidebarnav .nav-small-cap, .left-sidebar #sidebarnav .sidebar-item {
+    width: max-content;
 }

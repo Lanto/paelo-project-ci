@@ -26,8 +26,8 @@
             <table class="{{ $setting->table_class }}">
                 <thead class="{{ $setting->table_thead_class }}">
                     <tr>
+                        <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>  
                         <th class="table-reference">#</th>
-                        <th class="table-actions">{{ __("app.actions") }}</th>
                         <th>{{ __("app.platform") }}</th>
                         <th>{{ __("app.department") }}</th>
                         <th>{{ __("app.sub_department") }}</th>
@@ -54,8 +54,7 @@
                     $style_color = 'style="'.$tr_color.'"';
                     @endphp
                     <tr {!! $style_color !!}>
-                        <td class="table-reference">{{ $training->id }}</td>
-                        <td class="table-actions">
+                        <td class="table-actions sticky-search-button">
                             <a href="javascript:void(0)" class="text-primary edit">
                                 <i class="ti ti-info-circle fs-5"></i>
                             </a>
@@ -75,6 +74,7 @@
                                 <i class="ti ti-trash fs-5"></i>
                             </a>
                         </td>
+                        <td class="table-reference">{{ $training->id }}</td>
                         <td>{{ $training->platform->type }}</td>
                         <td>{{ $training->department->name }}</td>
                         <td>{{ $training->subdepartment->name }}</td>

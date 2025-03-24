@@ -77,6 +77,7 @@
     }
 
     /* Sticky search button styles */
+    /*
     .sticky-search-button {
         position: sticky;
         top: 0;
@@ -87,6 +88,7 @@
         border: 1px solid #e9ecef;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
     }
+    */
 
     /* Form control styles */
     .form-control {
@@ -120,6 +122,33 @@
         color: #e74c3c;
         font-weight: 600;
     }
+    #default_order_length {
+        padding: 10px;
+        /*position: fixed;*/
+    }
+    #default_order_filter {
+        padding: 10px;
+        /*
+        position: fixed;
+        right: 40px;
+        */
+    }
+    /*
+    #default_order_info {
+        position: fixed;
+        bottom: 110px;
+        left: 40px;
+    }
+    #default_order_paginate {
+        position: fixed;
+        bottom: 110px;
+        right: 40px;
+    }
+    #default_order {
+        padding-top: 50px;
+        padding-bottom: 50px;
+    }
+    */
 </style>
 <div class="main-content container-fluid">
     <div class="d-md-flex align-items-center justify-content-between mb-7">
@@ -139,12 +168,12 @@
     </div>
     <section class="section">
         <div class="card">
-            <div class="card-body table-responsive">
-                <table id="default_order" class="table table-striped table-bordered display text-nowrap">
-                    <thead>
+            <div class="{{ $setting->table_div_class }}">
+                <table id="default_order" class="{{ $setting->table_class }} display text-nowrap">
+                    <thead class="{{ $setting->table_thead_class }}">
                         <tr>
-                            <th class="sticky-search-button">#</th>
-                            <th class="sticky-search-button">{{ __('users.actions') }}</th>
+                            <th class="table-actions sticky-search-button">{{ __('users.actions') }}</th>
+                            <th>#</th>
                             <!-- <th>{{ __('users.id_matricule_num') }}</th> !-->
                             <th>{{ __('users.first_name') }}</th>
                             <th>{{ __('users.last_name') }}</th>
@@ -175,71 +204,70 @@
                             <th>#</th>
                         </tr>
                         <tr class="no-sort">
-                            <th><input type="text" class="form-control" placeholder="Rechercher..."></th>
-                            <th></th> <!-- Vide pour la colonne actions -->
-                            <th><input type="text" class="form-control" placeholder="prénom"></th>
-                            <th><input type="text" class="form-control" placeholder="nom"></th>
-                            <th><input type="text" class="form-control" placeholder="nom d'utilisateur"></th>
-                            <th><input type="text" class="form-control" placeholder="date de naissance"></th>
-                            <th><input type="text" class="form-control" placeholder="lieu de naissance"></th>
-                            <th><input type="text" class="form-control" placeholder="ID personne"></th>
-                            <th><input type="text" class="form-control" placeholder="rôle"></th>
-                            <th><input type="text" class="form-control" placeholder="emploi"></th>
-                            <th><input type="text" class="form-control" placeholder="email pro"></th>
-                            <th><input type="text" class="form-control" placeholder="email perso"></th>
-                            <th><input type="text" class="form-control" placeholder="langue"></th>
-                            <th><input type="text" class="form-control" placeholder="sexe"></th>
-                            <th><input type="text" class="form-control" placeholder="date début"></th>
-                            <th><input type="text" class="form-control" placeholder="date fin"></th>
-                            <th><input type="text" class="form-control" placeholder="département"></th>
-                            <th><input type="text" class="form-control" placeholder="sous-département"></th>
-                            <th><input type="text" class="form-control" placeholder="division"></th>
-                            <th><input type="text" class="form-control" placeholder="catégorie"></th>
-                            <th><input type="text" class="form-control" placeholder="employeur"></th>
+                            <th class="table-actions sticky-search-button"></th> <!-- Vide pour la colonne actions -->
+                            <th><input type="text" class="form-control" placeholder="{{ __('app.search') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.first_name') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.last_name') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.username') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.date_of_birth') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.place_of_birth') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.person_id') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.role') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.job') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.corporate_e_mail') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.personal_e_mail') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.language') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.sex') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.start_date') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.stop_date') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.department') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.sub_department') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.location_division') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.employee_categories') }}"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.employer') }}"></th>
                             <th>
                                 <select class="form-control">
-                                    <option value="">resp. cadenassage</option>
+                                    <option value="">{{ __('users.is_responsible_lockout') }}</option>
                                     <option value="yes">Yes</option>
                                     <option value="no">No</option>
                                 </select>
                             </th>
                             <th>
                                 <select class="form-control">
-                                    <option value="">resp. procédure</option>
+                                    <option value="">{{ __('users.is_responsible_procedure') }}</option>
                                     <option value="yes">Yes</option>
                                     <option value="no">No</option>
                                 </select>
                             </th>
                             <th>
                                 <select class="form-control">
-                                    <option value="">admin of requisition</option>
+                                    <option value="">{{ __('users.requisition_s_adminnistrator') }}</option>
                                     <option value="yes">Yes</option>
                                     <option value="no">No</option>
                                 </select>
                             </th>
                             <th>
                                 <select class="form-control">
-                                    <option value="">visible minority</option>
+                                    <option value="">{{ __('users.visible_minority') }}</option>
                                     <option value="yes">Yes</option>
                                     <option value="no">No</option>
                                 </select>
                             </th>
-                            <th><input type="text" class="form-control" placeholder="statut emploi"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.job_status') }}"></th>
                             <th>
                                 <select class="form-control">
-                                    <option value="">statut</option>
+                                    <option value="">{{ __('users.status') }}</option>
                                     <option value="yes">Yes</option>
                                     <option value="no">No</option>
                                 </select>
                             </th>
-                            <th><input type="text" class="form-control" placeholder="dernière connexion"></th>
+                            <th><input type="text" class="form-control" placeholder="{{ __('users.last_login') }}"></th>
                             <th><input type="text" class="form-control" placeholder="#"></th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody class="{{ $setting->table_tbody_class }}">
                         @foreach ($users as $user)
                         <tr>
-                            <td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->id }}</a></td>
                             <td class="sticky-search-button">
                                 <a href="{{ route('users.view', [$locale, $user->id]) }}" class="btn icon btn-info" title="View">
                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
@@ -266,6 +294,7 @@
                                 </a>
                                 @endif
                             </td>
+                            <td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->id }}</a></td>
                             <!--<td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->ref }}</a></td>!-->
                             <td>{{ $user->fname }}</td>
                             <td>{{ $user->lname }}</td>

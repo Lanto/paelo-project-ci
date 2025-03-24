@@ -106,4 +106,16 @@ class TrainController extends Controller
         $tutorial_video = Storage::url($tutorial_video);
         return $tutorial_video;
     }
+
+    /**
+     * do_not_show_again
+     */
+    public function do_not_show_again(Request $request)
+    {
+        $do_not_show_again = $request->do_not_show_again;
+
+        session()->put("do_not_show_again", $do_not_show_again);
+
+        return $do_not_show_again;
+    }
 }

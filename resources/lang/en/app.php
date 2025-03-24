@@ -671,4 +671,5 @@ return [
     "select_a_group_of_users_to_participate_in_the_live_reading" => "Select a group of users to participate in the live reading",
     "start_live_reading" => "Start Live Reading",
     "qrcode_scanner_field" => "QRCode scanner field",
+    "do_not_show_again" => "Don't show again",
 ];
