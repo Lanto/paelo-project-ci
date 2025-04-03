@@ -672,4 +672,12 @@ return [
     "start_live_reading" => "Start Live Reading",
     "qrcode_scanner_field" => "QRCode scanner field",
     "do_not_show_again" => "Don't show again",
+    "section_id" => "Section ID",
+    "user_uploaded_documents" => "User Uploaded Documents",
+    "documents_to_download" => "Documents to download",
+    "documents_added_by_trainer" => "Documents added by trainer",
+    "activity_documents_added_by_trainer" => "Activity documents added by trainer",
+    "no_attached_documents" => "No Attached Documents",
+    "select_supervisor" => "Select supervisor",
+    "select_instructor" => "Select instructor",
 ];

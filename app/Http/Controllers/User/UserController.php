@@ -11,7 +11,7 @@ use App\Models\Supervisor;
 use App\Models\UserTraining;
 use App\Models\TrainingService;
 use App\Models\User;
-use App\Models\Competency;
+use App\Models\Competency; 
 use App\Models\PlaceOfBirth;
 use App\Models\Company;
 use App\Models\Trainer;
@@ -51,8 +51,6 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use App\Models\Matricule;
-use Endroid\QrCode\QrCode;
-use Endroid\QrCode\Writer\PngWriter;
 
 class UserController extends Controller
 {
@@ -64,7 +62,6 @@ class UserController extends Controller
     {
         $users = User::all();
         return view('management.users.list', compact('users'));
-
     }
 
     /**
@@ -185,7 +182,7 @@ class UserController extends Controller
         }
         $data['user_reports'] = $user->user_reports;
         $data['is_assign'] = false;
-
+        
         return view('management.users.view', $data, compact(
             'user',
             'langues',
@@ -205,12 +202,7 @@ class UserController extends Controller
             'trainers',
             // 'trainings',
             // 'training_name',
-            'competencies',
-            'competencyUsers',
-            'services',
-            'users',
-            'job_training_groups',
-            'documents'
+            'competencies', 'competencyUsers', 'services', 'users','job_training_groups','documents'
         ));
     }
 
@@ -326,31 +318,32 @@ class UserController extends Controller
             $filepath = current($file_paths);
             $validatedData['avatar'] = $filepath;
         }
-
+        
         $validatedData['ref'] = hash('sha256', $validatedData['username'] . '-' . $validatedData['company_id']);
-
+    
         // Créer l'utilisateur et obtenir son ID
         $user = User::create($validatedData);
+        $ref = $request->input('ref');
 
         if($user){
-            $matricule = Matricule::where('companyID', auth()->user()->company_id)->first();
+            $matricule = Matricule::where('company_id', auth()->user()->company_id)->first();
             $matricule->counter = $matricule->counter + 1;
             $matricule->save();
         }
-
+    
         // Insérer l'entrée dans la table user_role
         UsersRoles::create([
             'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
-            'role_id' => $request->input('ref'),  // Récupérer l'ID du rôle du formulaire
+            'role_id' => $ref,  // Récupérer l'ID du rôle du formulaire
         ]);
 
         // choose email and send email here with password
         $email = $user->email ? $user->email : $user->email2;
-        Mail::to($email)->send(new UserCreated($user, $request->password, $email));
+       // Mail::to($email)->send(new UserCreated($user, $request->password, $email));
 
         return redirect()->route('users.list', $locale)->with('success', 'User created successfully.');
     }
-
+    
     /**
      * Show the form for editing the specified user.
      */
@@ -466,7 +459,7 @@ class UserController extends Controller
             ->select('users.id', 'users.fname', 'users.lname')
             ->get();
 
-
+            
 
         $utr = $userTrainingID;
         $alreadyAssigned = [];
@@ -557,7 +550,7 @@ class UserController extends Controller
         $model = $modelAll->filter(function ($m) use ($alreadyAssigned) {
             return !in_array($m->user_id, $alreadyAssigned);
         });
-
+        
 
         return view('management.users.select', ['model' => $model, 'role' => $role, 'userID' => $userID, 'userTrainingID' => $userTrainingID]);
 
@@ -575,25 +568,25 @@ class UserController extends Controller
          $isTrainee = false;
          $isContractor = false;
          $isTrainer = false;
-
+ 
          if($connected_user->role_user->role_id == 2){
              $isSupervisor = true;
          }
-         if($connected_user->role_user->role_id == 3){
+         if($connected_user->role_user->role_id == 3){  
              $isInstructor = true;
          }
          if($connected_user->role_user->role_id == 1){
              $isSuper_trainer = true;
          }
-
+ 
          if($connected_user->role_user->role_id == 4){
              $isTrainee = true;
          }
-
+ 
          if($connected_user->role_user->role_id == 5){
              $isTrainer = true;
          }
-
+ 
          if($connected_user->role_user->role_id == 6){
              $isContractor = true;
          }
@@ -641,7 +634,7 @@ class UserController extends Controller
             ->where('user_training.user_id', $trainee_id)
             ->where('user_training.category_id', '!=', 3)
             ->get();
-
+    
         $supervisors = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
             ->where('user_training.user_id', $trainee_id)
             ->where('supervisors.user_id', auth()->user()->id)
@@ -702,7 +695,7 @@ class UserController extends Controller
             'supervisors' => $supervisors,
             'instructors' => $instructors,
             'Othertrainings' => $Othertrainings,
-
+            
         ]);
     }
 
@@ -714,9 +707,9 @@ class UserController extends Controller
                      ->where('user_training_id', $user_training_id)
                      ->delete();
         } else if ($role === 'instructor') {
-            // Delete instructor record
+            // Delete instructor record 
             Instructor::where('user_id', $user_id)
-                     ->where('user_training_id', $user_training_id)
+                     ->where('user_training_id', $user_training_id)                     
                      ->delete();
         }
 
@@ -729,29 +722,29 @@ class UserController extends Controller
             // First set all supervisors for this training to not prime
             Supervisor::where('user_training_id', $user_training_id)
                      ->update(['prime' => false]);
-
+            
             // Then set the selected supervisor as prime
             Supervisor::where('user_id', $user_id)
                      ->where('user_training_id', $user_training_id)
                      ->update(['prime' => true]);
         } else if ($role === 'instructor') {
-            // First set all instructors for this training to not prime
+            // First set all instructors for this training to not prime 
             Instructor::where('user_training_id', $user_training_id)
                      ->update(['prime' => false]);
-
+            
             // Then set the selected instructor as prime
             Instructor::where('user_id', $user_id)
                      ->where('user_training_id', $user_training_id)
                      ->update(['prime' => true]);
         }
 
-        return redirect()->back()->with('success', __('app.updated_successfully'));
+        return redirect()->back()->with('success', __('message.successfully_registered'));
     }
 
     public function loginAs(Request $request, $locale, $user_id)
     {
         // Store original user id in session
-        session(['original_user_id' => auth()->id()]);
+        session(['original_user_id' => auth()->id()]);        
 
         // Login as the requested user
         Auth::loginUsingId($user_id);
@@ -775,46 +768,86 @@ class UserController extends Controller
         $sheet = $spreadsheet->getActiveSheet();
 
         // Set headers
-        $sheet->setCellValue('A1', 'ID');
-        $sheet->setCellValue('B1', 'Name');
-        $sheet->setCellValue('C1', 'Email');
-        $sheet->setCellValue('D1', 'Company');
-        $sheet->setCellValue('E1', 'Department');
-        $sheet->setCellValue('F1', 'Position');
-        $sheet->setCellValue('G1', 'Start Date');
-        $sheet->setCellValue('H1', 'Matricule');
-        $sheet->setCellValue('I1', 'Status');
-        $sheet->setCellValue('J1', 'Langage');
-        $sheet->setCellValue('K1', 'Sous département');
-        $sheet->setCellValue('L1', 'Location');
-        $sheet->setCellValue('N1', 'Responsable cadenassage');
-
+        $row = 1;
+        $sheet->setCellValue('A' . $row, __('#'));
+        $sheet->setCellValue('B' . $row, __('users.id_matricule_num'));
+        $sheet->setCellValue('C' . $row, __('app.nap'));
+        $sheet->setCellValue('D' . $row, __('users.first_name'));
+        $sheet->setCellValue('E' . $row, __('users.last_name'));
+        $sheet->setCellValue('F' . $row, __('users.username'));
+        $sheet->setCellValue('G' . $row, __('users.date_of_birth'));
+        $sheet->setCellValue('H' . $row, __('users.place_of_birth'));
+        $sheet->setCellValue('I' . $row, __('users.person_id'));
+        $sheet->setCellValue('J' . $row, __('users.role'));
+        $sheet->setCellValue('K' . $row, __('users.job'));
+        $sheet->setCellValue('L' . $row, __('users.corporate_e_mail'));
+        $sheet->setCellValue('M' . $row, __('users.personal_e_mail'));
+        $sheet->setCellValue('N' . $row, __('users.language'));
+        $sheet->setCellValue('O' . $row, __('users.sex'));
+        $sheet->setCellValue('P' . $row, __('users.start_date'));
+        $sheet->setCellValue('Q' . $row, __('users.stop_date'));
+        $sheet->setCellValue('R' . $row, __('users.department'));
+        $sheet->setCellValue('S' . $row, __('users.sub_department'));
+        $sheet->setCellValue('T' . $row, __('app.section_id'));
+        $sheet->setCellValue('U' . $row, __('users.location_division'));
+        $sheet->setCellValue('V' . $row, __('users.employee_categories'));
+        $sheet->setCellValue('W' . $row, __('users.employer'));
+        $sheet->setCellValue('X' . $row, __('users.is_responsible_lockout'));
+        $sheet->setCellValue('Y' . $row, __('users.is_responsible_procedure'));
+        $sheet->setCellValue('Z' . $row, __('users.requisition_s_adminnistrator'));
+        $sheet->setCellValue('AA' . $row, __('users.visible_minority'));
+        $sheet->setCellValue('AB' . $row, __('users.job_status'));
+        $sheet->setCellValue('AC' . $row, __('users.status'));
 
         // Get users data
         $users = User::with(['company', 'department', 'work'])->get();
 
         $row = 2;
-        foreach($users as $user) {
+        foreach($users as $user) 
+        {
             $sheet->setCellValue('A' . $row, $user->id);
-            $sheet->setCellValue('B' . $row, $user->name);
-            $sheet->setCellValue('C' . $row, $user->email);
-            $sheet->setCellValue('D' . $row, $user->company ? $user->company->name : '');
-            $sheet->setCellValue('E' . $row, $user->department ? $user->department->name : '');
-            $sheet->setCellValue('F' . $row, $user->work ? $user->work->name : '');
-            $sheet->setCellValue('G' . $row, $user->datestart);
-            $sheet->setCellValue('H' . $row, $user->matricule);
-            $sheet->setCellValue('I' . $row, $user->status);
-            $sheet->setCellValue('J' . $row, $user->langage);
-            $sheet->setCellValue('K' . $row, $user->sous_departement);
-            $sheet->setCellValue('L' . $row, $user->location->name);
-            $sheet->setCellValue('N' . $row, $user->responsable_cadenassage);
+            $sheet->setCellValue('B' . $row, $user->uid);
+            $sheet->setCellValue('C' . $row, $user->nas);
+            $sheet->setCellValue('D' . $row, $user->fname);
+            $sheet->setCellValue('E' . $row, $user->lname);
+            $sheet->setCellValue('F' . $row, $user->username);
+            $sheet->setCellValue('G' . $row, $user->dateofbirth);
+            $sheet->setCellValue('H' . $row, optional($user->place_of_birth)->name);
+            $sheet->setCellValue('I' . $row, $user->person_id);
+            $sheet->setCellValue('J' . $row, optional(optional($user->role_user)->role)->name);
+            $sheet->setCellValue('K' . $row, optional($user->work)->name);
+            $sheet->setCellValue('L' . $row, $user->email);
+            $sheet->setCellValue('M' . $row, $user->email2);
+            $sheet->setCellValue('N' . $row, $user->lang);
+            $sheet->setCellValue('O' . $row, $user->sex);
+            $sheet->setCellValue('P' . $row, $user->datestart);
+            $sheet->setCellValue('Q' . $row, $user->datestop);
+            $sheet->setCellValue('R' . $row, optional($user->department)->name);
+            $sheet->setCellValue('S' . $row, optional($user->subdepartment)->name);
+            $sheet->setCellValue('T' . $row, optional($user->section)->name);
+            $sheet->setCellValue('U' . $row, optional($user->location)->location_name);
+            $sheet->setCellValue('V' . $row, optional($user->employee_category)->name);
+            $sheet->setCellValue('W' . $row, optional($user->employer)->name);
+            $sheet->setCellValue('X' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
+            $sheet->setCellValue('Y' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
+            $sheet->setCellValue('Z' . $row, $user->is_adminreq == 1 ? 'Yes' : 'No');
+            $sheet->setCellValue('AA' . $row, $user->minority == 1 ? 'Yes' : 'No' );
+            $sheet->setCellValue('AB' . $row, $user->job_status);
+            $sheet->setCellValue('AC' . $row, $user->status == 1 ? 'Active' : 'Inactive');
             $row++;
         }
 
         // Auto size columns
-        foreach(range('A','G') as $col) {
+        foreach(range('A', 'Z') as $col) 
+        {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
+        $sheet->getColumnDimension('AA')->setAutoSize(true);
+        $sheet->getColumnDimension('AB')->setAutoSize(true);
+        $sheet->getColumnDimension('AC')->setAutoSize(true);
+
+        // Auto filter first line
+        $sheet->setAutoFilter('A1:AC1');
 
         // Create Excel file
         $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
@@ -869,47 +902,17 @@ class UserController extends Controller
         // Sauvegarde du fichier
         $filename = $request->file('filetype')->getClientOriginalName();
         $path = $request->file('filetype')->storeAs('documents', $filename, 'public');
-
+    
         $folders = new ExternalTrainingFolder();
         $folders->user_id = $validated['user_id'];
         $folders->description = $validated['description'];
         $folders->filename = $filename;
         $folders->filetype = $path;
         $folders->save();
-
+    
         return redirect()->back()->with('success', 'Document sauvegardé avec succès.');
-
+    
     }
-
-
-    /**
-     * View QR code for a user
-     */
-    public function viewQr($locale, $id)
-    {
-        $a = array('À', 'Á', 'Â', 'Ã', 'Ä', 'Å', 'Æ', 'Ç', 'È', 'É', 'Ê', 'Ë', 'Ì', 'Í', 'Î', 'Ï', 'Ð', 'Ñ', 'Ò', 'Ó', 'Ô', 'Õ', 'Ö', 'Ø', 'Ù', 'Ú', 'Û', 'Ü', 'Ý', 'ß', 'à', 'á', 'â', 'ã', 'ä', 'å', 'æ', 'ç', 'è', 'é', 'ê', 'ë', 'ì', 'í', 'î', 'ï', 'ñ', 'ò', 'ó', 'ô', 'õ', 'ö', 'ø', 'ù', 'ú', 'û', 'ü', 'ý', 'ÿ', 'Ā', 'ā', 'Ă', 'ă', 'Ą', 'ą', 'Ć', 'ć', 'Ĉ', 'ĉ', 'Ċ', 'ċ', 'Č', 'č', 'Ď', 'ď', 'Đ', 'đ', 'Ē', 'ē', 'Ĕ', 'ĕ', 'Ė', 'ė', 'Ę', 'ę', 'Ě', 'ě', 'Ĝ', 'ĝ', 'Ğ', 'ğ', 'Ġ', 'ġ', 'Ģ', 'ģ', 'Ĥ', 'ĥ', 'Ħ', 'ħ', 'Ĩ', 'ĩ', 'Ī', 'ī', 'Ĭ', 'ĭ', 'Į', 'į', 'İ', 'ı', 'Ĳ', 'ĳ', 'Ĵ', 'ĵ', 'Ķ', 'ķ', 'Ĺ', 'ĺ', 'Ļ', 'ļ', 'Ľ', 'ľ', 'Ŀ', 'ŀ', 'Ł', 'ł', 'Ń', 'ń', 'Ņ', 'ņ', 'Ň', 'ň', 'ŉ', 'Ō', 'ō', 'Ŏ', 'ŏ', 'Ő', 'ő', 'Œ', 'œ', 'Ŕ', 'ŕ', 'Ŗ', 'ŗ', 'Ř', 'ř', 'Ś', 'ś', 'Ŝ', 'ŝ', 'Ş', 'ş', 'Š', 'š', 'Ţ', 'ţ', 'Ť', 'ť', 'Ŧ', 'ŧ', 'Ũ', 'ũ', 'Ū', 'ū', 'Ŭ', 'ŭ', 'Ů', 'ů', 'Ű', 'ű', 'Ų', 'ų', 'Ŵ', 'ŵ', 'Ŷ', 'ŷ', 'Ÿ', 'Ź', 'ź', 'Ż', 'ż', 'Ž', 'ž', 'ſ', 'ƒ', 'Ơ', 'ơ', 'Ư', 'ư', 'Ǎ', 'ǎ', 'Ǐ', 'ǐ', 'Ǒ', 'ǒ', 'Ǔ', 'ǔ', 'Ǖ', 'ǖ', 'Ǘ', 'ǘ', 'Ǚ', 'ǚ', 'Ǜ', 'ǜ', 'Ǻ', 'ǻ', 'Ǽ', 'ǽ', 'Ǿ', 'ǿ');
-        $b = array('A', 'A', 'A', 'A', 'A', 'A', 'AE', 'C', 'E', 'E', 'E', 'E', 'I', 'I', 'I', 'I', 'D', 'N', 'O', 'O', 'O', 'O', 'O', 'O', 'U', 'U', 'U', 'U', 'Y', 's', 'a', 'a', 'a', 'a', 'a', 'a', 'ae', 'c', 'e', 'e', 'e', 'e', 'i', 'i', 'i', 'i', 'n', 'o', 'o', 'o', 'o', 'o', 'o', 'u', 'u', 'u', 'u', 'y', 'y', 'A', 'a', 'A', 'a', 'A', 'a', 'C', 'c', 'C', 'c', 'C', 'c', 'C', 'c', 'D', 'd', 'D', 'd', 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e', 'G', 'g', 'G', 'g', 'G', 'g', 'G', 'g', 'H', 'h', 'H', 'h', 'I', 'i', 'I', 'i', 'I', 'i', 'I', 'i', 'I', 'i', 'IJ', 'ij', 'J', 'j', 'K', 'k', 'L', 'l', 'L', 'l', 'L', 'l', 'L', 'l', 'l', 'l', 'N', 'n', 'N', 'n', 'N', 'n', 'n', 'O', 'o', 'O', 'o', 'O', 'o', 'OE', 'oe', 'R', 'r', 'R', 'r', 'R', 'r', 'S', 's', 'S', 's', 'S', 's', 'S', 's', 'T', 't', 'T', 't', 'T', 't', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'W', 'w', 'Y', 'y', 'Y', 'Z', 'z', 'Z', 'z', 'Z', 'z', 's', 'f', 'O', 'o', 'U', 'u', 'A', 'a', 'I', 'i', 'O', 'o', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'A', 'a', 'AE', 'ae', 'O', 'o');
-
-        $user = User::findOrFail($id);
-
-        if ($user->nas && $user->nas != '') {
-            $code = $user->id . '_' . str_replace($a, $b, $user->lname) . ', ' . str_replace($a, $b, $user->fname) . ' (' . str_pad($user->nas, 3, "0", STR_PAD_LEFT) . ')';
-        } else {
-            $code = $user->id . '_' . str_replace($a, $b, $user->lname) . ', ' . str_replace($a, $b, $user->fname);
-        }
-
-        $writer = new \Endroid\QrCode\Writer\PngWriter();
-
-        // Create QR code
-        $qrCode = new \Endroid\QrCode\QrCode($code);
-
-        $result = $writer->write($qrCode);
-
-        return view('management.users.viewqr', [
-            'qrCode' => $result,
-            'id' => $id,
-            'code' => $code
-        ]);
-    }
+    
 
 }

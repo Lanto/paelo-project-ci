@@ -157,9 +157,9 @@ class TrainingReportController extends Controller
             foreach ($training_report->training_subreports as $i => $training_subreport)
             {
                 $filters = $this->unserialize($training_subreport->filters);
-                $filters['metric'] = $this->data['filter_metrics'][$filters['metric']];
+                $filters['metric'] = $this->data['filter_metrics'][$filters['metric'] ?? false] ?? false;
                 $training_subreport->filters = $filters;
-                $filters['output'] = $this->data['filter_outputs'][$filters['output']];
+                $filters['output'] = $this->data['filter_outputs'][$filters['output'] ?? false] ?? false;
                 $training_subreport->filters = $filters;
                 $training_subreports[$i] = $training_subreport;
             }

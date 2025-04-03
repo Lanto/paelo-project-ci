@@ -416,5 +416,4 @@ return [
     "not_available" => "Pas disponible",
     "external_file" => "Fichier externe",
     "duplicate" => "Dupliquer",
-
 ];

@@ -30,9 +30,12 @@
                 <div class="container">
                     <div class="row mb-3">
                         <div class="col-md-3">
-                            <a href="{{ route('training-library_video.list', [$locale, $category->id]) }}" class="btn btn-primary w-100">
-                                {{ __("other.addelement") }}
-                            </a>
+                            @if (in_array(Auth::user()->role_user->role->id, array(1, 5)))
+                                <a href="{{ route('training-library_video.list', [$locale, $category->id]) }}" class="btn btn-primary w-100">
+                                    {{ __("other.addelement") }}
+                                </a>
+                            @endif
+
                         </div>
 
                     </div>

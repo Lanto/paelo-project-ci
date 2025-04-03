@@ -195,14 +195,14 @@
                             <td>{{ $training_subreport->description }}</td>
                             <td>{{ $training_subreport->start_date }}</td>
                             <td>{{ $training_subreport->end_date }}</td>
-                            <td>{{ $filter_types[$training_subreport->filter_type] }}</td>
+                            <td>{{ $filter_types[$training_subreport->filter_type] ?? '' }}</td>
                             <td>
-                                @foreach ($training_subreport->filters['filters'] as $filter)
+                                @foreach ($training_subreport->filters['filters'] ?? [] as $filter)
                                 <div>{{ $multiple_filters[$filter] }}</div>
                                 @endforeach
                             </td>
-                            <td>{{ $training_subreport->filters['output'] }}</td>
-                            <td>{{ $training_subreport->filters['metric'] }}</td>
+                            <td>{{ $training_subreport->filters['output'] ?? '' }}</td>
+                            <td>{{ $training_subreport->filters['metric'] ?? '' }}</td>
                             <td class="table-actions sticky-search-button">
                                 <a href="{{ route('training-subreport.edit', [$locale, $training_subreport->id]) }}" class="text-primary edit form-training-subreport-edit">
                                     <i class="ti ti-edit fs-5"></i>

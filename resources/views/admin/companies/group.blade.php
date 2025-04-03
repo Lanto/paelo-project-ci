@@ -5,7 +5,7 @@
     <div class="page-title">
         <div class="row">
             <div class="col-12 col-md-6 order-md-1 order-last">
-                <h3>Companies</h3>
+                <h3>{{__("menus.companies")}}</h3>
             </div>
         </div>
     </div>
@@ -13,16 +13,16 @@
     <section class="section">
         <div class="card">
             <div class="card-header">
-                <a class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#info">CREATE GROUP</a>
+                <a class="btn btn-outline-success" data-bs-toggle="modal" data-bs-target="#info">{{__("company.create_group")}}</a>
             </div>
             <div class="card-body table-responsive">
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>Group name</th>
-                            <th>Create at</th>
-                            <th>Action</th>
+                            <th>{{__("company.group_name")}}</th>
+                            <th>{{__("company.create_at")}}</th>
+                            <th>{{__("users.actions")}}</th>
                         </tr>
                     </thead>
                     <tbody>

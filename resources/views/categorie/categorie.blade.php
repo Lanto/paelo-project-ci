@@ -36,7 +36,7 @@
                             <th>{{ __("other.image") }}</th>
                             <th>{{ __("other.video") }} FR</th>
                             <th>{{ __("other.video") }} EN</th>
-                            <th>Action</th>
+                            <th>{{__("other.action")}}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -130,18 +130,18 @@
                             </div>
                             <div class="col-md-6">
                                 <div class="mb-3">
-                                    <label for="image" class="form-label">Image</label>
-                                    <div id="imageDropzone" class="dropzone">Drag and drop the image here or click to upload</div>
+                                    <label for="image" class="form-label">{{__("other.image")}}</label>
+                                    <div id="imageDropzone" class="dropzone">{{__("other.drag_and_drop_the_image_here_or_click_to_upload")}}</div>
                                     <input type="file" class="form-control" id="image" name="image" accept="image/*" hidden>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="video_fr" class="form-label">Video in French</label>
-                                    <div id="video_frDropzone" class="dropzone">Drag and drop the video here or click to upload</div>
+                                    <label for="video_fr" class="form-label">{{__("other.video_in_french")}}</label>
+                                    <div id="video_frDropzone" class="dropzone">{{__("other.drag_and_drop_the_image_here_or_click_to_upload")}}</div>
                                     <input type="file" class="form-control" id="video_fr" name="video_fr" accept="video/*" hidden>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="video_en" class="form-label">Video in English</label>
-                                    <div id="video_enDropzone" class="dropzone">Drag and drop the video here or click to upload</div>
+                                    <label for="video_en" class="form-label">{{__("other.video_in_english")}}</label>
+                                    <div id="video_enDropzone" class="dropzone">{{__("other.drag_and_drop_the_image_here_or_click_to_upload")}}</div>
                                     <input type="file" class="form-control" id="video_en" name="video_en" accept="video/*" hidden>
                                 </div>
                             </div>
@@ -170,37 +170,37 @@
             <div class="modal-body">
                 <div style="display: flex;">
                     <div style="flex: 1; padding: 10px;">
-                        <h1>Category ID: {{ $category->id }}</h1>
-                        <p>Category Name: {{ $category->cat_name }}</p>
-                        <p>Category Number: {{ $category->cat_num }}</p>
-                        <p>New Name: {{ $category->new_name }}</p>
-                        <p>Image:
+                        <h1>{{__("other.category_id")}}: {{ $category->id }}</h1>
+                        <p>{{__("other.category_name")}}: {{ $category->cat_name }}</p>
+                        <p>{{__("other.category_number")}}: {{ $category->cat_num }}</p>
+                        <p>{{__("other.new_name")}}: {{ $category->new_name }}</p>
+                        <p>{{__("other.image")}}:
                             @if ($category->image)
                             <img src="{{ asset('storage/' .$category->image) }}" alt="Category Image" style="max-width: 100%;">
                             @else
-                            No image uploaded.
+                            {{__("other.no_image_uploaded")}}.
                             @endif
                         </p>
                     </div>
                     <div style="flex: 1; padding: 10px;">
-                        <p>Video in French:
+                        <p>{{__("other.video_in_french")}}:
                             @if ($category->video_fr)
                             <video width="320" height="240" controls>
                                 <source src="{{ asset('storage/'.$category->video_fr) }}" type="video/mp4">
                                 {{ __('message.your_browser_does_not_support_the_video_tag') }}
                             </video>
                             @else
-                            No video uploaded.
+                            {{__("other.no_video_uploaded")}}.
                             @endif
                         </p>
-                        <p>Video in English:
+                        <p>{{__("other.video_in_english")}}:
                             @if ($category->video_en)
                             <video width="320" height="240" controls>
                                 <source src="{{ asset('storage/'.$category->video_en) }}" type="video/mp4">
                                 {{ __('message.your_browser_does_not_support_the_video_tag') }}
                             </video>
                             @else
-                            No video uploaded.
+                            {{__("other.no_video_uploaded")}}.
                             @endif
                         </p>
                     </div>
@@ -245,20 +245,20 @@
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="image{{ $category->id }}" class="form-label">Image</label>
-                                <div id="imageDropzone{{ $category->id }}" class="dropzone">Drag and drop the image here or click to upload</div>
+                                <label for="image{{ $category->id }}" class="form-label">{{__("other.image")}}</label>
+                                <div id="imageDropzone{{ $category->id }}" class="dropzone">{{__("other.drag_and_drop_the_image_here_or_click_to_upload")}}</div>
                                 <input type="file" class="form-control" id="image{{ $category->id }}" name="image" accept="image/*">
                                 @if ($category->image)
-                                <p>Current Image:</p>
+                                <p>{{__("other.current_image")}}:</p>
                                 <img src="{{ asset('storage/' . $category->image) }}" alt="Current Category Image" style="max-width: 100%;">
                                 @endif
                             </div>
                             <div class="mb-3">
-                                <label for="video_fr{{ $category->id }}" class="form-label">Video in French</label>
-                                <div id="video_frDropzone{{ $category->id }}" class="dropzone">Drag and drop the video here or click to upload</div>
+                                <label for="video_fr{{ $category->id }}" class="form-label">{{__("other.video_in_french")}}</label>
+                                <div id="video_frDropzone{{ $category->id }}" class="dropzone">{{__("other.drag_and_drop_the_image_here_or_click_to_upload")}}</div>
                                 <input type="file" class="form-control" id="video_fr{{ $category->id }}" name="video_fr" accept="video/*">
                                 @if ($category->video_fr)
-                                <p>Current Video (French):</p>
+                                <p>{{__("other.current_video")}} ( {{__("other.french")}} ):</p>
                                 <video width="320" height="240" controls>
                                     <source src="{{ asset('storage/' .$category->video_fr) }}" type="video/mp4">
                                     {{ __('message.your_browser_does_not_support_the_video_tag') }}
@@ -266,11 +266,11 @@
                                 @endif
                             </div>
                             <div class="mb-3">
-                                <label for="video_en{{ $category->id }}" class="form-label">Video in English</label>
-                                <div id="video_enDropzone{{ $category->id }}" class="dropzone">Drag and drop the video here or click to upload</div>
+                                <label for="video_en{{ $category->id }}" class="form-label">{{__("other.video_in_english")}}</label>
+                                <div id="video_enDropzone{{ $category->id }}" class="dropzone">{{__("other.drag_and_drop_the_image_here_or_click_to_upload")}}</div>
                                 <input type="file" class="form-control" id="video_en{{ $category->id }}" name="video_en" accept="video/*">
                                 @if ($category->video_en)
-                                <p>Current Video (English):</p>
+                                <p>{{__("other.current_video")}} ( {{__("english")}} ):</p>
                                 <video width="320" height="240" controls>
                                     <source src="{{ asset('storage/' .$category->video_en) }}" type="video/mp4">
                                     {{ __('message.your_browser_does_not_support_the_video_tag') }}

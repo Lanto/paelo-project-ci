@@ -45,10 +45,10 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-secondary" data-bs-dismiss="modal">
                     <i class="bx bx-x d-block d-sm-none"></i>
-                    <span class="d-none d-sm-block">Close</span>
+                    <span class="d-none d-sm-block">{{__("app.close")}}</span>
                 </button>
                 <div class="form-group">
-                    <button type="submit" id="create-group-button" class="btn btn-success">Save</button>
+                    <button type="submit" id="create-group-button" class="btn btn-success"><{{__("app.save")}}</button>
                 </div>
             </div>
             </form>

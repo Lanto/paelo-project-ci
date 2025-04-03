@@ -122,7 +122,7 @@
                                         </div>
                                         <div>
                                             <b>{{ __('app.renewal_date') }} : </b>
-                                            <span>{{ 'xxxx' ? : '-' }}</span>
+                                            <span>{{ $user_training->refresh_date ? : '-' }}</span>
                                         </div>
                                     </div>
                                     <div class="col-md-5">

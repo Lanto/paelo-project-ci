@@ -83,4 +83,46 @@ class AppController extends Controller
         }
         return ['completed' => $completed, 'date' => $date, 'duration' => $duration];
     }
+
+    /**
+     * save_training
+     */
+    public static function save_training($user_training, $assigned_training, $user_id, $date)
+    {
+        if ($user_training->training->result == 1)
+        {
+            $user_training->attestation = 1;
+            $user_training->attest_assigner = $user_id;
+            $user_training->attest_date = $date;
+
+            if ($assigned_training)
+            {
+                $assigned_training->attest_date = $date;
+            }
+        }
+        if ($user_training->training->result == 2)
+        {
+            $user_training->certification = 1;
+            $user_training->cert_assigner = $user_id;
+            $user_training->cert_date = $date;
+
+            if ($assigned_training)
+            {
+                $assigned_training->cert_date = $date;
+            }
+        }
+        $user_training->progress = 100;
+        $user_training->save();
+
+        if ($assigned_training)
+        {
+            $assigned_training->result = 100;
+            $assigned_training->status = 'Completed';
+            $assigned_training->training_passed = 1;
+
+            $assigned_training->save();
+        }
+
+        return ['user_training' => $user_training, 'assigned_training' => $assigned_training];
+    }
 }

@@ -40,8 +40,8 @@
                                 <h4 class="card-title">{{ __('profile.change_profile') }}</h4>
                                 <p class="card-subtitle mb-4">{{ __('profile.change_your_profile_picture_from_here') }}</p>
                                 <div class="text-center">
-                                    <img src="{{ $user->avatar ? asset('/' . $user->avatar) : url('assets/images/profile/user-1.jpg') }}" alt="Profile Image" class="img-fluid rounded-circle" width="120" height="120">
-                                    <form method="post" action="{{ route('profile.update', $locale) }}" enctype="multipart/form-data">
+                                    <img src="{{ $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}" alt="Profile Image" class="img-fluid rounded-circle" width="120" height="120">
+                                   <form method="post" action="{{ route('profile.update', $locale) }}" enctype="multipart/form-data">
                                         @csrf
                                         @method('PATCH')
 

@@ -2,22 +2,22 @@
 
 @section('content')
 <div class="header">
-    <h1>Bienvenue sur notre plateforme</h1>
+    <h1>{{__("other.bienvenue_sur_notre_plateforme")}}</h1>
 </div>
 
 <div class="content">
-    <h2>Bonjour {{ $user->fname }},</h2>
+    <h2>{{__("other.bonjour")}} {{ $user->fname }},</h2>
     
-    <p>Nous sommes ravis de vous accueillir ! Votre compte a été créé avec succès.</p>
+    <p>{{__("other.nous_sommes_ravis_de_vous_accueillir")}} ! {{__("other.votre_compte_a_ete_cree_avec_succes")}}.</p>
     
-    <p>Voici vos informations :</p>
+    <p>{{__("other.voici_vos_informations")}} :</p>
     <ul>
-        <li>Login : {{ $user->username }}</li>
-        <li>Mot de passe : {{ $password }}</li>
+        <li>{{__("other.login")}} : {{ $user->username }}</li>
+        <li>{{__("other.mot_de_passe")}} : {{ $password }}</li>
     </ul>
 
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ url('/login') }}" class="button">Se connecter maintenant</a>
+        <a href="{{ url('/login') }}" class="button">{{__("other.se_connecter_maintenant")}}</a>
     </p>
 </div>
 
@@ -25,9 +25,9 @@
     <p>© {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
     <p>
         <small>
-            Si vous ne souhaitez plus recevoir nos emails, 
+            {{__("other.si_vous_ne_souhaiter_plus_recevoir_nos_emails")}} , 
             <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666;">
-                cliquez ici pour vous désabonner
+                {{__("other.cliquer_ici_pour_vous_desabonner")}} 
             </a>
         </small>
     </p>

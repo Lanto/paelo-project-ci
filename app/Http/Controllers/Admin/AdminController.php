@@ -74,6 +74,16 @@ class AdminController extends Controller
         $completed_trainings = 0;
         $timespent = 0;
 
+        $categories_stats = [];
+        foreach ($categories as $category)
+        {
+            $categories_stats[$category->id] = [
+                "completed" => 0,
+                "in_progress" => 0,
+                "not_started" => 0,
+                "all" => 0
+            ];
+        }
         foreach ($assigned_trainings as $assign_training)
         {
             $training = $assign_training->training;
@@ -84,17 +94,89 @@ class AdminController extends Controller
                 // $completed_trainings++;
             }
             $timespent += $completed_info['duration'];
+            if (!$completed_info['duration'])
+            {
+                if ($assign_training->training->category->id)
+                {
+                    $categories_stats[$assign_training->training->category->id]['not_started'] += 1;
+                }
+            }
         }
         $timespent = $this->sec_to_time_full($timespent);
 
         foreach ($assigned_trainings as $assigned_training)
         {
+            if ($assigned_training->training->category->id)
+            {
+                $categories_stats[$assigned_training->training->category->id]['all'] += 1;
+            }
             if ($assigned_training->status == 'Completed')
             {
                 $completed_trainings++;
+                if ($assigned_training->training->category->id)
+                {
+                    $categories_stats[$assigned_training->training->category->id]['completed'] += 1;
+                }
+            }
+            else if ($assigned_training->status == 'In Progress')
+            {
+                if ($assigned_training->training->category->id)
+                {
+                    $categories_stats[$assigned_training->training->category->id]['in_progress'] += 1;
+                }
             }
         }
-
+        
+        $categories_stats_new = [];
+        foreach ($categories_stats as $category_id => $categories_stat)
+        {
+            $all = $categories_stat['all'];
+            $not_started = $categories_stat['not_started'];
+            $in_progress = $categories_stat['in_progress'];
+            $completed = $categories_stat['completed'];
+            if ($all == 0)
+            {
+                $categories_stats_new[$category_id] = [
+                    'legend' => 'primary',
+                    'icon' => 'circle-check',
+                    'value' => $all
+                ];
+            }
+            else if ($all == $not_started)
+            {
+                $categories_stats_new[$category_id] = [
+                    'legend' => 'danger',
+                    'icon' => 'circle-minus',
+                    'value' => $not_started
+                ];
+            }
+            else if ($all == $completed)
+            {
+                $categories_stats_new[$category_id] = [
+                    'legend' => 'success',
+                    'icon' => 'circle-check',
+                    'value' => $completed
+                ];
+            }
+            else if ($in_progress != 0)
+            {
+                $categories_stats_new[$category_id] = [
+                    'legend' => 'warning',
+                    'icon' => 'alert-circle',
+                    'value' => $in_progress
+                ];
+            }
+            else 
+            {
+                $categories_stats_new[$category_id] = [
+                    'legend' => 'primary',
+                    'icon' => 'circle-check',
+                    'value' => 0
+                ];
+            }
+        }
+        $categories_stats = $categories_stats_new;
+        
         $nothing_assigned_category = 0;
         $nothing_assigned_training = 0;
         $not_started_category = 0;
@@ -106,6 +188,7 @@ class AdminController extends Controller
         
         $data = compact(
             'categories', 
+            'categories_stats',
             'tutorial_video',
             'nothing_assigned_category',
             'nothing_assigned_training',

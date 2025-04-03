@@ -1,7 +1,7 @@
 @extends('layouts.app-bo')
 @section('title', __('app.training'))
 @section('content')
-
+@php $utID = $model->id; @endphp
     <div class="main-content container-fluid">
         <section>
             <div class="card">

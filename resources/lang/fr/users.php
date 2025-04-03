@@ -89,4 +89,9 @@ return [
 "videoname"=>"Nom du Vidéo",
 "addvideo"=>"Ajouter une vidéo dans la bibliothèque",
 "url_video_and_uploid"=>"La vidéothèque prend en charge une URL externe ou une vidéo téléchargée. En ajoutant une URL externe, vous ne pourrez pas télécharger de fichier vidéo.",
+"stripe_customer_id" => "ID Client Stripe",
+"company_to_copy_paid_trainings_from" => "Entreprise depuis laquelle copier les formations payantes",
+"upload_main_logo" => "Télécharger le logo principal",
+"upload_secondary_logo" => "Télécharger le logo secondaire",
+
 ];

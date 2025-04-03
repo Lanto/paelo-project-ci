@@ -264,8 +264,33 @@
       </div>
     </div>
     <div class="container mt-3">
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary">
+            {{ __('app.nothing_assigned') }}
+            <span class="badge ms-auto text-bg-primary"><i class="ti ti-circle-check"></i></span>
+          </button>
+        </div>
+        <div class="col-md-3">
+          <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger">
+            {{ __('app.not_started') }}
+            <span class="badge ms-auto text-bg-danger"><i class="ti ti-circle-minus"></i></span>
+          </button>
+        </div>
+        <div class="col-md-3">
+          <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning">
+            {{ __('app.in_progress') }}
+            <span class="badge ms-auto text-bg-warning"><i class="ti ti-alert-circle"></i></span>
+          </button>
+        </div>
+        <div class="col-md-3">
+          <button type="button" class="btn d-flex bg-success-subtle w-100 d-block text-success">
+            {{ __('app.all_done') }}
+            <span class="badge ms-auto text-bg-success"><i class="ti ti-circle-check"></i></span>
+          </button>
+        </div>
+      </div>
       <!--
-      <div class="row">
         <div class="col-12">
           <div class="legend-box">
             <span class="nothing-assigned"></span>{{ __('app.nothing_assigned') }}
@@ -274,8 +299,8 @@
             <span class="all-done"></span>{{ __('app.all_done') }}
           </div>
         </div>
-      </div>
       -->
+      </div>
       <div class="row">
         @foreach($categories as $category)
         <div class="col-sm-6 col-xxl-4">
@@ -294,8 +319,13 @@
                 <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
               </a>
               @endif
-              <a href="javascript:void(0)" class="text-bg-primary rounded-circle p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3">
-                <i class="ti ti-basket fs-4"></i>
+              @php 
+              $category_legend = $categories_stats[$category->id]['legend'];
+              $category_icon = $categories_stats[$category->id]['icon'];
+              $category_value = $categories_stats[$category->id]['value'];
+              @endphp
+              <a href="javascript:void(0)" class="text-bg-{{ $category_legend }} rounded-5 p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3">
+                <i class="ti ti-{{ $category_icon }} fs-4" style="padding-top: 3px;"></i>&nbsp;{{ $category_value }}
               </a>
             </div>
             <div class="card-body pt-3 p-4">

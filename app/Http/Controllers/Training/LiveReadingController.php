@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Training;
 
+use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
 use App\Models\AssignedTraining;
 use App\Models\LiveReading;
@@ -333,30 +334,7 @@ class LiveReadingController extends Controller
 
                 if ($user_training && $assigned_training)
                 {
-                    if ($user_training->training->result == 1)
-                    {
-                        $user_training->attestation = 1;
-                        $user_training->attest_assigner = $this->user->id;
-                        $user_training->attest_date = $start_date;
-
-                        $assigned_training->attest_date = $start_date;
-                    }
-                    if ($user_training->training->result == 2)
-                    {
-                        $user_training->certification = 1;
-                        $user_training->cert_assigner = $this->user->id;
-                        $user_training->cert_date = $start_date;
-
-                        $assigned_training->cert_date = $start_date;
-                    }
-                    $user_training->progress = 100;
-                    $user_training->save();
-
-                    $assigned_training->result = 100;
-                    $assigned_training->status = 'Completed';
-                    $assigned_training->training_passed = 1;
-
-                    $assigned_training->save();
+                    AppController::save_training($user_training, $assigned_training, $this->user->id, $start_date);
 
                     foreach ($user_training->track_records as $track_record)
                     {

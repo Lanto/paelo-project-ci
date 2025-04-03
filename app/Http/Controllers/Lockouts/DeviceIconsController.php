@@ -45,7 +45,7 @@ class DeviceIconsController extends Controller
             $deviceIcon->icon = $iconName;
             $deviceIcon->description_en = $validatedData['description_en'];
             $deviceIcon->description_fr = $validatedData['description_fr'];
-            $deviceIcon->company_id = auth()->user()->company_id;
+            $deviceIcon->company = auth()->user()->company_id;
             $deviceIcon->save();
         }
 

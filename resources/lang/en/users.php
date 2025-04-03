@@ -95,4 +95,8 @@ return [
     "account"=>"Account",
     "addvideo"=>"Add a video to the library",
     "url_video_and_uploid"=>"The video library supports either an external URL or an uploaded video. By adding an external URL, you will not be able to upload a video file",
+    "stripe_customer_id" => "Stripe Customer ID",
+    "company_to_copy_paid_trainings_from" => "Company to copy paid trainings from",
+    "upload_main_logo" => "Upload Main Logo",
+    "upload_secondary_logo" => "Upload Secondary Logo"
 ];

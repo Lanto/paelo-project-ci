@@ -181,6 +181,14 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.trainee');
         Route::get('/manage-trainee/{id}', [UserTrainingController::class, 'manageTrainee'])
             ->name('user-training.manage-trainee');
+        Route::delete('/supervisor', [UserTrainingController::class, 'destroy_supervisor'])
+            ->name('user-training.destroy-supervisor');
+        Route::delete('/instructor', [UserTrainingController::class, 'destroy_instructor'])
+            ->name('user-training.destroy-instructor');
+        Route::post('/supervisor', [UserTrainingController::class, 'store_supervisor'])
+            ->name('user-training.store-supervisor');
+        Route::post('/instructor', [UserTrainingController::class, 'store_instructor'])
+            ->name('user-training.store-instructor');
     });
 
     Route::prefix('user-form')->group(function ()

@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\Training\LiveReadingController;
+use App\Models\AssignedTraining;
 use App\Models\TrackRecord;
 use App\Models\TrackRecordAnswer;
 use App\Models\UserTraining;
@@ -411,6 +413,17 @@ class TrackRecordController extends Controller
             $track_record->last_stop = $last_stop;
             $track_record->duration = $duration;
             $track_record->save();
+
+            $user_training = $track_record->user_training;
+            $completed_info = AppController::completed_info($user_training);
+            $completed = $completed_info['completed'];
+            $date = $completed_info['date'];
+            $duration = $completed_info['duration'];
+            if ($completed && $date)
+            {
+                $assigned_training = AssignedTraining::where('user_training_id', $user_training->id)->first();
+                AppController::save_training($user_training, $assigned_training, $this->user->id, $date);
+            }
 
             if ($track_record->answer_points && $track_record->answer_points > -1)
             {

@@ -62,7 +62,7 @@ class Lockouts extends Model
 
     public function subDepartment()
     {
-        return $this->belongsTo(Subdepartment::class);
+        return $this->belongsTo(SubDepartment::class);
     }
 
     public function createdBy()
