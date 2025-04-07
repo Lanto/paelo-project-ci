@@ -50,4 +50,14 @@ class Task extends Model
     {
         return $this->hasMany(Answer::class, 'task_id', 'id');
     }
+    
+    /**
+     * Get the track_records
+     * 
+     * @return TrackRecord Object
+     */
+    public function track_records()
+    {
+        return $this->hasMany(TrackRecord::class, 'task_id', 'id');
+    }
 }

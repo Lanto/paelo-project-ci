@@ -375,6 +375,13 @@ class TrainingController extends Controller
                             $new_task->documents = serialize($new_documents);
                         }
                         $new_task->save();
+
+                        foreach ($task->answers as $answer)
+                        {
+                            $new_answer = $answer->replicate();
+                            $new_answer->task_id = $new_task->id;
+                            $new_answer->save();
+                        }
                     }
                     $new_module->trainings()->attach([$training_id]);
                 }

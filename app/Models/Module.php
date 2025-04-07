@@ -38,4 +38,14 @@ class Module extends Model
     {
         return $this->hasMany(Task::class, 'module_id', 'id')->orderBy('order');
     }
+
+    /**
+     * Get the track_records
+     * 
+     * @return TrackRecord Object
+     */
+    public function track_records()
+    {
+        return $this->hasMany(TrackRecord::class, 'module_id', 'id');
+    }
 }

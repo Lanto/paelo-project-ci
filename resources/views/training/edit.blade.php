@@ -381,10 +381,50 @@
                 $("#max_attendancy").removeAttr("disabled");
                 $("#requires_theory").removeAttr("disabled");
                 $("#requires_practice").removeAttr("disabled");
+
+                $("#threshold").attr("disabled", true);
+                $("#randomize").attr("disabled", true);
+                $("#disable").attr("disabled", true);
+                $("#paid").attr("disabled", true);
+                $("#self_assign").attr("disabled", true);
+                $("#contractor_assign").attr("disabled", true);
             } else {
                 $("#max_attendancy").attr("disabled", true);
                 $("#requires_theory").attr("disabled", true);
                 $("#requires_practice").attr("disabled", true);
+
+                $("#threshold").removeAttr("disabled");
+                $("#randomize").removeAttr("disabled");
+                $("#disable").removeAttr("disabled");
+                $("#paid").removeAttr("disabled");
+                $("#self_assign").removeAttr("disabled");
+                $("#contractor_assign").removeAttr("disabled");
+            }
+
+            if (platform_id == 5) {
+                $("#threshold").attr("disabled", true);
+                $("#randomize").attr("disabled", true);
+                $("#disable").attr("disabled", true);
+                $("#paid").attr("disabled", true);
+                $("#self_assign").attr("disabled", true);
+                $("#contractor_assign").attr("disabled", true);
+
+                $("#refresh").attr("disabled", true);
+            } else {
+                $("#refresh").removeAttr("disabled");
+            }
+
+            if (platform_id == 1) {
+                $("#requires_theory").removeAttr("disabled");
+                $("#duration_th").removeAttr("disabled");
+                $("#needs_exam_th").removeAttr("disabled");
+            } else {
+                $("#requires_theory").attr("disabled", true);
+                $("#duration_th").attr("disabled", true);
+                $("#needs_exam_th").attr("disabled", true);
+                if (platform_id == 2) {
+                    $("#requires_theory").removeAttr("disabled");
+                }
             }
         }).change();
 

@@ -51,6 +51,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use App\Models\Matricule;
+use Illuminate\Support\Facades\DB;
 
 class UserController extends Controller
 {
@@ -259,7 +260,7 @@ class UserController extends Controller
             'name' => 'nullable|string|max:255',
             'person_id' => 'nullable|string|max:255',
             'remember_token' => 'nullable|string|max:100',
-            'ref' => 'nullable|string|max:64',
+            'role_id' => 'nullable|string|max:64',
             'lang' => 'nullable|string|max:2',
             'email' => 'nullable|string|max:64',
             'email2' => 'nullable|string|max:64',
@@ -321,21 +322,49 @@ class UserController extends Controller
         
         $validatedData['ref'] = hash('sha256', $validatedData['username'] . '-' . $validatedData['company_id']);
     
-        // Créer l'utilisateur et obtenir son ID
-        $user = User::create($validatedData);
-        $ref = $request->input('ref');
+        DB::beginTransaction();
+        
+        try 
+        {
+            $matricule = Matricule::where('company_id', $this->company->id)->first();
+            if (!$matricule)
+            {
+                $matricule = new Matricule();
+                $matricule->id = $this->company->id;
+                $matricule->company_id = $this->company->id;
+                $matricule->counter = 1;
+                $matricule->save();
+            }
+            if (!$validatedData['uid'])
+            {
+                $company_prefix = $this->getThreeFirstLetters($this->company->name);
+                $company_matric = str_pad($matricule->counter, 5, "0", STR_PAD_LEFT);
+                $uid = $company_prefix . "" . $company_matric;
+                $validatedData['uid'] = $uid;
+            }
 
-        if($user){
-            $matricule = Matricule::where('company_id', auth()->user()->company_id)->first();
-            $matricule->counter = $matricule->counter + 1;
-            $matricule->save();
+            unset($validatedData['role_id']);
+
+            // Créer l'utilisateur et obtenir son ID
+            $user = User::create($validatedData);
+            $role_id = $request->input('role_id');
+
+            if($user){
+                $matricule->counter = $matricule->counter + 1;
+                $matricule->save();
+            }
+        
+            // Insérer l'entrée dans la table user_role
+            UsersRoles::create([
+                'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
+                'role_id' => $role_id,  // Récupérer l'ID du rôle du formulaire
+            ]);
+            DB::commit();
+        } 
+        catch (\Exception $e) 
+        {
+            DB::rollBack();
         }
-    
-        // Insérer l'entrée dans la table user_role
-        UsersRoles::create([
-            'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
-            'role_id' => $ref,  // Récupérer l'ID du rôle du formulaire
-        ]);
 
         // choose email and send email here with password
         $email = $user->email ? $user->email : $user->email2;
@@ -914,5 +943,28 @@ class UserController extends Controller
     
     }
     
+    /**
+     * getThreeFirstLetters
+     */
+    public function getThreeFirstLetters($text) 
+    {
+        $words = explode(" ", $text);
+        $firstChars = '';
+        $i = 0;
+        foreach ($words as $word) 
+        {
+            if (preg_match('/[a-zA-Z]/u', $word, $match)) 
+            {
+                $i++;
+                $firstChars .= strtoupper($match[0]);
+            }
 
+            if ($i == 3)
+            {
+                break;
+            }
+        }
+    
+        return $firstChars;
+    }
 }
