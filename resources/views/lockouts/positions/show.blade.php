@@ -3,7 +3,7 @@
 @section('')
 @section('content')
 <div class="container">
-    <h1 class="mb-4">{{ __('positions.show_title') }}</h1>
+    <h1 class="mb-4">{{ __('Détails de la position') }}</h1>
 
     <div class="card">
         <div class="card-body">

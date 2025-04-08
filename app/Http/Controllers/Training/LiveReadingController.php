@@ -2,172 +2,538 @@
 
 namespace App\Http\Controllers\Training;
 
+use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
-use App\Models\Livereading;
-use App\Models\Usertraining;
+use App\Models\AssignedTraining;
+use App\Models\LiveReading;
+use App\Models\UserTraining;
 use App\Models\Category;
-
-//use App\Http\Requests\LivereadingRequest;
+use App\Models\Department;
+use App\Models\Group;
+use App\Models\Location;
+use App\Models\Subdepartment;
+use App\Models\TrackRecord;
+use App\Models\Trainer;
+use App\Models\Training;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class LiveReadingController extends Controller
 {
     /**
-     * Show the list of LiveReading models.
-     *
-     * @return \Illuminate\View\View
+     * index
      */
     public function index(Request $request)
     {
+        $data = [];
 
-        // Définir les catégories avec les IDs spécifiés
-        $category_ids = [1, 2]; // Utilisation d'un tableau directement
+        $request_data = request()->all();
+        $category_id = $request_data['category_id'] ?? false;
+        $training_id = $request_data['training_id'] ?? false;
+
+        $category_ids = [1, 2];
         $categories = Category::whereIn('id', $category_ids)->get();
-
-        // Initialiser la requête avec les relations nécessaires
-        $query = Livereading::with(['training', 'trainer']);
-
-        // Appliquer les filtres si des paramètres sont fournis dans la requête
-        if ($request->filled('training_id')) {
-            $query->where('training_id', $request->training_id);
-        }
-
-        if ($request->filled('trainer_id')) {
-            $query->where('trainer_id', $request->trainer_id);
-        }
-
-        if ($request->filled('user_name')) {
-            $query->whereHas('user', function ($q) use ($request) {
-                $q->where('name', 'like', '%' . $request->user_name . '%');
-            });
-        }
-
-        if ($request->filled('date')) {
-            $query->where('date', $request->date);
-        }
-
-        // Exécuter la requête avec tri et pagination
-        $history = $query->orderBy('id', 'desc')->paginate(5);
-
-        // Retourner la vue avec les données nécessaires
-        return view('training.livereading.livereading', compact('history', 'categories'));
-    }
-
-    /**
-     * Display a single LiveReading model.
-     *
-     * @param int $id
-     * @return \Illuminate\View\View
-     */
-    public function show($id)
-    {
-        $model = $this->findModel($id);
-
-        return view('livereading.view', [
-            'model' => $model,
-        ]);
-    }
-
-    /**
-     * Create a new LiveReading model.
-     *
-     * @return \Illuminate\Http\RedirectResponse|\Illuminate\View\View
-     */
-    public function create(Request $request)
-    {
-        $model = new Livereading();
-
-        if ($request->isMethod('post')) {
-            $data = $request->validate([
-                // Ajoute ici les règles de validation
-                'name' => 'required|string|max:255',
-            ]);
-
-            $model->fill($data);
-
-            if ($model->save()) {
-                return redirect()->route('livereading.show', $model->id);
+        $category_meet = new Category();
+        $category_meet->id = 100;
+        $category_meet->code = 'meeting_presentation';
+        $categories[] = $category_meet;
+        
+        if ($category_id)
+        {
+            $qb_trainings = Training::select('training.id', 'training.name', 'training.prefix')
+                ->leftJoin('live_readings', 'live_readings.training_id', '=', 'training.id')
+                ->where(function ($query) 
+                {
+                    $query->where(function ($query) 
+                    {
+                        $query->where('live_readings.trainer_id', '=', $this->user->id)
+                            ->where('live_readings.completed', 1);
+                    })->orWhere('live_readings.trainer_id', '!=', $this->user->id)
+                    ->orWhereNull('live_readings.id');
+                })
+                ->where('training.company_id', $this->company->id)
+                ->where('training.active', 1)
+                ->where('training.disable', 0);
+            switch ($category_id)
+            {
+                case 1:
+                    $qb_trainings = $qb_trainings->where('category_id', 1);
+                    $qb_trainings = $qb_trainings->whereIn('platform_id', [1, 2, 3, 4]);
+                    break;
+                case 2:
+                    $qb_trainings = $qb_trainings->where('category_id', 2);
+                    $qb_trainings = $qb_trainings->whereIn('platform_id', [1]);
+                    break;
+                case 100:
+                    $qb_trainings = $qb_trainings->where('category_id', 1);
+                    $qb_trainings = $qb_trainings->whereIn('platform_id', [5]);
+                    break;
             }
+            $trainings = $qb_trainings->get();
+            $data['trainings'] = $trainings;
         }
 
-        return view('livereading.create', [
-            'model' => $model,
-        ]);
+        $search_trainings = Training::select('id', 'name', 'prefix')
+                    ->where('company_id', $this->company->id)
+                    ->where('active', 1)
+                    ->where('disable', 0)
+                    ->whereIn('category_id', [1, 2])
+                    ->get();
+        $data['search_trainings'] = $search_trainings;
+        $trainers = Trainer::where('company_id', $this->company->id)
+                ->orWhereNull('company_id')
+                ->get();
+        $data['trainers'] = $trainers;
+        $data['completeds'] = ["1" => __('app.yes'), "0" => __('app.no')];
+
+        $data['category_id'] = $category_id;
+        $data['training_id'] = $training_id;
+
+        $qb_live_reading = LiveReading::select('live_readings.*');
+        $qb_live_reading = $qb_live_reading->leftJoin('training', 'training.id', '=', 'live_readings.training_id');
+        $search = $request_data['search'] ?? [];
+        if (count($search))
+        {
+            $category_id = $search['category_id'] ?? false;
+            $training_id = $search['training_id'] ?? false;
+            $trainer_id = $search['trainer_id'] ?? false;
+            $date = $search['date'] ?? false;
+            $completed = $search['completed'] ?? false;
+            $completed = $completed == '-' ? false : $completed;
+            $qb_live_reading = $category_id ? $qb_live_reading->where('training.category_id', $category_id) : $qb_live_reading;
+            $qb_live_reading = $training_id ? $qb_live_reading->where('live_readings.training_id', $training_id) : $qb_live_reading;
+            $qb_live_reading = $trainer_id ? $qb_live_reading->where('live_readings.trainer_id', $trainer_id) : $qb_live_reading;
+            $qb_live_reading = $date ? $qb_live_reading->where('live_readings.date', $date) : $qb_live_reading;
+            $qb_live_reading = $completed !== false ? $qb_live_reading->where('live_readings.completed', $completed) : $qb_live_reading;
+        }
+        $live_readings = $qb_live_reading->orderBy('id', 'desc')->paginate($this->setting->paginate);
+        $track_records = [];
+        foreach ($live_readings as $live_reading)
+        {
+            $track_records[$live_reading->id] = $this->get_last_track_record($live_reading->trainer_id, $live_reading->training_id);
+        }
+
+        $data['search'] = $search;
+        $data['live_readings'] = $live_readings;
+        $data['categories'] = $categories;
+        $data['track_records'] = $track_records;
+        
+        return view('training.live-reading.index', $data);
     }
 
     /**
-     * Update an existing LiveReading model.
-     *
-     * @param int $id
-     * @return \Illuminate\Http\RedirectResponse|\Illuminate\View\View
+     * select_trainees
      */
-    public function update(Request $request, $id)
+    public function select_trainees(Request $request)
     {
-        $model = $this->findModel($id);
+        $data = array();
+        
+        $training_id = $request->training_id;
+        $department_id = $request->department_id;
+        $subdepartment_id = $request->subdepartment_id;
+        $location_id = $request->location_id;
+        $training = Training::find($training_id);
 
-        if ($request->isMethod('post')) {
-            $data = $request->validate([
-                // Ajoute ici les règles de validation
-                'name' => 'required|string|max:255',
-            ]);
+        if ($training) 
+        {
+            $this->check_company($training);
 
-            $model->fill($data);
+            $users_in_group_id = session()->get("users_in_group_$training_id", []);
+            $users_in_group = User::select('id', 'lname', 'fname', 'ref', 'nas')->whereIn('id', $users_in_group_id)->get();
 
-            if ($model->save()) {
-                return redirect()->route('livereading.show', $model->id);
+            $qb_available_users = User::select('id', 'lname', 'fname', 'ref', 'nas');
+            $qb_available_users = $qb_available_users->where('company_id', $this->company->id);
+            $qb_available_users = $qb_available_users->where('status', 1);
+            $qb_available_users = $qb_available_users->whereNotIn('id', $users_in_group_id);
+            $qb_available_users = $department_id ? $qb_available_users->where('department_id', $department_id) : $qb_available_users;
+            $qb_available_users = $subdepartment_id ? $qb_available_users->where('subdepartment_id', $subdepartment_id) : $qb_available_users;
+            $qb_available_users = $location_id ? $qb_available_users->where('location_id', $location_id) : $qb_available_users;
+            $available_users = $qb_available_users->get();
+
+            $departments = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            $subdepartments = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            $locations = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            $groups = Group::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            
+            $data['users_in_group'] = $users_in_group;
+            $data['available_users'] = $available_users;
+            $data['departments'] = $departments;
+            $data['subdepartments'] = $subdepartments;
+            $data['locations'] = $locations;
+            $data['groups'] = $groups;
+            $data['department_id'] = $department_id;
+            $data['subdepartment_id'] = $subdepartment_id;
+            $data['location_id'] = $location_id;
+            $data['training'] = $training;
+
+            return view('training.live-reading.select-trainees', $data);
+        } 
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * store_temporary
+     */
+    public function store_temporary(Request $request, $locale)
+    {
+        $request_data = $request->all();
+        $training_id = $request_data['training_id'];
+        $action = $request_data['action'] ?? [];
+        $available_users = $request_data['available_users'] ?? [];
+        $users_in_group = $request_data['users_in_group'] ?? [];
+        $group_id = $request_data['group_id'] ?? false;
+        $result_qrcode = $request_data['result_qrcode'] ?? false;
+        $start_live_reading = $request_data['start_live_reading'] ?? false;
+
+        if ($training_id) 
+        {
+            $users_in_group_existing = session()->get("users_in_group_$training_id", []);
+            if ($start_live_reading)
+            {
+                $training = Training::find($training_id);
+                $this->check_company($training);
+                $user = $this->user;
+                $start_date = date('Y-m-d');
+                $end_date = null;
+
+                $live_reading = new LiveReading();
+                $live_reading->company_id = $this->company->id;
+                $live_reading->training_id = $training_id;
+                $live_reading->date = $start_date;
+                $live_reading->trainees = serialize($users_in_group_existing);
+                $user_id = $this->user->id;
+                $trainer = Trainer::where('user_id', $user_id)->first();
+                $live_reading->trainer_id = $trainer ? $trainer->id : $user_id;
+                $live_reading->completed = 0;
+                $live_reading->duration = 0;
+                
+                $user_training = UserTraining::where('user_id', $this->user->id)->where('training_id', $training_id)->first();
+                if ($user_training)
+                {
+                    $user_training->activate_on = $start_date;
+                    $user_training->due_date = $end_date;
+                    $user_training->save();
+
+                    foreach ($user_training->track_records as $track_record)
+                    {
+                        $track_record->answer_points = -1;
+                        $track_record->last_stop = 0;
+                        $track_record->duration = 0;
+                        $track_record->trainee_date = null;
+                        $track_record->save();
+                    }
+
+                    $assigned_training = AssignedTraining::where('user_training_id', $user_training->id)->first();
+                    $assigned_training->start_date = $start_date;
+                    $assigned_training->due_date = $end_date;
+                    $assigned_training->status = 'In Progress';
+                    $assigned_training->training_passed = 0;
+                    $assigned_training->save();
+                }
+                else 
+                {
+                    $userTrainingController = new UserTrainingController($request);
+                    list($user_training, $assigned_training) = $userTrainingController->store_template($training, $user, $start_date, $end_date, $trainer);
+                }
+                
+                $live_reading->save();
+                if ($live_reading)
+                {
+                    session()->put('live_reading_id', $live_reading->id);
+                    $resume = $this->redirect_live_reading($locale);
+                    if ($resume)
+                    {
+                        return $resume;
+                    }
+                }
+                return redirect()->route('training.live-reading.index', [$locale])->with('success', __('message.successfully_registered'));
             }
-        }
-
-        return view('livereading.update', [
-            'model' => $model,
-        ]);
-    }
-
-    /**
-     * Delete an existing LiveReading model.
-     *
-     * @param int $id
-     * @return \Illuminate\Http\RedirectResponse
-     */
-    public function destroy($id)
-    {
-        $model = $this->findModel($id);
-
-        if (!$model->completed) {
-            $trainees = unserialize($model->trainees);
-
-            foreach ($trainees as $trainee) {
-                $utr = Usertraining::where('training_id', $model->training_id)
-                    ->where('attestation', 0)
-                    ->where('certification', 0)
-                    ->where('user_id', $trainee)
-                    ->first();
-
-                if ($utr) {
-                    $utr->delete();
+            else if ($group_id) 
+            {
+                $group = Group::find($group_id);
+                $user_ids = [];
+                foreach ($group->users as $user_grp)
+                {
+                    $user_ids[] = $user_grp->id;
+                }
+                $users_in_group_existing = array_merge($users_in_group_existing, $user_ids);
+            }
+            else if ($action == 'remove')
+            {
+                $users_in_group_existing = array_diff($users_in_group_existing, $users_in_group);
+            }
+            else if ($action == 'add')
+            {
+                $users_in_group_existing = array_merge($users_in_group_existing, $available_users);
+            }
+            else if ($result_qrcode)
+            {
+                $result_qrcode_list = explode('_', $result_qrcode);
+                if (count($result_qrcode_list))
+                {
+                    $matricule_id = $result_qrcode_list[0];
+                    $user_qrcode = User::select('id')->where('uid', $matricule_id)->first();
+                    if ($user_qrcode)
+                    {
+                        $users_in_group_existing[] = $user_qrcode->id;
+                    }
                 }
             }
+            session()->put("users_in_group_$training_id", $users_in_group_existing);
+
+            return redirect()->route('training.live-reading.select-trainees', ['locale' => $locale, 'training_id' => $training_id])->with('success', __('message.successfully_registered'));
         }
-
-        $model->delete();
-
-        return redirect()->route('usertraining.live_reading');
+        else
+        {
+            $this->not_found();
+        }
     }
 
     /**
-     * Find the LiveReading model based on its primary key value.
-     *
-     * @param int $id
-     * @return Livereading
+     * attestation
      */
-    protected function findModel($id)
+    public function attestation(Request $request, $locale)
     {
-        $model = Livereading::find($id);
+        $id = $request->id;
+        $live_reading = LiveReading::find($id);
+        
+        if ($live_reading)
+        {
+            $this->check_company($live_reading);
+            $training = $live_reading->training;
 
-        if (!$model) {
-            abort(404, 'The requested page does not exist.');
+            $userTrainingController = new UserTrainingController($request);
+            $trainees = $this->unserialize($live_reading->trainees);
+            $users = User::whereIn('id', $trainees)->get();
+            $start_date = date('Y-m-d');
+            $end_date = null;
+            $trainer = Trainer::where('user_id', $this->user->id)->first();
+            foreach($users as $user)
+            {
+                if ($user->id == $this->user->id)
+                {
+                    continue;
+                }
+
+                $user_training = UserTraining::where('user_id', $user->id)->where('training_id', $training->id)->first();
+                if (!$user_training)
+                {
+                    list($user_training, $assigned_training) = $userTrainingController->store_template($training, $user, $start_date, $end_date, $trainer);
+                }
+                else
+                {
+                    $assigned_training = AssignedTraining::where('user_training_id', $user_training->id)->first();
+                    if ($assigned_training->status == 'Completed')
+                    {
+                        list($user_training, $assigned_training) = $userTrainingController->store_template($training, $user, $start_date, $end_date, $trainer);
+                    }
+                }
+
+                if ($user_training && $assigned_training)
+                {
+                    AppController::save_training($user_training, $assigned_training, $this->user->id, $start_date);
+
+                    foreach ($user_training->track_records as $track_record)
+                    {
+                        $track_record->answer_points = $track_record->id;
+                        $track_record->trainee_date = date('Y-m-d');
+                        $track_record->save();
+                    }
+                }
+            }
+
+            $track_records = TrackRecord::select('track_record.*')
+                            ->leftJoin('user_training', 'user_training.id', '=', 'track_record.user_training_id')
+                            ->where('user_training.user_id', $this->user->id)
+                            ->where('user_training.training_id', $live_reading->training_id)
+                            ->get();
+            $duration = 0;
+            foreach ($track_records as $track_record)
+            {
+                $track_record->answer_points = $track_record->id;
+                $track_record->trainee_date = date('Y-m-d');
+                $track_record->save();
+                $duration += $track_record->duration;
+            }
+            $live_reading->duration = $duration;
+            $live_reading->completed = 1;
+            $live_reading->save();
         }
 
-        return $model;
+        return redirect()->route('training.live-reading.index', [$locale])->with('success_stay', __('message.live_reading_training_queued_assignment'));
+    }
+
+    /**
+     * upload
+     */
+    public function upload(Request $request, $locale)
+    {  
+        $data = [];
+
+        $id = $request->id;
+        
+        $live_reading = LiveReading::find($id);
+
+        if (!$live_reading) 
+        {
+            $this->not_found();
+        }
+
+        $this->check_company($live_reading);
+
+        $data["live_reading"] = $live_reading;
+
+        return view('training.live-reading.upload', $data);
+    }
+
+    /**
+     * store_upload
+     */
+    public function store_upload(Request $request, $locale)
+    {
+        $live_reading_id = $request->input('live_reading_id');
+        $live_reading = LiveReading::find($live_reading_id);
+
+        if ($live_reading)
+        {
+            if ($request->hasFile('documents'))
+            {
+                $trainees = $this->unserialize($live_reading->trainees);
+                $user_ids = $trainees;
+                $user_ids[] = $live_reading->trainer_id;
+                $user_trainings = UserTraining::where('training_id', $live_reading->training_id)
+                                        ->whereIn('user_id', $user_ids)
+                                        ->get();
+                $file_paths = $this->store_files($request->file('documents'), 'documents');
+                foreach($user_trainings as $user_training)
+                {
+                    $documents = $this->unserialize($user_training->documents);
+                    $documents = array_merge($documents, $file_paths);
+                    $user_training->documents = serialize($documents);
+                    $user_training->save();
+                }
+            }
+
+            return redirect()->route('training.live-reading.index', [$locale])->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * resume
+     */
+    public function resume(Request $request, $locale)
+    {
+        $id = $request->id;
+        
+        $live_reading = LiveReading::find($id);
+
+        if (!$live_reading) 
+        {
+            $this->not_found();
+        }
+        
+        $this->check_company($live_reading);
+
+        session()->put('live_reading_id', $live_reading->id);
+        
+        $track_record = $this->get_last_track_record($this->user->id, $live_reading->training_id);
+        if ($track_record)
+        {
+            return redirect()->route('track-record.exam', ['locale' => $locale, 'track_record_id' => $track_record->id]);
+        }
+        else
+        {
+            $duration = TrackRecord::leftJoin('user_training', 'user_training.id', '=', 'track_record.user_training_id')
+                            ->where('user_training.user_id', $this->user->id)
+                            ->where('user_training.training_id', $live_reading->training_id)
+                            ->sum('duration');
+            $live_reading->duration = $duration;
+            // $live_reading->completed = 1;
+            $live_reading->save();
+        }
+        return redirect()->route('training.live-reading.index', [$locale]);
+    }
+
+    /**
+     * 
+     */
+    public function get_last_track_record($user_id, $training_id)
+    {
+        $track_record = TrackRecord::select('track_record.*')
+                            ->leftJoin('user_training', 'user_training.id', '=', 'track_record.user_training_id')
+                            ->where('user_training.user_id', $user_id)
+                            ->where('user_training.training_id', $training_id)
+                            ->where('track_record.answer_points', '<=', 0)
+                            ->orderBy('track_record.module_order', 'asc')
+                            ->orderBy('track_record.task_order', 'asc')
+                            ->first();
+
+        return $track_record;
+    }
+
+    /**
+     * redirect_live_reading
+     */
+    public function redirect_live_reading($locale)
+    {
+        $live_reading_id = session()->get('live_reading_id', false);
+        if ($live_reading_id)
+        {
+            $data = [
+                'locale' => $locale,
+                'id' => $live_reading_id
+            ];
+            return redirect()->route('training.live-reading.resume', $data);
+        }
+        return false;
+    }
+
+    /**
+     * destroy
+     */
+    public function destroy(Request $request, $locale)
+    {
+        $id = $request->id;
+        $live_reading = LiveReading::find($id);
+
+        if ($live_reading)
+        {
+            $this->check_company($live_reading);
+
+            if (!$live_reading->completed) 
+            {
+                $trainees = $this->unserialize($live_reading->trainees);
+                $user_ids = $trainees;
+                $user_ids[] = $live_reading->trainer_id;
+
+                foreach ($user_ids as $user_id) 
+                {
+                    $user_training = Usertraining::where('training_id', $live_reading->training_id)
+                        ->where('attestation', 0)
+                        ->where('certification', 0)
+                        ->where('user_id', $user_id)
+                        ->first();
+
+                    if ($user_training) 
+                    {
+                        $this->check_company($user_training);
+                        $user_training->delete();
+                    }
+                }
+            }
+
+            $live_reading->delete();
+
+            return redirect()->route('training.live-reading.index', [$locale])->with('success', __('message.successfully_deleted'));
+        }
+
+        return redirect()->route('training.live-reading.index', [$locale])->with('error', __('message.error_deleting'));
     }
 }

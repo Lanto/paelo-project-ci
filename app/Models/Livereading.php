@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Livereading extends Model
+class LiveReading extends Model
 {
     use HasFactory;
 
@@ -37,11 +37,18 @@ class Livereading extends Model
      * @var array
      */
     protected $casts = [
-        'date' => 'datetime',
         'completed' => 'boolean',
-        'trainees' => 'array', // Assumes `trainees` is serialized as an array in Laravel
+        // 'trainees' => 'array', // Assumes `trainees` is serialized as an array in Laravel
     ];
 
+    /**
+     * getDurationAttribute
+     */
+    public function getDurationAttribute($value)
+    {
+        return gmdate('H:i:s', $value); // Converts seconds to HH:MM:SS
+    }
+    
     /**
      * Get the related Training model.
      */
@@ -75,5 +82,22 @@ class Livereading extends Model
             ->count();
 
         return $count === count($traineeIDs);
+    }
+
+    /**
+     * getTraineesList
+     */
+    public function getTraineesList()
+    {
+        $traineeIDs = unserialize($this->attributes['trainees']);
+        if ($traineeIDs)
+        {
+            $trainees = User::whereIn('id', $traineeIDs)->get();
+        }
+        else
+        {
+            $trainees = [];
+        }
+        return $trainees;
     }
 }

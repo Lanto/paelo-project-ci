@@ -19,8 +19,8 @@
             <table class="{{ $setting->table_class }}">
                 <thead class="{{ $setting->table_thead_class }}">
                     <tr>
+                        <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
                         <th class="table-reference">#</th>
-                        <th class="table-actions">{{ __("app.actions") }}</th>
                         <th>{{ __("app.name") }}</th>
                         <th class="table-reference">#</th>
                     </tr>
@@ -35,8 +35,7 @@
                     $message_warning = '';
                     @endphp
                     <tr>
-                        <td class="table-reference">{{ $form->id }}</td>
-                        <td class="table-actions">
+                        <td class="table-actions sticky-search-button">
                             <a href="{{ route('form.view', [$locale, $form->id]) }}" class="text-primary view">
                                 <i class="ti ti-eye fs-5"></i>
                             </a>
@@ -47,6 +46,7 @@
                                 <i class="ti ti-trash fs-5"></i>
                             </a>
                         </td>
+                        <td class="table-reference">{{ $form->id }}</td>
                         <td>{{ $form->name }}</td>
                         <td class="table-reference">{{ $form->id }}</td>
                     </tr>

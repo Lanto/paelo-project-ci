@@ -35,9 +35,15 @@
                             </h4>
                         </div>
                         <div class="d-flex align-items-center justify-content-between gap-6">
+                            @if (session()->get('live_reading_id', false))
+                            <a href="{{ route('training.live-reading.index', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                {{ __("app.back") }}
+                            </a>
+                            @else
                             <a href="{{ route('track-record.view', [$locale, $track_record->user_training->id]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 {{ __("app.back") }}
                             </a>
+                            @endif
                         </div>
                     </div>
                     <div class="row">
@@ -129,7 +135,7 @@
                             </div>
                             @endforeach
                             @if ($scorm_debug)
-                            <div id="logDisplay" style="background-color: #000000; color: #FFFFFF;" class="text-start m-3 p-3">
+                            <div id="logDisplay" style="background-color: #000000; color: #FFFFFF; overflow-y: auto; height: 500px;" class="text-start m-3 p-3">
                                 <u>SCROM VERSION</u> : <strong>{{ $scorm_manifest['schemaversion'] }}</strong>
                             </div>
                             @else

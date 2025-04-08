@@ -496,30 +496,41 @@
                             <div class="col-lg-4">
                                 <div class="form-group field-authassignment-item_name required">
                                     <label class="control-label" for="authassignment-item_name">Role</label>
-                                    <select id="authassignment-item_name" class="form-control input-lg @error('ref') is-invalid @enderror" name="ref" onchange="test();" aria-required="true" required>
+                                    <select id="authassignment-item_name" class="form-control input-lg @error('role_id') is-invalid @enderror" name="role_id" onchange="test();" aria-required="true" required>
                                         <option value="">Select ...</option>
                                         @foreach ($rols as $rol)
-                                        <option value="{{ $rol->id }}" {{ old('ref') == $rol->id ? 'selected' : '' }}>{{ $rol->name }}</option>
+                                        <option value="{{ $rol->id }}" {{ old('role_id') == $rol->id ? 'selected' : '' }}>{{ $rol->name }}</option>
                                         @endforeach
                                     </select>
-                                    @error('ref')
+                                    @error('role_id')
                                         <div class="help-block help-block-error">{{ $message }}</div>
                                     @enderror
                                 </div>
                             </div>
                             <div class="col-lg-4">
                                 <div class="form-group field-users-companyid">
+
                                     <label class="control-label" for="users-companyid">{{ __('users.company') }}</label>
-                                    <input type="text" id="users-company" class="form-control input-lg readonly" value="{{ $company->name }}" readonly>
+                                     <select id="users-company"  class="form-control input-lg @error('company_id') is-invalid @enderror" name="company_id" onchange="test();" aria-required="true" >
+                                        <option value="">Select ...</option>
+                                         @foreach ($companies as $company)
+                                        <option value="{{ $company->id }}" {{ old('company_ID') == $company->id  ? 'selected' : '' }}>{{ $company->name }}</option>
+                                        @endforeach
+
+                                    </select> 
+                                    @error('company_id')
+                                        <div class="help-block help-block-error">{{ $message }}</div>
+                                    @enderror
+                                   <?php //<input type="text" id="users-company" class="form-control input-lg readonly" value="{{ $company->name }}" readonly> ?>
 
                                     <p class="help-block help-block-error"></p>
                                 </div>
-                                {{-- <div class="form-group field-users-companyid">
+                                <div class="form-group field-users-companyid">
 
-                                    <input type="hidden" id="users-companyid" class="form-control" name="company_id" value="">
+                                    <input type="hidden" id="users-companyid" class="form-control" name="company_id" value="19">
 
                                     <p class="help-block help-block-error"></p>
-                                </div> --}}
+                                </div>
                             </div>
                         </div>
 
@@ -713,6 +724,11 @@
         } else {
             idField.setAttribute('readonly', 'readonly');
         }
+    }
+
+    // Bug fix of "Uncaught ReferenceError: test is not defined"
+    function test(){
+        
     }
 </script>
 @endsection

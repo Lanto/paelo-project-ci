@@ -15,11 +15,11 @@ class DeviceIcons extends Model
 
     const DEFAULT_ICON = "no-image.png";
 
-    protected $fillable = ['icon', 'description_fr', 'description_en', 'company_id'];
+    protected $fillable = ['icon', 'description_fr', 'description_en', 'company'];
 
     public function company()
     {
-        return $this->belongsTo(Company::class, 'company_id');
+        return $this->belongsTo(Company::class, 'company');
     }
 
     public function getDescriptionFullAttribute()

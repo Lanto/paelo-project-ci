@@ -26,9 +26,8 @@
         <div class="col-md-6">
             <div class="form-group mb-3">
                 <label for="equipment_image">{{ __('lockouts.form.label.equipment_image') }}</label>
-                <input type="file" class="form-control" id="equipment_image" name="equipment_image" value="" required onchange="previewImage(this)">
-                <img id="preview" src="#" alt="Aperçu de l'image" style="display: none; max-width: 200px; margin-top: 10px;">
-                @error("equipment_image")
+                <input type="file" class="form-control" id="equipment_image" name="equipment_image" value="" required>
+                @error("image")
                 <div>{{ $message }}</div>
                 @enderror
             </div>
@@ -131,20 +130,3 @@
         </div>
     </div>
 </form>
-
-<script>
-    function previewImage(input) {
-        const $preview = $('#preview');
-        if (input.files && input.files[0]) {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                $preview.attr('src', e.target.result)
-                       .show();
-            }
-            reader.readAsDataURL(input.files[0]);
-        } else {
-            $preview.attr('src', '#')
-                   .hide();
-        }
-    }
-</script>

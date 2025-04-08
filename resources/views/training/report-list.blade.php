@@ -19,8 +19,8 @@
             <table class="{{ $setting->table_class }}">
                 <thead class="{{ $setting->table_thead_class }}">
                     <tr>
+                        <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
                         <th class="table-reference">#</th>
-                        <th class="table-actions">{{ __("app.actions") }}</th>
                         <th>{{ __("app.name") }}</th>
                         <th class="table-reference">#</th>
                     </tr>
@@ -28,8 +28,7 @@
                 <tbody class="{{ $setting->table_tbody_class }}">
                     @foreach ($reports as $report)
                     <tr>
-                        <td class="table-reference">{{ $report->id }}</td>
-                        <td class="table-actions">
+                        <td class="table-actions sticky-search-button">
                             <a href="javascript:void(0)" class="text-primary edit">
                                 <i class="ti ti-eye fs-5"></i>
                             </a>
@@ -40,6 +39,7 @@
                                 <i class="ti ti-trash fs-5"></i>
                             </a>
                         </td>
+                        <td class="table-reference">{{ $report->id }}</td>
                         <td>{{ $report->name }}</td>
                         <td class="table-reference">{{ $report->id }}</td>
                     </tr>

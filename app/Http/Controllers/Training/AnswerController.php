@@ -53,11 +53,11 @@ class AnswerController extends Controller
             $this->not_found();
         }
         
-        if (in_array($task->answer_type, array(4, 5)) && !count($task->answers))
+        if (in_array($task->answer_type, array(4)) && !count($task->answers))
         {
             return redirect()->route('answer.index', [$locale, $training_id, $module_id, $id])->with('error_stay', __('message.you_must_set_1_answer_correct'));
         }
-        else if (count($task->answers) < 2)
+        else if (!in_array($task->answer_type, array(5)) && count($task->answers) < 2)
         {
             return redirect()->route('answer.index', [$locale, $training_id, $module_id, $id])->with('error_stay', __('message.not_enough_answers'));
         }
@@ -167,6 +167,11 @@ class AnswerController extends Controller
             "answer" => $request->answer,
             "correct" => $request->correct ? : 0
         );
+        if ($task->answer_type == 5)
+        {
+            $data["correct"] = 1;
+        }
+
         $answer = Answer::find($id);
 
         if ($request->hasFile('file'))

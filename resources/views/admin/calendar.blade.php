@@ -104,7 +104,7 @@
             </div>
             <div class="card">
                 <div class="card-body calender-sidebar app-calendar">
-                    <div id="calendar"></div>
+                    <div id="presentiel-training-calendar"></div>
                 </div>
             </div>
         </div>
@@ -164,7 +164,7 @@
         };
 
         // Calendar Elements and options
-        var calendarEl = document.querySelector("#calendar");
+        var calendarEl = document.querySelector("#presentiel-training-calendar");
         var checkWidowWidth = function() {
             if (window.innerWidth <= 1199) {
                 return true;

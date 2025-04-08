@@ -49,11 +49,17 @@ class TaskController extends Controller
             {
                 $data_path = $this->unserialize($task->data_path);
                 $result_delete = $this->delete_paths($data_path);
-
+                
                 foreach ($task->answers as $answer)
                 {
                     $answer->delete();
                 }
+
+                foreach ($task->track_records as $track_record)
+                {
+                    $track_record->delete();
+                }
+
                 $task->delete();
             }
         }
@@ -178,6 +184,7 @@ class TaskController extends Controller
                     reset($file_paths);
                     $filename = key($file_paths);
                     $filepath = current($file_paths);
+                    // PDFController::fill_pdf($filepath);
                     $file_name = pathinfo($filepath, PATHINFO_FILENAME);
                     $path_directories = $this->get_path('directories');
                     $path_directories .= $file_name . '/';

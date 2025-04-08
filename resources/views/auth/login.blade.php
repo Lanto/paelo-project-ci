@@ -1,12 +1,36 @@
 @extends('layouts.app-guest')
 @section('title', __('auth.login'))
 @section('content')
+<style>
+    #login-langue {
+        margin-top: -30px;
+        text-align: end;
+    }
+</style>
 <div class="card-body">
-    <div class="text-center mb-5">
-        <img src="{{url('assets/images/favicon.svg')}}" height="100" class='mb-4'>
-        <h3>{{ __('auth.login') }}</h3>
+    <div id="login-langue" class="dropdown nav-icon-hover-bg dark">
+        <button class="dropdown-toggle btn btn-info" type="button" data-bs-toggle="dropdown" style="padding: 3px 10px;">
+            <img src="{{ url('assets/images/flag/icon-flag-'.$locale.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
+            {{ __(strtoupper($locale)) }}
+        </button>
+        <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
+            <div class="message-body">
+                @foreach ($langs as $lang)
+                <a href="{{ url('/'.$lang->code.$uri) }}" class="d-flex align-items-center gap-2 px-4 dropdown-item">
+                    <div class="position-relative">
+                        <img src="{{ url('assets/images/flag/icon-flag-'.$lang->code.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
+                    </div>
+                    <p class="mb-0 fs-3">&nbsp;{{ __($lang->name) }}</p>
+                </a>
+                @endforeach
+            </div>
+        </div>
     </div>
-    <x-auth-session-status class="mb-4" :status="session('status')" />
+    <div class="text-center mb-3">
+        <img src="{{url('assets/images/favicon.svg')}}" height="100" class='mb-3'>
+        <h3>{{ __('auth.login') }}</h3>
+    </div>
+    <x-auth-session-status class="mb-3" :status="session('status')" />
 
     <form method="POST" action="{{ route('login', ['locale' => app()->getLocale()]) }}">
         @csrf
@@ -49,7 +73,7 @@
             </div>
         </div>
 
-        <div class="flex items-center justify-end mt-4">
+        <div class="flex items-center justify-end mt-3">
             @if (Route::has('password.request'))
             <a class="underline text-sm text-gray-600 text-gray-400 hover:text-gray-900 hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-800" href="{{ route('password.request', ['locale' => app()->getLocale()]) }}">
                 {{ __('auth.forgot_your_password') }}
@@ -60,23 +84,21 @@
         <!-- Remember Me -->
         <div class='form-check clearfix my-4'>
             <div class="block mt-1 checkbox float-left">
-                <label for="remember_me" class="inline-flex items-center">
-                    <input id="remember_me" type="checkbox" class=" rounded   bg-gray-900 border-gray-300   border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500  focus:ring-indigo-600   focus:ring-offset-gray-800" name="remember">
-                    <span class="ms-2 text-sm text-gray-600   text-gray-400">{{ __('auth.remember_me') }}</span>
+                <label for="remember" class="inline-flex items-center">
+                    <input id="remember" type="checkbox" name="remember" class="rounded bg-gray-900 border-gray-300 border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500  focus:ring-indigo-600   focus:ring-offset-gray-800">
+                    <span class="ms-2 text-sm text-gray-600 text-gray-400">{{ __('auth.remember_me') }}</span>
                 </label>
             </div>
-
 
             <div class="clearfix">
                 <x-primary-button class="ms-4 btn btn-primary float-right">
                     {{ __('auth.log_in') }}
                 </x-primary-button>
             </div>
-
-
         </div>
     </form>
 </div>
+
 <div class="divider">
     <div class="divider-text">{{ __('auth.or') }}</div>
 </div>

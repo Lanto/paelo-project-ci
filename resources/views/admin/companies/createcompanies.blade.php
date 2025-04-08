@@ -5,7 +5,7 @@
         <div class="modal-content">
             <div class="modal-header modal-colored-header bg-primary text-white">
                 <h4 class="modal-title text-white" id="primary-header-modalLabel">
-                    Create Company
+                   {{__("company.create_companies")}}
                 </h4>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close">
                 </button>  </div>
@@ -18,7 +18,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-companyname required">
-                                            <label class="control-label" for="company-companyname">Company Name</label>
+                                            <label class="control-label" for="company-companyname">{{__("company.company_name")}}</label>
                                             <input type="text" id="name" class="form-control" name="name" maxlength="255" aria-required="true">
                                             <div class="help-block"></div>
                                         </div>
@@ -28,7 +28,7 @@
                                         <div class="form-group field-company-groupid">
                                             <label class="control-label" for="company-groupid">Group</label>
                                             <select id="group_id" class="form-control" name="group_id">
-                                                <option value="">Select ...</option>
+                                                <option value="">{{__("other.select")}} ...</option>
                                                 @foreach($groups as $group)
                                                 <option value="{{ $group->id }}">{{ $group->name }}</option>
                                                 @endforeach
@@ -42,9 +42,9 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group field-licenceSelect">
-                                            <label class="control-label" for="licenceSelect">Licence Type</label>
+                                            <label class="control-label" for="licenceSelect">{{__("users.licence_type")}}</label>
                                             <select id="license_type" class="form-control" name="license_type" required>
-                                                <option value="">Select ...</option>
+                                                <option value="">{{__("other.select")}}...</option>
                                                 <option value="0">LMS</option>
                                                 <option value="1">TMDB</option>
                                             </select>
@@ -54,7 +54,7 @@
 
                                     <div class="col-md-6">
                                         <div class="form-group field-company-max_users">
-                                            <label class="control-label" for="company-max_users">Maximum number of users</label>
+                                            <label class="control-label" for="company-max_users">{{__("users.max_user_number")}}</label>
                                             <input type="integer" id="max_users" class="form-control" name="max_users">
                                             <div class="help-block"></div>
                                         </div>
@@ -64,14 +64,14 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-stripe_customer_id">
-                                            <label class="control-label" for="company-stripe_customer_id">Stripe Customer ID</label>
+                                            <label class="control-label" for="company-stripe_customer_id">{{__("users.stripe_customer_id")}}</label>
                                             <input type="text" id="stripe_customer_id" class="form-control" name="stripe_customer_id" maxlength="64">
                                             <div class="help-block"></div>
                                         </div>
                                     </div>
 
                                     <div class="col-md-6">
-                                        <label for="copyCompany">Company to copy paid trainings from</label>
+                                        <label for="copyCompany">{{__("users.company_to_copy_paid_trainings_from")}}</label>
                                         <select id="companycopy" name="companycopy" class="block mt-1 w-full form-control">
                                             @foreach($companies as $company)
                                             <option value="{{ $company->id }}">{{ $company->name }}</option>
@@ -83,10 +83,10 @@
                                 <div class="row mt-3">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-display">
-                                            <label class="control-label" for="company-display">Display</label>
+                                            <label class="control-label" for="company-display">{{__("users.display")}}</label>
                                             <select id="display" class="form-control" name="display">
-                                                <option value="0">No</option>
-                                                <option value="1" selected>Yes</option>
+                                                <option value="0">{{__("users.no")}}</option>
+                                                <option value="1" selected>{{__("users.yes")}}</option>
                                             </select>
                                             <div class="help-block"></div>
                                         </div>
@@ -94,7 +94,7 @@
 
                                     <div class="col-md-6">
                                         <div class="form-group field-company-logo">
-                                            <label class="control-label" for="company-logo">Upload Main Logo</label>
+                                            <label class="control-label" for="company-logo">{{__("users.upload_main_logo")}}</label>
                                             <input type="hidden" name="logo" value="">
                                             <input type="file" id="logo" class="form-control file-loading" name="logo" accept="image/*" data-krajee-fileinput="fileinput_4a53d875">
                                             <div class="help-block"></div>
@@ -105,7 +105,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-logo2">
-                                            <label class="control-label" for="company-logo2">Upload Secondary Logo</label>
+                                            <label class="control-label" for="company-logo2">{{__("users.upload_secondary_logo")}}</label>
                                             <input type="hidden" name="logo2" value="">
                                             <input type="file" id="logo2" class="form-control file-loading" name="logo2" accept="image/*" data-krajee-fileinput="fileinput_4a53d875">
                                             <div class="help-block"></div>
@@ -132,10 +132,10 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-secondary" data-bs-dismiss="modal">
                     <i class="bx bx-x d-block d-sm-none"></i>
-                    <span class="d-none d-sm-block" >Close</span>
+                    <span class="d-none d-sm-block" >{{__("app.close")}}</span>
                 </button>
                 <div class="form-group">
-                    <button type="submit" id='create-company-button' class="btn btn-success">Save</button>
+                    <button type="submit" id='create-company-button' class="btn btn-success">{{__("app.save")}}</button>
                 </div>
             </div>
             </form>

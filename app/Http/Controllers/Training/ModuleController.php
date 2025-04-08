@@ -62,6 +62,16 @@ class ModuleController extends Controller
 
             $module->trainings()->detach();
             $module->delete();
+            
+            foreach ($module->tasks as $task)
+            {
+                $task->delete();
+            }
+
+            foreach ($module->track_records as $track_record)
+            {
+                $track_record->delete();
+            }
 
             return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_deleted'));
         } 

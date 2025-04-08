@@ -181,6 +181,14 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.trainee');
         Route::get('/manage-trainee/{id}', [UserTrainingController::class, 'manageTrainee'])
             ->name('user-training.manage-trainee');
+        Route::delete('/supervisor', [UserTrainingController::class, 'destroy_supervisor'])
+            ->name('user-training.destroy-supervisor');
+        Route::delete('/instructor', [UserTrainingController::class, 'destroy_instructor'])
+            ->name('user-training.destroy-instructor');
+        Route::post('/supervisor', [UserTrainingController::class, 'store_supervisor'])
+            ->name('user-training.store-supervisor');
+        Route::post('/instructor', [UserTrainingController::class, 'store_instructor'])
+            ->name('user-training.store-instructor');
     });
 
     Route::prefix('user-form')->group(function ()
@@ -421,18 +429,6 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-level.get');
     });
 
-    Route::prefix('/trainings/live_reading')->group(function ()
-    {
-        Route::get('/', [LiveReadingController::class, 'index'])
-            ->name('training-live-reading.index');
-        Route::post('/', [LiveReadingController::class, 'store'])
-            ->name('training-live-reading.store');
-        Route::delete('/', [LiveReadingController::class, 'destroy'])
-            ->name('training-live-reading.destroy');
-        Route::get('/get', [AppController::class, 'get_object'])
-            ->name('training-live-reading.get');
-    });
-
     Route::prefix('job-training')->group(function ()
     {
         Route::get('/', [JobTrainingController::class, 'index'])
@@ -574,6 +570,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
     Route::get('/job-training/export', [StatisticController::class, 'job_training_export'])
         ->name('statistic.job-training.export');
 
+    /*
     Route::prefix('trainings')->group(function () {
         Route::match(['get', 'post'], '/live_reading', [TrainingController::class, 'live_reading'])
             ->name('trainings.live_reading');
@@ -586,5 +583,32 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
 
         Route::get('/live-reading/{training_id}/{members}', [UserTrainingController::class, 'liveReading'])
             ->name('trainings.live-reading');
+    });
+    */
+
+    Route::prefix('/trainings/live-reading')->group(function ()
+    {
+        Route::match(['get', 'post'], '/', [LiveReadingController::class, 'index'])
+            ->name('training.live-reading.index');
+        Route::get('/select-trainees/{training_id}', [LiveReadingController::class, 'select_trainees'])
+            ->name('training.live-reading.select-trainees');
+        Route::post('/select-trainees', [LiveReadingController::class, 'store_temporary'])
+            ->name('training.live-reading.select-trainees.store-temporary');
+        Route::get('/attestation/{id}', [LiveReadingController::class, 'attestation'])
+            ->name('training.live-reading.attestation');
+        Route::delete('/', [LiveReadingController::class, 'destroy'])
+            ->name('training.live-reading.destroy');
+        Route::get('/upload/{id}', [LiveReadingController::class, 'upload'])
+            ->name('training.live-reading.upload');
+        Route::post('/store-upload', [LiveReadingController::class, 'store_upload'])
+            ->name('training.live-reading.upload.store');
+        Route::get('/resume/{id}', [LiveReadingController::class, 'resume'])
+            ->name('training.live-reading.resume');
+        /*
+        Route::post('/', [LiveReadingController::class, 'store'])
+            ->name('training-live-reading.store');
+        Route::get('/get', [AppController::class, 'get_object'])
+            ->name('training-live-reading.get');
+        */
     });
 });

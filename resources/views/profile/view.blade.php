@@ -73,7 +73,7 @@
                               <button class="btn bg-danger-subtle text-danger">Reset</button>
                             </div>
                             <p class="mb-0">Allowed JPG, GIF or PNG. Max size of 800K</p>
-                          </div>
+                          </div> 
                         </div>
                       </div>
                     </div>

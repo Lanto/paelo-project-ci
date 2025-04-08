@@ -105,7 +105,7 @@ return [
         'array' => 'Le champ :attribut doit contenir au moins :min éléments..',
         'file' => 'Le champ :attribut doit être d\'au moins :min kilo-octets.',
         'numeric' => 'Le champ :attribut doit être d\'au moins :min.',
-        'string' => 'Le champ :attribut doit contenir au moins :min caractères.,
+        'string' => 'Le champ :attribut doit contenir au moins :min caractères.',
     ],
     'min_digits' => 'Le champ :attribut doit contenir au moins :min chiffres.',
     'missing' => 'Le champ :attribut doit être manquant.',

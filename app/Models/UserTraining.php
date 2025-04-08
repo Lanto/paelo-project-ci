@@ -195,4 +195,24 @@ class UserTraining extends Model
             'progress_s' => $progress_s
         ];
     }
+
+    /**
+     * Get the supervisors
+     * 
+     * @return Supervisor Object
+     */
+    public function supervisors()
+    {
+        return $this->hasMany(Supervisor::class, 'user_training_id', 'id')->orderBy('fname')->orderBy('lname');
+    }
+
+    /**
+     * Get the instructors
+     * 
+     * @return Instructor Object
+     */
+    public function instructors()
+    {
+        return $this->hasMany(Instructor::class, 'user_training_id', 'id')->orderBy('fname')->orderBy('lname');
+    }
 }

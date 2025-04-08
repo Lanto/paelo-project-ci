@@ -7,6 +7,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Imagick;
+use mikehaertl\pdftk\Pdf as Pdftk;
 
 class PDFController extends Controller
 {
@@ -79,5 +80,22 @@ class PDFController extends Controller
         $imagick->destroy();
 
         return $images;
+    }
+
+    /**
+     * fill_pdf
+     */
+    public static function fill_pdf($pdf_file)
+    {
+        $pdf_file = Storage::path($pdf_file);
+
+        $pdftk = new Pdftk($pdf_file);
+
+        $result = $pdftk->fillForm([])->flatten()->saveAs($pdf_file);
+        if (!$result) {
+            dd($pdftk->getError());
+        }
+
+        return $pdf_file;
     }
 }

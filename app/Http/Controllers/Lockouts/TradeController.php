@@ -39,7 +39,7 @@ class TradeController extends Controller
             $trade = new Trades();
             $trade->name = $validatedData['name'];
             $trade->details = $validatedData['details'];
-            $trade->company_id = auth()->user()->company_id;
+            $trade->company = auth()->user()->company_id;
             $trade->save();
         }
 

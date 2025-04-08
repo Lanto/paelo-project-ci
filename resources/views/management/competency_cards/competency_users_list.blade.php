@@ -15,9 +15,18 @@
     <section class="section">
         <div class="card">
             <div class="card-header">
-                <a class="btn btn-outline-success" href="{{ route('competencyuser.create', ['locale' => app()->getLocale()]) }}">
-                    {{ __('other.create') }} {{ __('users.competency') }} {{ __('users.users')}}
-                </a>
+                <div class="row">
+                    <div class="col-md-6 text-start">
+                        <a class="btn btn-outline-success" href="{{ route('competencyuser.create', ['locale' => app()->getLocale()]) }}">
+                            {{ __('other.create') }} {{ __('users.competency') }} {{ __('users.users')}}
+                        </a>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <a href="{{ route('competency.list', [$locale]) }}" class="btn btn-info">
+                            {{ __("app.back") }}
+                        </a>
+                    </div>
+                </div>
             </div>
             <div class="card-body table-responsive">
                 @php

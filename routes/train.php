@@ -23,6 +23,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('users.generate-matricule-id');
         Route::get('/export', [UserController::class, 'export'])
             ->name('users.export');
+        Route::post('/dashboard/do_not_show_again', [TrainController::class, 'do_not_show_again'])
+            ->name('train-user.do_not_show_again');
     });
 
     Route::prefix('track-record')->group(function ()

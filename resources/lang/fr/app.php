@@ -416,14 +416,4 @@ return [
     "not_available" => "Pas disponible",
     "external_file" => "Fichier externe",
     "duplicate" => "Dupliquer",
-    "button" => [
-        'add' => 'Ajouter',
-        'edit' => 'Modifier',
-        'delete' => 'Supprimer',
-        'back_to_list' => 'Retour à la liste',
-        'validate' => 'Valider',
-        'cancel' => 'Annuler',
-    ],
-    'lockout_management' => 'Gestion des consignations',
-
 ];

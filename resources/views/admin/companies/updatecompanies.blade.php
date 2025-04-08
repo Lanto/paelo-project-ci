@@ -3,7 +3,7 @@
     <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
         <div class="modal-content">
             <div class="modal-header bg-danger">
-                <h5 class="modal-title white" id="myModalLabel120">UPDATE Company</h5>
+                <h5 class="modal-title white" id="myModalLabel120">{{__("company.update_company")}}</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close">
                 </button>
             </div>
@@ -22,7 +22,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-companyname required">
-                                            <label class="control-label" for="company-companyname">Company Name</label>
+                                            <label class="control-label" for="company-companyname">{{__("company.company_name")}}</label>
                                             <input type="text" class="form-control" id="name" name="name" value="{{ $company->name }}" required>
 
                                             @error('name')
@@ -33,7 +33,7 @@
 
                                     <div class="col-md-6">
                                         <div class="form-group field-company-groupid">
-                                            <label class="control-label" for="company-groupid">Group</label>
+                                            <label class="control-label" for="company-groupid">{{__("menus.groups")}}</label>
                                             <select class="form-control" id="group_company_id" name="group_company_id">
                                                 <option value="">Select ...</option>
                                                 @foreach($groups as $group)
@@ -52,7 +52,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group field-licenceSelect">
-                                            <label class="control-label" for="licenceSelect">Licence Type</label>
+                                            <label class="control-label" for="licenceSelect">{{__("users.licence_type")}}</label>
                                             <select class="form-control" id="license_type" name="license_type" required>
                                                 <option value="0" {{ $company->license_type == 0 ? 'selected' : '' }}>LMS</option>
                                                 <option value="1" {{ $company->license_type == 1 ? 'selected' : '' }}>TMDB</option>
@@ -65,7 +65,7 @@
 
                                     <div class="col-md-6">
                                         <div class="form-group field-company-max_users">
-                                            <label class="control-label" for="company-max_users">Maximum number of users</label>
+                                            <label class="control-label" for="company-max_users">{{__("users.max_user_number")}}</label>
                                             <input type="number" class="form-control" id="max_users" name="max_users" value="{{ $company->max_users }}" required>
 
                                             @error('max_users')
@@ -78,7 +78,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-stripe_customer_id">
-                                            <label class="control-label" for="company-stripe_customer_id">Stripe Customer ID</label>
+                                            <label class="control-label" for="company-stripe_customer_id">{{__("users.stripe_customer_id")}}</label>
                                             <input type="text" class="form-control" id="stripe_customer_id" name="stripe_customer_id" value="{{ $company->stripe_customer_id }}">
 
                                             @error('stripe_customer_id')
@@ -105,7 +105,7 @@
 
                                     <div class="col-md-6">
                                         <div class="form-group field-company-logo">
-                                            <label class="control-label" for="company-logo">Upload Main Logo</label>
+                                            <label class="control-label" for="company-logo">{{__("users.upload_main_logo")}}</label>
                                             <input type="file" id="logo" class="form-control file-loading" name="logo" accept="image/*">
                                             @error('logo')
                                             <div class="text-danger">{{ $message }}</div>
@@ -117,7 +117,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-logo2">
-                                            <label class="control-label" for="company-logo2">Upload Secondary Logo</label>
+                                            <label class="control-label" for="company-logo2">{{__("users.upload_secondary_logo")}}</label>
                                             <input type="file" id="logo2" class="form-control file-loading" name="logo2" accept="image/*">
                                             @error('logo2')
                                             <div class="text-danger">{{ $message }}</div>
@@ -136,9 +136,9 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-secondary" data-bs-dismiss="modal">
                     <i class="bx bx-x d-block d-sm-none"></i>
-                    <span class="d-none d-sm-block">Close</span>
+                    <span class="d-none d-sm-block">{{__("app.close")}}</span>
                 </button>
-                <div class="form-group"><button type="submit" class="btn btn-success">Save</button>
+                <div class="form-group"><button type="submit" class="btn btn-success">{{__("app.save")}}</button>
                 </div>
             </div>
             </form>

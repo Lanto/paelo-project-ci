@@ -43,13 +43,13 @@
                         </div>
                     </div>
                 </a>
-                <a href="javascript:void(0)" class="p-3 pe-0 border-bottom d-flex align-items-center dropdown-item gap-3">
+                <a href="{{ route('admin.dashboard', app()->getLocale()) }}" class="p-3 pe-0 border-bottom d-flex align-items-center dropdown-item gap-3">
                     <span class="flex-shrink-0 bg-warning-subtle rounded-circle round d-flex align-items-center justify-content-center fs-6 text-warning">
                         <iconify-icon icon="solar:widget-4-line-duotone"></iconify-icon>
                     </span>
                     <div class="w-75 d-inline-block ">
                         <div class="d-flex align-items-center justify-content-between">
-                            <h6 class="mb-1 fw-semibold">Back</h6>
+                            <h6 class="mb-1 fw-semibold">{{ __('app.back') }}</h6>
                         </div>
                     </div>
                 </a>

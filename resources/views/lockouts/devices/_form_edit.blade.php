@@ -1,6 +1,7 @@
 <form action="{{ route('devices.update', [$locale, 'device' => $device]) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @method('PUT')
+    @dump($errors)
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">

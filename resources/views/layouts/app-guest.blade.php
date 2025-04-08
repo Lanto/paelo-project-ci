@@ -26,6 +26,7 @@
     <script src="{{url('assets/js/feather-icons/feather.min.js')}}"></script>
     <!-- <script src="{{url('assets/js/app.js')}}"></script> -->
     <script src="{{url('assets/js/main.js')}}"></script>
+    <script src="{{ url('assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
 </body>
 
 </html>

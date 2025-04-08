@@ -36,7 +36,7 @@ class InstructionsController extends Controller
         ]);
 
         if($validatedData) {
-            $validatedData['company_id'] = auth()->user()->company->id;
+            $validatedData['company'] = auth()->user()->company->id;
 
             Instructions::create($validatedData);
         }

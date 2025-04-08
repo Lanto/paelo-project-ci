@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Training;
 
+use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
 use App\Models\AssignedTraining;
@@ -22,7 +23,7 @@ use App\Models\Instructor;
 use App\Models\Supervisor;
 use App\Models\LiveReading;
 use App\Models\TrainingModule;
-
+use Illuminate\Support\Facades\Session;
 
 class UserTrainingController extends Controller
 {
@@ -412,8 +413,92 @@ class UserTrainingController extends Controller
             
             $data['user_training'] = $user_training;
 
+            $supervisors = User::select('users.id', 'users.fname', 'users.lname')
+                            ->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id')
+                            ->where('users_roles.role_id', 2)
+                            ->where('users.company_id', $this->company->id)
+                            ->where('users.status', 1)
+                            ->get();
+            $instructors = User::select('users.id', 'users.fname', 'users.lname')
+                            ->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id')
+                            ->where('users_roles.role_id', 3)
+                            ->where('users.company_id', $this->company->id)
+                            ->where('users.status', 1)
+                            ->get();
+            $data['supervisors'] = $supervisors;
+            $data['instructors'] = $instructors;
+
+            $completed_info = AppController::completed_info($user_training);
+            $data['completed_training'] = $completed_info['completed'];
+
+            $track_record_modules = [];
+            foreach ($user_training->track_records as $track_record)
+            {
+                $type_modules[$track_record->module->type][$track_record->module->id] = $track_record->module;
+                $tasks[$track_record->module->id][] = $track_record->task;
+                $track_record_modules[$track_record->module->id][] = $track_record;
+            }
+            $completed_tasks = 0;
+            foreach ($track_record_modules as $module_id => $list_task)
+            {
+                foreach ($list_task as $i => $track_record)
+                {
+                    if ($i == 0)
+                    {
+                        $timestamp = $track_record->last_stop;
+                    }
+                    if ($user_training->training->category->id == 2)
+                    {
+                        if ($track_record->trainee == 0)
+                        {
+                            $completed = false;
+                        }
+                        else
+                        {
+                            $completed_tasks++;
+                        }
+                    }
+                    else
+                    {
+                        if ($track_record->answer_points == -1)
+                        {
+                            $completed = false;
+                        }
+                    }
+                }
+                $status_modules[$module_id]['completed'] = $completed;
+                $status_modules[$module_id]['date'] = date("Y-m-d", $timestamp);
+            }
+            $tasks_total = count($user_training->track_records);
+            $tasks_status = [$tasks_total, $completed_tasks, $tasks_total - $completed_tasks];
+            $data['tasks_status'] = $tasks_status;
+
+            $documents = [];
+            
+            $training_documents = $this->unserialize($user_training->training->documents);
+            $data['training_documents'] = $training_documents;
+            $documents = array_merge($documents, $training_documents);
+
+            $user_training_documents = $this->unserialize($user_training->documents);
+            $data['user_training_documents'] = $user_training_documents;
+            $documents = array_merge($documents, $user_training_documents);
+
+            $documents_to_download = [];
+            $data['documents_to_download'] = $documents_to_download;
+            $documents = array_merge($documents, $documents_to_download);
+
+            $documents_added_by_trainer = [];
+            $data['documents_added_by_trainer'] = $documents_added_by_trainer;
+            $documents = array_merge($documents, $documents_added_by_trainer);
+
+            $activity_documents_added_by_trainer = [];
+            $data['activity_documents_added_by_trainer'] = $activity_documents_added_by_trainer;
+            $documents = array_merge($documents, $activity_documents_added_by_trainer);
+
+            Session::put('downloads', $documents);
+
             return view('training.user-training.view', $data);
-        } 
+        }
         else 
         {
             $this->not_found();
@@ -627,5 +712,133 @@ class UserTrainingController extends Controller
             'trackRecord' => $trackRecord,
             'totalTasks' => $totalTasks
         ]);
+    }
+
+    /**
+     * destroy_supervisor
+     */
+    public function destroy_supervisor(Request $request)
+    {
+        $id = $request->id;
+        $supervisor = Supervisor::find($id);
+
+        if ($supervisor) 
+        {
+            $supervisor->delete();
+            
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        } 
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * destroy_insructor
+     */
+    public function destroy_instructor(Request $request)
+    {
+        $id = $request->id;
+        $instructor = Instructor::find($id);
+
+        if ($instructor) 
+        {
+            $instructor->delete();
+            
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        } 
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * store_supervisor
+     */
+    public function store_supervisor(Request $request)
+    {
+        $user_training_id = $request->input('user_training_id');
+        $supervisor_id = $request->input('supervisor_id');
+        $user_training = UserTraining::find($user_training_id);
+
+        if ($user_training) 
+        {
+            $this->check_company($user_training);
+            
+            $supervisors = User::whereIn('id', $supervisor_id)->get();
+            foreach ($supervisors as $user)
+            {
+                $supervisor = Supervisor::where('user_training_id', $user_training_id)
+                                        ->where('user_id', $user->id)
+                                        ->first();
+                if (!$supervisor)
+                {
+                    $supervisor = new Supervisor();
+                    $supervisor->user_training_id = $user_training_id;
+                    $supervisor->user_id = $user->id;
+                    $supervisor->prime = 0;
+                    $supervisor->fname = $user->fname;
+                    $supervisor->lname = $user->lname;
+                }
+                else 
+                {
+                    $supervisor->fname = $user->fname;
+                    $supervisor->lname = $user->lname;
+                }
+                $supervisor->save();
+            }
+            
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        } 
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * store_instructor
+     */
+    public function store_instructor(Request $request)
+    {
+        $user_training_id = $request->input('user_training_id');
+        $instructor_id = $request->input('instructor_id');
+        $user_training = UserTraining::find($user_training_id);
+
+        if ($user_training) 
+        {
+            $this->check_company($user_training);
+            
+            $instructors = User::whereIn('id', $instructor_id)->get();
+            foreach ($instructors as $user)
+            {
+                $instructor = Instructor::where('user_training_id', $user_training_id)
+                                        ->where('user_id', $user->id)
+                                        ->first();
+                if (!$instructor)
+                {
+                    $instructor = new Instructor();
+                    $instructor->user_training_id = $user_training_id;
+                    $instructor->user_id = $user->id;
+                    $instructor->prime = 0;
+                    $instructor->fname = $user->fname;
+                    $instructor->lname = $user->lname;
+                }
+                else 
+                {
+                    $instructor->fname = $user->fname;
+                    $instructor->lname = $user->lname;
+                }
+                $instructor->save();
+            }
+            
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        } 
+        else 
+        {
+            $this->not_found();
+        }
     }
 }

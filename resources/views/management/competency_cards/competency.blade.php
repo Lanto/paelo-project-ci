@@ -12,7 +12,16 @@
     <section class="section">
         <div class="card">
             <div class="card-header">
-                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createLocationModal">{{ __('other.create') }} {{ __('users.competency') }}</a>
+                <div class="row">
+                    <div class="col-md-6 text-start">
+                        <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createLocationModal">{{ __('other.create') }} {{ __('users.competency') }}</a>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <a href="{{ route('competency.list', [$locale]) }}" class="btn btn-info">
+                            {{ __("app.back") }}
+                        </a>
+                    </div>
+                </div>
             </div>
             <div class="card-body table-responsive">
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">

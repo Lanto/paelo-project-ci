@@ -26,7 +26,7 @@ class Mechanisms extends Model
 
     public function company(): \Illuminate\Database\Eloquent\Relations\BelongsTo
     {
-        return $this->belongsTo(Company::class, 'company_id');
+        return $this->belongsTo(Company::class);
     }
 
     public function mechanisms(): \Illuminate\Database\Eloquent\Relations\HasMany

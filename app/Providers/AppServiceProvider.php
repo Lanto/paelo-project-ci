@@ -11,6 +11,8 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Schema;
+use App\Exceptions\Handler;
+use Illuminate\Contracts\Debug\ExceptionHandler;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -19,7 +21,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton(
+            ExceptionHandler::class,
+            Handler::class
+        );
     }
 
     /**
@@ -56,7 +61,7 @@ class AppServiceProvider extends ServiceProvider
             App::setlocale($lang);
 
             $view->with("uri", $new_uri);
-
+            
             if (Auth::check())
             {
                 $user_id = Auth::user()->id;

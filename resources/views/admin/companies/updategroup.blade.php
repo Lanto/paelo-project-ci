@@ -4,7 +4,7 @@
         <div class="modal-content">
             <div class="modal-header bg-warning">
                 <h5 class="modal-title white" id="editGroupModalLabel">
-                    <h2>Update GROUP</h2>
+                    <h2>{{__("company.update_group")}}</h2>
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -20,7 +20,7 @@
                                 <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group field-group_company required">
-                                            <label class="control-label" for="edit-group-name-{{ $group->id }}">Company Name</label>
+                                            <label class="control-label" for="edit-group-name-{{ $group->id }}">{{__("company.company_name")}}</label>
                                             <input type="text" id="edit-group-name-{{ $group->id }}" value="{{ old('name', $group->name) }}" class="form-control" name="name" maxlength="255" aria-required="true">
                                             <div class="help-block"></div>
                                             @error('name')
@@ -47,10 +47,10 @@
             <div class="modal-footer">
                 <button type="button" class="btn btn-light-secondary" data-bs-dismiss="modal">
                     <i class="bx bx-x d-block d-sm-none"></i>
-                    <span class="d-none d-sm-block">Close</span>
+                    <span class="d-none d-sm-block">{{__("app.close")}}</span>
                 </button>
                 <div class="form-group">
-                    <button type="submit" class="btn btn-success update-group-button" data-group-id="{{ $group->id }}">Save</button>
+                    <button type="submit" class="btn btn-success update-group-button" data-group-id="{{ $group->id }}">{{__("app.save")}}</button>
                 </div>
             </div>
             </form>
