@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\LibraryVideo;
+
 use App\Http\Controllers\Controller;
 use App\Models\LibraryVideo;
 use App\Models\LibraryVideoHistory;
@@ -68,6 +69,10 @@ class VideoLibraryController extends Controller
             $query->whereDate('date_creation', $request->creationDate);
         }
         //dd($request->all());
+
+        // Trie les vidéos par ordre d'affichage
+        $query->orderBy('display_order', 'asc');
+
         // Récupère les vidéos filtrées
         $libraryVideos = $query->get()->map(function ($video) {
             // Vérifie si le champ filename est vide et utilise l'URL si c'est le cas
@@ -78,7 +83,7 @@ class VideoLibraryController extends Controller
 
             return $video;
         });
-       
+
 
         return view('libraryvideo.index', [
             'tutorial_video' => $this->get_tutorial_video($category, $locale),
@@ -110,6 +115,7 @@ class VideoLibraryController extends Controller
         $works = Work::all();
         //$work = Work::where('company_id', $this->company->id)->get();
         $category = Category::findOrFail($category_id);
+        $libraryVideos = LibraryVideo::orderBy('display_order')->get();
 
 
         return view('libraryvideo.liste', compact('departments', 'works', 'category', 'libraryVideos', 'video'));
@@ -118,7 +124,7 @@ class VideoLibraryController extends Controller
     /**
      * Stocke une nouvelle vidéo dans la bibliothèque.
      */
-    public function store(Request $request, $locale)
+    public function store(Request $request, $locale, $category_id)
     {
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
@@ -143,8 +149,11 @@ class VideoLibraryController extends Controller
 
         try {
             LibraryVideo::create($validatedData);
-            return redirect()->route('training-library_video.index', ['locale' => $locale])
-                ->with('success', __('messages.video_added_successfully'));
+            return redirect()->route('training-library_video.list', [
+                'locale' => $locale,
+                'category_id' => $category_id
+            ])->with('success', __('messages.video_added_successfully'));
+            
         } catch (\Exception $e) {
             \Log::error('Erreur lors de l\'insertion de la vidéo : ' . $e->getMessage());
             return redirect()->back()->withErrors(__('messages.error_adding_video'))->withInput();
@@ -210,7 +219,7 @@ class VideoLibraryController extends Controller
             $libraryVideo->update($validatedData);
 
             // Redirige avec un message de succès
-            return redirect()->route('training-library_video.index', ['locale' => $locale])
+            return redirect()->route('training-library_video.list', ['locale' => $locale])
                 ->with('success', __('messages.video_updated_successfully'));
         } catch (\Exception $e) {
             // En cas d'erreur, enregistre l'exception dans les logs et retourne avec un message d'erreur
@@ -233,10 +242,10 @@ class VideoLibraryController extends Controller
         try {
             // Trouver la vidéo à supprimer
             $libraryVideo = LibraryVideo::findOrFail($id);
-    
+
             // Supprimer les historiques associés
             LibraryVideoHistory::where('library_video_id', $id)->delete();
-    
+
             // Supprimer les fichiers liés
             if ($libraryVideo->image) {
                 Storage::delete('public/' . $libraryVideo->image);
@@ -244,19 +253,19 @@ class VideoLibraryController extends Controller
             if ($libraryVideo->filename) {
                 Storage::delete('public/' . $libraryVideo->filename);
             }
-    
+
             // Supprimer la vidéo
             $libraryVideo->delete();
-    
-            return redirect()->route('training-library_video.list', ['locale' => $locale,'category_id'=>11])
-                             ->with('success', 'Vidéo supprimée avec succès.');
+
+            return redirect()->route('training-library_video.list', ['locale' => $locale, 'category_id' => 11])
+                ->with('success', 'Vidéo supprimée avec succès.');
         } catch (\Exception $e) {
             // Gérer les erreurs et rediriger avec un message d'erreur
-            return redirect()->route('training-library_video.list', ['locale' => $locale ,'category_id'=>11])
-                             ->with('error', 'Erreur lors de la suppression de la vidéo : ' . $e->getMessage());
+            return redirect()->route('training-library_video.list', ['locale' => $locale, 'category_id' => 11])
+                ->with('error', 'Erreur lors de la suppression de la vidéo : ' . $e->getMessage());
         }
     }
-    
+
 
     /**
      * Récupère les informations de complétion de la formation.
@@ -297,28 +306,59 @@ class VideoLibraryController extends Controller
         return $url; // Si l'URL n'est pas reconnue, la renvoie telle quelle
     }
     public function saveHistory(Request $request)
-{
-    $validated = $request->validate([
-        'user_id' => 'required|exists:users,id',
-        'library_video_id' => 'required|exists:library_video,id',
-        'start_time' => 'required|integer',
-        'stop_time' => 'required|integer',
-        'date' => 'required|date',
-        'duration' => 'required|integer',
-    ]);
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'library_video_id' => 'required|exists:library_video,id',
+            'start_time' => 'required|integer',
+            'stop_time' => 'required|integer',
+            'date' => 'required|date',
+            'duration' => 'required|integer',
+        ]);
 
-    $historique = new LibraryVideoHistory();
-    $historique->user_id = $validated['user_id'];
-    $historique->library_video_id = $validated['library_video_id'];
-    $historique->start_time = $validated['start_time'];
-    $historique->stop_time = $validated['stop_time'];
-    $historique->date = $validated['date'];
-    $historique->duration = $validated['duration'];
-    $historique->save();
+        $historique = new LibraryVideoHistory();
+        $historique->user_id = $validated['user_id'];
+        $historique->library_video_id = $validated['library_video_id'];
+        $historique->start_time = $validated['start_time'];
+        $historique->stop_time = $validated['stop_time'];
+        $historique->date = $validated['date'];
+        $historique->duration = $validated['duration'];
+        $historique->save();
 
-    return response()->json(['message' => 'Historique sauvegardé avec succès']);
-}
+        return response()->json(['message' => 'Historique sauvegardé avec succès']);
+    }
 
-   
+    public function moveUp($locale, $category_id, $id)
+    {
+        $video = LibraryVideo::findOrFail($id);
+        $prevVideo = LibraryVideo::where('display_order', '<', $video->display_order)
+            ->orderBy('display_order', 'desc')
+            ->first();
 
+        if ($prevVideo) {
+            // On échange les positions
+            [$video->display_order, $prevVideo->display_order] = [$prevVideo->display_order, $video->display_order];
+            $video->save();
+            $prevVideo->save();
+        }
+
+        return back()->with('success', 'Vidéo déplacée vers le haut');
+    }
+
+    public function moveDown($locale, $category_id, $id)
+    {
+        $video = LibraryVideo::findOrFail($id);
+        $nextVideo = LibraryVideo::where('display_order', '>', $video->display_order)
+            ->orderBy('display_order', 'asc')
+            ->first();
+
+        if ($nextVideo) {
+            // On échange les positions
+            [$video->display_order, $nextVideo->display_order] = [$nextVideo->display_order, $video->display_order];
+            $video->save();
+            $nextVideo->save();
+        }
+
+        return back()->with('success', 'Vidéo déplacée vers le bas');
+    }
 }

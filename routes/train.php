@@ -11,10 +11,8 @@ use App\Http\Controllers\User\UserController;
 
 use Illuminate\Support\Facades\Route;
 
-Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
-{
-    Route::prefix('users')->group(function ()
-    {
+Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
+    Route::prefix('users')->group(function () {
         Route::get('/dashboard/{category_id}', [TrainController::class, 'index'])
             ->name('train-user.index');
         Route::get('/get', [AppController::class, 'get_object'])
@@ -27,8 +25,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('train-user.do_not_show_again');
     });
 
-    Route::prefix('track-record')->group(function ()
-    {
+    Route::prefix('track-record')->group(function () {
         Route::get('/view/{user_training_id}', [TrackRecordController::class, 'view'])
             ->name('track-record.view');
         Route::get('/exam/{track_record_id}', [TrackRecordController::class, 'exam'])
@@ -55,17 +52,17 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('track-record.store.scorm');
     });
 
-    Route::prefix('users')->group(function ()
-    {
+    Route::prefix('users')->group(function () {
         Route::get('/dashboard/{category_id}/library_video/index', [VideoLibraryController::class, 'index'])
             ->name('training-library_video.index');
-        Route::get('/dashboard/{category_id}/library_video/list', [VideoLibraryController::class, 'list'])
+        Route::get('/dashboard/{category_id}/library-video/list', [VideoLibraryController::class, 'list'])
             ->name('training-library_video.list');
         Route::get('/dashboard/{category_id}/library_video/view', [VideoLibraryController::class, 'view'])
             ->name('training-library_video.view');
         Route::get('/dashboard/{category_id}/library_video/create', [VideoLibraryController::class, 'create'])
             ->name('training-library_video.create');
-        Route::post('/dashboard/library_video/store', [VideoLibraryController::class, 'store'])
+            
+        Route::post('/dashboard/{category_id}/library-video', [VideoLibraryController::class, 'store'])
             ->name('training-library_video.store');
         Route::put('/dashboard/library_video/update/{id}', [VideoLibraryController::class, 'update'])
             ->name('training-library_video.update');
@@ -73,6 +70,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-library_video.destroy');
         Route::post('/dashboard/library_video/savehistory', [VideoLibraryController::class, 'saveHistory'])
             ->name('training-library_video.saveHistory');
+        Route::post('/dashboard/{category_id}/library-video/{id}/move-up', [VideoLibraryController::class, 'moveUp'])->name('training-library_video.move_up');
+        Route::post('/dashboard/{category_id}/library-video/{id}/move-down', [VideoLibraryController::class, 'moveDown'])->name('training-library_video.move_down');
     });
     Route::prefix('users')->group(function () {
 

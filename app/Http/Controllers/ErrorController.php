@@ -13,6 +13,12 @@ class ErrorController extends Controller
         parent::__construct($request);
     }
 
+    public function forbidden()
+    {
+        $data = ["user" => Auth::user()];
+        return response()->view('errors.403', $data, 403);
+    }
+
     public function notFound()
     {
         $data = ["user" => Auth::user()];

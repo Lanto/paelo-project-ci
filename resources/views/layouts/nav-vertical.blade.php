@@ -16,6 +16,9 @@
     .btn-link-bloc:hover {
         transform: none;
     }
+    aside.left-sidebar ul#sidebarnav li.sidebar-item {
+        width: auto;
+    }
 </style>
 <aside class="left-sidebar with-vertical">
     <!-- ---------------------------------- -->

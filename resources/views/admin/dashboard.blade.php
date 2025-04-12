@@ -1,6 +1,26 @@
 @extends('layouts.app-bo')
 @section('title', __('app.dashboard'))
 @section('content')
+
+
+@php
+
+if (!session()->has('background_image')) {
+  $backgrounds = [
+        'uncover-bg.png',
+        'uncover-bg2.png',
+        'uncover-bg1.png',
+       
+    ];
+
+    $randomBackground = $backgrounds[array_rand($backgrounds)];
+
+    session(['background_image' => $randomBackground]);
+} else {
+    $randomBackground = session('background_image');
+}
+
+@endphp
 <style>
 #carouselExampleControls .card {
     margin-bottom: 15px; /* Ajustez la marge si nécessaire */
@@ -79,6 +99,10 @@
   .card-body {
     padding: 10px;
   }
+
+  .uncover-exciting-enhancements::after {
+        background-image: url('{{ asset("assets/images/backgrounds/" . $randomBackground) }}');
+    }
 </style>
 
 
