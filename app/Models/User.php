@@ -261,7 +261,7 @@ class User extends Authenticatable
             }
         }
 
-        $matricule = Matricule::where('companyID', $company_id)->first();
+        $matricule = Matricule::where('company_id', $company_id)->first();
         $counter = $matricule->counter;
 
         while($d = User::where(['company_id' => $company_id, 'id' => $prefix . str_pad($counter, 5, '0', STR_PAD_LEFT)])->first()){

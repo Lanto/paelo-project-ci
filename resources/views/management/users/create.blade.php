@@ -88,7 +88,6 @@
     <div class="page-title text-center">
         <h3>{{ __('users.create_users') }}</h3>
     </div>
-
     <div class="col-md-12 col-lg-12 d-flex align-items-stretch">
         <!-- start Input Text Bold -->
         <div class="card w-100">
@@ -164,8 +163,7 @@
                                 <div class="form-group field-users-sex">
                                     <label class="control-label" for="users-sex">{{ __('users.sex') }}</label>
                                     <select id="users-sex" class="form-control input-lg @error('sex') is-invalid @enderror" name="sex">
-                                        <option value="">Select ...</option>
-                                        <option value="0" {{ old('sex') == '0' ? 'selected' : '' }}>{{ __('users.male') }}</option>
+                                        <option value="">Select ...</option>                                        <option value="0" {{ old('sex') == '0' ? 'selected' : '' }}>{{ __('users.male') }}</option>
                                         <option value="1" {{ old('sex') == '1' ? 'selected' : '' }}>{{ __('users.female') }}</option>
                                     </select>
                                     @error('sex')
@@ -509,14 +507,14 @@
                             </div>
                             <div class="col-lg-4">
                                 <div class="form-group field-users-companyid">
-
                                     <label class="control-label" for="users-companyid">{{ __('users.company') }}</label>
                                      <select id="users-company"  class="form-control input-lg @error('company_id') is-invalid @enderror" name="company_id" onchange="test();" aria-required="true" >
                                         <option value="">Select ...</option>
-                                         @foreach ($companies as $company)
-                                        <option value="{{ $company->id }}" {{ old('company_ID') == $company->id  ? 'selected' : '' }}>{{ $company->name }}</option>
-                                        @endforeach
-
+                                        @if (!is_null(old('company_ID')))
+                                            @foreach ($companies as $company)
+                                                    <option value="{{ $company->id }}" {{ old('company_ID') == $company->id  ? 'selected' : '' }}>{{ $company->name }}</option>
+                                            @endforeach
+                                        @endif                                        
                                     </select> 
                                     @error('company_id')
                                         <div class="help-block help-block-error">{{ $message }}</div>
@@ -599,6 +597,7 @@
         </div>
     </div>
 </div>
+
 </div>
 <script>
    

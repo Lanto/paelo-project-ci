@@ -343,6 +343,7 @@ class UserController extends Controller
                 $validatedData['uid'] = $uid;
             }
 
+
             unset($validatedData['role_id']);
 
             // Créer l'utilisateur et obtenir son ID
@@ -946,25 +947,13 @@ class UserController extends Controller
     /**
      * getThreeFirstLetters
      */
-    public function getThreeFirstLetters($text) 
+    public function getThreeFirstLetters($text)
     {
-        $words = explode(" ", $text);
-        $firstChars = '';
-        $i = 0;
-        foreach ($words as $word) 
-        {
-            if (preg_match('/[a-zA-Z]/u', $word, $match)) 
-            {
-                $i++;
-                $firstChars .= strtoupper($match[0]);
-            }
-
-            if ($i == 3)
-            {
-                break;
-            }
-        }
-    
-        return $firstChars;
+        $text = preg_replace('/[^a-zA-Z\s]/', '', $text); // Remove non-letters
+        $text = substr($text, 0, 3); // Get first 3 characters
+        return strtoupper($text); // Convert to uppercase
     }
+
+    
+    
 }
