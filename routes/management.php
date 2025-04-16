@@ -42,6 +42,8 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/send-notification/{user}', [UserController::class, 'sendNotification'])->name('users.sendNotification');
         Route::post('/management/users/notify/{user}', [UserController::class, 'notify'])->name('users.notify');
         Route::post('/management/users/documents/{user}', [UserController::class, 'ExternalTrainingFolder'])->name('users.ExternalTrainingFolder');
+        Route::get('/management/users/view-qr/{id}', [UserController::class, 'viewQr'])->name('users.viewQr');
+        Route::get('/management/users/download-qr/{id}', [UserController::class, 'downloadQrCode'])->name('users.downloadQrCode');
     });
 
 

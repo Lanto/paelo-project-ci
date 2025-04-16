@@ -52,6 +52,15 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use App\Models\Matricule;
 use Illuminate\Support\Facades\DB;
+use Endroid\QrCode\Color\Color;
+use Endroid\QrCode\Encoding\Encoding;
+use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Label\Label;
+use Endroid\QrCode\Logo\Logo;
+use Endroid\QrCode\RoundBlockSizeMode;
+use Endroid\QrCode\Writer\PngWriter;
+use Endroid\QrCode\Writer\ValidationException;
 
 class UserController extends Controller
 {
@@ -954,6 +963,27 @@ class UserController extends Controller
         return strtoupper($text); // Convert to uppercase
     }
 
-    
+    /**
+     * View QR code for user
+     */
+    public function viewQr($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        $result = $user->userQr($locale, $id);        
+        $result->saveToFile(public_path('qr-code.png'));
+
+        return view('management.users.viewqr', [
+            'qrCode' => $result->getDataUri(),
+            'id' => $id,
+        ]);
+    }
+
+
+    public function downloadQrCode($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        $qrCode = $this->viewQr($locale, $id);
+        return response()->download(public_path('qr-code.png'));
+    }
     
 }

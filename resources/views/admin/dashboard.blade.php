@@ -181,6 +181,12 @@
                       <i class="ti ti-video fs-5 text-primary"></i>
                       {{ __('other.watch_video') }}
                     </div>
+                    <div class="p-1">
+                      <i class="ti ti-qrcode fs-5 text-success"></i>
+                      <a href="#" data-bs-toggle="modal" data-bs-target="#modal-dialog-my-qr-code">
+                        {{ __('menus.my_qr_code') }}
+                      </a>
+                    </div>
                   </span>
                 </h5>
                 <div class="hstack gap-9">
@@ -448,7 +454,6 @@
     </div>
   </div>
 </div>
-
 <!-- Modal dialog my-qr-code -->
 <div id="modal-dialog-my-qr-code" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-my-qr-code-label" aria-hidden="true">
   <div class="modal-dialog modal-dialog-scrollable modal-lg">
@@ -460,7 +465,8 @@
       </div>
       <div class="modal-body">
         <div class="text-center">
-          <h1>{{ __('menus.my_qr_code') }}</h1>
+          <img src="{{ $qrCode }}" alt="QR Code">
+          
         </div>
       </div>
       <div class="modal-footer">

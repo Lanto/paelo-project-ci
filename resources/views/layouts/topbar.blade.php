@@ -280,6 +280,7 @@
                       @endif
                     @endforeach
                   </div>
+                
                   <div class="d-grid py-4 px-7 pt-8">
                     <a href="{{ $menus_top['logout'] }}" class="btn btn-info">{{ __("menus.logout") }}</a>
                   </div>
