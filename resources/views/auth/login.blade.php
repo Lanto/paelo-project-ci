@@ -6,6 +6,42 @@
         margin-top: -30px;
         text-align: end;
     }
+    
+    /* Style pour le bouton de visibilité du mot de passe */
+    .input-group {
+        display: flex;
+        width: 100%;
+    }
+    
+    .input-group .form-control {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    
+    .input-group-append {
+        display: flex;
+    }
+    
+    .toggle-password {
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 2px;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+        border-color: #ced4da;
+        background-color: #f8f9fa;
+    }
+    
+    .toggle-password:hover {
+        background-color: #e9ecef;
+    }
+    
+    .toggle-password i {
+        width: 16px;
+        height: 16px;
+    }
 </style>
 <div class="card-body">
     <div id="login-langue" class="dropdown nav-icon-hover-bg dark">
@@ -57,8 +93,9 @@
                 <x-input-label for="input_type" :value="__('auth.email_or_username')" />
                 <x-text-input id="input_type" class="block mt-1 w-full form-control" type="text" name="input_type" :value="old('input_type')" required autofocus autocomplete="username" />
                 <x-input-error :messages="$errors->get('email')" class="mt-2 form-control" />
-                <x-input-error :messages="$errors->get('username')" class="mt-2 form-control" />
+                
             </div>
+            <x-input-error :messages="$errors->get('username')" class="mt-2 form-control text-danger" />
         </div>
 
         <!-- Password -->
@@ -68,15 +105,40 @@
                     <i data-feather="lock"></i>
                 </div>
                 <x-input-label for="password" :value="__('auth.password')" />
-                <x-text-input id="password" class="block mt-1 w-full form-control" type="password" name="password" required autocomplete="current-password" />
+                <div class="input-group">
+                    <x-text-input id="password" class="block mt-1 w-full form-control" type="password" name="password" required autocomplete="current-password" />
+                    <div class="input-group-append" style="margin-top: 3px;">
+                        <button class="btn toggle-password" type="button" data-target="password" aria-label="Toggle password visibility">
+                            <i data-feather="eye"></i>
+                        </button>
+                    </div>
+                </div>
                 <x-input-error :messages="$errors->get('password')" class="mt-2 form-control" />
             </div>
         </div>
 
-        <div class="flex items-center justify-end mt-3">
+        <div class="text-center">
             @if (Route::has('password.request'))
+            <span class="text-center" style=" color: red; font-weight: bold;">
+                {{ __('auth.forgot_your_password', [
+                    'forgot' => '<a href="' . route('password.request', ['locale' => app()->getLocale()]) . '">' . __('auth.click_here') . '</a>'
+                ]) }}
+            </span>
             <a class="underline text-sm text-gray-600 text-gray-400 hover:text-gray-900 hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-800" href="{{ route('password.request', ['locale' => app()->getLocale()]) }}">
-                {{ __('auth.forgot_your_password') }}
+                {{ __('auth.click_here') }}
+            </a>
+            @endif
+        </div>
+
+        <div class="text-center">
+            @if (Route::has('password.request'))
+            <span class="text-center" style="color: red; font-weight: bold;">
+                {{ __('auth.having_issues', [
+                    'forgot' => '<a href="' . route('password.request', ['locale' => app()->getLocale()]) . '">' . __('auth.click_here') . '</a>'
+                ]) }}
+            </span>
+            <a class="underline text-sm text-gray-600 text-gray-400 hover:text-gray-900 hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-800" href="{{ route('contact.create', ['locale' => app()->getLocale()]) }}">
+                {{ __('auth.click_here_contact') }}
             </a>
             @endif
         </div>
@@ -99,7 +161,7 @@
     </form>
 </div>
 
-<div class="divider">
+{{-- <div class="divider">
     <div class="divider-text">{{ __('auth.or') }}</div>
 </div>
 <div class="row px-4 pb-3">
@@ -109,5 +171,33 @@
     <div class="col-sm-6">
         <button class="btn btn-block mb-2 btn-secondary"><i data-feather="linkedin"></i> Linkedin</button>
     </div>
-</div>
+</div> --}}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialiser les boutons pour afficher/masquer le mot de passe
+        const toggleButtons = document.querySelectorAll('.toggle-password');
+        
+        toggleButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                const passwordInput = document.getElementById(targetId);
+                
+                // Changer le type de l'input
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    this.innerHTML = '<i data-feather="eye-off"></i>';
+                } else {
+                    passwordInput.type = 'password';
+                    this.innerHTML = '<i data-feather="eye"></i>';
+                }
+                
+                // Réinitialiser les icônes Feather
+                if (typeof feather !== 'undefined') {
+                    feather.replace();
+                }
+            });
+        });
+    });
+</script>
 @endsection

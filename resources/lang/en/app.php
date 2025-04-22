@@ -688,4 +688,39 @@ return [
     "no_attached_documents" => "No Attached Documents",
     "select_supervisor" => "Select supervisor",
     "select_instructor" => "Select instructor",
+    "work_id" => "Work",
+    "job_status" => "Job Status",
+    "start_date" => "Start Date",
+    "stop_date" => "Stop Date",
+    "section" => "Section",
+    "team" => "Team",
+    "location_division" => "Location Division",
+    "requisition_s_adminnistrator" => "Requisition S Adminnistrator",
+    "date_create" => "Date Create",
+    "date_modify" => "Date Modify",
+    "employee_categories" => "Employee Categories",
+    "forgot_your_password" => "Forgot your password?",
+    "having_issues" => "Having trouble logging in?",
+    "click_here_contact" => "Click here to contact us",
+    "security_question" => "Security Question",
+    "security_answer" => "Security Answer",
+    "security_question_updated_successfully" => "Security question updated successfully",
+    "security_question_not_updated" => "Security question not updated",
+    "company" => "Company",
+    "company_name" => "Company Name",
+    "company_address" => "Company Address",
+    "company_phone" => "Company Phone",
+    "company_email" => "Company Email",
+    "company_website" => "Company Website",
+    "company_logo" => "Company Logo",
+    "security_answer_incorrect" => "Security answer is incorrect",
+    "security_answer_required" => "Security answer is required",
+    "security_answer_min" => "Security answer must be at least 3 characters",
+    "security_answer_min_message" => "The security answer must be at least 3 characters.",
+    
+    
+    
+    
+
+
 ];

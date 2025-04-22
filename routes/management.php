@@ -32,8 +32,8 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/edit/{id}', [UserController::class, 'edit'])->name('users.edit');
         Route::get('/management/users/create', [UserController::class, 'create'])->name('users.create');
         Route::post('/management/users/save', [UserController::class, 'store'])->name('users.store');
-        Route::put('/management/users/{id}', [UserController::class, 'update'])->name('users.update');
-        Route::delete('/management/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::put('/management/users/update/{id}', [UserController::class, 'update'])->name('users.update');
+        Route::get('/management/users/destroy/{id}', [UserController::class, 'destroy'])->name('users.destroy');
         Route::get('/management/users/select/{role}/{userID}/{userTrainingID}', [UserController::class, 'select'])->name('users.select');
         Route::post('/management/users/save-select/{role}/{userID}/{userTrainingID}', [UserController::class, 'saveSelect'])->name('users.saveSelect');
         Route::delete('/management/users/delete-supervisor-instructor/{role}/{user_id}/{user_training_id}', [UserController::class, 'deleteSupervisorInstructor'])->name('users.delete-supervisor-instructor');
@@ -44,6 +44,8 @@ Route::middleware('auth', 'access')->group(function () {
         Route::post('/management/users/documents/{user}', [UserController::class, 'ExternalTrainingFolder'])->name('users.ExternalTrainingFolder');
         Route::get('/management/users/view-qr/{id}', [UserController::class, 'viewQr'])->name('users.viewQr');
         Route::get('/management/users/download-qr/{id}', [UserController::class, 'downloadQrCode'])->name('users.downloadQrCode');
+        Route::get('/management/users/change-security-question/{id}', [UserController::class, 'showChangeSecurityQuestion'])->name('users.showChangeSecurityQuestion');
+        Route::post('/management/users/update-security-question/{id}', [UserController::class, 'updateSecurityQuestion'])->name('users.updateSecurityQuestion');
     });
 
 

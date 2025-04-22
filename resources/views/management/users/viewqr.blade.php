@@ -13,6 +13,7 @@
                 </div>
             </div>
             <div class="d-flex gap-2 justify-content-center">
+                <a href="{{ route('admin.dashboard', $locale) }}" class="btn btn-secondary">{{ __('Back') }}</a>
                 <a href="{{ route('users.downloadQrCode', [$locale, $id]) }}" class="btn btn-primary">
                     {{ __('app.download') }}
                 </a>

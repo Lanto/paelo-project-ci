@@ -6,38 +6,54 @@
         <img src="{{url('assets/images/favicon.svg')}}" height="100" class='mb-4'>
         <h3>{{ __('auth.forgot_password') }}</h3>
     </div>
-    <x-auth-session-status class="mb-4" :status="session('status')" />
-
-    <div class="mb-4 text-sm text-gray-600">
-        {{ __('Forgot your password? No problem. Just let us know your email address and we will email you a password reset link that will allow you to choose a new one.') }}
-    </div>
-
+    
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
-
+    
+    
     <form method="POST" action="{{ route('password.email', ['locale' => app()->getLocale()]) }}">
         @csrf
+        
+        <!-- Company -->
+        <div class="form-group">
+            <x-input-label for="company" :value="__('app.company')" />
+            <select id="company" name="company" class="form-control" onchange="setCompany()">
+                <option value="">{{ __('Select...') }}</option>
+                
+        
+                @foreach($companies as $company)
+                    <option value="{{ $company->id }}">{{ $company->name }}</option>
+                @endforeach
+            </select>
+            <x-input-error :messages="$errors->get('company')" class="mt-2" />
+        </div>
 
-        <!-- Email Address -->
-        <div class="form-group position-relative has-icon-left">
-            <div class="position-relative">
-                <div class="form-control-icon">
-                    <i data-feather="mail"></i>
-                </div>
-                <x-input-label for="email" :value="__('Email')" />
-                <x-text-input id="email" class="block mt-1 w-full form-control" type="text" name="email" :value="old('email')" required autofocus autocomplete="email" />
-                <x-input-error :messages="$errors->get('email')" class="mt-2 form-control" />
-            </div>
+        <!-- Username -->
+        <div class="form-group">
+            <x-input-label for="username" :value="__('Username')" />
+            <x-text-input id="username" class="form-control" type="text" name="username" :value="old('username')" disabled required />
+            <x-input-error :messages="$errors->get('username')" class="mt-2" />
         </div>
 
         <div class="clearfix">
-            <a href="{{ route('login', ['locale' => app()->getLocale()]) }}" class="ms-4 btn btn-info float-left">
+            <a href="{{ route('login', ['locale' => app()->getLocale()]) }}" class="btn btn-info float-left">
                 {{ __('Back') }}
             </a>
-            <x-primary-button class="ms-4 btn btn-success float-right">
-                {{ __('Email Password Reset Link') }}
+            <x-primary-button class="btn btn-success float-right">
+                {{ __('Send') }}
             </x-primary-button>
         </div>
     </form>
+
+    <script>
+    function setCompany() {
+        var c = document.getElementById("company");
+        var u = document.getElementById("username");
+        
+        if(c.value > 0){
+            u.disabled = false;
+        }
+    }
+    </script>
 </div>
 @endsection

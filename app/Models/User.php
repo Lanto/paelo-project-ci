@@ -29,6 +29,17 @@ class User extends Authenticatable
 
     const FRIENDLY_REMINDER_NOTIFICATION = 'friendly_reminder';
 
+    const JOB_PERMANENT = 1;
+    const JOB_PERMANENT_PARTTIME = 2;
+    const JOB_FULLTIME = 3;
+    const JOB_TEMP_PARTTIME = 4;
+
+    const SECURITY_QUESTIONS = [
+        1 => 'In what city were you born?',
+        2 => 'What was the name of your first pet?',
+        3 => 'What is the first name fo your best friend?',
+    ];
+
     /**
      * The attributes that are mass assignable.
      *

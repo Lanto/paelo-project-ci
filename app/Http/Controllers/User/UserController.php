@@ -81,7 +81,10 @@ class UserController extends Controller
     {
         $request->session()->put('management.users.list.is_temporary', $is_temporary);
 
-        $users = User::all(); $job_training_groups = JobTrainingGroup::where('company_id', $this->company->id)->get();
+        $users = User::where('is_deleted', 0)
+            ->where('company_id', auth()->user()->company_id)
+            ->get();
+        $job_training_groups = JobTrainingGroup::where('company_id', auth()->user()->company_id)->get();
         $data['job_training_groups'] = $job_training_groups;
 
         $categories = Category::where('id', '<=', 6)->get();
@@ -236,6 +239,7 @@ class UserController extends Controller
         $rols = Role::all();
         $langues = Langs::all();
         $is_temporary = $request->session()->get('management.users.list.is_temporary');
+        $company = Company::find(auth()->user()->company_id);
 
         return view('management.users.create', compact(
             'langues',
@@ -251,7 +255,8 @@ class UserController extends Controller
             'employers',
             'sections',
             'jobs',
-            'is_temporary'
+            'is_temporary',
+            'company'
         ));
     }
 
@@ -354,11 +359,13 @@ class UserController extends Controller
 
 
             unset($validatedData['role_id']);
-
+           
             // Créer l'utilisateur et obtenir son ID
             $user = User::create($validatedData);
+
             $role_id = $request->input('role_id');
 
+            
             if($user){
                 $matricule->counter = $matricule->counter + 1;
                 $matricule->save();
@@ -386,17 +393,57 @@ class UserController extends Controller
     /**
      * Show the form for editing the specified user.
      */
-    public function edit($id)
+    public function edit($locale, $id)
     {
         $user = User::findOrFail($id);
+        $companies = Company::all();
+        $placeofbirths = PlaceOfBirth::all();
+        $UserRole = UsersRoles::all();
+        $subdepartments = Subdepartment::all();
+        $departments = Department::all();
+        $employers = Employer::all();
+        $sections = Section::all();
+        $portofregistrys = PortOfRegistry::all();
+        $locations = Location::all();
+        $teams = Team::all();
+        $employeeCategories = EmployeCategory::all();
+        $jobs = Work::all();
+        $rols = Role::all();
+        $langues = Langs::all();
+        $is_temporary = 0;
+        $company = Company::find(auth()->user()->company_id);
 
-        return view('users.edit', compact('user'));
+        // Get the user's current role
+        $currentRole = UsersRoles::where('user_id', $user->id)->first();
+        $user->role_id = $currentRole ? $currentRole->role_id : null;
+
+        // Store the encrypted password
+        $user->old_password = $user->password;
+
+        return view('management.users.edit', compact(
+            'user',
+            'langues',
+            'rols',
+            'employeeCategories',
+            'teams',
+            'locations',
+            'subdepartments',
+            'departments',
+            'portofregistrys',
+            'companies',
+            'placeofbirths',
+            'employers',
+            'sections',
+            'jobs',
+            'is_temporary',
+            'company'
+        ));
     }
 
     /**
      * Update the specified user in the database.
      */
-    public function update(Request $request, $id)
+    public function update(Request $request, $locale, $id)
     {
         $validatedData = $request->validate([
             'uid' => 'nullable|string|max:64',
@@ -447,19 +494,19 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         $user->update($validatedData);
 
-        return redirect()->route('users.index')
-            ->with('success', 'User updated successfully.');
+        return redirect()->route('users.index', [$locale, 0])->with('success', 'User updated successfully.');
     }
 
     /**
      * Remove the specified user from the database.
      */
-    public function destroy($id)
+    public function destroy($locale, $id)
     {
         $user = User::findOrFail($id);
-        $user->delete();
+        $user->is_deleted = 1;
+        $user->save();
 
-        return redirect()->route('management.users.index')
+        return redirect()->route('users.index', [$locale, 0])
             ->with('success', 'User deleted successfully.');
     }
     public function __construct(Request $request)
@@ -984,6 +1031,33 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         $qrCode = $this->viewQr($locale, $id);
         return response()->download(public_path('qr-code.png'));
+    }
+
+    public function showChangeSecurityQuestion($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        
+        return view('management.users.changeSecurityQuestion', [
+            'user' => $user,
+        ]);
+    }
+
+    public function updateSecurityQuestion(Request $request, $locale, $id)
+    {
+        $validated = $request->validate([
+            'security_question' => 'required|string|max:64',
+            'security_answer' => 'required|string|max:64',
+        ]);
+
+        $user = User::findOrFail($id);
+        $user->security_question_id = $request->security_question;
+        $user->security_answer = $request->security_answer;
+
+        if($user->save()){
+            return redirect(route('admin.dashboard', $locale))->with('success', __('app.security_question_updated_successfully'));
+        } else {
+            return redirect()->back()->with('error', __('app.security_question_not_updated'));
+        }
     }
     
 }
