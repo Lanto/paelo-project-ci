@@ -14,6 +14,22 @@
                 </div>
                 <div class="col-12">
                     <div class="card w-100 border position-relative overflow-hidden mb-0">
+                        <div class="card-header">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">{{ __('User Information') }}</h5>
+                                <div>
+                                    <a href="{{ route('users.edit', ['locale' => $locale, 'id' => $user->id]) }}" class="btn btn-primary btn-sm">
+                                        <i class="ti ti-edit"></i> {{ __('Edit') }}
+                                    </a>
+                                    
+                                    @if($user->status == -10)
+                                    <a href="{{ route('users.unlockAccount', ['locale' => $locale, 'user_id' => $user->id]) }}" class="btn btn-success btn-sm">
+                                        <i class="ti ti-lock-open"></i> {{ __('Unlock Account') }}
+                                    </a>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
                         <div class="py-12">
                             <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
                                 <div class="p-4 sm:p-8 bg-white shadow sm:rounded-lg">
@@ -78,7 +94,12 @@
                                                         <td class="fw-bold text-muted">{{ __('app.work_id') }}</td>
                                                         <td class="border-end">{{ $user->work_id ? $jobs->find($user->work_id)['name'] : '' }}</td>
                                                         <td class="fw-bold text-muted">{{ __('users.status') }}</td>
-                                                        <td><span class="badge {{ $user->status == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->status == 1 ? 'Actif' : 'Inactif' }}</span></td>
+                                                        <td>
+                                                            <span class="badge {{ $user->status == 1 ? 'bg-success' : ($user->status == -10 ? 'bg-danger' : 'bg-warning') }}">
+                                                                {{ $user->status == 1 ? 'Actif' : ($user->status == -10 ? 'Bloqué' : 'Inactif') }}
+                                                            </span>
+                                                            
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <td class="fw-bold text-muted">{{ __('app.job_status') }}</td>

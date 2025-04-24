@@ -40,6 +40,15 @@ class User extends Authenticatable
         3 => 'What is the first name fo your best friend?',
     ];
 
+    const STATUS_LOCKED = -10;
+    const STATUS_AUTHORIZED = -2;
+    const STATUS_TEMPORARY = -1;
+    const STATUS_INACTIVE = 0;
+    const STATUS_ACTIVE = 1;
+    const STATUS_PASSWORDRESET = 2;
+    const STATUS_PASSWORDCHANGE = 3;
+    const STATUS_ALL_ACTIVE_SEARCH = 100; 
+
     /**
      * The attributes that are mass assignable.
      *
@@ -60,7 +69,8 @@ class User extends Authenticatable
         'employe_category_id', 'place_of_birth_id', 'is_deleted', 'failed_logins', 'goal_resp_level',
         'capterra_review', 'capterra_review_date', 'security_question_id', 'security_answer',
         'last_login', 'is_adminreq', 'port_attach_id', 'adress', 'phone_number', 'position',
-        'emergency_contact', 'emergency_phone_number', 'supervisor', 'last_login_at', 'last_login_ip','person_id'
+        'emergency_contact', 'emergency_phone_number', 'supervisor', 'last_login_at', 'last_login_ip','person_id',
+        'unblock_code', 'unblock_code_time'
     ];
 
     /**

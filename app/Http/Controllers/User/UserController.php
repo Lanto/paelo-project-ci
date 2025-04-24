@@ -61,6 +61,9 @@ use Endroid\QrCode\Logo\Logo;
 use Endroid\QrCode\RoundBlockSizeMode;
 use Endroid\QrCode\Writer\PngWriter;
 use Endroid\QrCode\Writer\ValidationException;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
+use App\Mail\ReinitializePasswordMail;
 
 class UserController extends Controller
 {
@@ -1059,5 +1062,78 @@ class UserController extends Controller
             return redirect()->back()->with('error', __('app.security_question_not_updated'));
         }
     }
-    
+
+    /**
+     * Unlock a user account that has been locked due to too many failed login attempts.
+     */
+    public function unlockAccount(Request $request, $locale, $user_id)
+    {
+        $user = User::findOrFail($user_id);
+        
+        // Check if user has security question set up
+        if (!$user->security_question_id && !$user->security_answer) {
+            $user->status = User::STATUS_PASSWORDCHANGE;
+            $user->failed_logins = 0;
+        } else {
+            $user->status = User::STATUS_PASSWORDRESET; 
+            $user->failed_logins = 0;
+        }
+        $user->save();
+
+        return redirect()->back()->with('success', __('message.account_unlocked'));
+    }
+
+    public function reinitializePassword($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        $user->status = User::STATUS_PASSWORDCHANGE;
+        $user->failed_logins = 0;
+        $user->save();
+        // Generate random temporary password with specific format
+        $tempPassword = $this->generateSecurePassword();
+        
+        // Update user password
+        $user->password = Hash::make($tempPassword);
+        $user->save();
+
+        // Send email with temporary password
+        $this->sendReinitializePasswordEmail($user, $tempPassword);
+
+        return redirect()->back()->with('success', __('auth.temporary_password_sent'));
+    }
+
+    /**
+     * Generate a secure password following specific rules:
+     * - At least one uppercase letter
+     * - At least one lowercase letter
+     * - At least one number
+     * - Excludes confusing characters like 'O', 'o', '0'
+     */
+    private function generateSecurePassword($length = 10)
+    {
+        $uppercaseChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // Excluding 'O'
+        $lowercaseChars = 'abcdefghijkmnpqrstuvwxyz'; // Excluding 'o'
+        $numbers = '123456789'; // Excluding '0'
+        
+        // Ensure we have at least one of each required character type
+        $password = '';
+        $password .= $uppercaseChars[random_int(0, strlen($uppercaseChars) - 1)];
+        $password .= $lowercaseChars[random_int(0, strlen($lowercaseChars) - 1)];
+        $password .= $numbers[random_int(0, strlen($numbers) - 1)];
+        
+        // Create the remaining part of the password
+        $allChars = $uppercaseChars . $lowercaseChars . $numbers;
+        for ($i = 3; $i < $length; $i++) {
+            $password .= $allChars[random_int(0, strlen($allChars) - 1)];
+        }
+        
+        // Shuffle the password to avoid predictable patterns
+        $password = str_shuffle($password);
+        
+        return $password;
+    }
+
+    private function sendReinitializePasswordEmail(User $user, $tempPassword){
+        Mail::to($user->email)->send(new ReinitializePasswordMail($user, $tempPassword));
+    }
 }

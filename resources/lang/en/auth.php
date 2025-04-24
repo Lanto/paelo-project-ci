@@ -57,9 +57,26 @@ return [
     "security_answer_required" => "Security answer is required",
     "security_answer_min" => "Security answer must be at least 3 characters",
     "security_answer_min_message" => "The security answer must be at least 3 characters.",
-    
-    
-    
-    
+    "account_locked" => "Your account has been locked due to too many failed login attempts. Please contact an administrator to unlock your account.",
+    "account_locked_after_attempts" => "Your account has been locked due to 3 failed login attempts. Please contact an administrator to unlock your account.",
+    "failed_two_attempts_left" => "Incorrect login or password. Attention! You have two chances left to log in.",
+    "failed_one_attempt_left" => "Incorrect login or password. Attention! You have one last chance to log in and your account will be locked.",
+    "i_am_blocked" => "I am blocked",
+
+    // Unblock account translations
+    'unblock_account' => 'Unblock Account',
+    'unblock_account_instructions' => 'Please enter your company and username to receive an unblock code via email.',
+    'send_unblock_code' => 'Send Unblock Code',
+    'unblock_code' => 'Unblock Code',
+    'verify_code' => 'Verify Code',
+    'back_to_login' => 'Back to Login',
+    'select_company' => 'Select your company',
+    'user_not_found' => 'User not found. Please check your company and username.',
+    'account_not_locked' => 'This account is not locked.',
+    'unblock_code_sent' => 'An unblock code has been sent to your email address. Please check your inbox.',
+    'no_email_found' => 'No email address found for this account. Please contact an administrator.',
+    'invalid_unblock_code' => 'Invalid unblock code. Please try again.',
+    'unblock_code_expired' => 'The unblock code has expired. Please request a new one.',
+    'account_unblocked_password_sent' => 'Congratulations! Your account has been successfully unblocked. A new temporary password has been sent to your email address. Please check your inbox and use this password to log in.',
 
 ];

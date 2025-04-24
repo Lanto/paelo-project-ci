@@ -46,6 +46,12 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/download-qr/{id}', [UserController::class, 'downloadQrCode'])->name('users.downloadQrCode');
         Route::get('/management/users/change-security-question/{id}', [UserController::class, 'showChangeSecurityQuestion'])->name('users.showChangeSecurityQuestion');
         Route::post('/management/users/update-security-question/{id}', [UserController::class, 'updateSecurityQuestion'])->name('users.updateSecurityQuestion');
+        Route::get('/management/users/unlock-account/{user_id}', [UserController::class, 'unlockAccount'])->name('users.unlockAccount');
+        Route::get('/management/users/reinitialize-password/{id}', [UserController::class, 'reinitializePassword'])->name('users.reinitializePassword');
+        Route::get('/management/users/unblock-account/{user_id}', [UserController::class, 'unblockAccount'])->name('users.unblockAccount');
+        Route::get('/management/users/unblock-account/request', [UserController::class, 'requestUnblockCode'])->name('users.requestUnblockCode');
+        Route::get('/management/users/show-unblock-form', [UserController::class, 'showUnblockForm'])->name('users.showUnblockForm');
+        
     });
 
 

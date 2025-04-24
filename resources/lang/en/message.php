@@ -87,4 +87,6 @@ return [
     "please_select_a_date_range_up_to_3_months" => "Please select a date range up to 3 months.",
     "live_readin_delete_training_users_profils" => "This will remove the incomplete training or procedure from the users profiles.",
     "live_reading_training_queued_assignment" => "The training(s) has/have been queued for assignment, and they will show in the user's profile as soon as possible.",
+    "no_permission" => "You do not have permission to perform this action.",
+    "account_unlocked" => "The user account has been successfully unlocked."
 ];

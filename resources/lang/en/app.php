@@ -718,9 +718,12 @@ return [
     "security_answer_min" => "Security answer must be at least 3 characters",
     "security_answer_min_message" => "The security answer must be at least 3 characters.",
     
-    
-    
-    
-
-
+    // Account unblock email translations
+    'account_unblock_request' => 'Account Unblock Request',
+    'hello' => 'Hello',
+    'account_unblock_code_message' => 'We have received a request to unblock your account. Please use the following code to complete the process:',
+    'code_valid_for_hours' => 'This code is valid for :hours hours.',
+    'if_not_requested_ignore' => 'If you did not request this action, please ignore this email and your account will remain locked for security reasons.',
+    'contact_support_if_needed' => 'If you need assistance, please contact our support team.',
+    'all_rights_reserved' => 'All rights reserved.',
 ];

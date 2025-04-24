@@ -196,7 +196,7 @@
         let password = '';
         password += uppercaseChars[Math.floor(Math.random() * uppercaseChars.length)];
         password += lowercaseChars[Math.floor(Math.random() * lowercaseChars.length)];
-        password += numbers[Math.floor(Math.random() * numbers.length)]; 5
+        password += numbers[Math.floor(Math.random() * numbers.length)];
 
         // Create the remaining part of the password
         const allChars = uppercaseChars + lowercaseChars + numbers;
@@ -207,7 +207,6 @@
         // Shuffle the password to avoid predictable patterns
         password = password.split('').sort(() => 0.5 - Math.random()).join('');
 
-        console.log(password);
         $('#users-password').val(password);
     }
 
