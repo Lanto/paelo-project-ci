@@ -51,6 +51,20 @@
                                             </svg>
                                         </button>
                                     </form>
+                                    <form action="{{ route('training-library_video.move_up', ['locale' => app()->getLocale(), 'category_id' => $category->id, 'id' => $location->id]) }}" method="POST" style="display:inline;">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-light" title="Monter">
+                                            &#8679;
+                                        </button>
+                                    </form>
+
+                                    <form action="{{ route('training-library_video.move_down', ['locale' => app()->getLocale(), 'category_id' => $category->id, 'id' => $location->id]) }}" method="POST" style="display:inline;">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-light" title="Descendre">
+                                            &#8681;
+                                        </button>
+                                    </form>
+
                                 </div>
                             </td>
                             <td>{{ $location->name }}</td>

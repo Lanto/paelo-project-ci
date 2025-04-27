@@ -134,13 +134,13 @@ $(".buttonClass").daterangepicker({
 $(".localeRange").daterangepicker({
   ranges: {
     "Aujourd'hui": [moment(), moment()],
-    Hier: [moment().subtract("days", 1), moment().subtract("days", 1)],
-    "Les 7 derniers jours": [moment().subtract("days", 6), moment()],
-    "Les 30 derniers jours": [moment().subtract("days", 29), moment()],
+    Hier: [moment().subtract(1, "days"), moment().subtract(1, "days")],
+    "Les 7 derniers jours": [moment().subtract(6, "days"), moment()],
+    "Les 30 derniers jours": [moment().subtract(29, "days"), moment()],
     "Ce mois-ci": [moment().startOf("month"), moment().endOf("month")],
     "le mois dernier": [
-      moment().subtract("month", 1).startOf("month"),
-      moment().subtract("month", 1).endOf("month"),
+      moment().subtract(1, "month").startOf("month"),
+      moment().subtract(1, "month").endOf("month"),
     ],
   },
   locale: {

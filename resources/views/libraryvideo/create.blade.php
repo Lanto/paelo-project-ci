@@ -9,7 +9,7 @@
         </div>
         <div class="card-body">
             <div class="library-video-create">
-                <form id="w0" action="{{ route('training-library_video.store', ['locale' => app()->getLocale()]) }}" method="post" enctype="multipart/form-data">
+                <form id="w0" action="{{ route('training-library_video.store', ['locale' => app()->getLocale(),'category_id' => $category->id]) }}" method="post" enctype="multipart/form-data">
                     @csrf
                     <div class="row">
                         <!-- Première colonne -->

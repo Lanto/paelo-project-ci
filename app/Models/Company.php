@@ -21,6 +21,7 @@ class Company extends Model
         'max_users',
         'interforce_api',
         'isovision_api',
+        'api',
         'interforce_org_no',
         'task_video_restrict_fstforward',
         'task_video_reminder',
@@ -31,7 +32,10 @@ class Company extends Model
         'demand_require_division',
         'group_company_id',
         'apsm_code',
-        'secret'
+        'secret',
+        'temporary_profil',
+        'disabled',
+        'approbation_process'
     ];
 
      /**

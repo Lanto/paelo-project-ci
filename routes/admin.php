@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminController;
+use App\Http\Controllers\Admin\AdminViewController;
 use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\CompaniesController;
 use App\Http\Controllers\Admin\GroupController;
@@ -74,4 +75,21 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
     
     Route::get('/{locale}/report', [AdminController::class, 'report'])
         ->name('admin.report');
+
+    // Admin View
+    Route::prefix('{locale}')->group(function () {
+        Route::prefix('admin-view')->group(function ()
+        {
+            Route::get('/', [AdminViewController::class, 'index'])
+                ->name('admin-view.index');
+            Route::post('/', [AdminViewController::class, 'store'])
+                ->name('admin-view.store');
+            Route::post('/training', [AdminViewController::class, 'store_training'])
+                ->name('admin-view.store-training');
+            Route::post('/company', [AdminViewController::class, 'store_company'])
+                ->name('admin-view.store-company');
+            Route::post('/set-active-tab', [AdminViewController::class, 'set_active_tab'])
+                ->name('admin-view.set-active-tab');
+        });
+    });
 });

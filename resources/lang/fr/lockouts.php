@@ -15,7 +15,7 @@ return [
         'title' => 'Titre',
         'state' => 'Etat',
         'created_at' => 'Créé',
-        'lieu_division' => 'Lieu-Division',
+        'location' => 'Lieu-Division',
         'department' => 'Département',
         'sub_department' => 'Sous departement',
         'created_by' => 'Créer par',

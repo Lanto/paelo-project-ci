@@ -95,6 +95,7 @@ class AppServiceProvider extends ServiceProvider
 
                     $menus_icon[$menu_level1] = $icon;
                     $menus_icon[$menu_level1.$menu_level2] = $icon;
+                    $menus_icon[$menu_level1.$menu_level3] = $icon;
                     $menus_icon[$menu_level1.$menu_level2.$menu_level3] = $icon;
                     if ($menu_level1 == $menu_level2)
                     {
