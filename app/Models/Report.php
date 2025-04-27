@@ -13,6 +13,13 @@ class Report extends Model
 
     protected $table = 'reports';
 
+    protected $fillable = [
+        'name',
+        'image',
+        'company_id',
+        'is_archived'
+    ];
+
     /**
      * Get the company
      * 
@@ -30,6 +37,6 @@ class Report extends Model
      */
     public function report_entries(): HasMany
     {
-        return $this->hasMany(ReportEntry::class, 'report_id');
+        return $this->hasMany(ReportEntry::class, 'report_id', 'id')->orderBy('order');
     }
 }

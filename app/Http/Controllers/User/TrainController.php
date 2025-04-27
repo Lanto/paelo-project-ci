@@ -27,6 +27,7 @@ class TrainController extends Controller
             $user_trainings = UserTraining::where('user_id', $this->user->id)
                                 ->where('company_id', $this->company->id)
                                 ->where('category_id', $category_id)
+                                ->where('active', 1)
                                 ->orderBy('id')
                                 ->get();
             foreach ($user_trainings as $i => $user_training)

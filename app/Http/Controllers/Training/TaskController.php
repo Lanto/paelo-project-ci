@@ -57,6 +57,10 @@ class TaskController extends Controller
 
                 foreach ($task->track_records as $track_record)
                 {
+                    foreach ($track_record->track_record_answers as $track_record_answer)
+                    {
+                        $track_record_answer->delete();
+                    }
                     $track_record->delete();
                 }
 
@@ -112,6 +116,7 @@ class TaskController extends Controller
                 $task = Task::find($id);
             }
             $data_type = $task ? $task->data_type : $request->input('data_type');
+            if (in_array($data_type, array('image', 'video'))) $data_type = 'media';
             $validation = [
                 'title' => 'required',
             ];
@@ -141,6 +146,7 @@ class TaskController extends Controller
             $request->validate($validation);
             
             $data_type = $task ? $task->data_type : $request->input('data_type');
+            if (in_array($data_type, array('image', 'video'))) $data_type = 'media';
             $title = $request->input('title');
             $extra_link = $request->input('extra_link');
             $documents = [];

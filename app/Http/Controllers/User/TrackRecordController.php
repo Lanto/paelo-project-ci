@@ -145,6 +145,38 @@ class TrackRecordController extends Controller
     }
 
     /**
+     * randomize
+     */
+    public function randomize(Request $request, $locale)
+    {
+        $track_record_id = $request->track_record_id;
+        $track_record = TrackRecord::find($track_record_id);
+
+        if (!$track_record)
+        {
+            $this->not_found();
+        }
+        $this->check_company($track_record);
+
+        $next_track_record = TrackRecord::select('id')
+                                    ->where('user_training_id', $track_record->user_training->id)
+                                    ->where('module_id', $track_record->module->id)
+                                    ->where('answer_points', '<=', 0)
+                                    ->inRandomOrder()
+                                    ->first();
+        if ($next_track_record)
+        {
+            $track_record_id = $next_track_record->id;
+            
+            return redirect()->route('track-record.exam', [$locale, $track_record_id]);
+        }
+        else
+        {
+            return redirect()->route('track-record.view', [$locale, $track_record->user_training->id]);
+        }
+    }
+
+    /**
      * exam
      */
     public function exam(Request $request, $locale)
@@ -152,7 +184,31 @@ class TrackRecordController extends Controller
         $data = [];
 
         $track_record_id = $request->track_record_id;
-        $track_record = TrackRecord::find($track_record_id);
+        if ($track_record_id < 0)
+        {
+            $next_track_record_id = false;
+            $track_records = session()->get('track_records', []);
+            $track_record = $track_records[$track_record_id] ?? false;
+
+            $track_records_keys = array_keys($track_records);
+            $track_record_index = array_search($track_record_id, $track_records_keys);
+            if ($track_record_index !== false && isset($track_records_keys[$track_record_index + 1])) 
+            {
+                $next_track_record_id = $track_records_keys[$track_record_index + 1];
+                $next_track_record = $track_records[$next_track_record_id];
+            }
+            $data['next_track_record_id'] = $next_track_record_id;
+        }
+        else
+        {
+            $track_record = TrackRecord::find($track_record_id);
+            $track_records = TrackRecord::select('id')
+                                    ->where('user_training_id', $track_record->user_training->id)
+                                    ->where('module_id', $track_record->module->id)
+                                    ->orderBy('module_order', 'asc')
+                                    ->orderBy('task_order', 'asc')
+                                    ->get();
+        }
 
         if ($track_record) 
         {
@@ -187,24 +243,25 @@ class TrackRecordController extends Controller
             $last_start = strtotime('now');
             Session::put('last_start', $last_start);
 
-            $track_records = TrackRecord::select('id')
-                                    ->where('user_training_id', $track_record->user_training->id)
-                                    ->where('module_id', $track_record->module->id)
-                                    ->orderBy('module_order', 'asc')
-                                    ->orderBy('task_order', 'asc')
-                                    ->get();
-            $last_track_record = $track_records[count($track_records) - 1];
+            $last_track_record = false;
+            foreach ($track_records as $tr)
+            {
+                $last_track_record = $tr;
+            }
             $data['is_last'] = $last_track_record->id == $track_record->id;
 
             $count = count($track_records);
-            foreach ($track_records as $i => $track_record_line)
+            $i = 0;
+            foreach ($track_records as $track_record_line)
             {
                 $number = $i + 1;
                 if ($track_record_line->id == $track_record->id)
                 {
                     break;
                 }
+                $i++;
             }
+            
             $progress_bar = round((100 / $count) * $number);
             $progress_bar = $count == $number ? 100 : $progress_bar;
             $data['progress_bar'] = $progress_bar;
@@ -438,7 +495,15 @@ class TrackRecordController extends Controller
             {
                 Session::put('answer', 'OK');
             }
-            return redirect()->route('track-record.exam', [$locale, $track_record_id])->with('success', __('message.successfully_registered'));
+
+            if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam')
+            {
+                return redirect()->route('track-record.randomize', [$locale, $track_record_id])->with('success', __('message.successfully_registered'));
+            }
+            else
+            {
+                return redirect()->route('track-record.exam', [$locale, $track_record_id])->with('success', __('message.successfully_registered'));
+            }
         }
         else 
         {
@@ -545,7 +610,7 @@ class TrackRecordController extends Controller
             $next_track_records = TrackRecord::select('id')
                                     ->where('user_training_id', $track_record->user_training->id)
                                     ->orderBy('module_order', 'asc')
-                                    ->orderBy('task_order', 'asc')
+                                    ->orderBy('task_order', 'asc')  
                                     ->get();
             $next_track_record_id = false;
             $next = false;
@@ -553,7 +618,7 @@ class TrackRecordController extends Controller
             {
                 if ($next_track_record->id == $track_record->id)
                 {
-                    $next = $i+1;
+                    $next = $i + 1;
                 }
                 if ($i === $next)
                 {
@@ -563,7 +628,14 @@ class TrackRecordController extends Controller
 
             if ($next_track_record_id)
             {
-                return redirect()->route('track-record.exam', [$locale, $next_track_record_id])->with('success', __('message.successfully_registered'));
+                if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam')
+                {
+                    return redirect()->route('track-record.randomize', [$locale, $next_track_record_id]);
+                }
+                else
+                {
+                    return redirect()->route('track-record.exam', [$locale, $next_track_record_id])->with('success', __('message.successfully_registered'));
+                }
             }
             else
             {
@@ -679,7 +751,7 @@ class TrackRecordController extends Controller
             $this->not_found();
         }
     }
-    
+
     public function validateModule(string $locale, int $module_id, int $user_training_id)
     {
         // Get all track records for this module and user training
@@ -720,7 +792,7 @@ class TrackRecordController extends Controller
         $isTrainer = false;
 
 
-        $userID = auth()->id();
+        $userID = $this->user->id;
         $trainee = UserTraining::find($track_record->user_training_id);
         $instructors = Instructor::where('user_training_id', $track_record->user_training_id)->get();
         $supervisors = Supervisor::where('user_training_id', $track_record->user_training_id)->get();
@@ -781,12 +853,12 @@ class TrackRecordController extends Controller
                 $track_record->comments = $request->comments;
             } else if($isInstructor){
                 $track_record->instructor = $request->instructor ?? 0;
-                $track_record->instructor_id = auth()->id();
+                $track_record->instructor_id = $this->user->id;;
                 $track_record->instructor_date = date('Y-m-d H:i:s');
                 $track_record->comments2 = $request->comments2;
             } else if($isSupervisor){
                 $track_record->supervisor = $request->supervisor ?? 0;
-                $track_record->supervisor_id = auth()->id();
+                $track_record->supervisor_id = $this->user->id;
                 $track_record->supervisor_date = date('Y-m-d H:i:s');
                 $track_record->comments3 = $request->comments3;
             }

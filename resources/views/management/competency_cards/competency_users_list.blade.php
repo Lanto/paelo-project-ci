@@ -29,26 +29,36 @@
                 </div>
             </div>
             <div class="card-body table-responsive">
-                @php
-                $lastUserId = null; // Variable pour suivre le dernier ID utilisateur affiché
-                $userRowspan = 0; // Nombre de lignes à regrouper
-                @endphp
+                <form method="GET" action="{{ route('competencyuser.list', ['locale' => app()->getLocale()]) }}" class="mb-3">
+                    <div class="input-group">
+                        <input type="text" name="search" class="form-control" placeholder="Rechercher..." value="{{ request('search') }}">
+                        <button type="submit" class="btn btn-primary"> <i class="fa fa-search"></i></button>
+                        <a href="{{ route('competencyuser.list',['locale' => app()->getLocale()]) }}" class="btn btn-info">
+                            <i class="fa fa-undo"></i>
+                        </a>
+                    </div>
+                </form>
 
-                <table id="default_order" class="table table-striped table-bordered display text-nowrap">
+                <table class="table table-striped table-bordered text-nowrap">
                     <thead>
                         <tr>
-                            <th>#</th>
-                            <th>{{ __('users.users') }}</th>
-                            <th>{{ __('other.name') }} {{ __('users.service') }}</th>
-                            <th>{{ __('users.competency') }}</th>
-                            <th>{{ __('users.Date_of_issue') }}</th>
-                            <th>{{ __('users.Validity_in_years') }}</th>
-                            <th>{{ __('users.validate') }}</th>
-                            <th>{{ __('users.certificate') }}</th>
-                            <th>{{ __('other.action') }}</th>
+                            <th class="col-1">#</th>
+                            <th class="col-2">{{ __('users.users') }}</th>
+                            <th class="col-2">{{ __('other.name') }} {{ __('users.service') }}</th>
+                            <th class="col-2">{{ __('users.competency') }}</th>
+                            <th class="col-1">{{ __('users.Date_of_issue') }}</th>
+                            <th class="col-1">{{ __('users.Validity_in_years') }}</th>
+                            <th class="col-1">{{ __('users.validate') }}</th>
+                            <th class="col-1">{{ __('users.certificate') }}</th>
+                            <th class="col-2">{{ __('other.action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
+                        @php
+                        $lastUserId = null; // Variable pour suivre le dernier ID utilisateur affiché
+                        $userRowspan = 0; // Nombre de lignes à regrouper
+                        @endphp
+
                         @foreach($competencyUsers->sortBy('user.fname') as $index => $location)
                         {{-- Vérifier si l'utilisateur est différent --}}
                         @if($lastUserId != $location->user->id)
@@ -63,7 +73,7 @@
 
                             {{-- Affichage du rowspan uniquement pour le premier utilisateur trouvé --}}
                             @if($lastUserId != $location->user->id)
-                            <td rowspan="{{ $userRowspan }}">{{ $location->user->fname }} {{ $location->user->lname }}</td>
+                            <td class="rowspan-cell" rowspan="{{ $userRowspan }}">{{ $location->user->fname }} {{ $location->user->lname }}</td>
                             @php
                             $lastUserId = $location->user->id; // Mise à jour du dernier ID utilisateur
                             @endphp
@@ -92,7 +102,7 @@
                                     <a href="#" class="btn btn-info" title="View" data-bs-toggle="modal" data-bs-target="#view-location-modal-{{ $location->id }}">
                                         <i class="fa fa-eye"></i>
                                     </a>
-                                    <a href="#" class="btn icon btn-warning" title="Edit" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $location->id }}">
+                                    <a href="#" class="btn btn-warning" title="Edit" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $location->id }}">
                                         <i class="fa fa-pencil-alt"></i>
                                     </a>
                                     <form action="{{ route('competencyuser.destroy', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="POST" style="display: inline;">
@@ -108,6 +118,11 @@
                         @endforeach
                     </tbody>
                 </table>
+
+                <!-- Pagination -->
+                <div class="d-flex justify-content-center">
+                    {{ $competencyUsers->appends(request()->query())->links('pagination::bootstrap-5') }}
+                </div>
             </div>
 
 
@@ -242,27 +257,44 @@
     </div>
 </div>
 <script>
-$(document).ready(function() {
-    $('#default_order').DataTable({
-        "paging": true,
-        "info": true,
-        "searching": true,
-        "ordering": true,
-        "autoWidth": false,  // Empêche DataTables de calculer automatiquement la largeur
-        "error": false,  // Empêche l'affichage des erreurs
-        "columns": [
-            { "title": "#" },
-            { "title": "{{ __('users.users') }}" },
-            { "title": "{{ __('other.name') }} {{ __('users.service') }}" },
-            { "title": "{{ __('users.competency') }}" },
-            { "title": "{{ __('users.Date_of_issue') }}" },
-            { "title": "{{ __('users.Validity_in_years') }}" },
-            { "title": "{{ __('users.validate') }}" },
-            { "title": "{{ __('users.certificate') }}" },
-            { "title": "{{ __('other.action') }}" }
-        ]
+    $(document).ready(function() {
+        $('#default_order').DataTable({
+            "paging": true,
+            "info": true,
+            "searching": true,
+            "ordering": true,
+            "autoWidth": false, // Empêche DataTables de calculer automatiquement la largeur
+            "error": false, // Empêche l'affichage des erreurs
+            "columns": [{
+                    "title": "#"
+                },
+                {
+                    "title": "{{ __('users.users') }}"
+                },
+                {
+                    "title": "{{ __('other.name') }} {{ __('users.service') }}"
+                },
+                {
+                    "title": "{{ __('users.competency') }}"
+                },
+                {
+                    "title": "{{ __('users.Date_of_issue') }}"
+                },
+                {
+                    "title": "{{ __('users.Validity_in_years') }}"
+                },
+                {
+                    "title": "{{ __('users.validate') }}"
+                },
+                {
+                    "title": "{{ __('users.certificate') }}"
+                },
+                {
+                    "title": "{{ __('other.action') }}"
+                }
+            ]
+        });
     });
-});
 </script>
 @endforeach
 @endforeach
@@ -273,7 +305,7 @@ $(document).ready(function() {
 <div class="modal fade" id="view-location-modal-{{ $location->id }}" tabindex="-1" role="dialog" aria-labelledby="viewLocationModalLabel-{{ $location->id }}" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content">
-           <img src="{{ asset('/assets/images/competencycard/view.jpg') }}" alt="competency_card" class="img-fluid">
+            <img src="{{ asset('/assets/images/competencycard/view.jpg') }}" alt="competency_card" class="img-fluid">
 
         </div>
     </div>

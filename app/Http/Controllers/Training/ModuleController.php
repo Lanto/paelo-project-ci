@@ -61,15 +61,19 @@ class ModuleController extends Controller
             $this->check_company($module);
 
             $module->trainings()->detach();
-            $module->delete();
             
             foreach ($module->tasks as $task)
             {
                 $task->delete();
             }
-
+            $module->delete();
+            
             foreach ($module->track_records as $track_record)
             {
+                foreach ($track_record->track_record_answers as $track_record_answer)
+                {
+                    $track_record_answer->delete();
+                }
                 $track_record->delete();
             }
 

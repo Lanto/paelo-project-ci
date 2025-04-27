@@ -87,6 +87,7 @@ return [
 "timespent"=>"Temps passé",
 "orderdisplay"=>"Ordre D'affichage",
 "videoname"=>"Nom du Vidéo",
+"videohistory"=>"Historique des vidéos",
 "addvideo"=>"Ajouter une vidéo dans la bibliothèque",
 "url_video_and_uploid"=>"La vidéothèque prend en charge une URL externe ou une vidéo téléchargée. En ajoutant une URL externe, vous ne pourrez pas télécharger de fichier vidéo.",
 "stripe_customer_id" => "ID Client Stripe",

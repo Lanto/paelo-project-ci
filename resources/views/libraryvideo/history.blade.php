@@ -26,10 +26,10 @@
                             <thead>
                                 <tr>
                                     <th>#</th>
-                                    <th>Nom de la vidéo</th>
-                                    <th>Matricule</th>
-                                    <th>Nom utilisateur</th>
-                                    <th>Date</th>
+                                    <th>{{ __('users.videoname') }}</th>
+                                    <th>{{ __('users.id_matricule_num') }}</th>
+                                    <th>{{ __('users.username') }}</th>
+                                    <th>{{ __('app.date') }}</th>
 
                                 </tr>
                                 <tr>

@@ -322,6 +322,7 @@
                             </div>
                         </div>
                     </div>
+                    <!--
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
@@ -330,6 +331,7 @@
                             </div>
                         </div>
                     </div>
+                    -->
                     @endif
                     <div class="row">
                         <div class="col-md-6">

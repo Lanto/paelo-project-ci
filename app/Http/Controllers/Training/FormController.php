@@ -184,4 +184,46 @@ class FormController extends Controller
 
         return view('training.form-view', $data);
     }
+
+    /**
+     * archive
+     */
+    public function archive(Request $request, $locale)
+    {
+        $form_id = $request->input('training_id') ?? $request->training_id;
+        $form = Form::find($form_id);
+        
+        if ($form)
+        {
+            $form->is_archived = 1;
+            $form->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * unarchive
+     */
+    public function unarchive(Request $request, $locale)
+    {
+        $form_id = $request->input('training_id') ?? $request->training_id;
+        $form = Form::find($form_id);
+        
+        if ($form)
+        {
+            $form->is_archived = 0;
+            $form->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
 }

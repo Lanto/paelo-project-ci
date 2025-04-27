@@ -21,7 +21,7 @@ class Handler extends ExceptionHandler
     {
         
         $errorController = app(ErrorController::class);
-
+/*
         if ($exception instanceof AccessDeniedHttpException || ($exception instanceof HttpException && $exception->getStatusCode() === 403)) {
             return $errorController->forbidden();
         }
@@ -38,7 +38,7 @@ class Handler extends ExceptionHandler
             return $errorController->serverError();
         }
         
-
+*/
         return parent::render($request, $exception);
     }
 }

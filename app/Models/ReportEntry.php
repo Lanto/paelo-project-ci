@@ -12,6 +12,16 @@ class ReportEntry extends Model
 
     protected $table = 'report_entries';
 
+    protected $fillable = [
+        'module',
+        'module_note',
+        'task',
+        'order',
+        'reference',
+        'report_id'
+
+    ];
+
     /**
      * Get the report
      * 

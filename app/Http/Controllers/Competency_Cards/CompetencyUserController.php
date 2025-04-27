@@ -17,17 +17,44 @@ class CompetencyUserController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function list()
+    public function list(Request $request)
     {
-        $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
-            ->where('company_id', $this->company->id)
-            ->orderBy('id', 'asc') // Tri par le prénom de l'utilisateur
-            ->get();
-        $competencies = Competency::all();
-        $services = TrainingService::all();
+        // Récupérer les paramètres de recherche depuis la requête
         $users = User::all();
+        $services = TrainingService::all();
+        $competencies = Competency::all();
+        $searchUser = $request->input('search_user');
+        $searchCompetency = $request->input('search_competency');
+        $searchService = $request->input('search_service');
 
-        return view('management.competency_cards.competency_users_list', compact('competencies', 'competencyUsers', 'services', 'users'));
+        // Récupérer le paramètre de recherche depuis la requête
+        $search = $request->input('search');
+
+        // Construire la requête avec les filtres
+        $query = CompetencyUser::with(['competency', 'service', 'user'])
+            ->where('company_id', $this->company->id);
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('user', function ($q2) use ($search) {
+                    $q2->where('fname', 'like', "%$search%")
+                        ->orWhere('lname', 'like', "%$search%");
+                })
+                    ->orWhereHas('competency', function ($q2) use ($search) {
+                        $q2->where('name', 'like', "%$search%");
+                    })
+                    ->orWhereHas('service', function ($q2) use ($search) {
+                        $q2->where('name', 'like', "%$search%");
+                    });
+            });
+        }
+
+
+        // Ajouter la pagination (par exemple, 10 éléments par page)
+        $competencyUsers = $query->orderBy('id', 'asc')->paginate(10);
+
+        // Passer les données à la vue
+        return view('management.competency_cards.competency_users_list', compact('competencyUsers', 'services', 'users', 'competencies'));
     }
 
     /**
@@ -203,10 +230,22 @@ class CompetencyUserController extends Controller
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy($locale, $id)
     {
+        // Rechercher l'enregistrement
         $competencyUser = CompetencyUser::find($id);
+    
+        // Vérifier si l'enregistrement existe
+        if (!$competencyUser) {
+            return redirect()->route('competencyuser.index', ['locale' => $locale])
+                             ->with('error', 'L\'élément que vous essayez de supprimer n\'existe pas.');
+        }
+    
+        // Supprimer l'enregistrement
         $competencyUser->delete();
-        return redirect()->route('competencyuser.index');
+    
+        // Rediriger avec un message de succès
+        return redirect()->route('competencyuser.list', ['locale' => $locale])
+                         ->with('success', 'Élément supprimé avec succès.');
     }
 }

@@ -52,27 +52,44 @@
                     $message_warning = __('message.confirmation_delete_item_training');
                     $tr_color = $training->disable ? $color_disable_training : ($training->is_immutable ? $color_immutable_training : $color_paid_training);
                     $style_color = 'style="'.$tr_color.'"';
+                    $count_task = 0;
+                    foreach ($training->modules as $module) $count_task += count($module->tasks);
                     @endphp
                     <tr {!! $style_color !!}>
                         <td class="table-actions sticky-search-button">
-                            <a href="javascript:void(0)" class="text-primary edit">
+                            @if (!$training->is_archived)
+                            @if (count($training->training_logs))
+                            <a href="javascript:void(0)" class="text-info edit training-log" data-id="{{ $training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-log">
                                 <i class="ti ti-info-circle fs-5"></i>
                             </a>
-                            <a href="javascript:void(0)" class="text-primary edit">
+                            @endif
+                            @if ($count_task)
+                            <a href="{{ route('training.preview', [$locale, $training->id]) }}" class="text-success edit">
                                 <i class="ti ti-player-track-next fs-5"></i>
                             </a>
-                            <a href="javascript:void(0)" class="text-primary edit">
+                            @endif
+                            @if ($training->disable)
+                            <a href="{{ route('training.enable.get', ['locale' => $locale, 'training_id' => $training->id]) }}" class="text-warning edit">
                                 <i class="ti ti-player-play fs-5"></i>
                             </a>
+                            @endif
                             <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-disable" onclick="open_dialig_disable(this)">
                                 <i class="ti ti-eye fs-5"></i>
                             </a>
                             <a href="{{ route('training.edit', [$locale, $training->id]) }}" class="text-primary edit">
                                 <i class="ti ti-edit fs-5"></i>
                             </a>
-                            <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                            <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
                                 <i class="ti ti-trash fs-5"></i>
                             </a>
+                            <a href="#" class="text-dark view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-archive" onclick="open_dialig_archive(this)">
+                                <i class="ti ti-file-zip fs-5"></i>
+                            </a>
+                            @else
+                            <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-unarchive" onclick="open_dialig_unarchive(this)">
+                                <i class="ti ti-file-zip fs-5"></i>
+                            </a>
+                            @endif
                         </td>
                         <td class="table-reference">{{ $training->id }}</td>
                         <td>{{ $training->platform->type }}</td>
@@ -94,3 +111,47 @@
         </div>
     </div>
 </div>
+
+<!-- Modal dialog training log  -->
+<div id="modal-dialog-training-log" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-training-log-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header modal-colored-header bg-primary text-white">
+                <h4 class="modal-title text-white">
+                    {{ __('message.update_history') }} : <span id="training-log-name"></span>
+                </h4>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modal-body-content-training-log">
+                {{ __('message.loading_please_wait') }}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                    <i class="ti ti-circle-x fs-4"></i>
+                    {{ __('app.close') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Javascript -->
+<script type="text/javascript">
+    $(function() {
+        $("a.training-log").click(function() {
+            var id = $(this).data("id");
+            $.ajax({
+                url: '{{ route("training.log-list", [$locale]) }}',
+                type: 'GET',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    training_id: id
+                },
+                dataType: 'html',
+                success: function(response) {
+                    $("#modal-body-content-training-log").html(response);
+                }
+            });
+        });
+    });
+</script>

@@ -4,9 +4,11 @@ namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Company;
 use App\Models\Department;
 use App\Models\Equipement;
 use App\Models\Form;
+use App\Models\Group;
 use App\Models\Location;
 use App\Models\Module;
 use App\Models\Platform;
@@ -26,6 +28,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\LiveReading;
 use App\Models\User;
 use App\Models\Groups;
+use App\Models\TrainingLog;
 
 class TrainingController extends Controller
 {
@@ -61,10 +64,25 @@ class TrainingController extends Controller
     /**
      * index
      */
-    public function index()
+    public function index(Request $request, $locale)
     {
+        $preview_module_id = session()->get('preview_module_id', false);
+        $preview_training_id = session()->get('preview_training_id', false);
+        session()->forget(['preview_training_id', 'track_records', 'preview_module_id']);
+
+        if ($preview_module_id && $preview_training_id)
+        {
+            return redirect()->route('training.view', [$locale, $preview_training_id]);
+        }
+
         $data = array();
-        
+
+        $is_archived = $request->is_archived ?? 0;
+        $data['is_archived'] = $is_archived;
+
+        $group_company_id = $request->group_company_id ?? 0;
+        $data['group_company_id'] = $group_company_id;
+
         $categories = Category::where('id', '<=', 6)->get();    
         foreach ($categories as $category)
         {
@@ -75,7 +93,20 @@ class TrainingController extends Controller
         $count_disable_training = 0;
         $count_paid_training = 0;
         $count_immutable_training = 0;
-        $trainings = Training::where('company_id', $this->company->id)->get();
+        $company_ids = [$this->company->id];
+        if ($group_company_id)
+        {
+            $companies = Company::where('group_company_id', $group_company_id)->get();
+            $company_ids = [];
+            foreach ($companies as $company)
+            {
+                if ($company->id != $this->company->id)
+                {
+                    $company_ids[$company->id] = $company->id;
+                }
+            }
+        }
+        $trainings = Training::whereIn('company_id', $company_ids)->where('is_archived', $is_archived)->get();
         foreach ($trainings as $i => $training)
         {
             $training->duration_th = $this->sec_to_time($training->duration_th);
@@ -92,11 +123,11 @@ class TrainingController extends Controller
         $data['count_paid_training'] = $count_paid_training;
         $data['count_immutable_training'] = $count_immutable_training;
 
-        $data['forms_7'] = Form::where('company_id', $this->company->id)->where('category_id', 7)->get();
+        $data['forms_7'] = Form::whereIn('company_id', $company_ids)->where('category_id', 7)->where('is_archived', $is_archived)->get();
 
-        $data['forms_9'] = Form::where('company_id', $this->company->id)->where('category_id', 9)->get();
+        $data['forms_9'] = Form::whereIn('company_id', $company_ids)->where('category_id', 9)->where('is_archived', $is_archived)->get();
 
-        $data['reports'] = Report::where('company_id', $this->company->id)->get();
+        $data['reports'] = Report::whereIn('company_id', $company_ids)->where('is_archived', $is_archived)->get();
         
         return view('training.index', $data);
     }
@@ -155,6 +186,8 @@ class TrainingController extends Controller
      */
     public function view(Request $request)
     {
+        session()->forget(['preview_training_id', 'track_records', 'preview_module_id']);
+
         $data = $this->data;
 
         $training = Training::find($request->id);
@@ -239,9 +272,41 @@ class TrainingController extends Controller
         }
         
         $data = $this->get_not_null($data);
+        $rev = $data['rev'] ?? false;
+        if ($rev)
+        {
+            $training_log = new TrainingLog();
+            $training_log->category_id = $training ? $training->category_id : $data['category_id'];
+            $training_log->training_id = $id ?? 0;
+            $training_log->user_id = $this->user->id;
+            $training_log->comment = $rev;
+        }
         if ($training) 
         {
             $this->check_company($training);
+
+            if ($rev && $training->rev != $rev)
+            {
+                $training_log->save();
+            }
+            
+            $data['randomize'] = intval($data['randomize'] ?? '0');
+            $data['disable'] = intval($data['disable'] ?? '0');
+            $data['paid'] = intval($data['paid'] ?? '0');
+            $data['self_assign'] = intval($data['self_assign'] ?? '0');
+            $data['contractor_assign'] = intval($data['contractor_assign'] ?? '0');
+            $data['notification'] = intval($data['notification'] ?? '0');
+            if ($data['disable'] != $training->disable)
+            {
+                foreach ($training->user_trainings as $user_training)
+                {
+                    if ($user_training->progress == 100)
+                    {
+                        $user_training->active = $data['disable'];
+                        $user_training->save();
+                    }
+                }
+            }
             $training->update($data);
         }
         else
@@ -258,6 +323,11 @@ class TrainingController extends Controller
                 ];
                 $module = Module::create($data);
                 $module->trainings()->attach([$training->id]);
+            }
+
+            if ($rev)
+            {
+                $training_log->save();
             }
         }
         
@@ -283,6 +353,46 @@ class TrainingController extends Controller
             if ($training->documents) 
             {
                 Storage::delete('public/' . $training->documents);
+            }
+
+            foreach ($training->modules as $module)
+            {
+                $module->trainings()->detach();
+                
+                foreach ($module->tasks as $task)
+                {
+                    $task->delete();
+                }
+                $module->delete();
+
+                foreach ($module->track_records as $track_record)
+                {
+                    foreach ($track_record->track_record_answers as $track_record_answer)
+                    {
+                        $track_record_answer->delete();
+                    }
+                    $track_record->delete();
+                }
+            }
+
+            foreach ($training->forms as $form)
+            {
+                $form->delete();
+            }
+            
+            foreach ($training->user_trainings as $user_training)
+            {
+                $user_training->delete();
+            }
+
+            foreach ($training->assigned_trainings as $assigned_training)
+            {
+                $assigned_training->delete();
+            }
+
+            foreach ($training->training_logs as $training_log)
+            {
+                $training_log->delete();
             }
 
             $training->delete();
@@ -445,6 +555,15 @@ class TrainingController extends Controller
             $training->disable = 1;
             $training->save();
 
+            foreach ($training->user_trainings as $user_training)
+            {
+                if ($user_training->progress != 100)
+                {
+                    $user_training->active = 0;
+                    $user_training->save();
+                }
+            }
+
             return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_registered'));
         }
         else
@@ -458,7 +577,7 @@ class TrainingController extends Controller
      */
     public function enable(Request $request, $locale)
     {
-        $training_id = $request->input('training_id');
+        $training_id = $request->input('training_id') ?? $request->training_id;
         $training = Training::find($training_id);
         
         if ($training)
@@ -490,6 +609,12 @@ class TrainingController extends Controller
                     $module = $task['module'];
                     $task = $task['task'];
                     $this->create_track_record($user_training, $module, $task);
+                }
+
+                if ($user_training->progress != 100)
+                {
+                    $user_training->active = 1;
+                    $user_training->save();
                 }
             }
             
@@ -538,6 +663,48 @@ class TrainingController extends Controller
         }
 
         return $track_record;
+    }
+
+    /**
+     * archive
+     */
+    public function archive(Request $request, $locale)
+    {
+        $training_id = $request->input('training_id') ?? $request->training_id;
+        $training = Training::find($training_id);
+        
+        if ($training)
+        {
+            $training->is_archived = 1;
+            $training->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * unarchive
+     */
+    public function unarchive(Request $request, $locale)
+    {
+        $training_id = $request->input('training_id') ?? $request->training_id;
+        $training = Training::find($training_id);
+        
+        if ($training)
+        {
+            $training->is_archived = 0;
+            $training->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
     }
 
     public function live_reading($locale)
@@ -595,11 +762,11 @@ class TrainingController extends Controller
                 foreach ($liveMembers as $member_id) {
                     $participant = new Livereading();
                     $participant->trainingID = $training_id;
-                    $participant->companyID = auth()->user()->company_id;
+                    $participant->companyID = $this->user->company_id;
                     $participant->trainees = $member_id;
                     $participant->date = now();
                     $participant->completed = false;
-                    $participant->trainerID = auth()->id();
+                    $participant->trainerID = $this->user->id;
                     $participant->duration = 0;
                     $participant->updated_at = now();
                     $participant->save();
@@ -658,7 +825,7 @@ class TrainingController extends Controller
                 return [$user->id => $name];
             })->toArray();
 
-        $userGroups = Groups::where('company_id', $this->company->id)
+        $userGroups = Group::where('company_id', $this->company->id)
             ->get()
             ->mapWithKeys(function($group) {
                 return [$group->id => $group->name];
@@ -688,6 +855,125 @@ class TrainingController extends Controller
             'training_id' => $training_id,
             'members' => $members
         ]);
+    }
+
+    /**
+     * log
+     */
+    public function log(Request $request)
+    {
+        $data = array();
+
+        $training_id = $request->training_id;
+        $training = Training::find($training_id);
+        if ($training)
+        {
+            $this->check_company($training);
+
+            $data['training'] = $training;
+            $data['training_logs'] = $training->training_logs;
+
+            return view('lib.training-log-list', $data);
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * preview
+     */
+    public function preview(Request $request, $locale)
+    {
+        $id = $request->id;
+        $training = Training::find($id);
+        $module_id = $request->module_id ?? false;
+        if ($training)
+        {
+            $this->check_company($training);
+            
+            session()->put('preview_training_id', $training->id);
+
+            $track_records = [];
+            foreach ($training->modules as $module)
+            {
+                if ($module_id)
+                {
+                    if ($module_id != $module->id)
+                    {
+                        continue;
+                    }
+                    session()->put('preview_module_id', $module->id);
+                }
+                
+                foreach ($module->tasks as $task)
+                {
+                    $track_record = $this->create_track_record_preview($training, $module, $task);
+                    $track_records[$track_record->id] = $track_record;
+                }
+            }
+            session()->put('track_records', $track_records);
+            
+            $track_record = reset($track_records);
+            if ($track_record)
+            {
+                return redirect()->route('track-record.exam', ['locale' => $locale, 'track_record_id' => $track_record->id]);
+            }
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * create_track_record
+     */
+    protected function create_track_record_preview($training, $module, $task)
+    {
+        $user_training = new UserTraining();
+        $user_training->id = $training->id;
+        $user_training->training = $training;
+
+        $track_record = new TrackRecord();
+        $track_record->user_training_id = $user_training->id;
+        $track_record->module_id = $module->id;
+        $track_record->module_order = $module->pivot->order;
+        $track_record->module_name = $module->name;
+        $track_record->task_id = $task->id;
+        $track_record->task_order = $task->order;
+        $track_record->task_title = $task->title;
+        $track_record->task_data_path = $task->data_path;
+        $track_record->data_type = $task->data_type;
+        $track_record->trainee = 0;
+        $track_record->instructor = 0;
+        $track_record->supervisor = 0;
+        $track_record->question = $task->question;
+        $track_record->answer_type = $task->answer_type;
+        $track_record->answer_points = -1;
+        $track_record->task_duration = $task->duration;
+        $track_record->module = $module;
+        $track_record->task = $task;
+        $track_record->user_training = $user_training;
+        $track_record->id = ($training->id . $module->id . $task->id) * -1;
+
+        $track_record_answers = [];
+        foreach ($task->answers as $answer)
+        {
+            $track_record_answer = new TrackRecordAnswer();
+            $track_record_answer->track_record_id = $track_record->id;
+            $track_record_answer->answer = $answer->answer;
+            $track_record_answer->correct = $answer->correct;
+            $track_record_answer->feedback = $answer->feedback;
+            $track_record_answer->filename = $answer->filename;
+            $track_record_answer->filepath = $answer->filepath;
+            $track_record_answer->id = $track_record->id . $answer->id;
+            $track_record_answers[] = $track_record_answer;
+        }
+        $track_record->answers = $track_record_answers;
+
+        return $track_record;
     }
 }
 

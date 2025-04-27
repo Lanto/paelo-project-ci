@@ -27,17 +27,35 @@
                 </thead>
                 <tbody class="{{ $setting->table_tbody_class }}">
                     @foreach ($reports as $report)
+                    @php
+                    $action = route('report.destroy', [$locale]);
+                    $id = $report->id;
+                    $name = $report->name;
+                    $message_question = __('message.confirmation_delete_item');
+                    $message_warning = '';
+                    @endphp
                     <tr>
                         <td class="table-actions sticky-search-button">
-                            <a href="javascript:void(0)" class="text-primary edit">
+                            @if (!$report->is_archived)
+                            <a href="{{ route('report.view', [$locale, $report->id]) }}" class="text-primary view">
                                 <i class="ti ti-eye fs-5"></i>
                             </a>
-                            <a href="javascript:void(0)" class="text-primary edit">
+                            <a href="{{ route('report.edit', [$locale, $report->id]) }}" class="text-primary edit">
                                 <i class="ti ti-edit fs-5"></i>
                             </a>
-                            <a href="javascript:void(0)" class="text-primary delete">
+                            <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
                                 <i class="ti ti-trash fs-5"></i>
                             </a>
+                            @php $url_archive = route('report.archive', [$locale]); @endphp
+                            <a href="#" class="text-dark view" data-id="{{ $report->id }}" data-name="{{ $report->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-archive" onclick="open_dialig_archive(this, '{{ $url_archive }}')">
+                                <i class="ti ti-file-zip fs-5"></i>
+                            </a>
+                            @else
+                            @php $url_unarchive = route('report.unarchive', [$locale]); @endphp
+                            <a href="#" class="text-primary view" data-id="{{ $report->id }}" data-name="{{ $report->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-unarchive" onclick="open_dialig_unarchive(this, '{{ $url_unarchive }}')">
+                                <i class="ti ti-file-zip fs-5"></i>
+                            </a>
+                            @endif
                         </td>
                         <td class="table-reference">{{ $report->id }}</td>
                         <td>{{ $report->name }}</td>

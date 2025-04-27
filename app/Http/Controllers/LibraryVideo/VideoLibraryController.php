@@ -105,18 +105,19 @@ class VideoLibraryController extends Controller
         $jobs = Work::all();
         $category = Category::findOrFail($category_id);
 
-        return view('libraryvideo.create', compact('departments', 'jobs', 'category'));
+        // Calculer la prochaine valeur d'ordre disponible
+        $nextOrder = (LibraryVideo::max('display_order') ?? 0) + 1;
+
+        return view('libraryvideo.create', compact('departments', 'jobs', 'category', 'nextOrder'));
     }
+
     public function list($locale, $category_id)
     {
-        $libraryVideos = LibraryVideo::all();
+        $libraryVideos = LibraryVideo::orderBy('display_order', 'asc')->get();
         $video = $libraryVideos->pluck('id');
         $departments = Department::where('company_id', $this->company->id)->get();
         $works = Work::all();
-        //$work = Work::where('company_id', $this->company->id)->get();
         $category = Category::findOrFail($category_id);
-        $libraryVideos = LibraryVideo::orderBy('display_order')->get();
-
 
         return view('libraryvideo.liste', compact('departments', 'works', 'category', 'libraryVideos', 'video'));
     }
@@ -139,6 +140,15 @@ class VideoLibraryController extends Controller
 
         $validatedData['company_id'] = $this->company->id;
 
+        // Décaler les vidéos existantes si display_order est déjà utilisé
+        LibraryVideo::where('display_order', '>=', $validatedData['display_order'])
+            ->orderBy('display_order', 'desc')
+            ->get()
+            ->each(function ($video) {
+                $video->display_order++;
+                $video->save();
+            });
+
         if ($request->hasFile('image')) {
             $validatedData['image'] = $request->file('image')->store('images', 'public');
         }
@@ -153,7 +163,6 @@ class VideoLibraryController extends Controller
                 'locale' => $locale,
                 'category_id' => $category_id
             ])->with('success', __('messages.video_added_successfully'));
-            
         } catch (\Exception $e) {
             \Log::error('Erreur lors de l\'insertion de la vidéo : ' . $e->getMessage());
             return redirect()->back()->withErrors(__('messages.error_adding_video'))->withInput();
@@ -165,10 +174,8 @@ class VideoLibraryController extends Controller
      */
     public function update(Request $request, $locale, $id)
     {
-        // Récupère la vidéo à mettre à jour ou renvoie une erreur 404 si elle n'existe pas
         $libraryVideo = LibraryVideo::findOrFail($id);
-
-        // Validation des données envoyées dans la requête
+    
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
             'department_id' => 'nullable|integer',
@@ -179,54 +186,55 @@ class VideoLibraryController extends Controller
             'url' => 'nullable|string|max:512',
             'display_order' => 'required|integer',
         ]);
-
-        // Ajoute le company_id à partir de la société courante
+    
         $validatedData['company_id'] = $this->company->id;
-
-        // Vérifie si un fichier image a été envoyé et le stocke
+    
+        // Gestion des fichiers image
         if ($request->hasFile('image')) {
-            // Supprime l'ancienne image si elle existe
             if ($libraryVideo->image) {
                 \Log::info('Deleting old image: ' . $libraryVideo->image);
                 Storage::delete('public/' . $libraryVideo->image);
             }
-
-            // Stocke la nouvelle image et ajoute son chemin aux données validées
             $validatedData['image'] = $request->file('image')->store('images', 'public');
         }
-
-        // Vérifie si un fichier vidéo a été envoyé et le stocke
+    
+        // Gestion des fichiers vidéo
         if ($request->hasFile('video')) {
-            // Supprime l'ancienne vidéo si elle existe
             if ($libraryVideo->filename) {
                 \Log::info('Deleting old video: ' . $libraryVideo->filename);
                 Storage::delete('public/' . $libraryVideo->filename);
             }
-
-            // Stocke la nouvelle vidéo et ajoute son chemin aux données validées
             $validatedData['filename'] = $request->file('video')->store('videos', 'public');
         }
-
-        // Si aucun fichier vidéo ou image n'est envoyé, on conserve l'ancienne valeur
+    
+        // Préserver les anciens fichiers s'ils ne sont pas modifiés
         $validatedData['filename'] = $validatedData['filename'] ?? $libraryVideo->filename;
         $validatedData['image'] = $validatedData['image'] ?? $libraryVideo->image;
-
-        // Affiche les données validées pour le débogage
-        // dd($validatedData);
-
+    
         try {
-            // Met à jour la vidéo avec les nouvelles données validées
+            // Permuter avec une autre vidéo si le display_order change
+            if ($validatedData['display_order'] != $libraryVideo->display_order) {
+                $existingVideo = LibraryVideo::where('display_order', $validatedData['display_order'])->first();
+    
+                if ($existingVideo) {
+                    $existingVideo->update([
+                        'display_order' => $libraryVideo->display_order
+                    ]);
+                }
+            }
+    
+            // Mise à jour de la vidéo actuelle
             $libraryVideo->update($validatedData);
-
-            // Redirige avec un message de succès
+    
             return redirect()->route('training-library_video.list', ['locale' => $locale])
                 ->with('success', __('messages.video_updated_successfully'));
+    
         } catch (\Exception $e) {
-            // En cas d'erreur, enregistre l'exception dans les logs et retourne avec un message d'erreur
             \Log::error('Erreur lors de la mise à jour de la vidéo : ' . $e->getMessage());
             return redirect()->back()->withErrors(['error_updating_video' => $e->getMessage()])->withInput();
         }
     }
+    
 
     /**
      * Récupère la vidéo tutorielle pour une catégorie.
@@ -328,37 +336,4 @@ class VideoLibraryController extends Controller
         return response()->json(['message' => 'Historique sauvegardé avec succès']);
     }
 
-    public function moveUp($locale, $category_id, $id)
-    {
-        $video = LibraryVideo::findOrFail($id);
-        $prevVideo = LibraryVideo::where('display_order', '<', $video->display_order)
-            ->orderBy('display_order', 'desc')
-            ->first();
-
-        if ($prevVideo) {
-            // On échange les positions
-            [$video->display_order, $prevVideo->display_order] = [$prevVideo->display_order, $video->display_order];
-            $video->save();
-            $prevVideo->save();
-        }
-
-        return back()->with('success', 'Vidéo déplacée vers le haut');
-    }
-
-    public function moveDown($locale, $category_id, $id)
-    {
-        $video = LibraryVideo::findOrFail($id);
-        $nextVideo = LibraryVideo::where('display_order', '>', $video->display_order)
-            ->orderBy('display_order', 'asc')
-            ->first();
-
-        if ($nextVideo) {
-            // On échange les positions
-            [$video->display_order, $nextVideo->display_order] = [$nextVideo->display_order, $video->display_order];
-            $video->save();
-            $nextVideo->save();
-        }
-
-        return back()->with('success', 'Vidéo déplacée vers le bas');
-    }
 }

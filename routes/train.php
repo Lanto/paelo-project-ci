@@ -50,6 +50,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
             ->name('track-record.test');
         Route::post('/store-scorm', [ScromController::class, 'store'])
             ->name('track-record.store.scorm');
+        Route::get('/randomize/{track_record_id}', [TrackRecordController::class, 'randomize'])
+            ->name('track-record.randomize');
     });
 
     Route::prefix('users')->group(function () {
