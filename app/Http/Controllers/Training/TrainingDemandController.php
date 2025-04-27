@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\TrainingEmailJob;
 use App\Models\Category;
 use App\Models\Location;
 use App\Models\Platform;
@@ -317,6 +318,8 @@ class TrainingDemandController extends Controller
                         $training_demand->completed_date = date('Y-m-d');
                         $training_demand->status = 1;
                         $training_demand->save();
+
+                        // dispatch(new TrainingEmailJob('new_training', $user, $training));
                     }
                 }
             }

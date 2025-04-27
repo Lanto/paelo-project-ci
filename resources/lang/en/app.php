@@ -688,4 +688,13 @@ return [
     "no_attached_documents" => "No Attached Documents",
     "select_supervisor" => "Select supervisor",
     "select_instructor" => "Select instructor",
+    "select_training_category" => "Select training category",
+    "job" => "Job",
+    "select_employer" => "Select employer",
+    "select_job" => "Select job",
+    "section" => "Section",
+    "select_section" => "Select section",
+    "select_team" => "Select team",
+    "message" => "Message",
+    "date_send" => "Date send",
 ];

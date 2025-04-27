@@ -1,0 +1,14 @@
+<?php
+
+return [
+    'vous_avez_ete_assigne_a_la_formation' => 'Vous avez été assigné à une nouvelle formation.',
+    'log_into_your_account' => 'Veuillez vous connecter à votre compte pour commencer votre formation.',
+    'vous_pouvez_acceder_a_votre_formation' => 'Vous pouvez accéder à votre formation en cliquant sur le bouton ci-dessous.',
+    'login' => 'Connexion',
+    'vous_pouvez_acceder_a_votre_formation' => 'Vous pouvez accéder à votre formation en cliquant sur le bouton ci-dessous.',
+    'si_vous_avez_des_questions' => 'Si vous avez des questions pendant vos séances de formation, vous pouvez écrire au département de formation à tout moment afin qu\'un formateur puisse vous répondre à',
+    'first_connection_check_temp_password' => 'S\'il s\'agit de votre première connexion dans PAELO, veuillez vérifier votre courriel de création de compte initial pour voir votre mot de passe temporaire.',
+    'use_personal_password' => 'Si vous avez déjà votre mot de passe personnel, vous devez l\'utiliser pour vous connecter.',
+    'forgot_password_click_link' => 'En cas d\'oubli de votre mot de passe, cliquez sur "J\'ai oublié mon mot de passe".',
+    'nouvelle_formation_assignee' => 'Nouvelle formation assignée',
+];

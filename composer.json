@@ -7,6 +7,7 @@
     "require": {
         "php": "^8.2",
         "barryvdh/laravel-snappy": "^1.0",
+        "coconutcraig/laravel-postmark": "^3.3",
         "endroid/qr-code": "^6.0",
         "endroid/qr-code-bundle": "*",
         "h4cc/wkhtmltoimage-amd64": "0.12.x",

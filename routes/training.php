@@ -405,6 +405,11 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
     });
     */
 
+    Route::prefix('api/trainings')->group(function () {
+        Route::get('/by-category/{category_id}', [TrainingController::class, 'get_by_category'])
+            ->name('trainings.get-by-category');
+    });
+
     Route::prefix('training-cost-type')->group(function ()
     {
         Route::get('/', [TrainingCostTypeController::class, 'index'])
@@ -610,5 +615,13 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('training-live-reading.get');
         */
+    });
+
+    Route::prefix('trainings/reminder')->group(function ()
+    {
+        Route::get('/create', [UserTrainingController::class, 'create_reminder'])
+            ->name('training-reminder.create');
+        Route::post('/store', [UserTrainingController::class, 'store_reminder'])
+            ->name('training-reminder.store');
     });
 });

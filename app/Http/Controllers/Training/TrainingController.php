@@ -560,7 +560,12 @@ class TrainingController extends Controller
 
     public function get_by_category($locale, $category_id)
     {
-        $trainings = Training::where('category_id', $category_id)->get();
+        $trainings = Training::select('id', 'name')
+            ->where('category_id', $category_id)
+            ->where('company_id', auth()->user()->company_id)
+            ->where('platform_id', 1)
+            ->orderBy('name')
+            ->get();
         return response()->json($trainings);
     }
 

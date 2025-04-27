@@ -87,4 +87,6 @@ return [
 	"routes" => "Routes",
 	"white_list_ips" => "White list IPs",
 	"logo" => "Logo",
+	"training_reminder"=>"Recordatorio de formación",
+    "send_training_reminder"=>"Enviar recordatorio de formación",
 ];

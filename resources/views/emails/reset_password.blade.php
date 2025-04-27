@@ -1,0 +1,40 @@
+@extends('emails.base')
+
+@section('content')
+<div class="header">
+    <h1>Réinitialisation du mot de passe / Password Reset</h1>
+</div>
+
+<div class="content">
+    <h2>Bonjour {{ $user->fname }},</h2>
+
+    <p>Votre mot de passe a été réinitialisé avec succès.</p>
+
+    <p>Voici vos nouvelles informations de connexion :</p>
+
+    <ul>
+        <li>Email : {{ $email }}</li>
+        <li>Nouveau mot de passe : {{ $password }}</li>
+    </ul>
+
+    <p>Pour des raisons de sécurité, nous vous recommandons de changer ce mot de passe lors de votre prochaine connexion.</p>
+
+    <p style="text-align: center; margin-top: 30px;">
+        <a href="{{ url('/login') }}" class="button">Se connecter maintenant</a>
+    </p>
+
+    <p>Si vous n'êtes pas à l'origine de cette réinitialisation, veuillez contacter notre support immédiatement.</p>
+</div>
+
+<div class="footer">
+    <p>© {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
+    <p>
+        <small>
+            {{__("other.si_vous_ne_souhaiter_plus_recevoir_nos_emails")}} ,
+            <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666;">
+                {{__("other.cliquer_ici_pour_vous_desabonner")}}
+            </a>
+        </small>
+    </p>
+</div>
+@endsection

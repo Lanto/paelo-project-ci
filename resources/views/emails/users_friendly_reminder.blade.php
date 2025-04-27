@@ -11,17 +11,17 @@
     <p>Ceci est un aimable rappel de vos identifiants d'accès pour ADV AIO.</p>
 
     <p>Nous vous invitons à vous connecter à tout moment pour continuer ou revoir vos formations, en cliquant sur le lien suivant:</p>
-    
+
     <p style="text-align: center; margin-top: 30px;">
         <a href="{{ url('/login') }}" class="button">Se connecter maintenant</a>
     </p>
-    
+
     <p>Voici vos informations :</p>
     <ul>
         <li>Société : {{ $user->company->name }}</li>
         <li>Login : {{ $user->username }}</li>
     </ul>
-    
+
     <p>Merci et bon succès.</p>
 
     <p>Si vous avez des questions, n'hésitez pas à nous contacter.</p>
@@ -31,9 +31,9 @@
     <p>© {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
     <p>
         <small>
-            Si vous ne souhaitez plus recevoir nos emails, 
+            {{__("other.si_vous_ne_souhaiter_plus_recevoir_nos_emails")}} ,
             <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666;">
-                cliquez ici pour vous désabonner
+                {{__("other.cliquer_ici_pour_vous_desabonner")}}
             </a>
         </small>
     </p>

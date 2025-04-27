@@ -122,5 +122,7 @@ return [
 	"device_icons" => "Device Icons",
 	'instructions' => 'Instructions',
 	"meeting_presentation" => "Meeting / Presentation",
+	"training_reminder"=>"Training Reminder",
+    "send_training_reminder"=>"Send Training Reminder",
 	
 ];

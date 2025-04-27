@@ -1,0 +1,40 @@
+@extends('emails.base')
+
+@section('content')
+<div class="header">
+    <h1>Compte bloqué / Account Blocked</h1>
+</div>
+
+<div class="content">
+    <h2>Bonjour {{ $user->fname }},</h2>
+
+    <p>Nous vous informons que votre compte a été temporairement bloqué pour des raisons de sécurité.</p>
+
+    <p>Pour des raisons de sécurité, votre mot de passe a été réinitialisé. Voici vos nouvelles informations de connexion :</p>
+
+    <ul>
+        <li>Email : {{ $email }}</li>
+        <li>Nouveau mot de passe : {{ $password }}</li>
+    </ul>
+
+    <p>Nous vous recommandons de changer votre mot de passe dès votre première connexion.</p>
+
+    <p style="text-align: center; margin-top: 30px;">
+        <a href="{{ url('/login') }}" class="button">Se connecter maintenant</a>
+    </p>
+
+    <p>Si vous n'êtes pas à l'origine de cette action ou si vous avez des questions, veuillez contacter notre support immédiatement.</p>
+</div>
+
+<div class="footer">
+    <p>© {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
+    <p>
+        <small>
+            {{__("other.si_vous_ne_souhaiter_plus_recevoir_nos_emails")}} ,
+            <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666;">
+                {{__("other.cliquer_ici_pour_vous_desabonner")}}
+            </a>
+        </small>
+    </p>
+</div>
+@endsection

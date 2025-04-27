@@ -416,4 +416,13 @@ return [
     "not_available" => "Pas disponible",
     "external_file" => "Fichier externe",
     "duplicate" => "Dupliquer",
+    "select_training_category" => "Sélectionner une catégorie de formation",
+    "job" => "Poste",
+    "select_employer" => "Sélectionner un employeur",
+    "select_job" => "Sélectionner un poste",
+    "section" => "Section",
+    "select_section" => "Sélectionner une section",
+    "select_team" => "Sélectionner une équipe",
+    "message" => "Message",
+    "date_send" => "Date d'envoi",
 ];

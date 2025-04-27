@@ -110,6 +110,8 @@ return [
 	"tuto"=>"Pour revoir le tuto",
 	"dark"=>"Mode Sombre",
 	"name_video"=>"Nom de la Vidéo",
+	"training_reminder"=>"Rappel de formation",
+	"send_training_reminder"=>"Envoyer un rappel de formation",
 	
 
 ];
