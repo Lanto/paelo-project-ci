@@ -166,6 +166,20 @@
             <h4 class="fs-6 mb-0">{{ __('users.users') }}</h4>
         </div>
         <div class="d-flex align-items-center justify-content-between gap-6">
+            <!-- Bulk Actions Dropdown -->
+            <div class="dropdown">
+                <select id="action" class="form-select" onchange="warnAction()">
+                    <option value="">{{ __('users.bulk_actions') }}</option>
+                    <option value="reset">{{ __('users.reset_filters') }}</option>
+                    <option value="bulkstatus">{{ __('users.bulk_status_change') }}</option>
+                    <option value="bulkeditselect">{{ __('users.bulk_edit') }}</option>
+                    <option value="enable">{{ __('users.enable_all_users') }}</option>
+                    <option value="disable">{{ __('users.disable_all_users') }}</option>
+                    <option value="exportqr">{{ __('users.export_qr_codes') }}</option>
+                    <option value="blocked">{{ __('users.blocked_users_list') }}</option>
+                </select>
+            </div>
+            
             <a href="{{ route('users.export', $locale) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                 <i class="ti ti-file-export fs-4"></i>
                 {{ __('app.export') }}
@@ -369,6 +383,25 @@
         </div>
     </section>
 </div>
+
+<!-- Modal de confirmation -->
+<div class="modal fade" id="modal-dialog-confirm" tabindex="-1" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title" id="modal-title">{{ __('app.confirm') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                {{ __('app.are_you_sure') }}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('app.cancel') }}</button>
+                <button type="button" class="btn btn-primary" id="modal-confirm-button" onclick="performAction(document.getElementById('action').value)">{{ __('app.confirm') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
@@ -387,5 +420,74 @@
             });
         });
     });
+
+    // Configuration des routes pour les actions en masse
+    const routes = {
+        reset: "{{ route('users.index', ['locale' => $locale, 'is_temporary' => 0]) }}",
+        bulkstatus: "{{ route('users.index', ['locale' => $locale, 'is_temporary' => 0]) }}",
+        bulkeditselect: "{{ route('users.index', ['locale' => $locale, 'is_temporary' => 0]) }}",
+        enable: "{{ route('users.enableAllUsers', ['locale' => $locale]) }}",
+        disable: "{{ route('users.disableAllUsers', ['locale' => $locale]) }}",
+        exportqr: "{{ route('users.exportQrCodeUsers', ['locale' => $locale]) }}",
+        blocked: "{{ route('users.showBlockedUsers', ['locale' => $locale]) }}"
+    };
+
+    function warnAction() {
+        let action = document.getElementById('action');
+        if (action.value == 'reset') {
+            performAction(action.value);
+        }
+        if (action.value == 'bulkstatus') {
+            performAction(action.value);
+        }
+        
+        if (action.value == 'bulkeditselect') {
+            performAction(action.value);
+        }
+
+        if (action.value == 'blocked') {
+            performAction(action.value);
+        }
+        
+        if (action.value == 'enable') {
+            $('#modal-dialog-confirm').modal('show');
+            document.getElementById('modal-title').innerHTML = "{{ __('users.enable_all_users') }}";
+            document.getElementById('modal-body').innerHTML = "{{ __('users.confirm_enable_all_users') }}";
+            document.getElementById('modal-confirm-button').innerHTML = "{{ __('users.enable') }}";
+            document.getElementById('modal-confirm-button').classList.remove('btn-primary');
+            document.getElementById('modal-confirm-button').classList.add('btn-success');
+        }
+        if (action.value == 'disable') {
+            $('#modal-dialog-confirm').modal('show');
+            document.getElementById('modal-title').innerHTML = "{{ __('users.disable_all_users') }}";
+            document.getElementById('modal-body').innerHTML = "{{ __('users.confirm_disable_all_users') }}";
+            document.getElementById('modal-confirm-button').innerHTML = "{{ __('users.disable') }}";
+            document.getElementById('modal-confirm-button').classList.remove('btn-primary');
+            document.getElementById('modal-confirm-button').classList.add('btn-success');
+        }
+        if (action.value == 'exportqr') {
+            $('#modal-dialog-confirm').modal('show');
+            document.getElementById('modal-title').innerHTML = "{{ __('users.export_qr_codes') }}";
+            document.getElementById('modal-body').innerHTML = "{{ __('users.export_qr_codes_warning') }}";
+            document.getElementById('modal-confirm-button').innerHTML = "{{ __('users.download') }}";
+            document.getElementById('modal-confirm-button').classList.remove('btn-success');
+            document.getElementById('modal-confirm-button').classList.add('btn-primary');
+        }
+    }
+
+    function performAction(val) {
+        let action = document.getElementById('action');
+        if (routes[val]) {
+            window.location.replace(routes[val]);
+        }
+        
+        if (action.value == 'enable' || action.value == 'disable' || action.value == 'exportqr') {
+            $('#modal-dialog-confirm').modal('hide');
+            if (routes[action.value]) {
+                window.location.replace(routes[action.value]);
+            }
+            action.value = "";
+        }
+    }
 </script>
 @endsection

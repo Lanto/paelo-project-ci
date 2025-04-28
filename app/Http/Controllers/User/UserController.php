@@ -64,6 +64,7 @@ use Endroid\QrCode\Writer\ValidationException;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use App\Mail\ReinitializePasswordMail;
+use App\Models\Setting;
 
 class UserController extends Controller
 {
@@ -291,7 +292,7 @@ class UserController extends Controller
             'minority' => 'nullable|string|max:64',
             'subdepartment_id' => 'nullable|string|max:64',
             'employer_id' => 'nullable|string|max:64',
-            'status' => 'nullable|string|max:64',
+            'status' => 'required|string|max:64',
             'location_id' => 'nullable|string|max:64',
             'job_status' => 'nullable|string|max:64',
             'section_id' => 'nullable|string|max:64',
@@ -340,9 +341,10 @@ class UserController extends Controller
         $validatedData['ref'] = hash('sha256', $validatedData['username'] . '-' . $validatedData['company_id']);
     
         DB::beginTransaction();
-        
+
         try 
         {
+            
             $matricule = Matricule::where('company_id', $this->company->id)->first();
             if (!$matricule)
             {
@@ -362,9 +364,22 @@ class UserController extends Controller
 
 
             unset($validatedData['role_id']);
-           
+
+            
             // Créer l'utilisateur et obtenir son ID
-            $user = User::create($validatedData);
+            $user = new User($validatedData);        
+            
+            // Set default status if empty
+            if (empty($user->status)) {
+                $user->status = 1; // Set to active by default
+            }
+            
+            // Conserver le mot de passe en texte clair
+            if (!empty($validatedData['password'])) {
+                $user->password_plain = $validatedData['password'];
+            }
+            
+            $user->save();
 
             $role_id = $request->input('role_id');
 
@@ -382,12 +397,16 @@ class UserController extends Controller
             DB::commit();
         } 
         catch (\Exception $e) 
-        {
-            DB::rollBack();
-        }
+            {
+                DB::rollBack();
+                Log::error('User creation failed: ' . $e->getMessage());
+                return redirect()->back()->withErrors(['error' => 'User creation failed: ' . $e->getMessage()]);
+            }
 
         // choose email and send email here with password
-        $email = $user->email ? $user->email : $user->email2;
+        if (isset($user) && $user) {
+            $email = $user->email ? $user->email : $user->email2;
+        }
        // Mail::to($email)->send(new UserCreated($user, $request->password, $email));
 
         return redirect()->route('users.list', $locale)->with('success', 'User created successfully.');
@@ -420,8 +439,17 @@ class UserController extends Controller
         $currentRole = UsersRoles::where('user_id', $user->id)->first();
         $user->role_id = $currentRole ? $currentRole->role_id : null;
 
-        // Store the encrypted password
-        $user->old_password = $user->password;
+        // Récupérer directement la valeur depuis la base de données pour s'assurer qu'elle existe
+        $password_plain_db = DB::table('users')->where('id', $id)->value('password_plain');
+        Log::info("Édition de l'utilisateur ID: {$id}");
+        Log::info("password_plain de l'objet user: " . ($user->password_plain ?: 'Non disponible'));
+        Log::info("password_plain directement de la DB: " . ($password_plain_db ?: 'Non disponible'));
+        
+        // Si la valeur n'existe pas dans l'objet mais existe dans la DB, on la copie
+        if (!$user->password_plain && $password_plain_db) {
+            $user->password_plain = $password_plain_db;
+            Log::info("Password plain récupéré de la DB et copié dans l'objet user: " . $user->password_plain);
+        }
 
         return view('management.users.edit', compact(
             'user',
@@ -495,6 +523,13 @@ class UserController extends Controller
         ]);
 
         $user = User::findOrFail($id);
+        
+        // Sauvegarde du mot de passe en clair s'il est modifié
+        if (isset($validatedData['password']) && !empty($validatedData['password'])) {
+            $validatedData['password_plain'] = $validatedData['password'];
+            // Le modèle va automatiquement hasher le mot de passe car il est défini comme 'hashed' dans les casts
+        }
+        
         $user->update($validatedData);
 
         return redirect()->route('users.index', [$locale, 0])->with('success', 'User updated successfully.');
@@ -1135,5 +1170,127 @@ class UserController extends Controller
 
     private function sendReinitializePasswordEmail(User $user, $tempPassword){
         Mail::to($user->email)->send(new ReinitializePasswordMail($user, $tempPassword));
+    }
+
+    /**
+     * Show all blocked users
+     *
+     * @param string $locale
+     * @return \Illuminate\View\View
+     */
+    public function showBlockedUsers($locale)
+    {
+        $users = User::where('status', User::STATUS_LOCKED)
+                    ->orderBy('lname')
+                    ->orderBy('fname')
+                    ->get();
+
+        $setting = Setting::first();
+
+        return view('management.users.blocked-users', [
+            'users' => $users,
+            'locale' => $locale,
+            'setting' => $setting
+        ]);
+    }
+
+    /**
+     * Export QR codes for all users as a ZIP file
+     *
+     * @param string $locale
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
+     */
+    public function exportQrCodeUsers($locale)
+    {
+        // Get all active users
+        $users = User::where('is_deleted', 0)
+                    ->where('company_id', auth()->user()->company_id)
+                    ->orderBy('lname')
+                    ->orderBy('fname')
+                    ->get();
+
+        // Create temporary directory for QR codes
+        $tempDir = storage_path('app/temp/qrcodes_' . time());
+        if (!file_exists($tempDir)) {
+            mkdir($tempDir, 0777, true);
+        }
+
+        // Create ZIP file
+        $zipFileName = 'qrcodes_' . date('Y-m-d_H-i-s') . '.zip';
+        $zipFilePath = storage_path('app/temp/' . $zipFileName);
+
+        $zip = new \ZipArchive();
+        if ($zip->open($zipFilePath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            return redirect()->back()->with('error', __('app.error_creating_zip'));
+        }
+
+        // Generate and add each QR code to the ZIP file
+        foreach ($users as $user) {
+            // Get QR code
+            $result = $user->userQr($locale, $user->id);
+            
+            // Create a filename based on user info (sanitized for filesystem)
+            $safeFilename = preg_replace('/[^a-zA-Z0-9_-]/', '_', $user->uid . '_' . $user->lname . '_' . $user->fname);
+            $qrCodePath = $tempDir . '/' . $safeFilename . '.png';
+            
+            // Save QR code to temp directory
+            $result->saveToFile($qrCodePath);
+            
+            // Add to ZIP file
+            $zip->addFile($qrCodePath, $safeFilename . '.png');
+        }
+
+        $zip->close();
+
+        // Clean up temporary files after download
+        register_shutdown_function(function() use ($tempDir, $zipFilePath) {
+            // Delete all PNG files in temp directory
+            foreach (glob($tempDir . '/*.png') as $file) {
+                @unlink($file);
+            }
+            // Remove temp directory
+            @rmdir($tempDir);
+            // Delete ZIP file
+            @unlink($zipFilePath);
+        });
+
+        // Return the ZIP file for download
+        return response()->download($zipFilePath, $zipFileName)->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Enable all users
+     *
+     * @param string $locale
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function enableAllUsers($locale)
+    {
+        $updated = User::where('is_deleted', 0)
+                    ->where('company_id', auth()->user()->company_id)
+                    ->where('status', User::STATUS_INACTIVE)
+                    ->update(['status' => User::STATUS_ACTIVE]);
+
+        return redirect()->route('users.index', [$locale, 0])
+                ->with('success', __('users.all_users_enabled', ['count' => $updated]));
+    }
+
+    /**
+     * Disable all users
+     *
+     * @param string $locale
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function disableAllUsers($locale)
+    {
+        // Don't disable the current user
+        $updated = User::where('is_deleted', 0)
+                    ->where('company_id', auth()->user()->company_id)
+                    ->where('id', '!=', auth()->user()->id)
+                    ->where('status', User::STATUS_ACTIVE)
+                    ->update(['status' => User::STATUS_INACTIVE]);
+
+        return redirect()->route('users.index', [$locale, 0])
+                ->with('success', __('users.all_users_disabled', ['count' => $updated]));
     }
 }

@@ -412,7 +412,7 @@ return [
     "generate" => "Générer",
     "matricule_id" => "Matricule",
     "login" => "Login",
-    "logged_in_as_user" => "Connecté en tant qu'utilisateur",
+    "logged_in_as_user" => "Vous êtes maintenant connecté en tant qu'utilisateur sélectionné",
     "login_as_user" => "Se connecter en tant qu'utilisateur",
     "generate_matricule_id_success" => "ID de matricule généré avec succès",
     "generate_matricule_id_error" => "Erreur lors de la génération de l'ID de matricule",
@@ -468,4 +468,5 @@ return [
     "if_not_requested_ignore" => "Si vous n'avez pas demandé cette action, veuillez ignorer cet e-mail et votre compte restera verrouillé pour des raisons de sécurité.",
     "contact_support_if_needed" => "Si vous avez besoin d'aide, veuillez contacter notre équipe de support.",
     "all_rights_reserved" => "Tous droits réservés.",
+    "error_creating_zip" => "Erreur lors de la création du fichier ZIP",
 ];

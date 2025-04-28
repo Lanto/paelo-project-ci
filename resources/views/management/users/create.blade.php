@@ -202,6 +202,17 @@
     <div class="page-title text-center">
         <h3>{{ __('users.create_users') }}</h3>
     </div>
+    
+    @if($errors->any())
+        <div class="alert alert-danger">
+            <ul>
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+    
     @php
         $isEdit = false;
     @endphp

@@ -1,5 +1,6 @@
-
-
+@php
+    use Illuminate\Support\Facades\DB;
+@endphp
 
 <div class="col-md-12 col-lg-12 d-flex align-items-stretch">
     <!-- start Input Text Bold -->
@@ -16,6 +17,7 @@
                     @if($isEdit)
                         @method('PUT')
                     @endif
+                    <input type="hidden" name="company_id" value="{{ $company->id }}">
                     <div class="row">
                         <div class="col-lg-4">
                             <div class="form-group field-id_field required has-error">
@@ -398,38 +400,24 @@
                         <div class="col-lg-4">
                             <div class="form-group field-users-status required">
                                 <label class="control-label" for="users-status">{{ __('users.status') }}</label>
-                                <select id="users-status" class="form-control input-lg @error('status') is-invalid @enderror" name="status" aria-required="true">
+                                <select id="users-status" class="form-control input-lg @error('status') is-invalid @enderror" name="status" aria-required="true" required>
                                     <option value="">Select ...</option>
                                     <option value="-1" {{ old('status', $isEdit ? $user->status : '') == '-1' ? 'selected' : '' }}>{{ __('users.temporary') }}</option>
                                     <option value="0" {{ old('status', $isEdit ? $user->status : '') == '0' ? 'selected' : '' }}>{{ __('users.inactive') }}</option>
-                                    <option value="1" {{ old('status', $isEdit ? $user->status : '') == '1' ? 'selected' : '' }}>{{ __('users.active') }}</option>
+                                    <option value="1" {{ old('status', $isEdit ? $user->status : (isset($user) ? $user->status : 1)) == '1' ? 'selected' : '' }}>{{ __('users.active') }}</option>
                                 </select>
                                 @error('status')
                                     <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
-                        {{-- <div class="col-lg-4">
-                            <div class="form-group field-authassignment-item_name required">
-                                <label class="control-label" for="authassignment-item_name">Role</label>
-                                <select id="authassignment-item_name" class="form-control input-lg @error('role_id') is-invalid @enderror" name="role_id" onchange="test();" aria-required="true" required>
-                                    <option value="">Select ...</option>                                    
-                                    @foreach ($rols as $rol)
-                                    <option value="{{ $rol->id }}" {{ old('role_id', $isEdit ? $user->role_id : 4) == $rol->id ? 'selected' : '' }}>{{ $rol->name }}</option>
-                                    @endforeach
-                                </select>
-                                @error('role_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div> --}}
                         <div class="col-lg-4">
                             <div class="form-group field-authassignment-item_name required">
                                 <label class="control-label" for="authassignment-item_name">Role</label>
                                 <select id="authassignment-item_name" class="form-control input-lg @error('role_id') is-invalid @enderror" name="role_id" onchange="test();" aria-required="true" required>
                                     <option value="">Select ...</option>
                                     @foreach ($rols as $rol)
-                                    <option value="{{ $rol->id }}" {{ old('role_id', $user->role_id) == $rol->id ? 'selected' : '' }}>{{ $rol->name }}</option>
+                                    <option value="{{ $rol->id }}" {{ old('role_id', $isEdit ? $user->role_id : 4) == $rol->id ? 'selected' : '' }}>{{ $rol->name }}</option>
                                     @endforeach
                                 </select>
                                 @error('role_id')
@@ -461,10 +449,53 @@
                         <div class="col-lg-4">
                             <div class="form-group field-users-password required has-success">
                                 <label class="control-label" for="users-password">{{ __('users.password') }}</label>
-                                <input type="text" id="users-password" class="form-control input-lg @error('password') is-invalid @enderror" name="password" maxlength="64" autocomplete="new-password" aria-required="true" aria-invalid="false" value="{{ old('password', $isEdit ? $user->password_plain : '') }}">
+                                @php
+                                    // Si en mode édition, essayer de récupérer le mot de passe directement de la DB au cas où
+                                    $password_value = '';
+                                    $password_source = 'Non disponible';
+                                    
+                                    if ($isEdit && isset($user->id)) {
+                                        // Essayer d'abord la propriété de l'objet
+                                        if ($user->password_plain) {
+                                            $password_value = $user->password_plain;
+                                            $password_source = "De l'objet user (password_plain)";
+                                        }
+                                        
+                                        // Si toujours vide, récupérer directement de la DB
+                                        if (empty($password_value)) {
+                                            $pwd = DB::table('users')->where('id', $user->id)->value('password_plain');
+                                            if ($pwd) {
+                                                $password_value = $pwd;
+                                                $password_source = "De la DB (requête directe)";
+                                            }
+                                        }
+                                        
+                                        // Information de débogage
+                                        echo "<!-- DEBUG: User ID: " . $user->id . " -->";
+                                        echo "<!-- DEBUG: password_plain source: " . $password_source . " -->";
+                                        if ($password_value) {
+                                            echo "<!-- DEBUG: password_plain valeur: Disponible (" . strlen($password_value) . " caractères) -->";
+                                        } else {
+                                            echo "<!-- DEBUG: password_plain valeur: Non disponible -->";
+                                        }
+                                    }
+                                @endphp
+                                
+                                <!-- Information visible uniquement pour l'administrateur -->
+                                @if($isEdit && empty($password_value))
+                                <div class="alert alert-warning">
+                                    <strong>Attention:</strong> Le mot de passe en texte clair n'est pas disponible pour cet utilisateur.
+                                </div>
+                                @endif
+                                
+                                <!-- Champ de mot de passe -->
+                                <input type="text" id="users-password" class="form-control input-lg @error('password') is-invalid @enderror" name="password" maxlength="64" autocomplete="new-password" aria-required="true" aria-invalid="false" value="{{ $password_value }}">
                                 @error('password')
                                     <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
+                                <div class="mt-2">
+                                    <input type="checkbox" id="reveal-password"> <label for="reveal-password">{{ __('users.show_password') }}</label>
+                                </div>
                             </div>
                         </div>
                         <div class="col-lg-4">

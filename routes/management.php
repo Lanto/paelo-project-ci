@@ -51,7 +51,10 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/unblock-account/{user_id}', [UserController::class, 'unblockAccount'])->name('users.unblockAccount');
         Route::get('/management/users/unblock-account/request', [UserController::class, 'requestUnblockCode'])->name('users.requestUnblockCode');
         Route::get('/management/users/show-unblock-form', [UserController::class, 'showUnblockForm'])->name('users.showUnblockForm');
-        
+        Route::get('/management/users/blocked-users', [UserController::class, 'showBlockedUsers'])->name('users.showBlockedUsers');
+        Route::get('/management/users/export-qrcodes', [UserController::class, 'exportQrCodeUsers'])->name('users.exportQrCodeUsers');
+        Route::get('/management/users/enable-all', [UserController::class, 'enableAllUsers'])->name('users.enableAllUsers');
+        Route::get('/management/users/disable-all', [UserController::class, 'disableAllUsers'])->name('users.disableAllUsers');
     });
 
 

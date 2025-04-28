@@ -85,81 +85,11 @@
     }
 </style>
 
-<div class="main-content container-fluid">
-    <div class="page-title text-center">
-        <h3>{{ __('users.edit_user') }}</h3>
-    </div>
-    @php
-        $isEdit = true;
-    @endphp
-    @include('management.users._form', ['isEdit' => $isEdit])
-</div>
-
-</div>
 <script>
-   
-    // Function to toggle password visibility
-    $(document).ready(function() {
-        $('#reveal-password').change(function() {
-            if ($(this).is(':checked')) {
-                $('#users-password').attr('type', 'text');
-            } else {
-                $('#users-password').attr('type', 'password'); 
-            }
-        });
-
-        $('#id_field').addClass('readonly');
-        $('#already-has-matricule').change(function() {
-            if ($(this).is(':checked')) {
-                $('#id_field').val(''); 
-                document.getElementById('id_field').readOnly = false; 
-                $('#id_field').removeClass('readonly');
-        
-            }
-            else {
-                document.getElementById('id_field').readOnly = true;
-                $('#id_field').addClass('readonly');
-                $('#id_field').val(companyInitial);
-            }
-        });
-
-    $("[id^=txtPhoneNo]").keydown(function(e) {
-        if (e.key === "Backspace" || e.key === "Delete") return;
-        if ($(this).val().length == 3) {
-            $(this).val($(this).val() + "-");
-        } else if ($(this).val().length == 7) {
-            $(this).val($(this).val() + "-");
-        }
-
-        const keyCode = event.keyCode;
-        const excludedKeys = [8, 37, 39, 46];
-
-        if (!((keyCode >= 48 && keyCode <= 57) ||
-        (keyCode >= 96 && keyCode <= 105) ||
-        (excludedKeys.includes(keyCode)))) {
-        event.preventDefault();
-        }
-    });
-
-    $("[id^=txtPhoneNoEmer]").keydown(function(e) {
-        if (e.key === "Backspace" || e.key === "Delete") return;
-        if ($(this).val().length == 3) {
-            $(this).val($(this).val() + "-");
-        } else if ($(this).val().length == 7) {
-            $(this).val($(this).val() + "-");
-        }
-
-        const keyCode = event.keyCode;
-        const excludedKeys = [8, 37, 39, 46];
-
-        if (!((keyCode >= 48 && keyCode <= 57) ||
-        (keyCode >= 96 && keyCode <= 105) ||
-        (excludedKeys.includes(keyCode)))) {
-        event.preventDefault();
-            }
-        }
-    });
-
+    // Define the companyInitial variable in the global scope
+    var companyInitial = "{{ $user->uid ?? '' }}";
+    
+    // Define the generate function in the global scope
     function generate() {    
         if($('#lname_field').val() === "" || $('#fname_field').val() === ""){
             alert("{{ __('Please fill both first and last name.') }}");
@@ -183,9 +113,9 @@
         $('#id_field').val(id);
         
         random();
-
     }
 
+    // Define the random function in the global scope
     function random() {
         const length = 10;
         const uppercaseChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // Excluding 'O'
@@ -210,7 +140,6 @@
         $('#users-password').val(password);
     }
 
-
     // Fonction pour activer/désactiver le mode lecture seule du champ ID
     function matriculeExists(checkbox) {
         var idField = document.getElementById('id_field');
@@ -220,10 +149,84 @@
             idField.setAttribute('readonly', 'readonly');
         }
     }
-
-    // Bug fix of "Uncaught ReferenceError: test is not defined"
-    function test(){
+   
+    // Function to toggle password visibility
+    $(document).ready(function() {
+        // Afficher automatiquement le mot de passe en texte lors du chargement de la page pour l'édition
+        $('#users-password').attr('type', 'password');
+        $('#reveal-password').prop('checked', false);
         
-    }
+        $('#reveal-password').change(function() {
+            if ($(this).is(':checked')) {
+                $('#users-password').attr('type', 'text');
+            } else {
+                $('#users-password').attr('type', 'password'); 
+            }
+        });
+
+        $('#id_field').addClass('readonly');
+        $('#already-has-matricule').change(function() {
+            if ($(this).is(':checked')) {
+                $('#id_field').val(''); 
+                document.getElementById('id_field').readOnly = false; 
+                $('#id_field').removeClass('readonly');
+        
+            }
+            else {
+                document.getElementById('id_field').readOnly = true;
+                $('#id_field').addClass('readonly');
+                $('#id_field').val(companyInitial);
+            }
+        });
+
+        $("[id^=txtPhoneNo]").keydown(function(e) {
+            if (e.key === "Backspace" || e.key === "Delete") return;
+            if ($(this).val().length == 3) {
+                $(this).val($(this).val() + "-");
+            } else if ($(this).val().length == 7) {
+                $(this).val($(this).val() + "-");
+            }
+
+            const keyCode = event.keyCode;
+            const excludedKeys = [8, 37, 39, 46];
+
+            if (!((keyCode >= 48 && keyCode <= 57) ||
+            (keyCode >= 96 && keyCode <= 105) ||
+            (excludedKeys.includes(keyCode)))) {
+            event.preventDefault();
+            }
+        });
+
+        $("[id^=txtPhoneNoEmer]").keydown(function(e) {
+            if (e.key === "Backspace" || e.key === "Delete") return;
+            if ($(this).val().length == 3) {
+                $(this).val($(this).val() + "-");
+            } else if ($(this).val().length == 7) {
+                $(this).val($(this).val() + "-");
+            }
+
+            const keyCode = event.keyCode;
+            const excludedKeys = [8, 37, 39, 46];
+
+            if (!((keyCode >= 48 && keyCode <= 57) ||
+            (keyCode >= 96 && keyCode <= 105) ||
+            (excludedKeys.includes(keyCode)))) {
+            event.preventDefault();
+            }
+        });
+    });
 </script>
+
+<div class="main-content container-fluid">
+    <div class="page-title text-center">
+        <h3>{{ __('users.edit_user') }}</h3>
+    </div>
+    @php
+        $isEdit = true;
+    @endphp
+    @include('management.users._form', ['isEdit' => $isEdit])
+</div>
+
+</div>
+
 @endsection

@@ -131,7 +131,30 @@ return [
     "company_website" => 'Company Website',
     "company_logo" => 'Company Logo',
     
+    // Bulk actions
+    "bulk_actions" => "Bulk Actions",
+    "reset_filters" => "Reset Filters",
+    "bulk_status_change" => "Bulk Status Change",
+    "bulk_edit" => "Bulk Edit",
+    "enable_all_users" => "Enable All Users",
+    "disable_all_users" => "Disable All Users",
+    "export_qr_codes" => "Export QR Codes",
+    "blocked_users_list" => "Blocked Users List",
+    "confirm_enable_all_users" => "Are you sure you want to enable all users?",
+    "confirm_disable_all_users" => "Are you sure you want to disable all other users?",
+    "export_qr_codes_warning" => "Depending on the number of users this can take some time!",
+    "enable" => "Enable",
+    "disable" => "Disable",
+    "download" => "Download",
     
+    // Blocked users view
+    "blocked_users_description" => "List of users whose account has been locked due to too many failed login attempts.",
+    "back_to_users" => "Back to users list",
+    "failed_logins" => "Failed login attempts",
     
+    // Bulk actions messages
+    "all_users_enabled" => ":count users have been successfully enabled.",
+    "all_users_disabled" => ":count users have been successfully disabled.",
+    "export_qrcodes_success" => "QR codes have been successfully exported.",
     
 ];

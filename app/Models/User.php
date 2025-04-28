@@ -338,4 +338,21 @@ class User extends Authenticatable
 
        
     }
+
+    /**
+     * Get the password_plain attribute.
+     * This ensures we always get the actual value from the database.
+     *
+     * @param  string|null  $value
+     * @return string|null
+     */
+    public function getPasswordPlainAttribute($value)
+    {
+        // Si la valeur est vide, essayer de la récupérer directement de la base de données
+        if (empty($value) && $this->id) {
+            return \DB::table('users')->where('id', $this->id)->value('password_plain');
+        }
+        
+        return $value;
+    }
 }
