@@ -17,6 +17,7 @@ use App\Http\Controllers\Training\ReportController;
 use App\Http\Controllers\Training\TaskController;
 use App\Http\Controllers\Training\TrainerController;
 use App\Http\Controllers\Training\LiveReadingController;
+use App\Http\Controllers\Training\ReportEntryController;
 use App\Http\Controllers\Training\StatisticController;
 use App\Http\Controllers\Training\TrainingCategoryController;
 use App\Http\Controllers\Training\TrainingController;
@@ -233,6 +234,10 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
     {
         Route::get('/', [TrainingController::class, 'index'])
             ->name('training.index');
+        Route::get('/archive/{is_archived}', [TrainingController::class, 'index'])
+            ->name('training.index.full');
+        Route::get('/group/{group_company_id}', [TrainingController::class, 'index'])
+            ->name('training.index.group.company');
         Route::get('/create/{category_id}', [TrainingController::class, 'create'])
             ->name('training.create');
         Route::get('/create/{category_id}/{procedure}', [TrainingController::class, 'create'])
@@ -257,6 +262,16 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.disable');
         Route::post('/enable', [TrainingController::class, 'enable'])
             ->name('training.enable');
+        Route::get('/enable/{training_id}', [TrainingController::class, 'enable'])
+            ->name('training.enable.get');
+        Route::post('/archive', [TrainingController::class, 'archive'])
+            ->name('training.archive');
+        Route::post('/unarchive', [TrainingController::class, 'unarchive'])
+            ->name('training.unarchive');
+        Route::get('/log', [TrainingController::class, 'log'])
+            ->name('training.log-list');
+        Route::get('/preview/{id}', [TrainingController::class, 'preview'])
+            ->name('training.preview');
     });
 
     Route::prefix('form')->group(function ()
@@ -273,6 +288,10 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('form.destroy');
         Route::get('/view/{id}', [FormController::class, 'view'])
             ->name('form.view');
+        Route::post('/archive', [FormController::class, 'archive'])
+            ->name('form.archive');
+        Route::post('/unarchive', [FormController::class, 'unarchive'])
+            ->name('form.unarchive');
     });
 
     Route::prefix('form-field')->group(function ()
@@ -301,8 +320,32 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('report.edit');
         Route::put('/{id}', [ReportController::class, 'update'])
             ->name('report.update');
+        Route::get('/view/{id}', [ReportController::class, 'view'])
+            ->name('report.view');
         Route::delete('/', [ReportController::class, 'destroy'])
             ->name('report.destroy');
+        Route::post('/archive', [ReportController::class, 'archive'])
+            ->name('report.archive');
+        Route::post('/unarchive', [ReportController::class, 'unarchive'])
+            ->name('report.unarchive');
+    });
+
+    Route::prefix('report-entry')->group(function ()
+    {
+        Route::get('/create/{report_id}', [ReportEntryController::class, 'create'])
+            ->name('report-entry.create');
+        Route::get('/edit/{report_id}/{id}', [ReportEntryController::class, 'edit'])
+            ->name('report-entry.edit');
+        Route::post('/', [ReportEntryController::class, 'store'])
+            ->name('report-entry.store');
+        Route::delete('/{report_id}', [ReportEntryController::class, 'destroy'])
+            ->name('report-entry.destroy');
+        Route::get('/get', [AppController::class, 'get_object'])
+            ->name('report-entry.get');
+        Route::post('/order', [ReportEntryController::class, 'update_order'])
+            ->name('report-entry.update.order');
+        Route::get('/move/{type}/{id}', [ReportEntryController::class, 'move'])
+            ->name('report-entry.move');
     });
 
     Route::prefix('module')->group(function ()

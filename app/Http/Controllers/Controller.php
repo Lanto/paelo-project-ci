@@ -363,6 +363,11 @@ abstract class Controller
         {
             $array = [];
         }
+        
+        if (is_string($array))
+        {
+            $array = $this->unserialize($array);
+        }
         return $array;
     }
 

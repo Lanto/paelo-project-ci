@@ -46,34 +46,59 @@
                     @endif
                 </td>
                 @endif
-                <td @if ($track_record->answer_points > 0) class="text-success" @endif>
-                    @if ($track_record->answer_points > 0)
-                    <i class="ti ti-check fs-6 text-success"></i>
-                    @elseif ($track_record->id == $track_record_id_here)
-                    <i class="ti ti-arrow-big-right fs-6 text-primary"></i>
-                    @elseif ($track_record->answer_points && $track_record->answer_points < -1)
-                    <i class="ti ti-alert-circle fs-6 text-danger"></i>
+                <td @if ($track_record->answer_points > 0 && $track_record->module->type != 'Exam') class="text-success" @endif>
+                    @if ($track_record->module->type == 'Exam')
+                        <i class="ti ti-help fs-6 text-default"></i>
                     @else
-                    <i class="ti ti-info-circle fs-6 text-default"></i>
+                        @if ($track_record->answer_points > 0)
+                        <i class="ti ti-check fs-6 text-success"></i>
+                        @elseif ($track_record->id == $track_record_id_here)
+                        <i class="ti ti-arrow-big-right fs-6 text-primary"></i>
+                        @elseif ($track_record->answer_points && $track_record->answer_points < -1)
+                        <i class="ti ti-alert-circle fs-6 text-danger"></i>
+                        @else
+                        <i class="ti ti-info-circle fs-6 text-default"></i>
+                        @endif
                     @endif
                     {{ $task->title }}
                 </td>
                 <td>{{ $track_record->time_taken }}</td>
-                <td class="text-center">
-                    @if ($j == 0 || $track_record->answer_points != -1 || $track_record->id == $track_record_id_here || $track_record->duration)
-                    @if (!$track_record->duration || 1)
-                        @if ($track_record->module->type == 'Exam')
-                            @if ($track_record->answer_points == -1)
-                            <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
-                                <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
-                            </a>
-                            @endif
-                        @else
-                        <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
-                            <i class="ti ti-player-play fs-6 text-primary"></i>
+                @if ($user_training->training->randomize && $track_record->module->type == 'Exam')
+                    @if ($i == 0)
+                    <td class="text-center" rowspan="{{ count($tasks[$module->id]) }}">
+                        @if (!$track_record->user_training->training->disable || !$is_completed)
+                        <a href="{{ route('track-record.randomize', [$locale, $track_record->id]) }}">
+                            <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
                         </a>
                         @endif
+                    </td>
+                    <td class="text-center" rowspan="{{ count($tasks[$module->id]) }}">
+                        @if (!$is_completed)
+                        <i class="ti ti-arrow-big-left fs-6 text-danger blink"></i>
+                        {{ __('app.here') }}
+                        @endif
+                    </td>
                     @endif
+                @else
+                <td class="text-center">
+                    @if ($j == 0 || $track_record->answer_points != -1 || $track_record->id == $track_record_id_here || $track_record->duration)
+                        @if (!$track_record->duration || 1)
+                            @if ($track_record->module->type == 'Exam')
+                                @if ($track_record->answer_points == -1)
+                                    @if (!$track_record->user_training->training->disable || !$is_completed)
+                                    <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
+                                        <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
+                                    </a>
+                                    @endif
+                                @endif
+                            @else
+                                @if (!$track_record->user_training->training->disable || !$is_completed)
+                                <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
+                                    <i class="ti ti-player-play fs-6 text-primary"></i>
+                                </a>
+                                @endif
+                            @endif
+                        @endif
                     @endif
                 </td>
                 <td class="text-center">
@@ -82,6 +107,7 @@
                     {{ __('app.here') }}
                     @endif
                 </td>
+                @endif
             </tr>
             @php $j++; @endphp
             @endforeach

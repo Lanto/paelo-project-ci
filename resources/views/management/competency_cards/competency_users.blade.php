@@ -87,7 +87,7 @@
                     </div>
 
                     <div class="form-group d-flex justify-content-between">
-                        <a href="{{ route('competency.index',['locale' => app()->getLocale()]) }}" class="btn btn-info">
+                        <a href="{{ route('competencyuser.list',['locale' => app()->getLocale()]) }}" class="btn btn-info">
                             <i class="bi bi-arrow-left-circle"></i> {{ __('users.back') }}
                         </a>
                         <button type="submit" class="btn btn-success">{{ __('other.save') }}</button>

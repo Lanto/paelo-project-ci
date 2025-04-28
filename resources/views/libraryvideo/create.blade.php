@@ -24,7 +24,7 @@
 
                             <div class="form-group mb-3">
                                 <label for="department_id">{{ __("users.department") }}</label>
-                                <select id="department_id" class="form-control" name="department_id" required>
+                                <select id="department_id" class="form-control" name="department_id">
                                     <option value="">Sélectionner...</option>
                                     @foreach ($departments as $dept)
                                     <option value="{{ $dept->id }}">{{ $dept->name }}</option>
@@ -56,7 +56,7 @@
                         <div class="col-md-6">
                             <div class="form-group mb-3">
                                 <label for="work_id">{{ __("users.job") }}</label>
-                                <select id="work_id" class="form-control" name="work_id" required>
+                                <select id="work_id" class="form-control" name="work_id">
                                     <option value="">Sélectionner...</option>
                                     @foreach ($jobs as $job)
                                     <option value="{{ $job->id }}">{{ $job->name }}</option>
@@ -69,7 +69,7 @@
 
                             <div class="form-group mb-3">
                                 <label for="date_creation">{{ __("users.Date_of_issue") }}</label>
-                                <input type="date" id="date_creation" class="form-control" name="date_creation" required>
+                                <input type="date" id="date_creation" class="form-control" name="date_creation">
                                 @error('date_creation')
                                 <div class="text-danger">{{ $message }}</div>
                                 @enderror
@@ -85,7 +85,8 @@
 
                             <div class="form-group mb-3">
                                 <label for="display_order">{{ __("users.orderdisplay") }}</label>
-                                <input type="number" id="display_order" class="form-control" name="display_order" required>
+                                <input type="number" name="display_order" class="form-control" value="{{ old('display_order', $nextOrder) }}" required>
+
                                 @error('display_order')
                                 <div class="text-danger">{{ $message }}</div>
                                 @enderror

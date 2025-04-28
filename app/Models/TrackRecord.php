@@ -93,4 +93,14 @@ class TrackRecord extends Model
     {
         return $this->hasOne(User::class, 'id', 'supervisor_id')->withDefault();
     }
+
+    /**
+     * Get the track_record_answers
+     * 
+     * @return TrackRecordAnswer Object
+     */
+    public function track_record_answers()
+    {
+        return $this->hasMany(TrackRecordAnswer::class, 'track_record_id', 'id');
+    }
 }

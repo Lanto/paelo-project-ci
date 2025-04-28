@@ -6,26 +6,27 @@
 @php
 
 if (!session()->has('background_image')) {
-  $backgrounds = [
-        'uncover-bg.png',
-        'uncover-bg2.png',
-        'uncover-bg1.png',
-       
-    ];
+$backgrounds = [
+'uncover-bg.png',
+'uncover-bg2.png'
 
-    $randomBackground = $backgrounds[array_rand($backgrounds)];
+];
 
-    session(['background_image' => $randomBackground]);
+$randomBackground = $backgrounds[array_rand($backgrounds)];
+
+session(['background_image' => $randomBackground]);
 } else {
-    $randomBackground = session('background_image');
+$randomBackground = session('background_image');
 }
 
 @endphp
 <style>
-#carouselExampleControls .card {
-    margin-bottom: 15px; /* Ajustez la marge si nécessaire */
-    height: 100%; /* Assure que les cartes ont une hauteur égale */
-}
+  #carouselExampleControls .card {
+    margin-bottom: 15px;
+    /* Ajustez la marge si nécessaire */
+    height: 100%;
+    /* Assure que les cartes ont une hauteur égale */
+  }
 
 
   .info-box {
@@ -101,8 +102,35 @@ if (!session()->has('background_image')) {
   }
 
   .uncover-exciting-enhancements::after {
-        background-image: url('{{ asset("assets/images/backgrounds/" . $randomBackground) }}');
+    background-image: url('{{ asset("assets/images/backgrounds/" . $randomBackground) }}');
+  }
+
+  /* Styles pour les écrans mobiles */
+  @media (max-width: 576px) {
+    .logo-img img {
+      max-width: 75%;
+      /* Taille réduite pour les petits écrans */
+      height: auto;
     }
+  }
+
+  /* Styles pour les tablettes */
+  @media (min-width: 577px) and (max-width: 992px) {
+    .logo-img img {
+      max-width: 100%;
+      /* Taille légèrement ajustée pour les tablettes */
+      height: auto;
+    }
+  }
+
+  /* Styles pour les grands écrans */
+  @media (min-width: 993px) {
+    .logo-img img {
+      max-width: 100%;
+      /* Taille adaptée pour les grands écrans */
+      height: auto;
+    }
+  }
 </style>
 
 
@@ -177,15 +205,15 @@ if (!session()->has('background_image')) {
         </div>
       </div>
     </div>
-       <div class="col-lg-5">
+    <div class="col-lg-5">
       <div class="row">
         <div class="col-md-12">
           <div class="card">
             <div class="card-body">
               <div class="brand-logo d-flex justify-content-center text-center">
                 <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap logo-img">
-                  <img src="{{ url('assets/images/logos/dark-logo.svg') }}" alt="Logo" class="dark-logo" width="100px" />
-                  <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" class="light-logo" width="100px" />
+                  <img src="{{ url('assets/images/logos/dark-logo.svg') }}" alt="Logo" class="dark-logo img-fluid" />
+                  <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" class="light-logo img-fluid" />
                 </a>
               </div>
 
@@ -324,112 +352,112 @@ if (!session()->has('background_image')) {
           </div>
         </div>
       -->
-      </div>
-      <div class="row">
-        @foreach($categories as $category)
-        <div class="col-sm-6 col-xxl-4">
-          <div class="card overflow-hidden rounded-2 border">
-            <div class="position-relative">
-              @if ($category->id == 11)
-              <a href="{{ route('training-library_video.index', [$locale, $category->id]) }}" class="hover-img d-block overflow-hidden">
-                <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
-              </a>
-              @elseif ($category->id == 8)
-              <a href="{{ route('admin.report', [$locale]) }}" class="hover-img d-block overflow-hidden">
-                <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
-              </a>
-              @else
-              <a href="{{ url(app()->getLocale() . '/users/dashboard/' . $category->id) }}" class="hover-img d-block overflow-hidden">
-                <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
-              </a>
-              @endif
-              @php 
-              $category_legend = $categories_stats[$category->id]['legend'];
-              $category_icon = $categories_stats[$category->id]['icon'];
-              $category_value = $categories_stats[$category->id]['value'];
-              @endphp
-              <a href="javascript:void(0)" class="text-bg-{{ $category_legend }} rounded-5 p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3">
-                <i class="ti ti-{{ $category_icon }} fs-4" style="padding-top: 3px;"></i>&nbsp;{{ $category_value }}
-              </a>
+    </div>
+    <div class="row">
+      @foreach($categories as $category)
+      <div class="col-sm-6 col-xxl-4">
+        <div class="card overflow-hidden rounded-2 border">
+          <div class="position-relative">
+            @if ($category->id == 11)
+            <a href="{{ route('training-library_video.index', [$locale, $category->id]) }}" class="hover-img d-block overflow-hidden">
+              <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
+            </a>
+            @elseif ($category->id == 8)
+            <a href="{{ route('admin.report', [$locale]) }}" class="hover-img d-block overflow-hidden">
+              <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
+            </a>
+            @else
+            <a href="{{ url(app()->getLocale() . '/users/dashboard/' . $category->id) }}" class="hover-img d-block overflow-hidden">
+              <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
+            </a>
+            @endif
+            @php
+            $category_legend = $categories_stats[$category->id]['legend'];
+            $category_icon = $categories_stats[$category->id]['icon'];
+            $category_value = $categories_stats[$category->id]['value'];
+            @endphp
+            <a href="javascript:void(0)" class="text-bg-{{ $category_legend }} rounded-5 p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3">
+              <i class="ti ti-{{ $category_icon }} fs-4" style="padding-top: 3px;"></i>&nbsp;{{ $category_value }}
+            </a>
+          </div>
+          <div class="card-body pt-3 p-4">
+            <h6 class="fw-semibold fs-4">{{ __("menus.$category->code") }}</h6>
+            <div class="d-flex align-items-center justify-content-between">
+              <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
+              <ul class="list-unstyled d-flex align-items-center mb-0">
+                <li><i class="ti ti-star text-warning"></i></li>
+                <li><i class="ti ti-star text-warning"></i></li>
+                <li><i class="ti ti-star text-warning"></i></li>
+                <li><i class="ti ti-star text-warning"></i></li>
+                <li><i class="ti ti-star text-warning"></i></li>
+              </ul>
             </div>
-            <div class="card-body pt-3 p-4">
-              <h6 class="fw-semibold fs-4">{{ __("menus.$category->code") }}</h6>
-              <div class="d-flex align-items-center justify-content-between">
-                <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
-                <ul class="list-unstyled d-flex align-items-center mb-0">
-                  <li><i class="ti ti-star text-warning"></i></li>
-                  <li><i class="ti ti-star text-warning"></i></li>
-                  <li><i class="ti ti-star text-warning"></i></li>
-                  <li><i class="ti ti-star text-warning"></i></li>
-                  <li><i class="ti ti-star text-warning"></i></li>
-                </ul>
+          </div>
+        </div>
+      </div>
+      @endforeach
+    </div>
+
+    <div class="col-lg-12">
+      <h1>{{ __('app.training_catalog') }}</h1>
+    </div>
+
+    <div id="carouselExampleControls" class="carousel carousel-dark slide" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        @foreach ($training_catalogs as $j => $training_catalog)
+        <div class="carousel-item {{ $j == 0 ? 'active' : '' }}">
+          <div class="row justify-content-center"> <!-- Center the cards -->
+            @foreach ($training_catalog as $i => $training)
+            @php
+            $images = $training->image;
+            $image_name = '';
+            $image_path = 'assets/images/backgrounds/active-bg.png';
+            foreach ($images as $key => $val)
+            {
+            $image_name = $key;
+            $image_path = $val;
+            }
+            @endphp
+            <div class="col-lg-2 col-md-4 col-sm-6 mb-4"> <!-- 6 cards per line -->
+              <div class="card">
+                <a href="javascript:void(0)">
+                  @if ($image_name)
+                  <img class="card-img-top img-responsive" src="{{ Storage::url($image_path) }}" alt="{{ $image_name }}" />
+                  @else
+                  <img class="card-img-top img-responsive" src="{{ url($image_path) }}" />
+                  @endif
+                </a>
+                <div class="card-body">
+                  <div class="hstack mb-6">
+
+                  </div>
+                  <h4 class="mb-0">
+                    {{ $training->name }}
+                  </h4>
+                </div>
               </div>
             </div>
+            @endforeach
           </div>
         </div>
         @endforeach
       </div>
-
-      <div class="col-lg-12">
-        <h1>{{ __('app.training_catalog') }}</h1>
-      </div>
-
-<div id="carouselExampleControls" class="carousel carousel-dark slide" data-bs-ride="carousel">
-    <div class="carousel-inner">
-        @foreach ($training_catalogs as $j => $training_catalog)
-        <div class="carousel-item {{ $j == 0 ? 'active' : '' }}">
-            <div class="row justify-content-center"> <!-- Center the cards -->
-                @foreach ($training_catalog as $i => $training)
-                @php
-                $images = $training->image;
-                $image_name = '';
-                $image_path = 'assets/images/backgrounds/active-bg.png';
-                foreach ($images as $key => $val)
-                {
-                    $image_name = $key;
-                    $image_path = $val;
-                }
-                @endphp
-                <div class="col-lg-2 col-md-4 col-sm-6 mb-4"> <!-- 6 cards per line -->
-                    <div class="card">
-                        <a href="javascript:void(0)">
-                            @if ($image_name)
-                            <img class="card-img-top img-responsive" src="{{ Storage::url($image_path) }}" alt="{{ $image_name }}" />
-                            @else
-                            <img class="card-img-top img-responsive" src="{{ url($image_path) }}"/>
-                            @endif
-                        </a>
-                        <div class="card-body">
-                            <div class="hstack mb-6">
-                                
-                            </div>
-                            <h4 class="mb-0">
-                                {{ $training->name }}
-                            </h4>
-                        </div>
-                    </div>
-                </div>
-                @endforeach
-            </div>
-        </div>
-        @endforeach
-    </div>
-    <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
+      <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
         <span class="carousel-control-prev-icon" aria-hidden="true"></span>
         <span class="visually-hidden">{{ __('app.previous') }}</span>
-    </button>
-    <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="next">
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="next">
         <span class="carousel-control-next-icon" aria-hidden="true"></span>
         <span class="visually-hidden">{{ __('app.next') }}</span>
-    </button>
-</div>
-
-      
-      
+      </button>
     </div>
+
+
+
   </div>
 </div>
-<br/>
+</div>
+<br />
 <!--
 <button class="btn btn-primary p-3 rounded-circle d-flex align-items-center justify-content-center customizer-btn" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
   <i class="icon ti ti-settings fs-7"></i>

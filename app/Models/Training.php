@@ -13,41 +13,56 @@ class Training extends Model
     protected $table = 'training';
 
     protected $fillable = [
-        'category_id',
-        'company_id',
-        'platform_id',
         'name',
+        'category_id',
         'prefix',
-        'max_attendancy',
-        'cost',
-        'refresh',
-        'result',
-        'threshold',
+        'rev',
+        'course_id',
+        'department_id',
+        'subdepartment_id',
+        'location_id',
+        'image',
+        'details',
+        'documents',
+        'company_id',
         'requires_theory',
         'requires_practice',
         'duration_th',
         'duration_pr',
+        'cost',
+        'refresh',
+        'training_type',
+        'platform_id',
         'needs_exam_th',
         'needs_exam_pr',
-        'training_level_id',
-        'task_video_restrict_fstforward',
+        'training_category_id',
+        'result',
+        'threshold',
         'randomize',
         'disable',
-        'self_assign',
+        'interforce_training_id',
+        'interforce_procedure_id',
+        'max_attendancy',
         'paid',
+        'self_assign',
         'contractor_assign',
-        'department_id',
-        'subdepartment_id',
-        'location_id',
-        'equipement_id',
+        'stripe_prod_id',
+        'stripe_price_id',
+        'under_revision',
+        'under_revision_by',
         'form_id',
+        'training_level_id',
+        'task_video_restrict_fstforward',
+        'is_immutable',
+        'equipement_id',
+        'is_grantable',
+        'cost_redistribution',
         'survey_id',
-        'details',
+        'active',
         'signer_id',
-        'rev',
-        'image',
-        'documents',
         'creator_id',
+        'major_update',
+        'is_archived'
     ];
 
     /**
@@ -187,7 +202,7 @@ class Training extends Model
      */
     public function forms()
     {
-        return $this->hasMany(Form::class, 'training_id', 'id')->orderBy('form_id');
+        return $this->hasMany(Form::class, 'training_id', 'id')->orderBy('id');
     }
 
     /**
@@ -198,5 +213,25 @@ class Training extends Model
     public function user_trainings()
     {
         return $this->hasMany(UserTraining::class, 'training_id', 'id')->orderBy('id');
+    }
+
+    /**
+     * Get the assigned_trainings
+     * 
+     * @return AssignedTraining Object
+     */
+    public function assigned_trainings()
+    {
+        return $this->hasMany(AssignedTraining::class, 'training_id', 'id')->orderBy('id');
+    }
+
+    /**
+     * Get the training_logs
+     * 
+     * @return TrainingLog Object
+     */
+    public function training_logs()
+    {
+        return $this->hasMany(TrainingLog::class, 'training_id', 'id')->orderBy('id');
     }
 }

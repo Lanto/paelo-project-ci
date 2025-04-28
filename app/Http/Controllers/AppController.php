@@ -111,6 +111,10 @@ class AppController extends Controller
                 $assigned_training->cert_date = $date;
             }
         }
+        if ($user_training->training->disable)
+        {
+            $user_training->active = 0;
+        }
         $user_training->progress = 100;
         $user_training->save();
 

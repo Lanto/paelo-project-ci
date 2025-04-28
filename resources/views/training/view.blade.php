@@ -64,6 +64,7 @@
                             @php $module_ids = []; @endphp
                             @foreach ($modules as $module)
                             @php
+                            $count_task = count($module->tasks);
                             $module_ids[$module->id] = $module->id;
                             $action = route('module.destroy', [$locale, $training->id]);
                             $id = $module->id;
@@ -78,6 +79,11 @@
                                 <td>{{ __('app.' . $module->type) }}</td>
                                 @endif
                                 <td class="table-actions">
+                                    @if ($count_task)
+                                    <a href="{{ route('training.preview', [$locale, $training->id, 'module_id' => $module->id]) }}" class="text-success edit">
+                                        <i class="ti ti-player-track-next fs-5"></i>
+                                    </a>
+                                    @endif
                                     <a href="{{ route('module.view', [$locale, $module->id, $training->id]) }}" class="text-primary view">
                                         <i class="ti ti-eye fs-5"></i>
                                     </a>

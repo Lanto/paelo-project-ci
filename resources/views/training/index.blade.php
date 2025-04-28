@@ -98,6 +98,40 @@
             </div>
         </div>
     </div>
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4 text-start">
+                    @if ($is_archived)
+                    <h4 class="card-title">{{ __('app.archived_trainings') }}</h4>
+                    @endif
+                    @if ($group_company_id)
+                    <h4 class="card-title">{{ __('app.trainings_in_my_group') }}</h4>
+                    @endif
+                </div>
+                <div class="col-md-8 text-end">
+                    @if (!$is_archived)
+                    <a href="{{ route('training.index.full', [$locale, 1]) }}" class="btn btn-secondary">
+                        {{ __('app.see_all_archived_trainings') }}
+                    </a>
+                    @else
+                    <a href="{{ route('training.index', [$locale]) }}" class="btn btn-primary">
+                        {{ __('app.see_all_trainings') }}
+                    </a>
+                    @endif
+                    @if (!$group_company_id)
+                    <a href="{{ route('training.index.group.company', [$locale, $company->group_company_id]) }}" class="ms-3 btn btn-warning">
+                        {{ __('app.see_trainings_of_other_companies_in_my_group') }}
+                    </a>
+                    @else
+                    <a href="{{ route('training.index', [$locale]) }}" class="ms-3 btn btn-primary">
+                        {{ __('app.see_all_trainings') }}
+                    </a>
+                    @endif
+                </div>
+            </div>
+        </div>
+    </div>
     @php
     $color_disable_training = "--bs-table-bg: pink;";
     $color_paid_training = "";

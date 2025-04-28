@@ -39,6 +39,10 @@
                             <a href="{{ route('training.live-reading.index', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 {{ __("app.back") }}
                             </a>
+                            @elseif ($track_record->id < 0)
+                            <a href="{{ route('training.index', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                {{ __("app.back") }}
+                            </a>
                             @else
                             <a href="{{ route('track-record.view', [$locale, $track_record->user_training->id]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 {{ __("app.back") }}
@@ -320,6 +324,16 @@
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-6 text-center">
+                            @if ($track_record->id < 0)
+                            <a href="{{ route('training.index', [$locale]) }}" class="btn btn-danger">
+                                <i class="ti ti-player-stop fs-4"></i>
+                                @if ($track_record->module->type == 'Exam')
+                                {{ __('app.stop_exam') }}
+                                @else
+                                {{ __('app.stop_training') }}
+                                @endif
+                            </a>
+                            @else
                             <button type="submit" class="btn btn-danger" id="stop_training">
                                 <i class="ti ti-player-stop fs-4"></i>
                                 @if ($track_record->module->type == 'Exam')
@@ -328,12 +342,27 @@
                                 {{ __('app.stop_training') }}
                                 @endif
                             </button>
+                            @endif
                         </div>
                         <div class="col-md-6 text-center">
+                            @if (isset($next_track_record_id))
+                                @if ($next_track_record_id)
+                                <a href="{{ route('track-record.exam', ['locale' => $locale, 'track_record_id' => $next_track_record_id]) }}" class="btn btn-primary">
+                                    <i class="ti ti-checklist fs-4"></i>
+                                    {{ __('app.submit') }}
+                                </a>
+                                @else
+                                <a href="{{ route('training.index', [$locale]) }}" class="btn btn-primary">
+                                    <i class="ti ti-checklist fs-4"></i>
+                                    {{ __('app.done') }}
+                                </a>
+                                @endif
+                            @else
                             <button type="submit" class="btn btn-primary" id="submit_store">
                                 <i class="ti ti-checklist fs-4"></i>
                                 {{ __('app.submit') }}
                             </button>
+                            @endif
                         </div>
                     </div>
                 </div>

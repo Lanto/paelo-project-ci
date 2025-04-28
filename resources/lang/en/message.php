@@ -87,4 +87,7 @@ return [
     "please_select_a_date_range_up_to_3_months" => "Please select a date range up to 3 months.",
     "live_readin_delete_training_users_profils" => "This will remove the incomplete training or procedure from the users profiles.",
     "live_reading_training_queued_assignment" => "The training(s) has/have been queued for assignment, and they will show in the user's profile as soon as possible.",
+    "confirmation_archive_training" => "Are you sure you want to archive this training ? By confirming, the training will be archived and will no longer be available for use.",
+    "confirmation_unarchive_training" => "Are you sure you want to unarchive this training ?",
+    "update_history" => "Update History",
 ];

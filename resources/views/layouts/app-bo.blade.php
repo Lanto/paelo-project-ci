@@ -47,6 +47,7 @@
 
     <!-- Jquery -->
     <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
+   
 
     <!-- signature_pad -->
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>

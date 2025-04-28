@@ -93,10 +93,10 @@
                                     </div>
 
                                     <div class="col-md-6">
-                                        <div class="form-group field-company-logo">
+                                        <div class="form-group field-company-logo ">
                                             <label class="control-label" for="company-logo">{{__("users.upload_main_logo")}}</label>
                                             <input type="hidden" name="logo" value="">
-                                            <input type="file" id="logo" class="form-control file-loading" name="logo" accept="image/*" data-krajee-fileinput="fileinput_4a53d875">
+                                            <input type="file" id="logo" class="form-control file-loading " name="logo" accept="image/*" data-krajee-fileinput="fileinput_4a53d875">
                                             <div class="help-block"></div>
                                         </div>
                                     </div>
