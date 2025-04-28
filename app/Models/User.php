@@ -8,6 +8,15 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Matricule;
 use App\Models\Company;
+use Endroid\QrCode\Color\Color;
+use Endroid\QrCode\Encoding\Encoding;
+use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Label\Label;
+use Endroid\QrCode\Logo\Logo;
+use Endroid\QrCode\RoundBlockSizeMode;
+use Endroid\QrCode\Writer\PngWriter;
+use Endroid\QrCode\Writer\ValidationException;
 
 
 class User extends Authenticatable
@@ -19,6 +28,26 @@ class User extends Authenticatable
     ];
 
     const FRIENDLY_REMINDER_NOTIFICATION = 'friendly_reminder';
+
+    const JOB_PERMANENT = 1;
+    const JOB_PERMANENT_PARTTIME = 2;
+    const JOB_FULLTIME = 3;
+    const JOB_TEMP_PARTTIME = 4;
+
+    const SECURITY_QUESTIONS = [
+        1 => 'In what city were you born?',
+        2 => 'What was the name of your first pet?',
+        3 => 'What is the first name fo your best friend?',
+    ];
+
+    const STATUS_LOCKED = -10;
+    const STATUS_AUTHORIZED = -2;
+    const STATUS_TEMPORARY = -1;
+    const STATUS_INACTIVE = 0;
+    const STATUS_ACTIVE = 1;
+    const STATUS_PASSWORDRESET = 2;
+    const STATUS_PASSWORDCHANGE = 3;
+    const STATUS_ALL_ACTIVE_SEARCH = 100; 
 
     /**
      * The attributes that are mass assignable.
@@ -40,7 +69,8 @@ class User extends Authenticatable
         'employe_category_id', 'place_of_birth_id', 'is_deleted', 'failed_logins', 'goal_resp_level',
         'capterra_review', 'capterra_review_date', 'security_question_id', 'security_answer',
         'last_login', 'is_adminreq', 'port_attach_id', 'adress', 'phone_number', 'position',
-        'emergency_contact', 'emergency_phone_number', 'supervisor', 'last_login_at', 'last_login_ip','person_id'
+        'emergency_contact', 'emergency_phone_number', 'supervisor', 'last_login_at', 'last_login_ip','person_id',
+        'unblock_code', 'unblock_code_time'
     ];
 
     /**
@@ -261,7 +291,7 @@ class User extends Authenticatable
             }
         }
 
-        $matricule = Matricule::where('companyID', $company_id)->first();
+        $matricule = Matricule::where('company_id', $company_id)->first();
         $counter = $matricule->counter;
 
         while($d = User::where(['company_id' => $company_id, 'id' => $prefix . str_pad($counter, 5, '0', STR_PAD_LEFT)])->first()){
@@ -271,5 +301,58 @@ class User extends Authenticatable
         $matricule->save();
 
         return strtoupper($prefix . str_pad($counter, 5, '0', STR_PAD_LEFT));
+    }
+
+    public function userQr($locale, $id)
+    {
+        $accents = ['À', 'Á', 'Â', 'Ã', 'Ä', 'Å', 'Æ', 'Ç', 'È', 'É', 'Ê', 'Ë', 'Ì', 'Í', 'Î', 'Ï', 'Ð', 'Ñ', 'Ò', 'Ó', 'Ô', 'Õ', 'Ö', 'Ø', 'Ù', 'Ú', 'Û', 'Ü', 'Ý', 'ß', 'à', 'á', 'â', 'ã', 'ä', 'å', 'æ', 'ç', 'è', 'é', 'ê', 'ë', 'ì', 'í', 'î', 'ï', 'ñ', 'ò', 'ó', 'ô', 'õ', 'ö', 'ø', 'ù', 'ú', 'û', 'ü', 'ý', 'ÿ', 'Ā', 'ā', 'Ă', 'ă', 'Ą', 'ą', 'Ć', 'ć', 'Ĉ', 'ĉ', 'Ċ', 'ċ', 'Č', 'č', 'Ď', 'ď', 'Đ', 'đ', 'Ē', 'ē', 'Ĕ', 'ĕ', 'Ė', 'ė', 'Ę', 'ę', 'Ě', 'ě', 'Ĝ', 'ĝ', 'Ğ', 'ğ', 'Ġ', 'ġ', 'Ģ', 'ģ', 'Ĥ', 'ĥ', 'Ħ', 'ħ', 'Ĩ', 'ĩ', 'Ī', 'ī', 'Ĭ', 'ĭ', 'Į', 'į', 'İ', 'ı', 'Ĳ', 'ĳ', 'Ĵ', 'ĵ', 'Ķ', 'ķ', 'Ĺ', 'ĺ', 'Ļ', 'ļ', 'Ľ', 'ľ', 'Ŀ', 'ŀ', 'Ł', 'ł', 'Ń', 'ń', 'Ņ', 'ņ', 'Ň', 'ň', 'ŉ', 'Ō', 'ō', 'Ŏ', 'ŏ', 'Ő', 'ő', 'Œ', 'œ', 'Ŕ', 'ŕ', 'Ŗ', 'ŗ', 'Ř', 'ř', 'Ś', 'ś', 'Ŝ', 'ŝ', 'Ş', 'ş', 'Š', 'š', 'Ţ', 'ţ', 'Ť', 'ť', 'Ŧ', 'ŧ', 'Ũ', 'ũ', 'Ū', 'ū', 'Ŭ', 'ŭ', 'Ů', 'ů', 'Ű', 'ű', 'Ų', 'ų', 'Ŵ', 'ŵ', 'Ŷ', 'ŷ', 'Ÿ', 'Ź', 'ź', 'Ż', 'ż', 'Ž', 'ž', 'ſ', 'ƒ', 'Ơ', 'ơ', 'Ư', 'ư', 'Ǎ', 'ǎ', 'Ǐ', 'ǐ', 'Ǒ', 'ǒ', 'Ǔ', 'ǔ', 'Ǖ', 'ǖ', 'Ǘ', 'ǘ', 'Ǚ', 'ǚ', 'Ǜ', 'ǜ', 'Ǻ', 'ǻ', 'Ǽ', 'ǽ', 'Ǿ', 'ǿ'];
+        $nonAccents = ['A', 'A', 'A', 'A', 'A', 'A', 'AE', 'C', 'E', 'E', 'E', 'E', 'I', 'I', 'I', 'I', 'D', 'N', 'O', 'O', 'O', 'O', 'O', 'O', 'U', 'U', 'U', 'U', 'Y', 's', 'a', 'a', 'a', 'a', 'a', 'a', 'ae', 'c', 'e', 'e', 'e', 'e', 'i', 'i', 'i', 'i', 'n', 'o', 'o', 'o', 'o', 'o', 'o', 'u', 'u', 'u', 'u', 'y', 'y', 'A', 'a', 'A', 'a', 'A', 'a', 'C', 'c', 'C', 'c', 'C', 'c', 'C', 'c', 'D', 'd', 'D', 'd', 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e', 'G', 'g', 'G', 'g', 'G', 'g', 'G', 'g', 'H', 'h', 'H', 'h', 'I', 'i', 'I', 'i', 'I', 'i', 'I', 'i', 'I', 'i', 'IJ', 'ij', 'J', 'j', 'K', 'k', 'L', 'l', 'L', 'l', 'L', 'l', 'L', 'l', 'l', 'l', 'N', 'n', 'N', 'n', 'N', 'n', 'n', 'O', 'o', 'O', 'o', 'O', 'o', 'OE', 'oe', 'R', 'r', 'R', 'r', 'R', 'r', 'S', 's', 'S', 's', 'S', 's', 'S', 's', 'T', 't', 'T', 't', 'T', 't', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'W', 'w', 'Y', 'y', 'Y', 'Z', 'z', 'Z', 'z', 'Z', 'z', 's', 'f', 'O', 'o', 'U', 'u', 'A', 'a', 'I', 'i', 'O', 'o', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'A', 'a', 'AE', 'ae', 'O', 'o'];
+
+        $user = User::findOrFail($id);
+
+        if ($user->nas && $user->nas != '') {
+            $code = $user->id . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' . 
+                   str_replace($accents, $nonAccents, $user->fname) . ' (' . 
+                   str_pad($user->nas, 3, "0", STR_PAD_LEFT) . ')';
+        } else {
+            $code = $user->id . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' . 
+                   str_replace($accents, $nonAccents, $user->fname);
+        }
+
+        $qrCode = new QrCode(
+            data: $code,
+            encoding: new Encoding('UTF-8'),
+            errorCorrectionLevel: ErrorCorrectionLevel::Low,
+            size: 300,
+            margin: 10,
+            roundBlockSizeMode: RoundBlockSizeMode::Margin,
+            foregroundColor: new Color(0, 0, 0),
+            backgroundColor: new Color(255, 255, 255)
+        );
+
+    
+        $writer = new PngWriter();
+        $result = $writer->write($qrCode);
+        
+        return $result;
+
+       
+    }
+
+    /**
+     * Get the password_plain attribute.
+     * This ensures we always get the actual value from the database.
+     *
+     * @param  string|null  $value
+     * @return string|null
+     */
+    public function getPasswordPlainAttribute($value)
+    {
+        // Si la valeur est vide, essayer de la récupérer directement de la base de données
+        if (empty($value) && $this->id) {
+            return \DB::table('users')->where('id', $this->id)->value('password_plain');
+        }
+        
+        return $value;
     }
 }

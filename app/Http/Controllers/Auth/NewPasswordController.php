@@ -17,7 +17,7 @@ class NewPasswordController extends Controller
     /**
      * Display the password reset view.
      */
-    public function create(Request $request): View
+    public function create($locale, $token, Request $request)
     {
         return view('auth.reset-password', ['request' => $request]);
     }
@@ -31,32 +31,29 @@ class NewPasswordController extends Controller
     {
         $request->validate([
             'token' => ['required'],
-            'email' => ['required', 'email'],
-            //'company'=> ['required','company'],
+            'security_question' => ['required'],
+            'security_answer' => ['required'],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
-        // Here we will attempt to reset the user's password. If it is successful we
-        // will update the password on an actual user model and persist it to the
-        // database. Otherwise we will parse the error and return the response.
-        $status = Password::reset(
-            $request->only('email', 'password', 'password_confirmation', 'token'),
-            function ($user) use ($request) {
-                $user->forceFill([
-                    'password' => Hash::make($request->password),
-                    'remember_token' => Str::random(60),
-                ])->save();
+        // Récupérer l'utilisateur basé sur le token de réinitialisation
+        $user = \App\Models\User::where('remember_token', $request->token)->first();
+        
+        // Vérifier si l'utilisateur existe et si la réponse à la question de sécurité est correcte
+        if (!$user || $user->security_question_id != $request->security_question || $user->security_answer != $request->security_answer) {
+            return back()
+                ->withErrors(['security_answer' => __('app.security_answer_incorrect')]);
+        }
 
-                event(new PasswordReset($user));
-            }
-        );
+        // Mettre à jour directement le mot de passe de l'utilisateur
+        $user->forceFill([
+            'password' => Hash::make($request->password),
+            'remember_token' => Str::random(60),
+        ])->save();
 
-        // If the password was successfully reset, we will redirect the user back to
-        // the application's home authenticated view. If there is an error we can
-        // redirect them back to where they came from with their error message.
-        return $status == Password::PASSWORD_RESET
-                    ? redirect()->route('login', ['locale' => app()->getLocale()])->with('status', __($status))
-                    : back()->withInput($request->only('email'))
-                            ->withErrors(['email' => __($status)]);
+        event(new PasswordReset($user));
+
+        return redirect()->route('login', ['locale' => app()->getLocale()])
+                ->with('status', __('passwords.reset'));
     }
 }

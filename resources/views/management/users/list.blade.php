@@ -166,6 +166,20 @@
             <h4 class="fs-6 mb-0">{{ __('users.users') }}</h4>
         </div>
         <div class="d-flex align-items-center justify-content-between gap-6">
+            <!-- Bulk Actions Dropdown -->
+            <div class="dropdown">
+                <select id="action" class="form-select" onchange="warnAction()">
+                    <option value="">{{ __('users.bulk_actions') }}</option>
+                    <option value="reset">{{ __('users.reset_filters') }}</option>
+                    <option value="bulkstatus">{{ __('users.bulk_status_change') }}</option>
+                    <option value="bulkeditselect">{{ __('users.bulk_edit') }}</option>
+                    <option value="enable">{{ __('users.enable_all_users') }}</option>
+                    <option value="disable">{{ __('users.disable_all_users') }}</option>
+                    <option value="exportqr">{{ __('users.export_qr_codes') }}</option>
+                    <option value="blocked">{{ __('users.blocked_users_list') }}</option>
+                </select>
+            </div>
+            
             <a href="{{ route('users.export', $locale) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                 <i class="ti ti-file-export fs-4"></i>
                 {{ __('app.export') }}
@@ -297,6 +311,31 @@
                                         <path fill="currentColor" d="M10 11V8l5 4l-5 4v-3H1v-2zm-7.542 4h2.124A8.003 8.003 0 0 0 20 12A8 8 0 0 0 4.582 9H2.458C3.732 4.943 7.522 2 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10c-4.478 0-8.268-2.943-9.542-7" />
                                     </svg>
                                 </a>
+                                @if($user->status == -10)
+                                    <a href="{{ route('users.unlockAccount', [$locale, $user->id]) }}" class="btn icon btn-success" title="Unlock Account">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                                            <path fill="currentColor" d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h2c0-1.66 1.34-3 3-3s3 1.34 3 3v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+                                        </svg>
+                                    </a>
+                                @endif
+                                @if($user->status == 2 || $user->status == 3)
+                                    <a href="{{ route('users.reinitializePassword', [$locale, $user->id]) }}" 
+                                    class="btn icon btn-secondary" 
+                                    title="Reset Password"
+                                    onclick="return confirm('{{ __('auth.confirm_reset_password') }}');">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                                            <path fill="currentColor" d="M12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8s8-3.58 8-8h-2c0 3.31-2.69 6-6 6s-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35C16.17 4.78 14.2 4 12 4z"/>
+                                        </svg>
+                                    </a>
+                                @endif
+                                <a href="{{ route('users.destroy', [$locale, $user->id]) }}" 
+                                   class="btn icon btn-danger" 
+                                   title="Delete"
+                                   onclick="return confirm('{{ __('app.are_you_sure') }}');">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                                        <path fill="currentColor" d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41z"/>
+                                    </svg>
+                                </a>
                                 @if ($user->email || $user->email)
                                 <a href="{{ route('users.sendNotification', [$locale, $user]) }}" class="btn icon btn-primary" title="Send Email">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-mail">
@@ -344,6 +383,25 @@
         </div>
     </section>
 </div>
+
+<!-- Modal de confirmation -->
+<div class="modal fade" id="modal-dialog-confirm" tabindex="-1" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title" id="modal-title">{{ __('app.confirm') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                {{ __('app.are_you_sure') }}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('app.cancel') }}</button>
+                <button type="button" class="btn btn-primary" id="modal-confirm-button" onclick="performAction(document.getElementById('action').value)">{{ __('app.confirm') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
 @endsection
 
 @section('scripts')
@@ -362,5 +420,74 @@
             });
         });
     });
+
+    // Configuration des routes pour les actions en masse
+    const routes = {
+        reset: "{{ route('users.index', ['locale' => $locale, 'is_temporary' => 0]) }}",
+        bulkstatus: "{{ route('users.index', ['locale' => $locale, 'is_temporary' => 0]) }}",
+        bulkeditselect: "{{ route('users.index', ['locale' => $locale, 'is_temporary' => 0]) }}",
+        enable: "{{ route('users.enableAllUsers', ['locale' => $locale]) }}",
+        disable: "{{ route('users.disableAllUsers', ['locale' => $locale]) }}",
+        exportqr: "{{ route('users.exportQrCodeUsers', ['locale' => $locale]) }}",
+        blocked: "{{ route('users.showBlockedUsers', ['locale' => $locale]) }}"
+    };
+
+    function warnAction() {
+        let action = document.getElementById('action');
+        if (action.value == 'reset') {
+            performAction(action.value);
+        }
+        if (action.value == 'bulkstatus') {
+            performAction(action.value);
+        }
+        
+        if (action.value == 'bulkeditselect') {
+            performAction(action.value);
+        }
+
+        if (action.value == 'blocked') {
+            performAction(action.value);
+        }
+        
+        if (action.value == 'enable') {
+            $('#modal-dialog-confirm').modal('show');
+            document.getElementById('modal-title').innerHTML = "{{ __('users.enable_all_users') }}";
+            document.getElementById('modal-body').innerHTML = "{{ __('users.confirm_enable_all_users') }}";
+            document.getElementById('modal-confirm-button').innerHTML = "{{ __('users.enable') }}";
+            document.getElementById('modal-confirm-button').classList.remove('btn-primary');
+            document.getElementById('modal-confirm-button').classList.add('btn-success');
+        }
+        if (action.value == 'disable') {
+            $('#modal-dialog-confirm').modal('show');
+            document.getElementById('modal-title').innerHTML = "{{ __('users.disable_all_users') }}";
+            document.getElementById('modal-body').innerHTML = "{{ __('users.confirm_disable_all_users') }}";
+            document.getElementById('modal-confirm-button').innerHTML = "{{ __('users.disable') }}";
+            document.getElementById('modal-confirm-button').classList.remove('btn-primary');
+            document.getElementById('modal-confirm-button').classList.add('btn-success');
+        }
+        if (action.value == 'exportqr') {
+            $('#modal-dialog-confirm').modal('show');
+            document.getElementById('modal-title').innerHTML = "{{ __('users.export_qr_codes') }}";
+            document.getElementById('modal-body').innerHTML = "{{ __('users.export_qr_codes_warning') }}";
+            document.getElementById('modal-confirm-button').innerHTML = "{{ __('users.download') }}";
+            document.getElementById('modal-confirm-button').classList.remove('btn-success');
+            document.getElementById('modal-confirm-button').classList.add('btn-primary');
+        }
+    }
+
+    function performAction(val) {
+        let action = document.getElementById('action');
+        if (routes[val]) {
+            window.location.replace(routes[val]);
+        }
+        
+        if (action.value == 'enable' || action.value == 'disable' || action.value == 'exportqr') {
+            $('#modal-dialog-confirm').modal('hide');
+            if (routes[action.value]) {
+                window.location.replace(routes[action.value]);
+            }
+            action.value = "";
+        }
+    }
 </script>
 @endsection

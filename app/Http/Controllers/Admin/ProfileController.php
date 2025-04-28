@@ -144,4 +144,22 @@ class ProfileController extends Controller
             'user' => $request->user(),
         ]);
     }
+
+    public function update_password(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'current_password' => ['required', 'current_password'],
+            'password' => ['required', 'confirmed', 'min:8'],
+        ]);
+        // Validate current password
+        if (!Hash::check($request->current_password, $request->user()->password)) {
+            return back()->withErrors(['current_password' => __('The provided password does not match your current password.'),
+            ])->withInput();
+        }
+        $user = $request->user();
+        $user->password = Hash::make($request->password);
+        $user->save();
+        return Redirect::route('profile.update-password')->with('status', 'password-updated');
+    }
+    
 }

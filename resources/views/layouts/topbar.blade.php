@@ -64,6 +64,8 @@
                 </li>
               @endif
             @endforeach
+
+            
             <!-- ------------------------------- -->
             <!-- start language Dropdown -->
             <!-- ------------------------------- -->
@@ -126,6 +128,24 @@
                         </a>
                       @endif
                     @endforeach
+                    <a href="{{route('users.showChangeSecurityQuestion',[$locale, 'id' => Auth::user()->id])}}" class="py-8 px-7 mt-8 d-flex align-items-center">
+                      <span class="d-flex align-items-center justify-content-center bg-info-subtle rounded p-6 fs-7 text-info">
+                        <iconify-icon icon="$menus_icon['security_question']"></iconify-icon>
+                      </span>
+                      <div class="w-75 d-inline-block v-middle ps-3">
+                        <h6 class="mb-1 fs-3 lh-base">{{ __("menus.security_question") }}</h6>
+                        <span class="fs-2 d-block text-body-secondary">{{ __("menus.user_account") }}</span>
+                      </div>
+                    </a>
+                    <a href="{{route('users.viewQr',[$locale, 'id' => Auth::user()->id])}}" class="py-8 px-7 mt-8 d-flex align-items-center">
+                      <span class="d-flex align-items-center justify-content-center bg-info-subtle rounded p-6 fs-7 text-info">
+                        <iconify-icon icon="$menus_icon['my_qr_code']"></iconify-icon>
+                      </span>
+                      <div class="w-75 d-inline-block v-middle ps-3">
+                        <h6 class="mb-1 fs-3 lh-base">{{ __("menus.my_qr_code") }}</h6>
+                        <span class="fs-2 d-block text-body-secondary">{{ __("menus.user_account") }}</span>
+                      </div>
+                    </a>
                   </div>
                   <div class="d-grid py-4 px-7 pt-8">
                     <a href="{{ $menus_top['logout'] }}" class="btn btn-info">{{ __("menus.logout") }}</a>
@@ -280,6 +300,7 @@
                       @endif
                     @endforeach
                   </div>
+                
                   <div class="d-grid py-4 px-7 pt-8">
                     <a href="{{ $menus_top['logout'] }}" class="btn btn-info">{{ __("menus.logout") }}</a>
                   </div>

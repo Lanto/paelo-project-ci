@@ -9,6 +9,7 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
+use App\Http\Controllers\Auth\ContactFormController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['guest'])->group(function () {
@@ -31,11 +32,17 @@ Route::middleware(['guest'])->group(function () {
     Route::post('/{locale}/forgot-password', [PasswordResetLinkController::class, 'store'])
         ->name('password.email');
 
-    Route::get('/reset-password/{token}', [NewPasswordController::class, 'create'])
+    Route::get('/{locale}/reset-password/{token}', [NewPasswordController::class, 'create'])
         ->name('password.reset');
 
     Route::post('/{locale}/reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
+
+    Route::get('/{locale}/contact/create', [ContactFormController::class, 'create'])
+        ->name('contact.create');
+
+    Route::post('/{locale}/contact/store', [ContactFormController::class, 'store'])
+        ->name('contact.store');
 });
 
 Route::middleware('auth', 'access')->group(function () {

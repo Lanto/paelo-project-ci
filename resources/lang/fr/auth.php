@@ -23,5 +23,26 @@ return [
     'remember_me' => 'Se souvenir de moi',
     'forgot_your_password' => 'Mot de passe oublié ?',
     'or' => 'OU',
-    'log_in' => 'Connexion'
+    'log_in' => 'Connexion',
+    'account_locked' => 'Votre compte a été bloqué suite à trop de tentatives de connexion échouées. Veuillez contacter un administrateur pour débloquer votre compte.',
+    'account_locked_after_attempts' => 'Votre compte a été bloqué suite à 3 tentatives de connexion échouées. Veuillez contacter un administrateur pour débloquer votre compte.',
+    'failed_two_attempts_left' => 'Identifiants incorrects. Attention ! Il vous reste deux tentatives de connexion.',
+    'failed_one_attempt_left' => 'Identifiants incorrects. Attention ! Il vous reste une dernière tentative de connexion avant que votre compte ne soit bloqué.',
+    'i_am_blocked' => 'Je suis bloqué',
+
+    // Unblock account translations
+    'unblock_account' => 'Débloquer Compte',
+    'unblock_account_instructions' => 'Veuillez entrer votre entreprise et votre nom d\'utilisateur pour recevoir un code de déblocage par email.',
+    'send_unblock_code' => 'Envoyer le Code de Déblocage',
+    'unblock_code' => 'Code de Déblocage',
+    'verify_code' => 'Vérifier le Code',
+    'back_to_login' => 'Retour à la Connexion',
+    'select_company' => 'Sélectionnez votre entreprise',
+    'user_not_found' => 'Utilisateur non trouvé. Veuillez vérifier votre entreprise et votre nom d\'utilisateur.',
+    'account_not_locked' => 'Ce compte n\'est pas bloqué.',
+    'unblock_code_sent' => 'Un code de déblocage a été envoyé à votre adresse email. Veuillez vérifier votre boîte de réception.',
+    'no_email_found' => 'Aucune adresse email trouvée pour ce compte. Veuillez contacter un administrateur.',
+    'invalid_unblock_code' => 'Code de déblocage invalide. Veuillez réessayer.',
+    'unblock_code_expired' => 'Le code de déblocage a expiré. Veuillez en demander un nouveau.',
+    'account_unblocked_password_sent' => 'Félicitations ! Votre compte a été débloqué avec succès. Un nouveau mot de passe temporaire vient d\'être envoyé à votre adresse email. Veuillez consulter votre boîte de réception et utiliser ce mot de passe pour vous connecter.',
 ];

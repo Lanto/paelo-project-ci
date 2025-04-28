@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use App\Models\User;
 
 class LoginRequest extends FormRequest
 {
@@ -45,11 +46,66 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+        // Vérifier si l'utilisateur existe
+        $user = User::where($this->inputType, $this->input($this->inputType))->first();
+        
+        // Vérifier si l'utilisateur est inactif (status = 0)
+        if ($user && $user->status == 0) {
+            throw ValidationException::withMessages([
+                'status' => 'Attention: Your company has temporarily stopped your connection to PAELO, please contact your supervisor for more information. Thank you !'
+            ])->redirectTo(route('login', ['locale' => app()->getLocale()]));
+        }
+        
+        // Vérifier si l'utilisateur est bloqué
+        if ($user && $user->status == -10) {
+            throw ValidationException::withMessages([
+                'password' => __('auth.account_locked'),
+            ]);
+        }
+
         if (!Auth::attempt($this->only($this->inputType, 'password'), $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
+            
+            // Ajouter une tentative échouée et bloquer le compte après 3 échecs
+            if ($user) {
+                $user->failed_logins = ($user->failed_logins ?? 0) + 1;
+                
+                // Bloquer le compte après 3 tentatives échouées
+                if ($user->failed_logins >= 3) {
+                    $user->status = -10; // Status de compte bloqué
+                }
+                
+                $user->save();
+                
+                // Si le compte vient d'être bloqué, afficher un message spécifique
+                if ($user->status == -10) {
+                    throw ValidationException::withMessages([
+                        'password' => __('auth.account_locked_after_attempts'),
+                    ]);
+                }
+                
+                // Messages personnalisés selon le nombre de tentatives
+                switch ($user->failed_logins) {
+                    case 1:
+                        throw ValidationException::withMessages([
+                            'password' => __('auth.failed_two_attempts_left'),
+                        ]);
+                        break;
+                    case 2:
+                        throw ValidationException::withMessages([
+                            'password' => __('auth.failed_one_attempt_left'),
+                        ]);
+                        break;
+                    default:
+                        throw ValidationException::withMessages([
+                            'password' => trans('auth.failed'),
+                        ]);
+                        break;
+                }
+            }
 
             throw ValidationException::withMessages([
-                $this->inputType => trans('auth.failed'),
+                'password' => trans('auth.failed'),
             ]);
         }
 
@@ -61,6 +117,10 @@ class LoginRequest extends FormRequest
                 'company_id' => __('The selected company does not match your account.'),
             ]);
         }
+
+        // Réinitialiser les tentatives échouées après une connexion réussie
+        $user->failed_logins = 0;
+        $user->save();
 
         RateLimiter::clear($this->throttleKey());
     }

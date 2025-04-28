@@ -185,6 +185,18 @@ class AdminController extends Controller
         $in_progress_training = 0;
         $all_done_category = 0;
         $all_done_training = 0;
+
+        //qr code
+        $user = auth()->user();
+        $qrCode = $user->userQr($locale, $user->id);        
+        $qrCode->saveToFile(public_path('qr-code.png'));
+        $user = auth()->user();
+        $result = $user->userQr($locale, $user->id);        
+        $result->saveToFile(public_path('qr-code.png'));
+
+        $qrCode = $result->getDataUri();
+
+    
         
         $data = compact(
             'categories', 
@@ -205,7 +217,8 @@ class AdminController extends Controller
             'external_presentiel',
             'online_reading_procedures',
             'interactive_apprentice_booklet',
-            'training_catalogs'
+            'training_catalogs',
+            'qrCode'
         );
         return view('admin.dashboard', $data);
     }
@@ -225,4 +238,5 @@ class AdminController extends Controller
     {
         return view('admin.report');
     }
+
 }

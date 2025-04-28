@@ -105,5 +105,31 @@ return [
     "user_information" => "Informations sur l'utilisateur",
     "send_notification" => "Envoyer une notification",
     "send" => "Envoyer",
-    "notification_type" => "Type de notification"
+    "notification_type" => "Type de notification",
+
+// Bulk actions
+    "bulk_actions" => "Actions groupées",
+    "reset_filters" => "Réinitialiser les filtres",
+    "bulk_status_change" => "Changer le statut en masse",
+    "bulk_edit" => "Édition en masse",
+    "enable_all_users" => "Activer tous les utilisateurs",
+    "disable_all_users" => "Désactiver tous les utilisateurs",
+    "export_qr_codes" => "Exporter les codes QR",
+    "blocked_users_list" => "Liste des utilisateurs bloqués",
+    "confirm_enable_all_users" => "Êtes-vous sûr de vouloir activer tous les utilisateurs ?",
+    "confirm_disable_all_users" => "Êtes-vous sûr de vouloir désactiver tous les autres utilisateurs ?",
+    "export_qr_codes_warning" => "En fonction du nombre d'utilisateurs, cela peut prendre un certain temps !",
+    "enable" => "Activer",
+    "disable" => "Désactiver",
+    "download" => "Télécharger",
+
+// Blocked users view
+    "blocked_users_description" => "Liste des utilisateurs dont le compte a été bloqué suite à trop de tentatives de connexion échouées.",
+    "back_to_users" => "Retour à la liste des utilisateurs",
+    "failed_logins" => "Tentatives échouées",
+
+// Bulk actions messages
+    "all_users_enabled" => ":count utilisateurs ont été activés avec succès.",
+    "all_users_disabled" => ":count utilisateurs ont été désactivés avec succès.",
+    "export_qrcodes_success" => "Les QR codes ont été exportés avec succès.",
 ];

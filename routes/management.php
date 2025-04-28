@@ -32,8 +32,8 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/edit/{id}', [UserController::class, 'edit'])->name('users.edit');
         Route::get('/management/users/create', [UserController::class, 'create'])->name('users.create');
         Route::post('/management/users/save', [UserController::class, 'store'])->name('users.store');
-        Route::put('/management/users/{id}', [UserController::class, 'update'])->name('users.update');
-        Route::delete('/management/users/{id}', [UserController::class, 'destroy'])->name('users.destroy');
+        Route::put('/management/users/update/{id}', [UserController::class, 'update'])->name('users.update');
+        Route::get('/management/users/destroy/{id}', [UserController::class, 'destroy'])->name('users.destroy');
         Route::get('/management/users/select/{role}/{userID}/{userTrainingID}', [UserController::class, 'select'])->name('users.select');
         Route::post('/management/users/save-select/{role}/{userID}/{userTrainingID}', [UserController::class, 'saveSelect'])->name('users.saveSelect');
         Route::delete('/management/users/delete-supervisor-instructor/{role}/{user_id}/{user_training_id}', [UserController::class, 'deleteSupervisorInstructor'])->name('users.delete-supervisor-instructor');
@@ -42,6 +42,19 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/send-notification/{user}', [UserController::class, 'sendNotification'])->name('users.sendNotification');
         Route::post('/management/users/notify/{user}', [UserController::class, 'notify'])->name('users.notify');
         Route::post('/management/users/documents/{user}', [UserController::class, 'ExternalTrainingFolder'])->name('users.ExternalTrainingFolder');
+        Route::get('/management/users/view-qr/{id}', [UserController::class, 'viewQr'])->name('users.viewQr');
+        Route::get('/management/users/download-qr/{id}', [UserController::class, 'downloadQrCode'])->name('users.downloadQrCode');
+        Route::get('/management/users/change-security-question/{id}', [UserController::class, 'showChangeSecurityQuestion'])->name('users.showChangeSecurityQuestion');
+        Route::post('/management/users/update-security-question/{id}', [UserController::class, 'updateSecurityQuestion'])->name('users.updateSecurityQuestion');
+        Route::get('/management/users/unlock-account/{user_id}', [UserController::class, 'unlockAccount'])->name('users.unlockAccount');
+        Route::get('/management/users/reinitialize-password/{id}', [UserController::class, 'reinitializePassword'])->name('users.reinitializePassword');
+        Route::get('/management/users/unblock-account/{user_id}', [UserController::class, 'unblockAccount'])->name('users.unblockAccount');
+        Route::get('/management/users/unblock-account/request', [UserController::class, 'requestUnblockCode'])->name('users.requestUnblockCode');
+        Route::get('/management/users/show-unblock-form', [UserController::class, 'showUnblockForm'])->name('users.showUnblockForm');
+        Route::get('/management/users/blocked-users', [UserController::class, 'showBlockedUsers'])->name('users.showBlockedUsers');
+        Route::get('/management/users/export-qrcodes', [UserController::class, 'exportQrCodeUsers'])->name('users.exportQrCodeUsers');
+        Route::get('/management/users/enable-all', [UserController::class, 'enableAllUsers'])->name('users.enableAllUsers');
+        Route::get('/management/users/disable-all', [UserController::class, 'disableAllUsers'])->name('users.disableAllUsers');
     });
 
 

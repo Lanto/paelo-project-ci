@@ -6,6 +6,54 @@
         margin-top: -30px;
         text-align: end;
     }
+    
+    /* Style pour le bouton de visibilité du mot de passe */
+    .input-group {
+        display: flex;
+        width: 100%;
+    }
+    
+    .input-group .form-control {
+        border-top-right-radius: 0;
+        border-bottom-right-radius: 0;
+    }
+    
+    .input-group-append {
+        display: flex;
+    }
+    
+    .toggle-password {
+        height: 38px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 2px;
+        border-top-left-radius: 0;
+        border-bottom-left-radius: 0;
+        border-color: #ced4da;
+        background-color: #f8f9fa;
+    }
+    
+    .toggle-password:hover {
+        background-color: #e9ecef;
+    }
+    
+    .toggle-password i {
+        width: 16px;
+        height: 16px;
+    }
+    
+    /* Style pour les messages d'erreur */
+    .error-message-red {
+        color: #ff0000 !important;
+        font-weight: bold !important;
+        font-size: 14px !important;
+    }
+    
+    .error-message-red li {
+        color: #ff0000 !important;
+        font-weight: bold !important;
+    }
 </style>
 <div class="card-body">
     <div id="login-langue" class="dropdown nav-icon-hover-bg dark">
@@ -30,6 +78,20 @@
         <img src="{{url('assets/images/favicon.svg')}}" height="100" class='mb-3'>
         <h3>{{ __('auth.login') }}</h3>
     </div>
+    
+    @if($errors->has('status'))
+    <div class="alert alert-warning text-center mb-4" style="font-weight: bold; color: #000;">
+        {{ $errors->first('status') }}
+    </div>
+    @endif
+    
+    @if(session('success'))
+    <div class="alert alert-success text-center mb-4" style="font-weight: bold; color: #115e39; background-color: #d4edda; border-color: #c3e6cb; padding: 15px; border-radius: 5px;">
+        <i data-feather="check-circle" style="width: 24px; height: 24px; margin-right: 10px; vertical-align: middle;"></i>
+        {{ session('success') }}
+    </div>
+    @endif
+    
     <x-auth-session-status class="mb-3" :status="session('status')" />
 
     <form method="POST" action="{{ route('login', ['locale' => app()->getLocale()]) }}">
@@ -57,8 +119,9 @@
                 <x-input-label for="input_type" :value="__('auth.email_or_username')" />
                 <x-text-input id="input_type" class="block mt-1 w-full form-control" type="text" name="input_type" :value="old('input_type')" required autofocus autocomplete="username" />
                 <x-input-error :messages="$errors->get('email')" class="mt-2 form-control" />
-                <x-input-error :messages="$errors->get('username')" class="mt-2 form-control" />
+                
             </div>
+            <x-input-error :messages="$errors->get('username')" class="mt-2 form-control text-danger" />
         </div>
 
         <!-- Password -->
@@ -68,15 +131,57 @@
                     <i data-feather="lock"></i>
                 </div>
                 <x-input-label for="password" :value="__('auth.password')" />
-                <x-text-input id="password" class="block mt-1 w-full form-control" type="password" name="password" required autocomplete="current-password" />
-                <x-input-error :messages="$errors->get('password')" class="mt-2 form-control" />
+                <div class="input-group">
+                    <x-text-input id="password" class="block mt-1 w-full form-control" type="password" name="password" required autocomplete="current-password" />
+                    <div class="input-group-append" style="margin-top: 3px;">
+                        <button class="btn toggle-password" type="button" data-target="password" aria-label="Toggle password visibility">
+                            <i data-feather="eye"></i>
+                        </button>
+                    </div>
+                </div>
+                
             </div>
+            @if($errors->has('password') && !(strpos($errors->first('password'), 'account has been locked') !== false || strpos($errors->first('password'), 'compte a été bloqué') !== false))
+                <div class="mt-2 error-message-red">{{ $errors->first('password') }}</div>
+            @endif
         </div>
 
-        <div class="flex items-center justify-end mt-3">
+        <!-- Account Locked Error Message avec le bouton "Je suis bloqué" -->
+        @if($errors->has('password') && (strpos($errors->first('password'), 'account has been locked') !== false || strpos($errors->first('password'), 'compte a été bloqué') !== false))
+        <div class="alert alert-danger text-center mt-4 mb-4" style="font-weight: bold; color: #fff;">
+            {{ $errors->first('password') }}
+            
+            <div class="mt-3">
+                <a href="{{ route('unblock.account', ['locale' => app()->getLocale()]) }}" class="btn btn-light">
+                    <i data-feather="alert-circle"></i> {{ __('auth.i_am_blocked') }}
+                </a>
+            </div>
+        </div>
+        @endif
+        
+
+        <div class="text-center">
             @if (Route::has('password.request'))
+            <span class="text-center" style=" color: red; font-weight: bold;">
+                {{ __('auth.forgot_your_password', [
+                    'forgot' => '<a href="' . route('password.request', ['locale' => app()->getLocale()]) . '">' . __('auth.click_here') . '</a>'
+                ]) }}
+            </span>
             <a class="underline text-sm text-gray-600 text-gray-400 hover:text-gray-900 hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-800" href="{{ route('password.request', ['locale' => app()->getLocale()]) }}">
-                {{ __('auth.forgot_your_password') }}
+                {{ __('auth.click_here') }}
+            </a>
+            @endif
+        </div>
+
+        <div class="text-center">
+            @if (Route::has('password.request'))
+            <span class="text-center" style="color: red; font-weight: bold;">
+                {{ __('auth.having_issues', [
+                    'forgot' => '<a href="' . route('password.request', ['locale' => app()->getLocale()]) . '">' . __('auth.click_here') . '</a>'
+                ]) }}
+            </span>
+            <a class="underline text-sm text-gray-600 text-gray-400 hover:text-gray-900 hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-800" href="{{ route('contact.create', ['locale' => app()->getLocale()]) }}">
+                {{ __('auth.click_here_contact') }}
             </a>
             @endif
         </div>
@@ -99,7 +204,7 @@
     </form>
 </div>
 
-<div class="divider">
+{{-- <div class="divider">
     <div class="divider-text">{{ __('auth.or') }}</div>
 </div>
 <div class="row px-4 pb-3">
@@ -109,5 +214,33 @@
     <div class="col-sm-6">
         <button class="btn btn-block mb-2 btn-secondary"><i data-feather="linkedin"></i> Linkedin</button>
     </div>
-</div>
+</div> --}}
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // Initialiser les boutons pour afficher/masquer le mot de passe
+        const toggleButtons = document.querySelectorAll('.toggle-password');
+        
+        toggleButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                const targetId = this.getAttribute('data-target');
+                const passwordInput = document.getElementById(targetId);
+                
+                // Changer le type de l'input
+                if (passwordInput.type === 'password') {
+                    passwordInput.type = 'text';
+                    this.innerHTML = '<i data-feather="eye-off"></i>';
+                } else {
+                    passwordInput.type = 'password';
+                    this.innerHTML = '<i data-feather="eye"></i>';
+                }
+                
+                // Réinitialiser les icônes Feather
+                if (typeof feather !== 'undefined') {
+                    feather.replace();
+                }
+            });
+        });
+    });
+</script>
 @endsection

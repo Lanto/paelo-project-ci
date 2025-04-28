@@ -1,4 +1,4 @@
-<?php 
+<?php
 
 // lang/en/message.php
 
@@ -90,4 +90,6 @@ return [
     "confirmation_archive_training" => "Are you sure you want to archive this training ? By confirming, the training will be archived and will no longer be available for use.",
     "confirmation_unarchive_training" => "Are you sure you want to unarchive this training ?",
     "update_history" => "Update History",
+    "no_permission" => "You do not have permission to perform this action.",
+    "account_unlocked" => "The user account has been successfully unlocked."
 ];

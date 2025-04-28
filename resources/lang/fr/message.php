@@ -58,4 +58,6 @@ return [
     "tutorial_video" => "Guide vidéo",
     "no_tutorial_video" => "Aucun guide vidéo",
     "skip" => "Passer",
+    "no_permission" => "Vous n'avez pas les autorisations nécessaires pour effectuer cette action.",
+    "account_unlocked" => "Le compte utilisateur a été débloqué avec succès."
 ];

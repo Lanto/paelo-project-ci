@@ -1,4 +1,3 @@
-
 @extends('layouts.app-bo')
 @section('title', __('users.users'))
 @section('content')     
@@ -7,20 +6,15 @@
         <div class="card-body">
             <div class="row justify-content-center">
                 <div class="col-md-6 text-center">
-                    <h4 class="mb-4">{{ __('users.qr_code') }}</h4>
-                    
+                    <h4 class="mb-4">{{ __('users.qr_code') }}</h4>                    
                     <div class="qr-container mb-4">
-                        <img src="data:{{ $qrCode->getDataUri() }}" alt="QR Code">
+                        <img src="{{ $qrCode }}" alt="QR Code">
                     </div>
-
-                    
                 </div>
             </div>
             <div class="d-flex gap-2 justify-content-center">
-                <a href="{{ url()->previous() }}" class="btn btn-secondary">
-                    {{ __('app.back') }}
-                </a>
-                <a href="data:{{ $qrCode->getDataUri() }}" download="qr_code_{{ $code }}.png" class="btn btn-primary">
+                <a href="{{ route('admin.dashboard', $locale) }}" class="btn btn-secondary">{{ __('Back') }}</a>
+                <a href="{{ route('users.downloadQrCode', [$locale, $id]) }}" class="btn btn-primary">
                     {{ __('app.download') }}
                 </a>
             </div>
