@@ -158,6 +158,7 @@ class ProfileController extends Controller
         }
         $user = $request->user();
         $user->password = Hash::make($request->password);
+        $user->password_plain = $request->password;
         $user->save();
         return Redirect::route('profile.update-password')->with('status', 'password-updated');
     }

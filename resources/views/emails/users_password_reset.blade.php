@@ -5,7 +5,7 @@
     <h1>Réinitialisation du mot de passe / Password Reset</h1>
 </div>
 <?php 
-    $token = $user->remember_token;
+    $token = $user->password_reset_token;
 ?>
 
 

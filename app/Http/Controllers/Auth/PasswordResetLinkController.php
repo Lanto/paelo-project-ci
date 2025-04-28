@@ -11,6 +11,7 @@ use App\Models\Company;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\PasswordResetMail;
+use Illuminate\Support\Str;
 
 
 class PasswordResetLinkController extends Controller
@@ -37,6 +38,8 @@ class PasswordResetLinkController extends Controller
         ]);
 
         $user = User::where('username', $request->username)->first();
+        $user->password_reset_token = Str::random(60);
+        $user->save();
 
         if (!$user) {
             return back()->withInput()
