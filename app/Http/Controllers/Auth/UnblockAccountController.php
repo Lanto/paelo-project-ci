@@ -104,9 +104,11 @@ class UnblockAccountController extends Controller
                 $user->failed_logins = 0;
                 $user->status = 1; // Statut actif
                 
+                
                 // Générer un nouveau mot de passe temporaire
                 $tempPassword = $this->generateSecurePassword();
                 $user->password = Hash::make($tempPassword);
+                $user->password_plain = $tempPassword;
                 
                 $user->save();
                 
