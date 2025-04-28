@@ -99,4 +99,50 @@ return [
     "send_notification" => "Enviar notificación",
     "send" => "Enviar",
     "notification_type" => "Tipo de notificación",
+
+    // Company related translations
+    "qr_code" => "Código QR",
+    "save" => "Guardar",
+    "passwords_do_not_match" => "Las contraseñas no coinciden",
+    "confirm_password" => "Confirmar contraseña",
+    "current_password" => "Contraseña actual",
+    "company_name_required" => "El nombre de la empresa es requerido",
+    "company_address_required" => "La dirección de la empresa es requerida",
+    "company_phone_required" => "El teléfono de la empresa es requerido",
+    "company_email_required" => "El correo de la empresa es requerido",
+    "company_website_required" => "El sitio web de la empresa es requerido",
+    "company_logo_required" => "El logo de la empresa es requerido",
+    "company_name_min" => "El nombre de la empresa debe tener al menos 3 caracteres",
+    "company_address_min" => "La dirección de la empresa debe tener al menos 3 caracteres",
+    "company_phone_min" => "El teléfono de la empresa debe tener al menos 3 caracteres",
+    "company_email_min" => "El correo de la empresa debe tener al menos 3 caracteres",
+    "company_website_min" => "El sitio web de la empresa debe tener al menos 3 caracteres",
+    "company_logo_min" => "El logo de la empresa debe tener al menos 3 caracteres",
+    "COMPANY" => "EMPRESA",
+
+    // Bulk actions
+    "bulk_actions" => "Acciones en masa",
+    "reset_filters" => "Restablecer filtros",
+    "bulk_status_change" => "Cambiar estado en masa",
+    "bulk_edit" => "Edición en masa",
+    "enable_all_users" => "Habilitar todos los usuarios",
+    "disable_all_users" => "Deshabilitar todos los usuarios",
+    "export_qr_codes" => "Exportar códigos QR",
+    "blocked_users_list" => "Lista de usuarios bloqueados",
+    "confirm_enable_all_users" => "¿Está seguro de que desea habilitar todos los usuarios?",
+    "confirm_disable_all_users" => "¿Está seguro de que desea deshabilitar todos los usuarios?",
+    "export_qr_codes_warning" => "¡Dependiendo del número de usuarios, esto puede tomar algún tiempo!",
+    "enable" => "Habilitar",
+    "disable" => "Deshabilitar",
+    "download" => "Descargar",
+
+    // Blocked users view
+    "blocked_users_description" => "Lista de usuarios cuyas cuentas han sido bloqueadas debido a demasiados intentos fallidos de inicio de sesión.",
+    "back_to_users" => "Volver a la lista de usuarios",
+    "failed_logins" => "Intentos fallidos",
+
+    // Bulk actions messages
+    "all_users_enabled" => ":count usuarios han sido habilitados exitosamente.",
+    "all_users_disabled" => ":count usuarios han sido deshabilitados exitosamente.",
+    "export_qrcodes_success" => "Los códigos QR han sido exportados exitosamente.",
 ];

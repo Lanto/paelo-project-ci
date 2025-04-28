@@ -1,6 +1,6 @@
 <?php
 
-// lang/en/users.php
+// lang/fr/users.php
 return [
     "users" => "Utilisateurs",
     "actions" => "Actions",

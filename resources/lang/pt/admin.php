@@ -1,0 +1,67 @@
+<?php 
+
+// lang/pt/admin.php
+
+return [
+    "user_field_management" => "Gerenciamento de campos de usuário",
+    "training_field_management" => "Gerenciamento de campos de formação",
+    "video_preferences" => "Preferências de vídeo",
+    "training_demand_preferences" => "Preferências de solicitação de formação",
+    "preference_for_temporary_profiles" => "Preferência para perfis temporários",
+    "visible_fields" => "Campos visíveis",
+    "task_video_options" => "Opções de vídeo de tarefa",
+    "training_demand_options" => "Opções de solicitação de formação",
+    "temporary_profil" => "Perfil temporário",
+    "field" => "Campo",
+    "visible_in_supervisor_dashboard" => "Visível no painel do supervisor",
+    "visible_in_total_information_grid" => "Visível na grade de informações totais",
+    "visible_in_users_grid" => "Visível na grade de usuários",
+    "visible_in_results_page" => "Visível na página de resultados",
+
+    "fname" => "Nome",
+    "lname" => "Sobrenome",
+    "username" => "Nome de usuário",
+    "status" => "Status",
+    "email" => "E-mail corporativo",
+    "email2" => "E-mail pessoal",
+    "uid" => "ID de matrícula",
+    "lang" => "Idioma",
+    "department_id" => "Departamento",
+    "work_id" => "Emprego",
+    "sex" => "Sexo",
+    "datestart" => "Data de início",
+    "datestop" => "Data de término",
+    "subdepartment_id" => "Subdepartamento",
+    "employer_id" => "Empregador",
+    "location_id" => "Divisão-Localização",
+    "minority" => "Minoria visível",
+    "job_status" => "Status do emprego",
+    "role" => "Função",
+    "dateofbirth" => "Data de nascimento",
+    "person_id" => "ID da pessoa",
+    "company_id" => "ID da empresa",
+    "section_id" => "Seção",
+    "team_id" => "Equipe",
+    "company_id" => "Empresa",
+    "place_of_birth_id" => "Local de nascimento",
+    "employe_category_id" => "Categoria de funcionário",
+    "is_lockout_resp" => "Pessoa responsável pelo gerenciamento de bloqueios",
+    "is_procedure_resp" => "Pessoa responsável pelo procedimento",
+
+    "visible_in_view_edit_trainings" => "Visível em ver/editar formações",
+    "visible_in_results_page" => "Visível na página de resultados",
+    "visible_in_supervisor_dashboard" => "Visível no painel do supervisor",
+    "visible_in_training_folder" => "Visível na pasta de formação",
+    "equipement_id" => "Equipamento",
+
+    "restrict_video_fast_forward" => "Restringir avanço rápido do vídeo",
+    "video_watching_reminder" => "Lembrete de visualização de vídeo (Tempo em minutos - Selecione 0 para desativar)",
+
+    "require_the_team_before_submitting_a_demand" => "Exigir a equipe antes de enviar uma solicitação",
+    "require_the_division_location_before_selecting_a_user" => "Exigir a Divisão/Localização antes de selecionar um usuário",
+
+    "go_through_2_stages_authorization_approval" => "Passar por 2 etapas: autorização/aprovação",
+    "directly_approved_profile" => "Perfil aprovado diretamente",
+
+    "are_you_still_watching_this_video" => "Você ainda está assistindo este vídeo?",
+]; 

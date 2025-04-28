@@ -1,20 +1,76 @@
 <?php
 
 return [
+    'create_lockout' => 'Crear consignación',
+    'lockout_configuration' => 'Configuración de consignación',
+    'lockout_filename' => 'Ficha de consignación',
+    'select_location' => 'Seleccionar ubicación',
+    'select_user' => 'Seleccionar usuario',
+
     'table' => [
         'id' => 'FCH',
-        'equipment_id' => 'Fiche équipement',
-        'equipment_description' => 'Eq. Description',
-        'equipment_localisation' => 'Eq. Localisation',
-        'title' => 'Titre',
-        'state' => 'Etat',
-        'created_at' => 'Créé',
-        'lieu_division' => 'Lieu-Division',
-        'department' => 'Département',
-        'sub_department' => 'Sous departement',
-        'created_by' => 'Créer par',
+        'equipment_id' => 'Ficha de equipo',
+        'equipment_description' => 'Descripción Eq.',
+        'equipment_localisation' => 'Localización Eq.',
+        'title' => 'Título',
+        'state' => 'Estado',
+        'created_at' => 'Creado',
+        'lieu_division' => 'Ubicación/División',
+        'department' => 'Departamento',
+        'sub_department' => 'Subdepartamento',
+        'created_by' => 'Creado por',
+        'code' => 'Código',
+        'version' => 'Versión',
+        'location' => 'Ubicación',
+        'status' => 'Estado',
+        'equipment_location' => 'Localización del equipo',
     ],
+
+    'form' => [
+        'label' => [
+            'equipment_id' => 'Ficha de equipo',
+            'equipment_description' => 'Descripción del equipo',
+            'equipment_location' => 'Localización del equipo',
+            'equipment_image' => 'Imagen',
+            'code' => 'Código',
+            'version' => 'Versión',
+            'title' => 'Título',
+            'department' => 'Departamento',
+            'sub_department' => 'Subdepartamento',
+            'location' => 'Ubicación',
+        ],
+    ],
+
     'links' => [
-        'blank_lockout_sheet' => 'Fiche de consignation vierge',
-    ]
+        'blank_lockout_sheet' => 'Ficha de consignación en blanco',
+    ],
+
+    'sections' => [
+        'header' => 'Encabezado',
+        'control' => 'Control',
+        'required_equipment' => 'Equipo requerido',
+        'business' => 'Oficio',
+        'preparation_shutdown' => 'Preparación y cierre',
+        'lockout' => 'Consignación',
+        'release' => 'Desconsignación',
+        'deficiencies' => 'Deficiencias',
+    ],
+
+    'status' => [
+        'draft' => 'Borrador',
+        'writed' => 'En redacción',
+        'verified' => 'Verificado',
+        'approved' => 'Aprobado',
+        'in_verification' => 'En verificación',
+    ],
+
+    'message' => [
+        'delete_lockout_success' => 'Consignación eliminada con éxito',
+        'create_lockout_success' => 'Consignación creada con éxito',
+        'update_lockout_success' => 'Consignación modificada con éxito',
+        'add_note_success' => 'Nota agregada con éxito',
+        'delete_note_success' => 'Nota eliminada con éxito',
+        'add_trade_success' => 'Oficio agregado con éxito',
+        'delete_trade_success' => 'Oficio eliminado con éxito',
+    ],
 ];
