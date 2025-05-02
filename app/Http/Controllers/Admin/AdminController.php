@@ -196,6 +196,16 @@ class AdminController extends Controller
 
         $qrCode = $result->getDataUri();
 
+        $company = auth()->user()->company;
+        
+        $mdp = $user->username . '-' . 
+               str_replace(' ', '_', $company->name) . '_' . 
+               str_replace(' ', '_', $user->fname) . '_' . 
+               str_replace(' ', '_', $user->lname);
+
+        // Create second password string from user name only
+        $mdp2 = str_replace(' ', '_', $user->lname) . '_' . 
+                str_replace(' ', '_', $user->fname);
     
         
         $data = compact(
@@ -218,7 +228,9 @@ class AdminController extends Controller
             'online_reading_procedures',
             'interactive_apprentice_booklet',
             'training_catalogs',
-            'qrCode'
+            'qrCode',
+            'mdp',
+            'mdp2'
         );
         return view('admin.dashboard', $data);
     }

@@ -192,11 +192,11 @@ class User extends Authenticatable
     }
     
     /**
-     * Get the employe_category
+     * Get the employee_category
      * 
      * @return EmployeCategory Object
      */
-    public function employe_category(): HasOne
+    public function employee_category(): HasOne
     {
         return $this->hasOne(EmployeCategory::class, 'id', 'employe_category_id')->withDefault();
     }

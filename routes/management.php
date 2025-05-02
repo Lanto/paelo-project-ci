@@ -55,6 +55,12 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/export-qrcodes', [UserController::class, 'exportQrCodeUsers'])->name('users.exportQrCodeUsers');
         Route::get('/management/users/enable-all', [UserController::class, 'enableAllUsers'])->name('users.enableAllUsers');
         Route::get('/management/users/disable-all', [UserController::class, 'disableAllUsers'])->name('users.disableAllUsers');
+        Route::get('/management/users/bulk-edit-select', [UserController::class, 'bulkEditSelect'])->name('users.bulkEditSelect');
+        Route::get('/management/users/bulk-edit', [UserController::class, 'bulkEdit'])->name('users.bulkEdit');
+        Route::post('/management/users/bulk-edit', [UserController::class, 'bulkEdit'])->name('users.bulkEdit');
+        Route::post('/management/users/bulk-edit-store', [UserController::class, 'bulkEditStore'])->name('users.bulkEditStore');
+        Route::get('/management/users/bulk-edit-status', [UserController::class, 'showBulkEditStatus'])->name('users.bulk-edit-status');
+        Route::post('/management/users/bulk-edit-status/store', [UserController::class, 'bulkEditStatus'])->name('users.bulk-edit-status.store');
     });
 
 
@@ -223,5 +229,9 @@ Route::middleware('auth', 'access')->group(function () {
     Route::prefix('{locale}')->group(function () {
         Route::get('/management/my_trainees', [UserController::class, 'myTrainees'])->name('users.mytrainees');
         Route::get('/management/my_trainees/{trainee_id}', [UserController::class, 'traineeDetails'])->name('users.traineedetails');
+
+        // Routes pour le changement de mot de passe
+        Route::get('/users/change-password/{id}', [UserController::class, 'changePassword'])->name('users.changePassword');
+        Route::post('/users/update-password/{id}', [UserController::class, 'updatePassword'])->name('users.updatePassword');
     });
 });

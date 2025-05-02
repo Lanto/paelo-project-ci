@@ -132,4 +132,9 @@ return [
     "all_users_enabled" => ":count utilisateurs ont été activés avec succès.",
     "all_users_disabled" => ":count utilisateurs ont été désactivés avec succès.",
     "export_qrcodes_success" => "Les QR codes ont été exportés avec succès.",
+    "bulk_edit_users" => "Modification en masse des utilisateurs",
+    "please_select_users" => "Veuillez sélectionner au moins un utilisateur pour continuer",
+    "continue" => "Continuer",
+    "cancel" => "Annuler",
+    "location" => "Emplacement",
 ];

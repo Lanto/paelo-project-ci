@@ -5,6 +5,7 @@
 @endphp
 <!--  Header Start -->
 <header class="topbar">
+  
   <div class="with-vertical">
     <!-- ---------------------------------- -->
     <!-- Start Vertical Layout Header -->
@@ -114,9 +115,10 @@
                       </p>
                     </div>
                   </div>
-                  <div class="message-body">
-                    @foreach ($menus_top as $key => $val)
-                      @if (!in_array($key, $array_icons_only))
+                  @if (Auth::user()->status != 3)
+                    <div class="message-body">
+                      @foreach ($menus_top as $key => $val)
+                        @if (!in_array($key, $array_icons_only))
                         <a href="{{ $val }}" class="py-8 px-7 mt-8 d-flex align-items-center">
                           <span class="d-flex align-items-center justify-content-center bg-info-subtle rounded p-6 fs-7 text-info">
                             <iconify-icon icon="$menus_icon[$key]"></iconify-icon>
@@ -147,6 +149,7 @@
                       </div>
                     </a>
                   </div>
+                  @endif
                   <div class="d-grid py-4 px-7 pt-8">
                     <a href="{{ $menus_top['logout'] }}" class="btn btn-info">{{ __("menus.logout") }}</a>
                   </div>

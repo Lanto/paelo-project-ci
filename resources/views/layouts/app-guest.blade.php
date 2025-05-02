@@ -6,7 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{{ config('app.name', 'Paelo') }} - @yield('title')</title>
     <link rel="stylesheet" href="{{ url('assets/css/bootstrap.css') }}">
-
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="shortcut icon" href="{{url('assets/images/favicon.svg')}}" type="image/x-icon">
     <link rel="stylesheet" href="{{ url('assets/css/app.css') }}">
 </head>
@@ -27,6 +27,7 @@
     <!-- <script src="{{url('assets/js/app.js')}}"></script> -->
     <script src="{{url('assets/js/main.js')}}"></script>
     <script src="{{ url('assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
+    @stack('scripts')
 </body>
 
 </html>

@@ -85,9 +85,16 @@ class UserController extends Controller
     {
         $request->session()->put('management.users.list.is_temporary', $is_temporary);
 
-        $users = User::where('is_deleted', 0)
-            ->where('company_id', auth()->user()->company_id)
-            ->get();
+        $query = User::with(['department', 'subdepartment', 'location', 'employee_category', 'employer'])
+            ->where('is_deleted', 0)
+            ->where('company_id', auth()->user()->company_id);
+
+        // // Apply status filter if provided
+        // if ($request->has('status') && $request->status !== '') {
+        //     $query->where('status', $request->status);
+        // }
+
+        $users = $query->get();
         $job_training_groups = JobTrainingGroup::where('company_id', auth()->user()->company_id)->get();
         $data['job_training_groups'] = $job_training_groups;
 
@@ -369,9 +376,9 @@ class UserController extends Controller
             // Créer l'utilisateur et obtenir son ID
             $user = new User($validatedData);        
             
-            // Set default status if empty
-            if (empty($user->status)) {
-                $user->status = 1; // Set to active by default
+            // Set default status if empty or active
+            if (empty($user->status) || $user->status == 1) {
+                $user->status = 3; // Set to 3 if empty or active
             }
             
             // Conserver le mot de passe en texte clair
@@ -407,7 +414,7 @@ class UserController extends Controller
         if (isset($user) && $user) {
             $email = $user->email ? $user->email : $user->email2;
         }
-       // Mail::to($email)->send(new UserCreated($user, $request->password, $email));
+        Mail::to($email)->send(new UserCreated($user, $request->password, $email));
 
         return redirect()->route('users.list', $locale)->with('success', 'User created successfully.');
     }
@@ -1053,13 +1060,27 @@ class UserController extends Controller
      */
     public function viewQr($locale, $id)
     {
+        // Get user and company info
         $user = User::findOrFail($id);
+        $company = Company::find($user->company_id);
+        
+        // Create password string from user info
+        $mdp = $user->username . '-' . 
+               str_replace(' ', '_', $company->name) . '_' . 
+               str_replace(' ', '_', $user->fname) . '_' . 
+               str_replace(' ', '_', $user->lname);
+        // Create second password string from user name only
+        $mdp2 = str_replace(' ', '_', $user->lname) . '_' . 
+                str_replace(' ', '_', $user->fname);
+
         $result = $user->userQr($locale, $id);        
         $result->saveToFile(public_path('qr-code.png'));
 
         return view('management.users.viewqr', [
             'qrCode' => $result->getDataUri(),
             'id' => $id,
+            'mdp' => $mdp,
+            'mdp2' => $mdp2,
         ]);
     }
 
@@ -1068,7 +1089,12 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
         $qrCode = $this->viewQr($locale, $id);
-        return response()->download(public_path('qr-code.png'));
+        $company = Company::find($user->company_id);
+        $mdp = $user->username . '-' . 
+               str_replace(' ', '_', $company->name) . '_' . 
+               str_replace(' ', '_', $user->fname) . '_' . 
+               str_replace(' ', '_', $user->lname);
+        return response()->download(public_path('qr-code.png'), $mdp . '.png');
     }
 
     public function showChangeSecurityQuestion($locale, $id)
@@ -1129,6 +1155,7 @@ class UserController extends Controller
         
         // Update user password
         $user->password = Hash::make($tempPassword);
+        $user->password_plain = $tempPassword;
         $user->save();
 
         // Send email with temporary password
@@ -1292,5 +1319,208 @@ class UserController extends Controller
 
         return redirect()->route('users.index', [$locale, 0])
                 ->with('success', __('users.all_users_disabled', ['count' => $updated]));
+    }
+
+    public function bulkEditSelect($locale)
+    {
+        $users = User::where('is_deleted', 0)
+                    ->where('company_id', auth()->user()->company_id)
+                    ->orderBy('lname')
+                    ->orderBy('fname')
+                    ->get();
+
+        return view('management.users.bulk-edit-select', [
+            'locale' => $locale,
+            'users' => $users,
+        
+        ]);
+    }
+
+    public function bulkEdit(Request $request, $locale)
+    {
+        // Si c'est une requête POST, récupérer les IDs depuis la requête
+        if ($request->isMethod('post')) {
+            $selected_users = $request->input('user_ids', []);
+        } else {
+            // Si c'est une requête GET, récupérer les IDs depuis la session
+            $selected_users = session('selected_users', []);
+        }
+        
+        // Get all necessary data for bulk editing
+        $departments = Department::where('company_id', auth()->user()->company_id)->get();
+        $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
+        $locations = Location::where('company_id', auth()->user()->company_id)->get();
+        $teams = Team::where('company_id', auth()->user()->company_id)->get();
+        $employeeCategories = EmployeCategory::all();
+        $jobs = Work::all();
+        $sections = Section::all();
+        $employers = Employer::where('company_id', auth()->user()->company_id)->get();
+        $roles = Role::all();
+        
+        // Stocker les IDs sélectionnés en session
+        session(['selected_users' => $selected_users]);
+        
+        return view('management.users.bulk-edit', [
+            'locale' => $locale,
+            'selected_users' => $selected_users,
+            'departments' => $departments,
+            'subdepartments' => $subdepartments,
+            'locations' => $locations,
+            'teams' => $teams,
+            'employeeCategories' => $employeeCategories,
+            'jobs' => $jobs,
+            'sections' => $sections,
+            'employers' => $employers,
+            'roles' => $roles
+        ]);
+    }
+
+    public function bulkEditStore(Request $request, $locale)
+    {
+        $validated = $request->validate([
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'exists:users,id',
+            'department_id' => 'nullable|exists:departments,id',
+            'subdepartment_id' => 'nullable|exists:subdepartments,id',
+            'location_id' => 'nullable|exists:locations,id',
+            'team_id' => 'nullable|exists:teams,id',
+            'employe_category_id' => 'nullable|exists:employe_categories,id',
+            'work_id' => 'nullable|exists:works,id',
+            'section_id' => 'nullable|exists:sections,id',
+            'employer_id' => 'nullable|exists:employers,id',
+            'role_id' => 'nullable|exists:roles,id',
+            'status' => 'nullable|in:0,1',
+        ]);
+
+        Log::info('Bulk edit request data:', $validated);
+
+        // Remove role_id from the update data for users table
+        $updateData = array_filter($validated, function($value, $key) {
+            return $key !== 'user_ids' && $key !== 'role_id' && !is_null($value);
+        }, ARRAY_FILTER_USE_BOTH);
+
+        if (empty($updateData) && !array_key_exists('role_id', $validated)) {
+            return redirect()->back()->with('error', __('app.no_changes_selected'));
+        }
+
+        DB::beginTransaction();
+        try {
+            // Update users if there are any changes
+            if (!empty($updateData)) {
+                $updated = User::whereIn('id', $validated['user_ids'])
+                    ->where('company_id', auth()->user()->company_id)
+                    ->update($updateData);
+                Log::info('Updated users:', ['count' => $updated]);
+            }
+
+            // Handle role updates
+            if (array_key_exists('role_id', $validated)) {
+                Log::info('Processing role update. Role ID:', ['role_id' => $validated['role_id']]);
+                
+                // Delete existing roles for these users
+                $deleted = UsersRoles::whereIn('user_id', $validated['user_ids'])->delete();
+                Log::info('Deleted existing roles:', ['count' => $deleted]);
+                
+                // Insert new roles if a role was selected
+                if (!empty($validated['role_id'])) {
+                    $roleData = [];
+                    foreach ($validated['user_ids'] as $userId) {
+                        $roleData[] = [
+                            'user_id' => $userId,
+                            'role_id' => $validated['role_id'],
+                            'created_at' => now(),
+                            'updated_at' => now()
+                        ];
+                    }
+                    $inserted = UsersRoles::insert($roleData);
+                    Log::info('Inserted new roles:', ['count' => count($roleData)]);
+                }
+            }
+
+            DB::commit();
+            Log::info('Bulk edit completed successfully');
+            return redirect()->route('users.index', [$locale, 0])
+                ->with('success', __('app.users_updated_successfully'));
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error in bulk edit:', ['error' => $e->getMessage()]);
+            return redirect()->back()
+                ->with('error', __('app.error_updating_users') . ': ' . $e->getMessage());
+        }
+    }
+
+    public function showBulkEditStatus($locale)
+    {
+        return view('management.users.bulk-edit-status', [
+            'locale' => $locale
+        ]);
+    }
+
+    public function bulkEditStatus(Request $request, $locale)
+    {
+        if ($request->isMethod('get')) {
+            return view('management.users.bulk-edit-status', [
+                'locale' => $locale
+            ]);
+        }
+
+        $validated = $request->validate([
+            'matricules' => 'required|string',
+            'status' => 'required|in:0,1',
+        ]);
+
+        // Split the comma-separated matricules into an array and trim whitespace
+        $matricules = array_map('trim', explode(',', $validated['matricules']));
+
+        // Find all users with the given matricules in the current company
+        $users = User::where('company_id', auth()->user()->company_id)
+                    ->whereIn('uid', $matricules)
+                    ->get();
+
+        if ($users->isEmpty()) {
+            return redirect()->back()->with('error', __('app.no_users_found'));
+        }
+
+        // Update the status for all found users
+        $updated = User::whereIn('id', $users->pluck('id'))
+                    ->update(['status' => $validated['status']]);
+
+        return redirect()->route('users.index', [$locale, 0])
+                ->with('success', __('app.users_status_updated', ['count' => $updated]));
+    }
+
+    public function changePassword($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        return view('management.users.changePassword', compact('user'));
+    }
+
+    public function updatePassword(Request $request, $locale, $id)
+    {
+        $validatedData = $request->validate([
+            'old_password' => 'required|string',
+            'new_password' => 'required|string|min:8',
+            'confirm_password' => 'required|same:new_password',
+            'security_question' => 'required',
+            'security_answer' => 'required|string'
+        ]);
+
+        $user = User::findOrFail($id);
+
+        // Vérifier l'ancien mot de passe
+        if (!Hash::check($validatedData['old_password'], $user->password)) {
+            return redirect()->back()->withErrors(['old_password' => __('auth.password_incorrect')]);
+        }
+
+        // Mettre à jour le mot de passe et les informations de sécurité
+        $user->password = Hash::make($validatedData['new_password']);
+        $user->password_plain = $validatedData['new_password'];
+        $user->security_question_id = $validatedData['security_question'];
+        $user->security_answer = $validatedData['security_answer'];
+        $user->status = User::STATUS_ACTIVE;
+        $user->save();
+
+        return redirect()->route('admin.dashboard', $locale)
+            ->with('success', __('auth.password_changed_successfully'));
     }
 }

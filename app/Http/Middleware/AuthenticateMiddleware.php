@@ -31,8 +31,30 @@ class AuthenticateMiddleware extends Authenticate
             }
             return redirect()->route('login', $locale);
         }
+
+        if (Auth::check() 
+        && $this->checkUser()
+        && $request->route()->getName() !== 'users.changePassword' 
+        && $request->route()->getName() !== 'users.updatePassword' 
+        && $request->route()->getName() !== 'logout') {
+            // Si l'utilisateur est connecté et son status est 3
+            // Rediriger vers la page de changement de mot de passe
+            return redirect()->route('users.changePassword', [
+                'locale' => app()->getLocale(),
+                'id' => Auth::user()->id
+            ]);
+        }
         $this->authenticate($request, $guards);
 
         return $next($request);
+    }
+
+    private function checkUser(){
+        // Vérifier si l'utilisateur est connecté et son status est 3
+        // complet champs security_question et security_answer
+        if (Auth::user()->status === 3 || (Auth::user()->security_question_id === null && Auth::user()->security_answer === null)) {
+            return true;
+        }
+        return false;
     }
 }

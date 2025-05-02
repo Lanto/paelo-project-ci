@@ -158,4 +158,9 @@ return [
     "all_users_disabled" => ":count users have been successfully disabled.",
     "export_qrcodes_success" => "QR codes have been successfully exported.",
     
+    "bulk_edit_users" => "Bulk Edit Users",
+    "please_select_users" => "Please select at least one user to continue",
+    "continue" => "Continue",
+    "cancel" => "Cancel",
+    "location" => "Location",
 ];
