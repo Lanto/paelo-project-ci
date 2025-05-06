@@ -22,4 +22,5 @@ return [
     'invitation_connexion' => 'We invite you to log in and complete your trainings by clicking on the following link:',
     'bonjour' => 'Hello',
     'important' => 'IMPORTANT',
+    'tous_droits_reserves' => 'All rights reserved',
 ];

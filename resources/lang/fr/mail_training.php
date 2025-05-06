@@ -21,4 +21,5 @@ return [
     'vous_avez_ete_assigne_au_departement_de_formation' => 'Vous avez été assigné à une nouvelle formation départementale.',
     'nouvelle_parcours_formation_assignee' => 'Nouveau parcours de formation assigné',
     'nouvelle_departement_formation_assignee' => 'Nouvelle formation départementale assignée',
+    'tous_droits_reserves' => 'Tous droits réservés',
 ];
