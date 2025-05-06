@@ -30,7 +30,7 @@ class UnblockAccountMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Account Unblock Code',
+            subject: 'PAELO - Code de déblocage de compte / Account unblock code',
         );
     }
 

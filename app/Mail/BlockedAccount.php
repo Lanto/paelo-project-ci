@@ -32,7 +32,7 @@ class BlockedAccount extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Votre compte a été temporairement bloqué',
+            subject: 'PAELO - Votre compte a été temporairement bloqué / Your account has been temporarily blocked',
         );
     }
 

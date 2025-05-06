@@ -20,6 +20,13 @@
                         </a>
                     </div>
                 </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div id="user_list">
+                            <!-- La liste des utilisateurs sera chargée ici dynamiquement -->
+                        </div>
+                    </div>
+                </div>
                 <br />
                 <form action="{{ route('training-reminder.store', $locale) }}" method="POST" onsubmit="return validation()" class="needs-validation" novalidate>
                     @csrf
@@ -85,9 +92,9 @@
                     </div>
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="category_id" class="form-label">{{ __("app.category") }}</label>
-                            <select name="category_id" id="category_id" class="form-control">
-                                <option value="">{{ __("app.select_category") }}</option>
+                            <label for="employe_category_id" class="form-label">{{ __("app.employe_category") }}</label>
+                            <select name="employe_category_id" id="employe_category_id" class="form-control">
+                                <option value="">{{ __("app.select_employe_category") }}</option>
                             </select>
                         </div>
                         <div class="col-md-6 mb-3">
@@ -111,8 +118,8 @@
                     </div>
                     <div class="row">
                         <div class="col-md-12">
-                            <button type="reset" class="btn btn-secondary me-2">{{ __("app.reset") }}</button>
-                            <button type="submit" class="btn btn-primary">{{ __("app.save") }}</button>
+                            <button type="reset" class="btn btn-secondary me-2" onclick="resetForm()">{{ __("app.reset") }}</button>
+                            <button type="submit" class="btn btn-primary" id="send_reminder">{{ __("app.save") }}</button>
                         </div>
                     </div>
                 </form>
@@ -121,7 +128,9 @@
     </section>
 </div>
 
-<script type="text/javascript">
+
+@section('scripts')
+<script>
     function loadTrainings(categoryId) {
         const trainingSelect = document.getElementById('training_id');
         trainingSelect.disabled = true;
@@ -144,5 +153,83 @@
                 });
         }
     }
+
+    function loadFilteredUsers() {
+        const filters = {
+            training_category_id: $('#training_category_id').val(),
+            training_id: $('#training_id').val(),
+            department_id: $('#department_id').val(),
+            subdepartment_id: $('#subdepartment_id').val(),
+            employer_id: $('#employer_id').val(),
+            job_id: $('#job_id').val(),
+            location_id: $('#location_id').val(),
+            section_id: $('#section_id').val(),
+            employe_category_id: $('#employe_category_id').val(),
+            team_id: $('#team_id').val()
+        };
+
+        $.ajax({
+            url: '{{ route("training-reminder.get-filtered-users", $locale) }}',
+            type: 'GET',
+            data: filters,
+            success: function(response) {
+                const userList = $('#user_list');
+                
+
+                if (response.count > 0) {
+                    userList.empty();
+                    userList.append(`
+                        <div class="form-check">
+                            <div class="alert alert-info mt-3">
+                                <p><strong>Total d'utilisateurs trouvés:</strong> ${response.count}</p>
+                                <p><strong>Utilisateurs avec courriel:</strong> ${response.count_email}</p>
+                                <p><strong>Utilisateurs sans courriel perso:</strong> ${response.count_no_email_perso}</p>
+                                <p><strong>Utilisateurs sans courriel pro:</strong> ${response.count_no_email_pro}</p>
+                            </div>
+                        </div>
+                    `);
+                    $('#send_reminder').prop('disabled', false);
+                } else {
+                    userList.empty();
+                    userList.append(`
+                        <div class="alert alert-danger mt-3">
+                            <p>Aucun utilisateur trouvé</p>
+                        </div>
+                    `);
+                    $('#send_reminder').prop('disabled', true);
+                }
+            },
+            error: function(xhr) {
+                console.error('Erreur lors du chargement des utilisateurs:', xhr);
+            }
+        });
+    }
+
+    function resetForm() {
+        const userList = $('#user_list');
+        userList.empty();
+        $('#send_reminder').prop('disabled', false);
+    }
+
+    // Attacher les gestionnaires d'événements aux sélecteurs
+    $(document).ready(function() {
+        const selectors = [
+            '#training_category_id',
+            '#training_id',
+            '#department_id',
+            '#subdepartment_id',
+            '#employer_id',
+            '#job_id',
+            '#location_id',
+            '#section_id',
+            '#category_id',
+            '#team_id'
+        ];
+
+        selectors.forEach(selector => {
+            $(selector).on('change', loadFilteredUsers);
+        });
+    });
 </script>
+@endsection
 @endsection

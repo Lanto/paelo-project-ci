@@ -31,7 +31,7 @@ class ContactFormMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Nouveau message de contact',
+            subject: 'PAELO - Nouveau message de contact / New contact message',
         );
     }
 

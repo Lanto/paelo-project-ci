@@ -1,6 +1,9 @@
 @extends('emails.base')
 
 @section('content')
+<div class="header">
+    <h1>Réinitialisation du mot de passe / Password Reset</h1>
+</div>
 <div class="content">
     <p>Bienvenue dans votre application Paelo.</p>
 

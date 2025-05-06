@@ -59,7 +59,7 @@
                     </div>
                     <div class="form-actions">
                         <div class="card-body border-top text-center">
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary" id="submitBtn" disabled>
                                 <i class="ti ti-device-floppy fs-4"></i>
                                 {{ __('app.save') }}
                             </button>
@@ -78,13 +78,19 @@
 <!-- Javascript -->
 <script type="text/javascript">
     $(function() {
-        $("#training_select_all").click(function() {
-            if (this.checked) {
-                $("input.training-select").prop("checked", true);
-            } else {
-                $("input.training-select").prop("checked", false);
-            }
+        const submitBtn = $("#submitBtn");
+        const selectElement = $("#line_id");
+
+        function updateSubmitButton() {
+            submitBtn.prop('disabled', !selectElement.val() || selectElement.val() === "{{ __('app.select') }} ...");
+        }
+
+        selectElement.change(function() {
+            updateSubmitButton();
         });
+
+        // Initial check
+        updateSubmitButton();
     });
 </script>
 @endsection

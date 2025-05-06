@@ -475,4 +475,6 @@ return [
     "contact_support_if_needed" => "Si vous avez besoin d'aide, veuillez contacter notre équipe de support.",
     "all_rights_reserved" => "Tous droits réservés.",
     "error_creating_zip" => "Erreur lors de la création du fichier ZIP",
+    "employe_category" => "Catégorie d'employé",
+    "select_employe_category" => "Sélectionner une catégorie d'employé",
 ];

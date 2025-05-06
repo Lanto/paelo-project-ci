@@ -34,8 +34,19 @@ class GroupTrainingEmailJob implements ShouldQueue
     public function handle(): void
     {
         $email = $this->user->email ? $this->user->email : $this->user->email2;
-        if($this->type == 'new_training'){
-            Mail::to($email)->send(new AssignGroupTrainingEmail($this->user, $this->training_type));
+
+        $mailBuilder = null;
+
+        if(!is_null($email) && $email != ''){
+            $mailBuilder = Mail::to($email);
+        }
+
+        if($mailBuilder != null && !is_null($this->user->email2) && $email != $this->user->email2) {
+            $mailBuilder->cc($this->user->email2);
+        }
+
+        if($mailBuilder != null) {
+            $mailBuilder->send(new AssignGroupTrainingEmail($this->user, $this->training_type));
         }
     }
 }

@@ -4,10 +4,13 @@ namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
+use App\Jobs\FriendlyReminderEmailJob;
+use App\Jobs\FriendlyReminderToCompleteMailJob;
 use App\Jobs\GroupTrainingEmailJob;
 use App\Jobs\SendEmailJob;
 use App\Jobs\TrainingEmailJob;
 use App\Mail\AssignTrainingEmail;
+use App\Mail\FriendlyReminderMail;
 use App\Models\Activity;
 use App\Models\AssignedTraining;
 use App\Models\Category;
@@ -909,7 +912,103 @@ class UserTrainingController extends Controller
 
     public function store_reminder(Request $request)
     {
-        $data = $request->all();
-        dd($data);
+        $query = $this->getFilteredUsersQuery($request);
+
+        $data = $query->select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.email2')->get();
+
+        foreach($data as $user) {
+            dispatch(new FriendlyReminderToCompleteMailJob($user->id));
+        }
+
+        return redirect()->back()->with('success', __('message.successfully_registered'));
+    }
+
+    public function getFilteredUsers(Request $request)
+    {
+        $query = $this->getFilteredUsersQuery($request);
+
+        $query
+        ->where('attestation', 0)
+        ->orWhere('attestation', null)
+        ->where('certification', 0)
+        ->orWhere('certification', null);
+        
+        $count = $query->clone()->count();
+
+        $count_email = $query->clone()
+            ->where(function($q) {
+                $q->where('users.email', '!=', null)
+                  ->where('users.email', '<>', '');                  
+            })
+            ->orWhere(function($q) {
+                $q->where('users.email2', '!=', null)
+                  ->where('users.email2', '<>', '');
+            })
+            ->count();
+
+        $count_no_email_perso = $query->clone()
+            ->where('users.email',  null)
+            ->where('users.email', '')
+            ->count();
+
+        $count_no_email_pro = $query->clone()
+            ->where('users.email2', null)
+            ->where('users.email2', '')
+            ->count();
+
+        return response()->json([
+            'count' => $count,
+            'count_email' => $count_email,
+            'count_no_email_perso' => $count_no_email_perso,
+            'count_no_email_pro' => $count_no_email_pro
+        ]);
+    }
+
+    private function getFilteredUsersQuery(Request $request)
+    {
+        $query = UserTraining::query()
+            ->join('users', 'user_training.user_id', '=', 'users.id');
+
+        if ($request->training_category_id) {
+            $query->where('category_id', $request->training_category_id);
+        }
+
+        if ($request->training_id) {
+            $query->where('training_id', $request->training_id);
+        }
+
+        if ($request->department_id) {
+            $query->where('users.department_id', $request->department_id);
+        }
+
+        if ($request->subdepartment_id) {
+            $query->where('users.subdepartment_id', $request->subdepartment_id);
+        }
+
+        if ($request->employer_id) {
+            $query->where('users.employer_id', $request->employer_id);
+        }
+
+        if ($request->job_id) {
+            $query->where('job_id', $request->job_id);
+        }
+
+        if ($request->location_id) {
+            $query->where('users.location_id', $request->location_id);
+        }
+
+        if ($request->section_id) {
+            $query->where('users.section_id', $request->section_id);
+        }
+
+        if ($request->employe_category_id) {
+            $query->where('users.employe_category_id', $request->employe_category_id);
+        }
+
+        if ($request->team_id) {
+            $query->where('users.team_id', $request->team_id);
+        }
+
+        return $query;
     }
 }

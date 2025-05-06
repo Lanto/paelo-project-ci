@@ -425,4 +425,6 @@ return [
     "select_team" => "Seleccionar equipo",
     "message" => "Mensaje",
     "date_send" => "Fecha de envío",
+    "employe_category" => "Categoría de empleado",
+    "select_employe_category" => "Seleccionar categoría de empleado",
 ];

@@ -31,7 +31,7 @@ class ReinitializePasswordMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Reinitialize password',
+            subject: 'PAELO - Réinitialisation de mot de passe / Password reset',
         );
     }
 

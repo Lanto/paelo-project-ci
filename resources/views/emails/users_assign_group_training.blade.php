@@ -1,19 +1,19 @@
 @extends('emails.base')
 
 @section('content')
-<div class="header" style="text-align: center; padding: 20px 0; background-color: #f5f5f5; border-radius: 8px;">
+<div class="header">
     @switch($training_type)
         @case('training_group')
-            <h1 style="color: #1976d2; margin: 0; font-size: 24px;">{{__("mail_training.nouvelle_groupe_formation_assignee")}}</h1>
+            <h1>{{__("mail_training.nouvelle_groupe_formation_assignee")}}</h1>
             @break
         @case('job_itinerary')
-            <h1 style="color: #1976d2; margin: 0; font-size: 24px;">{{__("mail_training.nouvelle_parcours_formation_assignee")}}</h1>
+            <h1>{{__("mail_training.nouvelle_parcours_formation_assignee")}}</h1>
             @break
         @case('department')
-            <h1 style="color: #1976d2; margin: 0; font-size: 24px;">{{__("mail_training.nouvelle_departement_formation_assignee")}}</h1>
+            <h1>{{__("mail_training.nouvelle_departement_formation_assignee")}}</h1>
             @break
         @default
-            <h1 style="color: #1976d2; margin: 0; font-size: 24px;">{{__("mail_training.nouvelle_groupe_formation_assignee")}}</h1>
+            <h1>{{__("mail_training.nouvelle_groupe_formation_assignee")}}</h1>
     @endswitch
 </div>
 

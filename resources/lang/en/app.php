@@ -751,4 +751,6 @@ return [
     'all_rights_reserved' => 'All rights reserved.',
     "logged_in_as_user" => "You are now logged in as the selected user",
     "error_creating_zip" => "Error creating ZIP file",
+    "employe_category" => "Employe Category",
+    "select_employe_category" => "Select Employe Category",
 ];

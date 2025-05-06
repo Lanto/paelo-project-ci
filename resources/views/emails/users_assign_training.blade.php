@@ -1,8 +1,8 @@
 @extends('emails.base')
 
 @section('content')
-<div class="header" style="text-align: center; padding: 20px 0; background-color: #f5f5f5; border-radius: 8px;">
-    <h1 style="color: #1976d2; margin: 0; font-size: 24px;">{{__("mail_training.nouvelle_formation_assignee")}}</h1>
+<div class="header">
+    <h1>{{__("mail_training.nouvelle_formation_assignee")}}</h1>
 </div>
 
 <div class="content" style="padding: 20px 0;">

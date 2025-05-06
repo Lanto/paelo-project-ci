@@ -30,7 +30,7 @@ class FriendlyReminderMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Friendly Reminder Mail',
+            subject: 'PAELO - Rappel de formation / Training reminder',
         );
     }
 

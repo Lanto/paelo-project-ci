@@ -32,7 +32,7 @@ class ForgotPassword extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Demande de réinitialisation de mot de passe',
+            subject: 'PAELO - Demande de réinitialisation de mot de passe / Password reset request',
         );
     }
 

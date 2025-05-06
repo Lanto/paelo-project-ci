@@ -32,7 +32,7 @@ class UserCreated extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Votre compte a été créé avec succès',       
+            subject: 'PAELO - Votre compte a été créé avec succès / Your account has been created successfully',       
         );
     }
 
