@@ -23,7 +23,7 @@
 
 <div class="content" style="padding: 20px 0;">
     {{-- Salutation personnalisée --}}
-    <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("other.bonjour", [], 'fr')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
+    <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("mail_training.bonjour", [], 'fr')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
 
     {{-- Message principal --}}
     @switch($training_type)
