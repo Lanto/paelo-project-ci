@@ -7,7 +7,7 @@
         <h1>{{__("mail_training.nouvelle_formation_assignee", [], 'fr')}} <br> {{__("mail_training.nouvelle_formation_assignee", [], 'en')}}</h1>
     </div>
 
-    <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("other.bonjour", [], 'fr')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
+    <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("mail_training.bonjour", [], 'fr')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
 
     <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">{{__("mail_training.vous_avez_ete_assigne_a_la_formation", [], 'fr')}}</p>
 
@@ -41,7 +41,7 @@
 
 {{-- English Version --}}
 <div class="content" style="padding: 20px 0;">
-    <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("other.bonjour", [], 'en')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
+    <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("mail_training.bonjour", [], 'en')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
 
     <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">{{__("mail_training.vous_avez_ete_assigne_a_la_formation", [], 'en')}}</p>
 

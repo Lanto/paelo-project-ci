@@ -5,7 +5,7 @@
     <h1>Temporary Password / Mot de passe temporaire</h1>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     <h2>Bonjour {{ $user->fname }},</h2>
 
     <p>Un mot de passe temporaire a été généré pour votre compte PAELO.</p>
@@ -27,7 +27,7 @@
     <p>Merci</p>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0;">
     <h2>Hello {{ $user->fname }},</h2>
 
     <p>A temporary password has been generated for your PAELO account.</p>

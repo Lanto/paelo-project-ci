@@ -5,7 +5,7 @@
     <h1>{{__("other.bienvenue_sur_notre_plateforme")}}</h1>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     <h2>{{__("other.bonjour", [], 'fr')}} {{ $user->fname }},</h2>
     
     <p>{{__("other.nous_sommes_ravis_de_vous_accueillir", [], 'fr')}} ! {{__("other.votre_compte_a_ete_cree_avec_succes", [], 'fr')}}.</p>
@@ -21,7 +21,7 @@
     </p>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0;">
     <h2>{{__("other.bonjour", [], 'en')}} {{ $user->fname }},</h2>
     
     <p>{{__("other.nous_sommes_ravis_de_vous_accueillir", [], 'en')}} ! {{__("other.votre_compte_a_ete_cree_avec_succes", [], 'en')}}.</p>  

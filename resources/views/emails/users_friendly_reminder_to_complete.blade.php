@@ -5,7 +5,7 @@
     <h1>Rappel d'accès à l'application / App Access Reminder</h1>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     <h2>Bonjour {{ $user->fname }},</h2>
 
     <p>Ceci est un aimable rappel que vous avez des formations qui doivent être complétées dans PAELO.</p>
@@ -27,7 +27,7 @@
     <p>Si vous avez des questions, n'hésitez pas à nous contacter.</p>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0;">
     <h2>Hello {{ $user->fname }},</h2>
 
     <p>This is a friendly reminder that you have training courses that must be completed in PAELO.</p>

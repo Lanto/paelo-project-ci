@@ -5,7 +5,7 @@
     <h1>Réinitialisation du mot de passe / Password Reset</h1>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     <h2>Bonjour {{ $user->fname }},</h2>
 
     <p>Votre mot de passe a été réinitialisé avec succès.</p>
@@ -26,7 +26,7 @@
     <p>Si vous n'êtes pas à l'origine de cette réinitialisation, veuillez contacter notre support immédiatement.</p>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0;">
     <h2>Hello {{ $user->fname }},</h2>
 
     <p>Your password has been reset successfully.</p>

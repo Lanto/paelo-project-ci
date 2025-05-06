@@ -4,7 +4,7 @@
 <div class="header">
     <h1>Réinitialisation du mot de passe / Password Reset</h1>
 </div>
-<div class="content">
+<div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     <p>Bienvenue dans votre application Paelo.</p>
 
     <p>Votre compte a été déverrouillé et votre mot de passe réinitialisé.</p>
@@ -28,7 +28,7 @@
     <p>Merci et bon succès.</p>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0;">
     <p>Welcome to your application Paelo.</p>
 
     <p>Your account has been unlocked and your password reset.</p>

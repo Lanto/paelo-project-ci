@@ -6,7 +6,7 @@
     <h1>{{ __('app.account_unblock_request', [], 'en') }}</h1>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     <h2>{{ __('app.hello', [], 'fr') }} {{ $user->fname }},</h2>
 
     <p>{{ __('app.account_unblock_code_message', [], 'fr') }}</p>
@@ -22,7 +22,7 @@
     <p>{{ __('app.contact_support_if_needed', [], 'fr') }}</p>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0;">
     <h2>{{ __('app.hello', [], 'en') }} {{ $user->fname }},</h2>
 
     <p>{{ __('app.account_unblock_code_message', [], 'en') }}</p>

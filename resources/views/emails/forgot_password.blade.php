@@ -5,7 +5,7 @@
     <h1>Mot de passe oublié / Forgotten Password</h1>
 </div>
 
-<div class="content">
+<div class="content"  style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     <h2>Bonjour {{ $user->fname }},</h2>
 
     <p>Nous avons reçu une demande de réinitialisation de mot de passe pour votre compte.</p>
@@ -26,7 +26,7 @@
     <p>Si vous n'avez pas demandé cette réinitialisation, veuillez contacter immédiatement notre support.</p>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0;">
     <h2>Hello {{ $user->fname }},</h2>
 
     <p>We have received a request to reset your password for your account.</p>

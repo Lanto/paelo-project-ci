@@ -6,7 +6,7 @@
     <h1>{{__("mail_training.rappel_acces_application", [], 'en')}}</h1>
 </div>
 
-<div class="content" style="padding: 20px 0;">
+<div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     {{-- Salutation personnalisée --}}
     <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("other.bonjour", [], 'fr')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
 
@@ -46,7 +46,7 @@
     </div>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0;">
     {{-- Salutation personnalisée --}}
     <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("other.bonjour", [], 'en')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
 

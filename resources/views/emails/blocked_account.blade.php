@@ -5,7 +5,7 @@
     <h1>Compte bloqué<br>Account Blocked</h1>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0;">
     <h2>Bonjour {{ $user->fname }},</h2>
 
     <p>Nous vous informons que votre compte a été temporairement bloqué pour des raisons de sécurité.</p>
@@ -26,7 +26,7 @@
     <p>Si vous n'êtes pas à l'origine de cette action ou si vous avez des questions, veuillez contacter notre support immédiatement.</p>
 </div>
 
-<div class="content">
+<div class="content" style="padding: 20px 0;">
     <h2>Hello {{ $user->fname }},</h2>
 
     <p>We inform you that your account has been temporarily blocked for security reasons.</p>
