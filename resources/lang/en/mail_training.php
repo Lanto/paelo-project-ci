@@ -17,4 +17,7 @@ return [
     'vous_avez_ete_assigne_au_departement_de_formation' => 'You have been assigned to a new department training.',
     'nouvelle_parcours_formation_assignee' => 'New job itinerary assigned',
     'nouvelle_departement_formation_assignee' => 'New department training assigned',
+    'rappel_acces_application' => 'Rappel d\'accès à l\'application / App Access Reminder',
+    'rappel_identifiants' => 'This is a friendly reminder that you have trainings that need to be completed in PAELO.',
+    'invitation_connexion' => 'We invite you to log in and complete your trainings by clicking on the following link:',
 ];

@@ -11,4 +11,7 @@ return [
     'use_personal_password' => 'Si vous avez déjà votre mot de passe personnel, vous devez l\'utiliser pour vous connecter.',
     'forgot_password_click_link' => 'En cas d\'oubli de votre mot de passe, cliquez sur "J\'ai oublié mon mot de passe".',
     'nouvelle_formation_assignee' => 'Nouvelle formation assignée',
+    'rappel_acces_application' => 'Rappel d\'accès à l\'application / App Access Reminder',
+    'rappel_identifiants' => 'Ceci est un rappel amical que vous avez des formations à compléter dans PAELO.',
+    'invitation_connexion' => 'Nous vous invitons à vous connecter et à compléter vos formations en cliquant sur le lien suivant :',
 ];
