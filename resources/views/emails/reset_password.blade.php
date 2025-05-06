@@ -26,6 +26,30 @@
     <p>Si vous n'êtes pas à l'origine de cette réinitialisation, veuillez contacter notre support immédiatement.</p>
 </div>
 
+<div class="content">
+    <h2>Hello {{ $user->fname }},</h2>
+
+    <p>Your password has been reset successfully.</p>
+
+    <p>Here are your new login credentials:</p>
+
+    <ul>
+        <li>Email : {{ $email }}</li>
+        <li>New password : {{ $password }}</li>
+    </ul>
+
+    <p>We recommend that you change your password as soon as you log in.</p>    
+
+    <p style="text-align: center; margin-top: 30px;">
+        <a href="{{ url('/login') }}" class="button">Login now</a>
+    </p>
+
+    <p>If you did not initiate this action or have any questions, please contact our support immediately.</p>
+</div>
+
+
+
+
 <div class="footer">
     <p>© {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
     <p>

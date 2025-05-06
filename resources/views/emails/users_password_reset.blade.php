@@ -19,9 +19,9 @@
     </p>
 
     <p>Merci</p>
+</div>
 
-    <hr style="margin: 30px 0;">
-
+<div class="content">
     <h2>Hello {{ $user->fname }},</h2>
 
     <p>We invite you to click on the following link, in order to regenerate your password</p>

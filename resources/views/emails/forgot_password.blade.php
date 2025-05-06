@@ -26,6 +26,30 @@
     <p>Si vous n'avez pas demandé cette réinitialisation, veuillez contacter immédiatement notre support.</p>
 </div>
 
+<div class="content">
+    <h2>Hello {{ $user->fname }},</h2>
+
+    <p>We have received a request to reset your password for your account.</p>
+
+    <p>Here are your temporary login credentials:</p>
+
+    <ul>
+        <li>Email : {{ $email }}</li>
+        <li>Temporary password : {{ $password }}</li>
+    </ul>
+
+    <p>We recommend that you change your password as soon as you log in.</p>
+
+    <p style="text-align: center; margin-top: 30px;">
+        <a href="{{ url('/login') }}" class="button">Login now</a>
+    </p>
+
+    <p>If you did not initiate this action or have any questions, please contact our support immediately.</p>
+</div>
+
+
+
+
 <div class="footer">
     <p>© {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
     <p>

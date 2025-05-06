@@ -1,53 +1,75 @@
 @extends('emails.base')
 
 @section('content')
-<div class="header">
-    <h1>{{__("mail_training.nouvelle_formation_assignee")}}</h1>
-</div>
+{{-- Version française --}}
+<div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
+    <div class="header">
+        <h1>{{__("mail_training.nouvelle_formation_assignee", [], 'fr')}} <br> {{__("mail_training.nouvelle_formation_assignee", [], 'en')}}</h1>
+    </div>
 
-<div class="content" style="padding: 20px 0;">
-    {{-- Salutation personnalisée --}}
-    <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("other.bonjour")}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
+    <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("other.bonjour", [], 'fr')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
 
-    {{-- Message principal --}}
-    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">{{__("mail_training.vous_avez_ete_assigne_a_la_formation")}}</p>
+    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">{{__("mail_training.vous_avez_ete_assigne_a_la_formation", [], 'fr')}}</p>
 
-    {{-- Information sur la formation --}}
     <div style="background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #1976d2; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-        <p style="font-size: 18px; color: #1976d2; font-weight: bold; margin: 0;">{{__("app.training_name")}} :</p>
+        <p style="font-size: 18px; color: #1976d2; font-weight: bold; margin: 0;">{{__("app.training_name", [], 'fr')}} :</p>
         <p style="font-size: 16px; margin: 10px 0 0 0; color: #333;">{{ $trainings->name }}</p>
     </div>
 
-    {{-- Instructions de connexion --}}
     <div style="margin: 30px 0;">
-        <p style="font-size: 16px; margin-bottom: 15px;">{{__("mail_training.log_into_your_account")}}</p>
+        <p style="font-size: 16px; margin-bottom: 15px;">{{__("mail_training.log_into_your_account", [], 'fr')}}</p>
         
-        {{-- Informations de connexion --}}
         <div style="background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
-            <p style="margin: 5px 0;"><strong>{{__("app.company_name")}}</strong> : {{ $user->company->name }}</p>
-            <p style="margin: 5px 0;"><strong>{{__("app.username")}}</strong> : {{ $user->username }}</p>
+            <p style="margin: 5px 0;"><strong>{{__("app.company_name", [], 'fr')}}</strong> : {{ $user->company->name }}</p>
+            <p style="margin: 5px 0;"><strong>{{__("app.username", [], 'fr')}}</strong> : {{ $user->username }}</p>
         </div>
 
-        {{-- Bouton login --}}
         <div style="text-align: center; margin: 25px 0;">
-            <a href="{{ url('/login') }}" style="background-color: #1976d2; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">{{__("mail_training.login")}}</a>
+            <a href="{{ url('/login') }}" style="background-color: #1976d2; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">{{__("mail_training.login", [], 'fr')}}</a>
         </div>
     </div>
 
-    {{-- Note importante --}}
     <div style="background-color: #fff3e0; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #f57c00;">
-        <p style="color: #f57c00; font-weight: bold; margin: 0 0 15px 0; font-size: 16px;">IMPORTANT :</p>
+        <p style="color: #f57c00; font-weight: bold; margin: 0 0 15px 0; font-size: 16px;">{{__("mail_training.important", [], 'fr')}} :</p>
         <ul style="margin: 0; padding-left: 20px; color: #333;">
-            <li style="margin-bottom: 10px;">{{__("mail_training.first_connection_check_temp_password")}}</li>
-            <li style="margin-bottom: 10px;">{{__("mail_training.use_personal_password")}}</li>
-            <li>{{__("mail_training.forgot_password_click_link")}}</li>
+            <li style="margin-bottom: 10px;">{{__("mail_training.first_connection_check_temp_password", [], 'fr')}}</li>
+            <li style="margin-bottom: 10px;">{{__("mail_training.use_personal_password", [], 'fr')}}</li>
+            <li>{{__("mail_training.forgot_password_click_link", [], 'fr')}}</li>
         </ul>
     </div>
+</div>
 
-    {{-- Support --}}
-    <div style="text-align: center; margin-top: 30px; padding: 20px; background-color: #f5f5f5; border-radius: 8px;">
-        <p style="margin: 0;">{{__("mail_training.si_vous_avez_des_questions")}}</p>
-        <a href="mailto:support@paelo.ca" style="color: #1976d2; text-decoration: none; font-weight: bold; display: inline-block; margin-top: 10px;">support@paelo.ca</a>
+{{-- English Version --}}
+<div class="content" style="padding: 20px 0;">
+    <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("other.bonjour", [], 'en')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
+
+    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">{{__("mail_training.vous_avez_ete_assigne_a_la_formation", [], 'en')}}</p>
+
+    <div style="background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #1976d2; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+        <p style="font-size: 18px; color: #1976d2; font-weight: bold; margin: 0;">{{__("app.training_name", [], 'en')}} :</p>
+        <p style="font-size: 16px; margin: 10px 0 0 0; color: #333;">{{ $trainings->name }}</p>
+    </div>
+
+    <div style="margin: 30px 0;">
+        <p style="font-size: 16px; margin-bottom: 15px;">{{__("mail_training.log_into_your_account", [], 'en')}}</p>
+        
+        <div style="background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
+            <p style="margin: 5px 0;"><strong>{{__("app.company_name", [], 'en')}}</strong> : {{ $user->company->name }}</p>
+            <p style="margin: 5px 0;"><strong>{{__("app.username", [], 'en')}}</strong> : {{ $user->username }}</p>
+        </div>
+
+        <div style="text-align: center; margin: 25px 0;">
+            <a href="{{ url('/login') }}" style="background-color: #1976d2; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">{{__("mail_training.login", [], 'en')}}</a>
+        </div>
+    </div>
+
+    <div style="background-color: #fff3e0; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #f57c00;">
+        <p style="color: #f57c00; font-weight: bold; margin: 0 0 15px 0; font-size: 16px;">{{__("mail_training.important", [], 'en')}} :</p>
+        <ul style="margin: 0; padding-left: 20px; color: #333;">
+            <li style="margin-bottom: 10px;">{{__("mail_training.first_connection_check_temp_password", [], 'en')}}</li>
+            <li style="margin-bottom: 10px;">{{__("mail_training.use_personal_password", [], 'en')}}</li>
+            <li>{{__("mail_training.forgot_password_click_link", [], 'en')}}</li>
+        </ul>
     </div>
 </div>
 

@@ -20,4 +20,6 @@ return [
     'rappel_acces_application' => 'Rappel d\'accès à l\'application / App Access Reminder',
     'rappel_identifiants' => 'This is a friendly reminder that you have trainings that need to be completed in PAELO.',
     'invitation_connexion' => 'We invite you to log in and complete your trainings by clicking on the following link:',
+    'bonjour' => 'Hello',
+    'important' => 'IMPORTANT',
 ];

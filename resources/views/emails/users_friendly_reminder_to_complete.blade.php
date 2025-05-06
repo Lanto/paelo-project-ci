@@ -27,6 +27,28 @@
     <p>Si vous avez des questions, n'hésitez pas à nous contacter.</p>
 </div>
 
+<div class="content">
+    <h2>Hello {{ $user->fname }},</h2>
+
+    <p>This is a friendly reminder that you have training courses that must be completed in PAELO.</p>
+
+    <p>We invite you to log in and complete your training courses by clicking on the following link:</p>
+
+    <p style="text-align: center; margin-top: 30px;">
+        <a href="{{ url('/login') }}" class="button">Login now</a>
+    </p>
+
+    <p>Here are your information :</p>
+    <ul>
+        <li>Company : {{ $user->company->name }}</li>
+        <li>Login : {{ $user->username }}</li>
+    </ul>
+
+    <p>Thank you and good success.</p>
+
+    <p>If you have any questions, please contact us.</p>
+</div>
+
 <div class="footer">
     <p>© {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
     <p>

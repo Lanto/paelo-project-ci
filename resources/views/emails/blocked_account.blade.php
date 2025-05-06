@@ -2,7 +2,7 @@
 
 @section('content')
 <div class="header">
-    <h1>Compte bloqué / Account Blocked</h1>
+    <h1>Compte bloqué<br>Account Blocked</h1>
 </div>
 
 <div class="content">
@@ -24,6 +24,27 @@
     </p>
 
     <p>Si vous n'êtes pas à l'origine de cette action ou si vous avez des questions, veuillez contacter notre support immédiatement.</p>
+</div>
+
+<div class="content">
+    <h2>Hello {{ $user->fname }},</h2>
+
+    <p>We inform you that your account has been temporarily blocked for security reasons.</p>
+
+    <p>For security reasons, your password has been reset. Here are your new login credentials:</p>
+
+    <ul>
+        <li>Email : {{ $email }}</li>
+        <li>New password : {{ $password }}</li>
+    </ul>
+
+    <p>We recommend that you change your password as soon as you log in.</p>
+
+    <p style="text-align: center; margin-top: 30px;">
+        <a href="{{ url('/login') }}" class="button">Login now</a>
+    </p>
+
+    <p>If you did not initiate this action or have any questions, please contact our support immediately.</p>
 </div>
 
 <div class="footer">

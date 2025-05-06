@@ -26,9 +26,9 @@
     <p>On vous demandera de changer ce mot de passe et vous devez utiliser votre propre mot de passe pour les prochaines connexion dans PAELO.</p>
 
     <p>Merci et bon succès.</p>
+</div>
 
-    <hr style="margin: 30px 0;">
-
+<div class="content">
     <p>Welcome to your application Paelo.</p>
 
     <p>Your account has been unlocked and your password reset.</p>
@@ -50,5 +50,17 @@
     <p>You will be asked to change this password and you must use your own password for future logins into PAELO.</p>
 
     <p>Thank you and good luck.</p>
+</div>
+
+<div class="footer">
+    <p>© {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
+    <p>
+        <small>
+            Si vous ne souhaitez plus recevoir nos emails, 
+            <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666;">
+                cliquez ici pour vous désabonner
+            </a>
+        </small>
+    </p>
 </div>
 @endsection
