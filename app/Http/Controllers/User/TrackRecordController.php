@@ -759,8 +759,13 @@ class TrackRecordController extends Controller
             ->where('user_training_id', $user_training_id)
             ->get();
 
-        $isSupervisor = true;
-        $isInstructor = false;
+        $isSupervisor = Supervisor::where('user_training_id', $user_training_id)
+            ->where('user_id', auth()->id())
+            ->exists();
+            
+        $isInstructor = Instructor::where('user_training_id', $user_training_id)
+            ->where('user_id', auth()->id())
+            ->exists();
 
         foreach ($trackRecords as $trackRecord) {
             // Only update if trainee hasn't already validated
@@ -786,10 +791,20 @@ class TrackRecordController extends Controller
 
     public function test($locale, Request $request, TrackRecord $track_record)
     {
-        $isTrainee = true;
+        $isTrainee = false;
         $isInstructor = false;
         $isSupervisor = false;
-        $isTrainer = false;
+
+        // Check if user is an instructor for this training
+        $isInstructor = Instructor::where('user_training_id', $track_record->user_training_id)
+            ->where('user_id', auth()->id())
+            ->exists();
+
+        $isSupervisor = Supervisor::where('user_training_id', $track_record->user_training_id)
+            ->where('user_id', auth()->id())
+            ->exists();
+
+        $isTrainee = $track_record->user_training->user_id === auth()->id();
 
 
         $userID = $this->user->id;
@@ -869,7 +884,7 @@ class TrackRecordController extends Controller
             }
         }
 
-        return view('train.test', compact('track_record', 'isTrainee', 'isTrainer', 'isInstructor', 'isSupervisor', 'nextTask', 'prevTask', 'currentTaskName'));
+        return view('train.test', compact('track_record', 'isTrainee', 'isInstructor', 'isSupervisor', 'nextTask', 'prevTask', 'currentTaskName'));
     }
 
 }

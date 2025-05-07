@@ -179,6 +179,7 @@ class UserTrainingController extends Controller
      */
     public function store(Request $request, $locale)
     {
+        
         $validation = [
             'start_date' => 'required'
         ];
@@ -262,6 +263,7 @@ class UserTrainingController extends Controller
                 $training_group = TrainingGroup::find($line_id);
                 $trainings = $training_group->trainings;
                 $data_user_training['training_group_id'] = $training_group->id;
+               
             }
             if ($type == 'job_itinerary')
             {
@@ -284,7 +286,7 @@ class UserTrainingController extends Controller
                             ->first();
             foreach ($trainings as $training)
             {
-                list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer);
+                list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training);
                 if ($survey)
                 {
                     list($user_survey, $assigned_survey) = $this->store_template($survey, $user, $start_date, $end_date, $trainer);
@@ -307,7 +309,7 @@ class UserTrainingController extends Controller
     /**
      * store_template
      */
-    public function store_template($training, $user, $start_date, $end_date, $trainer)
+    public function store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training = [])
     {
         if (!$trainer)
         {
@@ -334,6 +336,12 @@ class UserTrainingController extends Controller
             if ($end_date) $user_training->due_date = $end_date;
             $user_training->company_id = $this->company->id;
             $user_training->survey_id = 0;
+            if (isset($data_user_training['training_group_id'])) {
+                $user_training->training_group_id = $data_user_training['training_group_id'];
+            }
+            if (isset($data_user_training['job_training_group_id'])) {
+                $user_training->job_training_group_id = $data_user_training['job_training_group_id'];
+            }
             $user_training->save();
 
             foreach ($training->modules as $module)
@@ -391,6 +399,12 @@ class UserTrainingController extends Controller
             $assigned_training->status = 'In Progress';
             $assigned_training->training_passed = 0;
             $assigned_training->user_training_id = $user_training->id;
+            if (isset($data_user_training['training_group_id'])) {
+                $assigned_training->training_group_id = $data_user_training['training_group_id'];
+            }
+            if (isset($data_user_training['job_training_group_id'])) {
+                $assigned_training->job_training_group_id = $data_user_training['job_training_group_id'];
+            }
             $assigned_training->company_id = $this->company->id;
             $assigned_training->survey_id = 0;
             $assigned_training->comments = '';

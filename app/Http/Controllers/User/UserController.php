@@ -65,6 +65,9 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use App\Mail\ReinitializePasswordMail;
 use App\Models\Setting;
+use App\Models\Evaluation;
+use App\Models\AssignedTraining;
+use App\Models\CompetencyCard;
 
 class UserController extends Controller
 {
@@ -527,6 +530,7 @@ class UserController extends Controller
             'is_adminreq' => 'nullable|string|max:255',
             'is_procedure_resp' => 'nullable|string|max:255',
             'team_id' => 'nullable|string|max:255',
+            'role_id' => 'nullable|exists:roles,id',
         ]);
 
         $user = User::findOrFail($id);
@@ -536,10 +540,34 @@ class UserController extends Controller
             $validatedData['password_plain'] = $validatedData['password'];
             // Le modèle va automatiquement hasher le mot de passe car il est défini comme 'hashed' dans les casts
         }
-        
-        $user->update($validatedData);
 
-        return redirect()->route('users.index', [$locale, 0])->with('success', 'User updated successfully.');
+        // Remove role_id from user data as it's handled separately
+        $role_id = $validatedData['role_id'] ?? null;
+        unset($validatedData['role_id']);
+        
+        DB::beginTransaction();
+        try {
+            // Update user data
+            $user->update($validatedData);
+
+            // Handle role update if role_id is provided
+            if ($role_id) {
+                // Delete existing role
+                UsersRoles::where('user_id', $user->id)->delete();
+                
+                // Create new role
+                UsersRoles::create([
+                    'user_id' => $user->id,
+                    'role_id' => $role_id
+                ]);
+            }
+
+            DB::commit();
+            return redirect()->route('users.index', [$locale, 0])->with('success', 'User updated successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Error updating user: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -689,6 +717,7 @@ class UserController extends Controller
 
     public function myTrainees($locale){
 
+       
          //$connected user
          $connected_user = auth()->user();
 
@@ -754,31 +783,124 @@ class UserController extends Controller
 
     public function traineeDetails($locale, $trainee_id){
         $trainee = User::findOrFail($trainee_id);
-
+       
         // Get all categories for the trainee
         $categories = Category::select('id', 'cat_name', 'new_name')
             ->where('id', '<', 9)
+            ->whereNotIn('id', [7, 8])
             ->orderBy('id')
             ->get();
 
+        // Get trainings for category 3 (Professional)
+        $trainings = UserTraining::join('training', 'user_training.training_id', '=', 'training.id')
+            ->where('user_training.user_id', $trainee_id)
+            ->where('user_training.category_id', 3)
+            ->select('user_training.*', 'training.name as training_name') 
+            ->get();
+       
+        // Get other trainings
         $Othertrainings = UserTraining::join('training', 'user_training.training_id', '=', 'training.id')
             ->where('user_training.user_id', $trainee_id)
             ->where('user_training.category_id', '!=', 3)
+            ->select('user_training.*', 'training.name as training_name') 
             ->get();
+
     
+        // Get supervisors
         $supervisors = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+            ->join('users', 'supervisors.user_id', '=', 'users.id')
             ->where('user_training.user_id', $trainee_id)
-            ->where('supervisors.user_id', auth()->user()->id)
+            ->select('users.*', 'supervisors.prime', 'user_training.id as user_training_id')
             ->get();
 
+        // Get instructors
         $instructors = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
+            ->join('users', 'instructors.user_id', '=', 'users.id')
             ->where('user_training.user_id', $trainee_id)
-            ->where('instructors.user_id', auth()->user()->id)
+            ->select('users.*', 'instructors.prime', 'user_training.id as user_training_id')
             ->get();
 
-        $progress_a = 0;
-        $progress_i = 0;
-        $progress_s = 0;
+        // Get evaluations
+        $evaluations = Evaluation::with(['job', 'instructor'])
+            ->where('trainee_id', $trainee_id)
+            ->orderBy('completion_date', 'desc')
+            ->get();
+
+        // Get training groups
+        $training_groups = AssignedTraining::select('assigned_training.*', 'assigned_training.id')
+            ->leftJoin('training_group', 'training_group.id', '=', 'assigned_training.training_group_id')
+            ->leftJoin('training', 'training.id', '=', 'assigned_training.training_id')
+            ->leftJoin('categories', 'categories.id', '=', 'assigned_training.category_id')
+            ->leftJoin('platforms', 'platforms.id', '=', 'assigned_training.platform_id')
+            ->where('assigned_training.training_group_id', '!=', null)
+            ->where('assigned_training.user_id', $trainee_id)
+            ->get();
+
+        // Get job itineraries
+        $job_itineraries = AssignedTraining::select('assigned_training.*', 'assigned_training.id')
+            ->leftJoin('job_training_group', 'job_training_group.id', '=', 'assigned_training.job_training_group_id')
+            ->leftJoin('training', 'training.id', '=', 'assigned_training.training_id')
+            ->leftJoin('categories', 'categories.id', '=', 'assigned_training.category_id')
+            ->leftJoin('platforms', 'platforms.id', '=', 'assigned_training.platform_id')
+            ->where('assigned_training.job_training_group_id', '!=', null)
+            ->where('assigned_training.user_id', $trainee_id)
+            ->get();
+
+        // Get competency cards
+        $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
+        ->where('company_id', $this->company->id)
+        ->get();
+
+        $services = TrainingService::all();
+        $users = User::all();
+        
+        $competencies = Competency::all();
+
+        // Calculate overall progress
+        $overall_progress = 0;
+        $total_trainings = $trainings->count() + $Othertrainings->count();
+        if ($total_trainings > 0) {
+            $total_progress = 0;
+            foreach ($trainings as $training) {
+                $progress = UserTraining::calculateProgress($training->id);
+                if ($progress) {
+                    $total_progress += ($progress[2] + $progress[3] + $progress[4]) / 3;
+                }
+            }
+            foreach ($Othertrainings as $training) {
+                $progress = UserTraining::calculateProgress($training->id);
+                if ($progress) {
+                    $total_progress += $progress[2];
+                }
+            }
+            $overall_progress = $total_progress / $total_trainings;
+        }
+
+        
+        //calculate progress for each training
+        foreach ($Othertrainings as $other_training) {            
+            $progress = UserTraining::calculateProgress($other_training->id);
+            if ($progress) {
+                $other_training['progress'] = $progress[2];
+            } else {
+                $other_training['progress'] = 0;
+            }
+        }
+
+        //calculate progress for category 3 trainings
+        foreach ($trainings as $training) {
+            $progress = UserTraining::calculateProgress($training->id);
+            if ($progress) {
+                $training['progressA'] = $progress[2];
+                $training['progressI'] = $progress[3];
+                $training['progressS'] = $progress[4];
+            } else {
+                $training['progressA'] = 0;
+                $training['progressI'] = 0;
+                $training['progressS'] = 0;
+            }
+        }
+
 
         $connected_user = auth()->user();
         $role_id = optional(optional($connected_user->role_user)->role)->id;
@@ -800,33 +922,27 @@ class UserController extends Controller
         if($role_id == 5){
             $isTrainer = true;
         }
-
-
-        if($isSupervisor){
-            $trainings = $supervisors;
-            // $progress_s = $this->calculateProgress($trainings->user_training_id);
-        } else if($isInstructor){
-            $trainings = $instructors;
-            // $progress_i = $this->calculateProgress($trainings->user_training_id);
-        } else {
-            $trainings = null;
-            // $progress_a = $this->calculateProgress($trainings->user_training_id);
-        }
+        
 
         return view('management.users.traineedetails', [
             'trainee_id' => $trainee_id,
             'categories' => $categories,
             'trainings' => $trainings,
-            'progress_a' => $progress_a,
-            'progress_i' => $progress_i,
-            'progress_s' => $progress_s,
+            'Othertrainings' => $Othertrainings,
+            'overall_progress' => $overall_progress,
             'isTrainee' => $isTrainee,
             'isInstructor' => $isInstructor,
             'isSupervisor' => $isSupervisor,
+            'isTrainer' => $isTrainer,
             'supervisors' => $supervisors,
             'instructors' => $instructors,
-            'Othertrainings' => $Othertrainings,
-            
+            'evaluations' => $evaluations,
+            'training_groups' => $training_groups,
+            'job_itineraries' => $job_itineraries,
+            'competencyUsers' => $competencyUsers,
+            'services' => $services,
+            'users' => $users,
+            'competencies' => $competencies
         ]);
     }
 

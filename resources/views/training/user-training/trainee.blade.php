@@ -63,7 +63,7 @@
                                                         ->first();
                                         @endphp
 
-                                        @if ($sup)
+                                        @if ($isSuper_trainer || $isTrainer)
                                             <!-- Delete Button -->
                                                 <form action="{{ route('users.delete-supervisor-instructor', [$locale, 'role' => 'supervisor', 'user_id' => $supervisor->user_id, 'user_training_id' => $utID]) }}"
                                                       method="POST"
@@ -140,9 +140,10 @@
                                             $sup = App\Models\Instructor::where('user_id', $instructor->user_id)
                                                         ->where('user_training_id', $utID)
                                                         ->first();
+
                                         @endphp
 
-                                        @if ($sup)
+                                        @if ($isSuper_trainer || $isTrainer)
                                             <!-- Delete Button -->
                                                 <form action="{{ route('users.delete-supervisor-instructor', [$locale, 'role' => 'instructor', 'user_id' => $instructor->user_id, 'user_training_id' => $utID]) }}"
                                                       method="POST"
@@ -242,12 +243,36 @@
                                     @if ($index === 0)
                                         <td rowspan="{{ $rowCount }}">
                                             <p> {{ $moduleName }} </p>
-                                            @if($isSupervisor || $isInstructor)
+                                            @php
+                                                $allTasksCompletedByTrainee = true;
+                                                foreach ($records as $record) {
+                                                    if ($record->trainee !== 3) {
+                                                        $allTasksCompletedByTrainee = false;
+                                                        break;
+                                                    }
+                                                }
+
+                                                $allTasksCompletedByInstructor = true;
+                                                foreach ($records as $record) {
+                                                    if ($record->instructor !== 1) {
+                                                        $allTasksCompletedByInstructor = false;
+                                                        break;
+                                                    }
+                                                }
+
+                                            @endphp
+                                            @if($isInstructor && $allTasksCompletedByTrainee)
                                                 <p>
                                                     <a href="{{ route('track-record.validate-module', [$locale, $trackrecord->module_id, $trackrecord->user_training_id]) }}" class="btn btn-warning btn-sm" onclick="return confirm('{{ __('app.validate_all_tasks_in_this_module') }}')">
-                                                    <iconify-icon icon="codicon:check" class="text-white"></iconify-icon> {{ __('app.validate_all_tasks_in_this_module') }}
-                                                </a>
-                                            </p>
+                                                        <iconify-icon icon="codicon:check" class="text-white"></iconify-icon> {{ __('app.validate_all_tasks_in_this_module') }}
+                                                    </a>
+                                                </p>
+                                            @elseif($isSupervisor && $allTasksCompletedByInstructor)
+                                                <p>
+                                                    <a href="{{ route('track-record.validate-module', [$locale, $trackrecord->module_id, $trackrecord->user_training_id]) }}" class="btn btn-warning btn-sm" onclick="return confirm('{{ __('app.validate_all_tasks_in_this_module') }}')">
+                                                        <iconify-icon icon="codicon:check" class="text-white"></iconify-icon> {{ __('app.validate_all_tasks_in_this_module') }}
+                                                    </a>
+                                                </p>
                                             @endif
 
                                         </td>
