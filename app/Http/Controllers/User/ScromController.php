@@ -164,6 +164,11 @@ class ScromController extends Controller
         unset($request_data["_id"]);
         unset($request_data["_token"]);
 
+        if ($track_record_id < 0)
+        {
+            return true;
+        }
+        
         $track_record = TrackRecord::find($track_record_id);
         $scorm_data = json_decode($track_record->scorm_data, true);
         

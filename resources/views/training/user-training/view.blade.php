@@ -9,7 +9,7 @@
                 <div class="d-md-flex align-items-center justify-content-between">
                     <div class="mb-4 mb-md-0">
                         <h4 class="card-title">
-                            {{ $user->fname }} {{ $user->lname }}
+                            {{ $user_training->user->fname }} {{ $user_training->user->lname }}
                         </h4>
                         <div class="mb-3 card-subtitle"><b> {{ __('app.training') }} : </b> {{ $user_training->training->name }}</div>
                     </div>
@@ -34,6 +34,8 @@
                 </div>
                 <div id="chart-status"></div>
                 @if (in_array($category_id, array(3, 4)))
+                <hr>
+                <div id="chart-modules"></div>
                 <hr>
                 <div class="row mt-3 mb-3">
                     <div class="col-md-6">
@@ -185,7 +187,11 @@
                                 @if ($user_training->training->category_id == 1)
                                 <th>{{ __("app.result") }}</th>    
                                 @endif
-                                <th class="table-reference"></th>
+                                <th class="table-reference">
+                                    <button class="btn bg-info-subtle text-info collapsed" type="button" id="collapse-all">
+                                        <i class="ti ti-layout-bottombar-collapse fs-4"></i>
+                                    </button>
+                                </th>
                                 <th>{{ __("app.module") }}</th>
                                 @if ($category_id == 1)
                                 <th>{{ __("app.a") }}</th>
@@ -200,28 +206,52 @@
                                 @endif
                                 <th>{{ __("app.tasks") }}</th>
                                 @if ($category_id == 1)
-                                <<th class="table-actions">{{ __("app.actions") }}</th>
+                                <th class="table-actions">{{ __("app.actions") }}</th>
                                 @endif
                             </tr>
                         </thead>
                         <tbody class="{{ $setting->table_tbody_class }}">
-                            @foreach ($user_training->training->modules as $module)
+                            @foreach ($user_training->user_training_modules as $user_training_module)
+                            @php 
+                            $module = $user_training_module->module;
+                            $colspan = 6;
+                            if ($category_id == 1) $colspan = 6;
+                            if ($category_id == 2) $colspan = 4;
+                            if (in_array($category_id, array(3, 4, 5, 6))) $colspan = 6;
+                            @endphp
                             <tr>
                                 @if ($category_id == 1)
-                                <td></td>
+                                <td>
+                                    @if ($user_training_module->completion_date)
+                                        @if ($module->type == 'Exam')
+                                            ({{ $user_training_module->score }}) 
+                                        @endif
+                                        {{ $user_training_module->completion_date }}
+                                    @endif
+                                </td>
                                 @endif
-                                <td></td>
+                                <td>
+                                    <button class="btn bg-info-subtle text-info collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $module->id }}" aria-expanded="false" aria-controls="collapseExample">
+                                        <i class="ti ti-layout-bottombar-collapse fs-4"></i>
+                                    </button>
+                                </td>
                                 <td>{{ $module->name }}</td>
                                 @if ($category_id == 1)
-                                <td>{{ 0 }}</td>
+                                <td>{{ $completed_tasks_list[$module->id] }}</td>
                                 @endif
                                 @if ($category_id == 2)
-                                <td>{{ 0 }}</td>
+                                <td>
+                                    @if ($completed_tasks_list[$module->id])
+                                    <i class="ti ti-check fs-6 text-success"></i>
+                                    @else
+                                    <i class="ti ti-x fs-6 text-danger"></i>
+                                    @endif
+                                </td>
                                 @endif
                                 @if (in_array($category_id, array(3, 4, 5, 6)))
-                                <td>{{ 0 }}</td>
-                                <td>{{ 0 }}</td>
-                                <td>{{ 0 }}</td>
+                                <td>{{ $completed_tasks_list_a_i_s[$module->id]["a"] ?? 0 }}</td>
+                                <td>{{ $completed_tasks_list_a_i_s[$module->id]["i"] ?? 0 }}</td>
+                                <td>{{ $completed_tasks_list_a_i_s[$module->id]["s"] ?? 0 }}</td>
                                 @endif
                                 <td>{{ count($module->tasks) }}</td>
                                 @if ($category_id == 1)
@@ -231,6 +261,106 @@
                                     </a>
                                 </td>
                                 @endif
+                            </tr>
+                            <tr class="accordion-collapse collapse" id="collapse-{{ $module->id }}">
+                                <td class="table-reference"></td>
+                                <td colspan="{{ $colspan }}">
+                                    @if (count($track_record_modules[$module->id]))
+                                    <div>
+                                        {{ __('app.showing') }} <b>1-{{ count($track_record_modules[$module->id]) }}</b> {{ __('app.of') }} <b>{{ count($track_record_modules[$module->id]) }}</b> {{ __('app.items') }}
+                                    </div>
+                                    <div class="{{ $setting->table_div_class }}">
+                                        <table class="{{ $setting->table_class }}" style="width: 100%;">
+                                            <thead class="{{ $setting->table_thead_class }}">
+                                                <tr>
+                                                    <th class="table-reference">#</th>
+                                                    @if ($category_id == 1)
+                                                    <th>{{ __("app.type") }}</th>
+                                                    <th>{{ __("app.title") }}</th>
+                                                    <th>{{ __("app.question") }}</th>
+                                                    <th>{{ __("app.a") }}</th>
+                                                    <th>{{ __("app.date") }}</th>
+                                                    @endif
+                                                    @if ($category_id == 2)
+                                                    <th>{{ __("app.title") }}</th>
+                                                    <th>{{ __("app.checked") }}</th>
+                                                    <th>{{ __("app.date") }}</th>
+                                                    @endif
+                                                    @if (in_array($category_id, array(3, 4, 5, 6)))
+                                                    <th>{{ __("app.title") }}</th>
+                                                    <th>{{ __("app.a") }}</th>
+                                                    <th>{{ __("app.date") }}</th>
+                                                    <th>{{ __("app.i") }}</th>
+                                                    <th>{{ __("app.instructor") }}</th>
+                                                    <th>{{ __("app.s") }}</th>
+                                                    <th>{{ __("app.supervisor") }}</th>
+                                                    @endif
+                                                </tr>
+                                            </thead>
+                                            <tbody class="{{ $setting->table_tbody_class }}">
+                                                @foreach ($track_record_modules[$module->id] as $i => $track_record)
+                                                @php $task_completed_date = $completed_tasks_list_all[$track_record->module_id][$track_record->task_id]; @endphp
+                                                <tr data-id="{{ $track_record->id }}">
+                                                    <td class="table-reference">{{ $i + 1 }}</td>
+                                                    @if ($category_id == 1)
+                                                    <td>{{ __('app.' . $module->type) }}</td>
+                                                    <td>{{ $track_record->task->title }}</td>
+                                                    <td>{{ $track_record->task->question }}</td>
+                                                    <td>
+                                                        @if ($task_completed_date)
+                                                        <i class="ti ti-check fs-6 text-success"></i>
+                                                        @else
+                                                        <i class="ti ti-x fs-6 text-danger"></i>
+                                                        @endif
+                                                    </td>
+                                                    <td>{{ $task_completed_date }}</td>
+                                                    @endif
+                                                    @if ($category_id == 2)
+                                                    <td>{{ $track_record->task->title }}</td>
+                                                    <td>
+                                                        @if ($task_completed_date)
+                                                        <i class="ti ti-check fs-6 text-success"></i>
+                                                        @else
+                                                        <i class="ti ti-x fs-6 text-danger"></i>
+                                                        @endif
+                                                    </td>
+                                                    <td>{{ $task_completed_date }}</td>
+                                                    @endif
+                                                    @if (in_array($category_id, array(3, 4, 5, 6)))
+                                                    <td>{{ $track_record->task->title }}</td>
+                                                    <td>
+                                                        @if ($task_completed_date)
+                                                        <i class="ti ti-check fs-6 text-success"></i>
+                                                        @else
+                                                        <i class="ti ti-x fs-6 text-danger"></i>
+                                                        @endif
+                                                    </td>
+                                                    <td>{{ $task_completed_date }}</td>
+                                                    <td>
+                                                        @if ($track_record->instructor_date)
+                                                        <i class="ti ti-check fs-6 text-success"></i>
+                                                        @else
+                                                        <i class="ti ti-x fs-6 text-danger"></i>
+                                                        @endif
+                                                    </td>
+                                                    <td>{{ $track_record->instructor_date }}</td>
+                                                    <td>
+                                                        @if ($track_record->supervisor_date)
+                                                        <i class="ti ti-check fs-6 text-success"></i>
+                                                        @else
+                                                        <i class="ti ti-x fs-6 text-danger"></i>
+                                                        @endif
+                                                    </td>
+                                                    <td>{{ $track_record->supervisor_date }}</td>
+                                                    @endif
+                                                </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    @endif
+                                </td>
+                                <td class="table-reference"></td>
                             </tr>
                             @endforeach
                         </tbody>
@@ -314,30 +444,11 @@
                             <span>{{ __('app.no_attached_documents') }}</span>
                         </div>
                         @endif
-                        <div class="{{ $setting->table_div_class }}">
-                            <table class="{{ $setting->table_class }}">
-                                <tbody class="{{ $setting->table_tbody_class }}">
-                                    @foreach ($documents_to_download as $document_name => $document_path)
-                                    @php
-                                    $link_path = route('other.download', [$locale, $document_name]);
-                                    $name = $document_name;
-                                    @endphp
-                                    <tr>
-                                        <td>
-                                            <a href="{{ $link_path }}">
-                                                <h5>{{ $document_name }}</h5>
-                                            </a>
-                                        </td>
-                                        <td class="table-actions">
-                                            <a href="{{ $link_path }}" class="text-primary edit">
-                                                <i class="ti ti-download fs-5"></i>
-                                            </a>
-                                        </td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
+                        @foreach ($documents_to_download as $document_name => $document_path)
+                            <a href="{{ $document_path }}" target="_blank" class="btn btn-info">
+                                {!! $document_name !!}
+                            </a>
+                        @endforeach
                     </div>
                     <div class="col-md-6 mb-5">
                         <h4 class="mb-3 card-title">{{ __('app.documents_added_by_trainer') }} ({{ count($documents_added_by_trainer) }})</h4>
@@ -552,9 +663,151 @@
                 $("#modal-dialog-select-instructor .instructor-select").prop("checked", false);
             }
         });
+
+        $('#collapse-all').click(function() {
+            $('.accordion-collapse').each(function() {
+                if ($(this).hasClass('show')) {
+                    $(this).collapse('hide');
+                } else {
+                    $(this).collapse('show');
+                }
+            });
+        });
     });
 </script>
 
+@if (in_array($category_id, array(3, 4)))
+<script type="text/javascript">
+    $(function() {
+        var options_basic = {
+            series: <?php echo $chart_modules_data ?>,
+            chart: {
+                fontFamily: "inherit",
+                type: "bar",
+                height: 350,
+                toolbar: {
+                    show: true,
+                },
+            },
+            grid: {
+                borderColor: "transparent",
+            },
+            colors: ["var(--bs-primary)", "var(--bs-dark)", "var(--bs-success)", "var(--bs-warning)", "var(--bs-secondary)"],
+            plotOptions: {
+                bar: {
+                    horizontal: false,
+                    distributed: true
+                },
+            },
+            dataLabels: {
+                enabled: false,
+            },
+            plotOptions: {
+                series: {
+                    borderRadius: '25%'
+                }
+            },
+            title: {
+                text: "{{ __('app.summary_per_module') }}"
+            },
+            xaxis: {
+                categories: <?php echo json_encode(array_values($chart_modules_label)) ?>,
+                labels: {
+                    style: {
+                        colors: "#a1aab2",
+                    },
+                },
+            },
+            yaxis: {
+                title: {
+                    text: "{{ __('app.completition_percentage') }}",
+                },
+                labels: {
+                    style: {
+                        colors: "#a1aab2",
+                    },
+                    formatter: function(value) {
+                        return Math.floor(value);
+                    }
+                },
+            },
+            tooltip: {
+                theme: "dark",
+                valueSuffix: ' %'
+            }
+        };
+
+        var chart_modules_two = new ApexCharts(document.querySelector("#chart-modules"), options_basic);
+        chart_modules_two.render();
+    });
+</script>
+
+<script type="text/javascript">
+    $(function() {
+        var options_basic = {
+            series: [{
+                name: "{{ __('app.count') }}",
+                data: <?php echo json_encode($tasks_status) ?>
+            }],
+            chart: {
+                fontFamily: "inherit",
+                type: "bar",
+                height: 350,
+                toolbar: {
+                    show: true,
+                },
+            },
+            grid: {
+                borderColor: "transparent",
+            },
+            colors: ["var(--bs-info)", "var(--bs-primary)", "var(--bs-dark)", "var(--bs-success)", "var(--bs-warning)", "var(--bs-secondary)"],
+            plotOptions: {
+                bar: {
+                    horizontal: false,
+                    distributed: true
+                },
+            },
+            dataLabels: {
+                enabled: false,
+            },
+            xaxis: {
+                categories: [
+                    "{{ __('app.completed') }}",
+                    "{{ __('app.trainee_read') }}",
+                    "{{ __('app.trainee_in_progress') }}",
+                    "{{ __('app.trainee_mastered') }}",
+                    "{{ __('app.instructor') }}",
+                    "{{ __('app.supervisor') }}"
+                ],
+                labels: {
+                    style: {
+                        colors: "#a1aab2",
+                    },
+                },
+            },
+            yaxis: {
+                title: {
+                    text: "{{ __('app.count') }}",
+                },
+                labels: {
+                    style: {
+                        colors: "#a1aab2",
+                    },
+                    formatter: function(value) {
+                        return Math.floor(value);
+                    }
+                },
+            },
+            tooltip: {
+                theme: "dark",
+            },
+        };
+
+        var chart_status_two = new ApexCharts(document.querySelector("#chart-status"), options_basic);
+        chart_status_two.render();
+    });
+</script>
+@else
 <script type="text/javascript">
     $(function() {
         var options_basic = {
@@ -617,4 +870,6 @@
         chart_status_two.render();
     });
 </script>
+@endif
+
 @endsection

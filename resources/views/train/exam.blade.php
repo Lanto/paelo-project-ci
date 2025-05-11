@@ -159,7 +159,7 @@
                             @endif
                         </div>
                     </div>
-                    @if ($task->answer_type && count($task->answers))
+                    @if ($task->answer_type && count($task->answers_random))
                     @if (in_array($task->answer_type, array(1, 2, 3, 6)))
                     <div class="mt-5 fs-5">
                         <b>{{ __('app.question') }} : </b>
@@ -169,10 +169,10 @@
                     <div class="mt-5 fs-5">
                         @switch ($task->answer_type)
                         @case (1)
-                        @if (count($task->answers))
+                        @if (count($task->answers_random))
                         <b>{{ __('app.select_the_correct_answer') }} : </b>
                         <div class="exam">
-                            @foreach ($task->answers as $answer)
+                            @foreach ($task->answers_random as $answer)
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="answer" id="answer-{{ $answer->id }}" value="{{ $answer->id }}">
                                 <label class="form-check-label" for="answer-{{ $answer->id }}">
@@ -184,10 +184,10 @@
                         @endif
                         @break
                         @case (2)
-                        @if (count($task->answers))
+                        @if (count($task->answers_random))
                         <b>{{ __('app.select_the_correct_answers') }} : </b>
                         <div class="exam">
-                            @foreach ($task->answers as $answer)
+                            @foreach ($task->answers_random as $answer)
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" name="answer[]" id="answer-{{ $answer->id }}" value="{{ $answer->id }}">
                                 <label class="form-check-label" for="answer-{{ $answer->id }}">
@@ -199,11 +199,11 @@
                         @endif
                         @break
                         @case (3)
-                        @if (count($task->answers))
+                        @if (count($task->answers_random))
                         <b>{{ __('app.reorder_the_following_list_to_reflect_the_correct_order') }} : </b>
                         <div class="exam">
                             <ul id="sortable-list">
-                                @foreach ($task->answers as $answer)
+                                @foreach ($task->answers_random as $answer)
                                 <li class="ui-state-default exam-answer-sortable m-2 p-2">
                                     <input type="hidden" name="answer[]" value="{{ $answer->id }}" id="answer-{{ $answer->id }}" />
                                     <i class="ti ti-arrows-up-down fs-5"></i>
@@ -217,7 +217,7 @@
                         @case (4)
                         @php
                         $select_option = '';
-                        foreach ($task->answers as $answer)
+                        foreach ($task->answers_random as $answer)
                         {
                         $select_option .= '<option value="'.$answer->id.'">'.$answer->answer.'</option>';
                         }
@@ -260,10 +260,10 @@
                             </a>
                         </div>
                         <div id="div-exam-timer" class="down-timer">
-                            @if (count($task->answers))
+                            @if (count($task->answers_random))
                             <b>{{ __('app.select_the_correct_answer') }} : </b>
                             <div class="exam">
-                                @foreach ($task->answers as $answer)
+                                @foreach ($task->answers_random as $answer)
                                 <div class="form-check" id="div-answer">
                                     <input class="form-check-input" type="radio" name="answer" id="answer-{{ $answer->id }}" value="{{ $answer->id }}">
                                     <label class="form-check-label" for="answer-{{ $answer->id }}">
@@ -401,7 +401,7 @@
                         <div class="col-md-12">
                             @if ($track_record->module->type != 'Exam')
                             @if (Session::get('answer') == 'OK')
-                            @if ($track_record->task->answer_type && count($track_record->task->answers))
+                            @if ($track_record->task->answer_type && count($track_record->task->answers_random))
                             <div id="result-exam-ok" class="row">
                                 <div class="col-md-2">
                                     <i class="ti ti-circle-check text-success fs-10"></i>

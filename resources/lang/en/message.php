@@ -90,6 +90,10 @@ return [
     "confirmation_archive_training" => "Are you sure you want to archive this training ? By confirming, the training will be archived and will no longer be available for use.",
     "confirmation_unarchive_training" => "Are you sure you want to unarchive this training ?",
     "update_history" => "Update History",
+    "assignenment_date" => "Assignenment date",
+    "certification_date" => "Certification date",
+    "confirmation_remove_attestation" => "Are you sure you want to remove the attestation ?",
+    "confirmation_remove_certification" => "Are you sure you want to remove the certification ?",
     "no_permission" => "You do not have permission to perform this action.",
     "account_unlocked" => "The user account has been successfully unlocked."
 ];

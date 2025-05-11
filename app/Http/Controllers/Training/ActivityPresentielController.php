@@ -115,7 +115,8 @@ class ActivityPresentielController extends Controller
             foreach ($activity_presentiel->activities as $activity)
             {
                 $assigned_training = $activity->assigned_training;
-                $assigned_training->delete();
+                UserTrainingController::destroy_related($assigned_training->user_training, $assigned_training);
+                // $assigned_training->delete();
                 $activity->delete();
             }
             $activity_presentiel->delete();

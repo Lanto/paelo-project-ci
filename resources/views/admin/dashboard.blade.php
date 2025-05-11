@@ -212,8 +212,14 @@ $randomBackground = session('background_image');
             <div class="card-body">
               <div class="brand-logo d-flex justify-content-center text-center">
                 <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap logo-img">
-                  <img src="{{ url('assets/images/logos/dark-logo.svg') }}" alt="Logo" class="dark-logo img-fluid" />
-                  <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" class="light-logo img-fluid" />
+                  <img
+                    src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
+                    alt="Logo"
+                    class="dark-logo img-fluid" />
+                  <img
+                    src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
+                    alt="Logo"
+                    class="light-logo img-fluid" />
                 </a>
               </div>
 
@@ -518,7 +524,7 @@ $randomBackground = session('background_image');
       <div class="modal-body">
         <div class="text-center">
           <img src="{{ $qrCode }}" alt="QR Code">
-          
+
         </div>
       </div>
       <div class="modal-footer">

@@ -50,6 +50,16 @@ class Task extends Model
     {
         return $this->hasMany(Answer::class, 'task_id', 'id');
     }
+
+    /**
+     * Get the answers_random
+     * 
+     * @return Answer Object
+     */
+    public function answers_random()
+    {
+        return $this->hasMany(Answer::class, 'task_id', 'id')->inRandomOrder();
+    }
     
     /**
      * Get the track_records

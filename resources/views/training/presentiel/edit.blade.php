@@ -27,7 +27,7 @@
                         <div class="col-md-12">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="training_id" name="training_id" aria-label="{{ __('app.training') }}">
-                                    <option>{{ __('app.select') }} ...</option>
+                                    <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($trainings as $training)
                                     <option value="{{ $training->id }}" {{ old('training_id') ? 'selected' : (isset($form) && $training->id == $form->training_id ? 'selected' : '') }}>[{{ $training->prefix }}] {{ $training->name }}</option>
                                     @endforeach
@@ -78,7 +78,7 @@
                         <div class="col-md-6">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="trainer_id" name="trainer_id" aria-label="{{ __('app.trainer') }}">
-                                    <option>{{ __('app.select') }} ...</option>
+                                    <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($trainers as $trainer)
                                     <option value="{{ $trainer->id }}" {{ old('trainer_id') ? 'selected' : (isset($presentiel) && $trainer->id == $presentiel->trainer_id ? 'selected' : '') }}>{{ $trainer->fname}} {{ $trainer->lname}} ({{ $trainer->training_institution}}) @if (!$trainer->user_id) [Ext]@endif</option>
                                     @endforeach
@@ -89,7 +89,7 @@
                         <div class="col-md-6">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="training_location_id" name="training_location_id" aria-label="{{ __('app.training_location') }}">
-                                    <option>{{ __('app.select') }} ...</option>
+                                    <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($training_locations as $training_location)
                                     <option value="{{ $training_location->id }}" {{ old('training_location_id') ? 'selected' : (isset($presentiel) && $training_location->id == $presentiel->training_location_id ? 'selected' : '') }}>{{ $training_location->name}}</option>
                                     @endforeach

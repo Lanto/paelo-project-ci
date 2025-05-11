@@ -256,14 +256,6 @@
 </div>
 
 <!-- Javascript -->
-@if (!session()->get("do_not_show_again", 0))
-<script type="text/javascript">
-    $(function() {
-        $("#modal-dialog-category-tutorial-video").modal("show");
-    });
-</script>
-@endif
-
 <script type="text/javascript">
     $(function() {
         $("#watch-training-tutorial").click(function() {
@@ -314,4 +306,23 @@
         });
     });
 </script>
+
+@if (!session()->get("do_not_show_again", 0))
+<script type="text/javascript">
+    $(function() {
+        $("#modal-dialog-category-tutorial-video").modal("show");
+        var video = $("#category-tutorial-video").get(0);
+        video.play();
+    });
+</script>
+@else
+<script type="text/javascript">
+    $(function() {
+        var video = $("#category-tutorial-video").get(0);
+        video.pause();
+        video.currentTime = 0;
+    });
+</script>
+@endif
+
 @endsection

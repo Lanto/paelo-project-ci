@@ -10,4 +10,32 @@ class UserReportTask extends Model
     use HasFactory;
 
     protected $table = 'user_report_tasks';
+
+    protected $fillable = [
+        'name',
+        'reference',
+        'order',
+        'module',
+        'module_note',
+        'user_report_id',
+        'conform',
+        'non_conform',
+        'na',
+        'priority',
+        'reason',
+        'photo',
+        'comments',
+        'riskcomments',
+        'risk',
+        'risktype',
+        'observation_date',
+        'deadline_date',
+        'preventionist',
+        'foreman',
+        'resolved',
+        'foreman_resolved',
+        'foreman_date',
+        'resolved_comments',
+        'resolved_images'
+    ];
 }

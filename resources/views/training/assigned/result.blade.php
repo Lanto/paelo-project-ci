@@ -370,7 +370,7 @@
                                                         {{ __('app.delete') }}
                                                     </a>
                                                 </li>
-                                                @if ($assigned_training->status == 'Completed' || $assigned_training->completed == 1)
+                                                @if ($assigned_training->status != 'Completed' && $assigned_training->completed != 1)
                                                 <li>
                                                     <a href="javascript:void(0)" class="dropdown-item assigned-training-attestation" data-id="{{ $assigned_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assigned-training-attestation">
                                                         <i class="ti ti-certificate fs-5"></i>
@@ -378,7 +378,7 @@
                                                     </a>
                                                 </li>
                                                 @endif
-                                                @if (count($assigned_training->activities))
+                                                @if ($assigned_training->training->platform->id == 2 && count($assigned_training->activities))
                                                 <li>
                                                     <a href="{{ route('activity.list', [$locale, $assigned_training->id]) }}" class="dropdown-item">
                                                         <i class="ti ti-chart-area-line fs-5"></i>
@@ -486,7 +486,11 @@
                                                         <td>{{ $activity->date }}</td>
                                                         <td class="bg-{{ $activity->status == 'Completed' ? 'success' : 'warning' }}">{{ __('app.' . ($activity->status ? : 'none')) }}</td>
                                                         <td>{{ $activity->duration }}</td>
-                                                        <td>{{ $activity->notes }}</td>
+                                                        <td>
+                                                            @if ($assigned_training->training->platform->id == 2)
+                                                            {{ $activity->notes }}
+                                                            @endif
+                                                        </td>
                                                         <td class="table-actions">
                                                             <a href="{{ route('activity.upload', [$locale, $activity->id]) }}">
                                                                 <i class="ti ti-upload fs-5"></i>
@@ -608,13 +612,13 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-floating mb-3">
-                                <input type="date" id="modal_due_date" name="due_date" class="form-control" disabled>
+                                <input type="date" id="modal_due_date" name="due_date" class="form-control">
                                 <label for="modal_due_date">{{ __('app.due_date') }}</label>
                             </div>
                         </div>
                         <div class="col-md-4">
                             <div class="form-floating mb-3">
-                                <input type="date" id="modal_start_date" name="start_date" class="form-control" disabled>
+                                <input type="date" id="modal_start_date" name="start_date" class="form-control">
                                 <label for="modal_start_date">{{ __('app.assigned_date') }}</label>
                             </div>
                         </div>
@@ -857,6 +861,13 @@
                         $("#modal_start_date").val(assigned_training.start_date);
                         $("#modal_comments").html(assigned_training.comments);
                         $("#modal_uploaded_documents").html(assigned_training.documents_html);
+                        if (assigned_training.training.platform_id == 2) {
+                            $("#modal_due_date").attr('disabled', true);
+                            $("#modal_start_date").attr('disabled', true);
+                        } else {
+                            $("#modal_due_date").removeAttr('disabled');
+                            $("#modal_start_date").removeAttr('disabled');
+                        }
                     }
                 }
             });

@@ -22,13 +22,19 @@
                             {{ __("app.back") }}
                         </a>
                         @else
+                        <!--
                         <a href="{{ route('train-user.index', [$locale, 7]) }}" class="btn btn-info align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
                         </a>
+                        -->
+                        <a href="{{ url()->previous() }}" class="btn btn-info align-items-center gap-1 fs-3 py-2 px-9">
+                            <i class="ti ti-arrow-back-up fs-4"></i>
+                            {{ __("app.back") }}
+                        </a>
                         @endif
-                        @if ($is_view)
-                        <a href="#" class="btn btn-info align-items-center gap-1 fs-3 py-2 px-9">
+                        @if ($is_view && $user_form->completed)
+                        <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" target="_blank" class="btn btn-info align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-printer fs-4"></i>
                             {{ __("app.print") }}
                         </a>
@@ -44,7 +50,7 @@
                         <h4 class="mb-0 text-white">{{ $form->name }}</h4>
                     </div>
                     <div class="col-md-2 text-end gap-6">
-                        
+
                     </div>
                 </div>
             </div>
@@ -62,20 +68,20 @@
                             <select class="form-select" name="user_id" disabled>
                                 <option value=""></option>
                                 @foreach ($trainees as $trainee)
-                                    @php $selected = $assigned_training->user->id == $trainee->id ? 'selected' : ''; @endphp;
-                                    <option value="{{ $trainee->id }}" {{ $selected }}>[{{ $trainee->ref }}] {{ $trainee->fname }} {{ $trainee->lname }}</option>
+                                @php $selected = $assigned_training->user->id == $trainee->id ? 'selected' : ''; @endphp;
+                                <option value="{{ $trainee->id }}" {{ $selected }}>[{{ $trainee->ref }}] {{ $trainee->fname }} {{ $trainee->lname }}</option>
                                 @endforeach
                             </select>
                             <label for="trainer_id">{{ __('app.trainee') }}</label>
                         </div>
                     </div>
-                    <hr/>
+                    <hr />
                     @endif
-                @endif
+                    @endif
                     @foreach ($form_fields as $i => $form_field)
-                        @include('lib.form-field')
+                    @include('lib.form-field')
                     @endforeach
-                @if (!$is_view)
+                    @if (!$is_view)
                     <div class="form-actions">
                         <div class="card-body border-top text-center">
                             <button type="submit" class="btn btn-primary" onclick="save_signature();save_signature_i();save_signature_s();">

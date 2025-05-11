@@ -215,4 +215,15 @@ class UserTraining extends Model
     {
         return $this->hasMany(Instructor::class, 'user_training_id', 'id')->orderBy('fname')->orderBy('lname');
     }
+
+    /**
+     * Get the assigned_trainings
+     * 
+     * @return AssignedTraining Object
+     */
+    public function assigned_trainings()
+    {
+        return $this->hasMany(AssignedTraining::class, 'user_training_id', 'id')->orderBy('id');
+    }
+
 }

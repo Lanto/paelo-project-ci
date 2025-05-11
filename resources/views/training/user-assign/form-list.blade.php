@@ -40,15 +40,26 @@
                     <tr>
                         <td class="table-reference">{{ $user_form->id }}</td>
                         <td class="table-actions">
-                            <a href="{{ route('form.view', [$locale, $user_form->id]) }}" class="text-primary view">
+                            <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}" class="text-primary view">
                                 <i class="ti ti-eye fs-5"></i>
-                            </a>
-                            <a href="{{ route('form.edit', [$locale, $user_form->id]) }}" class="text-primary edit">
-                                <i class="ti ti-edit fs-5"></i>
                             </a>
                             <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
                                 <i class="ti ti-trash fs-5"></i>
                             </a>
+                            @if ($user_form->active)
+                            <a href="{{ route('user-form.disable', [$locale, $user_form->id]) }}" class="text-primary edit" title="{{ __('app.disable') }}">
+                                <i class="ti ti-player-pause fs-5"></i>
+                            </a>
+                            @else
+                            <a href="{{ route('user-form.enable', [$locale, $user_form->id]) }}" class="text-primary edit" title="{{ __('app.enable') }}">
+                                <i class="ti ti-player-play fs-5"></i>
+                            </a>
+                            @endif
+                            @if ($user_form->completed)
+                            <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" class="text-primary edit" title="{{ __('app.print') }}" target="_blank">
+                                <i class="ti ti-printer fs-5"></i>
+                            </a>
+                            @endif
                         </td>
                         <td>{{ $user_form->completed_date }}</td>
                         <td>{{ $user_form->form->name }}</td>

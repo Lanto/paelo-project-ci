@@ -59,12 +59,18 @@ class UserTrainingController extends Controller
             $this->check_company($user);
             $data["user"] = $user;
             $data["category"] = $category;
-            $trainings = Training::where('category_id', $category->id)
-                            ->where('company_id', $this->company->id)
-                            ->where('active', 1)
-                            ->where('disable', 0)
-                            ->where('platform_id', ($platform_id ? '=' : '!='), ($platform_id ? : -1))
-                            ->orderBy('name', 'ASC')
+            $trainings = Training::select('training.*')
+                            ->leftJoin('user_training', function ($join) use ($user_id) {
+                                $join->on('user_training.training_id', '=', 'training.id')
+                                     ->where('user_training.user_id', '=', $user_id);
+                            })
+                            ->whereNull('user_training.id')
+                            ->where('training.category_id', $category->id)
+                            ->where('training.company_id', $this->company->id)
+                            ->where('training.active', 1)
+                            ->where('training.disable', 0)
+                            ->where('training.platform_id', ($platform_id ? '=' : '!='), ($platform_id ? : -1))
+                            ->orderBy('training.name', 'ASC')
                             ->get();
             $data["trainings"] = $trainings;
         }
@@ -419,7 +425,7 @@ class UserTrainingController extends Controller
     /**
      * view
      */
-    public function view(Request $request)
+    public function view(Request $request, $locale)
     {
         $data = [];
 
@@ -457,11 +463,23 @@ class UserTrainingController extends Controller
                 $tasks[$track_record->module->id][] = $track_record->task;
                 $track_record_modules[$track_record->module->id][] = $track_record;
             }
+            $status_modules = [];
             $completed_tasks = 0;
+            $completed_tasks_list = [];
+            $completed_tasks_list_all = [];
+            $completed_tasks_list_a_i_s = [];
+            $chart_modules_label = [];
             foreach ($track_record_modules as $module_id => $list_task)
             {
+                $completed_tasks_list_a_i_s[$module_id]["i"] = 0;
+                $completed_tasks_list_a_i_s[$module_id]["s"] = 0;
+                $completed_tasks_list_a_i_s[$module_id]["a"] = 0;
+
+                $completed_tasks_list[$module_id] = 0;
+                $completed = true;
                 foreach ($list_task as $i => $track_record)
                 {
+                    $chart_modules_label[$module_id] = $track_record->module->name;
                     if ($i == 0)
                     {
                         $timestamp = $track_record->last_stop;
@@ -471,10 +489,13 @@ class UserTrainingController extends Controller
                         if ($track_record->trainee == 0)
                         {
                             $completed = false;
+                            $completed_tasks_list_all[$module_id][$track_record->task_id] = false;
                         }
                         else
                         {
                             $completed_tasks++;
+                            $completed_tasks_list[$module_id]++;
+                            $completed_tasks_list_all[$module_id][$track_record->task_id] = date("Y-m-d", $track_record->last_stop);
                         }
                     }
                     else
@@ -482,16 +503,83 @@ class UserTrainingController extends Controller
                         if ($track_record->answer_points == -1)
                         {
                             $completed = false;
+                            $completed_tasks_list_all[$module_id][$track_record->task_id] = false;
+                        }
+                        else
+                        {
+                            $completed_tasks_list[$module_id]++;
+                            $completed_tasks_list_all[$module_id][$track_record->task_id] = date("Y-m-d", $track_record->last_stop);
+                        }
+                    }
+                    if ($completed_tasks_list_all[$module_id][$track_record->task_id])
+                    {
+                        if ($track_record->instructor)
+                        {
+                            $completed_tasks_list_a_i_s[$module_id]["i"]++;
+                        }
+                        else if ($track_record->supervisor)
+                        {
+                            $completed_tasks_list_a_i_s[$module_id]["s"]++;
+                        }
+                        else
+                        {
+                            $completed_tasks_list_a_i_s[$module_id]["a"]++;
                         }
                     }
                 }
                 $status_modules[$module_id]['completed'] = $completed;
-                $status_modules[$module_id]['date'] = date("Y-m-d", $timestamp);
+                $status_modules[$module_id]['date'] = $completed ? date("Y-m-d", $timestamp) : null;
             }
+            $data['status_modules'] = $status_modules;
+            $data['track_record_modules'] = $track_record_modules;
+            $data['completed_tasks_list'] = $completed_tasks_list;
+            $data['completed_tasks_list_a_i_s'] = $completed_tasks_list_a_i_s;
+            $data['completed_tasks_list_all'] = $completed_tasks_list_all;
             $tasks_total = count($user_training->track_records);
             $tasks_status = [$tasks_total, $completed_tasks, $tasks_total - $completed_tasks];
             $data['tasks_status'] = $tasks_status;
+            $data['chart_modules_label'] = $chart_modules_label;
+            $chart_modules_data = [
+                ["type" => "column", "name" => __('app.trainee_read'), "data" => []],
+                ["type" => "column", "name" => __('app.trainee_in_progress'), "data" => []],
+                ["type" => "column", "name" => __('app.trainee_mastered'), "data" => []],
+                ["type" => "column", "name" => __('app.instructor'), "data" => []],
+                ["type" => "column", "name" => __('app.supervisor'), "data" => []]
+            ];
+            
+            $i = 0;
+            foreach ($chart_modules_label as $module_id => $module_label)
+            {
+                $a_i_s = $completed_tasks_list_a_i_s[$module_id] ?? [];
+                $chart_modules_data[0]['data'][$i] = $a_i_s["a"] ?? 0;
+                $chart_modules_data[1]['data'][$i] = $a_i_s["a"] ?? 0;
+                $chart_modules_data[2]['data'][$i] = $a_i_s["a"] ?? 0;
+                $chart_modules_data[3]['data'][$i] = $a_i_s["i"] ?? 0;
+                $chart_modules_data[4]['data'][$i] = $a_i_s["s"] ?? 0;
 
+                $total = 0;
+                for ($j = 0;$j < 5; $j++)
+                {
+                    $total += $chart_modules_data[$j]['data'][$i];
+                }
+
+                if ($total > 0)
+                {
+                    for ($j = 0;$j < 5; $j++)
+                    {
+                        $chart_modules_data[$j]['data'][$i] = round($chart_modules_data[$j]['data'][$i] / $total ,0);
+                    }
+                }
+                $i++;
+            }
+            
+            $chart_modules_data = json_encode($chart_modules_data);
+            $chart_modules_data = str_replace('"type"', 'type', $chart_modules_data);
+            $chart_modules_data = str_replace('"name"', 'name', $chart_modules_data);
+            $chart_modules_data = str_replace('"data"', 'data', $chart_modules_data);
+            $chart_modules_data = str_replace('"step"', 'step', $chart_modules_data);
+            $data['chart_modules_data'] = $chart_modules_data;
+            
             $documents = [];
 
             $training_documents = $this->unserialize($user_training->training->documents);
@@ -503,10 +591,31 @@ class UserTrainingController extends Controller
             $documents = array_merge($documents, $user_training_documents);
 
             $documents_to_download = [];
+            if ($user_training->attestation && $user_training->attest_date)
+            {
+                $name = '<i class="ti ti-certificate fs-5"></i> ' . __('app.attestation');
+                $documents_to_download[$name] = route('user-training.view-attestation', [$locale, $user_training->id]);
+            }
+            if ($user_training->certification && $user_training->cert_date)
+            {
+                $name = '<i class="ti ti-certificate fs-5"></i> ' . __('app.certification');
+                $documents_to_download[$name] = route('user-training.view-certification', [$locale, $user_training->id]);
+            }
+            if (($user_training->attestation && $user_training->attest_date) || ($user_training->certification && $user_training->cert_date))
+            {
+                $name = '<i class="ti ti-list fs-5"></i> ' . __('app.exam_sheet');
+                $documents_to_download[$name] = route('user-training.view-exam-sheet', [$locale, $user_training->id]);
+            }
             $data['documents_to_download'] = $documents_to_download;
             $documents = array_merge($documents, $documents_to_download);
 
             $documents_added_by_trainer = [];
+            $assigned_trainings = $user_training->assigned_trainings;
+            foreach ($assigned_trainings as $assigned_training)
+            {
+                $assigned_training_documents = $this->unserialize($assigned_training->documents);
+                $documents_added_by_trainer = array_merge($documents_added_by_trainer, $assigned_training_documents);
+            }
             $data['documents_added_by_trainer'] = $documents_added_by_trainer;
             $documents = array_merge($documents, $documents_added_by_trainer);
 
@@ -566,20 +675,20 @@ class UserTrainingController extends Controller
         $isInstructor = false;
         $isSupervisor = false;
         foreach($trackRecords as $trackRecord){
-            if($trackRecord->user_id == auth()->user()->id){
+            if($trackRecord->user_id == $this->user->id){
                 $isTrainee = true;
             }
 
              // Check if current user is an instructor for this training
             $instructors = Instructor::where('user_training_id', $trackRecord->user_training_id)
-                ->where('user_id', auth()->user()->id)
+                ->where('user_id', $this->user->id)
                 ->get();
 
-            $isInstructor = $instructors->contains('user_id', auth()->id());
+            $isInstructor = $instructors->contains('user_id', $this->user->id);
 
             // Check if current user is a supervisor for this training
             $supervisors = Supervisor::where('user_training_id', $trackRecord->user_training_id)
-                ->where('user_id', auth()->user()->id)
+                ->where('user_id', $this->user->id)
                 ->get();
 
             $isSupervisor = $supervisors->contains('user_id', auth()->id());
@@ -624,20 +733,20 @@ class UserTrainingController extends Controller
         $isInstructor = false;
         $isSupervisor = false;
         foreach($trackRecords as $trackRecord){
-            if($trackRecord->user_id == auth()->user()->id){
+            if($trackRecord->user_id == $this->user->id){
                 $isTrainee = true;
             }
 
              // Check if current user is an instructor for this training
             $instructors = Instructor::where('user_training_id', $trackRecord->user_training_id)
-                ->where('user_id', auth()->user()->id)
+                ->where('user_id', $this->user->id)
                 ->get();
 
-            $isInstructor = $instructors->contains('user_id', auth()->id());
+            $isInstructor = $instructors->contains('user_id', $this->user->id);
 
             // Check if current user is a supervisor for this training
             $supervisors = Supervisor::where('user_training_id', $trackRecord->user_training_id)
-                ->where('user_id', auth()->user()->id)
+                ->where('user_id', $this->user->id)
                 ->get();
 
             $isSupervisor = $supervisors->contains('user_id', auth()->id());
@@ -861,6 +970,227 @@ class UserTrainingController extends Controller
         }
     }
 
+    /**
+     * destroy_related
+     */
+    public static function destroy_related($user_training, $assigned_training)
+    {
+        if ($user_training)
+        {
+            foreach ($user_training->user_training_modules as $user_training_module)
+            {
+                $user_training_module->delete();
+            }
+
+            foreach ($user_training->track_records as $track_record)
+            {
+                foreach ($track_record->track_record_answers as $track_record_answer)
+                {
+                    $track_record_answer->delete();
+                }
+                $track_record->delete();
+            }
+
+            foreach ($user_training->supervisors as $supervisor)
+            {
+                $supervisor->delete();
+            }
+
+            foreach ($user_training->instructors as $instructor)
+            {
+                $instructor->delete();
+            }
+
+            if ($assigned_training)
+            {
+                $assigned_training->delete();
+            }
+            else
+            {
+                foreach ($user_training->assigned_trainings as $assigned_training)
+                {
+                    if ($assigned_training)
+                    {
+                        $assigned_training->delete();
+                    }
+                }
+            }
+            $user_training->delete();
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * get
+     */
+    public function get(Request $request)
+    {
+        $id = $request->id ? : 0;
+        
+        $user_training = UserTraining::find($id);
+
+        if ($user_training) 
+        {
+            $user_training->training = $user_training->training;
+        }
+
+        return $user_training;
+    }
+
+    /**
+     * assign
+     */
+    public function assign(Request $request)
+    {
+        $id = $request->input('id');
+        $assigned_date = $request->input('assigned_date');
+        $due_date = $request->input('due_date');
+        
+        $user_training = UserTraining::find($id);
+
+        if ($user_training) 
+        {
+            $user_training->assigned_date = $assigned_date;
+            $user_training->due_date = $due_date;
+            $user_training->save();
+        }
+
+        return redirect()->back()->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * reassign
+     */
+    public function reassign(Request $request)
+    {
+        $id = $request->input('id');
+        $assigned_date = $request->input('assigned_date');
+        $due_date = $request->input('due_date');
+        
+        $user_training = UserTraining::find($id);
+
+        if ($user_training) 
+        {
+            $user_training->assigned_date = $assigned_date;
+            $user_training->due_date = $due_date;
+            $user_training->save();
+        }
+
+        return redirect()->back()->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * enable
+     */
+    public function enable(Request $request)
+    {
+        $id = $request->user_training_id;
+        $user_training = UserTraining::find($id);
+        
+        if ($user_training)
+        {
+            $this->check_company($user_training);
+
+            $user_training->active = 1;
+            $user_training->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * disable
+     */
+    public function disable(Request $request)
+    {
+        $id = $request->user_training_id;
+        $user_training = UserTraining::find($id);
+        
+        if ($user_training)
+        {
+            $this->check_company($user_training);
+
+            $user_training->active = 0;
+            $user_training->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * add_result
+     */
+    public function add_result(Request $request)
+    {
+        $id = $request->input('id');
+        $date = $request->input('date');
+        $user_training = UserTraining::find($id);
+        
+        if ($user_training)
+        {
+            $this->check_company($user_training);
+
+            if ($user_training->training->result == 1) 
+            {
+                $user_training->attestation = 1;
+                $user_training->attest_date = $date;
+                $user_training->certification = 0;
+                $user_training->cert_date = null;
+            } 
+            else if ($user_training->training->result == 2) 
+            {
+                $user_training->attestation = 0;
+                $user_training->attest_date = null;
+                $user_training->certification = 1;
+                $user_training->cert_date = $date;
+            }
+            $user_training->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * remove_result
+     */
+    public function remove_result(Request $request)
+    {
+        $id = $request->input('id');
+        $user_training = UserTraining::find($id);
+        
+        if ($user_training)
+        {
+            $this->check_company($user_training);
+
+            $user_training->attestation = 0;
+            $user_training->attest_date = null;
+            $user_training->certification = 0;
+            $user_training->cert_date = null;
+            $user_training->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+    
     public function create_reminder()
     {
         $trainingCategories = TrainingCategory::select('id', 'name')->get();
