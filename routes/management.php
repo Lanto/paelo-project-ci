@@ -61,6 +61,7 @@ Route::middleware('auth', 'access')->group(function () {
         Route::post('/management/users/bulk-edit-store', [UserController::class, 'bulkEditStore'])->name('users.bulkEditStore');
         Route::get('/management/users/bulk-edit-status', [UserController::class, 'showBulkEditStatus'])->name('users.bulk-edit-status');
         Route::post('/management/users/bulk-edit-status/store', [UserController::class, 'bulkEditStatus'])->name('users.bulk-edit-status.store');
+        Route::get('/management/users/download-trainings/{id}', [UserController::class, 'downloadTrainings'])->name('users.download-trainings');
     });
 
 

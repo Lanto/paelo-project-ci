@@ -224,6 +224,7 @@
     <script src="{{ url('assets/js/dashboards/dashboard4.js') }}"></script>
     -->
     @yield('scripts')
+    @stack('scripts')
 
     <script src="{{ url('assets/js/app.js') }}"></script>
     <script>$(function(){task_video_reminder('{{ $company->task_video_reminder }}', '{{ __("admin.are_you_still_watching_this_video") }}')});</script>

@@ -764,4 +764,11 @@ return [
     'no_users_found' => 'No users found with the provided matricules',
     'continue' => 'Continue',
     'are_you_sure_delete_user' => 'Are you sure you want to delete this user?',
+    'expired_trainings' => 'Expired Trainings',
+    'expired_trainings_description' => 'This section displays all trainings that have expired.',
+    'training_name' => 'Training Name',
+    'category' => 'Category',
+    'status' => 'Status',
+    'progress' => 'Progress',
+    'completion_date' => 'Completion Date',
 ];

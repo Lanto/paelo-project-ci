@@ -4,6 +4,7 @@
 @php $utID = $model->id; @endphp
     <div class="main-content container-fluid">
         <section>
+            
             <div class="card">
                 <div class="card-header">
                     <div class="mb-4">
@@ -13,6 +14,28 @@
                         </a>
                     </div>
                     <h4>{{ $model->name }}</h4>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h4>Résumé des tâches</h4>
+                            <div id="training-statistics-chart" style="min-height: 350px;"></div>
+                            <div class="mt-2" style="font-size: 0.95em;">
+                                <span style="color:#4e73df;font-weight:bold;">■</span> Total&nbsp;
+                                <span style="color:#ffc107;font-weight:bold;">■</span> Apprenti lu&nbsp;
+                                <span style="color:#0dcaf0;font-weight:bold;">■</span> Apprenti en cours&nbsp;
+                                <span style="color:#28a745;font-weight:bold;">■</span> Apprenti maîtrise&nbsp;
+                                <span style="color:#6610f2;font-weight:bold;">■</span> Instructeur&nbsp;
+                                <span style="color:#e83e8c;font-weight:bold;">■</span> Superviseur
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h4>Résumé par module (%)</h4>
+                            <div id="module-statistics-chart" style="min-height: 400px;"></div>
+                        </div>
+                    </div>
                 </div>
             </div>
             <div class="card">
@@ -371,3 +394,101 @@
     @include('lib.training-confirm-dialog')
 
 @endsection
+@push('scripts')
+<script>
+$(document).ready(function() {
+    console.log('Document ready');
+    
+    // Premier graphique (général)
+    const chartData = @json($chartData);
+    console.log('Chart data:', chartData);
+    
+    const trainingChartElement = document.querySelector("#training-statistics-chart");
+    console.log('Training chart element:', trainingChartElement);
+    
+    if (trainingChartElement) {
+        const trainingChart = new ApexCharts(trainingChartElement, {
+            chart: { type: 'bar', height: 320 },
+            series: [{
+                name: 'Comptée',
+                data: [
+                    chartData.totalTasks,
+                    chartData.traineeRead,
+                    chartData.traineeInProgress,
+                    chartData.traineeMastered,
+                    chartData.instructorApproved,
+                    chartData.supervisorApproved
+                ]
+            }],
+            xaxis: {
+                categories: [
+                    'Total',
+                    'Apprenti lu',
+                    'Apprenti en cours',
+                    'Apprenti maîtrise',
+                    'Instructeur',
+                    'Superviseur'
+                ]
+            },
+            plotOptions: {
+                bar: {
+                    distributed: true,
+                    columnWidth: '60%'
+                }
+            },
+            dataLabels: { enabled: true },
+            colors: [
+                '#4e73df', // Total
+                '#ffc107', // Apprenti lu
+                '#0dcaf0', // Apprenti en cours
+                '#28a745', // Apprenti maîtrise
+                '#6610f2', // Instructeur
+                '#e83e8c'  // Superviseur
+            ],
+            legend: { show: false },
+            tooltip: {
+                y: { formatter: function(val) { return val + ' tâches'; } }
+            }
+        });
+        console.log('Rendering training chart');
+        trainingChart.render();
+    } else {
+        console.error('Training chart element not found');
+    }
+ 
+    // Deuxième graphique (par module)
+    const moduleChartData = @json($moduleChartData);
+    console.log('Module chart data:', moduleChartData);
+    
+    const moduleChartElement = document.querySelector("#module-statistics-chart");
+    console.log('Module chart element:', moduleChartElement);
+    
+    if (moduleChartElement) {
+        var categories = moduleChartData.map(m => m.module);
+        var series = [
+            { name: 'Apprenti lu', data: moduleChartData.map(m => m.traineeRead) },
+            { name: 'Apprenti en cours', data: moduleChartData.map(m => m.traineeInProgress) },
+            { name: 'Apprenti maîtrise', data: moduleChartData.map(m => m.traineeMastered) },
+            { name: 'Instructeur', data: moduleChartData.map(m => m.instructorApproved) },
+            { name: 'Superviseur', data: moduleChartData.map(m => m.supervisorApproved) }
+        ];
+        
+        const moduleChart = new ApexCharts(moduleChartElement, {
+            chart: { type: 'bar', height: 360 },
+            series: series,
+            xaxis: { categories: categories, labels: { rotate: -45 } },
+            yaxis: { max: 100, title: { text: "Pourcentage d'achèvement (%)" } },
+            tooltip: { y: { formatter: val => val + '%' } },
+            plotOptions: { bar: { horizontal: false, dataLabels: { position: 'top' } } },
+            dataLabels: { enabled: true, formatter: function (val) { return val > 0 ? val + '%' : ''; } }
+        });
+        console.log('Rendering module chart');
+        moduleChart.render();
+    } else {
+        console.error('Module chart element not found');
+    }
+});
+</script>
+@endpush
+ 
+

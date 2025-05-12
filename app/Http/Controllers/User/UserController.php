@@ -146,6 +146,7 @@ class UserController extends Controller
         }
         $data['trainers'] = $trainers;
 
+
         $trainer_users = User::where('company_id', $this->company->id)->whereNotIn('id', $trainer_ids)->get();
         $data['trainer_users'] = $trainer_users;
         //TRAINING AFFICHAGE
@@ -1638,5 +1639,132 @@ class UserController extends Controller
 
         return redirect()->route('admin.dashboard', $locale)
             ->with('success', __('auth.password_changed_successfully'));
+    }
+
+    /**
+     * Download all trainings for a user
+     */
+    public function downloadTrainings($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        
+        // Get all trainings for the user with their categories
+        $trainings = UserTraining::with(['training', 'training.category'])
+            ->where('user_id', $id)
+            ->get();
+
+        // Format trainings data
+        $formattedTrainings = [];
+        foreach ($trainings as $training) {
+            // Get category name
+            $categoryName = $training->training->category ? $training->training->category->cat_name : 'N/A';
+            
+            // Format status
+            $status = '';
+            switch ($training->status) {
+                case 0:
+                    $status = __('app.not_started');
+                    break;
+                case 1:
+                    $status = __('app.in_progress');
+                    break;
+                case 2:
+                    $status = __('app.completed');
+                    break;
+                default:
+                    $status = 'N/A';
+            }
+
+            $formattedTrainings[] = [
+                'name' => $training->training->name,
+                'category' => $categoryName,
+                'status' => $status,
+                'progress' => $training->progress . '%',
+                'completion_date' => $training->completion_date ? date('Y-m-d', strtotime($training->completion_date)) : 'N/A'
+            ];
+        }
+
+        // Generate PDF
+        $pdf = new \Mpdf\Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4-L',
+            'margin_left' => 10,
+            'margin_right' => 10,
+            'margin_top' => 10,
+            'margin_bottom' => 10,
+            'margin_header' => 5,
+            'margin_footer' => 5
+        ]);
+
+        // Set document properties
+        $pdf->SetTitle($user->fname . ' ' . $user->lname . ' - ' . __('app.trainings'));
+        $pdf->SetAuthor($user->company->name);
+        $pdf->SetCreator('Paelo System');
+
+        // Set header and footer
+        $pdf->SetHTMLHeader('
+            <div style="text-align: right; font-size: 10px;">
+                ' . $user->fname . ' ' . $user->lname . ' - ' . $user->company->name . ' ' . __('app.trainings') . '
+            </div>
+        ');
+        $pdf->SetHTMLFooter('
+            <div style="text-align: center; font-size: 10px;">
+                ' . date('M d, Y') . ' | {PAGENO}
+            </div>
+        ');
+
+        // Generate HTML content
+        $html = '
+        <style>
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 20px;
+            }
+            th, td {
+                border: 1px solid #ddd;
+                padding: 8px;
+                text-align: left;
+            }
+            th {
+                background-color: #f5f5f5;
+                font-weight: bold;
+            }
+            tr:nth-child(even) {
+                background-color: #f9f9f9;
+            }
+        </style>
+        <table>
+            <thead>
+                <tr>
+                    <th>' . __('app.training_name') . '</th>
+                    <th>' . __('app.category') . '</th>
+                    <th>' . __('app.status') . '</th>
+                    <th>' . __('app.progress') . '</th>
+                    <th>' . __('app.completion_date') . '</th>
+                </tr>
+            </thead>
+            <tbody>';
+
+        foreach ($formattedTrainings as $training) {
+            $html .= '
+                <tr>
+                    <td>' . $training['name'] . '</td>
+                    <td>' . $training['category'] . '</td>
+                    <td>' . $training['status'] . '</td>
+                    <td>' . $training['progress'] . '</td>
+                    <td>' . $training['completion_date'] . '</td>
+                </tr>';
+        }
+
+        $html .= '
+            </tbody>
+        </table>';
+
+        // Write HTML to PDF
+        $pdf->WriteHTML($html);
+
+        // Output PDF
+        return $pdf->Output($user->fname . '_' . $user->lname . '_trainings.pdf', 'D');
     }
 }

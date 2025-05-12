@@ -163,4 +163,11 @@ return [
     "continue" => "Continue",
     "cancel" => "Cancel",
     "location" => "Location",
+    "expired_trainings" => "Expired Trainings",
+    "expired_trainings_description" => "This section displays all trainings that have expired.",
+    "training_name" => "Training Name",
+    "category" => "Category",
+    "status" => "Status",
+    "progress" => "Progress",
+    "completion_date" => "Completion Date",
 ];

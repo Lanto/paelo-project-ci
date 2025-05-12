@@ -573,6 +573,31 @@ class UserTrainingController extends Controller
             ->distinct()
             ->get();
 
+          // Données pour le graphique général
+          $chartData = [
+            'totalTasks' => $trackRecords->count(),
+            'traineeRead' => $trackRecords->where('trainee', 1)->count(),
+            'traineeInProgress' => $trackRecords->where('trainee', 2)->count(),
+            'traineeMastered' => $trackRecords->where('trainee', 3)->count(),
+            'instructorApproved' => $trackRecords->where('instructor', 1)->count(),
+            'supervisorApproved' => $trackRecords->where('supervisor', 1)->count(),
+        ];
+ 
+        // Données pour le graphique par module
+        $modules = $trackRecords->groupBy('module_name');
+        $moduleChartData = [];
+        foreach ($modules as $moduleName => $tasks) {
+            $total = $tasks->count() ?: 1;
+            $moduleChartData[] = [
+                'module' => $moduleName,
+                'traineeRead' => round($tasks->where('trainee', 1)->count() / $total * 100, 1),
+                'traineeInProgress' => round($tasks->where('trainee', 2)->count() / $total * 100, 1),
+                'traineeMastered' => round($tasks->where('trainee', 3)->count() / $total * 100, 1),
+                'instructorApproved' => round($tasks->where('instructor', 1)->count() / $total * 100, 1),
+                'supervisorApproved' => round($tasks->where('supervisor', 1)->count() / $total * 100, 1),
+            ];
+        }
+
         $supervisorList = Supervisor::where('user_training_id', $id)->get();
         $instructorsList = Instructor::where('user_training_id', $id)->get();
 
@@ -615,7 +640,7 @@ class UserTrainingController extends Controller
 
 
         if ($model !== null) {
-            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisorList, 'id' => $id, 'instructors' => $instructorsList, 'isSupervisor' => $isSupervisor, 'isInstructor' => $isInstructor, 'isSuper_trainer' => $isSuper_trainer, 'isTrainee' => $isTrainee, 'isTrainer' => $isTrainer]);
+            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisorList, 'id' => $id, 'instructors' => $instructorsList, 'isSupervisor' => $isSupervisor, 'isInstructor' => $isInstructor, 'isSuper_trainer' => $isSuper_trainer, 'isTrainee' => $isTrainee, 'isTrainer' => $isTrainer, 'chartData' => $chartData, 'moduleChartData' => $moduleChartData]);
         }
 
     }
@@ -633,6 +658,31 @@ class UserTrainingController extends Controller
         $supervisorList = Supervisor::where('user_training_id', $id)->get();
         $instructorsList = Instructor::where('user_training_id', $id)->get();
 
+         // Données pour le graphique général
+         $chartData = [
+            'totalTasks' => $trackRecords->count(),
+            'traineeRead' => $trackRecords->where('trainee', 1)->count(),
+            'traineeInProgress' => $trackRecords->where('trainee', 2)->count(),
+            'traineeMastered' => $trackRecords->where('trainee', 3)->count(),
+            'instructorApproved' => $trackRecords->where('instructor', 1)->count(),
+            'supervisorApproved' => $trackRecords->where('supervisor', 1)->count(),
+        ];
+ 
+        // Données pour le graphique par module
+        $modules = $trackRecords->groupBy('module_name');
+        $moduleChartData = [];
+        foreach ($modules as $moduleName => $tasks) {
+            $total = $tasks->count() ?: 1;
+            $moduleChartData[] = [
+                'module' => $moduleName,
+                'traineeRead' => round($tasks->where('trainee', 1)->count() / $total * 100, 1),
+                'traineeInProgress' => round($tasks->where('trainee', 2)->count() / $total * 100, 1),
+                'traineeMastered' => round($tasks->where('trainee', 3)->count() / $total * 100, 1),
+                'instructorApproved' => round($tasks->where('instructor', 1)->count() / $total * 100, 1),
+                'supervisorApproved' => round($tasks->where('supervisor', 1)->count() / $total * 100, 1),
+            ];
+        }
+
 
         $isTrainee = false;
         $isInstructor = false;
@@ -672,7 +722,20 @@ class UserTrainingController extends Controller
         }
 
         if ($model !== null) {
-            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisorList, 'id' => $id, 'instructors' => $instructorsList, 'isSupervisor' => $isSupervisor, 'isInstructor' => $isInstructor, 'isSuper_trainer' => $isSuper_trainer, 'isTrainee' => $isTrainee, 'isTrainer' => $isTrainer]);
+            return view('training.user-training.trainee', [
+                'model' => $model, 
+                'trackRecords' => $trackRecords, 
+                'supervisors' => $supervisorList, 
+                'id' => $id, 
+                'instructors' => $instructorsList, 
+                'isSupervisor' => $isSupervisor, 
+                'isInstructor' => $isInstructor, 
+                'isSuper_trainer' => $isSuper_trainer, 
+                'isTrainee' => $isTrainee, 
+                'isTrainer' => $isTrainer,
+                'chartData' => $chartData,
+                'moduleChartData' => $moduleChartData
+            ]);
         }
 
     }

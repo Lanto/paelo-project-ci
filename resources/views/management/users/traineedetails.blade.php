@@ -243,15 +243,11 @@
                                         data-bs-target="#content-{{ $category->id }}"
                                         type="button"
                                         role="tab">
-                                    <i class="fas fa-list-alt"></i> {{ $category->cat_name }}
+                                    <i class="fas fa-list-alt"></i> {{ $category->new_name }}
                                 </button>
                             </li>
                         @endforeach
-                        <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="evaluation-tab" data-bs-toggle="tab" data-bs-target="#evaluation" type="button" role="tab">
-                                <i class="fas fa-clipboard-check"></i> {{ __('Trainee Evaluation') }}
-                            </button>
-                        </li>
+                     
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="training-group-tab" data-bs-toggle="tab" data-bs-target="#training-group" type="button" role="tab">
                                 <i class="fas fa-users"></i> {{ __('Training Group') }}
@@ -348,7 +344,7 @@
 
                         <!-- Category Tabs -->
                         @foreach($categories as $category)
-                            <div class="tab-pane fade" id="content-{{ $category->id }}" role="tabpanel">
+                            <div class="tab-pane fade col-md-12 mx-auto" id="content-{{ $category->id }}" role="tabpanel">
                                 @if($category->id == 3)
                                     @if(empty($trainings))
                                         <h4>{{ __('Nothing assigned') }}</h4>
@@ -455,33 +451,7 @@
                             </div>
                         @endforeach
 
-                        <!-- Evaluation Tab -->
-                        <div class="tab-pane fade" id="evaluation" role="tabpanel">
-                            @if(isset($evaluations))
-                                <div class="table-responsive">
-                                    <table class="table table-bordered">
-                                        <thead>
-                                            <tr>
-                                                <th>{{ __('Job Name') }}</th>
-                                                <th>{{ __('Instructor') }}</th>
-                                                <th>{{ __('Completion Date') }}</th>
-                                                <th>{{ __('Score') }}</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach($evaluations as $evaluation)
-                                                <tr>
-                                                    <td>{{ $evaluation->job->jobName }}</td>
-                                                    <td>{{ $evaluation->instructor->fname }} {{ $evaluation->instructor->lname }}</td>
-                                                    <td>{{ $evaluation->completion_date }}</td>
-                                                    <td>{{ $evaluation->score }}</td>
-                                                </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
-                            @endif
-                        </div>
+                  
 
                         <!-- Training Group Tab -->
                         <div class="tab-pane fade" id="training-group" role="tabpanel">
