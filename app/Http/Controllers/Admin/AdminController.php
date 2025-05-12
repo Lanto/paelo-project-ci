@@ -6,6 +6,7 @@ use App\Http\Controllers\AppController;
 use App\Models\Category;
 use App\Http\Controllers\Controller;
 use App\Models\AssignedTraining;
+use App\Models\Company;
 use App\Models\Training;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
