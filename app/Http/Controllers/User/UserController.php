@@ -65,6 +65,9 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Hash;
 use App\Mail\ReinitializePasswordMail;
 use App\Models\Setting;
+use App\Models\Evaluation;
+use App\Models\AssignedTraining;
+use App\Models\CompetencyCard;
 
 class UserController extends Controller
 {
@@ -85,9 +88,16 @@ class UserController extends Controller
     {
         $request->session()->put('management.users.list.is_temporary', $is_temporary);
 
-        $users = User::where('is_deleted', 0)
-            ->where('company_id', auth()->user()->company_id)
-            ->get();
+        $query = User::with(['department', 'subdepartment', 'location', 'employee_category', 'employer'])
+            ->where('is_deleted', 0)
+            ->where('company_id', auth()->user()->company_id);
+
+        // // Apply status filter if provided
+        // if ($request->has('status') && $request->status !== '') {
+        //     $query->where('status', $request->status);
+        // }
+
+        $users = $query->get();
         $job_training_groups = JobTrainingGroup::where('company_id', auth()->user()->company_id)->get();
         $data['job_training_groups'] = $job_training_groups;
 
@@ -135,6 +145,7 @@ class UserController extends Controller
             $trainer_ids[] = $trainer->id;
         }
         $data['trainers'] = $trainers;
+
 
         $trainer_users = User::where('company_id', $this->company->id)->whereNotIn('id', $trainer_ids)->get();
         $data['trainer_users'] = $trainer_users;
@@ -369,9 +380,9 @@ class UserController extends Controller
             // Créer l'utilisateur et obtenir son ID
             $user = new User($validatedData);        
             
-            // Set default status if empty
-            if (empty($user->status)) {
-                $user->status = 1; // Set to active by default
+            // Set default status if empty or active
+            if (empty($user->status) || $user->status == 1) {
+                $user->status = 3; // Set to 3 if empty or active
             }
             
             // Conserver le mot de passe en texte clair
@@ -407,7 +418,7 @@ class UserController extends Controller
         if (isset($user) && $user) {
             $email = $user->email ? $user->email : $user->email2;
         }
-       // Mail::to($email)->send(new UserCreated($user, $request->password, $email));
+        Mail::to($email)->send(new UserCreated($user, $request->password, $email));
 
         return redirect()->route('users.list', $locale)->with('success', 'User created successfully.');
     }
@@ -520,6 +531,7 @@ class UserController extends Controller
             'is_adminreq' => 'nullable|string|max:255',
             'is_procedure_resp' => 'nullable|string|max:255',
             'team_id' => 'nullable|string|max:255',
+            'role_id' => 'nullable|exists:roles,id',
         ]);
 
         $user = User::findOrFail($id);
@@ -529,10 +541,34 @@ class UserController extends Controller
             $validatedData['password_plain'] = $validatedData['password'];
             // Le modèle va automatiquement hasher le mot de passe car il est défini comme 'hashed' dans les casts
         }
-        
-        $user->update($validatedData);
 
-        return redirect()->route('users.index', [$locale, 0])->with('success', 'User updated successfully.');
+        // Remove role_id from user data as it's handled separately
+        $role_id = $validatedData['role_id'] ?? null;
+        unset($validatedData['role_id']);
+        
+        DB::beginTransaction();
+        try {
+            // Update user data
+            $user->update($validatedData);
+
+            // Handle role update if role_id is provided
+            if ($role_id) {
+                // Delete existing role
+                UsersRoles::where('user_id', $user->id)->delete();
+                
+                // Create new role
+                UsersRoles::create([
+                    'user_id' => $user->id,
+                    'role_id' => $role_id
+                ]);
+            }
+
+            DB::commit();
+            return redirect()->route('users.index', [$locale, 0])->with('success', 'User updated successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Error updating user: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -682,6 +718,7 @@ class UserController extends Controller
 
     public function myTrainees($locale){
 
+       
          //$connected user
          $connected_user = auth()->user();
 
@@ -747,31 +784,124 @@ class UserController extends Controller
 
     public function traineeDetails($locale, $trainee_id){
         $trainee = User::findOrFail($trainee_id);
-
+       
         // Get all categories for the trainee
         $categories = Category::select('id', 'cat_name', 'new_name')
             ->where('id', '<', 9)
+            ->whereNotIn('id', [7, 8])
             ->orderBy('id')
             ->get();
 
+        // Get trainings for category 3 (Professional)
+        $trainings = UserTraining::join('training', 'user_training.training_id', '=', 'training.id')
+            ->where('user_training.user_id', $trainee_id)
+            ->where('user_training.category_id', 3)
+            ->select('user_training.*', 'training.name as training_name') 
+            ->get();
+       
+        // Get other trainings
         $Othertrainings = UserTraining::join('training', 'user_training.training_id', '=', 'training.id')
             ->where('user_training.user_id', $trainee_id)
             ->where('user_training.category_id', '!=', 3)
+            ->select('user_training.*', 'training.name as training_name') 
             ->get();
+
     
+        // Get supervisors
         $supervisors = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+            ->join('users', 'supervisors.user_id', '=', 'users.id')
             ->where('user_training.user_id', $trainee_id)
-            ->where('supervisors.user_id', auth()->user()->id)
+            ->select('users.*', 'supervisors.prime', 'user_training.id as user_training_id')
             ->get();
 
+        // Get instructors
         $instructors = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
+            ->join('users', 'instructors.user_id', '=', 'users.id')
             ->where('user_training.user_id', $trainee_id)
-            ->where('instructors.user_id', auth()->user()->id)
+            ->select('users.*', 'instructors.prime', 'user_training.id as user_training_id')
             ->get();
 
-        $progress_a = 0;
-        $progress_i = 0;
-        $progress_s = 0;
+        // Get evaluations
+        $evaluations = Evaluation::with(['job', 'instructor'])
+            ->where('trainee_id', $trainee_id)
+            ->orderBy('completion_date', 'desc')
+            ->get();
+
+        // Get training groups
+        $training_groups = AssignedTraining::select('assigned_training.*', 'assigned_training.id')
+            ->leftJoin('training_group', 'training_group.id', '=', 'assigned_training.training_group_id')
+            ->leftJoin('training', 'training.id', '=', 'assigned_training.training_id')
+            ->leftJoin('categories', 'categories.id', '=', 'assigned_training.category_id')
+            ->leftJoin('platforms', 'platforms.id', '=', 'assigned_training.platform_id')
+            ->where('assigned_training.training_group_id', '!=', null)
+            ->where('assigned_training.user_id', $trainee_id)
+            ->get();
+
+        // Get job itineraries
+        $job_itineraries = AssignedTraining::select('assigned_training.*', 'assigned_training.id')
+            ->leftJoin('job_training_group', 'job_training_group.id', '=', 'assigned_training.job_training_group_id')
+            ->leftJoin('training', 'training.id', '=', 'assigned_training.training_id')
+            ->leftJoin('categories', 'categories.id', '=', 'assigned_training.category_id')
+            ->leftJoin('platforms', 'platforms.id', '=', 'assigned_training.platform_id')
+            ->where('assigned_training.job_training_group_id', '!=', null)
+            ->where('assigned_training.user_id', $trainee_id)
+            ->get();
+
+        // Get competency cards
+        $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
+        ->where('company_id', $this->company->id)
+        ->get();
+
+        $services = TrainingService::all();
+        $users = User::all();
+        
+        $competencies = Competency::all();
+
+        // Calculate overall progress
+        $overall_progress = 0;
+        $total_trainings = $trainings->count() + $Othertrainings->count();
+        if ($total_trainings > 0) {
+            $total_progress = 0;
+            foreach ($trainings as $training) {
+                $progress = UserTraining::calculateProgress($training->id);
+                if ($progress) {
+                    $total_progress += ($progress[2] + $progress[3] + $progress[4]) / 3;
+                }
+            }
+            foreach ($Othertrainings as $training) {
+                $progress = UserTraining::calculateProgress($training->id);
+                if ($progress) {
+                    $total_progress += $progress[2];
+                }
+            }
+            $overall_progress = $total_progress / $total_trainings;
+        }
+
+        
+        //calculate progress for each training
+        foreach ($Othertrainings as $other_training) {            
+            $progress = UserTraining::calculateProgress($other_training->id);
+            if ($progress) {
+                $other_training['progress'] = $progress[2];
+            } else {
+                $other_training['progress'] = 0;
+            }
+        }
+
+        //calculate progress for category 3 trainings
+        foreach ($trainings as $training) {
+            $progress = UserTraining::calculateProgress($training->id);
+            if ($progress) {
+                $training['progressA'] = $progress[2];
+                $training['progressI'] = $progress[3];
+                $training['progressS'] = $progress[4];
+            } else {
+                $training['progressA'] = 0;
+                $training['progressI'] = 0;
+                $training['progressS'] = 0;
+            }
+        }
+
 
         $connected_user = auth()->user();
         $role_id = optional(optional($connected_user->role_user)->role)->id;
@@ -793,33 +923,27 @@ class UserController extends Controller
         if($role_id == 5){
             $isTrainer = true;
         }
-
-
-        if($isSupervisor){
-            $trainings = $supervisors;
-            // $progress_s = $this->calculateProgress($trainings->user_training_id);
-        } else if($isInstructor){
-            $trainings = $instructors;
-            // $progress_i = $this->calculateProgress($trainings->user_training_id);
-        } else {
-            $trainings = null;
-            // $progress_a = $this->calculateProgress($trainings->user_training_id);
-        }
+        
 
         return view('management.users.traineedetails', [
             'trainee_id' => $trainee_id,
             'categories' => $categories,
             'trainings' => $trainings,
-            'progress_a' => $progress_a,
-            'progress_i' => $progress_i,
-            'progress_s' => $progress_s,
+            'Othertrainings' => $Othertrainings,
+            'overall_progress' => $overall_progress,
             'isTrainee' => $isTrainee,
             'isInstructor' => $isInstructor,
             'isSupervisor' => $isSupervisor,
+            'isTrainer' => $isTrainer,
             'supervisors' => $supervisors,
             'instructors' => $instructors,
-            'Othertrainings' => $Othertrainings,
-            
+            'evaluations' => $evaluations,
+            'training_groups' => $training_groups,
+            'job_itineraries' => $job_itineraries,
+            'competencyUsers' => $competencyUsers,
+            'services' => $services,
+            'users' => $users,
+            'competencies' => $competencies
         ]);
     }
 
@@ -1053,13 +1177,27 @@ class UserController extends Controller
      */
     public function viewQr($locale, $id)
     {
+        // Get user and company info
         $user = User::findOrFail($id);
+        $company = Company::find($user->company_id);
+        
+        // Create password string from user info
+        $mdp = $user->username . '-' . 
+               str_replace(' ', '_', $company->name) . '_' . 
+               str_replace(' ', '_', $user->fname) . '_' . 
+               str_replace(' ', '_', $user->lname);
+        // Create second password string from user name only
+        $mdp2 = str_replace(' ', '_', $user->lname) . '_' . 
+                str_replace(' ', '_', $user->fname);
+
         $result = $user->userQr($locale, $id);        
         $result->saveToFile(public_path('qr-code.png'));
 
         return view('management.users.viewqr', [
             'qrCode' => $result->getDataUri(),
             'id' => $id,
+            'mdp' => $mdp,
+            'mdp2' => $mdp2,
         ]);
     }
 
@@ -1068,7 +1206,12 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
         $qrCode = $this->viewQr($locale, $id);
-        return response()->download(public_path('qr-code.png'));
+        $company = Company::find($user->company_id);
+        $mdp = $user->username . '-' . 
+               str_replace(' ', '_', $company->name) . '_' . 
+               str_replace(' ', '_', $user->fname) . '_' . 
+               str_replace(' ', '_', $user->lname);
+        return response()->download(public_path('qr-code.png'), $mdp . '.png');
     }
 
     public function showChangeSecurityQuestion($locale, $id)
@@ -1129,6 +1272,7 @@ class UserController extends Controller
         
         // Update user password
         $user->password = Hash::make($tempPassword);
+        $user->password_plain = $tempPassword;
         $user->save();
 
         // Send email with temporary password
@@ -1292,5 +1436,335 @@ class UserController extends Controller
 
         return redirect()->route('users.index', [$locale, 0])
                 ->with('success', __('users.all_users_disabled', ['count' => $updated]));
+    }
+
+    public function bulkEditSelect($locale)
+    {
+        $users = User::where('is_deleted', 0)
+                    ->where('company_id', auth()->user()->company_id)
+                    ->orderBy('lname')
+                    ->orderBy('fname')
+                    ->get();
+
+        return view('management.users.bulk-edit-select', [
+            'locale' => $locale,
+            'users' => $users,
+        
+        ]);
+    }
+
+    public function bulkEdit(Request $request, $locale)
+    {
+        // Si c'est une requête POST, récupérer les IDs depuis la requête
+        if ($request->isMethod('post')) {
+            $selected_users = $request->input('user_ids', []);
+        } else {
+            // Si c'est une requête GET, récupérer les IDs depuis la session
+            $selected_users = session('selected_users', []);
+        }
+        
+        // Get all necessary data for bulk editing
+        $departments = Department::where('company_id', auth()->user()->company_id)->get();
+        $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
+        $locations = Location::where('company_id', auth()->user()->company_id)->get();
+        $teams = Team::where('company_id', auth()->user()->company_id)->get();
+        $employeeCategories = EmployeCategory::all();
+        $jobs = Work::all();
+        $sections = Section::all();
+        $employers = Employer::where('company_id', auth()->user()->company_id)->get();
+        $roles = Role::all();
+        
+        // Stocker les IDs sélectionnés en session
+        session(['selected_users' => $selected_users]);
+        
+        return view('management.users.bulk-edit', [
+            'locale' => $locale,
+            'selected_users' => $selected_users,
+            'departments' => $departments,
+            'subdepartments' => $subdepartments,
+            'locations' => $locations,
+            'teams' => $teams,
+            'employeeCategories' => $employeeCategories,
+            'jobs' => $jobs,
+            'sections' => $sections,
+            'employers' => $employers,
+            'roles' => $roles
+        ]);
+    }
+
+    public function bulkEditStore(Request $request, $locale)
+    {
+        $validated = $request->validate([
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'exists:users,id',
+            'department_id' => 'nullable|exists:departments,id',
+            'subdepartment_id' => 'nullable|exists:subdepartments,id',
+            'location_id' => 'nullable|exists:locations,id',
+            'team_id' => 'nullable|exists:teams,id',
+            'employe_category_id' => 'nullable|exists:employe_categories,id',
+            'work_id' => 'nullable|exists:works,id',
+            'section_id' => 'nullable|exists:sections,id',
+            'employer_id' => 'nullable|exists:employers,id',
+            'role_id' => 'nullable|exists:roles,id',
+            'status' => 'nullable|in:0,1',
+        ]);
+
+        Log::info('Bulk edit request data:', $validated);
+
+        // Remove role_id from the update data for users table
+        $updateData = array_filter($validated, function($value, $key) {
+            return $key !== 'user_ids' && $key !== 'role_id' && !is_null($value);
+        }, ARRAY_FILTER_USE_BOTH);
+
+        if (empty($updateData) && !array_key_exists('role_id', $validated)) {
+            return redirect()->back()->with('error', __('app.no_changes_selected'));
+        }
+
+        DB::beginTransaction();
+        try {
+            // Update users if there are any changes
+            if (!empty($updateData)) {
+                $updated = User::whereIn('id', $validated['user_ids'])
+                    ->where('company_id', auth()->user()->company_id)
+                    ->update($updateData);
+                Log::info('Updated users:', ['count' => $updated]);
+            }
+
+            // Handle role updates
+            if (array_key_exists('role_id', $validated)) {
+                Log::info('Processing role update. Role ID:', ['role_id' => $validated['role_id']]);
+                
+                // Delete existing roles for these users
+                $deleted = UsersRoles::whereIn('user_id', $validated['user_ids'])->delete();
+                Log::info('Deleted existing roles:', ['count' => $deleted]);
+                
+                // Insert new roles if a role was selected
+                if (!empty($validated['role_id'])) {
+                    $roleData = [];
+                    foreach ($validated['user_ids'] as $userId) {
+                        $roleData[] = [
+                            'user_id' => $userId,
+                            'role_id' => $validated['role_id'],
+                            'created_at' => now(),
+                            'updated_at' => now()
+                        ];
+                    }
+                    $inserted = UsersRoles::insert($roleData);
+                    Log::info('Inserted new roles:', ['count' => count($roleData)]);
+                }
+            }
+
+            DB::commit();
+            Log::info('Bulk edit completed successfully');
+            return redirect()->route('users.index', [$locale, 0])
+                ->with('success', __('app.users_updated_successfully'));
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error in bulk edit:', ['error' => $e->getMessage()]);
+            return redirect()->back()
+                ->with('error', __('app.error_updating_users') . ': ' . $e->getMessage());
+        }
+    }
+
+    public function showBulkEditStatus($locale)
+    {
+        return view('management.users.bulk-edit-status', [
+            'locale' => $locale
+        ]);
+    }
+
+    public function bulkEditStatus(Request $request, $locale)
+    {
+        if ($request->isMethod('get')) {
+            return view('management.users.bulk-edit-status', [
+                'locale' => $locale
+            ]);
+        }
+
+        $validated = $request->validate([
+            'matricules' => 'required|string',
+            'status' => 'required|in:0,1',
+        ]);
+
+        // Split the comma-separated matricules into an array and trim whitespace
+        $matricules = array_map('trim', explode(',', $validated['matricules']));
+
+        // Find all users with the given matricules in the current company
+        $users = User::where('company_id', auth()->user()->company_id)
+                    ->whereIn('uid', $matricules)
+                    ->get();
+
+        if ($users->isEmpty()) {
+            return redirect()->back()->with('error', __('app.no_users_found'));
+        }
+
+        // Update the status for all found users
+        $updated = User::whereIn('id', $users->pluck('id'))
+                    ->update(['status' => $validated['status']]);
+
+        return redirect()->route('users.index', [$locale, 0])
+                ->with('success', __('app.users_status_updated', ['count' => $updated]));
+    }
+
+    public function changePassword($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        return view('management.users.changePassword', compact('user'));
+    }
+
+    public function updatePassword(Request $request, $locale, $id)
+    {
+        $validatedData = $request->validate([
+            'old_password' => 'required|string',
+            'new_password' => 'required|string|min:8',
+            'confirm_password' => 'required|same:new_password',
+            'security_question' => 'required',
+            'security_answer' => 'required|string'
+        ]);
+
+        $user = User::findOrFail($id);
+
+        // Vérifier l'ancien mot de passe
+        if (!Hash::check($validatedData['old_password'], $user->password)) {
+            return redirect()->back()->withErrors(['old_password' => __('auth.password_incorrect')]);
+        }
+
+        // Mettre à jour le mot de passe et les informations de sécurité
+        $user->password = Hash::make($validatedData['new_password']);
+        $user->password_plain = $validatedData['new_password'];
+        $user->security_question_id = $validatedData['security_question'];
+        $user->security_answer = $validatedData['security_answer'];
+        $user->status = User::STATUS_ACTIVE;
+        $user->save();
+
+        return redirect()->route('admin.dashboard', $locale)
+            ->with('success', __('auth.password_changed_successfully'));
+    }
+
+    /**
+     * Download all trainings for a user
+     */
+    public function downloadTrainings($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        
+        // Get all trainings for the user with their categories
+        $trainings = UserTraining::with(['training', 'training.category'])
+            ->where('user_id', $id)
+            ->get();
+
+        // Format trainings data
+        $formattedTrainings = [];
+        foreach ($trainings as $training) {
+            // Get category name
+            $categoryName = $training->training->category ? $training->training->category->cat_name : 'N/A';
+            
+            // Format status
+            $status = '';
+            switch ($training->status) {
+                case 0:
+                    $status = __('app.not_started');
+                    break;
+                case 1:
+                    $status = __('app.in_progress');
+                    break;
+                case 2:
+                    $status = __('app.completed');
+                    break;
+                default:
+                    $status = 'N/A';
+            }
+
+            $formattedTrainings[] = [
+                'name' => $training->training->name,
+                'category' => $categoryName,
+                'status' => $status,
+                'progress' => $training->progress . '%',
+                'completion_date' => $training->completion_date ? date('Y-m-d', strtotime($training->completion_date)) : 'N/A'
+            ];
+        }
+
+        // Generate PDF
+        $pdf = new \Mpdf\Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4-L',
+            'margin_left' => 10,
+            'margin_right' => 10,
+            'margin_top' => 10,
+            'margin_bottom' => 10,
+            'margin_header' => 5,
+            'margin_footer' => 5
+        ]);
+
+        // Set document properties
+        $pdf->SetTitle($user->fname . ' ' . $user->lname . ' - ' . __('app.trainings'));
+        $pdf->SetAuthor($user->company->name);
+        $pdf->SetCreator('Paelo System');
+
+        // Set header and footer
+        $pdf->SetHTMLHeader('
+            <div style="text-align: right; font-size: 10px;">
+                ' . $user->fname . ' ' . $user->lname . ' - ' . $user->company->name . ' ' . __('app.trainings') . '
+            </div>
+        ');
+        $pdf->SetHTMLFooter('
+            <div style="text-align: center; font-size: 10px;">
+                ' . date('M d, Y') . ' | {PAGENO}
+            </div>
+        ');
+
+        // Generate HTML content
+        $html = '
+        <style>
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 20px;
+            }
+            th, td {
+                border: 1px solid #ddd;
+                padding: 8px;
+                text-align: left;
+            }
+            th {
+                background-color: #f5f5f5;
+                font-weight: bold;
+            }
+            tr:nth-child(even) {
+                background-color: #f9f9f9;
+            }
+        </style>
+        <table>
+            <thead>
+                <tr>
+                    <th>' . __('app.training_name') . '</th>
+                    <th>' . __('app.category') . '</th>
+                    <th>' . __('app.status') . '</th>
+                    <th>' . __('app.progress') . '</th>
+                    <th>' . __('app.completion_date') . '</th>
+                </tr>
+            </thead>
+            <tbody>';
+
+        foreach ($formattedTrainings as $training) {
+            $html .= '
+                <tr>
+                    <td>' . $training['name'] . '</td>
+                    <td>' . $training['category'] . '</td>
+                    <td>' . $training['status'] . '</td>
+                    <td>' . $training['progress'] . '</td>
+                    <td>' . $training['completion_date'] . '</td>
+                </tr>';
+        }
+
+        $html .= '
+            </tbody>
+        </table>';
+
+        // Write HTML to PDF
+        $pdf->WriteHTML($html);
+
+        // Output PDF
+        return $pdf->Output($user->fname . '_' . $user->lname . '_trainings.pdf', 'D');
     }
 }

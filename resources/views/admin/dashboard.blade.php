@@ -516,12 +516,17 @@ $randomBackground = session('background_image');
         </h4>
       </div>
       <div class="modal-body">
-        <div class="text-center">
-          <img src="{{ $qrCode }}" alt="QR Code">
-          
-        </div>
+        <p class="text-center" style="color:black;font-size:20px;">{{ $mdp }}</p>
+          <div class="text-center">
+            <img src="{{ $qrCode }}" alt="QR Code">          
+          </div>
+        <p class="text-center" style="color:black;font-size:20px;">{{ $mdp2 }}</p>
       </div>
       <div class="modal-footer">
+        <a href="{{ route('users.downloadQrCode', [$locale, auth()->user()->id]) }}" class="btn btn-primary">
+          <i class="ti ti-download fs-4"></i>
+          {{ __('app.download') }}
+        </a>
         <button type="button" class="btn btn-info" id="button-my-qr-code" data-bs-dismiss="modal">
           <i class="ti ti-square-rounded-x fs-4"></i>
           {{ __('app.close') }}

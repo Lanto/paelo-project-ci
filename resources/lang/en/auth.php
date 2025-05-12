@@ -57,15 +57,15 @@ return [
     "security_answer_required" => "Security answer is required",
     "security_answer_min" => "Security answer must be at least 3 characters",
     "security_answer_min_message" => "The security answer must be at least 3 characters.",
-    "account_locked" => "Your account has been locked due to too many failed login attempts. Please contact an administrator to unlock your account.",
-    "account_locked_after_attempts" => "Your account has been locked due to 3 failed login attempts. Please contact an administrator to unlock your account.",
+    "account_locked" => "Your account has been locked due to too many failed login attempts. Please click on 'I am blocked' to unlock your account.",
+    "account_locked_after_attempts" => "Your account has been locked due to 3 failed login attempts. Please click on 'I am blocked' to unlock your account.",
     "failed_two_attempts_left" => "Incorrect login or password. Attention! You have two chances left to log in.",
     "failed_one_attempt_left" => "Incorrect login or password. Attention! You have one last chance to log in and your account will be locked.",
     "i_am_blocked" => "I am blocked",
 
     // Unblock account translations
     'unblock_account' => 'Unblock Account',
-    'unblock_account_instructions' => 'Please enter your company and username to receive an unblock code via email.',
+    'unblock_account_instructions' => 'Please enter the unblock code that has been sent to your email to unlock your account.',
     'send_unblock_code' => 'Send Unblock Code',
     'unblock_code' => 'Unblock Code',
     'verify_code' => 'Verify Code',
@@ -78,5 +78,13 @@ return [
     'invalid_unblock_code' => 'Invalid unblock code. Please try again.',
     'unblock_code_expired' => 'The unblock code has expired. Please request a new one.',
     'account_unblocked_password_sent' => 'Congratulations! Your account has been successfully unblocked. A new temporary password has been sent to your email address. Please check your inbox and use this password to log in.',
+    'welcome_paelo' => 'Welcome to PAELO!',
+    'change_password_security' => 'For security reasons, we invite you to change your password.',
+    'change_password' => 'Change Password',
+    'old_password' => 'Old Password',
+    'new_password' => 'New Password',
+    'save' => 'Save',
+    'logout' => 'Logout',
+    'select_security_question' => 'Select a security question',
 
 ];

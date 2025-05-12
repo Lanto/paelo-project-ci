@@ -5,18 +5,22 @@
     <div class="card">
         <div class="card-body">
             <div class="row justify-content-center">
-                <div class="col-md-6 text-center">
-                    <h4 class="mb-4">{{ __('users.qr_code') }}</h4>                    
+                <div class="col-md-10 text-center">
+                    <h4 class="mb-4">{{ __('users.qr_code') }}</h4>    
+                    <p style="color:black;font-size:20px;">{{ $mdp }}</p>                
                     <div class="qr-container mb-4">
+                        
                         <img src="{{ $qrCode }}" alt="QR Code">
                     </div>
+                    <p style="color:black;font-size:20px;">{{ $mdp2 }}</p>
                 </div>
             </div>
             <div class="d-flex gap-2 justify-content-center">
-                <a href="{{ route('admin.dashboard', $locale) }}" class="btn btn-secondary">{{ __('Back') }}</a>
                 <a href="{{ route('users.downloadQrCode', [$locale, $id]) }}" class="btn btn-primary">
                     {{ __('app.download') }}
                 </a>
+                <a href="{{ route('admin.dashboard', $locale) }}" class="btn btn-secondary">{{ __('Back') }}</a>
+                
             </div>
         </div>
     </div>

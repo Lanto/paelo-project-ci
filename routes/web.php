@@ -3,6 +3,7 @@
 use App\Models\Training;
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\User\UserController;
 
 require __DIR__ . '/auth.php';
 
@@ -35,4 +36,8 @@ Route::get('mail/preview', function(){
 
     return new AssignTrainingEmail($user, $trainings);
 });
+
+Route::get('/users/bulk-edit-status/{locale}', [UserController::class, 'showBulkEditStatus'])->name('users.bulk-edit-status');
+Route::post('/users/bulk-edit-status/{locale}/store', [UserController::class, 'bulkEditStatus'])->name('users.bulk-edit-status.store');
+
 

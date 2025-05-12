@@ -1,116 +1,355 @@
 @extends('layouts.app-bo')
+@php
+    use App\Models\UserTraining;
+@endphp
 @section('title', __('app.training'))
 @section('content')
 
     <style>
+        /* Base styles */
+        .main-content {
+            background-color: #f8f9fa;
+            min-height: 100vh;
+            padding: 2rem 0;
+        }
+
+        /* Card styles */
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 35px rgba(0,0,0,0.12);
+        }
+        .card-body {
+            padding: 30px;
+        }
+
+        /* Header styles */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        .page-header h3 {
+            color: #1098edc8;
+            font-weight: 700;
+            margin: 0;
+            font-size: 1.8rem;
+        }
+        .back-button {
+            background: #1098edc8;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .back-button:hover {
+            transform: translateX(-5px);
+            box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
+            background: #0b5ed7;
+        }
+
+        /* Progress bar styles */
         .progress {
             height: 15px;
             border-radius: 10px;
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
+            background-color: #e9ecef;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+            margin: 15px 0;
         }
         .progress-bar {
+            background: #1098edc8;
             font-size: 12px;
-            line-height: 25px;
+            line-height: 15px;
             transition: width 0.6s ease;
+            border-radius: 10px;
         }
-        .card {
-            border-radius: 15px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            margin-bottom: 20px;
-        }
-        .card-body {
-            padding: 25px;
-        }
+
+        /* Navigation tabs styles */
         .nav-tabs {
-            border-bottom: 2px solid #dee2e6;
+            border: none;
+            margin-bottom: 30px;
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
         }
         .nav-tabs .nav-link {
             border: none;
             color: #6c757d;
-            padding: 10px 20px;
+            padding: 12px 25px;
+            margin: 0 5px;
+            border-radius: 8px;
             transition: all 0.3s ease;
+            font-weight: 500;
         }
         .nav-tabs .nav-link:hover {
-            border: none;
-            color: #495057;
-            background-color: rgba(0,0,0,0.05);
+            color: #1098edc8;
+            background-color: rgba(13, 110, 253, 0.1);
         }
         .nav-tabs .nav-link.active {
-            color: #0d6efd;
-            border: none;
-            border-bottom: 2px solid #0d6efd;
+            color: white;
+            background: #1098edc8;
+            box-shadow: 0 4px 15px rgba(13, 110, 253, 0.3);
         }
-        h3 {
-            color: #2c3e50;
+        .nav-tabs .nav-link i {
+            margin-right: 8px;
+        }
+
+        /* Table styles */
+        .table-responsive {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.08);
+        }
+        .table {
+            margin-bottom: 0;
+        }
+        .table thead th {
+            background: #1098edc8;
+            color: white;
             font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+            letter-spacing: 0.5px;
+            padding: 15px;
+            border: none;
         }
-        h4 {
-            color: #34495e;
+        .table tbody td {
+            padding: 20px;
+            vertical-align: middle;
+            border: 1px solid #e9ecef;
+        }
+        .table tbody tr {
+            transition: all 0.3s ease;
+        }
+        .table tbody tr:hover {
+            background-color: rgba(13, 110, 253, 0.05);
+        }
+
+        /* List styles */
+        .list-group {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .list-group-item {
+            border: 1px solid #e9ecef;
+            padding: 15px 20px;
+            transition: all 0.3s ease;
+        }
+        .list-group-item:hover {
+            background-color: rgba(13, 110, 253, 0.05);
+            transform: translateX(5px);
+            color: #1098edc8;
+        }
+
+        /* Competency card styles */
+        .competency-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
             margin-bottom: 20px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
         }
-        h4 a {
-            text-decoration: none;
-            transition: color 0.3s ease;
+        .competency-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 25px rgba(0,0,0,0.1);
         }
-        h4 a:hover {
-            color: #0d6efd;
+        .competency-card h5 {
+            color: #1098edc8;
+            font-weight: 600;
+            margin-bottom: 15px;
         }
-        .mb-2, .mb-3 {
-            margin-bottom: 1.5rem !important;
+
+        /* Alert styles */
+        .alert {
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 20px;
+            border: none;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
         }
-        hr.border-dark {
-            opacity: 0.15;
+
+        /* Time display styles */
+        .time-display {
+            font-family: 'Courier New', monospace;
+            font-size: 1.2rem;
+            color: #1098edc8;
+            font-weight: 600;
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 15px rgba(0,0,0,0.05);
+            display: inline-block;
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .card-body {
+                padding: 20px;
+            }
+            .nav-tabs .nav-link {
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            .page-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            .back-button {
+                margin-top: 15px;
+            }
         }
     </style>
 
     <div class="main-content container-fluid">
         <section>
-            <div class="card mb-3">
+            <div class="card mb-4">
                 @php
                     $trainee = App\Models\User::find($trainee_id);
                 @endphp
                 <div class="card-body">
-                    <h3>{{ __('app.trainee') }}: {{ $trainee->fname }} {{ $trainee->lname }}</h3>
+                    <div class="page-header">
+                        <h3>{{ __('app.trainee') }}: {{ $trainee->fname }} {{ $trainee->lname }}</h3>
+                        <a href="{{ url()->previous() }}" class="back-button">
+                            <i class="fas fa-arrow-left"></i> {{ __('Back') }}
+                        </a>
+                    </div>
                 </div>
             </div>
+
             <div class="card">
                 <div class="card-body">
                     <ul class="nav nav-tabs" id="categoryTabs" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="overall-tab" data-bs-toggle="tab" data-bs-target="#overall" type="button" role="tab">
+                                <i class="fas fa-user"></i> {{ __('Overall') }}
+                            </button>
+                        </li>
                         @foreach($categories as $category)
                             <li class="nav-item" role="presentation">
-                                <button class="nav-link small"
+                                <button class="nav-link" 
                                         id="tab-{{ $category->id }}"
                                         data-bs-toggle="tab"
                                         data-bs-target="#content-{{ $category->id }}"
                                         type="button"
-                                        role="tab"
-                                        aria-controls="content-{{ $category->id }}"
-                                        aria-selected="{{ $loop->first ? 'true' : 'false' }}">
-                                    <small>{{ $category->new_name }}</small>
+                                        role="tab">
+                                    <i class="fas fa-list-alt"></i> {{ $category->new_name }}
                                 </button>
                             </li>
                         @endforeach
+                     
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="training-group-tab" data-bs-toggle="tab" data-bs-target="#training-group" type="button" role="tab">
+                                <i class="fas fa-users"></i> {{ __('Training Group') }}
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="job-itinerary-tab" data-bs-toggle="tab" data-bs-target="#job-itinerary" type="button" role="tab">
+                                <i class="fas fa-tasks"></i> {{ __('Job Itinerary') }}
+                            </button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="competency-tab" data-bs-toggle="tab" data-bs-target="#competency" type="button" role="tab">
+                                <i class="fas fa-id-card"></i> {{ __('Competency Cards') }}
+                            </button>
+                        </li>
                     </ul>
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-body">
-                    <div class="tab-content mt-3 col-10 mx-auto" id="categoryTabsContent">
-                        @foreach($categories as $category)
-                            <div class="tab-pane fade {{ $loop->first ? 'show active' : '' }}"
-                                 id="content-{{ $category->id }}"
-                                 role="tabpanel"
-                                 aria-labelledby="tab-{{ $category->id }}">
 
+                    <div class="tab-content mt-4" id="categoryTabsContent">
+                        <!-- Overall Tab -->
+                        <div class="tab-pane fade show active" id="overall" role="tabpanel">
+                            @if(isset($overall_progress))
+                                <div class="mb-4">
+                                    <h4 class="mb-3">{{ __('Progress') }}</h4>
+                                    <div class="progress">
+                                        <div class="progress-bar" role="progressbar"
+                                             style="width: {{ $overall_progress }}%"
+                                             aria-valuenow="{{ $overall_progress }}"
+                                             aria-valuemin="0"
+                                             aria-valuemax="100">
+                                            {{ round($overall_progress, 2) }}%
+                                        </div>
+                                    </div>
+                                </div>
+                            @endif
+
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>{{ __('Attestations') }}</th>
+                                            <th>{{ __('Certifications') }}</th>
+                                            <th>{{ __('Time Taken') }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <ul class="list-group">
+                                                    @foreach($trainings as $training)
+                                                        @if($training->attestation)
+                                                            <li class="list-group-item">{{ $training->name }}</li>
+                                                        @endif
+                                                    @endforeach
+                                                </ul>
+                                            </td>
+                                            <td>
+                                                <ul class="list-group">
+                                                    @foreach($trainings as $training)
+                                                        @if($training->certification)
+                                                            <li class="list-group-item">{{ $training->name }}</li>
+                                                        @endif
+                                                    @endforeach
+                                                </ul>
+                                            </td>
+                                            <td class="text-center">
+                                                <div class="time-display">
+                                                    @php
+                                                        $totalTime = 0;
+                                                        if($trainings->isEmpty()) {
+                                                            echo '00:00:00';
+                                                        } else {
+                                                            foreach($trainings as $training) {    
+                                                                if($training->trackRecords == null) {
+                                                                    echo '00:00:00';
+                                                                } else {
+                                                                    foreach($training->trackRecords as $track) {
+                                                                        $totalTime += $track->duration;
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                        $hours = floor($totalTime / 3600);
+                                                        $minutes = floor(($totalTime % 3600) / 60);
+                                                        $seconds = $totalTime % 60;
+                                                        echo sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
+                                                    @endphp
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Category Tabs -->
+                        @foreach($categories as $category)
+                            <div class="tab-pane fade col-md-12 mx-auto" id="content-{{ $category->id }}" role="tabpanel">
                                 @if($category->id == 3)
                                     @if(empty($trainings))
                                         <h4>{{ __('Nothing assigned') }}</h4>
                                     @else
                                         @foreach($trainings as $training)
-                                            @php
-                                                $progress=App\Models\UserTraining::calculateProgress($training->user_training_id);
-                                            @endphp
-
                                             <h4>
                                                 <a href="{{ route('user-training.manage-trainee', [$locale, $training->id]) }}">
                                                     {{ $training->name }}
@@ -118,40 +357,40 @@
                                             </h4>
 
                                             <div class="mb-3">
-                                                {{ __('Progress') }} (A): {{ round($progress['progress_a'], 2) }}%
+                                                {{ __('Progress') }} (A): {{ round($training['progressA'], 2) }}%
                                                 <div class="progress">
                                                     <div class="progress-bar bg-success" role="progressbar"
-                                                         style="width: {{ $progress['progress_a'] }}%"
-                                                         aria-valuenow="{{ $progress['progress_a'] }}"
+                                                         style="width: {{ $training['progressA'] }}%"
+                                                         aria-valuenow="{{ $training['progressA'] }}"
                                                          aria-valuemin="0"
                                                          aria-valuemax="100">
-                                                        {{ round($progress['progress_a'], 2) }}%
+                                                        {{ round($training['progressA'], 2) }}%
                                                     </div>
                                                 </div>
                                             </div>
 
                                             <div class="mb-3">
-                                                {{ __('Progress') }} (I): {{ round($progress['progress_i'], 2) }}%
+                                                {{ __('Progress') }} (I): {{ round($training['progressI'], 2) }}%
                                                 <div class="progress">
                                                     <div class="progress-bar bg-success" role="progressbar"
-                                                         style="width: {{ $progress['progress_i'] }}%"
-                                                         aria-valuenow="{{ $progress['progress_i'] }}"
+                                                         style="width: {{ $training['progressI'] }}%"
+                                                         aria-valuenow="{{ $training['progressI'] }}"
                                                          aria-valuemin="0"
                                                          aria-valuemax="100">
-                                                        {{ round($progress['progress_i'], 2) }}%
+                                                        {{ round($training['progressI'], 2) }}%
                                                     </div>
                                                 </div>
                                             </div>
 
                                             <div class="mb-3">
-                                                {{ __('Progress') }} (S): {{ round($progress['progress_s'], 2) }}%
+                                                {{ __('Progress') }} (S): {{ round($training['progressS'], 2) }}%
                                                 <div class="progress">
                                                     <div class="progress-bar bg-success" role="progressbar"
-                                                         style="width: {{ $progress['progress_s'] }}%"
-                                                         aria-valuenow="{{ $progress['progress_s'] }}"
+                                                         style="width: {{ $training['progressS'] }}%"
+                                                         aria-valuenow="{{ $training['progressS'] }}"
                                                          aria-valuemin="0"
                                                          aria-valuemax="100">
-                                                        {{ round($progress['progress_s'], 2) }}%
+                                                        {{ round($training['progressS'], 2) }}%
                                                     </div>
                                                 </div>
                                             </div>
@@ -185,17 +424,25 @@
                                     @php
                                         $categoryTrainings = $Othertrainings->where('category_id', $category->id);
                                     @endphp
-
                                     @if($categoryTrainings->isEmpty())
                                         <h4>{{ __('Nothing assigned') }}</h4>
                                     @else
+                                    
                                         @foreach($categoryTrainings as $training)
-                                            <h4>{{ $training->name }}</h4>
-                                            @php
-                                                $progress=App\Models\UserTraining::calculateProgress($training->user_training_id);
-                                            @endphp
+                                        <a href="{{ route('user-training.manage-trainee', [$locale, $training->id]) }}">
+                                            {{ $training->name }}
+                                        </a>
                                             <div class="mb-3">
-                                                {{ __('Progress') }}: {{ round($progress['progress_a'], 2) }}%
+                                                {{ __('Progress') }}: {{ round($training->progress, 2) }}%
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-success" role="progressbar"
+                                                         style="width: {{ $training->progress }}%"
+                                                         aria-valuenow="{{ $training->progress }}"
+                                                         aria-valuemin="0"
+                                                         aria-valuemax="100">
+                                                        {{ round($training->progress, 2) }}%
+                                                    </div>
+                                                </div>
                                             </div>
                                             <hr class="border-dark border-1">
                                         @endforeach
@@ -203,6 +450,185 @@
                                 @endif
                             </div>
                         @endforeach
+
+                  
+
+                        <!-- Training Group Tab -->
+                        <div class="tab-pane fade" id="training-group" role="tabpanel">
+                            <h3>{{ __('Training group for:') }} {{ $trainee->fname }} {{ $trainee->lname }}</h3>
+                            <br>
+                            @if(isset($training_groups))
+                                <div class="table-responsive">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>{{ __('Training Group Name') }}</th>
+                                                <th>{{ __('Description') }}</th>
+                                                <th>{{ __('Category') }}</th>
+                                                <th>{{ __('Training Name') }}</th>
+                                                <th>{{ __('Platform') }}</th>
+                                                <th>{{ __('Status') }}</th>
+                                                <th>{{ __('Progression') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($training_groups as $group)
+                                            
+                                                @php
+                                                    $progress = 0;
+                                                    if($group->platform->id == 1) {
+                                                        // Calculate progress for platform type 1 using Trackrecord percentage
+                                                        $progress = intval(100 * UserTraining::percentageTasksCheckedBy($group->id, 'trainee')) > 0 
+                                                            ? intval(100 * UserTraining::percentageTasksCheckedBy($group->id, 'trainee')) 
+                                                            : 0;
+                                                    } else {
+                                                        // Calculate progress for other platforms using activities
+                                                        $totalActivities = $group->activities->count();
+                                                        $completedActivities = $group->activities->where('status', 'Completed')->count();
+                                                        $progress = $totalActivities > 0 ? intval((100 * $completedActivities) / $totalActivities) : 0;
+                                                    }
+                                                    
+                                                    $status = $progress > 0 ? $group->status : 'Not started yet';
+                                                    $bgColor = $status === 'Completed' ? 'rgb(66, 245, 102)' : 
+                                                             (($status === 'In Progress' && $progress > 0) ? 'rgb(230, 245, 66)' : 'rgb(245, 87, 66)');
+                                                @endphp
+                                                <tr style="background-color: {{ $bgColor }}">
+                                                    <td>{{ $group->training_group->name }}</td>
+                                                    <td>{{ $group->training_group->description }}</td>
+                                                    <td>{{ $group->category->cat_name }}</td>
+                                                    <td>{{ $group->training->name }}</td>
+                                                    <td>{{ $group->platform->name }}</td>
+                                                    <td>{{ __($status) }}</td>
+                                                    <td>
+                                                        <label for="progress-{{ $group->id }}">{{ $progress }}%</label><br>
+                                                        <progress id="progress-{{ $group->id }}" value="{{ $progress }}" max="100">{{ $progress }}</progress>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @else
+                                <div class="alert alert-info">
+                                    {{ __('No training groups available') }}
+                                </div>
+                            @endif
+                        </div>
+
+                        <!-- Job Itinerary Tab -->
+                        <div class="tab-pane fade" id="job-itinerary" role="tabpanel">
+                            @if(isset($job_itineraries))
+                                <div class="table-responsive">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>{{ __('Group') }}</th>
+                                                <th>{{ __('Description') }}</th>
+                                                <th>{{ __('Category') }}</th>
+                                                <th>{{ __('Training Name') }}</th>
+                                                <th>{{ __('Platform') }}</th>
+                                                <th>{{ __('Status') }}</th>
+                                                <th>{{ __('Progression') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($job_itineraries as $itinerary)
+                                                @php
+                                                    $progress = 0;
+                                                    if($itinerary->platform->id == 1) {
+                                                        // Calculate progress for platform type 1 using Trackrecord percentage
+                                                        $progress = intval(100 * UserTraining::percentageTasksCheckedBy($itinerary->id, 'trainee')) > 0 
+                                                            ? intval(100 * UserTraining::percentageTasksCheckedBy($itinerary->id, 'trainee')) 
+                                                            : 0;
+                                                    } else {
+                                                        // Calculate progress for other platforms using activities
+                                                        $totalActivities = $itinerary->activities->count();
+                                                        $completedActivities = $itinerary->activities->where('status', 'Completed')->count();
+                                                        $progress = $totalActivities > 0 ? intval((100 * $completedActivities) / $totalActivities) : 0;
+                                                    }
+                                                    
+                                                    $status = $progress > 0 ? $itinerary->status : 'Not started yet';
+                                                    $bgColor = $status === 'Completed' ? 'rgb(66, 245, 102)' : 
+                                                             (($status === 'In Progress' && $progress > 0) ? 'rgb(230, 245, 66)' : 'rgb(245, 87, 66)');
+                                                @endphp
+                                                <tr style="background-color: {{ $bgColor }}">
+                                                    <td>{{ $itinerary->job_training_group->name }}</td>
+                                                    <td>{{ $itinerary->job_training_group->description }}</td>
+                                                    <td>{{ $itinerary->category->cat_name }}</td>
+                                                    <td>{{ $itinerary->training->name }}</td>
+                                                    <td>{{ $itinerary->platform->name }}</td>
+                                                    <td>{{ __($status) }}</td>
+                                                    <td>
+                                                        <label for="progress-{{ $itinerary->id }}">{{ $progress }}%</label><br>
+                                                        <progress id="progress-{{ $itinerary->id }}" value="{{ $progress }}" max="100">{{ $progress }}</progress>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @else
+                                <div class="alert alert-info">
+                                    {{ __('No job itineraries available') }}
+                                </div>
+                            @endif
+                        </div>
+                        </div>
+
+                        <!-- Competency Cards Tab -->
+                        <div class="tab-pane fade" id="competency" role="tabpanel">
+                            @if(isset($competencyUsers))
+                                <section class="section">
+                                    <div class="card">
+                                        <div class="card-header">
+                                            <a class="btn btn-outline-success" href="{{ route('competencyuser.create', ['locale' => app()->getLocale()]) }}">
+                                                {{ __('other.create') }} {{ __('users.competency') }} {{ __('users.users')}}
+                                            </a>
+                                        </div>
+                                        <div class="card-body table-responsive">
+                                            <table id="default_order" class="table table-striped table-bordered display text-nowrap">
+                                                <thead>
+                                                    <tr>
+                                                        <th>#</th>
+                                                        <th>{{ __('users.users') }}</th>
+                                                        <th>{{ __('other.name') }} {{ __('users.service') }}</th>
+                                                        <th>{{ __('users.competency') }}</th>
+                                                        <th>{{ __('users.Date_of_issue') }}</th>
+                                                        <th>{{ __('users.Validity_in_years') }}</th>
+                                                        <th>{{ __('other.action') }}</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    @foreach($competencyUsers as $location)
+                                                    <tr>
+                                                        <td>{{ $location->id }}</td>
+                                                        <td>{{ optional($location->user)->fname }}</td>
+                                                        <td>{{ optional($location->competency)->name }}</td>
+                                                        <td>{{ optional($location->service)->name }}</td>
+                                                        <td>{{$location->date }}</td>
+                                                        <td>{{$location->validity }}</td>
+                                                        <td>
+                                                            <div class="btn-location" role="group" aria-label="Service Actions">
+                                                                <a href="#" class="btn icon btn-primary" title="View" data-bs-toggle="modal" data-bs-target="#view-location-modal-{{ $location->id }}">
+                                                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
+                                                                        <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
+                                                                    </svg>
+                                                                </a>
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    @endforeach
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </section>
+                            @else
+                                <div class="alert alert-info">
+                                    {{ __('No competency cards available') }}
+                                </div>
+                            @endif
+                        </div>
                     </div>
                 </div>
             </div>

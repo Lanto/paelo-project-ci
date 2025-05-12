@@ -151,49 +151,154 @@ class UserTraining extends Model
         return $this->hasMany(TrackRecord::class, 'user_training_id', 'id')->orderBy('module_order')->orderBy('task_order');
     }
 
-    public static function calculateProgress($user_training_id){
-        $isTrainee = true;
-        $isInstructor = true;
-        $isSupervisor = true;
-        $progress = 0;
-        // Count total tasks and completed tasks for this training
-        $totalTasks = TrackRecord::where('user_training_id', $user_training_id)
-            ->count();
+    public static function calculateProgress($user_training_id, $category_id = null, $is_supervisor = false, $is_instructor = false, $is_trainer = false){
+       
+        $pA = 0;
+        $pS = 0;
+        $pI = 0;
+        $count = 0;
 
-        $completedTasks = TrackRecord::where('user_training_id', $user_training_id)
-            ->where(function($query) use ($isTrainee, $isInstructor, $isSupervisor) {
-                if($isTrainee) {
-                    $query->where('trainee', 3);
-                } else if($isInstructor) {
-                    $query->where('instructor', 1);
-                } else if($isSupervisor) {
-                    $query->where('supervisor', 1);
+        // Get the user training record
+        $user_training = self::find($user_training_id);
+               if (!$user_training || ($category_id && $user_training->category_id != $category_id)) {
+            return null;
+        }
+      
+
+        // Calculate progress based on role and category
+        if ($is_supervisor || $is_instructor) {
+            
+            if ($user_training->category_id == 3) {
+                $pA = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'trainee'));
+                $pI = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'instructor'));
+                $pS = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'supervisor'));
+                $count = 1;
+
+                $title = self::getTrainingTitle($user_training);
+                return [$user_training->category_id, $title, $pA, $pI, $pS, $user_training_id, $count];
+            }
+            else if ($user_training->category_id == 2 || $user_training->category_id == 6) {
+                $pA = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'trainee'));
+                $pI = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'supervisor'));
+                $pS = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'supervisor'));
+                $count = 1;
+
+                return [$user_training->category_id, "", $pA / $count, $pI / $count, $pS / $count, $count];
+            }
+            else if ($user_training->category_id == 1) {
+                $count = 1;
+                return [$user_training->category_id, "", $pA / $count, $pI / $count, $pS / $count, $count];
+            }
+            else if ($user_training->category_id == 4) {
+                $pA = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'trainee'));
+                $pI = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'instructor'));
+                $pS = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'supervisor'));
+                $count = 1;
+
+                $title = self::getTrainingTitle($user_training);
+                return [$user_training->category_id, $title, $pA, $pI, $pS, $user_training_id, $count];
+            }
+        }
+        else {
+            if ($user_training->category_id == 3) {
+                $total_tasksA = TrackRecord::where('user_training_id', $user_training_id)->count();
+                $completed_tasksA = TrackRecord::where('user_training_id', $user_training_id)
+                    ->where('trainee', 3)
+                    ->count();
+                $pA = $total_tasksA > 0 ? intval(($completed_tasksA / $total_tasksA) * 100) : 0;
+
+                $total_tasksI = TrackRecord::where('user_training_id', $user_training_id)->count();
+                $completed_tasksI = TrackRecord::where('user_training_id', $user_training_id)
+                    ->where('instructor', 1)
+                    ->count();
+                $pI = $total_tasksI > 0 ? intval(($completed_tasksI / $total_tasksI) * 100) : 0;
+
+                $total_tasksS = TrackRecord::where('user_training_id', $user_training_id)->count();
+                $completed_tasksS = TrackRecord::where('user_training_id', $user_training_id)
+                    ->where('supervisor', 1)
+                    ->count();
+                $pS = $total_tasksS > 0 ? intval(($completed_tasksS / $total_tasksS) * 100) : 0;
+                
+                $count = 1;
+
+                $title = self::getTrainingTitle($user_training);
+                return [$user_training->category_id, $title, $pA, $pI, $pS, $user_training_id, $count];
+            }
+            else if ($user_training->category_id == 2) {
+                $pA = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'trainee'));
+                $pI = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'instructor'));
+                $pS = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'supervisor'));
+                $count = 1;
+
+                return [$user_training->category_id, "", $pA / $count, $pI / $count, $pS / $count, $count];
+            }
+            else if ($user_training->category_id == 1) {
+                $track_records = TrackRecord::where('user_training_id', $user_training_id)->get();
+               
+                $count = count($track_records);
+                foreach ($track_records as $task) {
+                    if ($task->answer_points != -1) {
+                        $pA++;
+                    }
                 }
-            })
-            ->count();
-        // Count completed tasks for each role
-        $completedTasksA = TrackRecord::where('user_training_id', $user_training_id)
-            ->where('trainee', 3)
-            ->count();
 
-        $completedTasksI = TrackRecord::where('user_training_id', $user_training_id)
-            ->where('instructor', 1)
-            ->count();
+                return [$user_training->category_id, "", $count > 0 ? ($pA / $count * 100) : 0, $count > 0 ? ($pI / $count) : 0, $count > 0 ? ($pS / $count) : 0, $count];
+            }
+        }
 
-        $completedTasksS = TrackRecord::where('user_training_id', $user_training_id)
-            ->where('supervisor', 1)
-            ->count();
+        return null;
+    }
 
-        // Calculate percentages
-        $progress_a = $totalTasks > 0 ? ($completedTasksA / $totalTasks) * 100 : 0;
-        $progress_i = $totalTasks > 0 ? ($completedTasksI / $totalTasks) * 100 : 0;
-        $progress_s = $totalTasks > 0 ? ($completedTasksS / $totalTasks) * 100 : 0;
+    private static function getTrainingTitle($user_training){
+        $training = Training::find($user_training->training_id);
+        if ($training) {
+            $title = '';
+            if (isset($training->prefix)) {
+                $title .= $training->prefix . ' ';
+            }
+            if (isset($training->rev)) {
+                $title .= 'Rev.' . $training->rev . ' ';
+            }
+            $title .= $training->name;
+            return $title;
+        }
+        return $user_training->name;
+    }
 
-        return [
-            'progress_a' => $progress_a,
-            'progress_i' => $progress_i,
-            'progress_s' => $progress_s
-        ];
+    public static function percentageTasksCheckedBy($user_training_id, $role){
+        if (!in_array($role, ['trainee', 'instructor', 'supervisor'])) {
+            return -1;
+        }
+        
+        $total = self::countTasksCheckedBy($user_training_id, -1, 'total');
+        return $total > 0 ? self::countTasksCheckedBy($user_training_id, -1, $role) / $total : 0;
+    }
+
+    public static function countTasksCheckedBy($user_training_id, $module_id, $mode){
+        if ($module_id < -1) {
+            return 'incorrect module_id';
+        }
+
+        $query = TrackRecord::where('user_training_id', $user_training_id);
+        if ($module_id >= 0) {
+            $query->where('module_id', $module_id);
+        }
+        
+        $track_records = $query->get();
+        $total = count($track_records);
+        
+        if ($mode == 'total') {
+            return $total;
+        }
+
+        $count = 0;
+        foreach($track_records as $record) {
+            if ($record->$mode) {
+                $count++;
+            }
+        }
+        
+        return $count;
     }
 
     /**

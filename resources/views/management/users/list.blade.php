@@ -168,7 +168,7 @@
         <div class="d-flex align-items-center justify-content-between gap-6">
             <!-- Bulk Actions Dropdown -->
             <div class="dropdown">
-                <select id="action" class="form-select" onchange="warnAction()">
+                <select id="action" class="form-select" onchange="handleBulkAction()">
                     <option value="">{{ __('users.bulk_actions') }}</option>
                     <option value="reset">{{ __('users.reset_filters') }}</option>
                     <option value="bulkstatus">{{ __('users.bulk_status_change') }}</option>
@@ -280,12 +280,13 @@
                             </th>
                             <th><input type="text" class="form-control" placeholder="{{ __('users.job_status') }}"></th>
                             <th>
-                                <select class="form-control">
+                                <select class="form-control" >
                                     <option value="">{{ __('users.status') }}</option>
                                     <option value="yes">Yes</option>
                                     <option value="no">No</option>
                                 </select>
                             </th>
+                           
                             <th><input type="text" class="form-control" placeholder="{{ __('users.last_login') }}"></th>
                             <th><input type="text" class="form-control" placeholder="#"></th>
                         </tr>
@@ -331,7 +332,7 @@
                                 <a href="{{ route('users.destroy', [$locale, $user->id]) }}" 
                                    class="btn icon btn-danger" 
                                    title="Delete"
-                                   onclick="return confirm('{{ __('app.are_you_sure') }}');">
+                                   onclick="return confirm('{{ __('app.are_you_sure_delete_user') }}');">
                                     <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
                                         <path fill="currentColor" d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41z"/>
                                     </svg>
@@ -358,21 +359,34 @@
                             <td>{{ optional($user->work)->name }}</td>
                             <td>{{ $user->email }}</td>
                             <td>{{ $user->email2 }}</td>
-                            <td>{{ $user->lang }}</td>
-                            <td>{{ $user->sex }}</td>
+                            <td>{{ $user->lang == 1 || $user->lang == "en" ? 'English' : ($user->lang == 2 || $user->lang == "es" ? 'Espagnol' : ($user->lang == 3 || $user->lang == "fr" ? 'Francais' : ($user->lang == 4 || $user->lang == "pt" ? 'Portugais' : $user->lang))) }}</td>
+                            <td>{{ $user->sex == 0 ? 'Male' : ($user->sex == 1 ? 'Female' : $user->sex) }}</td>
                             <td>{{ $user->datestart }}</td>
                             <td>{{ $user->datestop }}</td>
-                            <td>{{ optional($user->department)->name }}</td>
-                            <td>{{ optional($user->subdepartment)->name }}</td>
-                            <td>{{ optional($user->location)->location_name }}</td>
-                            <td>{{ optional($user->employee_category)->name }}</td>
-                            <td>{{ optional($user->employer)->name }}</td>
+                            <td>{{ optional(($user->department))->name }}</td>
+                            <td>{{ optional(($user->subdepartment))->name }}</td>
+                            <td>{{ optional(($user->location))->name }}</td>
+                            <td>{{ optional(($user->employee_category))->name }}</td>
+                            <td>{{ optional(($user->employer))->name }}</td>
                             <td><span class="badge {{ $user->is_lockout_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_lockout_resp == 1 ? 'Yes' : 'No' }}</span></td>
                             <td><span class="badge {{ $user->is_lockout_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_lockout_resp == 1 ? 'Yes' : 'No' }}</span></td>
                             <td><span class="badge {{ $user->is_adminreq == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_adminreq == 1 ? 'Yes' : 'No' }}</span></td>
                             <td><span class="badge {{ $user->minority == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->minority == 1 ? 'Yes' : 'No' }}</span></td>
-                            <td>{{ $user->job_status  }}</td>
-                            <td><span class="badge {{ $user->status == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->status == 1 ? 'Active' : 'Inactive' }}</span></td>
+                            <td>
+                                @if($user->job_status == 1)
+                                    Permanent
+                                @elseif($user->job_status == 2) 
+                                    Permanent Part-time
+                                @elseif($user->job_status == 3)
+                                    Full-time
+                                @elseif($user->job_status == 4)
+                                    Temporary Part-time
+                                @else
+                                    {{ $user->job_status }}
+                                @endif
+                            </td>
+                            {{-- <td><span class="badge {{ in_array($user->status, [1,2,3]) ? 'bg-success' : ($user->status == -10 ? 'bg-danger' : 'bg-warning') }}">{{ in_array($user->status, [1,2,3]) ? 'Active' : ($user->status == -10 ? 'Blocked' : 'Inactive') }}</span></td> --}}
+                            <td><span class="badge {{ $user->status == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->status == 1 ? 'Yes' : 'No' }}</span></td>
                             <td>{{ $user->last_login_at }}</td>
                             <td>{{ $user->id }}</td>
                         </tr>
@@ -411,8 +425,6 @@
 
         table.columns().every(function() {
             var column = this;
-
-            // Handle both input and select elements
             $('input, select', this.header()).on('keyup change clear', function() {
                 if (column.search() !== this.value) {
                     column.search(this.value).draw();
@@ -424,55 +436,47 @@
     // Configuration des routes pour les actions en masse
     const routes = {
         reset: "{{ route('users.index', ['locale' => $locale, 'is_temporary' => 0]) }}",
-        bulkstatus: "{{ route('users.index', ['locale' => $locale, 'is_temporary' => 0]) }}",
-        bulkeditselect: "{{ route('users.index', ['locale' => $locale, 'is_temporary' => 0]) }}",
+        bulkstatus: "{{ route('users.bulk-edit-status', ['locale' => $locale]) }}",
+        bulkeditselect: "{{ route('users.bulkEditSelect', ['locale' => $locale]) }}",
         enable: "{{ route('users.enableAllUsers', ['locale' => $locale]) }}",
         disable: "{{ route('users.disableAllUsers', ['locale' => $locale]) }}",
         exportqr: "{{ route('users.exportQrCodeUsers', ['locale' => $locale]) }}",
         blocked: "{{ route('users.showBlockedUsers', ['locale' => $locale]) }}"
     };
 
-    function warnAction() {
-        let action = document.getElementById('action');
-        if (action.value == 'reset') {
-            performAction(action.value);
-        }
-        if (action.value == 'bulkstatus') {
-            performAction(action.value);
+    function handleBulkAction() {
+        var action = document.getElementById('action').value;
+        
+        switch(action) {
+            case 'bulkstatus':
+                window.location.href = routes.bulkstatus;
+                break;
+            case 'bulkeditselect':
+                window.location.href = routes.bulkeditselect;
+                break;
+            case 'enable':
+                if(confirm("{{ __('users.confirm_enable_all') }}")) {
+                    window.location.href = routes.enable;
+                }
+                break;
+            case 'disable':
+                if(confirm("{{ __('users.confirm_disable_all') }}")) {
+                    window.location.href = routes.disable;
+                }
+                break;
+            case 'exportqr':
+                window.location.href = routes.exportqr;
+                break;
+            case 'blocked':
+                window.location.href = routes.blocked;
+                break;
+            case 'reset':
+                window.location.reload();
+                break;
         }
         
-        if (action.value == 'bulkeditselect') {
-            performAction(action.value);
-        }
-
-        if (action.value == 'blocked') {
-            performAction(action.value);
-        }
-        
-        if (action.value == 'enable') {
-            $('#modal-dialog-confirm').modal('show');
-            document.getElementById('modal-title').innerHTML = "{{ __('users.enable_all_users') }}";
-            document.getElementById('modal-body').innerHTML = "{{ __('users.confirm_enable_all_users') }}";
-            document.getElementById('modal-confirm-button').innerHTML = "{{ __('users.enable') }}";
-            document.getElementById('modal-confirm-button').classList.remove('btn-primary');
-            document.getElementById('modal-confirm-button').classList.add('btn-success');
-        }
-        if (action.value == 'disable') {
-            $('#modal-dialog-confirm').modal('show');
-            document.getElementById('modal-title').innerHTML = "{{ __('users.disable_all_users') }}";
-            document.getElementById('modal-body').innerHTML = "{{ __('users.confirm_disable_all_users') }}";
-            document.getElementById('modal-confirm-button').innerHTML = "{{ __('users.disable') }}";
-            document.getElementById('modal-confirm-button').classList.remove('btn-primary');
-            document.getElementById('modal-confirm-button').classList.add('btn-success');
-        }
-        if (action.value == 'exportqr') {
-            $('#modal-dialog-confirm').modal('show');
-            document.getElementById('modal-title').innerHTML = "{{ __('users.export_qr_codes') }}";
-            document.getElementById('modal-body').innerHTML = "{{ __('users.export_qr_codes_warning') }}";
-            document.getElementById('modal-confirm-button').innerHTML = "{{ __('users.download') }}";
-            document.getElementById('modal-confirm-button').classList.remove('btn-success');
-            document.getElementById('modal-confirm-button').classList.add('btn-primary');
-        }
+        // Reset the select to default option
+        document.getElementById('action').value = '';
     }
 
     function performAction(val) {

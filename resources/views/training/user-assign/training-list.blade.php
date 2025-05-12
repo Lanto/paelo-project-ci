@@ -34,6 +34,7 @@
                         <th>{{ __("app.equipement") }}</th>
                         @endif
                         <th>{{ __("app.time_taken") }}</th>
+                        <th>{{ __("app.refresh_date") }}</th>
                         @if ($category_id == 1)
                         <th>{{ __("app.completed") }}</th>
                         <th>{{ __("app.modules") }}</th>
@@ -59,8 +60,18 @@
                     $name = $user_training->training->name;
                     $message_question = __('message.confirmation_delete_item');
                     $message_warning = '';
-                    $tr_color = '#880000';
+                    
+                    // Définir la couleur de fond en fonction du statut
+                    $tr_color = '';
+                    if ($user_training->attestation == 1 || $user_training->certification == 1) {
+                        $tr_color = '--bs-table-bg: #e8f5e9;'; // Vert très doux pour complété
+                    } elseif ($user_training->refresh_date && strtotime($user_training->refresh_date) < strtotime('today')) {
+                        $tr_color = '--bs-table-bg: #fff8e1;'; // Jaune très doux pour expiré
+                    } else {
+                        $tr_color = '--bs-table-bg: #ffebee;'; // Rouge très doux pour non complété
+                    }
                     $style_color = 'style="'.$tr_color.'"';
+                    
                     $count_modules = count($user_training->training->modules);
                     $count_tasks = 0;
                     foreach ($user_training->training->modules as $module) $count_tasks += count($module->tasks);
@@ -100,6 +111,7 @@
                         <td>{{ $user_training->training->equipement->name }}</td>
                         @endif
                         <td>{{ $user_training->training->duration }}</td>
+                        <td>{{ $user_training->refresh_date ? $user_training->refresh_date : '-' }}</td>
                         @if ($category_id == 1)
                         <td>{{ 0 }}</td>
                         <td>{{ $count_modules }}</td>

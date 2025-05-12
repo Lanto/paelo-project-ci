@@ -4,32 +4,50 @@
             <section class="section">
                 <div class="card">
                     <div class="card-body">
-                        <div class="row">
-                            <div class="col-md-4 d-flex align-items-center  gap-6">
-                                <a href="{{ route('assign-users.view', [$locale, $user->id]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                                    {{ __('users.edit_user_trainings') }}
-                                </a>
-                                <br>
-                                <a href="#" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-trainee">
-                                    {{ __('app.download') }}
-                                </a>
+                        <div class="row align-items-center mb-4">
+                            <div class="col-md-4">
+                                <div class="d-flex gap-3">
+                                    <a href="{{ route('assign-users.view', [$locale, $user->id]) }}" class="btn btn-primary d-flex align-items-center gap-2 px-4 py-2 shadow-sm">
+                                        <i class="ti ti-edit fs-4"></i>
+                                        <span>{{ __('users.edit_user_trainings') }}</span>
+                                    </a>
+                                    <a href="{{ route('users.download-trainings', [$locale, $user->id]) }}" class="btn btn-success d-flex align-items-center gap-2 px-4 py-2 shadow-sm">
+                                        <i class="ti ti-download fs-4"></i>
+                                        <span>{{ __('app.download') }}</span>
+                                    </a>
+                                </div>
                             </div>
                             <div class="col-md-2 text-end">
-                                <h4 class="mb-4 card-title">{{ __('app.legend') }} : </h4>
+                                <h4 class="mb-0 card-title fw-semibold">{{ __('app.legend') }} : </h4>
                             </div>
                             <div class="col-md-6">
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <button type="button" class="btn d-flex bg-success-subtle w-100 d-block text-success ">
-                                            {{ __('users.completed_trainings') }}
-                                            <span class="badge ms-auto text-bg-success">{{ 0 }}</span>
-                                        </button>
+                                <div class="row g-3">
+                                    <div class="col-md-4">
+                                        <div class="d-flex align-items-center bg-success-subtle rounded-3 p-3 shadow-sm">
+                                            <i class="ti ti-check-circle fs-4 text-success me-2"></i>
+                                            <div class="flex-grow-1">
+                                                <div class="small text-success">{{ __('users.completed_trainings') }}</div>
+                                                <div class="h4 mb-0 text-success">{{ 0 }}</div>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <div class="col-md-6">
-                                        <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger ">
-                                            {{ __('users.not_completed_trainings') }}
-                                            <span class="badge ms-auto text-bg-danger">{{ 0 }}</span>
-                                        </button>
+                                    <div class="col-md-4">
+                                        <div class="d-flex align-items-center bg-danger-subtle rounded-3 p-3 shadow-sm">
+                                            <i class="ti ti-alert-circle fs-4 text-danger me-2"></i>
+                                            <div class="flex-grow-1">
+                                                <div class="small text-danger">{{ __('users.not_completed_trainings') }}</div>
+                                                <div class="h4 mb-0 text-danger">{{ 0 }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="d-flex align-items-center bg-warning-subtle rounded-3 p-3 shadow-sm">
+                                            <i class="ti ti-clock-exclamation fs-4 text-warning me-2"></i>
+                                            <div class="flex-grow-1">
+                                                <div class="small text-warning">{{ __('users.expired_trainings') }}</div>
+                                                <div class="h4 mb-0 text-warning">{{ 0 }}</div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>

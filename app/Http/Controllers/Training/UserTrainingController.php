@@ -182,6 +182,7 @@ class UserTrainingController extends Controller
      */
     public function store(Request $request, $locale)
     {
+        
         $validation = [
             'start_date' => 'required'
         ];
@@ -265,6 +266,7 @@ class UserTrainingController extends Controller
                 $training_group = TrainingGroup::find($line_id);
                 $trainings = $training_group->trainings;
                 $data_user_training['training_group_id'] = $training_group->id;
+               
             }
             if ($type == 'job_itinerary')
             {
@@ -287,7 +289,7 @@ class UserTrainingController extends Controller
                             ->first();
             foreach ($trainings as $training)
             {
-                list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer);
+                list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training);
                 if ($survey)
                 {
                     list($user_survey, $assigned_survey) = $this->store_template($survey, $user, $start_date, $end_date, $trainer);
@@ -310,7 +312,7 @@ class UserTrainingController extends Controller
     /**
      * store_template
      */
-    public function store_template($training, $user, $start_date, $end_date, $trainer)
+    public function store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training = [])
     {
         if (!$trainer)
         {
@@ -337,6 +339,12 @@ class UserTrainingController extends Controller
             if ($end_date) $user_training->due_date = $end_date;
             $user_training->company_id = $this->company->id;
             $user_training->survey_id = 0;
+            if (isset($data_user_training['training_group_id'])) {
+                $user_training->training_group_id = $data_user_training['training_group_id'];
+            }
+            if (isset($data_user_training['job_training_group_id'])) {
+                $user_training->job_training_group_id = $data_user_training['job_training_group_id'];
+            }
             $user_training->save();
 
             foreach ($training->modules as $module)
@@ -394,6 +402,12 @@ class UserTrainingController extends Controller
             $assigned_training->status = 'In Progress';
             $assigned_training->training_passed = 0;
             $assigned_training->user_training_id = $user_training->id;
+            if (isset($data_user_training['training_group_id'])) {
+                $assigned_training->training_group_id = $data_user_training['training_group_id'];
+            }
+            if (isset($data_user_training['job_training_group_id'])) {
+                $assigned_training->job_training_group_id = $data_user_training['job_training_group_id'];
+            }
             $assigned_training->company_id = $this->company->id;
             $assigned_training->survey_id = 0;
             $assigned_training->comments = '';
@@ -562,6 +576,31 @@ class UserTrainingController extends Controller
             ->distinct()
             ->get();
 
+          // Données pour le graphique général
+          $chartData = [
+            'totalTasks' => $trackRecords->count(),
+            'traineeRead' => $trackRecords->where('trainee', 1)->count(),
+            'traineeInProgress' => $trackRecords->where('trainee', 2)->count(),
+            'traineeMastered' => $trackRecords->where('trainee', 3)->count(),
+            'instructorApproved' => $trackRecords->where('instructor', 1)->count(),
+            'supervisorApproved' => $trackRecords->where('supervisor', 1)->count(),
+        ];
+ 
+        // Données pour le graphique par module
+        $modules = $trackRecords->groupBy('module_name');
+        $moduleChartData = [];
+        foreach ($modules as $moduleName => $tasks) {
+            $total = $tasks->count() ?: 1;
+            $moduleChartData[] = [
+                'module' => $moduleName,
+                'traineeRead' => round($tasks->where('trainee', 1)->count() / $total * 100, 1),
+                'traineeInProgress' => round($tasks->where('trainee', 2)->count() / $total * 100, 1),
+                'traineeMastered' => round($tasks->where('trainee', 3)->count() / $total * 100, 1),
+                'instructorApproved' => round($tasks->where('instructor', 1)->count() / $total * 100, 1),
+                'supervisorApproved' => round($tasks->where('supervisor', 1)->count() / $total * 100, 1),
+            ];
+        }
+
         $supervisorList = Supervisor::where('user_training_id', $id)->get();
         $instructorsList = Instructor::where('user_training_id', $id)->get();
 
@@ -604,7 +643,7 @@ class UserTrainingController extends Controller
 
 
         if ($model !== null) {
-            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisorList, 'id' => $id, 'instructors' => $instructorsList, 'isSupervisor' => $isSupervisor, 'isInstructor' => $isInstructor, 'isSuper_trainer' => $isSuper_trainer, 'isTrainee' => $isTrainee, 'isTrainer' => $isTrainer]);
+            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisorList, 'id' => $id, 'instructors' => $instructorsList, 'isSupervisor' => $isSupervisor, 'isInstructor' => $isInstructor, 'isSuper_trainer' => $isSuper_trainer, 'isTrainee' => $isTrainee, 'isTrainer' => $isTrainer, 'chartData' => $chartData, 'moduleChartData' => $moduleChartData]);
         }
 
     }
@@ -622,6 +661,31 @@ class UserTrainingController extends Controller
         $supervisorList = Supervisor::where('user_training_id', $id)->get();
         $instructorsList = Instructor::where('user_training_id', $id)->get();
 
+         // Données pour le graphique général
+         $chartData = [
+            'totalTasks' => $trackRecords->count(),
+            'traineeRead' => $trackRecords->where('trainee', 1)->count(),
+            'traineeInProgress' => $trackRecords->where('trainee', 2)->count(),
+            'traineeMastered' => $trackRecords->where('trainee', 3)->count(),
+            'instructorApproved' => $trackRecords->where('instructor', 1)->count(),
+            'supervisorApproved' => $trackRecords->where('supervisor', 1)->count(),
+        ];
+ 
+        // Données pour le graphique par module
+        $modules = $trackRecords->groupBy('module_name');
+        $moduleChartData = [];
+        foreach ($modules as $moduleName => $tasks) {
+            $total = $tasks->count() ?: 1;
+            $moduleChartData[] = [
+                'module' => $moduleName,
+                'traineeRead' => round($tasks->where('trainee', 1)->count() / $total * 100, 1),
+                'traineeInProgress' => round($tasks->where('trainee', 2)->count() / $total * 100, 1),
+                'traineeMastered' => round($tasks->where('trainee', 3)->count() / $total * 100, 1),
+                'instructorApproved' => round($tasks->where('instructor', 1)->count() / $total * 100, 1),
+                'supervisorApproved' => round($tasks->where('supervisor', 1)->count() / $total * 100, 1),
+            ];
+        }
+
 
         $isTrainee = false;
         $isInstructor = false;
@@ -661,7 +725,20 @@ class UserTrainingController extends Controller
         }
 
         if ($model !== null) {
-            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisorList, 'id' => $id, 'instructors' => $instructorsList, 'isSupervisor' => $isSupervisor, 'isInstructor' => $isInstructor, 'isSuper_trainer' => $isSuper_trainer, 'isTrainee' => $isTrainee, 'isTrainer' => $isTrainer]);
+            return view('training.user-training.trainee', [
+                'model' => $model, 
+                'trackRecords' => $trackRecords, 
+                'supervisors' => $supervisorList, 
+                'id' => $id, 
+                'instructors' => $instructorsList, 
+                'isSupervisor' => $isSupervisor, 
+                'isInstructor' => $isInstructor, 
+                'isSuper_trainer' => $isSuper_trainer, 
+                'isTrainee' => $isTrainee, 
+                'isTrainer' => $isTrainer,
+                'chartData' => $chartData,
+                'moduleChartData' => $moduleChartData
+            ]);
         }
 
     }
