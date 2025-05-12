@@ -18,6 +18,7 @@ use App\Models\Team;
 use App\Models\Trainer;
 use App\Models\Training;
 use App\Models\User;
+use App\Models\UserTraining;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DateTime;
 use Illuminate\Http\Request;
@@ -51,9 +52,36 @@ class AssignedTrainingController extends Controller
         {
             $this->check_company($assigned_training);
 
-            $assigned_training->attest_date = $attest_date;
             $assigned_training->trainer_id = $trainer_id;
+            $user_training = $assigned_training->user_training;
+            if ($assigned_training->training->result == 2)
+            {
+                $assigned_training->cert_date = $attest_date;
+                $user_training->cert_date = $attest_date;
+                if ($attest_date)
+                {
+                    $assigned_training->status = "Completed";
+                    $assigned_training->completed = 1;
+                }
+            }
+            if ($assigned_training->training->result == 1)
+            {
+                $assigned_training->attest_date = $attest_date;
+                $user_training->attest_date = $attest_date;
+                if ($attest_date)
+                {
+                    $assigned_training->status = "Completed";
+                    $assigned_training->completed = 1;
+                }
+            }
             $assigned_training->save();
+
+            foreach ($assigned_training->activities as $activity)
+            {
+                $activity->status = 'Completed';
+                $activity->duration = $activity->activity_presentiel->duration;
+                $activity->save();
+            }
         }
         else
         {
@@ -146,6 +174,7 @@ class AssignedTrainingController extends Controller
             }
         }
         $this->request_data = $request_data;
+        Session::put('request_data_csv', $request_data);
         
         $data = $this->set_data();
         
@@ -284,10 +313,10 @@ class AssignedTrainingController extends Controller
             $documents = $this->unserialize($assigned_training->documents);
             if ($documents)
             {
-                $result_delete = $this->delete_paths($documents);
+                $this->delete_paths($documents);
             }
 
-            $assigned_training->delete();
+            UserTrainingController::destroy_related($assigned_training->user_training, $assigned_training);
 
             return redirect()->route('assigned-training.result', $parameters)->with('success', __('message.successfully_deleted'));
         } 
@@ -343,6 +372,8 @@ class AssignedTrainingController extends Controller
         $trainer_id = $request->input('trainer_id');
         $attest_date = $request->input('attest_date');
         $cert_date = $request->input('cert_date');
+        $due_date = $request->input('due_date');
+        $start_date = $request->input('start_date');
         $comments = $request->input('comments');
         $assigned_training = AssignedTraining::find($id);
 
@@ -353,21 +384,45 @@ class AssignedTrainingController extends Controller
         {
             $this->check_company($assigned_training);
 
+            $user_training = $assigned_training->user_training;
+
             $assigned_training->trainer_id = $trainer_id;
-            if ($assigned_training->training->result == "2")
+            if ($assigned_training->training->result == 2)
             {
                 $assigned_training->cert_date = $cert_date;
+                $user_training->cert_date = $cert_date;
+                if ($cert_date)
+                {
+                    $assigned_training->status = "Completed";
+                    $assigned_training->completed = 1;
+                }
             }
-            else
+            if ($assigned_training->training->result == 1)
             {
                 $assigned_training->attest_date = $attest_date;
+                $user_training->attest_date = $attest_date;
+                if ($attest_date)
+                {
+                    $assigned_training->status = "Completed";
+                    $assigned_training->completed = 1;
+                }
             }
             if ($comments)
             {
                 $assigned_training->comments = $comments;
             }
 
+            if ($assigned_training->training->platform->id != 2) 
+            {
+                $assigned_training->due_date = $due_date;
+                $assigned_training->start_date = $start_date;
+                $user_training->due_date = $due_date;
+                $user_training->assigned_date = $start_date;
+                $user_training->activate_on = $start_date;
+            }
+
             $assigned_training->save();
+            $user_training->save();
 
             return redirect()->route('assigned-training.result', $parameters)->with('success', __('message.successfully_registered'));
         } 
@@ -475,6 +530,7 @@ class AssignedTrainingController extends Controller
      */
     public function export_csv(Request $request)
     {
+        $this->request_data = Session::get('request_data_csv', []);
         $assigned_trainings = $this->get_qb()->distinct('assigned_training.id')->get();
         $ref_data = Session::get('ref_data', []);
 

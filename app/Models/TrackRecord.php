@@ -28,6 +28,7 @@ class TrackRecord extends Model
         'supervisor',
         'supervisor_id',
         'question',
+        'answer',
         'answer_type',
         'answer_points',
         'last_start',

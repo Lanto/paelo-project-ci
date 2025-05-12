@@ -178,6 +178,10 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.destroy');
         Route::get('/view-attestation/{id}', [PDFController::class, 'user_training_attestation'])
             ->name('user-training.view-attestation');
+        Route::get('/view-certification/{id}', [PDFController::class, 'user_training_certification'])
+            ->name('user-training.view-certification');
+        Route::get('/view-exam-sheet/{id}', [PDFController::class, 'user_training_exam_sheet'])
+            ->name('user-training.view-exam-sheet');
         Route::get('/trainee/{id}', [UserTrainingController::class, 'trainee'])
             ->name('user-training.trainee');
         Route::get('/manage-trainee/{id}', [UserTrainingController::class, 'manageTrainee'])
@@ -190,6 +194,23 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.store-supervisor');
         Route::post('/instructor', [UserTrainingController::class, 'store_instructor'])
             ->name('user-training.store-instructor');
+        
+        Route::post('/assign', [UserTrainingController::class, 'assign'])
+            ->name('user-training.assign');
+        Route::post('/reassign', [UserTrainingController::class, 'reassign'])
+            ->name('user-training.reassign');
+        Route::get('/get', [AppController::class, 'get_object'])
+            ->name('user-training.get');
+        Route::get('/get-full', [UserTrainingController::class, 'get'])
+            ->name('user-training.get-full');
+        Route::get('/enable/{user_training_id}', [UserTrainingController::class, 'enable'])
+            ->name('user-training.enable');
+        Route::get('/disable/{user_training_id}', [UserTrainingController::class, 'disable'])
+            ->name('user-training.disable');
+        Route::post('/add-result', [UserTrainingController::class, 'add_result'])
+            ->name('user-training.add-result');
+        Route::post('/remove-result', [UserTrainingController::class, 'remove_result'])
+            ->name('user-training.remove-result');
     });
 
     Route::prefix('user-form')->group(function ()
@@ -198,8 +219,10 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-form.create-presentiel');
         Route::get('/create/{user_id}/{category_id}', [UserFormController::class, 'create'])
             ->name('user-form.create');
-        Route::get('/view/{assigned_training_id}', [UserFormController::class, 'view'])
+        Route::get('/view/assigned-training/{assigned_training_id}', [UserFormController::class, 'view'])
             ->name('user-form.view-form');
+        Route::get('/view/{user_form_id}', [UserFormController::class, 'view'])
+            ->name('user-form.view-form-id');
         Route::get('/edit/assigned-training/{assigned_training_id}', [UserFormController::class, 'edit'])
             ->name('user-form.edit-form');
         Route::get('/edit/{user_form_id}', [UserFormController::class, 'edit'])
@@ -218,16 +241,28 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-form.list');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('user-form.get');
+        Route::get('/enable/{id}', [UserFormController::class, 'enable'])
+            ->name('user-form.enable');
+        Route::get('/disable/{id}', [UserFormController::class, 'disable'])
+            ->name('user-form.disable');
+        Route::get('/print/{user_form_id}', [PDFController::class, 'user_form_print'])
+            ->name('user-form.print');
     });
 
     Route::prefix('user-report')->group(function ()
     {
         Route::get('/create/{user_id}/{category_id}', [UserReportController::class, 'create'])
             ->name('user-report.create');
+        Route::get('/view/{id}', [UserReportController::class, 'view'])
+            ->name('user-report.view');
         Route::post('/', [UserReportController::class, 'store'])
             ->name('user-report.store');
         Route::delete('/', [UserReportController::class, 'destroy'])
             ->name('user-report.destroy');
+        Route::get('/enable/{id}', [UserReportController::class, 'enable'])
+            ->name('user-report.enable');
+        Route::get('/disable/{id}', [UserReportController::class, 'disable'])
+            ->name('user-report.disable');
     });
 
     Route::prefix('training')->group(function ()

@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\Instructor;
 use App\Models\Module;
 use App\Models\Supervisor;
+use App\Models\UserTrainingModule;
 
 class TrackRecordController extends Controller
 {
@@ -278,11 +279,19 @@ class TrackRecordController extends Controller
                 $data['scorm_manifest'] = $scorm_manifest;
                 $data['scorm_data'] = $scorm_data;
                 $data['scorm_debug'] = $request->debug ? true : false;
-
+                
                 if (!$track_record->scorm_data)
                 {
                     $track_record->scorm_data = $scorm_data;
-                    $track_record->save();
+                    if ($track_record_id < 0)
+                    {
+                        $track_records[$track_record->id] = $track_record;
+                        session()->put('track_records', $track_records);
+                    }
+                    else
+                    {
+                        $track_record->save();
+                    }
                 }
             }
             return view('train.exam', $data);
@@ -386,6 +395,10 @@ class TrackRecordController extends Controller
         if ($track_record) 
         {
             $task = $track_record->task;
+
+            $answer = is_array($answer_id) ? json_encode($answer_id) : $answer_id;
+            $track_record->answer = $answer;
+
             if (in_array($task->answer_type, array(2)))
             {
                 if (!$answer_id)
@@ -471,6 +484,32 @@ class TrackRecordController extends Controller
             $track_record->duration = $duration;
             $track_record->save();
 
+            $user_training_module = UserTrainingModule::where('user_training_id', $track_record->user_training_id)
+                                                    ->where('module_id', $track_record->module_id)
+                                                    ->first();
+            if ($user_training_module)
+            {
+                $task_track_records = TrackRecord::where('user_training_id', $track_record->user_training_id)
+                                                ->where('module_id', $track_record->module_id)
+                                                ->get();
+                $score = count($task_track_records);
+                foreach ($task_track_records as $task_track_record)
+                {
+                    if ($task_track_record->answer_points <= -1)
+                    {
+                        $score--;
+                    }
+                }
+                
+                $user_training_module->completion_date = null;
+                if ($score == count($task_track_records))
+                {
+                    $user_training_module->completion_date = date('Y-m-d');
+                }
+                $user_training_module->score = round($score / count($task_track_records), 2) * 100;
+                $user_training_module->save();
+            }
+
             $user_training = $track_record->user_training;
             $completed_info = AppController::completed_info($user_training);
             $completed = $completed_info['completed'];
@@ -496,13 +535,20 @@ class TrackRecordController extends Controller
                 Session::put('answer', 'OK');
             }
 
-            if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam')
+            if ($track_record->task->question && $track_record->module->type != 'Exam')
             {
-                return redirect()->route('track-record.randomize', [$locale, $track_record_id])->with('success', __('message.successfully_registered'));
+                if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam')
+                {
+                    return redirect()->route('track-record.randomize', [$locale, $track_record_id])->with('success', __('message.successfully_registered'));
+                }
+                else
+                {
+                    return redirect()->route('track-record.exam', [$locale, $track_record_id])->with('success', __('message.successfully_registered'));
+                }
             }
             else
             {
-                return redirect()->route('track-record.exam', [$locale, $track_record_id])->with('success', __('message.successfully_registered'));
+                return redirect()->route('track-record.next-get', [$locale, $track_record_id])->with('success', __('message.successfully_registered'));
             }
         }
         else 

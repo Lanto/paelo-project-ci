@@ -212,8 +212,14 @@ $randomBackground = session('background_image');
             <div class="card-body">
               <div class="brand-logo d-flex justify-content-center text-center">
                 <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap logo-img">
-                  <img src="{{ url('assets/images/logos/dark-logo.svg') }}" alt="Logo" class="dark-logo img-fluid" />
-                  <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" class="light-logo img-fluid" />
+                  <img
+                    src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
+                    alt="Logo"
+                    class="dark-logo img-fluid" />
+                  <img
+                    src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
+                    alt="Logo"
+                    class="light-logo img-fluid" />
                 </a>
               </div>
 
@@ -249,7 +255,7 @@ $randomBackground = session('background_image');
             </div>
           </div>
         </div>
-        <!--       
+        <!--
         <div class="col-md-6">
           <div class="card text-bg-primary ">
             <div class="card-body">
@@ -293,7 +299,7 @@ $randomBackground = session('background_image');
               <h6 class="text-white fw-medium mb-0">{{ $all_done_training }} {{ __('app.training') }}(s)</h6>
             </div>
           </div>
-        </div> 
+        </div>
         <div class="col-md-8">
           <div class="card notAllowed h-100">
             <div class="card-body">
@@ -518,7 +524,7 @@ $randomBackground = session('background_image');
       <div class="modal-body">
         <p class="text-center" style="color:black;font-size:20px;">{{ $mdp }}</p>
           <div class="text-center">
-            <img src="{{ $qrCode }}" alt="QR Code">          
+            <img src="{{ $qrCode }}" alt="QR Code">
           </div>
         <p class="text-center" style="color:black;font-size:20px;">{{ $mdp2 }}</p>
       </div>

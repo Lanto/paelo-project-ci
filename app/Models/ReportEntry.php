@@ -19,7 +19,6 @@ class ReportEntry extends Model
         'order',
         'reference',
         'report_id'
-
     ];
 
     /**

@@ -291,9 +291,11 @@ class PresentielController extends Controller
                 $this->check_company($assigned_training);
 
                 Activity::where('assigned_training_id', $assigned_training->id)->delete();
-                $assigned_training->user_training->delete();
                 $assigned_training->user_form->delete();
-                $assigned_training->delete();
+                UserTrainingController::destroy_related($assigned_training->user_training, $assigned_training);
+                // $assigned_training->user_training->delete();
+                // $assigned_training->delete();
+                
                 return redirect()->route('presentiel.view', [$locale, $presentiel_id])->with('success', __('message.successfully_deleted'));
             }
             /*

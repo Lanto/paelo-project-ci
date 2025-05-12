@@ -17,11 +17,13 @@ class ModuleController extends Controller
      */
     public function store(Request $request, $locale)
     {
-        $validated = $request->validate([
-            'name' => 'required',
-            'type' => 'required',
-        ]);
-        Log::info('Validated : ', $validated);
+        if ($request->has('type')) {
+            $validated = $request->validate([
+                'name' => 'required',
+                'type' => 'required',
+            ]);
+            Log::info('Validated : ', $validated);
+        }
 
         $data = $request->all();
         unset($data['_token']);

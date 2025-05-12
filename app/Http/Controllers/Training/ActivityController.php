@@ -52,9 +52,9 @@ class ActivityController extends Controller
         $date = $request->input('date');
         $status = $request->input('status');
         $type = $request->input('type');
-        $duration = $request->input('duration');
+        $duration = $request->input('duration') ?? '00:00:00';
         $notes = $request->input('notes');
-
+        
         $data = array(
             'trainer_id' => $trainer_id,
             'duration' => $this->time_to_second($duration),
@@ -62,6 +62,10 @@ class ActivityController extends Controller
             'notes' => $notes
         );
         $data = $this->get_not_null($data);
+        if (!isset($data['duration']))
+        {
+            $data['duration'] = 0;
+        }
         
         $activity = Activity::find($id);
         if ($activity) 
@@ -122,7 +126,7 @@ class ActivityController extends Controller
             }
             else
             {
-                return redirect()->route('activity.list', [$locale, $assigned_training_id])->with('success', __('message.successfully_registered'));
+                return redirect()->route('activity.list', [$locale, $assigned_training_id])->with('success', __('message.successfully_deleted'));
             }
         } 
         else

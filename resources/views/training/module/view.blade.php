@@ -84,6 +84,9 @@
                                 <td>{{ $task->title }}</td>
                                 <td>{{ $task->question }}</td>
                                 <td class="table-actions">
+                                    <a href="{{ route('training.preview', [$locale, $training->id, 'module_id' => $module->id, 'task_id' => $task->id]) }}" class="text-success edit">
+                                        <i class="ti ti-player-track-next fs-5"></i>
+                                    </a>
                                     <a href="{{ route('task.view', [$locale, $training_id, $module->id, $task->id]) }}" class="text-primary view">
                                         <i class="ti ti-eye fs-5"></i>
                                     </a>

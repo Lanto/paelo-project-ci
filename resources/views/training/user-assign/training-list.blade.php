@@ -79,25 +79,52 @@
                     <tr {!! $style_color !!}>
                         <td class="table-reference">{{ $user_training->id }}</td>
                         <td class="table-actions">
-                            <a href="{{ route('user-training.view', [$locale, $user_training->id]) }}" class="text-primary view">
+                            <a href="{{ route('user-training.view', [$locale, $user_training->id]) }}" class="text-primary view" data-bs-toggle="tooltip" title="{{ __('app.view') }}">
                                 <i class="ti ti-eye fs-5"></i>
                             </a>
                             @if ($is_assign)
-                            <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                            <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete" title="{{ __('app.delete') }}">
                                 <i class="ti ti-trash fs-5"></i>
                             </a>
-                            <a href="javascript:void(0)" class="text-primary edit">
-                                <i class="ti ti-info-circle fs-5"></i>
+                            @if ($user_training->active)
+                            <a href="{{ route('user-training.disable', [$locale, $user_training->id]) }}" class="text-primary edit" title="{{ __('app.disable') }}">
+                                <i class="ti ti-player-pause fs-5"></i>
                             </a>
-                            <a href="javascript:void(0)" class="text-primary edit">
-                                <i class="ti ti-player-track-next fs-5"></i>
-                            </a>
-                            <a href="javascript:void(0)" class="text-primary edit">
+                            @else
+                            <a href="{{ route('user-training.enable', [$locale, $user_training->id]) }}" class="text-primary edit" title="{{ __('app.enable') }}">
                                 <i class="ti ti-player-play fs-5"></i>
                             </a>
-                            <a href="#" class="text-primary edit">
-                                <i class="ti ti-edit fs-5"></i>
+                            @endif
+                            @if ($user_training->training->result == 1)
+                                @if ($user_training->attestation)
+                                <a href="javascript:void(0)" class="text-primary remove-result" data-id="{{ $user_training->id }}" data-type="attestation" data-bs-toggle="modal" data-bs-target="#modal-dialog-remove-result" title="{{ __('app.attestation') }}">
+                                    <i class="ti ti-star fs-5"></i>
+                                </a>
+                                @else 
+                                <a href="javascript:void(0)" class="text-primary add-result" data-id="{{ $user_training->id }}" data-type="attestation" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-result" title="{{ __('app.attestation') }}">
+                                    <i class="ti ti-star fs-5"></i>
+                                </a>
+                                @endif
+                            @endif
+                            @if ($user_training->training->result == 2)
+                                @if ($user_training->certification)
+                                <a href="javascript:void(0)" class="text-primary remove-result" data-id="{{ $user_training->id }}" data-type="certification" data-bs-toggle="modal" data-bs-target="#modal-dialog-remove-result" title="{{ __('app.certification') }}">
+                                    <i class="ti ti-circle-check fs-5"></i>
+                                </a>
+                                @else 
+                                <a href="javascript:void(0)" class="text-primary add-result" data-id="{{ $user_training->id }}" data-type="certification" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-result" title="{{ __('app.certification') }}">
+                                    <i class="ti ti-circle-check fs-5"></i>
+                                </a>
+                                @endif
+                            @endif
+                            <a href="javascript:void(0)" class="text-primary assign-training" data-id="{{ $user_training->id }}" data-type="assign" data-bs-toggle="modal" data-bs-target="#modal-dialog-assignenment-date" title="{{ __('app.assigned_date') }}">
+                                <i class="ti ti-calendar fs-5"></i>
                             </a>
+                            @if ($user_training->training->result == 1 && $user_training->attestation)
+                            <a href="javascript:void(0)" class="text-primary reassign-training" data-id="{{ $user_training->id }}" data-type="reassign" data-bs-toggle="modal" data-bs-target="#modal-dialog-assignenment-date" title="{{ __('app.reassign') }}">
+                                <i class="ti ti-reload fs-5"></i>
+                            </a>
+                            @endif
                             @endif
                         </td>
                         <td>{{ $user_training->attestation ? $user_training->attest_date : '' }}</td>
@@ -134,3 +161,232 @@
         </div>
     </div>
 </div>
+
+<!-- Modal dialog assign/reassign -->
+<form action="" method="POST" id="modal-dialog-assignenment-date-form">
+    @csrf
+    <input type="hidden" name="id" id="user_training_id" value="" />
+    <div id="modal-dialog-assignenment-date" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-assignenment-date-label" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header modal-colored-header bg-primary text-white">
+                    <h4 class="modal-title text-white" id="modal-dialog-module-label">
+                        {{ __('message.assignenment_date') }} : <span id="training-name"></span> <span id="training-result"></span>
+                    </h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-floating mb-3">
+                                <input type="date" class="form-control" id="user_training_assigned_date" name="assigned_date" value="{{ date('Y-m-d') }}" placeholder="{{ __('app.assigned_date') }}" />
+                                <label for="user_training_assigned_date">{{ __('app.assigned_date') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-floating mb-3">
+                                <input type="date" class="form-control" id="user_training_due_date" name="due_date" value="" placeholder="{{ __('app.due_date') }}" />
+                                <label for="user_training_due_date">{{ __('app.due_date') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                        <i class="ti ti-circle-x fs-4"></i>
+                        {{ __('app.cancel') }}
+                    </button>
+                    <button type="submit" class="btn bg-primary-subtle text-primary">
+                        <i class="ti ti-device-floppy fs-4"></i>
+                        {{ __('app.submit') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Modal add result -->
+<form action="{{ route('user-training.add-result', [$locale]) }}" method="POST" id="modal-dialog-add-result-form">
+    @csrf
+    <input type="hidden" name="id" id="add_result_user_training_id" value="" />
+    <div id="modal-dialog-add-result" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-add-result-label" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header modal-colored-header bg-primary text-white">
+                    <h4 class="modal-title text-white" id="modal-dialog-module-label">
+                        <span id="add-result"></span> : <span id="add-result-training-name"></span>
+                    </h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-floating mb-3">
+                                <input type="date" class="form-control" id="user_training_date" name="date" value="{{ date('Y-m-d') }}" placeholder="{{ __('app.date') }}" />
+                                <label for="user_training_date">{{ __('app.date') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                        <i class="ti ti-circle-x fs-4"></i>
+                        {{ __('app.cancel') }}
+                    </button>
+                    <button type="submit" class="btn bg-primary-subtle text-primary">
+                        <i class="ti ti-device-floppy fs-4"></i>
+                        {{ __('app.submit') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Modal remove result -->
+<form action="{{ route('user-training.remove-result', [$locale]) }}" method="POST" id="modal-dialog-remove-result-form">
+    @csrf
+    <input type="hidden" name="id" id="remove_result_user_training_id" value="" />
+    <div id="modal-dialog-remove-result" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-remove-result-label" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header modal-colored-header bg-warning text-white">
+                    <h4 class="modal-title text-white" id="modal-dialog-module-label">
+                        {{ __('message.confirmation') }} <span id="remove-result"></span> : <span id="remove-result-training-name"></span>
+                    </h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h5 id="remove-result-message"></h5>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                        <i class="ti ti-circle-x fs-4"></i>
+                        {{ __('app.cancel') }}
+                    </button>
+                    <button type="submit" class="btn bg-primary-subtle text-primary">
+                        <i class="ti ti-device-floppy fs-4"></i>
+                        {{ __('app.submit') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Javascript -->
+<script type="text/javascript">
+    $(function() {
+        $("a.assign-training, a.reassign-training").click(function() {
+            $("#training-name").html("");
+            $("#training-result").html("");
+            $("#user_training_id").val("");
+            $("#user_training_assigned_date").val("");
+            $("#user_training_due_date").val("");
+            var id = $(this).data("id");
+            var type = $(this).data("type");
+            if (type == "assign") {
+                $("#modal-dialog-assignenment-date-form").attr("action", '{{ route("user-training.assign", [$locale]) }}');
+            } else {
+                $("#modal-dialog-assignenment-date-form").attr("action", '{{ route("user-training.reassign", [$locale]) }}');
+            }
+            $.ajax({
+                url: '{{ route("user-training.get-full", [$locale]) }}',
+                type: 'GET',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    id: id,
+                    model: 'UserTraining'
+                },
+                dataType: 'json',
+                success: function(user_training) {
+                    if (user_training) {
+                        $("#user_training_id").val(user_training.id);
+                        if (user_training.assigned_date) {
+                            $("#user_training_assigned_date").val(user_training.assigned_date);
+                        }
+                        if (user_training.due_date) {
+                            $("#user_training_due_date").val(user_training.due_date);
+                        }
+                        $("#training-name").html(user_training.training.name);
+                        if (user_training.training.result == "1") {
+                            $("#training-result").html("({{ __('app.attestation') }})");
+                        } else if (user_training.training.result == "2") {
+                            $("#training-result").html("({{ __('app.certification') }})");
+                        }
+                    }
+                }
+            });
+        });
+
+        $("a.add-result").click(function() {
+            $("#add-result-training-name").html("");
+            $("#add-result").html("");
+            $("#add_result_user_training_id").val("");
+            var id = $(this).data("id");
+            var type = $(this).data("type");
+            if (type == "attestation") {
+                $("#add-result").html("{{ __('message.attestation_date') }}");
+            } else if (type == "certification") {
+                $("#add-result").html("{{ __('message.certification_date') }}");
+            }
+            $.ajax({
+                url: '{{ route("user-training.get-full", [$locale]) }}',
+                type: 'GET',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    id: id,
+                    model: 'UserTraining'
+                },
+                dataType: 'json',
+                success: function(user_training) {
+                    if (user_training) {
+                        $("#add_result_user_training_id").val(user_training.id);
+                        $("#add-result-training-name").html(user_training.training.name);
+                    }
+                }
+            });
+        });
+
+        $("a.remove-result").click(function() {
+            $("#remove-result-training-name").html("");
+            $("#remove-result").html("");
+            $("#remove_result_user_training_id").val("");
+            var id = $(this).data("id");
+            var type = $(this).data("type");
+            if (type == "attestation") {
+                $("#remove-result").html("{{ __('app.attestation') }}");
+                $("#remove-result-message").html("{{ __('message.confirmation_remove_attestation') }}");
+            } else if (type == "certification") {
+                $("#remove-result").html("{{ __('app.certification') }}");
+                $("#remove-result-message").html("{{ __('message.confirmation_remove_certification') }}");
+            }
+            $.ajax({
+                url: '{{ route("user-training.get-full", [$locale]) }}',
+                type: 'GET',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    id: id,
+                    model: 'UserTraining'
+                },
+                dataType: 'json',
+                success: function(user_training) {
+                    if (user_training) {
+                        $("#remove_result_user_training_id").val(user_training.id);
+                        $("#remove-result-training-name").html(user_training.training.name);
+                    }
+                }
+            });
+        });
+    });
+</script>

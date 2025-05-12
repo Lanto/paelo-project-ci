@@ -1,7 +1,7 @@
 @extends('layouts.app-pdf')
 @section('title', $title)
 @section('content')
-<h1 class="uppercase-text">{{ __('pdf.proof_of_success') }}</h1>
+<h1 class="uppercase-text">{{ __('pdf.proof_of_success') }} "Attestation"</h1>
 <p class="uppercase-text">{{ __('pdf.awarded_to') }}</p>
 <hr />
 <h1 class="uppercase-text">{{ $user->fname . " " . $user->lname }}</h1>

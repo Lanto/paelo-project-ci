@@ -66,13 +66,21 @@ class TrainingController extends Controller
      */
     public function index(Request $request, $locale)
     {
-        $preview_module_id = session()->get('preview_module_id', false);
         $preview_training_id = session()->get('preview_training_id', false);
-        session()->forget(['preview_training_id', 'track_records', 'preview_module_id']);
+        $preview_module_id = session()->get('preview_module_id', false);
+        $preview_task_id = session()->get('preview_task_id', false);
+        session()->forget(['preview_training_id', 'track_records', 'preview_module_id', 'preview_task_id']);
 
-        if ($preview_module_id && $preview_training_id)
+        if ($preview_training_id && $preview_module_id)
         {
-            return redirect()->route('training.view', [$locale, $preview_training_id]);
+            if (!$preview_task_id)
+            {
+                return redirect()->route('training.view', [$locale, $preview_training_id]);
+            }
+            else 
+            {
+                return redirect()->route('module.view', [$locale, $preview_module_id, $preview_training_id]);
+            }
         }
 
         $data = array();
@@ -186,7 +194,7 @@ class TrainingController extends Controller
      */
     public function view(Request $request)
     {
-        session()->forget(['preview_training_id', 'track_records', 'preview_module_id']);
+        session()->forget(['preview_training_id', 'track_records', 'preview_module_id', 'preview_task_id']);
 
         $data = $this->data;
 
@@ -382,7 +390,8 @@ class TrainingController extends Controller
             
             foreach ($training->user_trainings as $user_training)
             {
-                $user_training->delete();
+                UserTrainingController::destroy_related($user_training, false);
+                // $user_training->delete();
             }
 
             foreach ($training->assigned_trainings as $assigned_training)
@@ -894,6 +903,7 @@ class TrainingController extends Controller
         $id = $request->id;
         $training = Training::find($id);
         $module_id = $request->module_id ?? false;
+        $task_id = $request->task_id ?? false;
         if ($training)
         {
             $this->check_company($training);
@@ -914,6 +924,15 @@ class TrainingController extends Controller
                 
                 foreach ($module->tasks as $task)
                 {
+                    if ($task_id)
+                    {
+                        if ($task_id != $task->id)
+                        {
+                            continue;
+                        }
+                        session()->put('preview_task_id', $task->id);
+                    }
+
                     $track_record = $this->create_track_record_preview($training, $module, $task);
                     $track_records[$track_record->id] = $track_record;
                 }

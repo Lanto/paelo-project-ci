@@ -37,6 +37,16 @@ class UserReport extends Model
     }
     
     /**
+     * Get the responsible_object
+     * 
+     * @return User Object
+     */
+    public function responsible_object(): HasOne
+    {
+        return $this->hasOne(User::class, 'id', 'responsible')->withDefault();
+    }
+
+    /**
      * Get the report
      * 
      * @return Report Object
@@ -44,5 +54,15 @@ class UserReport extends Model
     public function report(): HasOne
     {
         return $this->hasOne(Report::class, 'id', 'report_id')->withDefault();
+    }
+
+    /**
+     * Get the user_report_tasks
+     * 
+     * @return UserReportTask Object
+     */
+    public function user_report_tasks()
+    {
+        return $this->hasMany(UserReportTask::class, 'user_report_id', 'id')->orderBy('order');
     }
 }

@@ -9,6 +9,7 @@ use App\Models\Form;
 use App\Models\Presentiel;
 use App\Models\User;
 use App\Models\UserForm;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 
@@ -21,7 +22,9 @@ class UserFormController extends Controller
     {
         $is_view = 'create';
 
-        return $this->data($request, $is_view);
+        $data = $this->data($request, $is_view);
+        
+        return view('training.user-form', $data);
     }
 
     /**
@@ -41,9 +44,15 @@ class UserFormController extends Controller
             $this->check_company($user);
             $data["user"] = $user;
             $data["category"] = $category;
-            $forms = Form::where('category_id', $category->id)
-                            ->where('company_id', $this->company->id)
-                            ->orderBy('name', 'ASC')
+            $forms = Form::select('forms.*')
+                            ->leftJoin('user_forms', function ($join) use ($user_id) {
+                                $join->on('user_forms.form_id', '=', 'forms.id')
+                                     ->where('user_forms.user_id', '=', $user_id);
+                            })
+                            ->whereNull('user_forms.id')
+                            ->where('forms.category_id', $category->id)
+                            ->where('forms.company_id', $this->company->id)
+                            ->orderBy('forms.name', 'ASC')
                             ->get();
             $data["forms"] = $forms;
         }
@@ -61,8 +70,10 @@ class UserFormController extends Controller
     public function view(Request $request)
     {
         $is_view = true;
-
-        return $this->data($request, $is_view);
+        
+        $data = $this->data($request, $is_view);
+        
+        return view('training.user-form', $data);
     }
 
     /**
@@ -72,7 +83,9 @@ class UserFormController extends Controller
     {
         $is_view = false;
 
-        return $this->data($request, $is_view);
+        $data = $this->data($request, $is_view);
+        
+        return view('training.user-form', $data);
     }
 
     /**
@@ -204,8 +217,8 @@ class UserFormController extends Controller
         {
             $this->not_found();
         }
-
-        return view('training.user-form', $data);
+        
+        return $data;
     }
 
     /**
@@ -371,5 +384,51 @@ class UserFormController extends Controller
         $data['user_forms'] = $user_forms;
 
         return view('training.user-form.list', $data);
+    }
+
+    /**
+     * enable
+     */
+    public function enable(Request $request)
+    {
+        $id = $request->id;
+        $user_form = UserForm::find($id);
+        
+        if ($user_form)
+        {
+            $this->check_company($user_form);
+
+            $user_form->active = 1;
+            $user_form->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * disable
+     */
+    public function disable(Request $request)
+    {
+        $id = $request->id;
+        $user_form = UserForm::find($id);
+        
+        if ($user_form)
+        {
+            $this->check_company($user_form);
+
+            $user_form->active = 0;
+            $user_form->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
     }
 }

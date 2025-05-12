@@ -33,7 +33,7 @@
                                 <th>{{ __("app.type") }}</th>
                                 <th>{{ __("app.date") }}</th>
                                 <th>{{ __("app.status") }}</th>
-                                <th>{{ __("app.duration") }}</th>
+                                <th>{{ __("app.duration") }} (H:m:s)</th>
                                 <th>{{ __("app.notes") }}</th>
                                 <th class="table-actions">{{ __("app.actions") }}</th>
                             </tr>
@@ -41,7 +41,7 @@
                         <tbody class="{{ $setting->table_tbody_class }}">
                             @foreach ($assigned_training->activities as $activity)
                             @php
-                            $action = route('activity.destroy', [$locale, false]);
+                            $action = route('activity.destroy', [$locale, 0]);
                             $id = $activity->id;
                             $name = $activity->name;
                             $message_question = __('message.confirmation_delete_item');
@@ -53,7 +53,7 @@
                                 <td class="bg-{{ $activity->type == 'Theory' ? 'primary' : 'info' }}">{{ __('app.' . ($activity->type ? : 'none')) }}</td>
                                 <td>{{ $activity->date }}</td>
                                 <td class="bg-{{ $activity->status == 'Completed' ? 'success' : 'warning' }}">{{ __('app.' . ($activity->status ? : 'none')) }}</td>
-                                <td>{{ $activity->duration }}</td>
+                                <td>{{ App\Helper\Times::sec_to_time_full($activity->duration) }}</td>
                                 <td>{{ $activity->notes }}</td>
                                 <td class="table-actions">
                                     <a href="{{ route('activity.complete', [$locale, $activity->id]) }}" class="text-primary check">
@@ -227,7 +227,7 @@
             $("#modal_date").val("");
             $("#modal_status").val("");
             $("#modal_type").val("");
-            $("#modal_duration").val("");
+            $("#modal_duration").val("00:00:00");
             $("#modal_notes").html("");
         });
     });

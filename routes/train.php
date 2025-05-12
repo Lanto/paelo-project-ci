@@ -36,6 +36,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
             ->name('track-record.stop');
         Route::post('/next', [TrackRecordController::class, 'next'])
             ->name('track-record.next');
+        Route::get('/next/{track_record_id}', [TrackRecordController::class, 'next'])
+            ->name('track-record.next-get');
         Route::post('/store', [TrackRecordController::class, 'store'])
             ->name('track-record.store');
         Route::post('/store-read', [TrackRecordController::class, 'store_read'])
