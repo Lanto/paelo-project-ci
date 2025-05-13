@@ -701,5 +701,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-reminder.create');
         Route::post('/store', [UserTrainingController::class, 'store_reminder'])
             ->name('training-reminder.store');
+        Route::get('/get-filtered-users', [UserTrainingController::class, 'getFilteredUsers'])
+            ->name('training-reminder.get-filtered-users');
     });
 });
