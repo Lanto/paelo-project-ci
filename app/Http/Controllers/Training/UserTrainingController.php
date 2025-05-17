@@ -11,6 +11,7 @@ use App\Jobs\SendEmailJob;
 use App\Jobs\TrainingEmailJob;
 use App\Mail\AssignTrainingEmail;
 use App\Mail\FriendlyReminderMail;
+use App\Mail\ReAssignTrainingEmail;
 use App\Models\Activity;
 use App\Models\AssignedTraining;
 use App\Models\Category;
@@ -1157,6 +1158,8 @@ class UserTrainingController extends Controller
             $user_training->assigned_date = $assigned_date;
             $user_training->due_date = $due_date;
             $user_training->save();
+
+            dispatch(new TrainingEmailJob('renewal_training', $user_training->user,  $user_training));
         }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));

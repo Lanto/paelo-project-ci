@@ -25,4 +25,7 @@ return [
     'tous_droits_reserves' => 'All rights reserved',
     'new_training_demand' => 'You have been invited to participate in a presential training. Please, get in touch with your trainer for more information.',
     'new_training_demand_title' => 'New training demand',
+    'renouvellement_formation_assignee' => 'You have been assigned to a training renewal.',
+    'renouvellement_formation_assignee_title' => 'Training renewal',
+    'renouvellement_formation_description' => 'Since this is a renewal, you will see the same training 2 times in your profile, one of them already completed. But it is mandatory to redo the new training that is not completed, so that your training is up to date again.',
 ];

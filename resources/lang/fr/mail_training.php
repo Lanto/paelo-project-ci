@@ -24,4 +24,7 @@ return [
     'tous_droits_reserves' => 'Tous droits réservés',
     'new_training_demand' => 'Vous avez été invité à participer à une formation qui va se faire en présentielle. Veuillez prendre contact avec votre formateur pour plus d\'informatons.',
     'new_training_demand_title' => 'Nouvelle demande de formation',
+    'renouvellement_formation_assignee' => 'Vous avez été assigné à un renouvellement de formation.',
+    'renouvellement_formation_assignee_title' => 'Renouvellement de formation',
+    'renouvellement_formation_description' => 'Etant donné qu’il s’agit d’un renouvellement, vous allez voir la formation 2 fois dans votre profil, dont l’une déjà complétée. Mais il est obligatoire de refaire la nouvelle formation qui est non complétée, afin que votre formation soit de nouveau à jour.',
 ];

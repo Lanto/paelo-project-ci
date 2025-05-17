@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Mail\AssignationFormationLMSUnique;
 use App\Mail\AssignTrainingEmail;
+use App\Mail\ReAssignTrainingEmail;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
@@ -34,7 +35,7 @@ class TrainingEmailJob implements ShouldQueue
         $email = $this->user->email ? $this->user->email : $this->user->email2;
         $mailBuilder = null;
 
-        if($this->type == 'new_training'){
+        if($email){
             $mailBuilder = Mail::to($email);
         }
 
@@ -43,7 +44,13 @@ class TrainingEmailJob implements ShouldQueue
         }
 
         if($mailBuilder != null) {
-            $mailBuilder->send(new AssignTrainingEmail($this->user, $this->trainings));
+            if($this->type == 'new_training'){
+                $mailBuilder->send(new AssignTrainingEmail($this->user, $this->trainings));
+            }
+
+            if($this->type == 'renewal_training'){
+                $mailBuilder->send(new ReAssignTrainingEmail($this->user, $this->trainings));
+            }
         }
     }
 }
