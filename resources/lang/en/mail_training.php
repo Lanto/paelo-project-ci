@@ -23,4 +23,6 @@ return [
     'bonjour' => 'Hello',
     'important' => 'IMPORTANT',
     'tous_droits_reserves' => 'All rights reserved',
+    'new_training_demand' => 'You have been invited to participate in a presential training. Please, get in touch with your trainer for more information.',
+    'new_training_demand_title' => 'New training demand',
 ];

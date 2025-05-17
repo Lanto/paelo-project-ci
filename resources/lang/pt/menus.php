@@ -89,4 +89,5 @@ return [
 	"logo" => "Logo",
 	"training_reminder"=>"Recordatorio de formación",
     "send_training_reminder"=>"Enviar recordatorio de formación",
+	"training_demand"=>"Demanda de formación",
 ];

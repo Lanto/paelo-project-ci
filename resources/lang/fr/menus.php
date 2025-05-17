@@ -112,6 +112,7 @@ return [
 	"name_video"=>"Nom de la Vidéo",
 	"training_reminder"=>"Rappel de formation",
 	"send_training_reminder"=>"Envoyer un rappel de formation",
+	"training_demand"=>"Demande de formation",
 	
 
 ];

@@ -125,5 +125,5 @@ return [
 	"training_reminder"=>"Training Reminder",
     "send_training_reminder"=>"Send Training Reminder",
 	"security_question" => "Change Security Question",
-
+	"training_demand"=>"Training Demand",
 ];

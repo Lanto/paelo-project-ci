@@ -22,4 +22,6 @@ return [
     'nouvelle_parcours_formation_assignee' => 'Nouveau parcours de formation assigné',
     'nouvelle_departement_formation_assignee' => 'Nouvelle formation départementale assignée',
     'tous_droits_reserves' => 'Tous droits réservés',
+    'new_training_demand' => 'Vous avez été invité à participer à une formation qui va se faire en présentielle. Veuillez prendre contact avec votre formateur pour plus d\'informatons.',
+    'new_training_demand_title' => 'Nouvelle demande de formation',
 ];

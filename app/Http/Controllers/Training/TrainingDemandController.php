@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\TrainingDemandEmailJob;
 use App\Jobs\TrainingEmailJob;
 use App\Models\Category;
 use App\Models\Location;
@@ -289,6 +290,7 @@ class TrainingDemandController extends Controller
                 }
 
                 $training_demand = TrainingDemand::find($id);
+                
                 if ($training_demand)
                 {
                     $this->check_company($training_demand);
@@ -308,6 +310,11 @@ class TrainingDemandController extends Controller
                     $training_demand = TrainingDemand::create($data);
                 }
 
+                // dump($training_demand);
+                // dump($training_demand->training);
+                // dump($training_demand->training->trainer);
+                // die;
+
                 if ($training_demand && $user_ids)
                 {
                     $training_demand->users()->attach($user_ids);
@@ -319,8 +326,9 @@ class TrainingDemandController extends Controller
                         $training_demand->status = 1;
                         $training_demand->save();
 
-                        // dispatch(new TrainingEmailJob('new_training', $user, $training));
                     }
+
+                    dispatch(new TrainingDemandEmailJob($user_ids, $training_demand));
                 }
             }
         }
