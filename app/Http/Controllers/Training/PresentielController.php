@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\TrainingEmailJob;
 use App\Models\Activity;
 use App\Models\AssignedTraining;
+use App\Models\Location;
 use App\Models\Presentiel;
 use App\Models\Trainer;
 use App\Models\Training;
@@ -53,6 +55,10 @@ class PresentielController extends Controller
                                     ->get();
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
         $data['training_locations'] = TrainingLocation::where('company_id', 0)->get();
+        $data['trainees'] = User::where('company_id', $this->company->id)
+        ->whereHas('role_user', function($query) {
+            $query->where('role_id', 4);
+        })->get();
         
         return view('training.presentiel.edit', $data);
     }
@@ -129,6 +135,10 @@ class PresentielController extends Controller
     {
         $id = $request->input('id');
         $presentiel = Presentiel::find($id);
+        $trainees = $request->input('trainees');
+        $skipNotification = isset($request->do_not_send_notification_to_trainees) && $request->do_not_send_notification_to_trainees === 1 ? true : false;
+        $trainer = Trainer::find($request->input('trainer_id'))->select('fname', 'lname')->first();
+        $location = Location::find($request->input('training_location_id'))->name;
 
         $validation = [
             'start_date' => 'required',
@@ -158,7 +168,23 @@ class PresentielController extends Controller
         {
             $presentiel = Presentiel::create($data);
         }
-        
+
+        if(isset($trainees) && $trainees != ''){
+            foreach($trainees as $trainee){
+                $user = User::find($trainee);
+                $data['start_date'] = $request->input('start_date');
+                $data['end_date'] = $request->input('end_date');
+                $data['location'] = $location;
+                $data['trainer'] = $trainer;
+                $data['start_time'] = $request->input('time_start');
+                $data['end_time'] = $request->input('time_stop');
+                if(!$skipNotification){
+                    dispatch(new TrainingEmailJob('presentiel_training', $user, $presentiel, $data));
+                }
+
+            }
+        }
+
         return redirect()->route('presentiel.list', $locale)->with('success', __('message.successfully_registered'));
     }
 

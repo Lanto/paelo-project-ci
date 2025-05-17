@@ -2,8 +2,8 @@
 
 namespace App\Jobs;
 
-use App\Mail\AssignationFormationLMSUnique;
 use App\Mail\AssignTrainingEmail;
+use App\Mail\PresentielTrainingEmail;
 use App\Mail\ReAssignTrainingEmail;
 use App\Models\User;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -17,14 +17,17 @@ class TrainingEmailJob implements ShouldQueue
     public $type;
     public $user;
     public $trainings;
+    public $data;
+
     /**
      * Create a new job instance.
      */
-    public function __construct($type, User $user, $trainings)
+    public function __construct($type, User $user, $trainings, $data)
     {
         $this->type = $type;
         $this->user = $user;
         $this->trainings = $trainings;
+        $this->data = $data;
     }
 
     /**
@@ -50,6 +53,10 @@ class TrainingEmailJob implements ShouldQueue
 
             if($this->type == 'renewal_training'){
                 $mailBuilder->send(new ReAssignTrainingEmail($this->user, $this->trainings));
+            }
+
+            if($this->type == 'presentiel_training'){
+                $mailBuilder->send(new PresentielTrainingEmail($this->user, $this->trainings, $this->data));
             }
         }
     }

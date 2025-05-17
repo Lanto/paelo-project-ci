@@ -101,8 +101,10 @@
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="trainees" name="trainees" aria-label="{{ __('app.trainees') }}" multiple disabled readonly>
-                                    
+                                <select class="form-select select2" id="trainees" name="trainees[]" aria-label="{{ __('app.trainees') }}" multiple>
+                                    @foreach ($trainees as $trainee)
+                                    <option value="{{ $trainee->id }}" {{ (old('trainees') && in_array($trainee->id, old('trainees'))) || (isset($presentiel) && in_array($trainee->id, $presentiel->trainees ?? [])) ? 'selected' : '' }}>{{ $trainee->fname}} {{ $trainee->lname}}</option>
+                                    @endforeach
                                 </select>
                                 <label for="trainees">{{ __('app.trainees') }}</label>
                             </div>
