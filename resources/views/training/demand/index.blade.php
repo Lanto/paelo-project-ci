@@ -253,9 +253,9 @@
                                         @if ($training_demand->status == 0) {{ $decision_status[$training_demand->status] }} @endif
                                     </td>
                                     <td class="{{ $decision_status_bg[$training_demand->decision_made] ?? '' }}">
-                                        @if ($training_demand->decision_made == -1) {{ $training_demand->refusal_raison_level3 }} @endif
+                                        {{-- @if ($training_demand->decision_made == -1) {{ $training_demand->refusal_raison_level3 }} @endif
                                         @if ($training_demand->decision_made == 1) {{ $training_demand->decision_date }} @endif
-                                        @if ($training_demand->decision_made == 0) {{ $decision_status[$training_demand->decision_made] }} @endif
+                                        @if ($training_demand->decision_made == 0) {{ $decision_status[$training_demand->decision_made] }} @endif --}}
                                     </td>
                                     <td>{{ $training_demand->demand_date }}</td>
                                     <td>{{ $training_demand->user->fname }} {{ $training_demand->user->lname }}</td>
