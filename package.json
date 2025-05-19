@@ -19,6 +19,7 @@
         "vite": "^5.0"
     },
     "dependencies": {
-        "intro.js": "^8.0.0-beta.1"
+        "intro.js": "^8.0.0-beta.1",
+        "puppeteer": "^24.8.2"
     }
 }

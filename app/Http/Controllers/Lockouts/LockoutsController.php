@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use PHPUnit\Framework\MockObject\Generator\DuplicateMethodException;
 use Storage;
+use Spatie\LaravelPdf\Facades\Pdf;
 
 class LockoutsController extends Controller
 {
@@ -192,30 +193,14 @@ class LockoutsController extends Controller
 
     public function print($locale, Lockouts $lockout)
     {
-        $pdf = App::make('snappy.pdf');
-        $pdf->setOption('enable-local-file-access', true);
-        $pdf->setOption('encoding', 'UTF-8');
-        $pdf->setOption('no-stop-slow-scripts', true);
-        
-        // Add header and footer options
-        $pdf->setOption('header-html', view('lockouts.print.pdf_header', compact('lockout'))->render());
-        $pdf->setOption('header-spacing', 10); // Increased spacing
-        $pdf->setOption('footer-html', view('lockouts.print.pdf_footer', compact('lockout'))->render());
-        $pdf->setOption('footer-spacing', 10); // Increased spacing
-        $pdf->setOption('margin-top', 35); // Increased margin
-        $pdf->setOption('margin-bottom', 35); // Increased margin
-        $pdf->setOption('header-font-size', 12); // Added font size
-        $pdf->setOption('footer-font-size', 12); // Added font size
-
-        $html = view('lockouts.print', compact('lockout'))->render();
-
-        $output = $pdf->getOutputFromHtml($html);
-        $filename = $lockout->code . '_' . $lockout->version . '.pdf';
-
-        return new Response($output, 200, [
-            'Content-Type' => 'application/pdf',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"'
-        ]);
+        return Pdf::view('lockouts.print', compact('lockout'))
+            ->format('a4')
+            ->name($lockout->code . '_' . $lockout->version . '.pdf')
+            ->orientation('landscape')
+            ->margins(20, 10, 20, 10) //margins($top, $right, $bottom, $left)
+            ->headerView('lockouts.print.pdf_header', compact('lockout'))
+            ->footerView('lockouts.print.pdf_footer', compact('lockout'))
+            ->download();
     }
 
     public function copy($locale, Lockouts $lockout)

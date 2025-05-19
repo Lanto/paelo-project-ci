@@ -1,10 +1,10 @@
-<table class="table" style="width:100%; font-size:10px">
+<table class="table" style="width:100%; font-size:10px; margin-left: 20px; margin-right: 20px;">
     <tr>
         <td style="width:33.33%; text-align:left">
             <div>{{ auth()->user()->name }}</div>
         </td>
         <td style="width:33.33%; text-align:center">
-            <div>Page {PAGENO}/{nbpg}</div>
+            <div><span class="pageNumber"></span> / <span class="totalPages"></span></div>
         </td>
         <td style="width:33.33%; text-align:right">
             <div>{{ config('app.name') }}</div>

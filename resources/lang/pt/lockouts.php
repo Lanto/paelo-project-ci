@@ -9,7 +9,6 @@ return [
     'lockout_blank_filename' => 'Ficha de consignação em branco',
     'select_location' => 'Selecionar localização',
     'select_user' => 'Selecionar usuário',
-
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Ficha de equipamento',
@@ -76,4 +75,8 @@ return [
         'add_trade_success' => 'Ofício adicionado com sucesso',
         'delete_trade_success' => 'Ofício excluído com sucesso',
     ],
+    'label' => [
+        'printed_at' => 'Impresso em',
+        'version' => 'Versão',
+    ]
 ]; 

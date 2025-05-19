@@ -73,4 +73,8 @@ return [
         'add_trade_success' => 'Oficio agregado con éxito',
         'delete_trade_success' => 'Oficio eliminado con éxito',
     ],
+    'label' => [
+        'printed_at' => 'Impreso el',
+        'version' => 'Versión',
+    ]
 ];

@@ -68,5 +68,9 @@ return [
         'delete_note_success' => 'Note supprimée avec succès',
         'add_trade_success' => 'Métier ajouté avec succès',
         'delete_trade_success' => 'Métier supprimé avec succès',
+    ],
+    'label' => [
+        'printed_at' => 'Imprimé le',
+        'version' => 'Version',
     ]
 ];
