@@ -4,9 +4,9 @@ return [
     'create_lockout' => 'Crear consignación',
     'lockout_configuration' => 'Configuración de consignación',
     'lockout_filename' => 'Ficha de consignación',
+    'lockout_blank_filename' => 'Ficha de consignación en blanco',
     'select_location' => 'Seleccionar ubicación',
     'select_user' => 'Seleccionar usuario',
-
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Ficha de equipo',

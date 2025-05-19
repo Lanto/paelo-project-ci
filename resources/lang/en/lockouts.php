@@ -4,6 +4,7 @@ return [
     'create_lockout' => 'Create lockout',
     'lockout_configuration' => 'Lockout configuration',
     'lockout_filename' => 'Fiche de consignation',
+    'lockout_blank_filename' => 'Fiche de consignation vierge',
     'select_location' => 'Select location',
     'select_user' => 'Select user',
     'form_edit' => 'Form edit',

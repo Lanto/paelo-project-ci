@@ -40,7 +40,9 @@ class LockoutsController extends Controller
         if(!file_exists($file)) {
             return redirect()->back()->with('error', trans('app.file_not_found', ['file' => 'lockout_vierge.pdf']));
         }
-        return response()->download($file, trans('lockouts.lockout_blank_filename'), $headers);
+
+        $filename = trans('lockouts.lockout_blank_filename') . '.pdf';
+        return response()->download($file, $filename, $headers);
     }
 
     public function create()

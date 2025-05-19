@@ -7,6 +7,7 @@ return [
     'lockout_filename' => 'Fiche de consignation',
     'select_location' => 'Sélectionner la localisation',
     'select_user' => 'Sélectionner l\'utilisateur',
+    'lockout_blank_filename' => 'Fiche de consignation vierge',
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Fiche équipement',

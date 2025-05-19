@@ -6,6 +6,7 @@ return [
     'create_lockout' => 'Criar consignação',
     'lockout_configuration' => 'Configuração de consignação',
     'lockout_filename' => 'Ficha de consignação',
+    'lockout_blank_filename' => 'Ficha de consignação em branco',
     'select_location' => 'Selecionar localização',
     'select_user' => 'Selecionar usuário',
 
