@@ -789,4 +789,86 @@ return [
     'status' => 'Status',
     'progress' => 'Progress',
     'completion_date' => 'Completion Date',
+
+    // Contractor creation form translations
+    "create_contractor" => "Create Contractor",
+    "employee_information" => "Employee Information",
+    "emergency_information" => "Emergency Information",
+    "visit_information" => "Visit Information",
+    "employer_information" => "Employer Information",
+    "other_information" => "Other Information",
+    "personal_email" => "Personal Email",
+    "emergency_contact" => "Emergency Contact",
+    "emergency_phone" => "Emergency Phone",
+    "contractor_responsible" => "Contractor Responsible",
+    "employee_exists" => "This employee already exists in the system.",
+    "employee_exists_with_employer" => "This employee already exists in the system with employer :employer.",
+    "press_save_again" => "Please press Save again to confirm.",
+    "transfer" => "Transfer",
+    "save" => "Save",
+    "save_and_return" => "Save and Return",
+    "save_and_add_competency" => "Save and Add Competency",
+    "invalid_phone_number" => "The phone number is not valid. Expected format: XXX-XXX-XXXX",
+
+    // User information fields
+    "email" => "Email",
+    "language" => "Language",
+    "date_of_birth" => "Date of Birth",
+    "select_language" => "Select Language",
+
+    // Spacing and layout
+    "field_spacing" => "Field Spacing",
+    "field_margin_top" => "Top Margin", 
+    "field_margin_bottom" => "Bottom Margin",
+    "field_padding" => "Padding",
+    "form_section_spacing" => "Section Spacing",
+    "form_group_spacing" => "Group Spacing",
+    "form_row_spacing" => "Row Spacing",
+    "phone_number" => "Phone Number",
+    "please_select_users" => "Please select users",
+    "confirm_disable_multiple_users" => "Are you sure you want to disable these users?",
+    "disable_selected_users" => "Disable Selected Users",
+
+    // Job statuses
+    "permanent" => "Permanent",
+    "permanent_part_time" => "Permanent Part-time",
+    "full_time" => "Full-time",
+    "temporary_part_time" => "Temporary Part-time",
+
+    // Languages
+    "language_english" => "English",
+    "language_spanish" => "Spanish",
+    "language_french" => "French",
+    "language_portuguese" => "Portuguese",
+
+    // Account actions
+    "unlock_account" => "Unlock Account",
+    "delete" => "Delete",
+
+    // Status badges
+    "pending" => "Pending",
+    "authorized" => "Authorized",
+
+    // Table actions
+    "send_email" => "Send Email",
+    "employee_list" => "Employee List",
+    "create_contractor" => "Create Contractor",
+    "disable_selected_users" => "Disable Selected Users",
+    "confirm_disable_multiple_users" => "Are you sure you want to disable the selected users?",
+    "no_employees_found" => "No employees found",
+    "disable_user" => "Disable User",
+    "confirm_disable_user" => "Are you sure you want to disable this user?",
+    "unlock_account" => "Unlock Account",
+    "entries" => "entries",
+    "showing" => "Showing",
+    "to" => "to",
+    "of" => "of",
+    "filtered_from" => "filtered from",
+    "total_entries" => "total entries",
+    "no_matching_records_found" => "No matching records found",
+    "first" => "First",
+    "last" => "Last",
+    "next" => "Next",
+    "previous" => "Previous",
+    "view_temporary_logs" => "View Temporary Logs",
 ];

@@ -122,6 +122,9 @@ return [
     "enable" => "Activer",
     "disable" => "Désactiver",
     "download" => "Télécharger",
+    "disable_selected_users" => "Désactiver les utilisateurs sélectionnés",
+    "confirm_disable_multiple_users" => "Êtes-vous sûr de vouloir désactiver les utilisateurs sélectionnés ?",
+    "please_select_users" => "Veuillez sélectionner au moins un utilisateur pour continuer",
 
 // Blocked users view
     "blocked_users_description" => "Liste des utilisateurs dont le compte a été bloqué suite à trop de tentatives de connexion échouées.",
@@ -133,8 +136,60 @@ return [
     "all_users_disabled" => ":count utilisateurs ont été désactivés avec succès.",
     "export_qrcodes_success" => "Les QR codes ont été exportés avec succès.",
     "bulk_edit_users" => "Modification en masse des utilisateurs",
-    "please_select_users" => "Veuillez sélectionner au moins un utilisateur pour continuer",
     "continue" => "Continuer",
     "cancel" => "Annuler",
     "location" => "Emplacement",
+
+    // General
+    'approve' => 'Approuver l\'utilisateur',
+    'authorize' => 'Autoriser',
+    'update' => 'Mettre à jour',
+    'refuse_and_delete' => 'Refuser et supprimer',
+    'select' => 'Sélectionner...',
+
+    // Employee Information
+    'employee_information' => 'Informations de l\'employé',
+    'email' => 'Email',
+    'email2' => 'Email secondaire',
+    'approver' => 'Approbateur',
+
+    // Emergency Information
+    'emergency_information' => 'Informations d\'urgence',
+    'emergency_phone' => 'Numéro de téléphone d\'urgence',
+
+    // Visit Information
+    'visit_information' => 'Informations de visite',
+    'position' => 'Poste',
+
+    // Employer Information
+    'employer_information' => 'Informations de l\'employeur',
+    'contractor_responsible' => 'Responsable du contractant',
+
+    // Other Information
+    'other_information' => 'Autres informations',
+    'supervisor' => 'Superviseur',
+
+    // Job statuses
+    "permanent" => "Permanent",
+    "permanent_part_time" => "Permanent à temps partiel",
+    "full_time" => "Temps plein",
+    "temporary_part_time" => "Temporaire à temps partiel",
+
+    // Languages
+    "language_english" => "Anglais",
+    "language_spanish" => "Espagnol",
+    "language_french" => "Français",
+    "language_portuguese" => "Portugais",
+
+    // Account actions
+    "unlock_account" => "Déverrouiller le compte",
+    "delete" => "Supprimer",
+
+    // Status badges
+    "pending" => "En attente",
+    "authorized" => "Autorisé",
+
+    // Table actions
+    "send_email" => "Envoyer un email",
+    "temporary_users" => "Utilisateurs temporaires",
 ];

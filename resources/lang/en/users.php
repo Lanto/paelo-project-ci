@@ -146,7 +146,9 @@ return [
     "export_qr_codes_warning" => "Depending on the number of users this can take some time!",
     "enable" => "Enable",
     "disable" => "Disable",
-    "download" => "Download",
+    "disable_selected_users" => "Disable Selected Users",
+    "confirm_disable_multiple_users" => "Are you sure you want to disable the selected users?",
+    "please_select_users" => "Please select at least one user to continue",
 
     // Blocked users view
     "blocked_users_description" => "List of users whose account has been locked due to too many failed login attempts.",
@@ -159,7 +161,6 @@ return [
     "export_qrcodes_success" => "QR codes have been successfully exported.",
 
     "bulk_edit_users" => "Bulk Edit Users",
-    "please_select_users" => "Please select at least one user to continue",
     "continue" => "Continue",
     "cancel" => "Cancel",
     "location" => "Location",
@@ -167,26 +168,78 @@ return [
     "expired_trainings_description" => "This section displays all trainings that have expired.",
     "training_name" => "Training Name",
     "category" => "Category",
-    "status" => "Status",
     "progress" => "Progress",
     "completion_date" => "Completion Date",
-    // Company related translations
-    "qr_code" => "QR Code",
-    "save" => "Save",
-    "passwords_do_not_match" => "Passwords do not match",
-    "confirm_password" => "Confirm Password",
-    "current_password" => "Current Password",
-    "company_name_required" => "Company name is required",
-    "company_address_required" => "Company address is required",
-    "company_phone_required" => "Company phone is required",
-    "company_email_required" => "Company email is required",
-    "company_website_required" => "Company website is required",
-    "company_logo_required" => "Company logo is required",
-    "company_name_min" => "Company name must be at least 3 characters",
-    "company_address_min" => "Company address must be at least 3 characters",
-    "company_phone_min" => "Company phone must be at least 3 characters",
-    "company_email_min" => "Company email must be at least 3 characters",
-    "company_website_min" => "Company website must be at least 3 characters",
-    "company_logo_min" => "Company logo must be at least 3 characters",
-    "COMPANY" => "COMPANY",
+
+    // General
+    'approve' => 'Approve User',
+    'authorize' => 'Authorize',
+    'update' => 'Update',
+    'refuse_and_delete' => 'Refuse and Delete',
+    'select' => 'Select...',
+
+    // Employee Information
+    'employee_information' => 'Employee Information',
+    'email' => 'Email',
+    'email2' => 'Secondary Email',
+    'approver' => 'Approver',
+
+    // Emergency Information
+    'emergency_information' => 'Emergency Information',
+
+    // Visit Information
+    'visit_information' => 'Visit Information',
+    'position' => 'Position',
+
+    // Employer Information
+    'employer_information' => 'Employer Information',
+    'contractor_responsible' => 'Contractor Responsible',
+
+    // Other Information
+    'other_information' => 'Other Information',
+    'supervisor' => 'Supervisor',
+
+    // Job statuses
+    "permanent_part_time" => "Permanent Part-time",
+    "full_time" => "Full-time",
+    "temporary_part_time" => "Temporary Part-time",
+
+    // Languages
+    "language_english" => "English",
+    "language_spanish" => "Spanish",
+    "language_french" => "French",
+    "language_portuguese" => "Portuguese",
+
+    // Account actions
+    "unlock_account" => "Unlock Account",
+    "delete" => "Delete",
+
+    // Status badges
+    "pending" => "Pending",
+    "authorized" => "Authorized",
+
+    // Table actions
+    "send_email" => "Send Email",
+    "date_stop" => "Date Stop",
+    "date_start" => "Date Start",
+    "date_of_birth" => "Date of Birth",
+    "place_of_birth" => "Place of Birth",
+    "phone_number" => "Phone Number",
+    "email" => "Email",
+    "address" => "Address",
+    "city" => "City",
+    "province" => "Province",
+    "postal_code" => "Postal Code",
+    "country" => "Country",
+    "phone" => "Phone",
+    "email" => "Email",
+    "address" => "Address",
+    "emergency_phone" => "Emergency Phone",
+    "emergency_email" => "Emergency Email",
+    "emergency_address" => "Emergency Address",
+    "emergency_city" => "Emergency City",
+    "emergency_province" => "Emergency Province",
+    "emergency_postal_code" => "Emergency Postal Code",
+    "emergency_country" => "Emergency Country",
+    "temporary_users" => "Temporary Users",
 ];

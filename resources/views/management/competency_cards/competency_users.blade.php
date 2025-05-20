@@ -24,7 +24,7 @@
                                 <select id="user_id" class="form-control select2" name="user_id" required>
                                     <option value="">{{ __('users.username') }}</option>
                                     @foreach($users as $user)
-                                    <option value="{{ $user->id }}">{{ $user->name }} [{{ $user->username }}]</option>
+                                    <option value="{{ $user->id }}" {{ request()->userID == $user->id ? 'selected' : '' }}>{{ $user->name }} [{{ $user->username }}]</option>
                                     @endforeach
                                 </select>
                             </div>

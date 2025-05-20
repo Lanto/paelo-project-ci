@@ -145,4 +145,5 @@ return [
     "all_users_enabled" => ":count usuários foram habilitados com sucesso.",
     "all_users_disabled" => ":count usuários foram desabilitados com sucesso.",
     "export_qrcodes_success" => "Os códigos QR foram exportados com sucesso.",
+    "temporary_users" => "Usuários temporários",
 ];

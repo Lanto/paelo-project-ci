@@ -69,8 +69,8 @@ class User extends Authenticatable
         'employe_category_id', 'place_of_birth_id', 'is_deleted', 'failed_logins', 'goal_resp_level',
         'capterra_review', 'capterra_review_date', 'security_question_id', 'security_answer',
         'last_login', 'is_adminreq', 'port_attach_id', 'adress', 'phone_number', 'position',
-        'emergency_contact', 'emergency_phone_number', 'supervisor', 'last_login_at', 'last_login_ip','person_id',
-        'unblock_code', 'unblock_code_time'
+        'emergency_contact', 'emergency_phone_number', 'supervisor', 'last_login_at', 'last_login_ip',
+        'unblock_code', 'unblock_code_time', 'temporary_log', 'creator_id', 'authorizer', 'authorize_date', 'validator_id', 'validate_date'
     ];
 
     /**
@@ -355,4 +355,27 @@ class User extends Authenticatable
         
         return $value;
     }
+
+    /**
+     * Get the creator of the user
+     */
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'creator_id');
+    }
+
+    public function authorize_by()
+    {
+        return $this->belongsTo(User::class, 'authorizer');
+    }
+
+    public function validate_by()
+    {
+        return $this->belongsTo(User::class, 'validator_id');
+    }
+    
+    
+    
+    
+
 }
