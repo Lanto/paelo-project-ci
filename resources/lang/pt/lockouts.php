@@ -40,6 +40,11 @@ return [
             'department' => 'Departamento',
             'sub_department' => 'Subdepartamento',
             'location' => 'Localização',
+            'linked_lockout' => 'Consignação vinculada',
+            'current_lockout' => 'Consignação atual',
+        ],
+        'select' => [
+            'linked_lockout' => 'Consignação vinculada',
         ],
     ],
 

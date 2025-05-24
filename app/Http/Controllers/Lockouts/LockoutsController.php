@@ -210,8 +210,39 @@ class LockoutsController extends Controller
 
     public function link($locale, Lockouts $lockout)
     {
-        return view('lockouts.link', compact('lockout'));
+        $availableLockouts = Lockouts::where('company_id', auth()->user()->company_id)
+            ->where('equipment_id', '!=', $lockout->equipment_id)
+            ->get();
+
+        return view('lockouts.link', compact('lockout', 'availableLockouts'));
     }
+
+    public function storeLink($locale, Lockouts $lockout, Request $request)
+    {
+        $validated = $request->validate([
+            'linked_lockout_id' => 'required|exists:lockouts,id|different:current_lockout_id',
+        ], [
+            'linked_lockout_id.different' => 'Le lockout ne peut pas être lié à lui-même.',
+        ]);
+
+        $lockout->update([
+            'linked_lockout_id' => $validated['linked_lockout_id']
+        ]);
+
+        return redirect()->route('lockouts.index', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.link_lockout_success'))
+            ->withFragment('header');
+    }
+
+    public function unlink($locale, Lockouts $lockout)
+    {
+        $lockout->linked_lockout_id = null;
+        $lockout->save();
+
+        return redirect()->route('lockouts.index', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.unlink_lockout_success'));
+    }
+    
 
     public function merge($locale, Lockouts $lockout)
     {

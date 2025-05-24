@@ -38,6 +38,11 @@ return [
             'department' => 'Departamento',
             'sub_department' => 'Subdepartamento',
             'location' => 'Ubicación',
+            'linked_lockout' => 'Consignación vinculada',
+            'current_lockout' => 'Consignación actual',
+        ],
+        'select' => [
+            'linked_lockout' => 'Consignación vinculada',
         ],
     ],
 
@@ -76,5 +81,8 @@ return [
     'label' => [
         'printed_at' => 'Impreso el',
         'version' => 'Versión',
+    ],
+    'select' => [
+        'linked_lockout' => 'Consignación vinculada',
     ]
 ];

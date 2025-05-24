@@ -23,6 +23,8 @@ Route::middleware('auth', 'access')->group(function () {
             Route::get('/print/{lockout}', [LockoutsController::class, 'print'])->name('lockouts.print');
             Route::get('/copy/{lockout}', [LockoutsController::class, 'copy'])->name('lockouts.copy');
             Route::get('/link/{lockout}', [LockoutsController::class, 'link'])->name('lockouts.link');
+            Route::post('/store_link/{lockout}', [LockoutsController::class, 'storeLink'])->where('lockout', '[0-9]+')->name('lockouts.store_link');
+            Route::post('/unlink/{lockout}', [LockoutsController::class, 'unlink'])->where('lockout', '[0-9]+')->name('lockouts.unlink');
             Route::get('/merge/{lockout}', [LockoutsController::class, 'merge'])->name('lockouts.merge');
             Route::get('/edit/{lockout}', [LockoutsController::class, 'edit'])->name('lockouts.edit');
             Route::put('/update/{lockout}', [LockoutsController::class, 'update'])->name('lockouts.update');

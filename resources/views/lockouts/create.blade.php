@@ -1,7 +1,6 @@
 @extends('layouts.app-bo')
 @section('title', __('lockouts.create_lockout'))
 @section('content')
-
     <div class="main-content container-fluid">
         <div class="page-title text-center">
             <h3>{{ __('lockouts.create_lockout') }}</h3>

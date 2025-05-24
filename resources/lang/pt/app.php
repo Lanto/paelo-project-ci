@@ -427,4 +427,5 @@ return [
     "date_send" => "Data de envio",
     "employe_category" => "Categoria de empregado",
     "select_employe_category" => "Selecionar categoria de empregado",
+    'lockout_management_link' => 'Ligar consignações',
 ];

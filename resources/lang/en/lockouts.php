@@ -38,6 +38,11 @@ return [
             'department' => 'Département',
             'sub_department' => 'Sous-département',
             'location' => 'Lieu-Division',
+            'linked_lockout' => 'Linked lockout',
+            'current_lockout' => 'Current lockout',
+        ],
+        'select' => [
+            'linked_lockout' => 'Linked lockout',
         ]
     ],
     'links' => [

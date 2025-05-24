@@ -25,6 +25,7 @@ return [
         'location' => 'Localisation',
         'status' => 'Etat',
         'equipment_location' => 'Localisation équipement',
+        'linked_lockout' => 'Consignation liée',
     ],
     'form' => [
         'label' => [
@@ -38,7 +39,11 @@ return [
             'department' => 'Département',
             'sub_department' => 'Sous-département',
             'location' => 'Lieu-Division',
-        ]
+            'linked_lockout' => 'Consignation liée',
+            'current_lockout' => 'Consignation courante',
+        ],
+        'select' => [
+            'linked_lockout' => 'Consignation liée',
     ],
     'links' => [
         'blank_lockout_sheet' => 'Fiche de consignation vierge',
@@ -68,9 +73,14 @@ return [
         'delete_note_success' => 'Note supprimée avec succès',
         'add_trade_success' => 'Métier ajouté avec succès',
         'delete_trade_success' => 'Métier supprimé avec succès',
+        'link_lockout_success' => 'Consignation liée avec succès',
+        'unlink_lockout_success' => 'Liaison de consignation supprimée avec succès',
+        'confirm' => [
+            'unlink' => 'Êtes-vous sûr de vouloir supprimer la liaison avec cette consignation ?'
+        ]
     ],
     'label' => [
         'printed_at' => 'Imprimé le',
         'version' => 'Version',
-    ]
+    ],
 ];

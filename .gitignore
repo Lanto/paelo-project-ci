@@ -9,3 +9,6 @@ package-lock.json
 yarn.lock
 storage/
 public/lockouts/
+/.cache
+/config/pdf.php
+.env

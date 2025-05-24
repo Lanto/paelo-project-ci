@@ -42,7 +42,8 @@ class Lockouts extends Model
         'location_id',
         'department_id',
         'sub_department_id',
-        'affected_at'
+        'affected_at',
+        'linked_lockout_id'
     ];
 
     public function company()
@@ -156,5 +157,15 @@ class Lockouts extends Model
     public function isNote($item)
     {
         return $item->itemable_type === Notes::class;
+    }
+
+    public function linkedLockout()
+    {
+        return $this->belongsTo(Lockouts::class, 'linked_lockout_id');
+    }
+
+    public function linkedLockouts()
+    {
+        return $this->hasMany(Lockouts::class, 'linked_lockout_id');
     }
 }

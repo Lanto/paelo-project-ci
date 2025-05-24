@@ -789,4 +789,5 @@ return [
     'status' => 'Status',
     'progress' => 'Progress',
     'completion_date' => 'Completion Date',
+    'lockout_management_link' => 'Link lockouts',
 ];

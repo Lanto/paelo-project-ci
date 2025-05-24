@@ -40,7 +40,10 @@
                                 <th class="table-reference">#</th>
                                 <th>{{ __("lockouts.table.id") }}</th>
                                 <th>{{ __("lockouts.table.equipment_id") }}</th>
-                                <th>{{ __("lockouts.table.equipment_description") }}</th>
+                                <th>
+                                    {{ __("lockouts.table.equipment_description") }}
+                                
+                                </th>
                                 <th>{{ __("lockouts.table.equipment_localisation") }}</th>
                                 <th>{{ __("lockouts.table.title") }}</th>
                                 <th>{{ __("lockouts.table.created_at") }}</th>
@@ -57,7 +60,23 @@
                                         <td>{{ $loop->index + 1 }}</td>
                                         <td>{{ $lockout->id }}</td>
                                         <td>{{ $lockout->equipment_id }}&nbsp;<span class="badge bg-{{ $lockout->status }}">{{ __("lockouts.status.$lockout->status") }}</span></td>
-                                        <td>{{ $lockout->equipment_description }}</td>
+                                        <td>
+                                            {{ $lockout->equipment_description }}
+                                        <br>
+                                            @if($lockout->linkedLockout)
+                                                <div class="d-flex align-items-center gap-2">
+                                                    <a href="{{ route('lockouts.show', [$locale, $lockout->linkedLockout]) }}" class="text-primary">
+                                                        {{ $lockout->linkedLockout->code }} - {{ $lockout->linkedLockout->title }}
+                                                    </a>
+                                                    <form action="{{ route('lockouts.unlink', [$locale, $lockout]) }}" method="POST" class="d-inline">
+                                                        @csrf
+                                                        <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.unlink') }}')">
+                                                            <i class="ti ti-link-off fs-5 text-danger" title="{{ __('app.button.title.unlink') }}"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            @endif
+                                        </td>
                                         <td>{{ $lockout->equipment_location }}</td>
                                         <td>{{ $lockout->title }}</td>
                                         <td>{{ $lockout->created_at }}</td>
