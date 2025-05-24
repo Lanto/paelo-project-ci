@@ -57,6 +57,7 @@ return [
         'lockout' => 'Consignation',
         'release' => 'Deconsignation',
         'deficiencies' => 'Deficiences',
+        'linked_lockout' => 'Consignation liée'
     ],
     'status' => [
         'draft' => 'Brouillon',

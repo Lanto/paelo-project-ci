@@ -193,13 +193,15 @@ class LockoutsController extends Controller
 
     public function print($locale, Lockouts $lockout)
     {
-        return Pdf::view('lockouts.print', compact('lockout'))
+        $linkedLockout = $lockout->linkedLockout;
+        
+        return Pdf::view('lockouts.print', compact('lockout', 'linkedLockout'))
             ->format('a4')
             ->name($lockout->code . '_' . $lockout->version . '.pdf')
             ->orientation('landscape')
             ->margins(20, 10, 20, 10) //margins($top, $right, $bottom, $left)
-            ->headerView('lockouts.print.pdf_header', compact('lockout'))
-            ->footerView('lockouts.print.pdf_footer', compact('lockout'))
+            ->headerView('lockouts.print.pdf_header', compact('lockout', 'linkedLockout'))
+            ->footerView('lockouts.print.pdf_footer', compact('lockout', 'linkedLockout'))
             ->download();
     }
 
