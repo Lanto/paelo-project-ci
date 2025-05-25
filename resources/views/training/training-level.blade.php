@@ -179,7 +179,6 @@
                 url: '{{ route("training-level.get", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'TrainingLevel'
                 },
@@ -203,7 +202,6 @@
                 url: '{{ route("training-level.get", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'TrainingLevel'
                 },

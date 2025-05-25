@@ -836,7 +836,6 @@
                 url: '{{ route("assigned-training.get-full", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id
                 },
                 dataType: 'json',
@@ -881,7 +880,6 @@
                 url: '{{ route("assigned-training.get", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'AssignedTraining'
                 },

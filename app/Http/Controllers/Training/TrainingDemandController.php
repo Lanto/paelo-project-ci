@@ -13,6 +13,7 @@ use App\Models\TrainingDemand;
 use App\Models\TrainingDemandLevel;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
 
@@ -35,6 +36,9 @@ class TrainingDemandController extends Controller
     {
         $data = array();
         
+        $is_closed = $request->is_closed ?? false;
+        $is_closed = $request->input('is_closed') ?? $is_closed;
+
         $data['users'] = User::where('company_id', $this->company->id)->where('status', 1)->select('id', 'lname', 'fname', 'ref', 'nas')->get();
         $data['platforms'] = Platform::get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
@@ -69,7 +73,7 @@ class TrainingDemandController extends Controller
         $data['parameters'] = $parameters;
         Session::put('training_demand_filter', $request_data);
         
-        $training_demands = $this->get_qb()->paginate($this->setting->paginate);
+        $training_demands = $this->get_qb($is_closed)->paginate($this->setting->paginate);
         
         $count_approved = 0;
         $count_declined = 0;
@@ -96,7 +100,7 @@ class TrainingDemandController extends Controller
         $data['count_approved'] = $count_approved;
         $data['count_declined'] = $count_declined;
         $data['count_pending'] = $count_pending;
-        $data['is_closed'] = false;
+        $data['is_closed'] = $is_closed;
 
         $training_demand_levels = TrainingDemandLevel::where('user_id', $this->user->id)
                                     ->where('level', 4)
@@ -109,12 +113,13 @@ class TrainingDemandController extends Controller
     /**
      * get_qb
      */
-    public function get_qb()
+    public function get_qb($is_closed)
     {
         $training_demands_qb = TrainingDemand::select('training_demand.*');
 
         $training_demands_qb = $training_demands_qb->leftJoin('training', 'training.id', '=', 'training_demand.training_id');
         $training_demands_qb = $training_demands_qb->where('training_demand.company_id', $this->company->id);
+        $training_demands_qb = $training_demands_qb->where(DB::raw('IFNULL(training_demand.is_closed, 0)'), $is_closed);
 
         $this->set_qb('id', 'training_demand.id', '=', $training_demands_qb);
         $this->set_qb('applicant_id', 'training_demand.applicant_id', '=', $training_demands_qb);
@@ -129,29 +134,6 @@ class TrainingDemandController extends Controller
         $this->set_qb('team_id', 'training_demand.team_id', '=', $training_demands_qb);
 
         return $training_demands_qb;
-    }
-
-    /**
-     * closed
-     */
-    public function closed(Request $request)
-    {
-        $data = array();
-        
-        $training_demands = TrainingDemand::where('company_id', $this->company->id)
-                            ->where('is_closed', 1)
-                            ->paginate($this->setting->paginate);
-        
-        foreach ($training_demands as $i => $training_demand)
-        {
-            $training_demand = $this->set_level($training_demand);
-            $training_demands[$i] = $training_demand;
-        }
-        $data['decision_status'] = [0 => __('app.Pending'), 1 => __('app.Approved'), -1 => __('app.Declined')];
-        $data['training_demands'] = $training_demands;
-        $data['is_closed'] = true;
-
-        return view('training.demand.index', $data);
     }
 
     /**
@@ -449,7 +431,8 @@ class TrainingDemandController extends Controller
         $type = $request->type;
         $decision_status = [0 => __('app.Pending'), 1 => __('app.Approved'), -1 => __('app.Declined')];
 
-        $training_demands = $this->get_qb()->get();
+        $is_closed = 0;
+        $training_demands = $this->get_qb($is_closed)->get();
 
         $data = [
             [

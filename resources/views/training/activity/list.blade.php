@@ -199,7 +199,6 @@
                 url: '{{ route("activity.get-full", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id
                 },
                 dataType: 'json',

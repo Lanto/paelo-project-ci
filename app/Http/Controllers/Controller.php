@@ -194,7 +194,7 @@ abstract class Controller
      */
     protected function check_company($object)
     {
-        if (isset($object->company_id)) 
+        if (isset($object->company_id) && isset($this->company))
         {
             if ($object->company_id != $this->company->id)
             {

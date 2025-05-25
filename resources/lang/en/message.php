@@ -7,7 +7,7 @@ return [
     "not_found" => "Not Found",
     "success" => "Success",
     "info" => "Information",
-    "warning" => "Warting",
+    "warning" => "Warning",
     "error" => "Error",
     "successfully_registered" => "Successfully registered",
     "successfully_deleted" => "Successfully deleted",
@@ -95,5 +95,6 @@ return [
     "confirmation_remove_attestation" => "Are you sure you want to remove the attestation ?",
     "confirmation_remove_certification" => "Are you sure you want to remove the certification ?",
     "no_permission" => "You do not have permission to perform this action.",
-    "account_unlocked" => "The user account has been successfully unlocked."
+    "account_unlocked" => "The user account has been successfully unlocked.",
+    "module_task_not_found" => "The training does not have modules and/or tasks",
 ];

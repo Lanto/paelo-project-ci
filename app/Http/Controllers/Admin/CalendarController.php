@@ -34,6 +34,7 @@ class CalendarController extends Controller
         $presentiels_qb = $subdepartment_id ? $presentiels_qb->where('training.subdepartment_id', $subdepartment_id) : $presentiels_qb;
         $presentiels_qb = $location_id ? $presentiels_qb->where('training.location_id', $location_id) : $presentiels_qb;
         $presentiels_qb = $trainer_id ? $presentiels_qb->where('presentiel.trainer_id', $trainer_id) : $presentiels_qb;
+        $presentiels_qb = $presentiels_qb->where('show_to_calendar', 1);
         $presentiels = $presentiels_qb->get();
 
         $event_list = [];

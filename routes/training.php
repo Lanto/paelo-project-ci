@@ -42,6 +42,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
     {
         Route::get('/', [PresentielController::class, 'index'])
             ->name('presentiel.list');
+        Route::get('/list/{is_archive}', [PresentielController::class, 'index'])
+            ->name('presentiel.list.archive');
         Route::get('/create', [PresentielController::class, 'create'])
             ->name('presentiel.create');
         Route::get('/view/{id}', [PresentielController::class, 'view'])
@@ -534,7 +536,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
     {
         Route::get('/', [TrainingDemandController::class, 'index'])
             ->name('training-demand.list');
-        Route::get('/all-closed', [TrainingDemandController::class, 'closed'])
+        Route::get('/all-closed/{is_closed}', [TrainingDemandController::class, 'index'])
             ->name('training-demand.list-closed');
         Route::get('/create', [TrainingDemandController::class, 'create'])
             ->name('training-demand.create');

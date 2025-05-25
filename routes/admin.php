@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\CompaniesController;
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\TMController; 
 
 use Illuminate\Support\Facades\Route;
 
@@ -92,4 +93,14 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
                 ->name('admin-view.set-active-tab');
         });
     });
+
+        // TM View
+        Route::prefix('{locale}')->group(function () {
+            Route::prefix('tm')->group(function ()
+            {
+                Route::get('/', [TMController::class, 'index'])
+                    ->name('tm-view.index');
+               
+            });
+        });
 });

@@ -756,6 +756,17 @@ return [
     "security_answer_required" => "Security answer is required",
     "security_answer_min" => "Security answer must be at least 3 characters",
     "security_answer_min_message" => "The security answer must be at least 3 characters.",
+    "dont_show_to_calendar" => "Don't show to calendar",
+    "text_show_in_recurring_calendar" => "The default selection will create the training only once, at the designated date you selected.",
+    "interval" => "Interval",
+    "every_month" => "Every Month",
+    "every_two_weeks" => "Every Two Weeks",
+    "every_week" => "Every Week",
+    "for_one_month" => "For One Month",
+    "for_two_months" => "For Two Months",
+    "for_three_months" => "For Three Months",
+    "for_six_months" => "For Six Months",
+    "for_one_year" => "For One Year",
 
     // Account unblock email translations
     'account_unblock_request' => 'Account Unblock Request',

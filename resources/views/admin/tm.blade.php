@@ -1,0 +1,217 @@
+@extends('layouts.app-bo')
+
+@section('title', __('other.dashboard'))
+
+@section('content')
+<div class="main-content container-fluid">
+    <h1>Base de données de gestion de la formation</h1>
+    <div class="row">
+        <h2 class="align-items-stretch">Formations</h2>
+
+        <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
+            <div class="card w-100 position-relative overflow-hidden">
+                <div class="card-body">
+                    <div class="d-flex align-items-end justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{ $assign_trainings }}</h4>
+                            <p class="card-subtitle"><a href="{{ route('assigned-training.filter', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                    {{ __('menus.result_and_training_follow_up') }}
+
+                                </a></p>
+                        </div>
+                        <span class="text-success fw-normal">{{ ($assign_trainings*1)/100 }} %</span>
+                    </div>
+                </div>
+                <div id="widgest-chart-1"></div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
+            <div class="card w-100 position-relative overflow-hidden">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-end justify-content-between mb-3">
+                        <div>
+                            <h4 class="card-title">{{ $users_trainings }}</h4>
+                            <p class="card-subtitle"><a href="{{ route('assign-users.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                    {{ __('menus.assign_trainings') }}
+
+                                </a></p>
+                        </div>
+                        <span class="text-danger fw-normal">{{ ($users_trainings*1)/100 }} %</span>
+                    </div>
+                    <div id="widgest-chart-2" class="ms-n2"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
+            <div class="card w-100 position-relative overflow-hidden">
+                <div class="card-body">
+                    <div class="d-flex align-items-end justify-content-between">
+                        <div>
+                            <h4 class="card-title">{{$presentiels}}</h4>
+                            <p class="card-subtitle"><a href="{{ route('presentiel.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                    {{ __('menus.assign_presentiel') }}
+
+                                </a></p>
+                            <p class="card-subtitle"></p>
+                        </div>
+                        <span class="text-success fw-normal">{{ ($presentiels*1)/100 }} %</span>
+                    </div>
+                </div>
+                <div id="widgest-chart-3"></div>
+            </div>
+        </div>
+        <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
+            <div class="card w-100 position-relative overflow-hidden">
+                <div class="card-body p-4">
+                    <div class="mb-7 pb-8">
+                        <h4 class="card-title mt-1">{{ $training_demandes}}</h4>
+                        <p class="card-subtitle"><a href="{{ route('training-demand.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                {{ __('app.training_requests') }}
+
+                            </a></p>
+                    </div>
+                    <span class="text-success fw-normal">{{ ($training_demandes*1)/100 }} %</span>
+                    <div id="widgest-chart-4" class="ms-n2"></div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-4 pb-8">
+                        <h4 class="card-title mb-0">{{ __('app.report') }}</h4>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 d-flex align-items-stretch">
+                            <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
+                                <div class="card-body">
+                                    <div id="widgest-chart-5"></div>
+                                    <div class="d-flex align-items-end justify-content-between mt-7">
+                                        <div>
+                                            <p class="card-subtitle"><a href="{{ route('competency.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                                    {{ __('menus.competency_cards') }}
+
+                                                </a></p>
+                                            <h4 class="mb-0 fw-semibold">{{ $competancy_cards }}</h4>
+                                        </div>
+                                        <span class="text-success fw-normal">{{ ($competancy_cards*1)/100 }} %</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-stretch">
+                            <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
+                                <div class="card-body">
+                                    <div id="widgest-chart-6"></div>
+                                    <div class="d-flex align-items-end justify-content-between mt-7">
+                                        <div>
+                                            <p class="card-subtitle"><a href="{{ route('training-report.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                                    {{ __('app.training_reports') }}
+
+                                                </a></p>
+                                            <h4 class="mb-0 fw-semibold">{{ $training_reports }}</h4>
+                                        </div>
+                                        <span class="text-success fw-normal">{{ ($training_reports*1)/100 }} %</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4 d-flex align-items-stretch">
+                            <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
+                                <div class="card-body">
+                                    <div id="current-years"></div>
+                                    <div class="d-flex align-items-end justify-content-between mt-7">
+                                        <div>
+                                            <p class="card-subtitle"><a href="{{ route('users.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                                    {{ __('app.user') }}
+
+                                                </a></p>
+                                            <h4 class="mb-0 fw-semibold">{{ $users }}</h4>
+                                        </div>
+                                        <span class="text-success fw-normal">{{ ($users*1)/100 }} %</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+<script>
+// =====================================
+// Current Year Chart
+// =====================================
+
+// Définir les options d'abord
+
+document.addEventListener("DOMContentLoaded", function () {
+var options = {
+    series: [{{ $users ?? 0 }}, 55, 55],
+    labels: ["{{ __('app.user') }}", "Expanse","{{ __('app.user') }} {{ __('app.temporary') }}"],
+    chart: {
+        type: "donut",
+        fontFamily: "inherit",
+        foreColor: "#adb0bb",
+    },
+    plotOptions: {
+        pie: {
+            donut: {
+                size: "89%",
+                background: "transparent",
+                labels: {
+                    show: true,
+                    name: {
+                        show: true,
+                        offsetY: 7,
+                    },
+                    value: {
+                        show: false,
+                    },
+                    total: {
+                        show: true,
+                        label: "{{ $users }}",
+                        fontSize: "20px",
+                        fontWeight: "600",
+                        color: "#5A6A85"
+                    },
+                },
+            },
+        },
+    },
+    dataLabels: {
+        enabled: false,
+    },
+    stroke: {
+        show: false,
+    },
+    legend: {
+        show: false,
+    },
+    colors: ["var(--bs-primary)", "#EAEFF4", "var(--bs-secondary)"],
+    tooltip: {
+        theme: "dark",
+        fillSeriesColor: false,
+    },
+};
+
+// Ensuite, créer et rendre le graphique
+var chart = new ApexCharts(document.querySelector("#current-years"), options);
+chart.render();
+
+// Fonction de changement de thème (si utilisée ailleurs)
+function handleColorTheme(e) {
+    document.documentElement.setAttribute("data-color-theme", e);
+}
+});
+</script>
+
+
+<!-- solar icons -->
+<script src="https://cdn.jsdelivr.net/npm/iconify-icon@1.0.8/dist/iconify-icon.min.js"></script>
+<script src="../assets/libs/apexcharts/dist/apexcharts.min.js"></script>
+<script src="../assets/js/widget/widgets-charts.js"></script>
+@endsection

@@ -164,7 +164,7 @@ class TrainingController extends Controller
     public function edit(Request $request)
     {
         $data = $this->data;
-
+        $data['platforms'] = Platform::get();
         $training = Training::find($request->id);
         $data['training'] = $training;
         if ($training) 
@@ -216,7 +216,9 @@ class TrainingController extends Controller
         {
             $this->not_found();
         }
-        $data['all_modules'] = Module::where('company_id', $this->company->id)->get();
+        $data['all_modules'] = Module::where('company_id', $this->company->id)
+                                    ->where('category_id', $training->category_id)
+                                    ->get();
 
         return view('training.view', $data);
     }
@@ -738,7 +740,7 @@ class TrainingController extends Controller
     {
         $trainings = Training::select('id', 'name')
             ->where('category_id', $category_id)
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->where('platform_id', 1)
             ->orderBy('name')
             ->get();

@@ -6,6 +6,7 @@ use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\Training\LiveReadingController;
+use App\Http\Controllers\Training\UserTrainingController;
 use App\Models\AssignedTraining;
 use App\Models\TrackRecord;
 use App\Models\TrackRecordAnswer;
@@ -519,6 +520,26 @@ class TrackRecordController extends Controller
             {
                 $assigned_training = AssignedTraining::where('user_training_id', $user_training->id)->first();
                 AppController::save_training($user_training, $assigned_training, $this->user->id, $date);
+                if ($user_training->reassigned)
+                {
+                    $reassign_user_trainings = UserTraining::where('training_id', $user_training->training_id)
+                                                ->where('user_id', $user_training->user_id)
+                                                ->where('id', '!=', $user_training->id)
+                                                ->get();
+                    $attestation = 0;
+                    $certification = 0;
+                    foreach ($reassign_user_trainings as $reassign_user_training)
+                    {
+                        $attestation += $reassign_user_training->attestation;
+                        $certification += $reassign_user_training->certification;
+                        UserTrainingController::destroy_related($reassign_user_training, false);
+                    }
+
+                    $user_training->attestation = $user_training->attestation + $attestation;
+                    $user_training->certification = $user_training->certification + $certification;
+                    $user_training->reassigned = 0;
+                    $user_training->save();
+                }
             }
 
             if ($track_record->answer_points && $track_record->answer_points > -1)
@@ -580,8 +601,18 @@ class TrackRecordController extends Controller
             $track_record->duration = $duration;
             $track_record->save();
 
-            $user_training_id = $track_record->user_training->id;
-
+            $user_training = $track_record->user_training;
+            $user_training_id = $user_training->id;
+            $completed_info = AppController::completed_info($user_training);
+            $completed = $completed_info['completed'];
+            $date = $completed_info['date'];
+            $duration = $completed_info['duration'];
+            if ($completed && $date)
+            {
+                $assigned_training = AssignedTraining::where('user_training_id', $user_training->id)->first();
+                AppController::save_training($user_training, $assigned_training, $this->user->id, $date);
+            }
+            
             if ($track_record->trainee)
             {
                 return redirect()->route('track-record.view', [$locale, $user_training_id])->with('success', __('message.successfully_registered'));
@@ -806,11 +837,11 @@ class TrackRecordController extends Controller
             ->get();
 
         $isSupervisor = Supervisor::where('user_training_id', $user_training_id)
-            ->where('user_id', auth()->id())
+            ->where('user_id', $this->user->id)
             ->exists();
             
         $isInstructor = Instructor::where('user_training_id', $user_training_id)
-            ->where('user_id', auth()->id())
+            ->where('user_id', $this->user->id)
             ->exists();
 
         foreach ($trackRecords as $trackRecord) {
@@ -843,14 +874,14 @@ class TrackRecordController extends Controller
 
         // Check if user is an instructor for this training
         $isInstructor = Instructor::where('user_training_id', $track_record->user_training_id)
-            ->where('user_id', auth()->id())
+            ->where('user_id', $this->user->id)
             ->exists();
 
         $isSupervisor = Supervisor::where('user_training_id', $track_record->user_training_id)
-            ->where('user_id', auth()->id())
+            ->where('user_id', $this->user->id)
             ->exists();
 
-        $isTrainee = $track_record->user_training->user_id === auth()->id();
+        $isTrainee = $track_record->user_training->user_id === $this->user->id;
 
 
         $userID = $this->user->id;

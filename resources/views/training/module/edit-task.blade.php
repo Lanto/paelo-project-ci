@@ -56,14 +56,17 @@
                                 <label class="form-check-label" for="data_type_url">{{ __('app.url') }}</label>
                             </div>
                             @if ($training->category->id != 2)
+                            @if ($training->category->id != 3)
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_scorm" value="scorm" {{ $data_type_checked_scorm }} disabled>
                                 <label class="form-check-label" for="data_type_scorm">{{ __('app.scorm') }}</label>
                             </div>
                             @endif
+                            @endif
                         </div>
                     </div>
                     @if ($training->category->id != 2)
+                    @if ($training->category->id != 3)
                     <div class="row div_documents div_task">
                         <div class="col-md-12 mt-3">
                             <div class="form-label">
@@ -78,7 +81,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row div_extra_link div_task">
+                    @endif
+                    <div class="row div_extra_link div_task mt-3">
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
                                 <input type="text" class="form-control" id="extra_link" name="extra_link" value="{{ isset($task) ? $task->extra_link : '' }}" placeholder="{{ __('app.additional_information_url') }}" />
@@ -87,6 +91,7 @@
                         </div>
                     </div>
                     @endif
+                    @if ($training->category->id != 3)
                     <div class="row div_data_path div_task">
                         <div class="col-md-12 mt-3">
                             <div class="form-floating mb-3">
@@ -95,6 +100,7 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                     <div class="row div_upload div_task mt-3" oncontextmenu="return false;">
                         <div class="col-md-12">
                             <div class="form">
@@ -132,6 +138,7 @@
                         </div>
                     </div>
                     @if ($training->category->id != 2)
+                    @if ($training->category->id != 3)
                     <div class="row div_question div_task mt-3">
                         <div class="col-md-12">
                             @if ($task->question)
@@ -224,6 +231,7 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                     @endif
                     @endif
                     <div class="form-actions">

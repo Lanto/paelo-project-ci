@@ -127,7 +127,7 @@
                                 @if ($track_record->data_type === 'image')
                                     <img src="{{ $src }}" class="img-responsive rounded" style="width:100%;">
                                 @elseif ($track_record->data_type === 'video')
-                                    <video src="{{ $src }}" id="task-video" {{ $company->task_video_restrict_fstforward ? '' : 'controls' }} autoplay="" class="rounded" style="width:100%;"></video>
+                                    <video src="{{ $src }}" id="task-video" {{ $company->task_video_restrict_fstforward || $track_record->user_training->training->task_video_restrict_fstforward ? '' : 'controls' }} autoplay="" class="rounded" style="width:100%;"></video>
                                 @elseif ($track_record->data_type === 'pdf')
                                     <iframe src="{{ $src }}" width="100%" height="500px" class="rounded"></iframe>
                                 @endif

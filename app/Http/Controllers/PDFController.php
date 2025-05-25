@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Training\UserFormController;
 use App\Models\UserForm;
 use App\Models\UserTraining;
+use App\Models\Company;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -13,15 +14,17 @@ use mikehaertl\pdftk\Pdf as Pdftk;
 
 class PDFController extends Controller
 {
-    /**
+    /*
      * user_training_attestation
-     */
+     
     public function user_training_attestation(Request $request)
     {
         $data = [];
 
         $id = $request->id;
         $user_training = UserTraining::find($id);
+        $department_training = Department::find($id);
+
 
         if ($user_training) 
         {
@@ -33,6 +36,7 @@ class PDFController extends Controller
             $data['user_training'] = $user_training;
             $data['training'] = $user_training->training;
             $data['title'] = $title;
+            $data['name']=$department_training;
 
             $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
             $pdf->setPaper('letter', 'landscape');
@@ -44,6 +48,53 @@ class PDFController extends Controller
             $this->not_found();
         }
     }
+*/
+    public function user_training_attestation(Request $request)
+    {
+        $id = $request->id;
+        $user_training = UserTraining::find($id);
+
+        if (!$user_training) {
+            return $this->not_found();
+        }
+
+        // Sécurité : s'assurer que l'utilisateur a accès à cette formation
+        $this->check_company($user_training);
+
+        // Récupération des relations
+        $training = $user_training->training;
+        $department = $training->department;
+
+        $company = Company::select('logo')->find($this->company->id);
+
+        if ($company && $company->logo && Storage::exists('public/' . $company->logo)) {
+            $logo_path = storage_path('app/public/' . $company->logo);
+        } else {
+            $logo_path = public_path('assets/images/logos/dark-logo.png'); // .png uniquement !
+        }
+        
+        
+
+        // ✅ Titre propre pour le nom du PDF
+        $title = $this->user->fname . " " . $this->user->lname . " - " . $training->name;
+        $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
+
+        // ✅ Données passées à la vue
+        $data = [
+            'user_training' => $user_training,
+            'training' => $training,
+            'title' => $title,
+            'department' => $department,
+            'logo_path' => $logo_path,
+        ];
+
+        // ✅ Génération du PDF
+        $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
+        $pdf->setPaper('letter', 'landscape');
+
+        return $pdf->stream("$title.pdf");
+    }
+
 
     /**
      * user_training_certification
@@ -54,9 +105,16 @@ class PDFController extends Controller
 
         $id = $request->id;
         $user_training = UserTraining::find($id);
+    
+        $company = Company::select('logo')->find($this->company->id);
 
-        if ($user_training) 
-        {
+        if ($company && $company->logo && Storage::exists('public/' . $company->logo)) {
+            $logo_path = storage_path('app/public/' . $company->logo);
+        } else {
+            $logo_path = public_path('assets/images/logos/dark-logo.png'); // .png uniquement !
+        }
+        
+        if ($user_training) {
             $this->check_company($user_training);
 
             $title = $this->user->fname . " " . $this->user->lname . " - " . $user_training->training->name;
@@ -65,14 +123,13 @@ class PDFController extends Controller
             $data['user_training'] = $user_training;
             $data['training'] = $user_training->training;
             $data['title'] = $title;
+            $data['logo_path'] = $logo_path;
 
             $pdf = Pdf::loadView('pdf.user-training-certification', $data);
             $pdf->setPaper('letter', 'landscape');
-            
+
             return $pdf->stream("$title.pdf");
-        } 
-        else 
-        {
+        } else {
             $this->not_found();
         }
     }
@@ -87,8 +144,7 @@ class PDFController extends Controller
         $id = $request->id;
         $user_training = UserTraining::find($id);
 
-        if ($user_training) 
-        {
+        if ($user_training) {
             $this->check_company($user_training);
 
             $title = $this->user->fname . " " . $this->user->lname . " - " . $user_training->training->name;
@@ -100,11 +156,9 @@ class PDFController extends Controller
 
             $pdf = Pdf::loadView('pdf.user-training-exam-sheet', $data);
             $pdf->setPaper('letter', 'landscape');
-            
+
             return $pdf->stream("$title.pdf");
-        } 
-        else 
-        {
+        } else {
             $this->not_found();
         }
     }
@@ -116,9 +170,8 @@ class PDFController extends Controller
     {
         $id = $request->user_form_id;
         $user_form = UserForm::find($id);
-        
-        if ($user_form)
-        {
+
+        if ($user_form) {
             $this->check_company($user_form);
 
             $userFormController = new UserFormController($request);
@@ -127,13 +180,11 @@ class PDFController extends Controller
             $title = $this->user->fname . " " . $this->user->lname . " - " . $user_form->form->name;
             $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
             $data['title'] = $title;
-            
+
             $pdf = Pdf::loadView('pdf.user-form-print', $data);
-            
+
             return $pdf->stream("$title.pdf");
-        }
-        else
-        {
+        } else {
             $this->not_found();
         }
     }
@@ -146,14 +197,13 @@ class PDFController extends Controller
         $pdf_file = Storage::path($pdf_path);
 
         $imagick = new Imagick();
-        
+
         // Définir une haute résolution avant de charger le fichier PDF
-        $imagick->setResolution(600, 600);
+        $imagick->setResolution(150, 150);
         $imagick->readImage($pdf_file);
 
         $images = [];
-        foreach ($imagick as $i => $page) 
-        {
+        foreach ($imagick as $i => $page) {
             // Définir le format et la qualité de l'image sans redimensionner
             $page->setImageFormat('jpg');
             $page->setImageCompression(Imagick::COMPRESSION_JPEG);

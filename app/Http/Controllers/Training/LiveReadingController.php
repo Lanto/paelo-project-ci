@@ -40,20 +40,27 @@ class LiveReadingController extends Controller
         
         if ($category_id)
         {
+            $trainer = Trainer::where('company_id', $this->company->id)->where('user_id', $this->user->id)->first();
             $qb_trainings = Training::select('training.id', 'training.name', 'training.prefix')
                 ->leftJoin('live_readings', 'live_readings.training_id', '=', 'training.id')
-                ->where(function ($query) 
+                ->where(function ($query) use ($trainer)
                 {
-                    $query->where(function ($query) 
+                    $query->where(function ($query) use ($trainer)
                     {
-                        $query->where('live_readings.trainer_id', '=', $this->user->id)
+                        $query->where('live_readings.trainer_id', '=', $trainer->id)
                             ->where('live_readings.completed', 1);
-                    })->orWhere('live_readings.trainer_id', '!=', $this->user->id)
+                    })
+                    ->orWhere('live_readings.trainer_id', '!=', $trainer->id)
                     ->orWhereNull('live_readings.id');
                 })
                 ->where('training.company_id', $this->company->id)
                 ->where('training.active', 1)
-                ->where('training.disable', 0);
+                ->where('training.disable', 0)
+                ->groupBy('training.id')
+                ->groupBy('training.name')
+                ->groupBy('training.prefix')
+                ->orderBy('training.name')
+                ->orderBy('training.prefix');
             switch ($category_id)
             {
                 case 1:
@@ -295,9 +302,9 @@ class LiveReadingController extends Controller
     /**
      * attestation
      */
-    public function attestation(Request $request, $locale)
+    public function attestation(Request $request, $locale, $id=false)
     {
-        $id = $request->id;
+        $id = $request->id ?? $id;
         $live_reading = LiveReading::find($id);
         
         if ($live_reading)
@@ -310,10 +317,10 @@ class LiveReadingController extends Controller
             $users = User::whereIn('id', $trainees)->get();
             $start_date = date('Y-m-d');
             $end_date = null;
-            $trainer = Trainer::where('user_id', $this->user->id)->first();
+            $trainer = Trainer::where('id', $live_reading->trainer_id)->first();
             foreach($users as $user)
             {
-                if ($user->id == $this->user->id)
+                if ($user->id == $trainer->user->id)
                 {
                     continue;
                 }
@@ -345,22 +352,25 @@ class LiveReadingController extends Controller
                 }
             }
 
-            $track_records = TrackRecord::select('track_record.*')
-                            ->leftJoin('user_training', 'user_training.id', '=', 'track_record.user_training_id')
-                            ->where('user_training.user_id', $this->user->id)
-                            ->where('user_training.training_id', $live_reading->training_id)
-                            ->get();
-            $duration = 0;
-            foreach ($track_records as $track_record)
+            if (isset($this->user))
             {
-                $track_record->answer_points = $track_record->id;
-                $track_record->trainee_date = date('Y-m-d');
-                $track_record->save();
-                $duration += $track_record->duration;
+                $track_records = TrackRecord::select('track_record.*')
+                                ->leftJoin('user_training', 'user_training.id', '=', 'track_record.user_training_id')
+                                ->where('user_training.user_id', $this->user->id)
+                                ->where('user_training.training_id', $live_reading->training_id)
+                                ->get();
+                $duration = 0;
+                foreach ($track_records as $track_record)
+                {
+                    $track_record->answer_points = $track_record->id;
+                    $track_record->trainee_date = date('Y-m-d');
+                    $track_record->save();
+                    $duration += $track_record->duration;
+                }
+                $live_reading->duration = $duration;
+                $live_reading->completed = 1;
+                $live_reading->save();
             }
-            $live_reading->duration = $duration;
-            $live_reading->completed = 1;
-            $live_reading->save();
         }
 
         return redirect()->route('training.live-reading.index', [$locale])->with('success_stay', __('message.live_reading_training_queued_assignment'));
@@ -441,6 +451,20 @@ class LiveReadingController extends Controller
         
         $this->check_company($live_reading);
 
+        if ($live_reading->training)
+        {
+            $training = $live_reading->training;
+            $count_tasks = 0;
+            foreach ($training->modules as $module)
+            {
+                $count_tasks += count($module->tasks);
+            }
+            if ($count_tasks == 0)
+            {
+                return redirect()->route('training.live-reading.index', [$locale])->with('warning_stay', __('message.module_task_not_found'));
+            }
+        }
+
         session()->put('live_reading_id', $live_reading->id);
         
         $track_record = $this->get_last_track_record($this->user->id, $live_reading->training_id);
@@ -455,7 +479,33 @@ class LiveReadingController extends Controller
                             ->where('user_training.training_id', $live_reading->training_id)
                             ->sum('duration');
             $live_reading->duration = $duration;
-            // $live_reading->completed = 1;
+            $live_reading->completed = 1;
+
+            $trainees = $this->unserialize($live_reading->trainees);
+            $user_ids = $trainees;
+
+            $user_trainings = UserTraining::select('user_id')
+                                        ->whereIn('user_id', $user_ids)
+                                        ->where('training_id', $live_reading->training_id)
+                                        ->get();
+            $queue_ids = $user_ids;
+            foreach ($user_trainings as $user_training)
+            {
+                if (in_array($user_training->user_id, $queue_ids))
+                {
+                    $key = array_search($user_training->user_id, $queue_ids);
+                    unset($queue_ids[$key]);
+                }
+            }
+            if (count($user_ids) <= 10)
+            {
+                $this->attestation($request, $locale, $live_reading->id);
+            }
+            else
+            {
+                $live_reading->queue = count($queue_ids);
+            }
+
             $live_reading->save();
         }
         return redirect()->route('training.live-reading.index', [$locale]);
