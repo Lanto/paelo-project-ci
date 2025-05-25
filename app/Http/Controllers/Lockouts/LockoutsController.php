@@ -368,15 +368,38 @@ class LockoutsController extends Controller
         }
 
         // Créer l'item
-        $lockout->lockoutItems()->create([
+        $newItem = $lockout->lockoutItems()->create([
             'itemable_type' => $itemableType,
             'itemable_id' => $itemableId,
             'order' => $nextOrder,
         ]);        
 
-        $lockout->lockoutItems()->where('order', '>=', $nextOrder)->where('lockout_items.itemable_id', '!=', $itemableId)->orderBy('order')->get()->each(function ($item) {
-            $item->update(['order' => $item->order + 1]);
-        });
+        // Récupérer tous les items dans l'ordre actuel
+        $items = $lockout->lockoutItems()
+            ->orderBy('order')
+            ->get();
+
+        // Réorganiser les ordres de manière séquentielle
+        $currentOrder = 1;
+        foreach ($items as $item) {
+            if ($item->id !== $newItem->id) {
+                $item->update(['order' => $currentOrder]);
+                $currentOrder++;
+            }
+        }
+
+        // Mettre à jour l'ordre du nouvel item
+        $newItem->update(['order' => $nextOrder]);
+
+        // Décaler les items après la position d'insertion
+        $lockout->lockoutItems()
+            ->where('order', '>=', $nextOrder)
+            ->where('id', '!=', $newItem->id)
+            ->orderBy('order', 'desc')
+            ->get()
+            ->each(function ($item) {
+                $item->update(['order' => $item->order + 1]);
+            });
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans($successMessage))

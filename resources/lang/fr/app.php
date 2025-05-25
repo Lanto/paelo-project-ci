@@ -491,9 +491,4 @@ return [
     'continue' => 'Continuer',
     'are_you_sure_delete_user' => 'Êtes-vous sûr de vouloir supprimer cet utilisateur ?',
     'lockout_management_link' => 'Lier des consignations',
-    'button' => [
-        'title' => [
-            'unlink' => 'Supprimer la liaison'
-        ]
-    ],
 ];

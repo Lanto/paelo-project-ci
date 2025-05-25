@@ -1,4 +1,4 @@
-<table class="table" style="width:100%; font-size:10px; margin-left: 20px; margin-right: 20px;">
+<table class="table" style="width:100%; font-size:10px; margin-left: 20px; margin-right: 20px; border-top: 1px solid #000;">
     <tr>
         <td style="width:33.33%; text-align:left">
             <div>{{ auth()->user()->name }}</div>
