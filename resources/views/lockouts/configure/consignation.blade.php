@@ -73,6 +73,8 @@
                     <tr>
                         <td>{{ $item->order }}</td>
                         <td colspan="9">
+                            
+                    {{-- @dd($item->itemable) --}}
                             {!! $item->itemable->labelFull !!}
                             @if ($item->itemable->image)
                                 <div width="100%" class="text-center">

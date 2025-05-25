@@ -410,11 +410,18 @@ class LockoutsController extends Controller
     {
         $item = $lockout->lockoutItems()->where('lockout_items.itemable_id', '=', $item_id)->first();
 
-        $item->update(['order' => $item->order-1]);
+        // Vérifier si l'item n'est pas déjà en première position
+        if ($item->order > 1) {
+            $item->update(['order' => $item->order - 1]);
 
-        $lockout->lockoutItems()->where('lockout_items.order', '=', $item->order)->where('lockout_items.itemable_id', '!=', $item_id)->get()->each(function ($_item) {
-            $_item->update(['order' => $_item->order+1]);
-        });
+            $lockout->lockoutItems()
+                ->where('lockout_items.order', '=', $item->order)
+                ->where('lockout_items.itemable_id', '!=', $item_id)
+                ->get()
+                ->each(function ($_item) {
+                    $_item->update(['order' => $_item->order + 1]);
+                });
+        }
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans('lockouts.message.move_item_success'))
@@ -505,8 +512,9 @@ class LockoutsController extends Controller
 
     public function destroyNotesDeconsignation($locale, Lockouts $lockout, Notes $note)
     {
-        $lockout->notes()->detach($note->id);
+        $lockout->notesDeconsignation()->detach($note->id);
 
+        // Réorganiser les ordres
         $lockout->notesDeconsignation()->orderBy('order')->get()->each(function ($note, $index) {
             $note->pivot->update(['order' => $index + 1]);
         });
