@@ -91,7 +91,7 @@
                             <i class="bi bi-arrow-left-circle"></i> {{ __('users.back') }}
                         </a>
                         <button type="submit" class="btn btn-success">{{ __('other.save') }}</button>
-                        <a href="{{ route('competency.index',['locale' => app()->getLocale()]) }}" class="btn btn-primary">{{ __('users.request') }}</a>
+                        <a href="{{ route('competencycardrequests.index',['locale' => app()->getLocale()]) }}" class="btn btn-primary">{{ __('users.request') }}</a>
                     </div>
                 </form>
             </div>

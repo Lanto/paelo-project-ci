@@ -8,6 +8,8 @@ use App\Models\User;
 use App\Models\Competency; // assuming you have a Competency model
 use App\Models\CompetencyCard;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CompetencyCardsRequestController extends Controller
 {
@@ -17,12 +19,12 @@ class CompetencyCardsRequestController extends Controller
 
     public function index()
     {
-        //
         $users = User::all();
-        //$competencies = competency::all();
+        $pending_competency_cards = CompetencyCard::where('approved', false)->get();
+        $approved_competency_cards = CompetencyCard::where('approved', true)->get();
         $competencies = CompetencyCard::all();
 
-        return view('management.competency_cards.competency_cards_requests_create', compact('competencies','users'));
+        return view('management.competency_cards.competency_cards_requests_create', compact('competencies','users','pending_competency_cards','approved_competency_cards'));
     }
 
     /**   
@@ -168,11 +170,103 @@ class CompetencyCardsRequestController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy($locale, $id)
     {
-        //
         $competencycards = CompetencyCard::find($id);
         $competencycards->delete();
-        return redirect()->route('competencycardrequests.index');
+        return redirect()->route('competencycardrequests.index', $locale);
+    }
+
+    /**
+     * Download the curriculum file
+     *
+     * @param string $locale
+     * @param int $id
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse|\Illuminate\Http\RedirectResponse
+     */
+    public function download($locale, $id)
+    {
+        try {
+            $competencyCard = CompetencyCard::findOrFail($id);
+            
+            if (!$competencyCard->curriculum) {
+                return redirect()->back()->with('error', __('users.file_not_found'));
+            }
+
+            $filePath = storage_path('app/public/' . $competencyCard->curriculum);
+            
+            if (!file_exists($filePath)) {
+                return redirect()->back()->with('error', __('users.file_not_found'));
+            }
+
+            return response()->download($filePath, basename($competencyCard->curriculum));
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', __('users.download_failed') . ': ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * View the curriculum file without downloading
+     *
+     * @param string $locale
+     * @param int $id
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse|\Illuminate\Http\RedirectResponse
+     */
+    public function view($locale, $id)
+    {
+        try {
+            $competencyCard = CompetencyCard::findOrFail($id);
+            
+            if (!$competencyCard->curriculum) {
+                return redirect()->back()->with('error', __('users.file_not_found'));
+            }
+
+            $filePath = storage_path('app/public/' . $competencyCard->curriculum);
+            
+            if (!file_exists($filePath)) {
+                return redirect()->back()->with('error', __('users.file_not_found'));
+            }
+
+            // Get the file mime type
+            $mimeType = mime_content_type($filePath);
+
+            // For PDFs and images, we can display them directly in the browser
+            if (in_array($mimeType, ['application/pdf', 'image/jpeg', 'image/png', 'image/gif'])) {
+                return response()->file($filePath, [
+                    'Content-Type' => $mimeType,
+                    'Content-Disposition' => 'inline; filename="' . basename($competencyCard->curriculum) . '"'
+                ]);
+            }
+
+            // For other file types (like docx), we'll force download
+            return response()->download($filePath, basename($competencyCard->curriculum));
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', __('users.view_failed') . ': ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Approve a competency card
+     *
+     * @param string $locale
+     * @param int $id
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function approve($locale, $id)
+    {
+        try {
+            $competencyCard = CompetencyCard::findOrFail($id);
+            
+            // Mettre à jour le statut d'approbation
+            $competencyCard->approuved = true;
+            $competencyCard->approved_by = auth()->id(); // Enregistrer l'ID de l'utilisateur qui approuve
+            $competencyCard->save();
+
+            return redirect()->route('competencycardrequests.index', $locale)
+                           ->with('success', 'Competency card has been approved successfully.');
+        } catch (\Exception $e) {
+            return redirect()->back()
+                           ->with('error', 'Failed to approve competency card: ' . $e->getMessage());
+        }
     }
 }

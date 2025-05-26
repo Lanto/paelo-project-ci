@@ -23,4 +23,9 @@ class TrainingService extends Model
     {
         return $this->hasOne(Competency::class, 'id','competency_id');
     }
+
+    public function company(): HasOne
+    {
+        return $this->hasOne(Company::class, 'id','company_id');
+    }
 }

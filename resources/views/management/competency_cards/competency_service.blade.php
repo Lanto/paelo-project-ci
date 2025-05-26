@@ -17,32 +17,69 @@
                 <form method="post" action="{{ route('competencyservice.store',['locale' => app()->getLocale()]) }}" enctype="multipart/form-data">
                     @csrf
                     <div class="mb-3">
-                        <label for="competence" class="form-label" style="color: red;">{{ __('users.competency') }} </label>
-                        <select class="form-select" name="competence" aria-describedby="competenceHelp" style="border-color: red;">
+                        <label for="competence" class="form-label required">{{ __('users.competency') }} <span class="text-danger">*</span></label>
+                        <select class="form-select @error('competence') is-invalid @enderror" name="competence" aria-describedby="competenceHelp">
+                            <option value="">{{ __('other.select') }}</option>
                             @foreach($competencies as $competency)
-                            <option value="{{ $competency->id }}">{{ $competency->name }}</option>
-                            @endforeach
-                        </select>
-                   </div>
-                    <div class="mb-3">
-                        <label for="existingService" class="form-label">{{ __('users.select_formation_exist') }} </label>
-                        <select class="form-select" name="existingService">
-                            <option>Select a service</option>
-                            @foreach($services as $service)
-                            <option value="{{ $service->id }}" {{ $competency->id == $service->id ? 'selected' : '' }}>
-                                {{ $service->name }}
+                            <option value="{{ $competency->id }}" {{ old('competence') == $competency->id ? 'selected' : '' }}>
+                                {{ $competency->name }}
                             </option>
                             @endforeach
                         </select>
+                        @error('competence')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
+
                     <div class="mb-3">
-                        <label for="newService" class="form-label">{{ __('users.service_name') }}</label>
-                        <input type="text" class="form-control" name="newService">
+                        <label class="form-label">{{ __('users.service') }} <span class="text-danger">*</span></label>
+                        <div class="alert alert-info">
+                            {{ __('users.service_help') }}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="existingService" class="form-label">{{ __('users.select_formation_exist') }}</label>
+                            <select class="form-select @error('existingService') is-invalid @enderror" name="existingService" id="existingService" formnovalidate>
+                                <option value="">{{ __('other.select') }}</option>
+                                @foreach($services as $service)
+                                <option value="{{ $service->id }}" {{ old('existingService') == $service->id ? 'selected' : '' }}>
+                                    {{ $service->name }}
+                                </option>
+                                @endforeach
+                            </select>
+                            @error('existingService')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="newService" class="form-label">{{ __('users.service_name') }}</label>
+                            <input type="text" class="form-control @error('newService') is-invalid @enderror" name="newService" id="newService" value="{{ old('newService') }}" placeholder="{{ __('users.service_name') }}" formnovalidate>
+                            @error('newService')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
                     </div>
+
                     <div class="mb-3">
                         <label for="coursePlan" class="form-label">{{ __('users.coursePlan') }}</label>
-                        <input type="file" class="form-control" name="coursePlan">
+                        <input type="file" class="form-control @error('coursePlan') is-invalid @enderror" name="coursePlan" id="coursePlan">
+                        <div class="form-text">{{ __('users.coursePlan_help') }}</div>
+                        @error('coursePlan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
+
+                    @if($errors->any())
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
                     <div class="form-group d-flex justify-content-between">
                         <a href="{{ route('competencyservice.list',['locale' => app()->getLocale()]) }}" class="btn btn-info">
                             <i class="bi bi-arrow-left-circle"></i> {{ __('users.back') }}
@@ -55,5 +92,58 @@
     </section>
 
 </div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const existingServiceSelect = document.getElementById('existingService');
+        const newServiceInput = document.getElementById('newService');
+        const form = document.querySelector('form');
+
+        function updateFields() {
+            const hasExistingService = existingServiceSelect.value.trim() !== '';
+            const hasNewService = newServiceInput.value.trim() !== '';
+
+            // Enable/disable fields based on values
+            if (hasExistingService) {
+                newServiceInput.value = '';
+                newServiceInput.disabled = true;
+            } else {
+                newServiceInput.disabled = false;
+            }
+
+            if (hasNewService) {
+                existingServiceSelect.value = '';
+                existingServiceSelect.disabled = true;
+            } else {
+                existingServiceSelect.disabled = false;
+            }
+        }
+
+        // Prevent form submission if validation fails
+        form.addEventListener('submit', function(e) {
+            const hasExistingService = existingServiceSelect.value.trim() !== '';
+            const hasNewService = newServiceInput.value.trim() !== '';
+
+            if (!hasExistingService && !hasNewService) {
+                e.preventDefault();
+                alert('{{ __("users.select_or_enter_service") }}');
+                return false;
+            }
+
+            if (hasExistingService && hasNewService) {
+                e.preventDefault();
+                alert('{{ __("users.cannot_use_both_services") }}');
+                return false;
+            }
+        });
+
+        // Update fields on change
+        existingServiceSelect.addEventListener('change', updateFields);
+        newServiceInput.addEventListener('input', updateFields);
+
+        // Initial state
+        updateFields();
+    });
+</script>
 
 @endsection

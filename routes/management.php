@@ -217,6 +217,7 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/competency_cards/services/{id}/edit', [CompetencyServiceController::class, 'edit'])->name('competencyservice.edit');
         Route::put('/management/competency_cards/services/{id}', [CompetencyServiceController::class, 'update'])->name('competencyservice.update');
         Route::delete('/management/competency_cards/services/{id}', [CompetencyServiceController::class, 'destroy'])->name('competencyservice.destroy');
+        Route::get('/management/competency_cards/services/{id}/download', [CompetencyServiceController::class, 'download'])->name('competencyservice.download');
     });
 
     // competency_cards_Request
@@ -228,6 +229,9 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/competency_cards/competency_card_requests/{id}/edit', [CompetencyCardsRequestController::class, 'edit'])->name('competencycardrequests.edit');
         Route::put('/management/competency_cards/competency_card_requests/{id}', [CompetencyCardsRequestController::class, 'update'])->name('competencycardrequests.update');
         Route::delete('/management/competency_cards/competency_card_requests/{id}', [CompetencyCardsRequestController::class, 'destroy'])->name('competencycardrequests.destroy');
+        Route::get('/management/competency_cards/competency_card_requests/{id}/download', [CompetencyCardsRequestController::class, 'download'])->name('competencycardrequests.download');
+        Route::get('/management/competency_cards/competency_card_requests/{id}/view', [CompetencyCardsRequestController::class, 'view'])->name('competencycardrequests.view');
+        Route::post('/management/competency_cards/competency_card_requests/{id}/approve', [CompetencyCardsRequestController::class, 'approve'])->name('competencycardrequests.approve');
     });
 
     // competency_cards_Request

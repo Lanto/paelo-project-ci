@@ -90,6 +90,8 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
                 ->name('admin-view.store-company');
             Route::post('/set-active-tab', [AdminViewController::class, 'set_active_tab'])
                 ->name('admin-view.set-active-tab');
+            Route::post('/temporary-profil', [AdminViewController::class, 'store_temporary_profil'])
+                ->name('admin-view.store-temporary-profil');
         });
     });
 });

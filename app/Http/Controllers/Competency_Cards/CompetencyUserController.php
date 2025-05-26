@@ -82,8 +82,8 @@ class CompetencyUserController extends Controller
     public function create()
     {
         $users = User::all();
-        $competencies = Competency::all(); // assuming you have a Competency model
-        $services = TrainingService::all();
+        $competencies = Competency::where('company_id', $this->company->id)->get(); // assuming you have a Competency model
+        $services = TrainingService::where('company_id', $this->company->id)->get();
         return view('management.competency_cards.competency_users', compact('users', 'competencies', 'services'));
     }
 
