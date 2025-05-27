@@ -15,14 +15,21 @@
                         <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($presentiels) }}</b> {{ __('app.items') }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="#" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-choose-procedure-type" id="choose-procedure-type">
-                            <i class="ti ti-eye fs-4"></i>
+                        @if ($is_archive)
+                        <a href="{{ route('presentiel.list', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            <i class="ti ti-arrow-back-up fs-4"></i>
+                            {{ __("app.back") }}
+                        </a>
+                        @else
+                        <a href="{{ route('presentiel.list.archive', [$locale, 1]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            <i class="ti ti-file-zip fs-4"></i>
                             {{ __("app.archived_completed_presentiel_trainings") }}
                         </a>
                         <a href="{{ route('presentiel.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-plus fs-4"></i>
                             {{ __("app.schedule_a_presentiel_training") }}
                         </a>
+                        @endif
                     </div>
                 </div>
                 <div class="{{ $setting->table_div_class }}">
@@ -72,13 +79,15 @@
                                     <i class="ti ti-square-x fs-5 text-danger"></i>
                                     @endif
                                 </td>
-                                <td class="sticky-search-button">
+                                <td class="sticky-search-button table-actions">
                                     <a href="{{ route('presentiel.view', [$locale, $presentiel->id]) }}" class="text-primary view">
                                         <i class="ti ti-eye fs-5"></i>
                                     </a>
+                                    @if (!$is_archive)
                                     <a href="{{ route('presentiel.complete', [$locale, $presentiel->id]) }}" class="text-primary check">
                                         <i class="ti ti-check fs-5 text-success"></i>
                                     </a>
+                                    @endif
                                     <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
                                         <i class="ti ti-trash fs-5 text-danger"></i>
                                     </a>

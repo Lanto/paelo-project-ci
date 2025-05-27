@@ -346,10 +346,12 @@
                     <div class="col-md-12">
                         <div class="form mb-3">
                             <label class="form-label" for="dropzone-documents">{{ __('app.upload_documents') }}</label>
+                            <!--
                             <div class="dropzone" id="dropzone-documents">
                                 <div class="dz-button" type="button">{{ __('app.drag_drop_files_here') }}</div>
                             </div>
                             <br />
+                            -->
                             <input class="form-control" id="documents" name="documents[]" type="file" placeholder="{{ __('app.select_files') }}" multiple />
                         </div>
                     </div>
@@ -401,7 +403,6 @@
                 url: '{{ route("activity.get", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'Activity',
                     duration: 'second',
@@ -434,7 +435,6 @@
                 url: '{{ route("activity-presentiel.get", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'ActivityPresentiel',
                     duration: 'minute',
@@ -462,7 +462,6 @@
                 url: '{{ route("assigned-training.get", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'AssignedTraining'
                 },

@@ -15,20 +15,25 @@ class Presentiel extends Model
     protected $fillable = [
         'company_id',
         'training_id',
+        'cost',
+        'duration',
         'start_date',
         'end_date',
+        'trainees',
+        'trainer_id',
+        'documents',
+        'training_demand_id',
+        'reccuring_calendar',
+        'training_location_id',
         'time_start',
         'time_stop',
-        'trainer_id',
-        'training_location_id',
+        'completed',
+        'followup',
+        'comments',
         'is_grantable',
         'cost_redistribution',
-        'do_not_send_notification_to_trainees',
-        'reccuring_calendar',
-        'do_not_send_notification_to_trainer',
-        'trainees',
-        'documents',
-        'training_demand_id'
+        'training_category_id',
+        'migration_id'
     ];
 
     /**

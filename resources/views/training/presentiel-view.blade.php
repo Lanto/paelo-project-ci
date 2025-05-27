@@ -401,7 +401,6 @@
                 url: '{{ route("activity.get", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'Activity',
                     duration: 'second',
@@ -434,7 +433,6 @@
                 url: '{{ route("activity-presentiel.get", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'ActivityPresentiel',
                     duration: 'minute',
@@ -462,7 +460,6 @@
                 url: '{{ route("assigned-training.get", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'AssignedTraining'
                 },

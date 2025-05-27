@@ -128,4 +128,6 @@ return [
 	"training_demand"=>"Training Demand",
 	"contractors" => "Contractors",
 	"list_of_employees" => "List of Employees of my company",
+	"assign_presentiel" => "Assign an in-person training"
+
 ];

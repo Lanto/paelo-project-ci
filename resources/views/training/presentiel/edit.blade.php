@@ -53,7 +53,7 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-12"><span class="mb-3 badge  bg-primary-subtle text-primary" style="padding: 20px;width: 100%;text-align: left;">
+                        <div class="col-md-12"><span class="mb-3 badge bg-primary-subtle text-primary" style="padding: 20px;width: 100%;text-align: left;">
                                 {{ __('app.timezome_start_stop_time_is_canada_eastern') }}
                             </span>
                         </div>
@@ -77,7 +77,7 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="trainer_id" name="trainer_id" aria-label="{{ __('app.trainer') }}">
+                                <select class="form-select select2" id="trainer_id" name="trainer_id" aria-label="{{ __('app.trainer') }}" required>
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($trainers as $trainer)
                                     <option value="{{ $trainer->id }}" {{ old('trainer_id') ? 'selected' : (isset($presentiel) && $trainer->id == $presentiel->trainer_id ? 'selected' : '') }}>{{ $trainer->fname}} {{ $trainer->lname}} ({{ $trainer->training_institution}}) @if (!$trainer->user_id) [Ext]@endif</option>
@@ -99,14 +99,17 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-12">
-                            <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="trainees" name="trainees[]" aria-label="{{ __('app.trainees') }}" multiple>
+                        <div class="col-md-12 mt-3">
+                            <div class="form-label">
+                                <label>{{ __('app.trainees') }} : </label>
+                            </div>
+                            <div class="form-floating mb-3">
+                                <select class="form-select select2" id="trainees" name="trainees[]" aria-label="{{ __('app.trainees') }}" multiple disabled>
+                                    <!-- <option>{{ __('app.select') }} {{ __('app.trainees') }} ...</option> -->
                                     @foreach ($trainees as $trainee)
-                                    <option value="{{ $trainee->id }}" {{ (old('trainees') && in_array($trainee->id, old('trainees'))) || (isset($presentiel) && in_array($trainee->id, $presentiel->trainees ?? [])) ? 'selected' : '' }}>{{ $trainee->fname}} {{ $trainee->lname}}</option>
+                                    <option value="{{ $trainee->id }}">[{{ $trainee->ref}}] {{ $trainee->fname}} {{ $trainee->lname}}</option>
                                     @endforeach
                                 </select>
-                                <label for="trainees">{{ __('app.trainees') }}</label>
                             </div>
                         </div>
                     </div>
@@ -136,12 +139,43 @@
                             </div>
                         </div>
                         <div class="col-md-4">
-
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="show_to_calendar" name="show_to_calendar" value="1" placeholder="{!! __('app.dont_show_to_calendar') !!}" {{ old('show_to_calendar') ? 'checked' : (isset($presentiel) && $presentiel->show_to_calendar ? 'checked' : '') }}>
+                                <label class="form-check-label" for="show_to_calendar">{!! __('app.dont_show_to_calendar') !!}</label>
+                            </div>
                         </div>
                         <div class="col-md-4">
                             <div class="form-check mb-3">
                                 <input type="checkbox" class="form-check-input" id="do_not_send_notification_to_trainer" name="do_not_send_notification_to_trainer" value="1" placeholder="{!! __('app.do_not_send_notification_to_trainer') !!}" {{ old('do_not_send_notification_to_trainer') ? 'checked' : (isset($presentiel) && $presentiel->do_not_send_notification_to_trainer ? 'checked' : '') }}>
                                 <label class="form-check-label" for="do_not_send_notification_to_trainer">{!! __('app.do_not_send_notification_to_trainer') !!}</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row show_in_reccuring_calendar">
+                        <div class="col-md-12"><span class="mb-3 badge bg-primary-subtle text-primary" style="padding: 20px;width: 100%;text-align: left;">
+                                {{ __('app.text_show_in_recurring_calendar') }}
+                            </span>
+                        </div>
+                    </div>
+                    <div class="row show_in_reccuring_calendar">
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" id="interval" name="interval" aria-label="{{ __('app.interval') }}">
+                                    @foreach ($intervals as $key => $val)
+                                    <option value="{{ $key }}" {{ $key == old('interval') ? 'selected' : '' }}>{{ $val }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="interval">{{ __('app.interval') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" id="duration" name="duration" aria-label="{{ __('app.duration') }}">
+                                    @foreach ($durations as $key => $val)
+                                    <option value="{{ $key }}" {{ $key == old('duration') ? 'selected' : '' }}>{{ $val }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="duration">{{ __('app.duration') }}</label>
                             </div>
                         </div>
                     </div>
@@ -165,6 +199,33 @@
 
 <script type="text/javascript">
     // Dropzone.autoDiscover = false;
+    $(function() {
+        $("#training_id").change(function() {
+            var training_id = $(this).val();
+            if (training_id) {
+                $("#trainees").removeAttr("disabled");
+            } else {
+                $("#trainees").attr("disabled", true);
+            }
+        });
+
+        $("#start_date").change(function() {
+            var start_date = $(this).val();
+            var end_date = $("#end_date").val();
+            if (start_date && !end_date) {
+                $("#end_date").val(start_date);
+            }
+        });
+
+        $("#reccuring_calendar").change(function() {
+            var is_checked = $(this).is(':checked');
+            if (is_checked) {
+                $(".show_in_reccuring_calendar").show();
+            } else {
+                $(".show_in_reccuring_calendar").hide();
+            }
+        }).change();
+    });
 </script>
 
 @endsection

@@ -383,6 +383,8 @@
                 $("#max_attendancy").removeAttr("disabled");
                 $("#requires_theory").removeAttr("disabled");
                 $("#requires_practice").removeAttr("disabled");
+                $("#requires_theory").attr("required", true);
+                $("#requires_practice").attr("required", true);
 
                 $("#threshold").attr("disabled", true);
                 $("#randomize").attr("disabled", true);
@@ -390,10 +392,13 @@
                 $("#paid").attr("disabled", true);
                 $("#self_assign").attr("disabled", true);
                 $("#contractor_assign").attr("disabled", true);
+                $("#task_video_restrict_fstforward").attr("disabled", true);
             } else {
                 $("#max_attendancy").attr("disabled", true);
                 $("#requires_theory").attr("disabled", true);
                 $("#requires_practice").attr("disabled", true);
+                $("#requires_theory").removeAttr("required");
+                $("#requires_practice").removeAttr("required");
 
                 $("#threshold").removeAttr("disabled");
                 $("#randomize").removeAttr("disabled");
@@ -401,6 +406,7 @@
                 $("#paid").removeAttr("disabled");
                 $("#self_assign").removeAttr("disabled");
                 $("#contractor_assign").removeAttr("disabled");
+                $("#task_video_restrict_fstforward").removeAttr("disabled");
             }
 
             if (platform_id == 5) {
@@ -412,8 +418,12 @@
                 $("#contractor_assign").attr("disabled", true);
 
                 $("#refresh").attr("disabled", true);
+
+                $("#task_video_restrict_fstforward").attr("disabled", true);
             } else {
                 $("#refresh").removeAttr("disabled");
+                
+                $("#task_video_restrict_fstforward").removeAttr("disabled");
             }
 
             if (platform_id == 1) {
@@ -439,6 +449,24 @@
                 $("#duration_th").attr("disabled", true);
                 $("#needs_exam_th").attr("disabled", true);
             }
+
+            var platform_id = $("#platform_id").val();
+            if (platform_id == 2)
+            {
+                if (requires_theory != "")
+                {
+                    $("#requires_practice").removeAttr("required");
+                }
+                else
+                {
+                    $("#requires_practice").attr("required", true);
+                }
+            }
+            else 
+            {
+                $("#requires_theory").removeAttr("required");
+                $("#requires_practice").removeAttr("required");
+            }
         }).change();
 
         $("#requires_practice").change(function() {
@@ -449,6 +477,24 @@
             } else {
                 $("#duration_pr").attr("disabled", true);
                 $("#needs_exam_pr").attr("disabled", true);
+            }
+
+            var platform_id = $("#platform_id").val();
+            if (platform_id == 2)
+            {
+                if (requires_practice != "")
+                {
+                    $("#requires_theory").removeAttr("required");
+                }
+                else
+                {
+                    $("#requires_theory").attr("required", true);
+                }
+            }
+            else 
+            {
+                $("#requires_theory").removeAttr("required");
+                $("#requires_practice").removeAttr("required");
             }
         }).change();
     });

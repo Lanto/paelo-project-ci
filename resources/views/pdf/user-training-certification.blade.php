@@ -1,11 +1,24 @@
 @extends('layouts.app-pdf')
 @section('title', $title)
 @section('content')
-<h1 class="uppercase-text">{{ __('pdf.proof_of_success') }} "Certification"</h1>
-<p class="uppercase-text">{{ __('pdf.awarded_to') }}</p>
-<hr />
-<h1 class="uppercase-text">{{ $user->fname . " " . $user->lname }}</h1>
-<hr />
-<p class="uppercase-text">{{ __('pdf.has_satisfied_the_theoretical_course_requirements') }}</p>
-<p>{{ $training->prefix . ' Rev.' . $training->rev . ' ' . $training->name }}</p>
+<div class="certificate-wrapper">
+    <h1 class="title" style="font-size: 50px;">{{ __('pdf.Certificate') }}</h1>
+    <p class="subtitle" >{{ __('pdf.We_hereby_certify_that') }}</p>
+    <div class="recipient">
+        <h2>{{ $user->fname }} {{ $user->lname }}</h2>
+    </div>
+   
+    <p class="description" style="text-transform: lowercase;">{{ __('pdf.has_successfully') }}</p>
+    <p class="training" style="font-size: 15px;font-weight: bold;">{{ $training->prefix }} Rev.{{ $training->rev }} {{ $training->name }}</p>
+    @if (!empty($logo_path) && file_exists($logo_path))
+    <img class="uppercase-image_cert" src="{{ $logo_path }}" alt="Logo entreprise" style="width: 200px;" />
+    @endif
+
+
+    <p class="date">Date:  {{ now()->format('d M Y') }}</p>
+    
+
+ 
+</div>
+
 @endsection

@@ -57,18 +57,29 @@ class AppController extends Controller
 
         foreach ($user_training->track_records as $i => $track_record)
         {
-            if (!$track_record->answer_points)
+            if ($user_training->training->category_id == 2)
             {
-                $track_record->answer_points = -1;
+                if ($track_record->trainee == 0)
+                {
+                    $completed = false;
+                    break;
+                }
+            }
+            else
+            {
+                if (!$track_record->answer_points)
+                {
+                    $track_record->answer_points = -1;
+                }
+                if ($track_record->answer_points == -1)
+                {
+                    $completed = false;
+                    break;
+                }
             }
             if ($i == 0)
             {
                 $timestamp = $track_record->last_stop;
-            }
-            if ($track_record->answer_points == -1)
-            {
-                $completed = false;
-                break;
             }
             if ($timestamp < $track_record->last_stop)
             {
@@ -89,34 +100,37 @@ class AppController extends Controller
      */
     public static function save_training($user_training, $assigned_training, $user_id, $date)
     {
-        if ($user_training->training->result == 1)
+        if ($user_training)
         {
-            $user_training->attestation = 1;
-            $user_training->attest_assigner = $user_id;
-            $user_training->attest_date = $date;
-
-            if ($assigned_training)
+            if ($user_training->training->result == 1)
             {
-                $assigned_training->attest_date = $date;
-            }
-        }
-        if ($user_training->training->result == 2)
-        {
-            $user_training->certification = 1;
-            $user_training->cert_assigner = $user_id;
-            $user_training->cert_date = $date;
+                $user_training->attestation = $user_training->attestation + 1;
+                $user_training->attest_assigner = $user_id;
+                $user_training->attest_date = $date;
 
-            if ($assigned_training)
-            {
-                $assigned_training->cert_date = $date;
+                if ($assigned_training)
+                {
+                    $assigned_training->attest_date = $date;
+                }
             }
+            if ($user_training->training->result == 2)
+            {
+                $user_training->certification = $user_training->attestation + 1;
+                $user_training->cert_assigner = $user_id;
+                $user_training->cert_date = $date;
+
+                if ($assigned_training)
+                {
+                    $assigned_training->cert_date = $date;
+                }
+            }
+            if ($user_training->training->disable)
+            {
+                $user_training->active = 0;
+            }
+            $user_training->progress = 100;
+            $user_training->save();
         }
-        if ($user_training->training->disable)
-        {
-            $user_training->active = 0;
-        }
-        $user_training->progress = 100;
-        $user_training->save();
 
         if ($assigned_training)
         {

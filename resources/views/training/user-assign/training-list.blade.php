@@ -127,8 +127,22 @@
                             @endif
                             @endif
                         </td>
-                        <td>{{ $user_training->attestation ? $user_training->attest_date : '' }}</td>
-                        <td>{{ $user_training->certification ? $user_training->cert_date : '' }}</td>
+                        <td>
+                            <div class="text-center">
+                            @for ($i = 0; $i < $user_training->attestation; $i++)
+                                <i class="ti ti-star fs-5"></i>
+                            @endfor
+                            </div>
+                            {{ $user_training->attestation ? $user_training->attest_date : '' }}
+                        </td>
+                        <td>
+                            <div class="text-center">
+                            @for ($i = 0; $i < $user_training->certification; $i++)
+                                <i class="ti ti-circle-check fs-5"></i>
+                            @endfor
+                            </div>
+                            {{ $user_training->certification ? $user_training->cert_date : '' }}
+                        </td>
                         <td>{{ $user_training->training->department->name }}</td>
                         <td>{{ $user_training->training->subdepartment->name }}</td>
                         <td>{{ $user_training->training->prefix }}</td>
@@ -304,7 +318,6 @@
                 url: '{{ route("user-training.get-full", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'UserTraining'
                 },
@@ -312,9 +325,7 @@
                 success: function(user_training) {
                     if (user_training) {
                         $("#user_training_id").val(user_training.id);
-                        if (user_training.assigned_date) {
-                            $("#user_training_assigned_date").val(user_training.assigned_date);
-                        }
+                        $("#user_training_assigned_date").val("{{ date('Y-m-d') }}");
                         if (user_training.due_date) {
                             $("#user_training_due_date").val(user_training.due_date);
                         }
@@ -344,7 +355,6 @@
                 url: '{{ route("user-training.get-full", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'UserTraining'
                 },
@@ -375,7 +385,6 @@
                 url: '{{ route("user-training.get-full", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'UserTraining'
                 },

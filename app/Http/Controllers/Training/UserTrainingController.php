@@ -1155,8 +1155,15 @@ class UserTrainingController extends Controller
 
         if ($user_training) 
         {
-            $user_training->assigned_date = $assigned_date;
-            $user_training->due_date = $due_date;
+            $training = $user_training->training;
+            $user = $user_training->user;
+            $start_date = $assigned_date;
+            $end_date = $due_date;
+            $trainer = Trainer::where('company_id', $this->company->id)->where('user_id', $this->user->id)->first();
+            $data_user_training = [];
+            list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training);
+            
+            $user_training->reassigned = 1;
             $user_training->save();
 
             dispatch(new TrainingEmailJob('renewal_training', $user_training->user,  $user_training));

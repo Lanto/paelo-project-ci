@@ -42,9 +42,11 @@
                 </td>
                 <td>{{ $track_record->last_stop_date }}</td>
                 <td class="text-center">
+                    @if (!$is_completed)
                     <a href="{{ route('track-record.read', [$locale, $track_record->id]) }}">
                         <i class="ti ti-player-play fs-6 text-primary"></i>
                     </a>
+                    @endif
                 </td>
             </tr>
             @endforeach

@@ -55,7 +55,9 @@
                                 <th class="table-reference"></th>
                                 <th>{{ __("app.name") }}</th>
                                 @if ($training->category_id != 2)
+                                @if ($training->category_id != 3)
                                 <th>{{ __("app.type") }}</th>
+                                @endif
                                 @endif
                                 <th class="table-actions">{{ __("app.actions") }}</th>
                             </tr>
@@ -76,7 +78,9 @@
                                 <td class="table-reference drag-handle" style="cursor: move;"><i class="ti ti-arrows-up-down fs-5"></i></td>
                                 <td>{{ $module->name }}</td>
                                 @if ($training->category_id != 2)
+                                @if ($training->category_id != 3)
                                 <td>{{ __('app.' . $module->type) }}</td>
+                                @endif
                                 @endif
                                 <td class="table-actions">
                                     @if ($count_task)
@@ -187,6 +191,7 @@
                         </div>
                     </div>
                     @if ($training->category_id != 2)
+                    @if ($training->category_id != 3)
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
@@ -207,6 +212,7 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                     @endif
                 </div>
                 <hr />
@@ -321,7 +327,6 @@
                 url: '{{ route("module.get", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'Module'
                 },

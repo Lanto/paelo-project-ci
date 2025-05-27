@@ -217,7 +217,6 @@
                     url: '{{ route("admin.training-details", [$locale]) }}',
                     type: 'GET',
                     data: {
-                        _token: '{{ csrf_token() }}',
                         id: presentiel_id
                     },
                     dataType: 'html',

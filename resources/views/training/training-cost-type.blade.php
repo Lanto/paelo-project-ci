@@ -115,7 +115,6 @@
                 url: '{{ route("training-cost-type.get", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id,
                     model: 'TrainingCostType'
                 },

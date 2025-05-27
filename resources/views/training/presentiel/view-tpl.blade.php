@@ -1,29 +1,38 @@
 @php $is_modal = $is_modal ?? false; @endphp
+<style>
+    .presentiel-edit-field
+    {
+        display: none;
+    }
+</style>
 <div class="card">
-    <div class="card-header text-bg-primary">
-        <div class="row mb-0">
-            <div class="col-md-6">
-                <h5 class="text-white">{{ __('app.training_details') }}</h5>
-            </div>
-            <div class="col-md-6 text-end">
-                @if (!$is_modal)
-                <a href="{{ route('presentiel.view', [$locale, $presentiel->id]) }}" class="text-white view">
-                    <i class="ti ti-eye fs-5"></i>
-                </a>
-                <a href="" class="text-white edit">
-                    <i class="ti ti-pencil fs-5"></i>
-                </a>
-                <a href="" class="text-white cancel">
-                    <i class="ti ti-circle-letter-x fs-5"></i>
-                </a>
-                <a href="" class="text-white save">
-                    <i class="ti ti-device-floppy fs-5"></i>
-                </a>
-                @endif
+    <form class="form-horizontal" method="POST" action="{{ route('presentiel.store', [$locale]) }}">
+        @csrf
+        <input type="hidden" name="presentiel_id" value="{{ $presentiel->id }}" />
+        <div class="card-header text-bg-primary">
+            <div class="row mb-0">
+                <div class="col-md-6">
+                    <h5 class="text-white">{{ __('app.training_details') }}</h5>
+                </div>
+                <div class="col-md-6 text-end">
+                    @if (!$is_modal)
+                    <a href="javascript:void(0)" class="text-white presentiel-view ms-2" title="{{ __('app.view') }}" data-bs-toggle="tooltip">
+                        <i class="ti ti-eye fs-5"></i>
+                    </a>
+                    <a href="javascript:void(0)" class="text-white presentiel-edit ms-2" title="{{ __('app.edit') }}" data-bs-toggle="tooltip">
+                        <i class="ti ti-pencil fs-5"></i>
+                    </a>
+                    <a href="javascript:void(0)" class="text-white presentiel-cancel ms-2" title="{{ __('app.cancel') }}" data-bs-toggle="tooltip">
+                        <i class="ti ti-circle-letter-x fs-5"></i>
+                    </a>
+                    <button type="submit" class="text-white presentiel-save ms-2" title="{{ __('app.save') }}" data-bs-toggle="tooltip" style="all: unset; cursor: pointer;">
+                        <i class="ti ti-device-floppy fs-5"></i>
+                    </button>
+                    @endif
+                </div>
             </div>
         </div>
-    </div>
-    <form class="form-horizontal">
+    
         <div class="form-body">
             <div class="card-body">
                 <div class="row">
@@ -38,12 +47,19 @@
                     <div class="col-md-6">
 
                     </div>
-
                     <div class="col-md-6">
                         <div class="form-group row">
                             <label class="form-label text-end col-md-5">{{ __('app.trainer') }} :</label>
                             <div class="col-md-7">
-                                <p class="form-control-static">{{ $presentiel->trainer->fname }} {{ $presentiel->trainer->lname }}</p>
+                                <p class="presentiel-view-field form-control-static">{{ $presentiel->trainer->fname }} {{ $presentiel->trainer->lname }}</p>
+                                <p class="presentiel-edit-field">
+                                    <select class="form-select select2" id="trainer_id" name="trainer_id" aria-label="{{ __('app.trainer') }}" required>
+                                        <option value="">{{ __('app.select') }} ...</option>
+                                        @foreach ($trainers as $trainer)
+                                        <option value="{{ $trainer->id }}" {{ $trainer->id == $presentiel->trainer_id ? 'selected' : '' }}>{{ $trainer->fname}} {{ $trainer->lname}} ({{ $trainer->training_institution}}) @if (!$trainer->user_id) [Ext]@endif</option>
+                                        @endforeach
+                                    </select>
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -51,7 +67,15 @@
                         <div class="form-group row">
                             <label class="form-label text-end col-md-5">{{ __('app.training_location') }} :</label>
                             <div class="col-md-7">
-                                <p class="form-control-static">{{ $presentiel->training_location->name }}</p>
+                                <p class="presentiel-view-field form-control-static">{{ $presentiel->training_location->name }}</p>
+                                <p class="presentiel-edit-field">
+                                    <select class="form-select select2" id="training_location_id" name="training_location_id" aria-label="{{ __('app.training_location') }}">
+                                        <option value="">{{ __('app.select') }} ...</option>
+                                        @foreach ($training_locations as $training_location)
+                                        <option value="{{ $training_location->id }}" {{ $training_location->id == $presentiel->training_location_id ? 'selected' : '' }}>{{ $training_location->name}}</option>
+                                        @endforeach
+                                    </select>
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -79,11 +103,16 @@
                                 </div>
                             </div>
                         </div>
+                    </div>
 
+                    <div class="col-md-6">
                         <div class="form-group row">
                             <label class="form-label text-end col-md-5">{{ __('app.duration') }} (H:m) :</label>
                             <div class="col-md-7">
-                                <p class="form-control-static">{{ $presentiel->duration }}</p>
+                                <p class="presentiel-view-field form-control-static">{{ $presentiel->duration }}</p>
+                                <p class="presentiel-edit-field">
+                                    <input type="time" class="form-control" id="duration" name="duration" value="{{ $presentiel->duration }}" placeholder="{{ __('app.duration') }}" />
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -92,7 +121,10 @@
                         <div class="form-group row">
                             <label class="form-label text-end col-md-5">{{ __('app.assignment_date') }} :</label>
                             <div class="col-md-7">
-                                <p class="form-control-static">{{ $presentiel->start_date }}</p>
+                                <p class="presentiel-view-field form-control-static">{{ $presentiel->start_date }}</p>
+                                <p class="presentiel-edit-field">
+                                    <input type="date" class="form-control @error('start_date') is-invalid @enderror" id="start_date" name="start_date" value="{{ old('start_date') ? : (isset($presentiel) ? $presentiel->start_date : '') }}" placeholder="{{ __('app.assignment_date') }}" required />
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -100,7 +132,10 @@
                         <div class="form-group row">
                             <label class="form-label text-end col-md-5">{{ __('app.due_date') }} :</label>
                             <div class="col-md-7">
-                                <p class="form-control-static">{{ $presentiel->end_date }}</p>
+                                <p class="presentiel-view-field form-control-static">{{ $presentiel->end_date }}</p>
+                                <p class="presentiel-edit-field">
+                                    <input type="date" class="form-control @error('end_date') is-invalid @enderror" id="end_date" name="end_date" value="{{ old('end_date') ? : (isset($presentiel) ? $presentiel->end_date : '') }}" placeholder="{{ __('app.due_date') }}" required />
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -109,7 +144,10 @@
                         <div class="form-group row">
                             <label class="form-label text-end col-md-5">{{ __('app.start_time') }} :</label>
                             <div class="col-md-7">
-                                <p class="form-control-static">{{ $presentiel->time_start }}</p>
+                                <p class="presentiel-view-field form-control-static">{{ $presentiel->time_start }}</p>
+                                <p class="presentiel-edit-field">
+                                    <input type="time" class="form-control @error('time_start') is-invalid @enderror" id="time_start" name="time_start" value="{{ old('time_start') ? : (isset($presentiel) ? $presentiel->time_start : '') }}" placeholder="{{ __('app.start_time') }}" />
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -117,7 +155,10 @@
                         <div class="form-group row">
                             <label class="form-label text-end col-md-5">{{ __('app.stop_time') }} :</label>
                             <div class="col-md-7">
-                                <p class="form-control-static">{{ $presentiel->time_stop }}</p>
+                                <p class="presentiel-view-field form-control-static">{{ $presentiel->time_stop }}</p>
+                                <p class="presentiel-edit-field">
+                                    <input type="time" class="form-control @error('time_stop') is-invalid @enderror" id="time_stop" name="time_stop" value="{{ old('time_stop') ? : (isset($presentiel) ? $presentiel->time_stop : '') }}" placeholder="{{ __('app.stop_time') }}" />
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -153,12 +194,15 @@
                         <div class="form-group row">
                             <label class="form-label text-end col-md-5">{{ __('app.completed_follow_up_actions') }} :</label>
                             <div class="col-md-7">
-                                <p class="form-control-static">
+                                <p class="presentiel-view-field form-control-static">
                                     @if ($presentiel->followup)
                                     <i class="ti ti-square-check fs-5 text-success"></i>
                                     @else
                                     <i class="ti ti-square-x fs-5 text-danger"></i>
                                     @endif
+                                </p>
+                                <p class="presentiel-edit-field">
+                                    <input type="checkbox" class="form-check-input" id="followup" name="followup" value="1" placeholder="{{ __('app.completed_follow_up_actions') }}" {{ $presentiel->followup ? 'checked' : '' }}/>
                                 </p>
                             </div>
                         </div>
@@ -170,16 +214,28 @@
                         <div class="form-group row">
                             <label class="form-label text-end col-md-5">{{ __('app.comments_notes') }} :</label>
                             <div class="col-md-7">
-                                <p class="form-control-static">{{ $presentiel->comments }}</p>
+                                <p class="presentiel-view-field form-control-static">{{ $presentiel->comments }}</p>
+                                <p class="presentiel-edit-field">
+                                    <textarea class="form-control" id="comments" name="comments" placeholder="{{ __('app.comments_notes') }}">{{ old('comments') ? : (isset($presentiel) ? $presentiel->comments : '') }}</textarea>
+                                </p>
                             </div>
                         </div>
                     </div>
                     @endif
                     <div class="col-md-6">
                         <div class="form-group row">
+                            @php
+                            $now_attendancy = count($assigned_training);
+                            $max_attendancy = $presentiel->training->max_attendancy;
+                            @endphp
                             <label class="form-label text-end col-md-5">{{ __('app.max_attendancy') }} :</label>
                             <div class="col-md-7">
-                                <p class="form-control-static">{{ $presentiel->training->max_attendancy }}</p>
+                                <p class="presentiel-view-field form-control-static {{ $now_attendancy <= $max_attendancy ? 'text-success' : 'text-danger' }}">
+                                    {{ $now_attendancy }} / {{ $max_attendancy }}
+                                </p>
+                                <p class="presentiel-edit-field">
+                                    <input type="number" class="form-control" id="max_attendancy" name="max_attendancy" value="{{ old('max_attendancy') ? : (isset($presentiel) ? $presentiel->training_id : '') }}" placeholder="{{ __('app.max_attendancy') }}" required/>
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -239,7 +295,7 @@
                         <div class="row">
                             <div class="col-md-12">
                                 @if (!$is_modal)
-                                <a href="#" class="text-primary edit form-activity-edit" data-id="{{ $activity->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-activity" id="modal-dialog-activity">
+                                <a href="#" class="text-primary edit form-activity-edit" data-id="{{ $activity->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-activity">
                                     <i class="ti ti-edit fs-5"></i>
                                 </a>
                                 <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
@@ -262,9 +318,11 @@
                     $message_warning = "";
                     @endphp
                     <td class="table-actions sticky-search-button">
+                        @if ($activity_presentiel->status != 'Completed')
                         <a href="{{ route('activity-presentiel.done', [$locale, $activity_presentiel->id]) }}" class="text-success edit form-activity-presentiel-edit">
                             <i class="ti ti-check fs-5"></i>
                         </a>
+                        @endif
                         <a href="#" class="text-primary edit form-activity-presentiel-edit" data-id="{{ $activity_presentiel->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-activity-presentiel" id="modal-dialog-activity-presentiel-edit">
                             <i class="ti ti-edit fs-5"></i>
                         </a>
@@ -330,7 +388,7 @@
                         <i class="ti ti-circle-x fs-5 text-danger"></i>
                         @endif
                     </td>
-                    <td>{{ $assign_training->user->employe_category->name }}</td>
+                    <td>{{ $assign_training->user->employe_category->name ?? '' }}</td>
                     @endif
                     <td>0</td>
                     @if (!$is_modal)
@@ -422,7 +480,7 @@
     <div id="modal-dialog-training-cost-add" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-training-cost-add-label" aria-hidden="true">
         <div class="modal-dialog modal-dialog-scrollable modal-lg">
             <div class="modal-content">
-                <div class="modal-header modal-colored-header bg-primary text-white">
+                <div class="modal-header modal-colored-header bg-primary text-wdata-bs-toggle="tooltip"hite">
                     <h4 class="modal-title text-white">
                         {{ __('message.add_training_cost') }} : {{ $presentiel->training->name }}
                     </h4>
@@ -455,7 +513,6 @@
                 url: '{{ route("training-cost.list", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     presentiel_id: id
                 },
                 dataType: 'html',
@@ -470,7 +527,6 @@
                 url: '{{ route("training-cost.add", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     presentiel_id: id
                 },
                 dataType: 'html',
@@ -478,6 +534,48 @@
                     $("#modal-body-content-training-cost-add").html(response);
                 }
             });
+        });
+
+        $(".presentiel-edit").show();
+        $(".presentiel-view").hide();
+        $(".presentiel-cancel").hide();
+        $(".presentiel-save").hide();
+
+        $(".presentiel-edit").click(function() {
+            $(".presentiel-edit").hide();
+            $(".presentiel-view").show();
+            $(".presentiel-cancel").show();
+            $(".presentiel-save").show();
+
+            $(".presentiel-edit-field").show();
+            $(".presentiel-view-field").hide();
+        });
+
+        $(".presentiel-view").click(function() {
+            $(".presentiel-edit").show();
+            $(".presentiel-view").hide();
+            $(".presentiel-cancel").hide();
+            $(".presentiel-save").hide();
+
+            $(".presentiel-edit-field").hide();
+            $(".presentiel-view-field").show();
+        });
+
+        $(".presentiel-cancel").click(function() {
+            $("#trainer_id").val("{{ $presentiel->trainer_id }}").trigger('change');
+            $("#training_location_id").val("{{ $presentiel->training_location_id }}").trigger('change');
+            $("#duration").val("{{ $presentiel->duration }}");
+            $("#start_date").val("{{ $presentiel->start_date }}");
+            $("#end_date").val("{{ $presentiel->end_date }}");
+            $("#time_start").val("{{ $presentiel->time_start }}");
+            $("#time_stop").val("{{ $presentiel->time_stop }}");
+            if ("{{ $presentiel->followup }}" == "1") {
+                $("#followup").prop("checked", true);
+            } else {
+                $("#followup").prop("checked", false);
+            }
+            $("#comments").html("{{ $presentiel->comments }}");
+            $("#max_attendancy").val("{{ $presentiel->training_id }}");
         });
     });
 </script>

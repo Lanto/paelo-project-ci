@@ -110,7 +110,7 @@
                             <i class="ti ti-eye fs-4"></i>
                             {{ __("app.view_authorization_levels") }}
                         </a>
-                        <a href="{{ route('training-demand.list-closed', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                        <a href="{{ route('training-demand.list-closed', [$locale, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-browser-x fs-4"></i>
                             {{ __("app.see_all_closed_demand") }}
                         </a>
@@ -390,7 +390,6 @@
                 url: '{{ route("training-demand.view", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id
                 },
                 dataType: 'html',
@@ -406,7 +405,6 @@
                 url: '{{ route("training-demand.edit", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     id: id
                 },
                 dataType: 'html',

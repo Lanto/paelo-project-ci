@@ -144,7 +144,6 @@
                 url: '{{ route("training.log-list", [$locale]) }}',
                 type: 'GET',
                 data: {
-                    _token: '{{ csrf_token() }}',
                     training_id: id
                 },
                 dataType: 'html',

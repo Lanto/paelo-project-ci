@@ -43,6 +43,10 @@ class ModuleController extends Controller
         }
         else
         {
+            if (!isset($data['type']) || (isset($data['type']) && $data['type']))
+            {
+                $data['type'] = 'Theory / Exercises';
+            }
             $module = Module::create($data);
             $module->trainings()->attach([$training_id]);
         }
