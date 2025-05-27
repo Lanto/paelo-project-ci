@@ -40,7 +40,7 @@ return [
     "last_login" => "Dernière connexion",
     "create_users" => "Créer des utilisateurs",
     "back" => "Retour",
-    "company" => "Compagnies",
+    "company" => "Entreprise",
     "generate_username_password_matricule" => "Générer un nom d'utilisateur, un mot de passe et un matricule",
     "manually_matricule" => "Saisir manuellement le numéro de matricule",
     "emergency_contact" => "Contact d'urgence",
@@ -58,18 +58,27 @@ return [
     "show" => "Montrer",
     "section" => "Section",
     "competency" => "Compétence",
-    "competency_card" => " Carte de Compétence",
+    "competency_card" => "Carte de compétence",
     "prefix" => "Prefix",
-    "service" => "Sérvice",
+    "service" => "Service de Formation",
+    "service_help" => "Veuillez soit sélectionner un service existant, soit saisir un nouveau. Vous ne pouvez pas faire les deux.",
+    "cannot_use_both_services" => "Vous ne pouvez pas sélectionner un service existant et en créer un nouveau en même temps.",
+    "select_or_enter_service" => "Veuillez soit sélectionner un service existant, soit en créer un nouveau",
+    "invalid_service" => "Le service sélectionné est invalide",
+    "service_must_be_text" => "Le nom du service doit être du texte",
+    "service_name_too_long" => "Le nom du service ne peut pas dépasser 255 caractères",
+    "invalid_file_type" => "Le plan de cours doit être un fichier de type : pdf, docx, jpg, jpeg, png",
+    "file_too_large" => "Le plan de cours ne peut pas dépasser 2MB",
     "Date_of_issue" => "Date d/'émission",
     "Validity_in_years" => "Validité en année",
     "download_certificate" => "Télécharger le certificat",
     "declaration"=>"Je déclare que les renseignements que j'ai fournis sont vrais, exacts et complets et que la carte de compétence jointe est effectivement valide ",
     "request"=>"Demande de nouvelle carte de compétence",
     "required" => "Champs requis",
-    "select_formation_exist" => "Sélectionnez un service de formation existant",
-    "service_name" =>"Ou écrivez le nom du nouveau service de formation s'il n'existe pas encore",
-    "coursePlan" => "Plan de secours",
+    "select_formation_exist" => "Sélectionner une formation existante",
+    "service_name" => "Nom du service",
+    "coursePlan" => "Plan de cours",
+    "coursePlan_help" => "Téléchargez un plan de cours (PDF, DOCX, JPG, JPEG ou PNG, max 2MB)",
     "list_of_all_competency" => "Liste de toutes les compétences",
     "list_of_all_approved_training_service" => " Liste de tous les services de formation agréés",
     "list_of_all_employee_and_competencies" => "Liste de tous les employés et de leurs compétences",
@@ -122,6 +131,9 @@ return [
     "enable" => "Activer",
     "disable" => "Désactiver",
     "download" => "Télécharger",
+    "disable_selected_users" => "Désactiver les utilisateurs sélectionnés",
+    "confirm_disable_multiple_users" => "Êtes-vous sûr de vouloir désactiver les utilisateurs sélectionnés ?",
+    "please_select_users" => "Veuillez sélectionner au moins un utilisateur pour continuer",
 
 // Blocked users view
     "blocked_users_description" => "Liste des utilisateurs dont le compte a été bloqué suite à trop de tentatives de connexion échouées.",
@@ -133,8 +145,76 @@ return [
     "all_users_disabled" => ":count utilisateurs ont été désactivés avec succès.",
     "export_qrcodes_success" => "Les QR codes ont été exportés avec succès.",
     "bulk_edit_users" => "Modification en masse des utilisateurs",
-    "please_select_users" => "Veuillez sélectionner au moins un utilisateur pour continuer",
     "continue" => "Continuer",
     "cancel" => "Annuler",
     "location" => "Emplacement",
+
+    // General
+    'approve' => 'Approuver l\'utilisateur',
+    'authorize' => 'Autoriser',
+    'update' => 'Mettre à jour',
+    'refuse_and_delete' => 'Refuser et supprimer',
+    'select' => 'Sélectionner...',
+
+    // Employee Information
+    'employee_information' => 'Informations de l\'employé',
+    'email' => 'Email',
+    'email2' => 'Email secondaire',
+    'approver' => 'Approbateur',
+
+    // Emergency Information
+    'emergency_information' => 'Informations d\'urgence',
+    'emergency_phone' => 'Numéro de téléphone d\'urgence',
+
+    // Visit Information
+    'visit_information' => 'Informations de visite',
+    'position' => 'Poste',
+
+    // Employer Information
+    'employer_information' => 'Informations de l\'employeur',
+    'contractor_responsible' => 'Responsable du contractant',
+
+    // Other Information
+    'other_information' => 'Autres informations',
+    'supervisor' => 'Superviseur',
+
+    // Job statuses
+    "permanent" => "Permanent",
+    "permanent_part_time" => "Permanent à temps partiel",
+    "full_time" => "Temps plein",
+    "temporary_part_time" => "Temporaire à temps partiel",
+
+    // Languages
+    "language_english" => "Anglais",
+    "language_spanish" => "Espagnol",
+    "language_french" => "Français",
+    "language_portuguese" => "Portugais",
+
+    // Account actions
+    "unlock_account" => "Déverrouiller le compte",
+    "delete" => "Supprimer",
+
+    // Status badges
+    "pending" => "En attente",
+    "authorized" => "Autorisé",
+
+    // Table actions
+    "send_email" => "Envoyer un email",
+    "temporary_users" => "Utilisateurs temporaires",
+    "service_created_successfully" => "Le service a été créé avec succès",
+    "service_creation_failed" => "Échec de la création du service",
+    "file_upload_failed" => "Échec du téléchargement du fichier",
+    "other_companies_services" => "Services de formation approuvés par d'autres entreprises",
+    "no_file" => "Aucun fichier",
+    "training_services" => "Services de formation",
+    "pending_approval" => "Cartes en attente d'approbation",
+    "approved_cards" => "Cartes approuvées",
+    "training_service" => "Service de formation",
+    "confirmation_message" => "Je confirme que toutes les informations fournies sont correctes et sans fautes d'orthographe",
+    "confirmation_warning" => "Veuillez noter que vous ne pourrez pas modifier ces informations ultérieurement",
+    "file_not_found" => "Fichier non trouvé",
+    "download_failed" => "Échec du téléchargement",
+    "view_failed" => "Échec de la visualisation",
+    "approve" => "Approuver",
+    "curriculum" => "Curriculum",
 ];

@@ -126,4 +126,6 @@ return [
     "send_training_reminder"=>"Send Training Reminder",
 	"security_question" => "Change Security Question",
 	"training_demand"=>"Training Demand",
+	"contractors" => "Contractors",
+	"list_of_employees" => "List of Employees of my company",
 ];

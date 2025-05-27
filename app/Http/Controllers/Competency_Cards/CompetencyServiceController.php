@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Competency;
 use App\Models\TrainingService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class CompetencyServiceController extends Controller
 {
@@ -15,21 +17,29 @@ class CompetencyServiceController extends Controller
     public function index()
     {
         //
-        $services = TrainingService::all();
-        $competencies = Competency::all();
+        $services = TrainingService::where('company_id', auth()->user()->company_id)->get();
+        $competencies = Competency::where('company_id', auth()->user()->company_id)->get();
+
+        $otherServices = TrainingService::where('company_id', '!=', auth()->user()->company_id)->get();
+        $otherCompetencies = Competency::where('company_id', '!=', auth()->user()->company_id)->get();
+        
         return view('management.competency_cards.competency_service', compact('competencies', 'services'));
     }
 
 
     public function list()
     {
-        //
-
-        $services = TrainingService::all();
+        $services = TrainingService::with(['competencies', 'company'])
+            ->where('company_id', auth()->user()->company_id)
+            ->get();
+            
+        $otherServices = TrainingService::with(['competencies', 'company'])
+            ->where('company_id', '!=', auth()->user()->company_id)
+            ->get();
+            
         $competencies = Competency::all();
-        $services = TrainingService::with('competencies')->get();
         
-        return view('management.competency_cards.competency_service_list', compact('services', 'competencies'));
+        return view('management.competency_cards.competency_service_list', compact('services', 'competencies', 'otherServices'));
     }
 
     /**
@@ -41,8 +51,7 @@ class CompetencyServiceController extends Controller
     public function create($locale)
 
     {
-
-        // Get all competencies to populate the select dropdown
+                // Get all competencies to populate the select dropdown
 
         $competencies = Competency::all();
         $services = TrainingService::all();
@@ -58,19 +67,12 @@ class CompetencyServiceController extends Controller
      */
 
     public function store($locale, Request $request)
-
     {
-
         $request->validate([
-
             'competence' => 'required',
-
-            'existingService' => 'required',
-
-            'newService' => 'required|required_without:existingService',
-
+            'existingService' => 'nullable',
+            'newService' => 'nullable|required_without:existingService',
             'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048', // adjust the mime type and max size as needed
-
         ]);
 
         $trainingService = new TrainingService();
@@ -90,8 +92,6 @@ class CompetencyServiceController extends Controller
             $fileExtension = $file->getClientOriginalExtension();
 
             $filePath = '';
-
-
 
             switch ($fileExtension) {
 
@@ -251,5 +251,39 @@ class CompetencyServiceController extends Controller
         $services->delete();
 
         return redirect()->route('competencyservice.list', $locale)->with('success', 'Company deleted successfully.');
+    }
+
+    /**
+     * Download the course plan file.
+     */
+    public function download($locale, $id)
+    {
+        $service = TrainingService::findOrFail($id);
+        
+        if (!$service->curriculum) {
+            return redirect()->back()->with('error', 'File not found');
+        }
+
+        $path = storage_path('app/public/' . $service->curriculum);
+        
+        if (!file_exists($path)) {
+            return redirect()->back()->with('error', 'File not found');
+        }
+
+        // Get file extension
+        $extension = pathinfo($service->curriculum, PATHINFO_EXTENSION);
+        
+        // For PDF and DOCX files, force download
+        if (in_array(strtolower($extension), ['pdf', 'docx'])) {
+            return response()->download($path, basename($service->curriculum));
+        }
+        
+        // For images, open in new tab
+        if (in_array(strtolower($extension), ['jpg', 'jpeg', 'png'])) {
+            return response()->file($path);
+        }
+
+        // Default fallback
+        return response()->download($path, basename($service->curriculum));
     }
 }

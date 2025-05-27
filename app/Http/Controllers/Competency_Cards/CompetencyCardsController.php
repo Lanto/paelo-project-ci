@@ -53,6 +53,7 @@ class CompetencyCardsController extends Controller
         $competency = new competency();
         $competency->name = $request->input('name');
         $competency->prefix = $request->input('prefix');
+        $competency->company_id = $this->company->id;
         $competency->save();
     
         if ($request->ajax()) {

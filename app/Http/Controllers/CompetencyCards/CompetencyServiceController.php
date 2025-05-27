@@ -38,17 +38,17 @@ class CompetencyServiceController extends Controller
 
      */
 
-    public function create($locale)
+    // public function create($locale)
+    // {
+    //     var_dump('create'); die();
 
-    {
+    //     // Get all competencies to populate the select dropdown
 
-        // Get all competencies to populate the select dropdown
+    //     $competencies = Competency::all();
+    //     $services = TrainingService::all();
 
-        $competencies = Competency::all();
-        $services = TrainingService::all();
-
-        return view('management.competency_cards.competency_service', compact('competencies', 'services'));
-    }
+    //     return view('management.competency_cards.competency_service', compact('competencies', 'services'));
+    // }
 
 
     /**
@@ -60,86 +60,101 @@ class CompetencyServiceController extends Controller
     public function store($locale, Request $request)
 
     {
-
         $request->validate([
-
-            'competence' => 'required',
-
-            'existingService' => 'required',
-
-            'newService' => 'required|required_without:existingService',
-
-            'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048', // adjust the mime type and max size as needed
-
+            'competence' => 'required|exists:competency,id',
+            'existingService' => 'nullable|exists:training_services,id',
+            'newService' => 'nullable|string|max:255',
+            'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048',
+        ], [
+            'competence.required' => __('users.please_select_competency'),
+            'competence.exists' => __('users.invalid_competency'),
+            'existingService.exists' => __('users.invalid_service'),
+            'newService.string' => __('users.service_must_be_text'),
+            'newService.max' => __('users.service_name_too_long'),
+            'coursePlan.mimes' => __('users.invalid_file_type'),
+            'coursePlan.max' => __('users.file_too_large'),
         ]);
 
-        $trainingService = new TrainingService();
-
-        $trainingService->name = $request->input('newService') ?? $request->input('existingService');
-
-        $trainingService->competency_id = $request->input('competence');
-
-        $trainingService->company_id = auth()->user()->company_id; // assuming you have a company ID associated with the user
-
-        if ($request->hasFile('coursePlan')) {
-
-            $file = $request->file('coursePlan');
-
-            $fileName = $file->getClientOriginalName();
-
-            $fileExtension = $file->getClientOriginalExtension();
-
-            $filePath = '';
-
-
-
-            switch ($fileExtension) {
-
-                case 'pdf':
-
-                    $filePath = $file->store('course-plans/pdfs', 'public');
-
-                    break;
-
-                case 'docx':
-
-                    $filePath = $file->store('course-plans/docx', 'public');
-
-                    break;
-
-                case 'jpg':
-
-                case 'jpeg':
-
-                    $filePath = $file->store('course-plans/images', 'public');
-
-                    break;
-                case 'png':
-
-                    $filePath = $file->store('course-plans/images', 'public');
-
-                    break;
-
-                default:
-
-                    // Gérer les erreurs pour les types de fichiers non autorisés
-
-                    break;
+        try {
+            // Check if at least one service field is filled
+            if (!$request->filled('newService') && !$request->filled('existingService')) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['existingService' => __('users.select_or_enter_service')]);
             }
 
+            // Check if both service fields are filled
+            if ($request->filled('newService') && $request->filled('existingService')) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['existingService' => __('users.cannot_use_both_services')]);
+            }
 
-            $trainingService->curriculum = $filePath;
-            // Récupérer l'URL du fichier uploadé
-            $fileUrl = asset('storage/' . $filePath);
+            $trainingService = new TrainingService();
+            
+            if ($request->filled('newService')) {
+                $trainingService->name = trim($request->input('newService'));
+            } else {
+                $existingService = TrainingService::findOrFail($request->input('existingService'));
+                $trainingService->name = $existingService->name;
+            }
+
+            $trainingService->competency_id = $request->input('competence');
+            $trainingService->company_id = auth()->user()->company_id;
+
+            if ($request->hasFile('coursePlan')) {
+                $file = $request->file('coursePlan');
+                $fileExtension = $file->getClientOriginalExtension();
+                $filePath = '';
+
+                switch ($fileExtension) {
+                    case 'pdf':
+                        $filePath = $file->store('course-plans/pdfs', 'public');
+                        break;
+                    case 'docx':
+                        $filePath = $file->store('course-plans/docx', 'public');
+                        break;
+                    case 'jpg':
+                    case 'jpeg':
+                    case 'png':
+                        $filePath = $file->store('course-plans/images', 'public');
+                        break;
+                    default:
+                        throw new \Exception(__('users.invalid_file_type'));
+                }
+
+                if (!$filePath) {
+                    throw new \Exception(__('users.file_upload_failed'));
+                }
+
+                $trainingService->curriculum = $filePath;
+            }
+
+            $trainingService->save();
+
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => __('users.service_created_successfully'),
+                    'data' => $trainingService
+                ]);
+            }
+
+            return redirect()->route('competencyservice.list', $locale)
+                ->with('success', __('users.service_created_successfully'));
+
+        } catch (\Exception $e) {
+            if ($request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => __('users.service_creation_failed') . ': ' . $e->getMessage()
+                ], 500);
+            }
+
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['error' => __('users.service_creation_failed') . ': ' . $e->getMessage()]);
         }
-
-
-        $trainingService->save();
-
-        if ($request->ajax()) {
-            return response()->json($trainingService);
-        }
-        return redirect()->route('competencyservice.list', $locale)->with('success', 'Service créé avec succès!');
     }
     /**
      * Display the specified resource.
@@ -166,80 +181,85 @@ class CompetencyServiceController extends Controller
     public function update($locale, Request $request, string $id)
     {
         $request->validate([
-
-            'competence' => 'required',
-
-            'existingService' => 'required',
-
-            'newService' => 'required|required_without:existingService',
-
-            'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048', // adjust the mime type and max size as needed
-
-
+            'competence' => 'required|exists:competency,id',
+            'existingService' => 'nullable|exists:training_services,id',
+            'newService' => 'nullable|string|max:255',
+            'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048',
+        ], [
+            'competence.required' => __('users.please_select_competency'),
+            'competence.exists' => __('users.invalid_competency'),
+            'existingService.exists' => __('users.invalid_service'),
+            'newService.string' => __('users.service_must_be_text'),
+            'newService.max' => __('users.service_name_too_long'),
+            'coursePlan.mimes' => __('users.invalid_file_type'),
+            'coursePlan.max' => __('users.file_too_large'),
         ]);
 
-
-        $trainingService = TrainingService::findOrFail($id);
-        $trainingService->name = $request->input('newService') ?? $request->input('existingService');
-
-        $trainingService->competency_id = $request->input('competence');
-
-        $trainingService->company_id = auth()->user()->company_id; // assuming you have a company ID associated with the user
-
-        if ($request->hasFile('coursePlan')) {
-
-            $file = $request->file('coursePlan');
-
-            $fileName = $file->getClientOriginalName();
-
-            $fileExtension = $file->getClientOriginalExtension();
-
-            $filePath = '';
-
-
-            switch ($fileExtension) {
-
-                case 'pdf':
-
-                    $filePath = $file->store('course-plans/pdfs', 'public');
-
-                    break;
-
-                case 'docx':
-
-                    $filePath = $file->store('course-plans/docx', 'public');
-
-                    break;
-
-                case 'jpg':
-
-                case 'jpeg':
-
-                    $filePath = $file->store('course-plans/images', 'public');
-
-                    break;
-                case 'png':
-
-                    $filePath = $file->store('course-plans/images', 'public');
-
-                    break;
-
-                default:
-
-                    // Gérer les erreurs pour les types de fichiers non autorisés
-
-                    break;
+        try {
+            // Check if at least one service field is filled
+            if (!$request->filled('newService') && !$request->filled('existingService')) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['existingService' => __('users.select_or_enter_service')]);
             }
 
+            // Check if both service fields are filled
+            if ($request->filled('newService') && $request->filled('existingService')) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['existingService' => __('users.cannot_use_both_services')]);
+            }
 
-            $trainingService->curriculum = $filePath;
+            $trainingService = TrainingService::findOrFail($id);
+            
+            if ($request->filled('newService')) {
+                $trainingService->name = trim($request->input('newService'));
+            } else {
+                $existingService = TrainingService::findOrFail($request->input('existingService'));
+                $trainingService->name = $existingService->name;
+            }
+
+            $trainingService->competency_id = $request->input('competence');
+            $trainingService->company_id = auth()->user()->company_id;
+
+            if ($request->hasFile('coursePlan')) {
+                $file = $request->file('coursePlan');
+                $fileExtension = $file->getClientOriginalExtension();
+                $filePath = '';
+
+                switch ($fileExtension) {
+                    case 'pdf':
+                        $filePath = $file->store('course-plans/pdfs', 'public');
+                        break;
+                    case 'docx':
+                        $filePath = $file->store('course-plans/docx', 'public');
+                        break;
+                    case 'jpg':
+                    case 'jpeg':
+                    case 'png':
+                        $filePath = $file->store('course-plans/images', 'public');
+                        break;
+                    default:
+                        throw new \Exception(__('users.invalid_file_type'));
+                }
+
+                if (!$filePath) {
+                    throw new \Exception(__('users.file_upload_failed'));
+                }
+
+                $trainingService->curriculum = $filePath;
+            }
+
+            $trainingService->save();
+
+            return redirect()->route('competencyservice.list', $locale)
+                ->with('success', __('users.service_updated_successfully'));
+
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['error' => __('users.service_update_failed') . ': ' . $e->getMessage()]);
         }
-
-        $trainingService->save();
-
-
-
-        return redirect()->route('competencyservice.list', $locale)->with('success', 'department updated successfully');
     }
 
     /**

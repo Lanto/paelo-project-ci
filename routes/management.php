@@ -27,6 +27,10 @@ Route::middleware('auth', 'access')->group(function () {
     Route::prefix('{locale}')->group(function () {
         Route::get('/management/users/list/{is_temporary}', [UserController::class, 'index'])->name('users.index');
         Route::get('/management/users/list/', [UserController::class, 'list'])->name('users.list');
+        Route::get('/management/users/employee-list', [UserController::class, 'employeeList'])->name('users.employee-list');
+        Route::get('/management/users/deactivate-employee/{id}', [UserController::class, 'deactivateEmployee'])->name('users.deactivate-employee');
+        Route::get('/management/users/contractorcreate', [UserController::class, 'contractorcreate'])->name('users.contractorcreate');
+        Route::post('/management/users/contractorcreate', [UserController::class, 'contractorcreate'])->name('users.contractorcreate');
         Route::post('/management/users/search', [UserController::class, 'search'])->name('users.search');
         Route::get('/management/users/view/{id}', [UserController::class, 'view'])->name('users.view');
         Route::get('/management/users/edit/{id}', [UserController::class, 'edit'])->name('users.edit');
@@ -62,6 +66,16 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/bulk-edit-status', [UserController::class, 'showBulkEditStatus'])->name('users.bulk-edit-status');
         Route::post('/management/users/bulk-edit-status/store', [UserController::class, 'bulkEditStatus'])->name('users.bulk-edit-status.store');
         Route::get('/management/users/download-trainings/{id}', [UserController::class, 'downloadTrainings'])->name('users.download-trainings');
+        Route::get('/management/users/list-temporary', [UserController::class, 'index_temporary'])->name('users.index_temporary');
+        Route::get('/management/users/approve/{id}', [UserController::class, 'approve'])->name('users.approve');
+        Route::post('/management/users/contractor-update/{id}', [UserController::class, 'contractorUpdate'])->name('users.contractor-update');
+        Route::put('/management/users/contractor-update/{id}', [UserController::class, 'contractorUpdate'])->name('users.contractor-update.store');
+        Route::get('/management/users/contractor-edit/{id}', [UserController::class, 'contractorEdit'])->name('users.contractor-edit');
+        Route::get('/management/users/approved/{id}', [UserController::class, 'approved'])->name('users.approved');
+        Route::get('/management/users/refuse/{id}', [UserController::class, 'refuse'])->name('users.refuse');
+        Route::get('/management/users/authorize/{id}', [UserController::class, 'authorize'])->name('users.authorize');
+        Route::post('/management/users/bulk-deactivate', [UserController::class, 'bulkDeactivate'])->name('users.bulk-deactivate');
+        Route::get('/management/users/temporary-log', [UserController::class, 'temporary_log'])->name('users.temporary-log');
     });
 
 
@@ -203,6 +217,7 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/competency_cards/services/{id}/edit', [CompetencyServiceController::class, 'edit'])->name('competencyservice.edit');
         Route::put('/management/competency_cards/services/{id}', [CompetencyServiceController::class, 'update'])->name('competencyservice.update');
         Route::delete('/management/competency_cards/services/{id}', [CompetencyServiceController::class, 'destroy'])->name('competencyservice.destroy');
+        Route::get('/management/competency_cards/services/{id}/download', [CompetencyServiceController::class, 'download'])->name('competencyservice.download');
     });
 
     // competency_cards_Request
@@ -214,6 +229,9 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/competency_cards/competency_card_requests/{id}/edit', [CompetencyCardsRequestController::class, 'edit'])->name('competencycardrequests.edit');
         Route::put('/management/competency_cards/competency_card_requests/{id}', [CompetencyCardsRequestController::class, 'update'])->name('competencycardrequests.update');
         Route::delete('/management/competency_cards/competency_card_requests/{id}', [CompetencyCardsRequestController::class, 'destroy'])->name('competencycardrequests.destroy');
+        Route::get('/management/competency_cards/competency_card_requests/{id}/download', [CompetencyCardsRequestController::class, 'download'])->name('competencycardrequests.download');
+        Route::get('/management/competency_cards/competency_card_requests/{id}/view', [CompetencyCardsRequestController::class, 'view'])->name('competencycardrequests.view');
+        Route::post('/management/competency_cards/competency_card_requests/{id}/approve', [CompetencyCardsRequestController::class, 'approve'])->name('competencycardrequests.approve');
     });
 
     // competency_cards_Request

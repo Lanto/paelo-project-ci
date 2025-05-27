@@ -24,7 +24,7 @@
                                 <select id="user_id" class="form-control select2" name="user_id" required>
                                     <option value="">{{ __('users.username') }}</option>
                                     @foreach($users as $user)
-                                    <option value="{{ $user->id }}">{{ $user->name }} [{{ $user->username }}]</option>
+                                    <option value="{{ $user->id }}" {{ request()->userID == $user->id ? 'selected' : '' }}>{{ $user->name }} [{{ $user->username }}]</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -91,7 +91,7 @@
                             <i class="bi bi-arrow-left-circle"></i> {{ __('users.back') }}
                         </a>
                         <button type="submit" class="btn btn-success">{{ __('other.save') }}</button>
-                        <a href="{{ route('competency.index',['locale' => app()->getLocale()]) }}" class="btn btn-primary">{{ __('users.request') }}</a>
+                        <a href="{{ route('competencycardrequests.index',['locale' => app()->getLocale()]) }}" class="btn btn-primary">{{ __('users.request') }}</a>
                     </div>
                 </form>
             </div>

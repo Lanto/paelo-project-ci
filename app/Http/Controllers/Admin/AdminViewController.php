@@ -58,6 +58,9 @@ class AdminViewController extends Controller
         $training_demand_preferences_tab_name = $active_tab == "training_demand_preferences" ? "active" : "";
         $preference_for_temporary_profiles_tab_name = $active_tab == "preference_for_temporary_profiles" ? "active" : "";
         
+
+        
+
         $data = compact(
             'admin_views', 
             'admin_view_trainings', 
@@ -95,6 +98,12 @@ class AdminViewController extends Controller
         }
         $admin_view->$name = $is_checked;
         $admin_view->save();
+
+        //temporary_profil
+        $company = auth()->user()->company;
+        $company->temporary_profil = $request->temporary_profil;
+        $company->approbation_process = $request->approbation_process;
+        $company->save();
 
         return true;
     }
@@ -136,6 +145,18 @@ class AdminViewController extends Controller
         {
             $company->$key = $val;
         }
+        $company->save();
+
+        return redirect()->back()->with('success', __('message.successfully_registered'));
+    }
+
+    public function store_temporary_profil(Request $request)
+    {
+        $request_data = $request->all();
+        unset($request_data['_token']);
+        $company = auth()->user()->company;
+        $company->temporary_profil = $request->temporary_profil;
+        $company->approbation_process = $request->approbation_process;
         $company->save();
 
         return redirect()->back()->with('success', __('message.successfully_registered'));

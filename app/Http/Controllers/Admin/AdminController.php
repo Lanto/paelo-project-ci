@@ -10,6 +10,7 @@ use App\Models\Company;
 use App\Models\Training;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use App\Models\Company;
 
 class AdminController extends Controller
 {

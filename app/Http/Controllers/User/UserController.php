@@ -68,6 +68,7 @@ use App\Models\Setting;
 use App\Models\Evaluation;
 use App\Models\AssignedTraining;
 use App\Models\CompetencyCard;
+use App\Mail\TemporaryApproval;
 
 class UserController extends Controller
 {
@@ -90,8 +91,16 @@ class UserController extends Controller
 
         $query = User::with(['department', 'subdepartment', 'location', 'employee_category', 'employer'])
             ->where('is_deleted', 0)
-            ->where('company_id', auth()->user()->company_id);
+            ->where('company_id', auth()->user()->company_id)
+            ->whereNotIn('status', [-2, -1]);
 
+        if($is_temporary == 1)
+        {
+            $query = User::with(['department', 'subdepartment', 'location', 'employee_category', 'employer'])
+            ->where('is_deleted', 0)
+            ->where('company_id', auth()->user()->company_id)
+            ->whereIn('status', [-2, -1]);
+        }
         // // Apply status filter if provided
         // if ($request->has('status') && $request->status !== '') {
         //     $query->where('status', $request->status);
@@ -105,6 +114,27 @@ class UserController extends Controller
         $data['categories'] = $categories;
 
         return view('management.users.list', compact('users'));
+    }
+
+    public function index_temporary(Request $request, $locale)
+    {
+        $request->session()->put('management.users.list.is_temporary');
+
+        
+        $query = User::with(['department', 'subdepartment', 'location', 'employee_category', 'employer'])
+            ->where('is_deleted', 0)
+            ->where('company_id', auth()->user()->company_id)
+            ->whereIn('status', [-2, -1]);
+        
+
+        $users = $query->get();
+        $job_training_groups = JobTrainingGroup::where('company_id', auth()->user()->company_id)->get();
+        $data['job_training_groups'] = $job_training_groups;
+
+        $categories = Category::where('id', '<=', 6)->get();
+        $data['categories'] = $categories;
+
+        return view('management.users.list-temporary', compact('users'));
     }
 
     /**
@@ -1767,4 +1797,497 @@ class UserController extends Controller
         // Output PDF
         return $pdf->Output($user->fname . '_' . $user->lname . '_trainings.pdf', 'D');
     }
+
+    public function employeeList($locale)
+    {
+        $employees = User::where('company_id', auth()->user()->company_id)
+            ->where('employer_id', auth()->user()->employer_id)
+            ->where('is_deleted', 0)
+            ->where('status', '!=', User::STATUS_TEMPORARY)
+            ->get();
+        return view('management.users.employee-list', compact('employees'));
+    }
+
+    public function deactivateEmployee($locale, $id)
+    {
+        $employee = User::findOrFail($id);
+        $employee->status = User::STATUS_INACTIVE;
+        $employee->save();
+        return redirect()->route('users.employee-list', $locale)->with('success', __('app.employee_deactivated'));
+    }
+
+    public function contractorcreate(Request $request)
+    {
+        // Get necessary data for the form
+        $companies = Company::all();
+        $placeofbirths = PlaceOfBirth::all();
+        $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
+        $departments = Department::where('company_id', auth()->user()->company_id)->get();
+        $employers = Employer::where('company_id', auth()->user()->company_id)->get();
+        $sections = Section::all();
+        $portofregistrys = PortOfRegistry::all();
+        $locations = Location::where('company_id', auth()->user()->company_id)->get();
+        $teams = Team::where('company_id', auth()->user()->company_id)->get();
+        $employeeCategories = EmployeCategory::all();
+        $jobs = Work::all();
+        $rols = Role::all();
+        $langues = Langs::all();
+        $company = Company::find(auth()->user()->company_id);
+
+        if ($request->isMethod('post')) {
+            $validatedData = $request->validate([
+                'fname' => 'required|string|max:60',
+                'lname' => 'required|string|max:60',
+                'dateofbirth' => 'required|date',
+                'email' => 'nullable|email|max:64',
+                'email2' => 'nullable|email|max:64',
+                'department_id' => 'nullable|exists:departments,id',
+                'subdepartment_id' => 'nullable|exists:subdepartments,id',
+                'location_id' => 'nullable|exists:locations,id',
+                'employer_id' => 'nullable|exists:employers,id',
+                'section_id' => 'nullable|exists:sections,id',
+                'employe_category_id' => 'nullable|exists:employe_categories,id',
+                'work_id' => 'nullable|exists:works,id',
+                'team_id' => 'nullable|exists:teams,id',
+                'place_of_birth_id' => 'nullable|exists:place_of_births,id',
+                'port_attach_id' => 'nullable|exists:port_of_registries,id',
+                'lang' => 'nullable|string|max:2',
+                'sex' => 'nullable|string|max:1',
+                'person_id' => 'nullable|string|max:255',
+                'adress' => 'nullable|string|max:255',
+                'phone_number' => 'nullable|string|max:64',
+                'emergency_contact' => 'nullable|string|max:64',
+                'emergency_phone_number' => 'nullable|string|max:64',
+                'supervisor' => 'nullable|string|max:64',
+                'datestop' => 'nullable|date',
+                'datestart' => 'nullable|date',
+            ]);
+
+            // Check if user already exists
+            $exists = User::where([
+                'fname' => $validatedData['fname'],
+                'lname' => $validatedData['lname'],
+                'dateofbirth' => $validatedData['dateofbirth'],
+                'company_id' => auth()->user()->company_id
+            ])->first();
+
+            if ($exists && !$request->has('exists')) {
+                return view('management.users.contractor-create', [
+                    'exists' => $exists,
+                    'companies' => $companies,
+                    'placeofbirths' => $placeofbirths,
+                    'subdepartments' => $subdepartments,
+                    'departments' => $departments,
+                    'employers' => $employers,
+                    'sections' => $sections,
+                    'portofregistrys' => $portofregistrys,
+                    'locations' => $locations,
+                    'teams' => $teams,
+                    'employeeCategories' => $employeeCategories,
+                    'jobs' => $jobs,
+                    'rols' => $rols,
+                    'langues' => $langues,
+                    'company' => $company
+                ]);
+            }
+
+            DB::beginTransaction();
+            try {
+                // Generate username
+                $username = strtolower($validatedData['lname']) . '.' . strtolower($validatedData['fname']);
+                $username = $this->removeAccents($username);
+                $username = str_replace(' ', '_', $username);
+
+                // Ensure unique username
+                $i = 2;
+                $baseUsername = $username;
+                while (User::where('username', $username)->exists()) {
+                    $username = $baseUsername . $i;
+                    $i++;
+                }
+
+                // Generate matricule
+                $matricule = Matricule::where('company_id', auth()->user()->company_id)->first();
+                if (!$matricule) {
+                    $matricule = new Matricule();
+                    $matricule->company_id = auth()->user()->company_id;
+                    $matricule->counter = 1;
+                }
+
+                $company_prefix = $this->getThreeFirstLetters($company->name);
+                $company_matric = str_pad($matricule->counter, 5, "0", STR_PAD_LEFT);
+                $uid = $company_prefix . $company_matric;
+
+                // Create user
+                $user = new User($validatedData);
+                $user->username = $username;
+                $user->uid = $uid;
+                $user->company_id = auth()->user()->company_id;
+                $user->employer_id = auth()->user()->employer_id;
+                $user->temporary_log = 1;
+                $user->ref = hash('sha256', $username . '-' . $user->company_id); // Add this line to generate ref
+                
+                // Set status based on company settings
+                if ($company->temporary_profil == 1) {
+                    $user->status = User::STATUS_AUTHORIZED;
+                } elseif ($company->approbation_process == 1) {
+                    $user->status = User::STATUS_PASSWORDCHANGE;
+                } else {
+                    $user->status = User::STATUS_TEMPORARY;
+                }
+
+                // Generate and set password
+                $tempPassword = $this->generateSecurePassword();
+                $user->password = Hash::make($tempPassword);
+                $user->password_plain = $tempPassword;
+
+                $user->creator_id = auth()->user()->id;
+
+                $user->save();
+
+                // Update matricule counter
+                $matricule->counter = $matricule->counter + 1;
+                $matricule->save();
+
+                // Assign Trainee role
+                UsersRoles::create([
+                    'user_id' => $user->id,
+                    'role_id' => Role::where('name', 'Trainee')->first()->id
+                ]);
+
+                $email = $user->email ?: $user->email2;
+                $password = $tempPassword;
+                // Send notification emails if needed
+                if ($company->approbation_process == 1) {
+                    Mail::to($email)->send(new UserCreated($user, $password, $email));
+                }
+
+                DB::commit();
+
+                // Gestion des redirections selon le bouton cliqué
+                if ($request->has('submit_return') && $request->submit_return == 'submit-return') {
+                    return redirect()->route('users.contractorcreate', app()->getLocale())
+                        ->with('success', __('app.user_created_successfully'));
+                }
+                if ($request->has('submit_competency') && $request->submit_competency == 'submit-competency') {
+                    return redirect()->route('competencyuser.create', [
+                        'userID' => $user->id, 
+                        'locale' => app()->getLocale(),
+                        'username' => $user->username
+                    ])->with('success', __('app.user_created_successfully'));
+                } 
+                
+                return redirect()->route('users.employee-list', app()->getLocale())
+                    ->with('success', __('app.user_created_successfully'));
+
+                // // Action par défaut (simple save) - reste sur la même page
+                // return redirect()->route('users.employee-list', app()->getLocale())
+                //     ->with('success', __('app.user_created_successfully'));
+
+            } catch (\Exception $e) {
+                DB::rollBack();
+                Log::error('Contractor creation failed: ' . $e->getMessage());
+                return redirect()->back()
+                    ->withErrors(['error' => 'Contractor creation failed: ' . $e->getMessage()]);
+            }
+        }
+
+        return view('management.users.contractor-create', [
+            'companies' => $companies,
+            'placeofbirths' => $placeofbirths,
+            'subdepartments' => $subdepartments,
+            'departments' => $departments,
+            'employers' => $employers,
+            'sections' => $sections,
+            'portofregistrys' => $portofregistrys,
+            'locations' => $locations,
+            'teams' => $teams,
+            'employeeCategories' => $employeeCategories,
+            'jobs' => $jobs,
+            'rols' => $rols,
+            'langues' => $langues,
+            'company' => $company
+        ]);
+    }
+
+    /**
+     * Remove accents from a string
+     */
+    private function removeAccents($string) {
+        $a = ['À','Á','Â','Ã','Ä','Å','Æ','Ç','È','É','Ê','Ë','Ì','Í','Î','Ï','Ð','Ñ','Ò','Ó','Ô','Õ','Ö','Ø','Ù','Ú','Û','Ü','Ý','ß','à','á','â','ã','ä','å','æ','ç','è','é','ê','ë','ì','í','î','ï','ñ','ò','ó','ô','õ','ö','ø','ù','ú','û','ü','ý','ÿ','Ā','ā','Ă','ă','Ą','ą','Ć','ć','Ĉ','ĉ','Ċ','ċ','Č','č','Ď','ď','Đ','đ','Ē','ē','Ĕ','ĕ','Ė','ė','Ę','ę','Ě','ě','Ĝ','ĝ','Ğ','ğ','Ġ','ġ','Ģ','ģ','Ĥ','ĥ','Ħ','ħ','Ĩ','ĩ','Ī','ī','Ĭ','ĭ','Į','į','İ','ı','Ĳ','ĳ','Ĵ','ĵ','Ķ','ķ','Ĺ','ĺ','Ļ','ļ','Ľ','ľ','Ŀ','ŀ','Ł','ł','Ń','ń','Ņ','ņ','Ň','ň','ŉ','Ō','ō','Ŏ','ŏ','Ő','ő','Œ','œ','Ŕ','ŕ','Ŗ','ŗ','Ř','ř','Ś','ś','Ŝ','ŝ','Ş','ş','Š','š','Ţ','ţ','Ť','ť','Ŧ','ŧ','Ũ','ũ','Ū','ū','Ŭ','ŭ','Ů','ů','Ű','ű','Ų','ų','Ŵ','ŵ','Ŷ','ŷ','Ÿ','Ź','ź','Ż','ż','Ž','ž','ſ','ƒ','Ơ','ơ','Ư','ư','Ǎ','ǎ','Ǐ','ǐ','Ǒ','ǒ','Ǔ','ǔ','Ǖ','ǖ','Ǘ','ǘ','Ǚ','ǚ','Ǜ','ǜ','Ǻ','ǻ','Ǽ','ǽ','Ǿ','ǿ'];
+        $b = ['A','A','A','A','A','A','AE','C','E','E','E','E','I','I','I','I','D','N','O','O','O','O','O','O','U','U','U','U','Y','s','a','a','a','a','a','a','ae','c','e','e','e','e','i','i','i','i','n','o','o','o','o','o','o','u','u','u','u','y','y','A','a','A','a','A','a','C','c','C','c','C','c','C','c','D','d','D','d','E','e','E','e','E','e','E','e','E','e','G','g','G','g','G','g','G','g','H','h','H','h','I','i','I','i','I','i','I','i','I','i','IJ','ij','J','j','K','k','L','l','L','l','L','l','L','l','l','l','N','n','N','n','N','n','n','O','o','O','o','O','o','OE','oe','R','r','R','r','R','r','S','s','S','s','S','s','S','s','T','t','T','t','T','t','U','u','U','u','U','u','U','u','U','u','U','u','W','w','Y','y','Y','Z','z','Z','z','Z','z','s','f','O','o','U','u','A','a','I','i','O','o','U','u','U','u','U','u','U','u','U','u','A','a','AE','ae','O','o'];
+        return str_replace($a, $b, $string);
+    }
+
+    /**
+     * Affiche la page d'approbation d'un utilisateur
+     */
+    public function approve($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        $modelAuth = UsersRoles::where('user_id', $id)->first();
+        $locations = Location::where('company_id', auth()->user()->company_id)->get();
+        $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
+        $departments = Department::where('company_id', auth()->user()->company_id)->get();
+        $employers = Employer::all();
+        $sections = Section::all();
+        $portofregistrys = PortOfRegistry::all();
+        $teams = Team::where('company_id', auth()->user()->company_id)->get(); 
+        $works = Work::all();
+        $companies = Company::all();
+       
+
+        $approvers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users.company_id', auth()->user()->company_id)
+            ->where(function($query) {
+                $query->where('users_roles.role_id', 1) // Super Trainer
+                      ->orWhere('users_roles.role_id', 5); // Trainer
+            })
+            ->select('users.id', 'users.fname', 'users.lname')
+            ->get()
+            ->mapWithKeys(function($user) {
+                return [$user->id => $user->lname . ' ' . $user->fname];
+            });
+        
+        return view('management.users.approve', [
+            'user' => $user,
+            'modelAuth' => $modelAuth,
+            'locations' => $locations,
+            'subdepartments' => $subdepartments,
+            'departments' => $departments,
+            'employers' => $employers,
+            'sections' => $sections,
+            'portofregistrys' => $portofregistrys,
+            'teams' => $teams,
+            'works' => $works,
+            'companies' => $companies,
+            'approvers' => $approvers
+        ]);
+    }
+
+    public function contractorEdit($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        $locations = Location::where('company_id', auth()->user()->company_id)->get();
+        $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
+        $departments = Department::where('company_id', auth()->user()->company_id)->get();
+        $employers = Employer::all();
+        $sections = Section::all();
+        $works = Work::all();
+        $roles = Role::all();
+        $companies = Company::all();
+        $approvers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users.company_id', auth()->user()->company_id)
+            ->where(function($query) {
+                $query->where('users_roles.role_id', 1) // Super Trainer
+                      ->orWhere('users_roles.role_id', 5); // Trainer
+            })
+            ->select('users.id', 'users.fname', 'users.lname')
+            ->get()
+            ->mapWithKeys(function($user) {
+                return [$user->id => $user->lname . ' ' . $user->fname];
+            });
+        
+        return view('management.users.contractor-edit', compact('user', 'locations', 'subdepartments', 'departments', 'employers', 'sections', 'works', 'roles', 'companies', 'approvers'));
+    }
+
+    /**
+     * Update user information as a contractor
+     * 
+     * @param Request $request
+     * @param string $locale
+     * @param int $id
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function contractorUpdate(Request $request, $locale, $id)
+    {
+        $validatedData = $request->validate([
+            'fname' => 'required|string|max:60',
+            'lname' => 'required|string|max:60',
+            'email' => 'nullable|email|max:64',
+            'email2' => 'nullable|email|max:64',
+            'lang' => 'nullable|string|max:2',
+            'sex' => 'nullable|string|max:1',
+            'dateofbirth' => 'required|date',
+            'adress' => 'nullable|string|max:255',
+            'phone_number' => 'nullable|string|max:64',
+            'emergency_contact' => 'nullable|string|max:64',
+            'emergency_phone_number' => 'nullable|string|max:64',
+            'datestart' => 'nullable|date',
+            'datestop' => 'nullable|date',
+            'position' => 'nullable|string|max:64',
+            'employer_id' => 'nullable|exists:employers,id',
+            'company_id' => 'nullable|exists:companies,id',
+            'supervisor' => 'nullable|string|max:64',
+            'location_id' => 'nullable|exists:locations,id',
+            'section_id' => 'nullable|exists:sections,id',
+            'work_id' => 'nullable|exists:works,id',
+            'role_id' => 'nullable|exists:roles,id',
+            'location_id' => 'nullable|exists:locations,id',
+            'subdepartment_id' => 'nullable|exists:subdepartments,id',
+            'department_id' => 'nullable|exists:departments,id',
+            'employer_id' => 'nullable|exists:employers,id',
+            'section_id' => 'nullable|exists:sections,id',
+            'work_id' => 'nullable|exists:works,id',
+            'authorizer' => 'nullable|exists:users,id',
+
+        ]);
+
+        $user = User::findOrFail($id);
+        
+        DB::beginTransaction();
+        try {
+            // Update user data
+            $user->update($validatedData);
+
+            if ($user->save()) {
+                $company = Company::find(auth()->user()->company_id);
+                if ($company->temporary_profil == 1) {
+                    if ($user->authorizer) {
+                        $approver = User::find($user->authorizer);
+                        if ($approver) {
+                            $approverEmail = $approver->email ?: $approver->email2;
+                            Mail::to($approverEmail)->send(new TemporaryApproval($user));
+                        }
+                    }
+                }
+            }
+
+            // Handle role update if role_id is provided
+            if (isset($validatedData['role_id'])) {
+                // Delete existing role
+                UsersRoles::where('user_id', $user->id)->delete();
+                
+                // Create new role
+                UsersRoles::create([
+                    'user_id' => $user->id,
+                    'role_id' => $validatedData['role_id']
+                ]);
+            }
+
+            DB::commit();
+            return redirect()->route('users.approve', [$locale, $user->id])
+                ->with('success', __('users.update_success'));
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Contractor update failed: ' . $e->getMessage());
+            return redirect()->back()
+                ->with('error', __('users.update_error') . ': ' . $e->getMessage());
+        }
+    }
+
+    public function approved($locale, $id)
+    {
+        $user = User::findOrFail($id);
+
+        DB::beginTransaction();
+        try {
+            // Update user status and validation info
+            $user->status = User::STATUS_PASSWORDCHANGE; 
+            $user->validator_id = auth()->id();
+            $user->validate_date = now()->format('Y-m-d');
+            $user->save();
+        
+
+            DB::commit();
+            return redirect()->route('users.index_temporary', $locale)
+                ->with('success', __('users.approval_success'));
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('User approval failed: ' . $e->getMessage());
+            return redirect()->back()
+                ->with('error', __('users.approval_error') . ': ' . $e->getMessage());
+        }
+    }
+
+    public function refuse($locale, $id)
+    {
+        $user = User::findOrFail($id);
+
+        DB::beginTransaction();
+        try {
+            // Mark user as deleted
+            $user->is_deleted = 1;
+            $user->save();
+
+            DB::commit();
+            return redirect()->route('users.index_temporary', $locale)
+                ->with('success', __('users.refuse_success'));
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('User refuse failed: ' . $e->getMessage());
+            return redirect()->back()
+                ->with('error', __('users.refuse_error') . ': ' . $e->getMessage());
+        }
+    }
+
+    public function authorize($locale, $id)
+    {
+        $user = User::findOrFail($id);
+
+        DB::beginTransaction();
+        try {
+            $user->status = User::STATUS_TEMPORARY;
+            $user->authorize_date = now()->format('Y-m-d'); 
+            $user->save();
+
+            DB::commit();
+            return redirect()->route('users.index_temporary', $locale)
+                ->with('success', __('users.authorize_success'));
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('User authorization failed: ' . $e->getMessage());
+            return redirect()->back()
+                ->with('error', __('users.authorize_error') . ': ' . $e->getMessage());
+        }
+    }
+
+    public function bulkDeactivate(Request $request, $locale)
+    {
+        $userIds = $request->input('user_ids');
+        $users = User::whereIn('id', $userIds ?? [])->get();
+
+        
+
+        foreach ($users as $user) {
+            $user->status = User::STATUS_INACTIVE;
+            $user->save();
+        }
+
+        return redirect()->route('users.employee-list', $locale)
+            ->with('success', __('app.users_deactivated'));
+    }
+
+    public function temporary_log($locale){
+        $query = User::select('users.*')
+            ->leftJoin('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users_roles.role_id', '!=', 'Administrator')
+            ->where('users.temporary_log', 1);
+
+        $isAdmin  = auth()->user()->role_user->role_id == 7 ? true : false;
+        $isContractor = auth()->user()->role_user->role_id == 6 ? true : false;
+        if (!$isAdmin) {
+            $query->where('company_id', auth()->user()->company_id);
+        }
+
+        if ($isContractor) {
+            $query->where('employer_id', auth()->user()->employer_id);
+        }
+
+        $users = $query->orderBy('authorize_date', 'DESC')->get();
+
+        return view('management.users.temporary-log', [
+            'users' => $users,
+            'locale' => $locale
+        ]);
+    }
+
+    
+
+    
+
+    
 }
