@@ -2285,8 +2285,30 @@ class UserController extends Controller
         ]);
     }
 
-    
+    public function contractor_inventory($locale)
+    {
+        $user = CompetencyUser::all();
 
+        $competencyUsers = CompetencyUser::with(['user', 'company', 'service', 'competency'])
+            ->join('users', 'user_competencies.user_id', '=', 'users.id')
+            ->leftJoin('employers', 'users.employer_id', '=', 'employers.id')
+            ->select(
+                'user_competencies.*',
+                'users.fname',
+                'users.lname',
+                'employers.name as employer_name'
+            )
+            ->get();
+
+        return view('management.users.contractor-inventory', [
+            '_user' => $user,
+            'competencyUsers' => $competencyUsers
+        ]);
+
+        
+    }
+
+    
     
 
     

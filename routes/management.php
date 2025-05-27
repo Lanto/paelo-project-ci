@@ -76,6 +76,7 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/authorize/{id}', [UserController::class, 'authorize'])->name('users.authorize');
         Route::post('/management/users/bulk-deactivate', [UserController::class, 'bulkDeactivate'])->name('users.bulk-deactivate');
         Route::get('/management/users/temporary-log', [UserController::class, 'temporary_log'])->name('users.temporary-log');
+        Route::get('/management/users/contractor-inventory', [UserController::class, 'contractor_inventory'])->name('users.contractor-inventory');
     });
 
 
