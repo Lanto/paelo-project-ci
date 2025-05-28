@@ -207,6 +207,7 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/competency_cards/competency_user/{id}/edit', [CompetencyUserController::class, 'edit'])->name('competencyuser.edit');
         Route::put('/management/competency_cards/competency_user/{id}', [CompetencyUserController::class, 'update'])->name('competencyuser.update');
         Route::delete('/management/competency_cards/competency_user/{id}', [CompetencyUserController::class, 'destroy'])->name('competencyuser.destroy');
+        Route::get('/management/competency_cards/competency_user/export', [CompetencyUserController::class, 'export'])->name('competencyuser.export');
     });
 
     // competency_service(Training_service)

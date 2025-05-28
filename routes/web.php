@@ -25,6 +25,8 @@ require __DIR__ . '/lockouts.php';
 
 require __DIR__ . '/users_groups.php';
 
+require __DIR__ . '/general-documents.php';
+
 // Routes de déblocage de compte - accessibles sans authentification
 Route::get('{locale}/unblock-account', [App\Http\Controllers\Auth\UnblockAccountController::class, 'showUnblockForm'])->name('unblock.account');
 Route::post('{locale}/unblock-account', [App\Http\Controllers\Auth\UnblockAccountController::class, 'requestUnblockCode'])->name('users.unblockAccount.request');

@@ -8,6 +8,9 @@ use App\Models\CompetencyUser;
 use App\Models\TrainingService;
 use App\Models\User;
 use App\Models\Competency; // assuming you have a Competency model
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Illuminate\Support\Facades\Response;
 
 class CompetencyUserController extends Controller
 {
@@ -207,5 +210,65 @@ class CompetencyUserController extends Controller
         $competencyUser = CompetencyUser::find($id);
         $competencyUser->delete();
         return redirect()->route('competencyuser.index');
+    }
+
+    /**
+     * Export competency users to Excel file
+     */
+    public function export()
+    {
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+        // Set headers
+        $row = 1;
+        $sheet->setCellValue('A' . $row, __('#')); 
+        $sheet->setCellValue('B' . $row, __('users.users'));
+        $sheet->setCellValue('C' . $row, __('users.competency'));
+        $sheet->setCellValue('D' . $row, __('users.service'));
+        $sheet->setCellValue('E' . $row, __('users.Date_of_issue'));
+        $sheet->setCellValue('F' . $row, __('users.Validity_in_years'));
+        $sheet->setCellValue('G' . $row, __('users.validate'));
+        $sheet->setCellValue('H' . $row, __('users.certificate'));
+
+        // Get competency users data
+        $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
+            ->where('company_id', $this->company->id)
+            ->orderBy('id', 'asc')
+            ->get();
+
+        $row = 2;
+        foreach($competencyUsers as $index => $competencyUser) 
+        {
+            $sheet->setCellValue('A' . $row, $index + 1);
+            $sheet->setCellValue('B' . $row, optional($competencyUser->user)->fname . ' ' . optional($competencyUser->user)->lname);
+            $sheet->setCellValue('C' . $row, optional($competencyUser->competency)->name);
+            $sheet->setCellValue('D' . $row, optional($competencyUser->service)->name);
+            $sheet->setCellValue('E' . $row, $competencyUser->date);
+            $sheet->setCellValue('F' . $row, $competencyUser->validity . ' ' . __('users.years'));
+            $sheet->setCellValue('G' . $row, $competencyUser->is_valid ? __('app.yes') : __('app.no'));
+            $sheet->setCellValue('H' . $row, $competencyUser->has_certificate ? __('app.yes') : __('app.no'));
+            $row++;
+        }
+
+        // Auto size columns
+        foreach(range('A', 'H') as $col) 
+        {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        // Auto filter first line
+        $sheet->setAutoFilter('A1:H1');
+
+        // Create Excel file
+        $writer = new Xlsx($spreadsheet);
+        $filename = 'competency_users_' . date('Y-m-d') . '.xlsx';
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="' . $filename . '"');
+        header('Cache-Control: max-age=0');
+
+        $writer->save('php://output');
+        exit;
     }
 }

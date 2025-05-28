@@ -68,8 +68,7 @@ return [
     "se_connecter_maintenant" => "Log in now",
     "si_vous_ne_souhaiter_plus_recevoir_nos_emails" => "If you no longer wish to receive our emails",
     "cliquer_ici_pour_vous_desabonner" => "Click here to unsubscribe",
-
-
-
-
+    "download" => "Download",
+    "export" => "Export",
+    "passwords_do_not_match" => "Passwords do not match",
 ];

@@ -17,14 +17,17 @@
             <div class="card-header">
                 <div class="row">
                     <div class="col-md-6 text-start">
-                        <a class="btn btn-outline-success" href="{{ route('competencyuser.create', ['locale' => app()->getLocale()]) }}">
-                            {{ __('other.create') }} {{ __('users.competency') }} {{ __('users.users')}}
-                        </a>
-                    </div>
-                    <div class="col-md-6 text-end">
                         <a href="{{ route('competency.list', [$locale]) }}" class="btn btn-info">
-                            {{ __("app.back") }}
+                            <i class="fas fa-arrow-left"></i> {{ __("app.back") }}
                         </a>
+                        <a class="btn btn-success" href="{{ route('competencyuser.create', ['locale' => app()->getLocale()]) }}">
+                            <i class="fas fa-plus"></i> {{ __('other.create') }} {{ __('users.competency') }} {{ __('users.users') }}
+                        </a>
+                        <a class="btn btn-secondary" href="{{ route('competencyuser.export', ['locale' => app()->getLocale()]) }}">
+                            <i class="fas fa-file-excel"></i> {{ __('other.export') }}
+                        </a>
+                    
+                        
                     </div>
                 </div>
             </div>
