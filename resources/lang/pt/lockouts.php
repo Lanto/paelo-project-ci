@@ -83,5 +83,16 @@ return [
     'label' => [
         'printed_at' => 'Impresso em',
         'version' => 'Versão',
-    ]
+    ],
+    'merge' => [
+        'select_lockout' => 'Selecionar consignação',
+        'select_placeholder' => 'Selecionar consignação',
+        'submit' => 'Mergir consignações',
+    ],
+    'message' => [
+        'merge_lockout_success' => 'Consignações fusionadas com sucesso',
+        'merge_lockout_error' => 'Erro ao fusionar consignações',
+    ],
+    'create_duplicate' => 'Criar duplicado',
+
 ]; 

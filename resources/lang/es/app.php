@@ -428,6 +428,7 @@ return [
     "employe_category" => "Categoría de empleado",
     "select_employe_category" => "Seleccionar categoría de empleado",
     'lockout_management_link' => 'Enlazar consignaciones',
+    'lockout_management_merge' => 'Fusionar consignaciones',
     "create_contractor" => "Crear Contratista",
     "employee_information" => "Información del Empleado",
     "emergency_information" => "Información de Emergencia",

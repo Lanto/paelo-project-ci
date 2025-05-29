@@ -55,18 +55,7 @@ class LockoutsController extends Controller
 
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'equipment_id' => 'required|string|max:255',
-            'equipment_description' => 'required|string|max:255',
-            'equipment_image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'equipment_location' => 'required|string|max:255',
-            'code' => 'required|string|max:255',
-            'version' => 'required|string|max:255',
-            'title' => 'required|string|max:255',
-            'department_id' => 'required|exists:departments,id',
-            'sub_department_id' => 'required|exists:subdepartments,id',
-            'location_id' => 'required|exists:locations,id',
-        ]);
+        $validated = $this->validateOnCreate($request);
 
         if($validated) {
             $imageName = time().'.'.$request->equipment_image->extension();
@@ -89,6 +78,29 @@ class LockoutsController extends Controller
         }
 
         return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.message.create_lockout_success'));
+    }
+
+    private function validateOnCreate(Request $request, $isCopy = false)
+    {
+        $validated = $request->validate([
+            'equipment_id' => 'required|string|max:255',
+            'equipment_description' => 'required|string|max:255',
+            'equipment_location' => 'required|string|max:255',
+            'code' => 'required|string|max:255',
+            'version' => 'required|string|max:255',
+            'title' => 'required|string|max:255',
+            'department_id' => 'required|exists:departments,id',
+            'sub_department_id' => 'required|exists:subdepartments,id',
+            'location_id' => 'required|exists:locations,id',
+        ]);
+
+        if($isCopy) {
+            $request->validate([
+                'equipment_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            ]);
+        }
+
+        return $validated;
     }
 
     public function edit($locale, Lockouts $lockout)
@@ -116,14 +128,16 @@ class LockoutsController extends Controller
             if ($request->hasFile('equipment_image')) {
                 $equipment_image = $request->file('equipment_image');
 
+                
                 if ($equipment_image->isValid()) {
                     if ($lockout->equipment_image && $lockout->equipment_image !== Lockouts::DEFAULT_IMAGE) {
                         Storage::delete(Lockouts::STORAGE . '/' . $lockout->equipment_image);
                     }
-
-                    $imageName = time() . '_' . $equipment_image->getClientOriginalName();
-                    $equipment_image->storeAs(Lockouts::STORAGE, $imageName);
-                    $lockout->equipment_image = $imageName;
+                    
+                    $imageName = time().'.'.$request->equipment_image->extension();
+                    $request->equipment_image->move(Lockouts::STORAGE, $imageName);
+                    
+                    $validated['equipment_image'] = $imageName;
                 } else {
                     return back()->withErrors(['equipment_image' => 'L\'image de la fiche n\'est pas valide.'])->withInput();
                 }
@@ -194,6 +208,8 @@ class LockoutsController extends Controller
     public function print($locale, Lockouts $lockout)
     {
         $linkedLockout = $lockout->linkedLockout;
+
+        // return view('lockouts.print', compact('lockout', 'linkedLockout'));
         
         return Pdf::view('lockouts.print', compact('lockout', 'linkedLockout'))
             ->format('a4')
@@ -207,7 +223,59 @@ class LockoutsController extends Controller
 
     public function copy($locale, Lockouts $lockout)
     {
-        return view('lockouts.copy', compact('lockout'));
+        $newLockout = $this->duplicateLockout($lockout);
+
+        $data = $this->getDependencies();
+        return view('lockouts.copy', $data + ['lockout' => $newLockout, 'lockout_parent' => $lockout]);
+    }
+
+    public function storeCopy($locale, Lockouts $lockout, Request $request)
+    {
+        $validated = $this->validateOnCreate($request, true);
+
+        // if image was uploaded on copy
+        if ($request->hasFile('equipment_image')) {
+            $equipment_image = $request->file('equipment_image');
+
+            if ($equipment_image->isValid()) {                
+                $imageName = time().'.'.$request->equipment_image->extension();
+                $request->equipment_image->move(Lockouts::STORAGE, $imageName);
+                
+                $validated['equipment_image'] = $imageName;
+            }
+        } else if($lockout->equipment_image !== Lockouts::DEFAULT_IMAGE){
+            // copy image from parent lockout
+            //duplicate image file, rename new file for this lockout
+            $extension = pathinfo($lockout->equipment_image, PATHINFO_EXTENSION);
+            $newImageName = time().'.'.$extension;
+            // Copy image file from parent lockout to new image
+            copy($lockout->equipment_image_filepath, Lockouts::PUBLIC_STORAGE . '/' . $newImageName);
+            
+            $validated['equipment_image'] = $newImageName;
+        }
+
+        //create lockout and save to database
+        $newLockout = Lockouts::create([
+            'equipment_id' => $validated['equipment_id'],
+            'equipment_description' => $validated['equipment_description'],
+            'equipment_image' => $validated['equipment_image'],
+            'code' => $validated['code'],
+            'version' => $validated['version'],
+            'title' => $validated['title'],
+            'status' => 'draft',
+            'created_by' => auth()->user()->id,
+            'company_id' => auth()->user()->company_id,
+            'department_id' => $validated['department_id'],
+            'sub_department_id' => $validated['sub_department_id'],
+            'location_id' => $validated['location_id'],
+            'equipment_location' => $validated['equipment_location'],
+            'linked_lockout_id' => $lockout->linked_lockout_id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+        
+        return redirect()->route('lockouts.show', [$locale, $newLockout])
+            ->with('success', trans('lockouts.message.copy_lockout_success'));
     }
 
     public function link($locale, Lockouts $lockout)
@@ -248,7 +316,70 @@ class LockoutsController extends Controller
 
     public function merge($locale, Lockouts $lockout)
     {
-        return view('lockouts.merge', compact('lockout'));
+        $availableLockouts = Lockouts::where('company_id', auth()->user()->company_id)
+            ->where('equipment_id', '!=', $lockout->equipment_id)
+            ->get();
+
+        return view('lockouts.merge', compact('lockout', 'availableLockouts'));
+    }
+
+    public function storeMerge(Request $request, $locale, Lockouts $lockout)
+    {
+        $validated = $request->validate([
+            'merge_lockout_id' => 'required|exists:lockouts,id|different:current_lockout_id',
+        ], [
+            'merge_lockout_id.different' => 'Le lockout ne peut pas être fusionné avec lui-même.',
+        ]);
+
+        $mergeLockout = Lockouts::findOrFail($validated['merge_lockout_id']);
+
+        // Créer un nouveau lockout
+        $newLockout = $this->duplicateLockout($lockout, true);
+
+        
+        // $newLockout->equipment_description = $lockout->equipment_description . ' / ' . $mergeLockout->equipment_description;
+        // $newLockout->equipment_image = $lockout->equipment_image; // On garde l'image du premier lockout
+        // $newLockout->code = $lockout->code . '_' . $mergeLockout->code;
+        // $newLockout->version = '1.0'; // Nouvelle version pour le lockout fusionné
+        // $newLockout->title = $lockout->title . ' / ' . $mergeLockout->title;
+        // $newLockout->status = 'draft';
+        // $newLockout->created_by = auth()->user()->id;
+        // $newLockout->company_id = auth()->user()->company_id;
+        // $newLockout->department_id = $lockout->department_id;
+        // $newLockout->sub_department_id = $lockout->sub_department_id;
+        // $newLockout->location_id = $lockout->location_id;
+        // $newLockout->save();
+
+        // Fusionner les trades
+        $trades = $lockout->trades->merge($mergeLockout->trades)->unique('id');
+        foreach ($trades as $index => $trade) {
+            $newLockout->trades()->attach($trade->id, ['order' => $index + 1]);
+        }
+
+        // Fusionner les notes de préparation
+        $prepNotes = $lockout->notesPreparation->merge($mergeLockout->notesPreparation)->unique('id');
+        foreach ($prepNotes as $index => $note) {
+            $newLockout->notesPreparation()->attach($note->id, ['order' => $index + 1, 'type' => 'PREPA']);
+        }
+
+        // Fusionner les notes de déconsignation
+        $deconsNotes = $lockout->notesDeconsignation->merge($mergeLockout->notesDeconsignation)->unique('id');
+        foreach ($deconsNotes as $index => $note) {
+            $newLockout->notesDeconsignation()->attach($note->id, ['order' => $index + 1, 'type' => 'DECAD']);
+        }
+
+        // Fusionner les items (devices et notes)
+        $items = $lockout->lockoutItems->merge($mergeLockout->lockoutItems)->unique('id');
+        foreach ($items as $index => $item) {
+            $newLockout->lockoutItems()->create([
+                'itemable_type' => $item->itemable_type,
+                'itemable_id' => $item->itemable_id,
+                'order' => $index + 1
+            ]);
+        }
+
+        return redirect()->route('lockouts.index', [$locale])
+            ->with('success', trans('lockouts.message.merge_lockout_success'));
     }
 
     public function configure($locale, Lockouts $lockout)
@@ -616,5 +747,42 @@ class LockoutsController extends Controller
             'subDepartments' => Subdepartment::where('company_id', auth()->user()->company_id)->get(),
             'locations' => Location::where('company_id', auth()->user()->company_id)->get()
         ];
+    }
+
+    private function duplicateLockout(Lockouts $lockout_parent, $isMerge = false)
+    {
+        $lockout = new Lockouts();
+
+        $lockout->equipment_id = $this->getNewEquipmentId($lockout_parent->equipment_id, $isMerge);
+        $lockout->equipment_description = $lockout_parent->equipment_description;
+        $lockout->equipment_image = $lockout_parent->equipment_image;
+        $lockout->code = $lockout_parent->code;
+        $lockout->version = $lockout_parent->version;
+        $lockout->equipment_location = $lockout_parent->equipment_location;    
+        $lockout->title = $lockout_parent->title;
+        $lockout->status = 'draft';
+        $lockout->location_id = $lockout_parent->location_id;
+        $lockout->department_id = $lockout_parent->department_id;
+        $lockout->sub_department_id = $lockout_parent->sub_department_id;
+        
+        $lockout->company_id = auth()->user()->company_id;
+
+        $lockout->linked_lockout_id = $lockout_parent->linked_lockout_id;
+        $lockout->created_at = now();
+        $lockout->updated_at = now();
+
+        return $lockout;
+    }
+
+    private function getNewEquipmentId($oldName, $isMerge)
+    {
+        $concat = $isMerge ? '_merge' : '_copy';
+        $newName = $oldName . $concat;
+        if(str_contains($oldName, $concat)) {
+            $index = 1;
+            $newName = $oldName .  " ($index)";
+        }
+        
+        return $newName;
     }
 }

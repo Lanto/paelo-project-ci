@@ -9,7 +9,7 @@
         <div class="card-body">
             <div class="row">
                 <div class="col-md-4">
-                    <img src="{{ $lockout->equipment_image }}" alt="{{ $lockout->equipment_description }}" title="{{ $lockout->equipment_description }}" class="img-fluid" style="max-width: 100px;">
+                    <img src="{{ $lockout->equipment_image_filepath }}" alt="{{ $lockout->equipment_description }}" title="{{ $lockout->equipment_description }}" class="img-fluid" style="max-width: 100px;">
                 </div>
                 <div class="col-md-8">
                     <h2>{{ $lockout->title }}</h2>

@@ -22,6 +22,8 @@ Route::middleware('auth', 'access')->group(function () {
             Route::get('/configure/{lockout}', [LockoutsController::class, 'configure'])->name('lockouts.configure');
             Route::get('/print/{lockout}', [LockoutsController::class, 'print'])->name('lockouts.print');
             Route::get('/copy/{lockout}', [LockoutsController::class, 'copy'])->name('lockouts.copy');
+            Route::post('/store_copy/{lockout}', [LockoutsController::class, 'storeCopy'])->where('lockout', '[0-9]+')->name('lockouts.store_copy');
+
             Route::get('/link/{lockout}', [LockoutsController::class, 'link'])->name('lockouts.link');
             Route::post('/store_link/{lockout}', [LockoutsController::class, 'storeLink'])->where('lockout', '[0-9]+')->name('lockouts.store_link');
             Route::post('/unlink/{lockout}', [LockoutsController::class, 'unlink'])->where('lockout', '[0-9]+')->name('lockouts.unlink');

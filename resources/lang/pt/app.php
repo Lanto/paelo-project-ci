@@ -446,4 +446,5 @@ return [
     "last" => "Último",
     "next" => "Próximo",
     "previous" => "Anterior",
+    'lockout_management_merge' => 'Mergir consignações',
 ];

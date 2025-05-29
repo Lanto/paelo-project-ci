@@ -84,5 +84,15 @@ return [
     ],
     'select' => [
         'linked_lockout' => 'Consignación vinculada',
-    ]
+    ],
+    'merge' => [
+        'select_lockout' => 'Seleccionar consignación',
+        'select_placeholder' => 'Seleccionar consignación',
+        'submit' => 'Fusionar consignaciones',
+    ],
+    'message' => [
+        'merge_lockout_success' => 'Consignaciones fusionadas con éxito',
+        'merge_lockout_error' => 'Error al fusionar consignaciones',
+    ],
+    'create_duplicate' => 'Crear duplicado',
 ];

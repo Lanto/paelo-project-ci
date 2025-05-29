@@ -10,7 +10,7 @@ class Lockouts extends Model
     use HasFactory;
 
     const STORAGE = "lockouts/equipment/images";
-    const PUBLIC_STORAGE = "assets/lockouts/equipment/images/";
+    const PUBLIC_STORAGE = "lockouts/equipment/images/";
     const STATUSES = [
         'draft' => 'draft',
         'writed' => 'writed',
@@ -43,7 +43,9 @@ class Lockouts extends Model
         'department_id',
         'sub_department_id',
         'affected_at',
-        'linked_lockout_id'
+        'linked_lockout_id',
+        'created_by',
+        'company_id',
     ];
 
     public function company()
@@ -136,9 +138,9 @@ class Lockouts extends Model
             ->with('itemable');
     }
 
-    public function getEquipmentImageAttribute($value)
+    public function getEquipmentImageFilepathAttribute()
     {
-        return $value ? asset(Lockouts::PUBLIC_STORAGE . $value) : asset(Lockouts::PUBLIC_STORAGE . Lockouts::DEFAULT_IMAGE);
+        return $this->equipment_image ? asset(Lockouts::PUBLIC_STORAGE . $this->equipment_image) : asset(Lockouts::PUBLIC_STORAGE . Lockouts::DEFAULT_IMAGE);
     }
 
     public function allItems()

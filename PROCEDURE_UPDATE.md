@@ -27,11 +27,8 @@ Lorsque demandé :
 ## 3. Mettre à jour les dépendances PHP
 >composer install --optimize-autoloader --no-interaction --ignore-platform-reqs
 
-
 ## 4. Mettre à jour les dépendances Node.js
 >npm install
-
-
 
 ## 5. Vider le cache de l'application
 >php artisan cache:clear
@@ -44,5 +41,8 @@ Lorsque demandé :
 
 ## 8. Permissions sur les fichiers
 >chmod -R 755 storage/app/lockouts/
+
+## 9. Lancer les taches arriere plan en local
+>php artisan queue:work
 
 

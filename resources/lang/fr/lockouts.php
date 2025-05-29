@@ -1,7 +1,6 @@
 <?php
 
 return [
-    //convert to french
     'create_lockout' => 'Créer une consignation',
     'lockout_configuration' => 'Configuration de la consignation',
     'lockout_filename' => 'Fiche de consignation',
@@ -44,6 +43,7 @@ return [
         ],
         'select' => [
             'linked_lockout' => 'Consignation liée',
+        ],
     ],
     'links' => [
         'blank_lockout_sheet' => 'Fiche de consignation vierge',
@@ -78,10 +78,19 @@ return [
         'unlink_lockout_success' => 'Liaison de consignation supprimée avec succès',
         'confirm' => [
             'unlink' => 'Êtes-vous sûr de vouloir supprimer la liaison avec cette consignation ?'
-        ]
+        ],
+        'merge_lockout_success' => 'Les lockouts ont été fusionnés avec succès.',
     ],
     'label' => [
         'printed_at' => 'Imprimé le',
         'version' => 'Version',
     ],
+    'merge' => [
+        'title' => 'Fusionner les lockouts',
+        'select_lockout' => 'Sélectionner le lockout à fusionner',
+        'select_placeholder' => 'Choisir un lockout...',
+        'warning' => 'Attention : La fusion créera un nouveau lockout combinant les informations des deux lockouts sélectionnés. Cette action ne peut pas être annulée.',
+        'submit' => 'Fusionner les lockouts',
+    ],
+    'create_duplicate' => 'Créer une copie',
 ];

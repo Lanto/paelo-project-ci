@@ -883,4 +883,5 @@ return [
     "previous" => "Previous",
     "view_temporary_logs" => "View Temporary Logs",
     'lockout_management_link' => 'Link lockouts',
+    'lockout_management_merge' => 'Merge lockouts',
 ];

@@ -77,5 +77,15 @@ return [
     'label' => [
         'printed_at' => 'Imprimé le',
         'version' => 'Version',
-    ]
+    ],
+    'merge' => [
+        'select_lockout' => 'Select lockout',
+        'select_placeholder' => 'Select lockout',
+        'submit' => 'Submit',
+    ],
+    'message' => [
+        'merge_lockout_success' => 'Lockouts merged successfully',
+        'merge_lockout_error' => 'Error merging lockouts',
+    ],
+    'create_duplicate' => 'Create duplicate',
 ];
