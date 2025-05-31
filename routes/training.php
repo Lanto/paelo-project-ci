@@ -285,8 +285,6 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.edit');
         Route::get('/{id}/view', [TrainingController::class, 'view'])
             ->name('training.view');
-        Route::put('/{id}', [TrainingController::class, 'update'])
-            ->name('training.update');
         Route::delete('/', [TrainingController::class, 'destroy'])
             ->name('training.destroy');
         Route::post('/select', [TrainingController::class, 'module_select'])
@@ -309,6 +307,12 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.log-list');
         Route::get('/preview/{id}', [TrainingController::class, 'preview'])
             ->name('training.preview');
+        Route::get('/import', [TrainingController::class, 'import'])
+            ->name('training.import');
+        Route::post('/import-handle', [TrainingController::class, 'importHandle'])
+            ->name('training.import-handle');
+        Route::put('/{id}', [TrainingController::class, 'update'])
+            ->name('training.update');
     });
 
     Route::prefix('form')->group(function ()

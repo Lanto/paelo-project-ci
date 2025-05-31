@@ -2285,9 +2285,398 @@ class UserController extends Controller
         ]);
     }
 
-    
 
-    
 
-    
+    public function import(){
+        return view('management.users.import');
+    }
+
+
+    public function importHandle($locale, Request $request): RedirectResponse{
+        
+        if($request->hasFile('users_file')){
+            
+            $input = $request->input();
+            $notify_users = $request->input('send_notifications') ? true : false;
+            
+            $model = [];
+            $match = [];
+            
+            foreach($input as $field => $value){
+                if(substr($field, -7, 7) === "_exists"){
+                    if($input[substr($field, 0, -7)] !== null){
+                        $model[substr($field, 0, -7)] = strtolower($input[substr($field, 0, -7)]);
+                    }
+                }
+                if(substr($field, 0, 6) === "match_"){
+                    $match[substr($field, 6)] = substr($field, 6);
+                }
+            }
+
+            $data = $this->convertToNamedArray($this->handleFileUpload($request), $model);
+            
+            [$inserted, $failure, $updated] = $this->handleUsersArray($data, $model, $match, $notify_users);
+            
+        }
+        
+        return redirect()->route('users.import', $locale)->with('success', 
+        'Import completed. '.$inserted.' successfully imported. '.$updated.' successfully updated. '.$failure.' were not imported due to erros');
+    }
+
+
+    private function handleUsersArray(Array $data, Array $model, Array $match, $notify_users): Array {
+        $inserted = 0;
+        $failure = 0;
+        $updated = 0;
+
+        foreach($data as $d){
+            $user_exists = false;
+            
+            $user_data = [];
+            
+            foreach($model as $field => $field_name){
+                if(array_key_exists($field, $d)){
+                    $user_data[$field] = trim($d[$field]);
+                }
+            }
+            
+            $user = null;
+            
+            foreach($match as $m){
+                if(null === $user){
+                    $user = User::where($m, trim($d[$m]));
+                } else {
+                    $user = $user->where($m, trim($d[$m]));
+                }
+            }
+            
+            if(null !== $user){
+                $user = $user->first();
+            }
+            
+            $user_exists = (null !== $user);
+            if(!$user_exists){
+                if($this->addUser($user_data, $notify_users)) {
+                    $inserted++;
+                } else{
+                    $failure++;
+                }
+            } else {
+                if($this->updateUser($user, $user_data, $notify_users)) {
+                    $updated++;
+                } else{
+                    $failure++;
+                }
+            }
+        }
+        return [$inserted, $failure, $updated];
+    }
+
+
+    private function addUser(Array $user_data, $notify_users){
+        
+        $user = new User();
+
+        $user->company_id = Auth::user()->company_id;
+
+        $valid = true;
+        $valid_emails = false;
+
+        $user->lname = $user_data['lname'];
+        $user->fname = $user_data['fname'];
+
+        if(!array_key_exists('uid', $user_data)){
+            $user->setUid();
+        } else {
+            $user->uid = $user_data['uid'];
+        }
+
+        if(!array_key_exists('username', $user_data)){
+            $user->setUsername($user_data['lname'], $user_data['fname']);
+        } else {
+            $user->username = $user_data['username'];
+        }
+
+        if(array_key_exists('corporate_e_mail', $user_data)){
+            if($user_data['corporate_e_mail'] === "" || $user_data['corporate_e_mail'] === null) return false;
+            $user->email = $user_data['corporate_e_mail'];
+        }
+
+        if(array_key_exists('personal_e_mail', $user_data)){
+            if($user_data['personal_e_mail'] === "" || $user_data['personal_e_mail'] === null) return false;
+            $user->email2 = $user_data['personal_e_mail'];
+        }
+
+        if(array_key_exists('status', $user_data)){
+            $user->setStatus($user_data['status']);
+        } else {
+            $user->status = User::STATUS_INACTIVE;
+        }
+
+        if(array_key_exists('nas', $user_data)){
+            if(is_numeric(trim($user_data['nas']))){
+                $user->nas = str_pad(trim($user_data['nas']), 3, "0", STR_PAD_LEFT);
+            }
+        }
+
+        if(array_key_exists('phone_number', $user_data)){
+            $user->phone_number = $user_data['phone_number'];
+        }
+
+        if(array_key_exists('person_id', $user_data)){
+            $user->person_id = $user_data['person_id'];
+        }
+
+        if(array_key_exists('sex', $user_data)){
+            $user->setSex($user_data['sex']);
+        }
+
+        if(array_key_exists('job_status', $user_data)){
+            $user->setJobStatus($user_data['job_status']);
+        }
+
+        if(array_key_exists('dateofbirth', $user_data)){
+            $user->setDate($user_data['dateofbirth'], 'dateofbirth');
+        }
+
+        if(array_key_exists('lang', $user_data)){
+            $user->setLanguage($user_data['lang']);
+        }
+
+        if(array_key_exists('datestart', $user_data)){
+            $user->setDate($user_data['datestart'], 'datestart');
+        }
+
+        if(array_key_exists('datestop', $user_data)){
+            $user->setDate($user_data['datestop'], 'datestop');
+        }
+
+        if(array_key_exists('minority', $user_data)){
+            $user->setMinority($user_data['minority']);
+        }
+
+        if(array_key_exists('department_id', $user_data)){
+            $user->setField(Department::class, 'department_id', $user_data['department_id']);
+        }
+
+        if(array_key_exists('subdepartment_id', $user_data)){
+            $user->setField(Subdepartment::class, 'subdepartment_id', $user_data['subdepartment_id']);
+        }
+
+        if(array_key_exists('location_id', $user_data)){
+            $user->setField(Location::class, 'location_id', $user_data['location_id']);
+        }
+
+        if(array_key_exists('employer_id', $user_data)){
+            $user->setField(Employer::class, 'employer_id', $user_data['employer_id']);
+        }
+
+        if(array_key_exists('section_id', $user_data)){
+            $user->setField(Section::class, 'section_id', $user_data['section_id']);
+        }
+
+        if(array_key_exists('word_id', $user_data)){
+            $user->setField(Work::class, 'word_id', $user_data['word_id']);
+        }
+
+        if(array_key_exists('team_id', $user_data)){
+            $user->setField(Team::class, 'team_id', $user_data['team_id']);
+        }
+
+        if(array_key_exists('employe_category_id', $user_data)){
+            $user->setField(EmployeCategory::class, 'employe_category_id', $user_data['employe_category_id']);
+        }
+
+        $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
+        
+        $user->generateRandomPassword();
+        if(!$user->save()) return false;
+        
+        $role_id = 4;
+        
+        // Insérer l'entrée dans la table user_role
+        UsersRoles::create([
+            'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
+            'role_id' => $role_id,  // Récupérer l'ID du rôle du formulaire
+        ]);
+            
+        // choose email and send email here with password
+        
+        if ($notify_users && 3 === $user->status) {
+            $email = $user->email ? $user->email : $user->email2;
+            Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+        }
+
+        return true;
+    }
+
+    private function updateUser(User $user, Array $user_data, $notify_users){
+        $old_status = $user->status;
+
+        $user->lname = $user_data['lname'];
+        $user->fname = $user_data['fname'];
+
+        if(!array_key_exists('uid', $user_data)){
+            $user->setUid();
+        } else {
+            $user->uid = $user_data['uid'];
+        }
+
+        if(!array_key_exists('username', $user_data)){
+            $user->setUsername($user_data['lname'], $user_data['fname']);
+        } else {
+            $user->username = $user_data['username'];
+        }
+
+        if(array_key_exists('corporate_e_mail', $user_data)){
+            if($user_data['corporate_e_mail'] === "" || $user_data['corporate_e_mail'] === null) return false;
+            $user->email = $user_data['corporate_e_mail'];
+        }
+
+        if(array_key_exists('personal_e_mail', $user_data)){
+            if($user_data['personal_e_mail'] === "" || $user_data['personal_e_mail'] === null) return false;
+            $user->email2 = $user_data['personal_e_mail'];
+        }
+
+        if(array_key_exists('status', $user_data)){
+            $user->setStatus($user_data['status']);
+            if($old_status === 0 && $user->status === 3){
+                $user->generateRandomPassword();
+            }
+        } else {
+            $user->status = User::STATUS_INACTIVE;
+        }
+
+        if(array_key_exists('nas', $user_data)){
+            if(is_numeric(trim($user_data['nas']))){
+                $user->nas = str_pad(trim($user_data['nas']), 3, "0", STR_PAD_LEFT);
+            }
+        }
+
+        if(array_key_exists('phone_number', $user_data)){
+            $user->phone_number = $user_data['phone_number'];
+        }
+
+        if(array_key_exists('person_id', $user_data)){
+            $user->person_id = $user_data['person_id'];
+        }
+
+        if(array_key_exists('sex', $user_data)){
+            $user->setSex($user_data['sex']);
+        }
+
+        if(array_key_exists('job_status', $user_data)){
+            $user->setJobStatus($user_data['job_status']);
+        }
+
+        if(array_key_exists('dateofbirth', $user_data)){
+            $user->setDate($user_data['dateofbirth'], 'dateofbirth');
+        }
+
+        if(array_key_exists('lang', $user_data)){
+            $user->setLanguage($user_data['lang']);
+        }
+
+        if(array_key_exists('datestart', $user_data)){
+            $user->setDate($user_data['datestart'], 'datestart');
+        }
+
+        if(array_key_exists('datestop', $user_data)){
+            $user->setDate($user_data['datestop'], 'datestop');
+        }
+
+        if(array_key_exists('minority', $user_data)){
+            $user->setMinority($user_data['minority']);
+        }
+
+        if(array_key_exists('department_id', $user_data)){
+            $user->setField(Department::class, 'department_id', $user_data['department_id']);
+        }
+
+        if(array_key_exists('subdepartment_id', $user_data)){
+            $user->setField(Subdepartment::class, 'subdepartment_id', $user_data['subdepartment_id']);
+        }
+
+        if(array_key_exists('location_id', $user_data)){
+            $user->setField(Location::class, 'location_id', $user_data['location_id']);
+        }
+
+        if(array_key_exists('employer_id', $user_data)){
+            $user->setField(Employer::class, 'employer_id', $user_data['employer_id']);
+        }
+
+        if(array_key_exists('section_id', $user_data)){
+            $user->setField(Section::class, 'section_id', $user_data['section_id']);
+        }
+
+        if(array_key_exists('word_id', $user_data)){
+            $user->setField(Work::class, 'word_id', $user_data['word_id']);
+        }
+
+        if(array_key_exists('team_id', $user_data)){
+            $user->setField(Team::class, 'team_id', $user_data['team_id']);
+        }
+
+        if(array_key_exists('employe_category_id', $user_data)){
+            $user->setField(EmployeCategory::class, 'employe_category_id', $user_data['employe_category_id']);
+        }
+
+        $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
+
+        if(!$user->update()) return false;
+
+        if ($notify_users && 0 === $old_status && 3 === $user->status) {
+            $email = $user->email ? $user->email : $user->email2;
+            Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+        }
+
+        return true;
+    }
+
+
+
+    private function handleFileUpload(Request $request) : Array{
+        $sheet_name = $request->input('worksheet');
+        $extension =  $request->file('users_file')->clientExtension();
+        $path = $request->file('users_file')->store('documents', 'public');
+        $filePath = Storage::path("public/" . $path);
+
+        if($extension == 'xlsx'){
+            $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xlsx();
+        } elseif($extension == 'xls'){
+            $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xls();
+        }
+
+        $reader->setReadDataOnly(true);
+        $reader->setLoadSheetsOnly([$sheet_name]);
+        $datasheet = $reader->load($filePath);
+        $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
+        $data = $sheet->toArray();
+
+        return $data;
+    }
+
+
+    private function convertToNamedArray(Array $data, $model): Array {
+        $index = null;
+        $keys = array_shift($data);
+        $keys = array_map('strtolower', $keys);
+
+        $new_keys = [];
+        foreach($keys as $k){
+            // if($k === "") continue;
+            $new_keys[] = array_search($k, $model);
+        }
+        
+        //to declare new set of array
+        $named = [];
+        // to loop the remaining array 
+        foreach($data as $ln => $vals) {
+            $vals = array_map('trim', $vals);
+            $key = !is_null($index) ? $vals[$index] : $ln;
+            $named[strtolower($key)] = array_combine($new_keys, $vals);
+        }
+                
+        return $named;
+    }
 }

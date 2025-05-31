@@ -66,6 +66,8 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/bulk-edit-status', [UserController::class, 'showBulkEditStatus'])->name('users.bulk-edit-status');
         Route::post('/management/users/bulk-edit-status/store', [UserController::class, 'bulkEditStatus'])->name('users.bulk-edit-status.store');
         Route::get('/management/users/download-trainings/{id}', [UserController::class, 'downloadTrainings'])->name('users.download-trainings');
+        Route::get('/management/users/import', [UserController::class, 'import'])->name('users.import');
+        Route::post('/management/users/import-handle', [UserController::class, 'importHandle'])->name('users.import-handle');
         Route::get('/management/users/list-temporary', [UserController::class, 'index_temporary'])->name('users.index_temporary');
         Route::get('/management/users/approve/{id}', [UserController::class, 'approve'])->name('users.approve');
         Route::post('/management/users/contractor-update/{id}', [UserController::class, 'contractorUpdate'])->name('users.contractor-update');
