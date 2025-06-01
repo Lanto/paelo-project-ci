@@ -54,7 +54,7 @@
         {{-- form input for status --}}
         <div class="col-md-6">
             <div class="form-group mb-3">
-                <label for="status" class="form-label">{{ __('lockouts.form.label.status') }}</label>
+                <label for="status" class="form-label">{{ __('lockouts.table.status') }}</label>
                 <select class="form-control" id="status" name="status" required>
                     @if ($lockout->status == 'draft')
                         <option value="draft" selected>{{ __('lockouts.status.draft') }}</option>
