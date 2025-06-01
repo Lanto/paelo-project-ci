@@ -9,6 +9,7 @@ return [
     'select_user' => 'Select user',
     'form_edit' => 'Form edit',
     'lockout_details' => 'Lockout details',
+    'edit_lockout' => 'Edit lockout',
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Equipment sheet',

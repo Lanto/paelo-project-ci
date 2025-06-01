@@ -8,6 +8,7 @@ return [
     'select_location' => 'Seleccionar ubicación',
     'select_user' => 'Seleccionar usuario',
     'lockout_details' => 'Detalles de la consignación', 
+    'edit_lockout' => 'Editar consignación',
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Ficha de equipo',

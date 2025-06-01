@@ -8,6 +8,7 @@ return [
     'select_user' => 'Sélectionner l\'utilisateur',
     'lockout_blank_filename' => 'Fiche de consignation vierge',
     'lockout_details' => 'Détails de la consignation',
+    'edit_lockout' => 'Modifier la consignation',
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Fiche équipement',

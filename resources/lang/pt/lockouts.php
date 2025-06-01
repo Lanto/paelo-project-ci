@@ -10,6 +10,7 @@ return [
     'select_location' => 'Selecionar localização',
     'select_user' => 'Selecionar usuário',
     'lockout_details' => 'Detalhes da consignação',
+    'edit_lockout' => 'Editar consignação',
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Ficha de equipamento',
