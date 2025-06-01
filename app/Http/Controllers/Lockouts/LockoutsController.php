@@ -14,6 +14,7 @@ use App\Models\Subdepartment;
 use App\Models\Trades;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\MockObject\Generator\DuplicateMethodException;
 use Storage;
 use Spatie\LaravelPdf\Facades\Pdf;
@@ -273,6 +274,17 @@ class LockoutsController extends Controller
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        if ($newLockout) {
+            //copie trades
+            $this->duplicateLockoutTrades($lockout, $newLockout);
+
+            //copie notes
+            $this->duplicateLockoutNotes($lockout, $newLockout);
+
+            //copie devices
+            $this->duplicateLockoutDevices($lockout, $newLockout);        
+        }
         
         return redirect()->route('lockouts.show', [$locale, $newLockout])
             ->with('success', trans('lockouts.message.copy_lockout_success'));
@@ -784,5 +796,89 @@ class LockoutsController extends Controller
         }
         
         return $newName;
+    }
+
+    private function duplicateLockoutTrades(Lockouts $lockout_parent, Lockouts $newLockout)
+    {
+        // Récupérer les trades du lockout parent
+        $trades = DB::table('lockouts_trades')
+            ->select('trade_id', 'order')
+            ->where('lockout_id', $lockout_parent->id)
+            ->orderBy('order')
+            ->get();
+
+        // Préparer les données pour l'insertion
+        $tradesToInsert = $trades->map(function ($trade) use ($newLockout) {
+            return [
+                'lockout_id' => $newLockout->id,
+                'trade_id' => $trade->trade_id,
+                'order' => $trade->order,
+                'created_at' => now(),
+                'updated_at' => now()
+            ];
+        })->toArray();
+
+        // Insérer les trades dans la nouvelle table
+        if (!empty($tradesToInsert)) {
+            DB::table('lockouts_trades')->insert($tradesToInsert);
+        }
+    }
+
+    private function duplicateLockoutNotes(Lockouts $lockout_parent, Lockouts $newLockout)
+    {
+        // Récupérer les notes du lockout parent
+        $notes = DB::table('lockouts_notes')
+            ->select('note_id', 'order', 'type')
+            ->where('lockout_id', $lockout_parent->id)
+            ->orderBy('order')
+            ->get();
+
+        // Préparer les données pour l'insertion
+        $notesToInsert = $notes->map(function ($note) use ($newLockout) {
+            return [
+                'lockout_id' => $newLockout->id,
+                'note_id' => $note->note_id,
+                'order' => $note->order,
+                'type' => $note->type,
+                'created_at' => now(),
+                'updated_at' => now()
+            ];
+        })->toArray();
+
+        // Insérer les notes dans la nouvelle table
+        if (!empty($notesToInsert)) {
+            DB::table('lockouts_notes')->insert($notesToInsert);
+        }
+    }
+    
+    private function duplicateLockoutDevices(Lockouts $lockout_parent, Lockouts $newLockout)
+    {
+        // Récupérer les items du lockout parent
+        $items = DB::table('lockout_items')
+            ->select('itemable_type', 'itemable_id', 'order', 'position_operation_id', 'position_cad_id', 'instruction_id', 'mechanism_id')
+            ->where('lockout_id', $lockout_parent->id)
+            ->orderBy('order')
+            ->get();
+
+        // Préparer les données pour l'insertion
+        $itemsToInsert = $items->map(function ($item) use ($newLockout) {
+            return [
+                'lockout_id' => $newLockout->id,
+                'itemable_type' => $item->itemable_type,
+                'itemable_id' => $item->itemable_id,
+                'order' => $item->order,
+                'position_operation_id' => $item->position_operation_id,
+                'position_cad_id' => $item->position_cad_id,
+                'instruction_id' => $item->instruction_id,
+                'mechanism_id' => $item->mechanism_id,
+                'created_at' => now(),
+                'updated_at' => now()
+            ];
+        })->toArray();
+
+        // Insérer les items dans la nouvelle table
+        if (!empty($itemsToInsert)) {
+            DB::table('lockout_items')->insert($itemsToInsert);
+        }
     }
 }
