@@ -348,19 +348,8 @@ class LockoutsController extends Controller
         // Créer un nouveau lockout
         $newLockout = $this->duplicateLockout($lockout, true);
 
-        
-        // $newLockout->equipment_description = $lockout->equipment_description . ' / ' . $mergeLockout->equipment_description;
-        // $newLockout->equipment_image = $lockout->equipment_image; // On garde l'image du premier lockout
-        // $newLockout->code = $lockout->code . '_' . $mergeLockout->code;
-        // $newLockout->version = '1.0'; // Nouvelle version pour le lockout fusionné
-        // $newLockout->title = $lockout->title . ' / ' . $mergeLockout->title;
-        // $newLockout->status = 'draft';
-        // $newLockout->created_by = auth()->user()->id;
-        // $newLockout->company_id = auth()->user()->company_id;
-        // $newLockout->department_id = $lockout->department_id;
-        // $newLockout->sub_department_id = $lockout->sub_department_id;
-        // $newLockout->location_id = $lockout->location_id;
-        // $newLockout->save();
+        $newLockout->created_by = auth()->user()->id;
+        $newLockout->save();
 
         // Fusionner les trades
         $trades = $lockout->trades->merge($mergeLockout->trades)->unique('id');
