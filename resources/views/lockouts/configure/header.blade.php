@@ -43,7 +43,7 @@
     </div>
     <div class="col-md-4 text-center">
         @if($lockout->equipment_image)
-            <img src="{{ $lockout->equipment_image }}" alt="Equipment Image" class="img-fluid" style="max-height: 150px;">
+            <img src="{{ $lockout->equipment_image_filepath }}" alt="Equipment Image" class="img-fluid" style="max-height: 150px;">
         @endif
     </div>
     <div class="col-md-4 text-center">

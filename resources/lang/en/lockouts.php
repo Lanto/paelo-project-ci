@@ -55,10 +55,10 @@ return [
         'header' => 'Header',
         'control' => 'Control',
         'required_equipment' => 'Required equipment',
-        'business' => 'Business',
+        'business' => 'Trades',
         'preparation_shutdown' => 'Preparation and shutdown',
-        'lockout' => 'Lockout',
-        'release' => 'Release',
+        'lockout' => 'Lock In',
+        'release' => 'Lock Out',
         'deficiencies' => 'Deficiences',
     ],
     'status' => [
