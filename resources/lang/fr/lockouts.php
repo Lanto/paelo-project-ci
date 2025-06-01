@@ -7,6 +7,7 @@ return [
     'select_location' => 'Sélectionner la localisation',
     'select_user' => 'Sélectionner l\'utilisateur',
     'lockout_blank_filename' => 'Fiche de consignation vierge',
+    'lockout_details' => 'Détails de la consignation',
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Fiche équipement',
@@ -40,6 +41,8 @@ return [
             'location' => 'Lieu-Division',
             'linked_lockout' => 'Consignation liée',
             'current_lockout' => 'Consignation courante',
+            'lieu_division' => 'Lieu-Division',
+            'created_by' => 'Créer par',
         ],
         'select' => [
             'linked_lockout' => 'Consignation liée',
@@ -84,6 +87,8 @@ return [
     'label' => [
         'printed_at' => 'Imprimé le',
         'version' => 'Version',
+        'redacted_by' => 'Rédigé par',
+        'redacted_at' => 'Rédigé le',
     ],
     'merge' => [
         'title' => 'Fusionner les lockouts',

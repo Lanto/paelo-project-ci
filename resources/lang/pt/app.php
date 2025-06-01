@@ -447,4 +447,6 @@ return [
     "next" => "Próximo",
     "previous" => "Anterior",
     'lockout_management_merge' => 'Mergir consignações',
+    'lockout_management' => 'Gestão de consignações',
+    'configure' => 'Configurar',
 ];

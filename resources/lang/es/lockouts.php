@@ -7,6 +7,7 @@ return [
     'lockout_blank_filename' => 'Ficha de consignación en blanco',
     'select_location' => 'Seleccionar ubicación',
     'select_user' => 'Seleccionar usuario',
+    'lockout_details' => 'Detalles de la consignación', 
     'table' => [
         'id' => 'FCH',
         'equipment_id' => 'Ficha de equipo',
@@ -40,6 +41,8 @@ return [
             'location' => 'Ubicación',
             'linked_lockout' => 'Consignación vinculada',
             'current_lockout' => 'Consignación actual',
+            'lieu_division' => 'Ubicación/División',
+            'created_by' => 'Creado por',
         ],
         'select' => [
             'linked_lockout' => 'Consignación vinculada',
@@ -81,6 +84,8 @@ return [
     'label' => [
         'printed_at' => 'Impreso el',
         'version' => 'Versión',
+        'redacted_by' => 'Redactado por',
+        'redacted_at' => 'Redactado el',
     ],
     'select' => [
         'linked_lockout' => 'Consignación vinculada',

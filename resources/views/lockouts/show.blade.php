@@ -31,6 +31,7 @@
         <a href="{{ route('lockouts.index', app()->getLocale()) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
         @if(auth()->user()->company->id === $lockout->company_id)
             <a href="{{ route('lockouts.edit', [app()->getLocale(), $lockout]) }}" class="btn btn-primary">{{ __('app.button.edit') }}</a>
+            <a href="{{ route('lockouts.configure', [app()->getLocale(), $lockout]) }}" class="btn btn-primary">{{ __('app.configure') }}</a>
             <form action="{{ route('lockouts.destroy', [app()->getLocale(), $lockout]) }}" method="POST" class="d-inline">
                 @csrf
                 @method('DELETE')

@@ -578,4 +578,6 @@ return [
     "previous" => "Précédent",
     "view_temporary_logs" => "Voir les journaux temporaires",
     'lockout_management_merge' => 'Fusionner des consignations',
+    'lockout_management' => 'Gestion des consignations',
+    'configure' => 'Configurer',
 ];

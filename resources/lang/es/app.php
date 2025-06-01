@@ -476,4 +476,6 @@ return [
     "last" => "Último",
     "next" => "Siguiente",
     "previous" => "Anterior",
+    "lockout_management" => "Gestión de consignaciones",
+    "configure" => "Configurar",
 ];

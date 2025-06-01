@@ -884,4 +884,6 @@ return [
     "view_temporary_logs" => "View Temporary Logs",
     'lockout_management_link' => 'Link lockouts',
     'lockout_management_merge' => 'Merge lockouts',
+    'lockout_management' => 'Lockout Management',
+    'configure' => 'Configure',
 ];
