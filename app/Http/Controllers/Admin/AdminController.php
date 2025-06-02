@@ -8,7 +8,6 @@ use App\Http\Controllers\Controller;
 use App\Models\AssignedTraining;
 use App\Models\Company;
 use App\Models\Training;
-use App\Models\Company;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
