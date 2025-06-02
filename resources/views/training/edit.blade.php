@@ -422,8 +422,9 @@
                 $("#task_video_restrict_fstforward").attr("disabled", true);
             } else {
                 $("#refresh").removeAttr("disabled");
-                
-                $("#task_video_restrict_fstforward").removeAttr("disabled");
+                if (platform_id != 2) {
+                    $("#task_video_restrict_fstforward").removeAttr("disabled");
+                }
             }
 
             if (platform_id == 1) {

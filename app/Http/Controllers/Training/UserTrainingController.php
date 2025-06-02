@@ -734,11 +734,11 @@ class UserTrainingController extends Controller
                 ->where('user_id', $this->user->id)
                 ->get();
 
-            $isSupervisor = $supervisors->contains('user_id', auth()->id());
+            $isSupervisor = $supervisors->contains('user_id', $this->user->id);
         }
 
         // //check role
-        $connected_user = auth()->user();
+        $connected_user = $this->user;
         $isSuper_trainer = false;
         $isTrainer = false;
 
@@ -817,11 +817,11 @@ class UserTrainingController extends Controller
                 ->where('user_id', $this->user->id)
                 ->get();
 
-            $isSupervisor = $supervisors->contains('user_id', auth()->id());
+            $isSupervisor = $supervisors->contains('user_id', $this->user->id);
         }
 
         // //check role
-        $connected_user = auth()->user();
+        $connected_user = $this->user;
         $isSuper_trainer = false;
         $isTrainer = false;
 
@@ -1231,6 +1231,7 @@ class UserTrainingController extends Controller
         {
             $this->check_company($user_training);
 
+            /*
             if ($user_training->training->result == 1) 
             {
                 $user_training->attestation = 1;
@@ -1246,6 +1247,21 @@ class UserTrainingController extends Controller
                 $user_training->cert_date = $date;
             }
             $user_training->save();
+            */
+            
+            AppController::save_training($user_training, $user_training->assigned_trainings, $this->user->id, $date);
+            foreach($user_training->track_records as $track_record)
+            {
+                $track_record->answer_points = $track_record->task->id;
+                $track_record->save();
+            }
+
+            foreach ($user_training->user_training_modules as $user_training_module)
+            {
+                $user_training_module->completion_date = date('Y-m-d');
+                $user_training_module->score = 100;
+                $user_training_module->save();
+            }
 
             return redirect()->back()->with('success', __('message.successfully_registered'));
         }
@@ -1285,42 +1301,42 @@ class UserTrainingController extends Controller
     {
         $trainingCategories = TrainingCategory::select('id', 'name')->get();
         $departments = Department::select('id', 'name')
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->orderBy('name')
             ->get();
 
         $subdepartments = Subdepartment::select('id', 'name')
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->orderBy('name')
             ->get();
 
         $employers = Employer::select('id', 'name')
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->orderBy('name')
             ->get();
 
         $jobs = Work::select('id', 'name')
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->orderBy('name')
             ->get();
 
         $locations = Location::select('id', 'name')
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->orderBy('name')
             ->get();
 
         $sections = Section::select('id', 'name')
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->orderBy('name')
             ->get();
 
         $teams = Team::select('id', 'name')
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->orderBy('name')
             ->get();
 
         $employeCategories = EmployeCategory::select('id', 'name')
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->orderBy('name')
             ->get();
 

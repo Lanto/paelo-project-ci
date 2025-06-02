@@ -137,7 +137,11 @@
 <script type="text/javascript">
     $(function() {
         <?php foreach ($parameters as $key => $val) { ?>
-            $("#<?= $key ?>").val("<?= $val ?>").trigger("change");
+            <?php if ($key == "training_id") { ?>
+                $("#<?= $key ?>").val(<?= json_encode($val) ?>).trigger("change");
+            <?php } else { ?>
+                $("#<?= $key ?>").val("<?= $val ?>").trigger("change");
+            <?php } ?>
         <?php } ?>
     });
 

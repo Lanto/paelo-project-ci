@@ -27,7 +27,7 @@
                 </button>
             </li>
             <li class="nav-item" role="presentation" onclick="set_active_tab('training_field_management')">
-                <button class="{{ $training_field_management_tab_name }}nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-training-field-management-tab" data-bs-toggle="pill" data-bs-target="#pills-training-field-management" type="button" role="tab" aria-controls="pills-training-field-management" aria-selected="false">
+                <button class="{{ $training_field_management_tab_name }} nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-training-field-management-tab" data-bs-toggle="pill" data-bs-target="#pills-training-field-management" type="button" role="tab" aria-controls="pills-training-field-management" aria-selected="false">
                     <i class="ti ti-article me-2 fs-6"></i>
                     <span class="d-none d-md-block">{{ __('admin.training_field_management') }} </span>
                 </button>

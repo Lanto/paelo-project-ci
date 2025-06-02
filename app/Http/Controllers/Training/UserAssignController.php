@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Department;
 use App\Models\User;
 use App\Models\UserTraining;
 use Illuminate\Http\Request;
@@ -14,7 +15,7 @@ class UserAssignController extends Controller
     /**
      * users
      */
-    public function users(Request $request)
+    public function users(Request $request, $locale)
     {
         $data = array();
 
@@ -30,9 +31,27 @@ class UserAssignController extends Controller
                     ->orderBy('users.id', 'asc')
                     ->get();
         */
-        $users = User::where('company_id', $this->company->id)
-                    ->get();
-        $data['users']  = $users;
+        
+        $request_data = $request->all();
+        $this->request_data = $request_data;
+        $parameters = $request_data;
+        $parameters['locale'] = $locale;
+
+        $paginate = $this->setting->paginate;
+        $users_qb = User::where('company_id', $this->company->id);
+        $this->set_qb('uid', 'users.uid', 'like', $users_qb);
+        $this->set_qb('nas', 'users.nas', 'like', $users_qb);
+        $this->set_qb('fname', 'users.fname', 'like', $users_qb);
+        $this->set_qb('lname', 'users.lname', 'like', $users_qb);
+        $this->set_qb('username', 'users.username', 'like', $users_qb);
+        $this->set_qb('department_id', 'users.department_id', '=', $users_qb);
+        $this->set_qb('user_status', 'users.status', '=', $users_qb);
+        $users = $users_qb->paginate($paginate);
+
+        $data['users'] = $users;
+        $data['user_status'] = [0 => __('users.inactive'), 1 => __('users.active')];
+        $data['departments'] = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['parameters'] = $parameters;
         
         return view('training.user-assign.users', $data);
     }

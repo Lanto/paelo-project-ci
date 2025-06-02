@@ -50,7 +50,7 @@
                     $name = $training->name;
                     $message_question = __('message.confirmation_delete_item');
                     $message_warning = __('message.confirmation_delete_item_training');
-                    $tr_color = $training->disable ? $color_disable_training : ($training->is_immutable ? $color_immutable_training : $color_paid_training);
+                    $tr_color = $training->active == 0 ? $color_disable_training : ($training->is_immutable ? $color_immutable_training : $color_paid_training);
                     $style_color = 'style="'.$tr_color.'"';
                     $count_task = 0;
                     foreach ($training->modules as $module) $count_task += count($module->tasks);
@@ -68,7 +68,7 @@
                                 <i class="ti ti-player-track-next fs-5"></i>
                             </a>
                             @endif
-                            @if ($training->disable)
+                            @if ($training->active == 0)
                             <a href="{{ route('training.enable.get', ['locale' => $locale, 'training_id' => $training->id]) }}" class="text-warning edit">
                                 <i class="ti ti-player-play fs-5"></i>
                             </a>

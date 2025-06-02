@@ -366,7 +366,7 @@
                     <th>{{ __("app.score") }}</th>
                     @if (!$is_modal)
                     <th class="table-actions">{{ __("app.actions") }}</th>
-                    @if ($presentiel->training->form_id)
+                    @if ($presentiel->training->form_id || $form)
                     <th class="table-actions">{{ __("app.form") }}</th>
                     @endif
                     @endif
@@ -388,7 +388,7 @@
                         <i class="ti ti-circle-x fs-5 text-danger"></i>
                         @endif
                     </td>
-                    <td>{{ $assign_training->user->employe_category->name ?? '' }}</td>
+                    <td>{{ $assign_training->user->employee_category->name ?? '' }}</td>
                     @endif
                     <td>0</td>
                     @if (!$is_modal)
@@ -415,7 +415,7 @@
                         </a>
                         @endif
                     </td>
-                    @if ($presentiel->training->form_id)
+                    @if ($presentiel->training->form_id || $form)
                     <td class="table-actions sticky-search-button">
                         @if ($assign_training->user_form_id)
                         @php

@@ -8,6 +8,7 @@ use App\Jobs\TrainingEmailJob;
 use App\Models\Activity;
 use App\Models\ActivityPresentiel;
 use App\Models\AssignedTraining;
+use App\Models\Form;
 use App\Models\Location;
 use App\Models\Presentiel;
 use App\Models\Trainer;
@@ -64,8 +65,8 @@ class PresentielController extends Controller
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
         $data['training_locations'] = TrainingLocation::where('company_id', 0)->get();
         $data['trainees'] = DB::table('users')
-                            ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
-                            ->whereIn('users_roles.role_id', [4])
+                            // ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
+                            // ->whereIn('users_roles.role_id', [4])
                             ->where('users.status', '=', 1)
                             ->where('users.company_id', $this->company->id)
                             ->select(['users.id', 'users.fname', 'users.lname', 'users.ref'])
@@ -153,6 +154,7 @@ class PresentielController extends Controller
         {
             $data['selected_trainees'][$assign_training->user_id] = $assign_training->user_id;
         }
+        $data['form'] = Form::where('training_id', $presentiel->training_id)->where('presentiel', 1)->first();
 
         return view('training.presentiel.view', $data);
     }
@@ -328,6 +330,9 @@ class PresentielController extends Controller
     protected function create_assigned_training($presentiel, $trainees)
     {
         $assigned_trainings = [];
+
+        $form = Form::where('training_id', $presentiel->training_id)->where('presentiel', 1)->first();
+        
         foreach ($trainees as $trainee_id)
         {
             $assigned_training = new AssignedTraining();
@@ -343,6 +348,19 @@ class PresentielController extends Controller
             $assigned_training->presentiel_id = $presentiel->id;
             $assigned_training->company_id = $presentiel->company_id;
             $assigned_training->save();
+
+            if ($form)
+            {
+                $data_user_form = array(
+                    'user_id' => $assigned_training->user_id,
+                    'form_id' => $form->id,
+                    'category_id' => $assigned_training->training->category_id,
+                    'assigned_training_id' => $assigned_training->id
+                );
+                $user_form = UserForm::create($data_user_form);
+                $assigned_training->user_form_id = $user_form->id;
+                $assigned_training->save();
+            }
 
             $assigned_trainings[$trainee_id] = $assigned_training;
         }

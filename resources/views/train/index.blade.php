@@ -160,7 +160,172 @@
                     </div>
                     @endforeach
                 </div>
-                @if (!count($user_trainings))
+                @if (isset($user_forms))
+                <ul class="nav nav-pills user-profile-tab" id="pills-tab" role="tablist">
+                    <li class="nav-item" role="presentation">
+                        <button id="pills-my-own-forms-tab" data-bs-toggle="pill" data-bs-target="#pills-my-own-forms" type="button" role="tab" aria-controls="pills-my-own-forms" class="active nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" aria-selected="true">
+                            <i class="ti ti-checklist me-2 fs-6"></i>
+                            <span class="d-none d-md-block">{{ __('app.my_own_forms') }} </span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
+                        <button id="pills-supervisor-s-form-tab" data-bs-toggle="pill" data-bs-target="#pills-supervisor-s-form" type="button" role="tab" aria-controls="pills-supervisor-s-form" class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" aria-selected="false">
+                            <i class="ti ti-checkup-list me-2 fs-6"></i>
+                            <span class="d-none d-md-block">{{ __('app.supervisor_s_form') }} </span>
+                        </button>
+                    </li>
+                </ul>
+                <div class="card-body">
+                    <div class="tab-content" id="pills-tabContent">
+                        <div class="tab-pane active" id="pills-my-own-forms" role="tabpanel" aria-labelledby="pills-my-own-forms-tab" tabindex="0">
+                            <div class="{{ $setting->table_div_class }}">
+                                <table class="table mb-0 text-nowrap">
+                                    <thead class="{{ $setting->table_thead_class }}">
+                                        <tr>
+                                            <th class="text-center">{{ __("app.completed") }}</th>
+                                            <th>{{ __("app.name") }}</th>
+                                            <th class="table-actions">{{ __("app.actions") }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="{{ $setting->table_tbody_class }}">
+                                        @foreach ($user_forms as $user_form)
+                                        <tr>
+                                            <td class="text-center" width="25%">
+                                                @if ($user_form->completed)
+                                                <i class="ti ti-circle-check fs-5 text-success"></i>
+                                                <span>&nbsp;{{ $user_form->completed_date }}</span>
+                                                @else
+                                                <i class="ti ti-circle-x fs-7 text-danger"></i>
+                                                @endif
+                                            </td>
+                                            <td>{{ $user_form->form->name }}</td>
+                                            <td class="table-actions">
+                                                <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
+                                                    <i class="ti ti-player-play fs-6 text-primary"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                        @endforeach
+                                        @if (!count($user_forms))
+                                        <tr>
+                                            <td colspan="3">
+                                                {{ __('app.no_results_found') }}
+                                            </td>
+                                        </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="tab-pane" id="pills-supervisor-s-form" role="tabpanel" aria-labelledby="pills-supervisor-s-form-tab" tabindex="0">
+                            <fieldset>
+                                <legend class="fs-4">{{ __('app.original_form') }}</legend>
+                                <div class="{{ $setting->table_div_class }}">
+                                    <table class="table mb-0 text-nowrap">
+                                        <thead class="{{ $setting->table_thead_class }}">
+                                            <tr>
+                                                <th class="text-center" width="25%">{{ __("app.completed") }}</th>
+                                                <th>{{ __("app.name") }}</th>
+                                                <th class="table-actions">{{ __("app.actions") }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="{{ $setting->table_tbody_class }}">
+                                            @if ($is_supervisor)
+                                            @foreach ($supervisor_forms as $form)
+                                            <tr>
+                                                <td class="text-center">
+                                                    
+                                                </td>
+                                                <td>{{ $form->name }}</td>
+                                                <td class="table-actions">
+                                                    <a href="{{ route('user-form.fill', [$locale, $form->id]) }}">
+                                                        <i class="ti ti-player-play fs-6 text-primary"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            @endforeach
+                                            @endif
+                                            @foreach ($supervisor_user_forms as $user_form)
+                                            <tr>
+                                                <td class="text-center" width="25%">
+                                                    @if ($user_form->completed)
+                                                    <i class="ti ti-circle-check fs-5 text-success"></i>
+                                                    <span>&nbsp;{{ $user_form->completed_date }}</span>
+                                                    @else
+                                                    <i class="ti ti-circle-x fs-7 text-danger"></i>
+                                                    @endif
+                                                </td>
+                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="table-actions">
+                                                    @if ($user_form->completed)
+                                                    <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}">
+                                                        <i class="ti ti-eye fs-6 text-primary"></i>
+                                                    </a>
+                                                    @else
+                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
+                                                        <i class="ti ti-player-play fs-6 text-primary"></i>
+                                                    </a>
+                                                    @endif
+                                                </td>
+                                            </tr>
+                                            @endforeach
+                                            @if (!count($supervisor_forms) && !count($supervisor_user_forms))
+                                            <tr>
+                                                <td colspan="3">
+                                                    {{ __('app.no_results_found') }}
+                                                </td>
+                                            </tr>
+                                            @endif
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </fieldset>
+                            <br/><br/>
+                            <fieldset>
+                                <legend class="fs-4">{{ __('app.user_s_form_not_submitted_yet') }}</legend>
+                                <div class="{{ $setting->table_div_class }}">
+                                    <table class="table mb-0 text-nowrap">
+                                        <thead class="{{ $setting->table_thead_class }}">
+                                            <tr>
+                                                <th class="text-center" width="25%">{{ __("app.completed") }}</th>
+                                                <th>{{ __("app.name") }}</th>
+                                                <th class="table-actions">{{ __("app.actions") }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="{{ $setting->table_tbody_class }}">
+                                            @foreach ($users_supervisor_user_forms as $user_form)
+                                            <tr>
+                                                <td class="text-center">
+                                                    @if ($user_form->completed)
+                                                    <i class="ti ti-circle-check fs-5 text-success"></i>
+                                                    <span>&nbsp;{{ $user_form->completed_date }}</span>
+                                                    @else
+                                                    <i class="ti ti-circle-x fs-7 text-danger"></i>
+                                                    @endif
+                                                </td>
+                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="table-actions">
+                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
+                                                        <i class="ti ti-player-play fs-6 text-primary"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            @endforeach
+                                            @if (!count($users_supervisor_user_forms))
+                                            <tr>
+                                                <td colspan="3">
+                                                    {{ __('app.no_results_found') }}
+                                                </td>
+                                            </tr>
+                                            @endif
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </fieldset>
+                        </div>
+                    </div>
+                </div>
+                @elseif (!count($user_trainings))
                 <style>
                     .overlay-text {
                         position: absolute;

@@ -25,7 +25,12 @@ class FormController extends Controller
         $data = array();
         
         $data['category'] = Category::find($request->category_id);
-        $data['trainings'] = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1)->where('disable', 0)->get();
+        $data['trainings'] = Training::select('id', 'name', 'prefix')
+                                ->where('company_id', $this->company->id)
+                                ->where('active', 1)
+                                ->where('disable', 0)
+                                ->where('platform_id', 2)
+                                ->get();
 
         $this->data = $data;
     }
@@ -108,11 +113,15 @@ class FormController extends Controller
             $data['company_id'] = $this->company->id;
         }
 
+        $data['presentiel'] = $data['presentiel'] ?? 0;
+        $data['contractor_assign'] = $data['contractor_assign'] ?? 0;
+        $data['is_supervisor'] = $data['is_supervisor'] ?? 0;
+
         $data = $this->get_not_null($data);
         if ($form) 
         {
             $this->check_company($form);
-            $data['training_id'] = intval($data['training_id']);
+
             $form->update($data);
         }
         else
@@ -120,7 +129,7 @@ class FormController extends Controller
             $form = Form::create($data);
         }
         
-        return redirect()->route('training.index', $locale)->with('success', __('message.successfully_registered'));
+        return redirect()->route('form.view', [$locale, $form->id])->with('success', __('message.successfully_registered'));
     }
 
     /**

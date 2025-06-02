@@ -89,6 +89,19 @@
                                     style="width:75%;height:auto;margin:auto;display:block;">
                                     {{ __('message.your_browser_does_not_support_the_video_tag') }}
                                 </video>
+                                <script>
+                                    document.addEventListener("DOMContentLoaded", function() {
+                                        const task_video = document.getElementById("task-video");
+                                        const submit_store = document.getElementById("submit_store");
+                                        submit_store.disabled = true;
+                                        task_video.addEventListener("ended", () => {
+                                            submit_store.disabled = false;
+                                        });
+                                        task_video.addEventListener("play", () => {
+                                            bouton.disabled = true;
+                                        });
+                                    });
+                                </script>
                             </div>
                             @endif
                             @if ($task->data_type == 'url' && $data_path)
