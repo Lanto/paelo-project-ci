@@ -373,9 +373,175 @@ class User extends Authenticatable
     {
         return $this->belongsTo(User::class, 'validator_id');
     }
-    
-    
-    
-    
 
+
+    public function generateUsername($last_name, $first_name){
+        $accents = ['À', 'Á', 'Â', 'Ã', 'Ä', 'Å', 'Æ', 'Ç', 'È', 'É', 'Ê', 'Ë', 'Ì', 'Í', 'Î', 'Ï', 'Ð', 'Ñ', 'Ò', 'Ó', 'Ô', 'Õ', 'Ö', 'Ø', 'Ù', 'Ú', 'Û', 'Ü', 'Ý', 'ß', 'à', 'á', 'â', 'ã', 'ä', 'å', 'æ', 'ç', 'è', 'é', 'ê', 'ë', 'ì', 'í', 'î', 'ï', 'ñ', 'ò', 'ó', 'ô', 'õ', 'ö', 'ø', 'ù', 'ú', 'û', 'ü', 'ý', 'ÿ', 'Ā', 'ā', 'Ă', 'ă', 'Ą', 'ą', 'Ć', 'ć', 'Ĉ', 'ĉ', 'Ċ', 'ċ', 'Č', 'č', 'Ď', 'ď', 'Đ', 'đ', 'Ē', 'ē', 'Ĕ', 'ĕ', 'Ė', 'ė', 'Ę', 'ę', 'Ě', 'ě', 'Ĝ', 'ĝ', 'Ğ', 'ğ', 'Ġ', 'ġ', 'Ģ', 'ģ', 'Ĥ', 'ĥ', 'Ħ', 'ħ', 'Ĩ', 'ĩ', 'Ī', 'ī', 'Ĭ', 'ĭ', 'Į', 'į', 'İ', 'ı', 'Ĳ', 'ĳ', 'Ĵ', 'ĵ', 'Ķ', 'ķ', 'Ĺ', 'ĺ', 'Ļ', 'ļ', 'Ľ', 'ľ', 'Ŀ', 'ŀ', 'Ł', 'ł', 'Ń', 'ń', 'Ņ', 'ņ', 'Ň', 'ň', 'ŉ', 'Ō', 'ō', 'Ŏ', 'ŏ', 'Ő', 'ő', 'Œ', 'œ', 'Ŕ', 'ŕ', 'Ŗ', 'ŗ', 'Ř', 'ř', 'Ś', 'ś', 'Ŝ', 'ŝ', 'Ş', 'ş', 'Š', 'š', 'Ţ', 'ţ', 'Ť', 'ť', 'Ŧ', 'ŧ', 'Ũ', 'ũ', 'Ū', 'ū', 'Ŭ', 'ŭ', 'Ů', 'ů', 'Ű', 'ű', 'Ų', 'ų', 'Ŵ', 'ŵ', 'Ŷ', 'ŷ', 'Ÿ', 'Ź', 'ź', 'Ż', 'ż', 'Ž', 'ž', 'ſ', 'ƒ', 'Ơ', 'ơ', 'Ư', 'ư', 'Ǎ', 'ǎ', 'Ǐ', 'ǐ', 'Ǒ', 'ǒ', 'Ǔ', 'ǔ', 'Ǖ', 'ǖ', 'Ǘ', 'ǘ', 'Ǚ', 'ǚ', 'Ǜ', 'ǜ', 'Ǻ', 'ǻ', 'Ǽ', 'ǽ', 'Ǿ', 'ǿ'];
+        $nonAccents = ['A', 'A', 'A', 'A', 'A', 'A', 'AE', 'C', 'E', 'E', 'E', 'E', 'I', 'I', 'I', 'I', 'D', 'N', 'O', 'O', 'O', 'O', 'O', 'O', 'U', 'U', 'U', 'U', 'Y', 's', 'a', 'a', 'a', 'a', 'a', 'a', 'ae', 'c', 'e', 'e', 'e', 'e', 'i', 'i', 'i', 'i', 'n', 'o', 'o', 'o', 'o', 'o', 'o', 'u', 'u', 'u', 'u', 'y', 'y', 'A', 'a', 'A', 'a', 'A', 'a', 'C', 'c', 'C', 'c', 'C', 'c', 'C', 'c', 'D', 'd', 'D', 'd', 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e', 'G', 'g', 'G', 'g', 'G', 'g', 'G', 'g', 'H', 'h', 'H', 'h', 'I', 'i', 'I', 'i', 'I', 'i', 'I', 'i', 'I', 'i', 'IJ', 'ij', 'J', 'j', 'K', 'k', 'L', 'l', 'L', 'l', 'L', 'l', 'L', 'l', 'l', 'l', 'N', 'n', 'N', 'n', 'N', 'n', 'n', 'O', 'o', 'O', 'o', 'O', 'o', 'OE', 'oe', 'R', 'r', 'R', 'r', 'R', 'r', 'S', 's', 'S', 's', 'S', 's', 'S', 's', 'T', 't', 'T', 't', 'T', 't', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'W', 'w', 'Y', 'y', 'Y', 'Z', 'z', 'Z', 'z', 'Z', 'z', 's', 'f', 'O', 'o', 'U', 'u', 'A', 'a', 'I', 'i', 'O', 'o', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'A', 'a', 'AE', 'ae', 'O', 'o'];
+
+        $last_name = str_replace($accents, $nonAccents, $last_name);
+        $first_name = str_replace($accents, $nonAccents, $first_name);
+
+        $i = 0;
+        $username = strtolower(str_replace(" " , "_", $last_name)) . "." . strtolower(str_replace(" " , "_", $first_name));
+        $user_exists = User::where(['company_id' => $this->company_id, 'username' => $username])->first();
+        if($user_exists){
+            while($user_exists){
+                $i++;
+                // $username .= $i;
+                $user_exists = User::where(['company_id' => $this->company_id, 'username' => $username.$i])->first();
+            }
+        }
+        return $i ? $username.$i : $username;
+    }
+
+
+    public function setStatus($status, $old_status = null){
+        $value = 0;
+        $status = trim($status);
+        if(strtolower($status) === "yes" ||
+           strtolower($status) === "oui" ||
+           strtolower($status) === "active" ||
+           strtolower($status) === "actif" ||
+           intval($status) == 1
+        ) {
+            if($old_status === 0 || $old_status === NULL){
+                $value = User::STATUS_PASSWORDCHANGE;
+                // random password
+            } else {
+                $value = User::STATUS_ACTIVE;
+            }
+        } else {
+            $value = User::STATUS_INACTIVE;
+        }
+        $this->status = $value;
+    }
+
+
+    public function setUsername($last_name, $first_name){
+        $this->username = $this->generateUsername($last_name, $first_name);
+    }
+
+    public function setUid(){
+        $this->uid = $this->generate_matricule_id();
+    }
+
+    public function setSex($value){
+        if($value === null || trim($value) === ""){
+            $this->sex = null;
+        } elseif(
+            strtolower($value) == "m" ||
+            strtolower($value) == "male"  ||
+            strtolower($value) == "homme" 
+        ) {
+            $this->sex = 0;
+        } elseif(
+            strtolower($value) == "f" ||
+            strtolower($value) == "female"  ||
+            strtolower($value) == "femme" 
+        ) {
+            $this->sex = 1;
+        } else {
+            $this->sex = null;
+        }
+    }
+
+    public function setDate($value, $attribute){
+        if($value != ""){
+            $value = str_replace("/", "-", $value)    ;
+            $this->{$attribute} = $value;
+        }
+    }
+
+    public function setLanguage($value){
+        $lang = strtolower($value);
+        if($lang == "français" || $lang == "french" || $lang == "fr"){
+            $this->lang = "fr";
+        }
+        if($lang == "english" || $lang == "anglais" || $lang == "en"){
+            $this->lang = "en";
+        }
+        if($lang == "spanish" || $lang == "español" || $lang == "es"){
+            $this->lang = "es";
+        }
+        if($lang == "portuguese" || $lang == "português" || $lang == "pt"){
+            $this->lang = "es";
+        }
+    }
+
+    public function setMinority($value){
+        if($value === null || $value === ""){
+            $this->minority = null;
+        }
+        if(strtolower($value) == "yes" ||
+           strtolower(($value) == "oui") ||
+           intval($value) == 1
+        ) {
+            $this->minority = 1;
+        } else {
+            $this->minority = 0;
+        }
+    }
+
+    public function setJobStatus($value){
+        if(strtolower($value) === "permanent"){
+            $this->job_status = 1;
+        } elseif(strtolower($value) === "permanent part-time" ||
+                 strtolower($value) === "permanent temps partiel"
+        ){
+            $this->job_status = 2;
+        } elseif(strtolower($value) === "temporary full-time" ||
+                 strtolower($value) === "temporaire temps plein"
+        ){
+            $this->job_status = 3;
+        } elseif(strtolower($value) === "temporary part-time" ||
+                  strtolower($value) === "temporaire temps partiel"
+        ){
+            $this->job_status = 4;
+        }
+    }
+
+    public function setField($class, $field_name, $value){
+        
+        if($value === "" || $value === null){
+            $this->department_id = null;
+        }
+        $entry = null;
+        $entry = $class::where(['company_id' => $this->company_id, 'name' => $value])->first();
+        
+        if($entry){
+            $this->{$field_name} = $entry->id;
+        } else {
+            $entry = new $class();
+            $entry->name = $value;
+            $entry->company_id = $this->company_id;
+            $entry->save();
+            $this->{$field_name} = $entry->id;
+        }
+    }
+
+    public function generateRandomPassword(){
+        $length = 10;
+        $uppercaseChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // Excluding 'O'
+        $lowercaseChars = 'abcdefghijkmnpqrstuvwxyz'; // Excluding 'o'
+        $numbers = '123456789'; // Excluding '0'
+    
+        // Ensure we have at least one of each required character type
+        $password = '';
+        $password .= $uppercaseChars[random_int(0, strlen($uppercaseChars) - 1)];
+        $password .= $lowercaseChars[random_int(0, strlen($lowercaseChars) - 1)];
+        $password .= $numbers[random_int(0, strlen($numbers) - 1)];
+    
+        // Create the remaining part of the password
+        $allChars = $uppercaseChars . $lowercaseChars . $numbers;
+        for ($i = 3; $i < $length; $i++) {
+            $password .= $allChars[random_int(0, strlen($allChars) - 1)];
+        }
+    
+        // Shuffle the password to avoid predictable patterns
+        $password = str_shuffle($password);
+    
+        $this->password_plain = $password;
+        $this->password = hash('sha256', $password);
+    }
 }

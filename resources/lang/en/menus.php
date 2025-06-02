@@ -122,6 +122,7 @@ return [
 	"device_icons" => "Device Icons",
 	'instructions' => 'Instructions',
 	"meeting_presentation" => "Meeting / Presentation",
+    "import_from_excel" => "Import from Excel",	
 	"training_reminder"=>"Training Reminder",
     "send_training_reminder"=>"Send Training Reminder",
 	"security_question" => "Change Security Question",

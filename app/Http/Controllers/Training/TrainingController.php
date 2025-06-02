@@ -29,6 +29,10 @@ use App\Models\LiveReading;
 use App\Models\User;
 use App\Models\Groups;
 use App\Models\TrainingLog;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+use PhpParser\Node\Expr\Cast\Double;
 
 class TrainingController extends Controller
 {
@@ -1001,5 +1005,381 @@ class TrainingController extends Controller
 
         return $track_record;
     }
-}
 
+
+    public function import(): View{
+        return view('training.import');
+    }
+
+
+    public function importHandle($locale, Request $request): RedirectResponse{
+        $inserted = 0;
+        $failure = 0;
+        $updated = 0;
+        
+        if($request->hasFile('trainings_file')){
+            
+            $input = $request->input();
+            
+            $model = [];
+            $match = [];
+
+            $duration_metric = $input['duration_metric'];
+            $platform = $input['platform'];
+            
+            foreach($input as $field => $value){
+                if(substr($field, -7, 7) === "_exists"){
+                    if($input[substr($field, 0, -7)] !== null){
+                        $model[substr($field, 0, -7)] = strtolower($input[substr($field, 0, -7)]);
+                    }
+                }
+                if(substr($field, 0, 6) === "match_"){
+                    $match[substr($field, 6)] = substr($field, 6);
+                }
+            }
+
+            $data = $this->convertToNamedArray($this->handleFileUpload($request), $model);
+            
+            [$inserted, $failure, $updated] = $this->handleTrainingsArray($data, $model, $match, $duration_metric, $platform);
+            
+        }
+        
+        return redirect()->route('training.import', $locale)->with('success', 
+        'Import completed. '.$inserted.' successfully imported. '.$updated.' successfully updated. '.$failure.' were not imported due to erros');
+    }
+
+
+    private function handleTrainingsArray(Array $data, Array $model, Array $match, int $duration_metric, int $platform): Array {
+        $inserted = 0;
+        $failure = 0;
+        $updated = 0;
+
+        foreach($data as $d){
+            $training_exists = false;
+            
+            $training_data = [];
+            
+            foreach($model as $field => $field_name){
+                if(array_key_exists($field, $d)){
+                    $training_data[$field] = trim($d[$field]);
+                }
+            }
+            
+            $training = null;
+            
+            foreach($match as $m){
+                if(null === $training){
+                    $training = Training::where($m, trim($d[$m]));
+                } else {
+                    $training = $training->where($m, trim($d[$m]));
+                }
+            }
+            
+            if(null !== $training){
+                $training = $training->first();
+            }
+            
+            $training_exists = (null !== $training);
+            // dd($model);
+            if(!$training_exists){
+                if($this->addTraining($training_data, $duration_metric, $platform)) {
+                    $inserted++;
+                } else{
+                    $failure++;
+                }
+            } else {
+                if($this->updateTraining($training, $training_data, $duration_metric, $platform)) {
+                    $updated++;
+                } else{
+                    $failure++;
+                }
+            }
+        }
+        return [$inserted, $failure, $updated];
+    }
+
+
+    private function addTraining(Array $training_data, int $duration_metric, int $platform): bool {
+        
+        $training = new Training();
+
+        $training->is_archived = 0;
+        $training->interforce_training_id = 0;
+        $training->interforce_procedure_id = 0;
+        $training->signer_id = 0;
+        // $training->documents = [];
+        $training->documents = serialize([]);
+        $training->creator_id = Auth::user()->id;
+
+        $training->company_id = Auth::user()->company_id;
+
+        $training->name = trim($training_data['name']);
+        $training->prefix = trim($training_data['prefix']);
+        $training->setPlatformCategory($platform);
+
+        if ($training->platform_id == 1 && ($training->category_id == 1 || $training->category_id == 2)) {
+            $training->setTheory(1);
+            $training->setPractice(0);
+        } else {
+            if(array_key_exists('requires_theory', $training_data)){
+                $training->setTheory($training_data['requires_theory']);
+            }
+            
+            if(array_key_exists('requires_practice', $training_data)){
+                $training->setPractice($training_data['requires_practice']);
+            }
+        }
+
+        $training->details = trim(str_replace(array("\n","\r"), '', $training_data['details']));
+
+        if(array_key_exists('needs_exam_th', $training_data)){
+            $training->setTheoryExam($training_data['needs_exam_th']);
+        }
+
+        if(array_key_exists('needs_exam_pr', $training_data)){
+            $training->setPracticeExam($training_data['needs_exam_pr']);
+        }
+
+        if(array_key_exists('result', $training_data)){
+            $training->setResult($training_data['result']);
+        } else {
+            $training->setResult(1);
+        }
+
+        if(array_key_exists('duration_th', $training_data)){
+            $training->setTheoryDuration($training_data['duration_th'], $duration_metric);
+        }
+
+        if(array_key_exists('duration_pr', $training_data)){
+            $training->setPracticeDuration($training_data['duration_pr'], $duration_metric);
+        }
+
+        if(array_key_exists('task_video_restrict_fstforward', $training_data)){
+            $training->setRestrictFF($training_data['task_video_restrict_fstforward']);
+        }
+
+        if(array_key_exists('randomize', $training_data)){
+            $training->setRandomize($training_data['randomize']);
+        }
+
+        if(array_key_exists('disable', $training_data)){
+            $training->setDisable($training_data['disable']);
+        }
+
+        if(array_key_exists('self_assign', $training_data)){
+            $training->setSelfAssign($training_data['self_assign']);
+        }
+
+        if(array_key_exists('contractor_assign', $training_data)){
+            $training->setContractorAssign($training_data['contractor_assign']);
+        }
+
+        if(array_key_exists('form_id', $training_data)){
+            $training->setForm($training_data['form_id']);
+        }
+
+        if(array_key_exists('survey_id', $training_data)){
+            $training->setSurvey($training_data['survey_id']);
+        }
+
+        if(array_key_exists('cost', $training_data)){
+            $training->cost = floatval($training_data['cost']);
+        }
+
+        if(array_key_exists('max_attendancy', $training_data)){
+            $training->max_attendancy = $training_data['max_attendancy'];
+        }
+
+        if(array_key_exists('refresh', $training_data)){
+            $training->refresh = $training_data['refresh'];
+        }
+
+        if(array_key_exists('threshold', $training_data)){
+            $training->threshold = intval($training_data['threshold']);
+        } else {
+            $training->threshold = 80;
+        }
+
+        if(array_key_exists('department_id', $training_data)){
+            $training->setField(Department::class, 'department_id', $training_data['department_id']);
+        }
+
+        if(array_key_exists('subdepartment_id', $training_data)){
+            $training->setField(Subdepartment::class, 'subdepartment_id', $training_data['subdepartment_id']);
+        }
+
+        if(array_key_exists('location_id', $training_data)){
+            $training->setField(Location::class, 'location_id', $training_data['location_id']);
+        }
+
+        if(array_key_exists('equipement_id', $training_data)){
+            $training->setField(Equipement::class, 'equipement_id', $training_data['equipement_id']);
+        }
+
+
+        if(array_key_exists('training_level_id', $training_data)){
+            $training->setField(TrainingLevel::class, 'training_level_id', $training_data['training_level_id']);
+        }
+
+        
+        if(!$training->save()) return false;
+        
+        return true;
+    }
+
+    private function updateTraining(Training $training, Array $training_data, int $duration_metric, int $platform): bool {
+        
+
+        $training->name = $training_data['name'];
+        $training->prefix = $training_data['prefix'];
+
+
+        $training->details = trim(str_replace(array("\n","\r"), '', $training_data['details']));
+
+        if(array_key_exists('needs_exam_th', $training_data)){
+            $training->setTheoryExam($training_data['needs_exam_th']);
+        }
+
+        if(array_key_exists('needs_exam_pr', $training_data)){
+            $training->setPracticeExam($training_data['needs_exam_pr']);
+        }
+
+        if(array_key_exists('result', $training_data)){
+            $training->setResult($training_data['result']);
+        } else {
+            $training->setResult(1);
+        }
+
+        if(array_key_exists('duration_th', $training_data)){
+            $training->setTheoryDuration($training_data['duration_th'], $duration_metric);
+        }
+
+        if(array_key_exists('duration_pr', $training_data)){
+            $training->setPracticeDuration($training_data['duration_pr'], $duration_metric);
+        }
+
+        if(array_key_exists('task_video_restrict_fstforward', $training_data)){
+            $training->setRestrictFF($training_data['task_video_restrict_fstforward']);
+        }
+
+        if(array_key_exists('randomize', $training_data)){
+            $training->setRandomize($training_data['randomize']);
+        }
+
+        if(array_key_exists('disable', $training_data)){
+            $training->setDisable($training_data['disable']);
+        }
+
+        if(array_key_exists('self_assign', $training_data)){
+            $training->setSelfAssign($training_data['self_assign']);
+        }
+
+        if(array_key_exists('contractor_assign', $training_data)){
+            $training->setContractorAssign($training_data['contractor_assign']);
+        }
+
+        if(array_key_exists('form_id', $training_data)){
+            $training->setForm($training_data['form_id']);
+        }
+
+        if(array_key_exists('survey_id', $training_data)){
+            $training->setSurvey($training_data['survey_id']);
+        }
+
+        if(array_key_exists('following_training_id', $training_data)){
+            $training->setFollowingTraining($training_data['following_training_id']);
+        }
+
+        if(array_key_exists('cost', $training_data)){
+            $training->cost = floatval($training_data['cost']);
+        }
+
+        if(array_key_exists('max_attendancy', $training_data)){
+            $training->max_attendancy = $training_data['max_attendancy'];
+        }
+
+        if(array_key_exists('refresh', $training_data)){
+            $training->refresh = $training_data['refresh'];
+        }
+
+        if(array_key_exists('threshold', $training_data)){
+            $training->threshold = intval($training_data['threshold']);
+        }
+
+        if(array_key_exists('department_id', $training_data)){
+            $training->setField(Department::class, 'department_id', $training_data['department_id']);
+        }
+
+        if(array_key_exists('subdepartment_id', $training_data)){
+            $training->setField(Subdepartment::class, 'subdepartment_id', $training_data['subdepartment_id']);
+        }
+
+        if(array_key_exists('location_id', $training_data)){
+            $training->setField(Location::class, 'location_id', $training_data['location_id']);
+        }
+
+        if(array_key_exists('equipement_id', $training_data)){
+            $training->setField(Equipement::class, 'equipement_id', $training_data['equipement_id']);
+        }
+
+
+        if(array_key_exists('training_level_id', $training_data)){
+            $training->setField(TrainingLevel::class, 'training_level_id', $training_data['training_level_id']);
+        }
+
+
+        if(!$training->update()) return false;
+
+        return true;
+    }
+
+
+
+    private function handleFileUpload(Request $request) : Array{
+        $sheet_name = $request->input('worksheet');
+        $extension =  $request->file('trainings_file')->clientExtension();
+        $path = $request->file('trainings_file')->store('documents', 'public');
+        $filePath = Storage::path("public/" . $path);
+
+        if($extension == 'xlsx'){
+            $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xlsx();
+        } elseif($extension == 'xls'){
+            $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xls();
+        }
+
+        $reader->setReadDataOnly(true);
+        $reader->setLoadSheetsOnly([$sheet_name]);
+        $datasheet = $reader->load($filePath);
+        $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
+        $data = $sheet->toArray();
+
+        Storage::delete("public/" . $path);
+
+        return $data;
+    }
+
+
+    private function convertToNamedArray(Array $data, $model): Array {
+        $index = null;
+        $keys = array_shift($data);
+        $keys = array_map('strtolower', $keys);
+
+        $new_keys = [];
+        foreach($keys as $k){
+            // if($k === "") continue;
+            $new_keys[] = array_search($k, $model);
+        }
+        
+        //to declare new set of array
+        $named = [];
+        // to loop the remaining array 
+        foreach($data as $ln => $vals) {
+            $vals = array_map('trim', $vals);
+            $key = !is_null($index) ? $vals[$index] : $ln;
+            $named[strtolower($key)] = array_combine($new_keys, $vals);
+        }
+                
+        return $named;
+    }
+
+}
