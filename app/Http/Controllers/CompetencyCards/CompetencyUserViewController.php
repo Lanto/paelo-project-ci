@@ -4,6 +4,8 @@ namespace App\Http\Controllers\CompetencyCards;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use App\Models\CompetencyUser;
+use Illuminate\Support\Facades\Storage;
 
 class CompetencyUserViewController extends Controller
 {
@@ -61,5 +63,17 @@ class CompetencyUserViewController extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function view($locale, $id)
+    {
+        $competencyUser = CompetencyUser::with(['user', 'competency', 'service'])
+            ->where('company_id', auth()->user()->company_id)
+            ->findOrFail($id);
+
+        return view('management.users.competency-user-view', compact('competencyUser'));
     }
 }

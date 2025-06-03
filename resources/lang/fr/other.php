@@ -60,5 +60,7 @@ return [
     "Log in now" => "Se connecter maintenant",
     "if_you_no_longer_wish_to_receive_our_emails" => "Si vous ne souhaitez plus recevoir nos emails", 
     "click_here_to_unsubscribe" => "cliquez ici pour vous désabonner",
-
+    "download" => "Télécharger",
+    "export" => "Exporter",
+    "passwords_do_not_match" => "Les mots de passe ne correspondent pas",
 ];

@@ -1,3 +1,4 @@
+
 @extends('layouts.app-bo')
 @section('title', 'Dashboard')
 @section('content')

@@ -31,7 +31,7 @@ class UserAssignController extends Controller
                     ->orderBy('users.id', 'asc')
                     ->get();
         */
-        
+
         $request_data = $request->all();
         $this->request_data = $request_data;
         $parameters = $request_data;
@@ -52,7 +52,7 @@ class UserAssignController extends Controller
         $data['user_status'] = [0 => __('users.inactive'), 1 => __('users.active')];
         $data['departments'] = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['parameters'] = $parameters;
-        
+
         return view('training.user-assign.users', $data);
     }
 
@@ -117,7 +117,7 @@ class UserAssignController extends Controller
     public function groups(Request $request)
     {
         $data = array();
-        
+
         return view('training.user-assign.groups', $data);
     }
 }

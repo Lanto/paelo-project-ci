@@ -11,7 +11,7 @@ use App\Models\Supervisor;
 use App\Models\UserTraining;
 use App\Models\TrainingService;
 use App\Models\User;
-use App\Models\Competency; 
+use App\Models\Competency;
 use App\Models\PlaceOfBirth;
 use App\Models\Company;
 use App\Models\Trainer;
@@ -120,12 +120,12 @@ class UserController extends Controller
     {
         $request->session()->put('management.users.list.is_temporary');
 
-        
+
         $query = User::with(['department', 'subdepartment', 'location', 'employee_category', 'employer'])
             ->where('is_deleted', 0)
             ->where('company_id', auth()->user()->company_id)
             ->whereIn('status', [-2, -1]);
-        
+
 
         $users = $query->get();
         $job_training_groups = JobTrainingGroup::where('company_id', auth()->user()->company_id)->get();
@@ -144,6 +144,7 @@ class UserController extends Controller
     {
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
+            ->where('user_id', $id)
             ->get();
         $competencies = Competency::all();
         $UserRole = UsersRoles::all();
@@ -240,7 +241,7 @@ class UserController extends Controller
         }
         $data['user_reports'] = $user->user_reports;
         $data['is_assign'] = false;
-        
+
         return view('management.users.view', $data, compact(
             'user',
             'langues',
@@ -378,14 +379,14 @@ class UserController extends Controller
             $filepath = current($file_paths);
             $validatedData['avatar'] = $filepath;
         }
-        
+
         $validatedData['ref'] = hash('sha256', $validatedData['username'] . '-' . $validatedData['company_id']);
-    
+
         DB::beginTransaction();
 
-        try 
+        try
         {
-            
+
             $matricule = Matricule::where('company_id', $this->company->id)->first();
             if (!$matricule)
             {
@@ -406,38 +407,38 @@ class UserController extends Controller
 
             unset($validatedData['role_id']);
 
-            
+
             // Créer l'utilisateur et obtenir son ID
-            $user = new User($validatedData);        
-            
+            $user = new User($validatedData);
+
             // Set default status if empty or active
             if (empty($user->status) || $user->status == 1) {
                 $user->status = 3; // Set to 3 if empty or active
             }
-            
+
             // Conserver le mot de passe en texte clair
             if (!empty($validatedData['password'])) {
                 $user->password_plain = $validatedData['password'];
             }
-            
+
             $user->save();
 
             $role_id = $request->input('role_id');
 
-            
+
             if($user){
                 $matricule->counter = $matricule->counter + 1;
                 $matricule->save();
             }
-        
+
             // Insérer l'entrée dans la table user_role
             UsersRoles::create([
                 'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
                 'role_id' => $role_id,  // Récupérer l'ID du rôle du formulaire
             ]);
             DB::commit();
-        } 
-        catch (\Exception $e) 
+        }
+        catch (\Exception $e)
             {
                 DB::rollBack();
                 Log::error('User creation failed: ' . $e->getMessage());
@@ -452,7 +453,7 @@ class UserController extends Controller
 
         return redirect()->route('users.list', $locale)->with('success', 'User created successfully.');
     }
-    
+
     /**
      * Show the form for editing the specified user.
      */
@@ -485,7 +486,7 @@ class UserController extends Controller
         Log::info("Édition de l'utilisateur ID: {$id}");
         Log::info("password_plain de l'objet user: " . ($user->password_plain ?: 'Non disponible'));
         Log::info("password_plain directement de la DB: " . ($password_plain_db ?: 'Non disponible'));
-        
+
         // Si la valeur n'existe pas dans l'objet mais existe dans la DB, on la copie
         if (!$user->password_plain && $password_plain_db) {
             $user->password_plain = $password_plain_db;
@@ -565,7 +566,7 @@ class UserController extends Controller
         ]);
 
         $user = User::findOrFail($id);
-        
+
         // Sauvegarde du mot de passe en clair s'il est modifié
         if (isset($validatedData['password']) && !empty($validatedData['password'])) {
             $validatedData['password_plain'] = $validatedData['password'];
@@ -575,7 +576,7 @@ class UserController extends Controller
         // Remove role_id from user data as it's handled separately
         $role_id = $validatedData['role_id'] ?? null;
         unset($validatedData['role_id']);
-        
+
         DB::beginTransaction();
         try {
             // Update user data
@@ -585,7 +586,7 @@ class UserController extends Controller
             if ($role_id) {
                 // Delete existing role
                 UsersRoles::where('user_id', $user->id)->delete();
-                
+
                 // Create new role
                 UsersRoles::create([
                     'user_id' => $user->id,
@@ -649,7 +650,7 @@ class UserController extends Controller
             ->select('users.id', 'users.fname', 'users.lname')
             ->get();
 
-            
+
 
         $utr = $userTrainingID;
         $alreadyAssigned = [];
@@ -740,7 +741,7 @@ class UserController extends Controller
         $model = $modelAll->filter(function ($m) use ($alreadyAssigned) {
             return !in_array($m->user_id, $alreadyAssigned);
         });
-        
+
 
         return view('management.users.select', ['model' => $model, 'role' => $role, 'userID' => $userID, 'userTrainingID' => $userTrainingID]);
 
@@ -748,7 +749,7 @@ class UserController extends Controller
 
     public function myTrainees($locale){
 
-       
+
          //$connected user
          $connected_user = auth()->user();
 
@@ -759,25 +760,25 @@ class UserController extends Controller
          $isTrainee = false;
          $isContractor = false;
          $isTrainer = false;
- 
+
          if($connected_user->role_user->role_id == 2){
              $isSupervisor = true;
          }
-         if($connected_user->role_user->role_id == 3){  
+         if($connected_user->role_user->role_id == 3){
              $isInstructor = true;
          }
          if($connected_user->role_user->role_id == 1){
              $isSuper_trainer = true;
          }
- 
+
          if($connected_user->role_user->role_id == 4){
              $isTrainee = true;
          }
- 
+
          if($connected_user->role_user->role_id == 5){
              $isTrainer = true;
          }
- 
+
          if($connected_user->role_user->role_id == 6){
              $isContractor = true;
          }
@@ -814,7 +815,7 @@ class UserController extends Controller
 
     public function traineeDetails($locale, $trainee_id){
         $trainee = User::findOrFail($trainee_id);
-       
+
         // Get all categories for the trainee
         $categories = Category::select('id', 'cat_name', 'new_name')
             ->where('id', '<', 9)
@@ -826,17 +827,17 @@ class UserController extends Controller
         $trainings = UserTraining::join('training', 'user_training.training_id', '=', 'training.id')
             ->where('user_training.user_id', $trainee_id)
             ->where('user_training.category_id', 3)
-            ->select('user_training.*', 'training.name as training_name') 
+            ->select('user_training.*', 'training.name as training_name')
             ->get();
-       
+
         // Get other trainings
         $Othertrainings = UserTraining::join('training', 'user_training.training_id', '=', 'training.id')
             ->where('user_training.user_id', $trainee_id)
             ->where('user_training.category_id', '!=', 3)
-            ->select('user_training.*', 'training.name as training_name') 
+            ->select('user_training.*', 'training.name as training_name')
             ->get();
 
-    
+
         // Get supervisors
         $supervisors = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
             ->join('users', 'supervisors.user_id', '=', 'users.id')
@@ -884,7 +885,7 @@ class UserController extends Controller
 
         $services = TrainingService::all();
         $users = User::all();
-        
+
         $competencies = Competency::all();
 
         // Calculate overall progress
@@ -907,9 +908,9 @@ class UserController extends Controller
             $overall_progress = $total_progress / $total_trainings;
         }
 
-        
+
         //calculate progress for each training
-        foreach ($Othertrainings as $other_training) {            
+        foreach ($Othertrainings as $other_training) {
             $progress = UserTraining::calculateProgress($other_training->id);
             if ($progress) {
                 $other_training['progress'] = $progress[2];
@@ -953,7 +954,7 @@ class UserController extends Controller
         if($role_id == 5){
             $isTrainer = true;
         }
-        
+
 
         return view('management.users.traineedetails', [
             'trainee_id' => $trainee_id,
@@ -985,9 +986,9 @@ class UserController extends Controller
                      ->where('user_training_id', $user_training_id)
                      ->delete();
         } else if ($role === 'instructor') {
-            // Delete instructor record 
+            // Delete instructor record
             Instructor::where('user_id', $user_id)
-                     ->where('user_training_id', $user_training_id)                     
+                     ->where('user_training_id', $user_training_id)
                      ->delete();
         }
 
@@ -1000,16 +1001,16 @@ class UserController extends Controller
             // First set all supervisors for this training to not prime
             Supervisor::where('user_training_id', $user_training_id)
                      ->update(['prime' => false]);
-            
+
             // Then set the selected supervisor as prime
             Supervisor::where('user_id', $user_id)
                      ->where('user_training_id', $user_training_id)
                      ->update(['prime' => true]);
         } else if ($role === 'instructor') {
-            // First set all instructors for this training to not prime 
+            // First set all instructors for this training to not prime
             Instructor::where('user_training_id', $user_training_id)
                      ->update(['prime' => false]);
-            
+
             // Then set the selected instructor as prime
             Instructor::where('user_id', $user_id)
                      ->where('user_training_id', $user_training_id)
@@ -1022,7 +1023,7 @@ class UserController extends Controller
     public function loginAs(Request $request, $locale, $user_id)
     {
         // Store original user id in session
-        session(['original_user_id' => auth()->id()]);        
+        session(['original_user_id' => auth()->id()]);
 
         // Login as the requested user
         Auth::loginUsingId($user_id);
@@ -1081,7 +1082,7 @@ class UserController extends Controller
         $users = User::with(['company', 'department', 'work'])->get();
 
         $row = 2;
-        foreach($users as $user) 
+        foreach($users as $user)
         {
             $sheet->setCellValue('A' . $row, $user->id);
             $sheet->setCellValue('B' . $row, $user->uid);
@@ -1116,7 +1117,7 @@ class UserController extends Controller
         }
 
         // Auto size columns
-        foreach(range('A', 'Z') as $col) 
+        foreach(range('A', 'Z') as $col)
         {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
@@ -1180,18 +1181,18 @@ class UserController extends Controller
         // Sauvegarde du fichier
         $filename = $request->file('filetype')->getClientOriginalName();
         $path = $request->file('filetype')->storeAs('documents', $filename, 'public');
-    
+
         $folders = new ExternalTrainingFolder();
         $folders->user_id = $validated['user_id'];
         $folders->description = $validated['description'];
         $folders->filename = $filename;
         $folders->filetype = $path;
         $folders->save();
-    
+
         return redirect()->back()->with('success', 'Document sauvegardé avec succès.');
-    
+
     }
-    
+
     /**
      * getThreeFirstLetters
      */
@@ -1210,17 +1211,17 @@ class UserController extends Controller
         // Get user and company info
         $user = User::findOrFail($id);
         $company = Company::find($user->company_id);
-        
+
         // Create password string from user info
-        $mdp = $user->username . '-' . 
-               str_replace(' ', '_', $company->name) . '_' . 
-               str_replace(' ', '_', $user->fname) . '_' . 
+        $mdp = $user->username . '-' .
+               str_replace(' ', '_', $company->name) . '_' .
+               str_replace(' ', '_', $user->fname) . '_' .
                str_replace(' ', '_', $user->lname);
         // Create second password string from user name only
-        $mdp2 = str_replace(' ', '_', $user->lname) . '_' . 
+        $mdp2 = str_replace(' ', '_', $user->lname) . '_' .
                 str_replace(' ', '_', $user->fname);
 
-        $result = $user->userQr($locale, $id);        
+        $result = $user->userQr($locale, $id);
         $result->saveToFile(public_path('qr-code.png'));
 
         return view('management.users.viewqr', [
@@ -1237,9 +1238,9 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         $qrCode = $this->viewQr($locale, $id);
         $company = Company::find($user->company_id);
-        $mdp = $user->username . '-' . 
-               str_replace(' ', '_', $company->name) . '_' . 
-               str_replace(' ', '_', $user->fname) . '_' . 
+        $mdp = $user->username . '-' .
+               str_replace(' ', '_', $company->name) . '_' .
+               str_replace(' ', '_', $user->fname) . '_' .
                str_replace(' ', '_', $user->lname);
         return response()->download(public_path('qr-code.png'), $mdp . '.png');
     }
@@ -1247,7 +1248,7 @@ class UserController extends Controller
     public function showChangeSecurityQuestion($locale, $id)
     {
         $user = User::findOrFail($id);
-        
+
         return view('management.users.changeSecurityQuestion', [
             'user' => $user,
         ]);
@@ -1277,13 +1278,13 @@ class UserController extends Controller
     public function unlockAccount(Request $request, $locale, $user_id)
     {
         $user = User::findOrFail($user_id);
-        
+
         // Check if user has security question set up
         if (!$user->security_question_id && !$user->security_answer) {
             $user->status = User::STATUS_PASSWORDCHANGE;
             $user->failed_logins = 0;
         } else {
-            $user->status = User::STATUS_PASSWORDRESET; 
+            $user->status = User::STATUS_PASSWORDRESET;
             $user->failed_logins = 0;
         }
         $user->save();
@@ -1299,7 +1300,7 @@ class UserController extends Controller
         $user->save();
         // Generate random temporary password with specific format
         $tempPassword = $this->generateSecurePassword();
-        
+
         // Update user password
         $user->password = Hash::make($tempPassword);
         $user->password_plain = $tempPassword;
@@ -1323,22 +1324,22 @@ class UserController extends Controller
         $uppercaseChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // Excluding 'O'
         $lowercaseChars = 'abcdefghijkmnpqrstuvwxyz'; // Excluding 'o'
         $numbers = '123456789'; // Excluding '0'
-        
+
         // Ensure we have at least one of each required character type
         $password = '';
         $password .= $uppercaseChars[random_int(0, strlen($uppercaseChars) - 1)];
         $password .= $lowercaseChars[random_int(0, strlen($lowercaseChars) - 1)];
         $password .= $numbers[random_int(0, strlen($numbers) - 1)];
-        
+
         // Create the remaining part of the password
         $allChars = $uppercaseChars . $lowercaseChars . $numbers;
         for ($i = 3; $i < $length; $i++) {
             $password .= $allChars[random_int(0, strlen($allChars) - 1)];
         }
-        
+
         // Shuffle the password to avoid predictable patterns
         $password = str_shuffle($password);
-        
+
         return $password;
     }
 
@@ -1402,14 +1403,14 @@ class UserController extends Controller
         foreach ($users as $user) {
             // Get QR code
             $result = $user->userQr($locale, $user->id);
-            
+
             // Create a filename based on user info (sanitized for filesystem)
             $safeFilename = preg_replace('/[^a-zA-Z0-9_-]/', '_', $user->uid . '_' . $user->lname . '_' . $user->fname);
             $qrCodePath = $tempDir . '/' . $safeFilename . '.png';
-            
+
             // Save QR code to temp directory
             $result->saveToFile($qrCodePath);
-            
+
             // Add to ZIP file
             $zip->addFile($qrCodePath, $safeFilename . '.png');
         }
@@ -1479,7 +1480,7 @@ class UserController extends Controller
         return view('management.users.bulk-edit-select', [
             'locale' => $locale,
             'users' => $users,
-        
+
         ]);
     }
 
@@ -1492,7 +1493,7 @@ class UserController extends Controller
             // Si c'est une requête GET, récupérer les IDs depuis la session
             $selected_users = session('selected_users', []);
         }
-        
+
         // Get all necessary data for bulk editing
         $departments = Department::where('company_id', auth()->user()->company_id)->get();
         $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
@@ -1503,10 +1504,10 @@ class UserController extends Controller
         $sections = Section::all();
         $employers = Employer::where('company_id', auth()->user()->company_id)->get();
         $roles = Role::all();
-        
+
         // Stocker les IDs sélectionnés en session
         session(['selected_users' => $selected_users]);
-        
+
         return view('management.users.bulk-edit', [
             'locale' => $locale,
             'selected_users' => $selected_users,
@@ -1563,11 +1564,11 @@ class UserController extends Controller
             // Handle role updates
             if (array_key_exists('role_id', $validated)) {
                 Log::info('Processing role update. Role ID:', ['role_id' => $validated['role_id']]);
-                
+
                 // Delete existing roles for these users
                 $deleted = UsersRoles::whereIn('user_id', $validated['user_ids'])->delete();
                 Log::info('Deleted existing roles:', ['count' => $deleted]);
-                
+
                 // Insert new roles if a role was selected
                 if (!empty($validated['role_id'])) {
                     $roleData = [];
@@ -1677,7 +1678,7 @@ class UserController extends Controller
     public function downloadTrainings($locale, $id)
     {
         $user = User::findOrFail($id);
-        
+
         // Get all trainings for the user with their categories
         $trainings = UserTraining::with(['training', 'training.category'])
             ->where('user_id', $id)
@@ -1688,7 +1689,7 @@ class UserController extends Controller
         foreach ($trainings as $training) {
             // Get category name
             $categoryName = $training->training->category ? $training->training->category->cat_name : 'N/A';
-            
+
             // Format status
             $status = '';
             switch ($training->status) {
@@ -1926,7 +1927,7 @@ class UserController extends Controller
                 $user->employer_id = auth()->user()->employer_id;
                 $user->temporary_log = 1;
                 $user->ref = hash('sha256', $username . '-' . $user->company_id); // Add this line to generate ref
-                
+
                 // Set status based on company settings
                 if ($company->temporary_profil == 1) {
                     $user->status = User::STATUS_AUTHORIZED;
@@ -1971,12 +1972,12 @@ class UserController extends Controller
                 }
                 if ($request->has('submit_competency') && $request->submit_competency == 'submit-competency') {
                     return redirect()->route('competencyuser.create', [
-                        'userID' => $user->id, 
+                        'userID' => $user->id,
                         'locale' => app()->getLocale(),
                         'username' => $user->username
                     ])->with('success', __('app.user_created_successfully'));
-                } 
-                
+                }
+
                 return redirect()->route('users.employee-list', app()->getLocale())
                     ->with('success', __('app.user_created_successfully'));
 
@@ -2032,10 +2033,10 @@ class UserController extends Controller
         $employers = Employer::all();
         $sections = Section::all();
         $portofregistrys = PortOfRegistry::all();
-        $teams = Team::where('company_id', auth()->user()->company_id)->get(); 
+        $teams = Team::where('company_id', auth()->user()->company_id)->get();
         $works = Work::all();
         $companies = Company::all();
-       
+
 
         $approvers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
             ->where('users.company_id', auth()->user()->company_id)
@@ -2048,7 +2049,7 @@ class UserController extends Controller
             ->mapWithKeys(function($user) {
                 return [$user->id => $user->lname . ' ' . $user->fname];
             });
-        
+
         return view('management.users.approve', [
             'user' => $user,
             'modelAuth' => $modelAuth,
@@ -2087,13 +2088,13 @@ class UserController extends Controller
             ->mapWithKeys(function($user) {
                 return [$user->id => $user->lname . ' ' . $user->fname];
             });
-        
+
         return view('management.users.contractor-edit', compact('user', 'locations', 'subdepartments', 'departments', 'employers', 'sections', 'works', 'roles', 'companies', 'approvers'));
     }
 
     /**
      * Update user information as a contractor
-     * 
+     *
      * @param Request $request
      * @param string $locale
      * @param int $id
@@ -2134,7 +2135,7 @@ class UserController extends Controller
         ]);
 
         $user = User::findOrFail($id);
-        
+
         DB::beginTransaction();
         try {
             // Update user data
@@ -2157,7 +2158,7 @@ class UserController extends Controller
             if (isset($validatedData['role_id'])) {
                 // Delete existing role
                 UsersRoles::where('user_id', $user->id)->delete();
-                
+
                 // Create new role
                 UsersRoles::create([
                     'user_id' => $user->id,
@@ -2183,11 +2184,11 @@ class UserController extends Controller
         DB::beginTransaction();
         try {
             // Update user status and validation info
-            $user->status = User::STATUS_PASSWORDCHANGE; 
+            $user->status = User::STATUS_PASSWORDCHANGE;
             $user->validator_id = auth()->id();
             $user->validate_date = now()->format('Y-m-d');
             $user->save();
-        
+
 
             DB::commit();
             return redirect()->route('users.index_temporary', $locale)
@@ -2230,7 +2231,7 @@ class UserController extends Controller
         DB::beginTransaction();
         try {
             $user->status = User::STATUS_TEMPORARY;
-            $user->authorize_date = now()->format('Y-m-d'); 
+            $user->authorize_date = now()->format('Y-m-d');
             $user->save();
 
             DB::commit();
@@ -2250,7 +2251,7 @@ class UserController extends Controller
         $userIds = $request->input('user_ids');
         $users = User::whereIn('id', $userIds ?? [])->get();
 
-        
+
 
         foreach ($users as $user) {
             $user->status = User::STATUS_INACTIVE;
@@ -2285,7 +2286,26 @@ class UserController extends Controller
         ]);
     }
 
+    public function contractor_inventory($locale)
+    {
+        $user = CompetencyUser::all();
 
+        $competencyUsers = CompetencyUser::with(['user', 'company', 'service', 'competency'])
+            ->join('users', 'user_competencies.user_id', '=', 'users.id')
+            ->leftJoin('employers', 'users.employer_id', '=', 'employers.id')
+            ->select(
+                'user_competencies.*',
+                'users.fname',
+                'users.lname',
+                'employers.name as employer_name'
+            )
+            ->get();
+
+        return view('management.users.contractor-inventory', [
+            '_user' => $user,
+            'competencyUsers' => $competencyUsers
+        ]);
+    }
 
     public function import(){
         return view('management.users.import');
@@ -2293,15 +2313,15 @@ class UserController extends Controller
 
 
     public function importHandle($locale, Request $request): RedirectResponse{
-        
+
         if($request->hasFile('users_file')){
-            
+
             $input = $request->input();
             $notify_users = $request->input('send_notifications') ? true : false;
-            
+
             $model = [];
             $match = [];
-            
+
             foreach($input as $field => $value){
                 if(substr($field, -7, 7) === "_exists"){
                     if($input[substr($field, 0, -7)] !== null){
@@ -2314,12 +2334,12 @@ class UserController extends Controller
             }
 
             $data = $this->convertToNamedArray($this->handleFileUpload($request), $model);
-            
+
             [$inserted, $failure, $updated] = $this->handleUsersArray($data, $model, $match, $notify_users);
-            
+
         }
-        
-        return redirect()->route('users.import', $locale)->with('success', 
+
+        return redirect()->route('users.import', $locale)->with('success',
         'Import completed. '.$inserted.' successfully imported. '.$updated.' successfully updated. '.$failure.' were not imported due to erros');
     }
 
@@ -2331,17 +2351,17 @@ class UserController extends Controller
 
         foreach($data as $d){
             $user_exists = false;
-            
+
             $user_data = [];
-            
+
             foreach($model as $field => $field_name){
                 if(array_key_exists($field, $d)){
                     $user_data[$field] = trim($d[$field]);
                 }
             }
-            
+
             $user = null;
-            
+
             foreach($match as $m){
                 if(null === $user){
                     $user = User::where($m, trim($d[$m]));
@@ -2349,11 +2369,11 @@ class UserController extends Controller
                     $user = $user->where($m, trim($d[$m]));
                 }
             }
-            
+
             if(null !== $user){
                 $user = $user->first();
             }
-            
+
             $user_exists = (null !== $user);
             if(!$user_exists){
                 if($this->addUser($user_data, $notify_users)) {
@@ -2374,7 +2394,7 @@ class UserController extends Controller
 
 
     private function addUser(Array $user_data, $notify_users){
-        
+
         $user = new User();
 
         $user->company_id = Auth::user()->company_id;
@@ -2488,20 +2508,20 @@ class UserController extends Controller
         }
 
         $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
-        
+
         $user->generateRandomPassword();
         if(!$user->save()) return false;
-        
+
         $role_id = 4;
-        
+
         // Insérer l'entrée dans la table user_role
         UsersRoles::create([
             'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
             'role_id' => $role_id,  // Récupérer l'ID du rôle du formulaire
         ]);
-            
+
         // choose email and send email here with password
-        
+
         if ($notify_users && 3 === $user->status) {
             $email = $user->email ? $user->email : $user->email2;
             Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
@@ -2667,16 +2687,16 @@ class UserController extends Controller
             // if($k === "") continue;
             $new_keys[] = array_search($k, $model);
         }
-        
+
         //to declare new set of array
         $named = [];
-        // to loop the remaining array 
+        // to loop the remaining array
         foreach($data as $ln => $vals) {
             $vals = array_map('trim', $vals);
             $key = !is_null($index) ? $vals[$index] : $ln;
             $named[strtolower($key)] = array_combine($new_keys, $vals);
         }
-                
+
         return $named;
     }
 }
