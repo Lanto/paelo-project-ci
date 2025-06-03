@@ -32,6 +32,10 @@ class UserAssignController extends Controller
         */
         $users = User::where('company_id', $this->company->id)
                     ->get();
+
+        if (auth()->user()->role_user->role_id == 6) { // Contractor role ID
+            $users = $users->where('employer_id', auth()->user()->employer_id);
+        }
         $data['users']  = $users;
         
         return view('training.user-assign.users', $data);

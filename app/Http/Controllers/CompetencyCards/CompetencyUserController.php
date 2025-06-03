@@ -21,6 +21,7 @@ class CompetencyUserController extends Controller
      */
     public function list()
     {
+        
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
             ->orderBy('id', 'asc') // Tri par le prénom de l'utilisateur
@@ -39,6 +40,7 @@ class CompetencyUserController extends Controller
      */
     public function index($id)
     {
+    
         //$competencyUsers = CompetencyUser::all();
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)

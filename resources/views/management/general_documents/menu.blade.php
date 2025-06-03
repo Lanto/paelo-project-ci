@@ -57,7 +57,7 @@
                     </div>
                 </a>
 
-                <a href="#" class="text-decoration-none">
+                <a href="{{ route('etablissements.index', ['locale' => app()->getLocale()]) }}" class="text-decoration-none">
                     <div class="menu-card">
                         <div class="icon-wrapper" style="background: rgb(254, 227, 50);">
                             <i class="fas fa-book"></i>
@@ -66,7 +66,7 @@
                     </div>
                 </a>
 
-                <a href="#" class="text-decoration-none">
+                <a href="{{ route('employer-documents.index', ['locale' => app()->getLocale()]) }}" class="text-decoration-none">
                     <div class="menu-card">
                         <div class="icon-wrapper" style="background: rgb(20, 180, 72);">
                             <i class="fas fa-user"></i>

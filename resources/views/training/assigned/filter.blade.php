@@ -81,10 +81,10 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="employer_id" name="employer_id" aria-label="{{ __('app.employer') }}">
+                                <select class="form-select select2" id="employer_id" name="employer_id" aria-label="{{ __('app.employer') }}" {{ auth()->user()->role_user->role_id == 6 ? 'disabled' : '' }}>
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($employers as $employer)
-                                    <option value="{{ $employer->id }}">{{ $employer->name }}</option>
+                                    <option value="{{ $employer->id }}" {{ (auth()->user()->role_user->role_id == 6 && auth()->user()->employer_id == $employer->id) ? 'selected' : '' }}>{{ $employer->name }}</option>
                                     @endforeach
                                 </select>
                                 <label for="employer_id">{{ __('app.employer') }}</label>

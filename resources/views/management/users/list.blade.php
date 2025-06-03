@@ -165,30 +165,32 @@
         <div class="mb-4 mb-md-0">
             <h4 class="fs-6 mb-0">{{ __('users.users') }}</h4>
         </div>
-        <div class="d-flex align-items-center justify-content-between gap-6">
-            <!-- Bulk Actions Dropdown -->
-            <div class="dropdown">
-                <select id="action" class="form-select" onchange="handleBulkAction()">
-                    <option value="">{{ __('users.bulk_actions') }}</option>
-                    <option value="reset">{{ __('users.reset_filters') }}</option>
-                    <option value="bulkstatus">{{ __('users.bulk_status_change') }}</option>
-                    <option value="bulkeditselect">{{ __('users.bulk_edit') }}</option>
-                    <option value="enable">{{ __('users.enable_all_users') }}</option>
-                    <option value="disable">{{ __('users.disable_all_users') }}</option>
-                    <option value="exportqr">{{ __('users.export_qr_codes') }}</option>
-                    <option value="blocked">{{ __('users.blocked_users_list') }}</option>
-                </select>
+        @if(auth()->user()->role_user->role_id != 2)
+            <div class="d-flex align-items-center justify-content-between gap-6">
+                <!-- Bulk Actions Dropdown -->
+                <div class="dropdown">
+                    <select id="action" class="form-select" onchange="handleBulkAction()">
+                        <option value="">{{ __('users.bulk_actions') }}</option>
+                        <option value="reset">{{ __('users.reset_filters') }}</option>
+                        <option value="bulkstatus">{{ __('users.bulk_status_change') }}</option>
+                        <option value="bulkeditselect">{{ __('users.bulk_edit') }}</option>
+                        <option value="enable">{{ __('users.enable_all_users') }}</option>
+                        <option value="disable">{{ __('users.disable_all_users') }}</option>
+                        <option value="exportqr">{{ __('users.export_qr_codes') }}</option>
+                        <option value="blocked">{{ __('users.blocked_users_list') }}</option>
+                    </select>
+                </div>
+                
+                <a href="{{ route('users.export', $locale) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                    <i class="ti ti-file-export fs-4"></i>
+                    {{ __('app.export') }}
+                </a>
+                <a href="{{ route('users.create', $locale) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                    <i class="ti ti-plus fs-4"></i>
+                    {{ __('users.create_users') }}
+                </a>
             </div>
-            
-            <a href="{{ route('users.export', $locale) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                <i class="ti ti-file-export fs-4"></i>
-                {{ __('app.export') }}
-            </a>
-            <a href="{{ route('users.create', $locale) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                <i class="ti ti-plus fs-4"></i>
-                {{ __('users.create_users') }}
-            </a>
-        </div>
+        @endif
     </div>
     <section class="section">
         <div class="card">

@@ -436,7 +436,7 @@
                                     <td class="text-center text-uppercase">{{ $assigned_training->user->lang }}</td>
                                     <td>{{ $assigned_training->user->place_of_birth->name }}</td>
                                     <td>{{ $assigned_training->user->dateofbirth }}</td>
-                                    <td>{{ $assigned_training->user->employe_category->name }}</td>
+                                    <td>{{ $assigned_training->user->employe_category->name ?? '' }}</td>
                                     <td>{{ $jobs_status[$assigned_training->user->job_status] ?? '' }}</td>
                                     <td class="text-center">{!! $assigned_training->user->minority ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
                                     <td>{{ $sexes[$assigned_training->user->sex] ?? '' }}</td>

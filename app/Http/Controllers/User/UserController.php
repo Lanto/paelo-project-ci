@@ -144,6 +144,7 @@ class UserController extends Controller
     {
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
+            ->where('user_id', $id)
             ->get();
         $competencies = Competency::all();
         $UserRole = UsersRoles::all();

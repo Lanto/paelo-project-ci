@@ -23,10 +23,11 @@
                         <a class="btn btn-success" href="{{ route('competencyuser.create', ['locale' => app()->getLocale()]) }}">
                             <i class="fas fa-plus"></i> {{ __('other.create') }} {{ __('users.competency') }} {{ __('users.users') }}
                         </a>
-                        <a class="btn btn-secondary" href="{{ route('competencyuser.export', ['locale' => app()->getLocale()]) }}">
-                            <i class="fas fa-file-excel"></i> {{ __('other.export') }}
-                        </a>
-                    
+                        @if(auth()->user()->role_user->role_id != 6)
+                            <a class="btn btn-secondary" href="{{ route('competencyuser.export', ['locale' => app()->getLocale()]) }}">
+                                <i class="fas fa-file-excel"></i> {{ __('other.export') }}
+                            </a>
+                        @endif
                         
                     </div>
                 </div>
@@ -108,6 +109,7 @@
                                     <a href="#" class="btn btn-warning" title="Edit" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $location->id }}">
                                         <i class="fa fa-pencil-alt"></i>
                                     </a>
+                                    @if(auth()->user()->role_user->role_id != 6)
                                     <form action="{{ route('competencyuser.destroy', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="POST" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
@@ -115,6 +117,7 @@
                                             <i class="fa fa-trash"></i>
                                         </button>
                                     </form>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
