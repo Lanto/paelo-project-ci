@@ -9,7 +9,7 @@ git pull
 echo "git pull OK"
 
 echo "composer install"
-composer install --optimize-autoloader --no-interaction --ignore-platform-reqs
+composer install --no-dev --optimize-autoloader --no-interaction
 echo "composer install OK"
 
 echo "clear:cache"
