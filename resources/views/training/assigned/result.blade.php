@@ -41,7 +41,7 @@
                     </div>
                 </div>
                 <form action="{{ route('assigned-training.result', $locale) }}" method="GET" id="form-search">
-                    <div class="mt-3">
+                    <div class="mt-3 ms-2 me-2">
                         {{ $assigned_trainings->appends(request()->query())->links() }}
                     </div>
                     <div class="{{ $setting->table_div_class }}">
@@ -436,7 +436,7 @@
                                     <td class="text-center text-uppercase">{{ $assigned_training->user->lang }}</td>
                                     <td>{{ $assigned_training->user->place_of_birth->name }}</td>
                                     <td>{{ $assigned_training->user->dateofbirth }}</td>
-                                    <td>{{ $assigned_training->user->employe_category->name }}</td>
+                                    <td>{{ $assigned_training->user->employee_category->name ?? '' }}</td>
                                     <td>{{ $jobs_status[$assigned_training->user->job_status] ?? '' }}</td>
                                     <td class="text-center">{!! $assigned_training->user->minority ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
                                     <td>{{ $sexes[$assigned_training->user->sex] ?? '' }}</td>
@@ -485,7 +485,7 @@
                                                         <td class="bg-{{ $activity->type == 'Theory' ? 'primary' : 'info' }}">{{ __('app.' . ($activity->type ? : 'none')) }}</td>
                                                         <td>{{ $activity->date }}</td>
                                                         <td class="bg-{{ $activity->status == 'Completed' ? 'success' : 'warning' }}">{{ __('app.' . ($activity->status ? : 'none')) }}</td>
-                                                        <td>{{ $activity->duration }}</td>
+                                                        <td>{{ App\Helper\Times::sec_to_time_full($activity->duration) }}</td>
                                                         <td>
                                                             @if ($assigned_training->training->platform->id == 2)
                                                             {{ $activity->notes }}

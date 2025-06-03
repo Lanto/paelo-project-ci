@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use stdClass;
@@ -98,47 +99,57 @@ class AppController extends Controller
     /**
      * save_training
      */
-    public static function save_training($user_training, $assigned_training, $user_id, $date)
+    public static function save_training($user_training, $assigned_trainings, $user_id, $date)
     {
-        if ($user_training)
+        if (!$assigned_trainings instanceof Collection)
         {
+            $assigned_trainings = [$assigned_trainings];
+        }
+
+        if ($user_training)
+        {            
             if ($user_training->training->result == 1)
             {
                 $user_training->attestation = $user_training->attestation + 1;
                 $user_training->attest_assigner = $user_id;
                 $user_training->attest_date = $date;
-
-                if ($assigned_training)
-                {
-                    $assigned_training->attest_date = $date;
-                }
             }
             if ($user_training->training->result == 2)
             {
                 $user_training->certification = $user_training->attestation + 1;
                 $user_training->cert_assigner = $user_id;
                 $user_training->cert_date = $date;
-
-                if ($assigned_training)
-                {
-                    $assigned_training->cert_date = $date;
-                }
             }
             if ($user_training->training->disable)
             {
-                $user_training->active = 0;
+                // $user_training->active = 0;
             }
             $user_training->progress = 100;
             $user_training->save();
         }
 
-        if ($assigned_training)
+        foreach ($assigned_trainings as $assigned_training)
         {
-            $assigned_training->result = 100;
-            $assigned_training->status = 'Completed';
-            $assigned_training->training_passed = 1;
+            if ($assigned_training)
+            {
+                if ($user_training)
+                {
+                    if ($user_training->training->result == 1)
+                    {
+                        $assigned_training->attest_date = $date;
+                    }
+                    if ($user_training->training->result == 2)
+                    {
+                        $assigned_training->cert_date = $date;
+                    }
+                }
 
-            $assigned_training->save();
+                $assigned_training->result = 100;
+                $assigned_training->status = 'Completed';
+                $assigned_training->training_passed = 1;
+
+                $assigned_training->save();
+            }
         }
 
         return ['user_training' => $user_training, 'assigned_training' => $assigned_training];

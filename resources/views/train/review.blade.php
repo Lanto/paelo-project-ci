@@ -80,6 +80,13 @@
                                 </td>
                             </tr>
                             @endforeach
+                            @if (!count($track_records))
+                            <tr>
+                                <td colspan="4">
+                                    {{ __('app.no_results_found') }}
+                                </td>
+                            </tr>
+                            @endif
                         </tbody>
                     </table>
                 </div>

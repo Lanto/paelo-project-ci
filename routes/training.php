@@ -221,6 +221,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-form.create-presentiel');
         Route::get('/create/{user_id}/{category_id}', [UserFormController::class, 'create'])
             ->name('user-form.create');
+        Route::get('/fill/{form_id}', [UserFormController::class, 'fill'])
+            ->name('user-form.fill');
         Route::get('/view/assigned-training/{assigned_training_id}', [UserFormController::class, 'view'])
             ->name('user-form.view-form');
         Route::get('/view/{user_form_id}', [UserFormController::class, 'view'])
@@ -233,6 +235,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-form.edit-form-presentiel');
         Route::post('/presentiel', [UserFormController::class, 'store_presentiel'])
             ->name('user-form.store-presentiel');
+        Route::post('/fill', [UserFormController::class, 'store_fill'])
+            ->name('user-form.store-fill');
         Route::post('/', [UserFormController::class, 'store'])
             ->name('user-form.store');
         Route::delete('/', [UserFormController::class, 'destroy'])

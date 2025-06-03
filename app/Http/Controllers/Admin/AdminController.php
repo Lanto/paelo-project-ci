@@ -52,7 +52,7 @@ class AdminController extends Controller
                 $i++;
             }
 
-            if ($training->disable) {
+            if ($training->active == 0) {
                 switch ($training->category->id) {
                     case 1:
                         $online_training_and_evaluation++;

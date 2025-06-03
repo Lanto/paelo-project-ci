@@ -34,8 +34,8 @@ class UserFormController extends Controller
     {
         $data = [];
 
-        $user_id = $request->user_id;
-        $category_id = $request->category_id;
+        $user_id = $request->user_id ?? false;
+        $category_id = $request->category_id ?? false;
 
         $user = User::find($user_id);
         $category = Category::find($category_id);
@@ -52,6 +52,7 @@ class UserFormController extends Controller
                             ->whereNull('user_forms.id')
                             ->where('forms.category_id', $category->id)
                             ->where('forms.company_id', $this->company->id)
+                            ->where('forms.presentiel', 0)
                             ->orderBy('forms.name', 'ASC')
                             ->get();
             $data["forms"] = $forms;
@@ -89,6 +90,19 @@ class UserFormController extends Controller
     }
 
     /**
+     * fill
+     */
+    public function fill(Request $request)
+    {
+        $is_view = "fill";
+
+        $data = $this->data($request, $is_view);
+        $data['fill'] = true;
+        
+        return view('training.user-form', $data);
+    }
+
+    /**
      * data
      */
     public function data(Request $request, $is_view)
@@ -96,7 +110,7 @@ class UserFormController extends Controller
         $data = [];
 
         $is_create = false;
-        if ($is_view === "create")
+        if ($is_view === "create" || $is_view === "fill")
         {
             $is_view = false;
             $is_create = true;
@@ -135,6 +149,10 @@ class UserFormController extends Controller
                         $this->not_found();
                     }
                 }
+                else
+                {
+                    $user_form = false;
+                }
             }
         }
 
@@ -159,8 +177,20 @@ class UserFormController extends Controller
 
         if ($is_create)
         {
-            $user_form = new UserForm();
-            $form = $assign_training->training->form;
+            $form_id = $request->form_id ?? false;
+            if ($form_id)
+            {
+                $form = Form::find($form_id);
+            }
+            else
+            {
+                $user_form = new UserForm();
+                $form = $assign_training->training->form;
+                if (!$form || ($form && !$form->id))
+                {
+                    $form = Form::where('training_id', $presentiel->training_id)->where('presentiel', 1)->first();
+                }
+            }
         }
         else 
         {
@@ -191,10 +221,13 @@ class UserFormController extends Controller
         {   
             $this->check_company($form);
 
-            $user_form->answers = $this->unserialize($user_form->answers);
+            if ($user_form)
+            {
+                $user_form->answers = $this->unserialize($user_form->answers);
+                $data['user_form'] = $user_form;
+            }
             $data['assigned_training'] = isset($assigned_training) ? $assigned_training : false;
             $data['presentiel'] = isset($presentiel) ? $presentiel : false;
-            $data['user_form'] = $user_form;
             $data['form'] = $form;
             $data['category'] = $form->category;
             $data['form_fields'] = [];
@@ -232,9 +265,17 @@ class UserFormController extends Controller
         if ($assigned_training_id && !$user_form_id)
         {
             $assigned_training = AssignedTraining::find($assigned_training_id);
+
+            $form_id = $assigned_training->training->form_id;
+            if (!$form_id)
+            {
+                $form = Form::where('training_id', $assigned_training->presentiel->training_id)->where('presentiel', 1)->first();
+                $form_id = $form->id;
+            }
+
             $data = array(
                 'user_id' => $assigned_training->user_id,
-                'form_id' => $assigned_training->training->form_id,
+                'form_id' => $form_id,
                 'category_id' => $assigned_training->training->category_id,
                 'assigned_training_id' => $assigned_training->id
             );
@@ -251,7 +292,7 @@ class UserFormController extends Controller
         $data_user_form = [];
         foreach ($data as $key => $val)
         {
-            if (in_array($key, array('signature', 'signature_i', 'signatyre_s')))
+            if (in_array($key, array('signature', 'signature_i', 'signature_s')))
             {
                 $data_user_form[$key] = $val;
             }
@@ -285,6 +326,93 @@ class UserFormController extends Controller
         {
             return redirect()->route('user-form.edit-form-id', [$locale, $user_form->id])->with('success', __('message.successfully_registered'));
         }
+    }
+
+    /**
+     * store_fill
+     */
+    public function store_fill(Request $request, $locale)
+    {
+        $form_id = $request->input('form_id') ?? false;
+        $user_form_id = $request->input('user_form_id') ?? false;
+
+        if ($user_form_id)
+        {
+            $user_form = UserForm::find($user_form_id);
+            $form = $user_form->form;
+            $form_id = $form->id;
+        }
+        else
+        {
+            $user_form = false;
+            $form = Form::find($form_id);
+        }
+        if ($form)
+        {
+            $this->check_company($form);
+
+            $data_all = $request->all();
+            $user_id = $this->user->id;
+            $data = $data_all;
+            
+            if ($user_id)
+            {
+                unset($data['_token']);
+                unset($data['form_id']);
+                unset($data['user_form_id']);
+                unset($data['assigned_training_id']);
+                unset($data['is_submitted']);
+                $is_submitted = $data_all['is_submitted'] ?? 0;
+                $answers = [];
+                $data_user_form = array(
+                    'user_id' => $user_id,
+                    'form_id' => $form_id,
+                    'category_id' => $form->category_id,
+                    'is_submitted' => $is_submitted
+                );
+                foreach ($data as $key => $val)
+                {
+                    if (in_array($key, array('signature', 'signature_i', 'signature_s')))
+                    {
+                        $data_user_form[$key] = $val;
+                    }
+                    else
+                    {
+                        $key = str_replace("_", " ", $key);
+                        $answers[$key] =$val;
+                    }
+                }
+                if ($is_submitted)
+                {
+                    $data_user_form['completed'] = 1;
+                    $data_user_form['completed_date'] = date('Y-m-d');
+                    $assigned_to_user = $form->assigned_to_user;
+                    if (count($assigned_to_user))
+                    {
+                        $assigned_to_user = $assigned_to_user[0];
+                        $user_id = $answers[$assigned_to_user->field] ?? false;
+                        if ($user_id)
+                        {
+                            $data_user_form['user_id'] = $user_id;
+                        }
+                    }
+                }
+                $data_user_form['answers'] = serialize($answers);
+                
+                if ($user_form)
+                {
+                    $user_form->update($data_user_form);
+                }
+                else
+                {
+                    $user_form = UserForm::create($data_user_form);
+                }
+                
+                return redirect()->route('train-user.index', [$locale, $user_form->category_id])->with('success', __('message.successfully_registered'));
+            }
+        }
+
+        $this->not_found();
     }
 
     /**

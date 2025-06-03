@@ -770,6 +770,13 @@ return [
     "for_three_months" => "For Three Months",
     "for_six_months" => "For Six Months",
     "for_one_year" => "For One Year",
+    "can_be_assigned_by_a_contractor" => "Can be assigned by a contractor",
+    "supervisor_s_form" => "Supervisor's form",
+    "my_own_forms" => "My own forms",
+    "original_form" => "Original Form",
+    "user_s_form_not_submitted_yet" => "User's Form Not Submitted Yet",
+    "save_the_form_as_it_is" => "Save the form as it is",
+    "submit_form" => "Submit form",
 
     // Account unblock email translations
     'account_unblock_request' => 'Account Unblock Request',

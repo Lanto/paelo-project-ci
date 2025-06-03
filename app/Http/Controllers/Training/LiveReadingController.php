@@ -41,16 +41,17 @@ class LiveReadingController extends Controller
         if ($category_id)
         {
             $trainer = Trainer::where('company_id', $this->company->id)->where('user_id', $this->user->id)->first();
+            $trainer_id = $trainer->id ?? false;
             $qb_trainings = Training::select('training.id', 'training.name', 'training.prefix')
                 ->leftJoin('live_readings', 'live_readings.training_id', '=', 'training.id')
-                ->where(function ($query) use ($trainer)
+                ->where(function ($query) use ($trainer_id)
                 {
-                    $query->where(function ($query) use ($trainer)
+                    $query->where(function ($query) use ($trainer_id)
                     {
-                        $query->where('live_readings.trainer_id', '=', $trainer->id)
+                        $query->where('live_readings.trainer_id', '=', $trainer_id)
                             ->where('live_readings.completed', 1);
                     })
-                    ->orWhere('live_readings.trainer_id', '!=', $trainer->id)
+                    ->orWhere('live_readings.trainer_id', '!=', $trainer_id)
                     ->orWhereNull('live_readings.id');
                 })
                 ->where('training.company_id', $this->company->id)

@@ -24,6 +24,7 @@ class UserForm extends Model
         'modified',
         'images',
         'assigned_training_id',
+        'is_submitted',
         'signature',
         'signature_i',
         'signature_s'

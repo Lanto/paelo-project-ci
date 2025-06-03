@@ -7,7 +7,7 @@
     <canvas id="{{ $signature_name }}" width="600px" height="250px" style="border: solid 1px #dddddd; touch-action: auto;"></canvas>
     <br/>
     @if (isset($assigned_training))
-    <button type="button" class="btn btn-info" onclick="{{ 'clear_' . $signature_name }} {{ '()' }};" style="margin-right:15px;">
+    <button type="button" class="btn btn-secondary" onclick="{{ 'clear_' . $signature_name }} {{ '()' }};" style="margin-right:15px;">
         <i class="ti ti-wash-dryclean-off fs-4"></i>
         {{ __('app.clear_signature') }}
     </button>

@@ -15,9 +15,13 @@ class Form extends Model
     protected $fillable = [
         'name',
         'category_id',
+        'image',
         'company_id',
         'presentiel',
-        'training_id'
+        'training_id',
+        'is_archived',
+        'contractor_assign',
+        'is_supervisor'
     ];
 
     /**
@@ -58,5 +62,15 @@ class Form extends Model
     public function form_fields()
     {
         return $this->hasMany(FormField::class, 'form_id', 'id')->orderBy('order');
+    }
+
+    /**
+     * Get the assigned_to_user
+     * 
+     * @return FormField Object
+     */
+    public function assigned_to_user()
+    {
+        return $this->hasMany(FormField::class, 'form_id', 'id')->where('type', 19);
     }
 }

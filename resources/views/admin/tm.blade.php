@@ -150,7 +150,7 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 var options = {
-    series: [{{ $users ?? 0 }}, 55, 55],
+    series: [{{ $users ?? 0 }}, 55, {{ $users_temporary ?? 0 }}],
     labels: ["{{ __('app.user') }}", "Expanse","{{ __('app.user') }} {{ __('app.temporary') }}"],
     chart: {
         type: "donut",

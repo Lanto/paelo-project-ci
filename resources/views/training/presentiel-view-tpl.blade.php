@@ -330,7 +330,7 @@
                         <i class="ti ti-circle-x fs-5 text-danger"></i>
                         @endif
                     </td>
-                    <td>{{ $assign_training->user->employe_category->name }}</td>
+                    <td>{{ $assign_training->user->employee_category->name ?? '' }}</td>
                     @endif
                     <td>0</td>
                     @if (!$is_modal)

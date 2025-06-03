@@ -42,8 +42,20 @@
                     <div class="row">
                         <div class="col-md-4">
                             <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="contractor_assign" name="contractor_assign" value="1" placeholder="{{ __('app.can_be_assigned_by_a_contractor') }} ?" {{ old('contractor_assign') ? 'checked' : (isset($form) && $form->contractor_assign ? 'checked' : '') }}>
+                                <label class="form-check-label" for="contractor_assign">{{ __('app.can_be_assigned_by_a_contractor') }} ?</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mb-3">
                                 <input type="checkbox" class="form-check-input" id="presentiel" name="presentiel" value="1" placeholder="{{ __('app.is_this_a_presentiel_training_form') }} ?" {{ old('presentiel') ? 'checked' : (isset($form) && $form->presentiel ? 'checked' : '') }}>
                                 <label class="form-check-label" for="presentiel">{{ __('app.is_this_a_presentiel_training_form') }} ?</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="is_supervisor" name="is_supervisor" value="1" placeholder="{{ __('app.supervisor_s_form') }} ?" {{ old('is_supervisor') ? 'checked' : (isset($form) && $form->is_supervisor ? 'checked' : '') }}>
+                                <label class="form-check-label" for="is_supervisor">{{ __('app.supervisor_s_form') }} ?</label>
                             </div>
                         </div>
                     </div>
@@ -51,7 +63,7 @@
                         <div class="col-md-12">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="training_id" name="training_id" aria-label="{{ __('app.training') }}">
-                                    <option>{{ __('app.select') }} ...</option>
+                                    <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($trainings as $training)
                                     <option value="{{ $training->id }}" {{ old('training_id') ? 'selected' : (isset($form) && $training->id == $form->training_id ? 'selected' : '') }}>[{{ $training->prefix }}] {{ $training->name }}</option>
                                     @endforeach
@@ -60,6 +72,7 @@
                             </div>
                         </div>
                     </div>
+                    <br/>
                     <div class="form-actions">
                         <div class="card-body border-top text-center">
                             <button type="submit" class="btn btn-primary">
@@ -74,7 +87,7 @@
                     </div>
                     @if ($has_assign_to_user)
                     <div class="text-center">
-                        <span class="mb-3 badge bg-primary-subtle text-primary text-wrap" style="padding: 20px;width: 100%;text-align: left;--bs-badge-color: #000;">
+                        <span class="mb-3 badge bg-primary-subtle text-primary text-wrap" style="line-height: 2;font-size: 0.85rem;padding: 20px;width: 100%;text-align: center;--bs-badge-color: #000;">
                             {{ __('app.assign_to_user_text_warning') }}
                         </span>
                     </div>
@@ -102,6 +115,7 @@
                         <table class="{{ $setting->table_class }}" id="form-field-list">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
+                                    <th class="table-reference">#</th>
                                     <th class="table-reference">{{ __("app.order") }}</th>
                                     <th>{{ __("app.field") }}</th>
                                     <th>{{ __("app.type") }}</th>
@@ -119,6 +133,7 @@
                                 $message_warning = "";
                                 @endphp
                                 <tr data-id="{{ $form_field->id }}" class="line">
+                                    <td class="table-reference">{{ $form_field->id }}</td>
                                     <td class="table-reference drag-handle" style="cursor: move;"><i class="ti ti-arrows-up-down fs-5"></i></td>
                                     <td>{{ $form_field->field }}</td>
                                     <td>{{ __('app.' . $form_field_types[$form_field->type]) }}</td>
@@ -157,8 +172,29 @@
         $("#presentiel").change(function() {
             if ($(this).is(":checked")) {
                 $("div.div_training_id").show();
+                $("#contractor_assign").prop("checked", false);
+                $("#is_supervisor").prop("checked", false);
             } else {
                 $("div.div_training_id").hide();
+                $("#training_id").val("").trigger("change");
+            }
+        }).change();
+
+        $("#contractor_assign").change(function() {
+            if ($(this).is(":checked")) {
+                $("#presentiel").prop("checked", false);
+                $("#is_supervisor").prop("checked", false);
+                $("div.div_training_id").hide();
+                $("#training_id").val("").trigger("change");
+            }
+        }).change();
+
+        $("#is_supervisor").change(function() {
+            if ($(this).is(":checked")) {
+                $("#presentiel").prop("checked", false);
+                $("#contractor_assign").prop("checked", false);
+                $("div.div_training_id").hide();
+                $("#training_id").val("").trigger("change");
             }
         }).change();
 

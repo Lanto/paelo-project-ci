@@ -59,7 +59,7 @@ class TrainingController extends Controller
         $data['surveys'] = Training::where('company_id', $this->company->id)->where('category_id', 5)->get();
         $data['signers'] = Signer::where('company_id', $this->company->id)->get();
         $data['yes_or_no_lists'] = RList::where('type', 'yes_or_no')->get();
-        $data['following_trainings'] = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1)->where('disable', 0)->get();
+        $data['following_trainings'] = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1)->get();
         $data['procedure'] = $request->procedure;
 
         $this->data = $data;
@@ -125,7 +125,7 @@ class TrainingController extends Controller
             $training->duration_pr = $this->sec_to_time($training->duration_pr);
             $data['training_' . $training->category_id][$i] = $training;
             $count_all_training++;
-            if ($training->disable) $count_disable_training++;
+            if ($training->active == 0) $count_disable_training++;
             if ($training->paid) $count_paid_training++;
             if ($training->is_immutable) $count_immutable_training++;
         }
@@ -312,6 +312,7 @@ class TrainingController extends Controller
             $data['notification'] = intval($data['notification'] ?? '0');
             if ($data['disable'] != $training->disable)
             {
+                /*
                 foreach ($training->user_trainings as $user_training)
                 {
                     if ($user_training->progress == 100)
@@ -320,6 +321,7 @@ class TrainingController extends Controller
                         $user_training->save();
                     }
                 }
+                */
             }
             $training->update($data);
         }
@@ -567,7 +569,7 @@ class TrainingController extends Controller
         
         if ($training)
         {
-            $training->disable = 1;
+            $training->active = 0;
             $training->save();
 
             foreach ($training->user_trainings as $user_training)
@@ -597,7 +599,7 @@ class TrainingController extends Controller
         
         if ($training)
         {
-            $training->disable = 0;
+            $training->active = 1;
             $training->save();
 
             $tasks = [];

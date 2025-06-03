@@ -64,31 +64,35 @@
                 </td>
                 <td>{{ $track_record->time_taken }}</td>
                 @if ($user_training->training->randomize && $track_record->module->type == 'Exam')
-                    @if ($i == 0)
-                    <td class="text-center" rowspan="{{ count($tasks[$module->id]) }}">
-                        @if (!$track_record->user_training->training->disable || !$is_completed)
-                        <a href="{{ route('track-record.randomize', [$locale, $track_record->id]) }}">
-                            <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
-                        </a>
+                    @if ($theory_completed)
+                        @if ($i == 0)
+                        <td class="text-center" rowspan="{{ count($tasks[$module->id]) }}">
+                            @if (!$track_record->user_training->training->disable && !$is_completed)
+                            <a href="{{ route('track-record.randomize', [$locale, $track_record->id]) }}">
+                                <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
+                            </a>
+                            @endif
+                        </td>
+                        <td class="text-center" rowspan="{{ count($tasks[$module->id]) }}">
+                            @if (!$is_completed && $blink_exam_module_id == $track_record->module->id)
+                            <i class="ti ti-arrow-big-left fs-6 text-danger blink"></i>
+                            {{ __('app.here') }}
+                            @endif
+                        </td>
                         @endif
-                    </td>
-                    <td class="text-center" rowspan="{{ count($tasks[$module->id]) }}">
-                        @if (!$is_completed)
-                        <i class="ti ti-arrow-big-left fs-6 text-danger blink"></i>
-                        {{ __('app.here') }}
-                        @endif
-                    </td>
                     @endif
                 @else
                 <td class="text-center">
                     @if ($j == 0 || $track_record->answer_points != -1 || $track_record->id == $track_record_id_here || $track_record->duration)
                         @if (!$track_record->duration || 1)
                             @if ($track_record->module->type == 'Exam')
-                                @if ($track_record->answer_points == -1)
-                                    @if (!$track_record->user_training->training->disable || !$is_completed)
-                                    <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
-                                        <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
-                                    </a>
+                                @if ($theory_completed)
+                                    @if ($track_record->answer_points == -1)
+                                        @if (!$track_record->user_training->training->disable || !$is_completed)
+                                        <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
+                                            <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
+                                        </a>
+                                        @endif
                                     @endif
                                 @endif
                             @else
@@ -103,8 +107,15 @@
                 </td>
                 <td class="text-center">
                     @if ($track_record->id == $track_record_id_here && !$is_completed)
-                    <i class="ti ti-arrow-big-left fs-6 text-danger blink"></i>
-                    {{ __('app.here') }}
+                        @if ($track_record->module->type == 'Exam')
+                            @if ($theory_completed)
+                            <i class="ti ti-arrow-big-left fs-6 text-danger blink"></i>
+                            {{ __('app.here') }}
+                            @endif
+                        @else
+                        <i class="ti ti-arrow-big-left fs-6 text-danger blink"></i>
+                        {{ __('app.here') }}
+                        @endif
                     @endif
                 </td>
                 @endif

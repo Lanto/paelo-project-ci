@@ -470,7 +470,7 @@ class TrainingDemandController extends Controller
                 $training_demand->level2,
                 $training_demand->level3,
                 $training_demand->status == -1 ? $training_demand->refusal_raison_level2 : ($training_demand->status == 1 ? $training_demand->completed_date : ($training_demand->status == 0 ? $decision_status[$training_demand->status] : '')),
-                $training_demand->decision_made == -1 ? $training_demand->refusal_raison_level3 : ($training_demand->decision_made == 1 ? $training_demand->decision_date : ($training_demand->decision_made == 0 ? $decision_status[$training_demand->decision_made] : '')),
+                $training_demand->decision_made == -1 ? $training_demand->refusal_raison_level3 : ($training_demand->decision_made == 1 ? $training_demand->decision_date : ($training_demand->decision_made == 0 ? ($decision_status[$training_demand->decision_made] ?? '') : '')),
                 $training_demand->demand_date,
                 $training_demand->user->fname . ' ' . $training_demand->user->lname,
                 $training_demand->training->platform->type,
