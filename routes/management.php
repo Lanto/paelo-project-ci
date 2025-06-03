@@ -12,11 +12,11 @@ use App\Http\Controllers\Clasify_Organise\TeamController;
 use App\Http\Controllers\Clasify_Organise\EmployeCategoryController;
 use App\Http\Controllers\Clasify_Organise\PlaceOfBirthController;
 use App\Http\Controllers\Clasify_Organise\PortOfRegistryController;
-use App\Http\Controllers\Competency_Cards\CompetencyCardsController;
-use App\Http\Controllers\Competency_Cards\CompetencyUserController;
-use App\Http\Controllers\Competency_Cards\CompetencyServiceController;
-use App\Http\Controllers\Competency_Cards\CompetencyCardsRequestController;
-use App\Http\Controllers\Competency_Cards\CompetencyUserViewController;
+use App\Http\Controllers\CompetencyCards\CompetencyCardsController;
+use App\Http\Controllers\CompetencyCards\CompetencyUserController;
+use App\Http\Controllers\CompetencyCards\CompetencyServiceController;
+use App\Http\Controllers\CompetencyCards\CompetencyCardsRequestController;
+use App\Http\Controllers\CompetencyCards\CompetencyUserViewController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -199,7 +199,7 @@ Route::middleware('auth', 'access')->group(function () {
         Route::delete('/management/competency_cards/competency/{id}', [CompetencyCardsController::class, 'destroy'])->name('competency.destroy');
         Route::get('/management/competency_cards/competencyuser', [CompetencyCardsController::class, 'createusercompetency'])->name('competency.createusercompetency');
     });
-    
+
     // competency_user
     Route::prefix('{locale}')->group(function () {
         Route::get('/management/competency_cards/competency_user/list', [CompetencyUserController::class, 'list'])->name('competencyuser.list');
