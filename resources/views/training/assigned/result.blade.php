@@ -73,16 +73,20 @@
                                     <th>{{ __("app.practice_by_trainer") }}</th>
                                     <th>{{ __("app.category") }}</th>
                                     <th>{{ __("app.prefix") }}</th>
+                                    @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __('users.corporate_e_mail') }}</th>
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __('users.personal_e_mail') }}</th>
+                                    @endif
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __('users.department') }}</th>
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __('users.sub_department') }}</th>
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __('users.employer') }}</th>
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __('users.location_division') }}</th>
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __('users.team') }}</th>
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __('users.language') }}</th>
+                                    @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __('users.place_of_birth') }}</th>
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __('users.date_of_birth') }}</th>
+                                    @endif
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __('app.employee_category') }}</th>
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __('users.job_status') }}</th>
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __('app.minority') }}</th>
@@ -184,8 +188,10 @@
                                     <th>
                                         <input type="text" class="form-control" id="training_prefix" name="training_prefix" />
                                     </th>
+                                    @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     <th></th>
                                     <th></th>
+                                    @endif
                                     <th>
                                         <select class="form-select select2" id="department_id" name="department_id" aria-label="{{ __('app.department') }}">
                                             <option value="">&nbsp;</option>
@@ -234,6 +240,7 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     <th>
                                         <select class="form-select select2" id="place_of_birth_id" name="place_of_birth_id" aria-label="{{ __('users.place_of_birth_id') }}">
                                             <option value="">&nbsp;</option>
@@ -242,6 +249,7 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
                                     <th></th>
                                     <th>
                                         <select class="form-select select2" id="employe_category_id" name="employe_category_id" aria-label="{{ __('app.employe_category') }}">
@@ -426,16 +434,20 @@
                                     <td class="text-center"><i class="ti ti-{{ $assigned_training->practice ? 'circle-check text-success' : 'circle-x text-danger' }} fs-4"></i></td>
                                     <td>{{ $assigned_training->training->category->new_name }}</td>
                                     <td>{{ $assigned_training->training->prefix }}</td>
+                                    @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     <td>{{ $assigned_training->user->email }}</td>
                                     <td>{{ $assigned_training->user->email2 }}</td>
+                                    @endif
                                     <td>{{ $assigned_training->user->department->name }}</td>
                                     <td>{{ $assigned_training->user->subdepartment->name }}</td>
                                     <td>{{ $assigned_training->user->employer->name }}</td>
                                     <td>{{ $assigned_training->user->location->name }}</td>
                                     <td>{{ $assigned_training->user->team->name }}</td>
                                     <td class="text-center text-uppercase">{{ $assigned_training->user->lang }}</td>
+                                    @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     <td>{{ $assigned_training->user->place_of_birth->name }}</td>
                                     <td>{{ $assigned_training->user->dateofbirth }}</td>
+                                    @endif
                                     <td>{{ $assigned_training->user->employee_category->name ?? '' }}</td>
                                     <td>{{ $jobs_status[$assigned_training->user->job_status] ?? '' }}</td>
                                     <td class="text-center">{!! $assigned_training->user->minority ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
@@ -461,7 +473,7 @@
                                     <td colspan="49" class="bg-light">
                                         @if (count($assigned_training->activities))
                                         <div>
-                                            {{ __('app.showing') }} <b>1-{{ count($assigned_training->activities) }}</b> {{ __('app.of') }} <b>{{ count($assigned_training->activities) }}</b> {{ __('app.items') }}
+                                            {{ __('app.showing') }} <b>1-{{ count($assigned_training->activities) }}</b> {{ __('app.of') }} <b>{{ count($assigned_training->activities) }}</b> {{ __('app.items') }}
                                         </div>
                                         <div class="{{ $setting->table_div_class }}">
                                             <table class="{{ $setting->table_class }}" style="width: auto;">
@@ -814,6 +826,10 @@
             $("input[type='checkbox'].column-select").change();
         });
 
+        $("#btn-export").click(function() {
+            $("#modal-dialog-export-activity").modal("hide");
+        });
+
         $("a.assigned-training-edit").click(function() {
             $(".modal_attest_date").hide();
             $(".modal_cert_date").hide();
@@ -894,10 +910,6 @@
                     }
                 }
             });
-        });
-
-        $("#btn-export").click(function() {
-            $("#modal-dialog-export-activity").modal("hide");
         });
     });
 </script>

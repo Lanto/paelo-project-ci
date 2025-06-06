@@ -880,6 +880,7 @@ class UserController extends Controller
 
         // Get competency cards
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
+        ->where('user_id', $trainee_id)
         ->where('company_id', $this->company->id)
         ->get();
 
@@ -1839,7 +1840,7 @@ class UserController extends Controller
             $validatedData = $request->validate([
                 'fname' => 'required|string|max:60',
                 'lname' => 'required|string|max:60',
-                'dateofbirth' => 'required|date',
+                'dateofbirth' => 'nullable|date',
                 'email' => 'nullable|email|max:64',
                 'email2' => 'nullable|email|max:64',
                 'department_id' => 'nullable|exists:departments,id',
@@ -2187,7 +2188,9 @@ class UserController extends Controller
             $user->status = User::STATUS_PASSWORDCHANGE;
             $user->validator_id = auth()->id();
             $user->validate_date = now()->format('Y-m-d');
-            $user->save();
+            if($user->save()){
+                Mail::to($user->email)->send(new UserCreated($user, $user->password_plain, $user->email));                
+            };
 
 
             DB::commit();

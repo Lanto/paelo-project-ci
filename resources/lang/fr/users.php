@@ -228,4 +228,6 @@ return [
     "export_competency_users" => "Exporter les utilisateurs de compétences",
     "export_success" => "Utilisateurs de compétences exportés avec succès",
     "export_error" => "Erreur lors de l'exportation des utilisateurs de compétences",
+    'details' => 'Détails',
+    'certification' => 'Certification',
 ];
