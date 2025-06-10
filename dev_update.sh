@@ -18,7 +18,18 @@ echo "clear:cache OK"
 
 echo "install assets"
 npm cache clean
-npm install
+npm install --production
+echo "install assets OK"
+
+echo "laravel optim"
+php artisan optimize:clear
+php artisan optimize
+echo "install assets OK"
+
+echo "laravel optim"
+sudo supervisorctl status
+sudo supervisorctl reread
+sudo supervisorctl reload
 echo "install assets OK"
 
 duration=$(( SECONDS - start ))
