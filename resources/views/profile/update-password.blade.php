@@ -46,7 +46,7 @@
                             </div>
                             <x-input-label for="update_password_password" :value="__('New Password')" />
                             <div class="input-group">
-                                <x-text-input id="update_password_password" name="password" type="password" class="form-control" autocomplete="new-password" />
+                                <x-text-input id="update_password_password" name="password" type="password" class="form-control" autocomplete="new-password" minlength="8" onkeyup="checkPasswordValidation()" />
                                 <div class="input-group-append" style="margin-top: 3px;">
                                     <button class="btn toggle-password" type="button" data-target="update_password_password" aria-label="Toggle password visibility">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16">
@@ -55,6 +55,18 @@
                                         </svg>
                                     </button>
                                 </div>
+                            </div>
+                            <div id="password-requirements" class="form-text">
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle"></i> 
+                                    Le mot de passe doit contenir au moins 8 caractères et au moins 1 chiffre.
+                                </small>
+                            </div>
+                            <div id="password-length-error" class="invalid-feedback" style="display: none;">
+                                <strong>Le mot de passe doit contenir au moins 8 caractères.</strong>
+                            </div>
+                            <div id="password-digit-error" class="invalid-feedback" style="display: none;">
+                                <strong>Le mot de passe doit contenir au moins 1 chiffre.</strong>
                             </div>
                             <x-input-error :messages="$errors->updatePassword->get('password')" class="mt-2" />
                         </div>
@@ -67,7 +79,7 @@
                             </div>
                             <x-input-label for="update_password_password_confirmation" :value="__('Confirm Password')" />
                             <div class="input-group">
-                                <x-text-input id="update_password_password_confirmation" name="password_confirmation" type="password" class="form-control" autocomplete="new-password" />
+                                <x-text-input id="update_password_password_confirmation" name="password_confirmation" type="password" class="form-control" autocomplete="new-password" onkeyup="checkPasswordMatch()" />
                                 <div class="input-group-append" style="margin-top: 3px;">
                                     <button class="btn toggle-password" type="button" data-target="update_password_password_confirmation" aria-label="Toggle password visibility">
                                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16">
@@ -145,6 +157,7 @@
         const errorMessage = document.getElementById('password-match-error');
         const submitButton = document.querySelector('button[type="submit"]');
         let debounceTimer;
+        let hasStartedTyping = false; // Variable pour suivre si l'utilisateur a commencé à taper
         
         // SVG pour l'icône "eye" (œil ouvert)
         const svgEye = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" class="bi bi-eye" viewBox="0 0 16 16">
@@ -159,11 +172,68 @@
             <path d="M3.35 5.47q-.27.24-.518.487A13 13 0 0 0 1.172 8l.195.288c.335.48.83 1.12 1.465 1.755C4.121 11.332 5.881 12.5 8 12.5c.716 0 1.39-.133 2.02-.36l.77.772A7 7 0 0 1 8 13.5C3 13.5 0 8 0 8s.939-1.721 2.641-3.238l.708.709zm10.296 8.884-12-12 .708-.708 12 12z"/>
         </svg>`;
         
+        // Fonction pour valider le mot de passe
+        function validatePassword(password) {
+            const errors = [];
+            
+            // Vérifier la longueur minimale
+            if (password.length < 8) {
+                errors.push('length');
+            }
+            
+            // Vérifier la présence d'au moins 1 chiffre
+            if (!/\d/.test(password)) {
+                errors.push('digit');
+            }
+            
+            return errors;
+        }
+        
+        // Fonction pour vérifier la validation du mot de passe
+        function checkPasswordValidation() {
+            const password = passwordInput.value;
+            const lengthError = document.getElementById('password-length-error');
+            const digitError = document.getElementById('password-digit-error');
+            
+            // Masquer tous les messages d'erreur
+            lengthError.style.display = 'none';
+            digitError.style.display = 'none';
+            passwordInput.classList.remove('is-invalid');
+            
+            // Valider le mot de passe seulement si l'utilisateur a commencé à taper
+            if (hasStartedTyping) {
+                const passwordErrors = validatePassword(password);
+                
+                // Afficher les erreurs de validation
+                if (passwordErrors.includes('length')) {
+                    lengthError.style.display = 'block';
+                    passwordInput.classList.add('is-invalid');
+                }
+                
+                if (passwordErrors.includes('digit')) {
+                    digitError.style.display = 'block';
+                    passwordInput.classList.add('is-invalid');
+                }
+            }
+            
+            // Vérifier la correspondance des mots de passe
+            checkPasswordMatch();
+        }
+        
         // Fonction pour vérifier la correspondance des mots de passe
         function checkPasswordMatch() {
             if (passwordInput.value === '' || confirmInput.value === '') {
                 errorMessage.style.display = 'none';
                 return true;
+            }
+            
+            // Vérifier d'abord la validation du mot de passe seulement si l'utilisateur a commencé à taper
+            if (hasStartedTyping) {
+                const passwordErrors = validatePassword(passwordInput.value);
+                if (passwordErrors.length > 0) {
+                    submitButton.disabled = true;
+                    return false;
+                }
             }
             
             if (passwordInput.value !== confirmInput.value) {
@@ -183,19 +253,20 @@
             debounceTimer = setTimeout(callback, delay);
         }
         
-        // Gestionnaire d'événements pour la correspondance des mots de passe
+        // Gestionnaire d'événements pour la validation du mot de passe
         passwordInput.addEventListener('input', function() {
+            hasStartedTyping = true; // Marquer que l'utilisateur a commencé à taper
             // Désactiver le bouton pendant la saisie
             submitButton.disabled = true;
             // Masquer l'erreur pendant la saisie
             errorMessage.style.display = 'none';
             // Vérifier après un délai
-            if (confirmInput.value !== '') {
-                debounce(checkPasswordMatch);
-            }
+            debounce(checkPasswordValidation);
         });
         
+        // Gestionnaire d'événements pour la correspondance des mots de passe
         confirmInput.addEventListener('input', function() {
+            hasStartedTyping = true; // Marquer que l'utilisateur a commencé à taper
             // Désactiver le bouton pendant la saisie
             submitButton.disabled = true;
             // Masquer l'erreur pendant la saisie
@@ -227,6 +298,8 @@
                 event.preventDefault();
             }
         });
+        
+        // Pas de vérification initiale - attendre que l'utilisateur commence à taper
     });
 </script>
 @endsection

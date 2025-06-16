@@ -20,18 +20,34 @@
     </div>
     <div class="card">
         <ul class="nav nav-pills user-profile-tab" id="pills-tab" role="tablist">
+            @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link position-relative rounded-0 active d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-account-tab" data-bs-toggle="pill" data-bs-target="#pills-account" type="button" role="tab" aria-controls="pills-account" aria-selected="true">
+                        <i class="ti ti-user-circle me-2 fs-6"></i>
+                        <span class="d-none d-md-block">{{ __('users.account') }} </span>
+                    </button>
+                </li>
+            @else
             <li class="nav-item" role="presentation">
-                <button class="nav-link position-relative rounded-0 active d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-account-tab" data-bs-toggle="pill" data-bs-target="#pills-account" type="button" role="tab" aria-controls="pills-account" aria-selected="true">
+                <button class="nav-link position-relative rounded-0 active d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-notifications-tab" data-bs-toggle="pill" data-bs-target="#pills-notifications" type="button" role="tab" aria-controls="pills-notifications">
                     <i class="ti ti-user-circle me-2 fs-6"></i>
-                    <span class="d-none d-md-block">{{ __('users.account') }} </span>
-                </button>
-            </li>
-            <li class="nav-item" role="presentation">
-                <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-notifications-tab" data-bs-toggle="pill" data-bs-target="#pills-notifications" type="button" role="tab" aria-controls="pills-notifications" aria-selected="false">
-                    <i class="ti ti-bell me-2 fs-6"></i>
                     <span class="d-none d-md-block">{{ __('app.training') }} </span>
                 </button>
             </li>
+            @endif
+            {{-- <li class="nav-item" role="presentation">
+                <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center {{ in_array(Auth::user()->role_user->role_id, [2, 3, 5]) ? 'active' : 'bg-transparent' }} fs-3 py-3" 
+                        id="pills-notifications-tab" 
+                        data-bs-toggle="pill" 
+                        data-bs-target="#pills-notifications" 
+                        type="button" 
+                        role="tab" 
+                        aria-controls="pills-notifications" 
+                        aria-selected="{{ in_array(Auth::user()->role_user->role_id, [2, 3, 5]) ? 'true' : 'false' }}">
+                    <i class="ti ti-bell me-2 fs-6"></i>
+                    <span class="d-none d-md-block">{{ __('app.training') }} </span>
+                </button>
+            </li> --}}
             <li class="nav-item" role="presentation">
                 <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-bills-tab" data-bs-toggle="pill" data-bs-target="#pills-bills" type="button" role="tab" aria-controls="pills-bills" aria-selected="false">
                     <i class="ti ti-article me-2 fs-6"></i>
@@ -53,10 +69,11 @@
         </ul>
         <div class="card-body">
             <div class="tab-content" id="pills-tabContent">
-                @include('management.users.account')
-
-                @include('management.users.training')
-
+                @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                    @include('management.users.account')
+                @else
+                    @include('management.users.training')
+                @endif
                 @include('management.users.competency-cards')
 
                 @include('management.users.jobitinerary')

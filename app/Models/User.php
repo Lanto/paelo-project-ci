@@ -544,4 +544,20 @@ class User extends Authenticatable
         $this->password_plain = $password;
         $this->password = hash('sha256', $password);
     }
+
+    /**
+     * Find the user instance for the given credentials.
+     * This method is used by Laravel's authentication system.
+     *
+     * @param string $username
+     * @return \Illuminate\Database\Eloquent\Model|null
+     */
+    public function findForPassport($username)
+    {
+        // Cette méthode sera appelée par Laravel, mais nous gérons l'authentification
+        // avec company_id dans le LoginRequest, donc nous retournons simplement l'utilisateur
+        return $this->where('username', $username)
+                    ->orWhere('email', $username)
+                    ->first();
+    }
 }

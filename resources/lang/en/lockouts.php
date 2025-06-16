@@ -94,4 +94,8 @@ return [
         'merge_lockout_error' => 'Error merging lockouts',
     ],
     'create_duplicate' => 'Create duplicate',
+    'back' => 'Back',
+    'details' => 'Details',
+    'user_information' => 'User Information',
+    'certification' => 'Certification',
 ];

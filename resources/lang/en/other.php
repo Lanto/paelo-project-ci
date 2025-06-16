@@ -71,4 +71,5 @@ return [
     "download" => "Download",
     "export" => "Export",
     "passwords_do_not_match" => "Passwords do not match",
+    'back' => 'Back',
 ];

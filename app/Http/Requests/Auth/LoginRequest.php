@@ -46,8 +46,10 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        // Vérifier si l'utilisateur existe
-        $user = User::where($this->inputType, $this->input($this->inputType))->first();
+        // Vérifier si l'utilisateur existe avec le bon company_id
+        $user = User::where($this->inputType, $this->input($this->inputType))
+                    ->where('company_id', $this->input('company_id'))
+                    ->first();
         
         // Vérifier si l'utilisateur est inactif (status = 0)
         if ($user && $user->status == 0) {
@@ -63,7 +65,12 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        if (!Auth::attempt($this->only($this->inputType, 'password'), $this->boolean('remember'))) {
+        // Tentative d'authentification avec username/password + company_id
+        if (!Auth::attempt([
+            $this->inputType => $this->input($this->inputType),
+            'password' => $this->input('password'),
+            'company_id' => $this->input('company_id')
+        ], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
             
             // Ajouter une tentative échouée et bloquer le compte après 3 échecs
@@ -109,16 +116,8 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        // Vérification de l'entreprise
-        $user = Auth::user();
-        if ($user->company_id != $this->input('company_id')) {
-            Auth::logout();
-            throw ValidationException::withMessages([
-                'company_id' => __('The selected company does not match your account.'),
-            ]);
-        }
-
         // Réinitialiser les tentatives échouées après une connexion réussie
+        $user = Auth::user();
         $user->failed_logins = 0;
         $user->save();
 

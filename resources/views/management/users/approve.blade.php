@@ -95,38 +95,41 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                 </div>
 
                 <div class="row">
-                    <div class="col-lg-4">
-                        <div class="form-group">
-                            <label for="email">{{ __('users.email') }}</label>
-                            <input type="email" class="form-control" id="email" name="email" value="{{ $user->email }}" disabled>
+                    @if(auth()->user()->role_user->role_id != 5)
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                <label for="email">{{ __('users.email') }}</label>
+                                <input type="email" class="form-control" id="email" name="email" value="{{ $user->email }}" disabled>
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-lg-4">
-                        <div class="form-group">
-                            <label for="email2">{{ __('users.email2') }}</label>
-                            <input type="email" class="form-control" id="email2" name="email2" value="{{ $user->email2 }}" disabled>
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                <label for="email2">{{ __('users.email2') }}</label>
+                                <input type="email" class="form-control" id="email2" name="email2" value="{{ $user->email2 }}" disabled>
+                            </div>
+                        </div>                   
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                <label for="sex">{{ __('users.sex') }}</label>
+                                <select class="form-control" id="sex" name="sex" disabled>
+                                    <option value="">{{ __('app.select') }}</option>
+                                    <option value="0" {{ $user->sex == 0 ? 'selected' : '' }}>{{ __('users.male') }}</option>
+                                    <option value="1" {{ $user->sex == 1 ? 'selected' : '' }}>{{ __('users.female') }}</option>
+                                </select>
+                            </div>
                         </div>
-                    </div>
-                    <div class="col-lg-4">
-                        <div class="form-group">
-                            <label for="sex">{{ __('users.sex') }}</label>
-                            <select class="form-control" id="sex" name="sex" disabled>
-                                <option value="">{{ __('app.select') }}</option>
-                                <option value="0" {{ $user->sex == 0 ? 'selected' : '' }}>{{ __('users.male') }}</option>
-                                <option value="1" {{ $user->sex == 1 ? 'selected' : '' }}>{{ __('users.female') }}</option>
-                            </select>
-                        </div>
-                    </div>
+                    @endif
                 </div>
 
                 <div class="row">
-                    
-                    <div class="col-lg-4">
-                        <div class="form-group">
-                            <label for="dateofbirth">{{ __('users.dateofbirth') }}</label>
-                            <input type="date" class="form-control" id="dateofbirth" name="dateofbirth" value="{{ $user->dateofbirth }}" disabled>
+                    @if(auth()->user()->role_user->role_id != 5)
+                        <div class="col-lg-4">
+                            <div class="form-group">
+                                <label for="dateofbirth">{{ __('users.dateofbirth') }}</label>
+                                <input type="date" class="form-control" id="dateofbirth" name="dateofbirth" value="{{ $user->dateofbirth }}" disabled>
+                            </div>
                         </div>
-                    </div>
+                    @endif
                     <div class="col-lg-4">
                         <div class="form-group">
                             <label for="adress">{{ __('users.address') }}</label>

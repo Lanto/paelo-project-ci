@@ -99,4 +99,8 @@ return [
         'submit' => 'Fusionner les lockouts',
     ],
     'create_duplicate' => 'Créer une copie',
+    'back' => 'Retour',
+    'details' => 'Détails',
+    'user_information' => 'Informations utilisateur',
+    'certification' => 'Certification',
 ];

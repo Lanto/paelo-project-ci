@@ -75,4 +75,5 @@ return [
     "download" => "Télécharger",
     "export" => "Exporter",
     "passwords_do_not_match" => "Les mots de passe ne correspondent pas",
+    'back' => 'Retour',
 ];

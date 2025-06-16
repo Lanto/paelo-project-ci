@@ -1,4 +1,5 @@
 @extends('layouts.app-bo')
+
 @section('title', __('app.select_users'))
 @section('content')
 

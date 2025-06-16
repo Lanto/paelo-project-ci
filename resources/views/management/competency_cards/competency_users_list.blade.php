@@ -103,12 +103,14 @@
                             </td>
                             <td>
                                 <div class="btn-group">
-                                    <a href="#" class="btn btn-info" title="View" data-bs-toggle="modal" data-bs-target="#view-location-modal-{{ $location->id }}">
-                                        <i class="fa fa-eye"></i>
-                                    </a>
-                                    <a href="#" class="btn btn-warning" title="Edit" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $location->id }}">
-                                        <i class="fa fa-pencil-alt"></i>
-                                    </a>
+                                    @if(!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
+                                        <a href="{{ route('competencyuser.view', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" class="btn btn-info" title="View" >
+                                            <i class="fa fa-eye"></i>
+                                        </a>
+                                        <a href="#" class="btn btn-warning" title="Edit" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $location->id }}">
+                                            <i class="fa fa-pencil-alt"></i>
+                                        </a>
+                                    @endif
                                     @if(auth()->user()->role_user->role_id != 6)
                                     <form action="{{ route('competencyuser.destroy', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="POST" style="display: inline;">
                                         @csrf

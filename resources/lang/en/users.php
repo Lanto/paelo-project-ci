@@ -307,4 +307,7 @@ return [
     "export_competency_users" => "Export Competency Users",
     "export_success" => "Competency users exported successfully",
     "export_error" => "Error exporting competency users",
+    'details' => 'Details',
+    'user_information' => 'User Information',
+    'certification' => 'Certification',
 ];
