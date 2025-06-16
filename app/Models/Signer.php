@@ -10,4 +10,10 @@ class Signer extends Model
     use HasFactory;
 
     protected $table = 'signers';
+
+    protected $fillable = [
+        'attestation',
+        'certification',
+        'company_id'
+    ];
 }

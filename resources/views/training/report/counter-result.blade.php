@@ -83,7 +83,7 @@
                                 <td>{{ $user->subdepartment->name }}</td>
                                 <td>{{ $user->lname }}</td>
                                 <td>{{ $user->fname }}</td>
-                                <td>{{ $user->ref }}</td>
+                                <td>{{ $user->uid }}</td>
                                 <td class="text-center">{{ $assigned_training->start_date }}</td>
                                 <td class="text-center">{{ $assigned_training->due_date }}</td>
                                 <td class="text-center">{{ $assigned_training->cert_date ?? $assigned_training->attest_date }}</td>

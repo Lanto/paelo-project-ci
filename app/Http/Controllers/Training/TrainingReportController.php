@@ -90,7 +90,7 @@ class TrainingReportController extends Controller
             4 => __('app.hours_of_assigned_trainings')
         ];
 
-        $this->data['users'] = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas')
+        $this->data['users'] = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid')
                                 ->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id')
                                 ->where('users.company_id', $this->company->id)
                                 ->where('users.status', 1)
@@ -149,7 +149,7 @@ class TrainingReportController extends Controller
             $this->check_company($training_report);
 
             $training_report->recipients = $this->unserialize($training_report->recipients);
-            $training_report->recipients = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas')
+            $training_report->recipients = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid')
                                             ->whereIn('id', $training_report->recipients)
                                             ->get();
 

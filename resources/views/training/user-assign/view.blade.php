@@ -11,7 +11,7 @@
                         <h4 class="card-title">
                             {{ $user->fname }} {{ $user->lname }}
                         </h4>
-                        <div class="mb-3 card-subtitle"><b> {{ __('users.id_matricule_num') }} : </b> {{ $user->ref }}</div>
+                        <div class="mb-3 card-subtitle"><b> {{ __('users.id_matricule_num') }} : </b> {{ $user->uid }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         <a href="{{ route('users.view', [$locale, $user->id]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">

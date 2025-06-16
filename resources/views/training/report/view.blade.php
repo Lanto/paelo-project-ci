@@ -92,7 +92,7 @@
                                 <p class="form-control-static">
                                     @foreach ($training_report->recipients as $user)
                                     <span class="mb-1 badge text-bg-light">
-                                        {{ $user->lname }}, {{ $user->fname }} [{{ $user->ref }}]
+                                        {{ $user->lname }}, {{ $user->fname }} [{{ $user->uid }}]
                                     </span>
                                     @endforeach
                                     @if (!count($training_report->recipients))

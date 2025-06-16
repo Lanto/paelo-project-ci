@@ -153,7 +153,7 @@
                                         <select class="form-select" id="applicant_id" name="applicant_id">
                                             <option value="">&nbsp;</option>
                                             @foreach ($users as $user)
-                                            <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->ref }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
+                                            <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->uid }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
                                             @endforeach
                                         </select>
                                     </th>
@@ -161,7 +161,7 @@
                                         <select class="form-select" id="level2" name="level2">
                                             <option value="">&nbsp;</option>
                                             @foreach ($users_level2 as $user)
-                                            <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->ref }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
+                                            <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->uid }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
                                             @endforeach
                                         </select>
                                     </th>
@@ -169,7 +169,7 @@
                                         <select class="form-select" id="level3" name="level3">
                                             <option value="">&nbsp;</option>
                                             @foreach ($users_level3 as $user)
-                                            <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->ref }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
+                                            <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->uid }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
                                             @endforeach
                                         </select>
                                     </th>
@@ -196,7 +196,7 @@
                                         <select class="form-select" id="user_id" name="user_id">
                                             <option value="">&nbsp;</option>
                                             @foreach ($users as $user)
-                                            <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->ref }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
+                                            <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->uid }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
                                             @endforeach
                                         </select>
                                     </th>

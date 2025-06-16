@@ -94,7 +94,7 @@ class StatisticController extends Controller
                 $user->subdepartment->name,
                 $user->lname,
                 $user->fname,
-                $user->ref,
+                $user->uid,
                 $assigned_training->start_date,
                 $assigned_training->due_date,
                 $assigned_training->cert_date ?? $assigned_training->attest_date,

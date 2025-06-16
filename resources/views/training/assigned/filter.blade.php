@@ -34,7 +34,7 @@
                                 <select class="form-select select2" id="user_id" name="user_id" aria-label="{{ __('app.user_id') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($users as $user)
-                                    <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} ({{ $user->ref }})</option>
+                                    <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} ({{ $user->uid }})</option>
                                     @endforeach
                                 </select>
                                 <label for="user_id">{{ __('app.name') }}</label>

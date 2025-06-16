@@ -248,7 +248,7 @@
                                 @endif
                                 {{ $activity->assigned_training->user->fname }}
                                 {{ $activity->assigned_training->user->lname }}
-                                [{{ $activity->assigned_training->user->ref }}]
+                                [{{ $activity->assigned_training->user->uid }}]
                             </div>
                         </div>
                         @endforeach
@@ -319,7 +319,7 @@
                 <tr data-id="{{ $assign_training->user->id }}">
                     <td>{{ $assign_training->user->lname }}</td>
                     <td>{{ $assign_training->user->fname }}</td>
-                    <td>{{ $assign_training->user->ref }}</td>
+                    <td>{{ $assign_training->user->uid }}</td>
                     @if (!$is_modal)
                     <td>{{ $assign_training->user->Department->name }}</td>
                     <td>{{ $assign_training->user->employer->name }}</td>

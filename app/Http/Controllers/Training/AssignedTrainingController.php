@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Training;
 
+use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
 use App\Models\AssignedTraining;
 use App\Models\Category;
@@ -54,33 +55,24 @@ class AssignedTrainingController extends Controller
 
             $assigned_training->trainer_id = $trainer_id;
             $user_training = $assigned_training->user_training;
-            if ($assigned_training->training->result == 2)
-            {
-                $assigned_training->cert_date = $attest_date;
-                $user_training->cert_date = $attest_date;
-                if ($attest_date)
-                {
-                    $assigned_training->status = "Completed";
-                    $assigned_training->completed = 1;
-                }
-            }
-            if ($assigned_training->training->result == 1)
-            {
-                $assigned_training->attest_date = $attest_date;
-                $user_training->attest_date = $attest_date;
-                if ($attest_date)
-                {
-                    $assigned_training->status = "Completed";
-                    $assigned_training->completed = 1;
-                }
-            }
-            $assigned_training->save();
 
             foreach ($assigned_training->activities as $activity)
             {
                 $activity->status = 'Completed';
                 $activity->duration = $activity->activity_presentiel->duration;
                 $activity->save();
+            }
+
+            if ($user_training)
+            {
+                AppController::save_training($user_training, $assigned_training, $this->user->id, $attest_date);
+
+                foreach ($user_training->track_records as $track_record)
+                {
+                    $track_record->answer_points = $track_record->id;
+                    $track_record->trainee_date = date('Y-m-d');
+                    $track_record->save();
+                }
             }
         }
         else
@@ -216,7 +208,7 @@ class AssignedTrainingController extends Controller
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training_demand', 'training_demand.id', '=', 'assigned_training.training_demand_id');
         $assigned_trainings_qb = $assigned_trainings_qb->where('assigned_training.company_id', $this->company->id);
 
-        $this->set_qb('matricule_id', 'users.ref', 'like', $assigned_trainings_qb);
+        $this->set_qb('matricule_id', 'users.uid', 'like', $assigned_trainings_qb);
         $this->set_qb('user_id', 'users.id', '=', $assigned_trainings_qb);
         $this->set_qb('username', 'users.username', 'like', $assigned_trainings_qb);
         $this->set_qb('role_id', 'users_roles.role_id', '=', $assigned_trainings_qb);
@@ -264,7 +256,7 @@ class AssignedTrainingController extends Controller
     {
         $data = [];
 
-        $data['users'] = User::where('company_id', $this->company->id)->where('status', 1)->select('id', 'lname', 'fname', 'ref')->get();
+        $data['users'] = User::where('company_id', $this->company->id)->where('status', 1)->select('id', 'lname', 'fname', 'ref', 'uid')->get();
         $data['roles'] = Role::where('status', 1)->get();
         $data['departments'] = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
@@ -581,7 +573,7 @@ class AssignedTrainingController extends Controller
         foreach ($assigned_trainings as $assigned_training)
         {
             $data[$assigned_training->id] = [
-                $assigned_training->user->ref,
+                $assigned_training->user->uid,
                 $assigned_training->user->lname . ', ' .$assigned_training->user->fname,
                 $assigned_training->user->username,
                 $assigned_training->user->email,
@@ -642,7 +634,8 @@ class AssignedTrainingController extends Controller
     public function export_activity(Request $request, $locale)
     {
         $format = $request->input('format');
-
+        
+        $this->request_data = Session::get('request_data_csv', []);
         $assigned_trainings = $this->get_qb()->distinct('assigned_training.id')->get();
 
         $mapping = $this->get_mapping($request);

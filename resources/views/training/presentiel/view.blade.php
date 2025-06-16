@@ -292,7 +292,7 @@
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
-                                <h5>{{ __('app.max_attendancy') }} : <span id="number_attendancy">0</span>/{{ $presentiel->training->max_attendancy }}</h5>
+                                <h5>{{ __('app.max_attendancy') }} : <span id="number_attendancy">{{ count($assigned_training) }}</span>/{{ $presentiel->training->max_attendancy }}</h5>
                             </div>
                         </div>
                     </div>
@@ -302,13 +302,21 @@
                                 <label for="trainee_id">{{ __('app.trainees')}} : </label>
                             </div>
                             <div class="form-floating mb-3">
-                                <select class="form-select select2" name="trainee_id[]" id="trainee_id" aria-label="{{ __('app.trainer') }}" multiple>
+                                <select class="form-select select2" name="trainee_id[]" id="trainee_id" aria-label="{{ __('app.trainer') }}" max="3" multiple>
                                     <!-- <option>{{ __('app.select') }} {{ __('app.trainees') }} ...</option> -->
                                     @foreach ($trainees as $trainee)
                                     @php $selected = in_array($trainee->id, $selected_trainees) ? 'selected' : ''; @endphp
                                     <option value="{{ $trainee->id }}" {{ $selected }}>[{{ $trainee->ref}}] {{ $trainee->fname}} {{ $trainee->lname}}</option>
                                     @endforeach
                                 </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-check mt-2 mb-3">
+                                <input type="checkbox" class="form-check-input" id="skip_notification" name="skip_notification" value="1" placeholder="{{ __('app.do_not_send_notification_to_trainees') }}">
+                                <label class="form-check-label" for="skip_notification">{!! __('app.do_not_send_notification_to_trainees') !!}</label>
                             </div>
                         </div>
                     </div>
@@ -384,6 +392,19 @@
         $("#trainee_id").select2({
             dropdownParent: $('#modal-dialog-trainee .modal-content')
         });
+
+        const max_attendancy = parseInt('{{ $presentiel->training->max_attendancy }}');
+        $("#trainee_id").change(function() {
+            var selected = $(this).find('option:selected').length;
+            var options = $(this).find('option');
+
+            if (selected >= max_attendancy) {
+                options.not(':selected').prop('disabled', true);
+            } else {
+                options.prop('disabled', false);
+            }
+            $("#number_attendancy").html(selected);
+        }).change();
         /*
         $("#assigned_training_trainer_id").select2({
             dropdownParent: $('#modal-dialog-assigned-training .modal-content')

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Form;
@@ -88,7 +89,8 @@ class TrainController extends Controller
                     }
                     $user_training->track_record_duration_second = $track_record_duration;
                     $user_training->track_record_duration = $this->sec_to_time_full($track_record_duration);
-                    $completed_info = $this->completed_info($user_training);
+                    // $completed_info = $this->completed_info($user_training);
+                    $completed_info = AppController::completed_info($user_training);
                     $user_training->is_completed = $completed_info['completed'];
                     $user_training->date = $completed_info['date'];
                     $user_trainings[$i] = $user_training;

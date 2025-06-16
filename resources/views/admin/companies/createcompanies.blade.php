@@ -27,7 +27,7 @@
                                     <div class="col-md-6">
                                         <div class="form-group field-company-groupid">
                                             <label class="control-label" for="company-groupid">Group</label>
-                                            <select id="group_id" class="form-control" name="group_id">
+                                            <select id="group_id" class="form-control" name="group_id" required>
                                                 <option value="">{{__("other.select")}} ...</option>
                                                 @foreach($groups as $group)
                                                 <option value="{{ $group->id }}">{{ $group->name }}</option>

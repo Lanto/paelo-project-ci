@@ -40,7 +40,7 @@ class TrainingDemandController extends Controller
         $is_closed = $request->is_closed ?? false;
         $is_closed = $request->input('is_closed') ?? $is_closed;
 
-        $data['users'] = User::where('company_id', $this->company->id)->where('status', 1)->select('id', 'lname', 'fname', 'ref', 'nas')->get();
+        $data['users'] = User::where('company_id', $this->company->id)->where('status', 1)->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->get();
         $data['platforms'] = Platform::get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
         $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
@@ -144,7 +144,7 @@ class TrainingDemandController extends Controller
     {
         $data = array();
         
-        $data['users'] = User::where('company_id', $this->company->id)->where('status', 1)->select('id', 'lname', 'fname', 'ref', 'nas')->get();
+        $data['users'] = User::where('company_id', $this->company->id)->where('status', 1)->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->get();
         $data['platforms'] = Platform::get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
         $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();

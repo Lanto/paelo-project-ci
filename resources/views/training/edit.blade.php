@@ -24,7 +24,7 @@
                         </a>
                     </div>
                 </div>
-                <form action="{{ route('training.store', $locale) }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                <form action="{{ route('training.store', $locale) }}" method="POST" enctype="multipart/form-data" class="needs-validation" onsubmit="return validation()" novalidate>
                     @csrf
                     <input type="hidden" name="id" value="{{ isset($training) ? $training->id : '' }}" />
                     <input type="hidden" name="company_id" value="{{ $company->id }}" />
@@ -374,6 +374,24 @@
     </section>
 </div>
 
+<!-- Modal alert -->
+<div class="modal fade" id="alert-modal-dialog" tabindex="-1" aria-labelledby="alertModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header modal-colored-header bg-warning text-white">
+                <h5 class="modal-title" id="alert-modal-dialog-Label">{{ __('message.warning') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                {{ __('message.requires_theory_or_practice') }}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('app.ok') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script type="text/javascript">
     // Dropzone.autoDiscover = false;
     $(function() {
@@ -481,24 +499,36 @@
             }
 
             var platform_id = $("#platform_id").val();
-            if (platform_id == 2)
-            {
-                if (requires_practice != "")
-                {
+            if (platform_id == 2) {
+                if (requires_practice != "") {
                     $("#requires_theory").removeAttr("required");
                 }
-                else
-                {
+                else {
                     $("#requires_theory").attr("required", true);
                 }
             }
-            else 
-            {
+            else {
                 $("#requires_theory").removeAttr("required");
                 $("#requires_practice").removeAttr("required");
             }
         }).change();
     });
+
+    // validation
+    function validation() {
+        var validated = true;
+        var platform_id = $("#platform_id").val();
+        if (platform_id == 2) {
+            var requires_theory = $("#requires_theory").val();
+            var requires_practice = $("#requires_practice").val();
+            if (requires_theory != "1" && requires_practice != "1") {
+                validated = false;
+                var alert_modal_dialog = new bootstrap.Modal(document.getElementById('alert-modal-dialog'));
+                alert_modal_dialog.show();
+            }
+        }
+        return validated;
+    }
 </script>
 
 @endsection

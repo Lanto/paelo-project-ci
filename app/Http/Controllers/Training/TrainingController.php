@@ -29,6 +29,7 @@ use App\Models\LiveReading;
 use App\Models\User;
 use App\Models\Groups;
 use App\Models\TrainingLog;
+use App\Models\TrainingSigner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -57,7 +58,7 @@ class TrainingController extends Controller
         $data['equipements'] = Equipement::where('company_id', $this->company->id)->get();
         $data['forms'] = Form::where('company_id', $this->company->id)->get();
         $data['surveys'] = Training::where('company_id', $this->company->id)->where('category_id', 5)->get();
-        $data['signers'] = Signer::where('company_id', $this->company->id)->get();
+        $data['signers'] = /*Signer*/TrainingSigner::where('company_id', $this->company->id)->get();
         $data['yes_or_no_lists'] = RList::where('type', 'yes_or_no')->get();
         $data['following_trainings'] = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1)->get();
         $data['procedure'] = $request->procedure;

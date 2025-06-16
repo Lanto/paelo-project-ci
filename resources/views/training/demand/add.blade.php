@@ -55,7 +55,7 @@
                                 <label for="user_ids">{{ __('users.users') }}</label>
                                 <select class="form-select select2" id="user_ids" name="user_ids[]" aria-label="{{ __('users.users') }}" multiple="multiple">
                                     @foreach ($users as $user)
-                                    <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->ref }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
+                                    <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->uid }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
                                     @endforeach
                                 </select>
                                 <div id="error-user_ids" class="alert alert-danger mt-1" style="display: none;">{{ __('app.field_required') }}</div>
@@ -127,7 +127,7 @@
                                 <label for="level2">{!! __('app.send_to_2nd_level_approval_optional') !!}</label>
                                 <select class="form-select select2" id="level2" name="level2[]" aria-label="{{ __('app.send_to_2nd_level_approval_optional') }}" multiple="multiple">
                                     @foreach ($users_level2 as $user)
-                                    <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->ref }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
+                                    <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->uid }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -137,7 +137,7 @@
                                 <label for="level3">{!! __('app.skip_2nd_level_and_directly_send_to_3rd_level_approval') !!}</label>
                                 <select class="form-select select2" id="level3" name="level3[]" aria-label="{{ __('app.skip_2nd_level_and_directly_send_to_3rd_level_approval') }}" multiple="multiple">
                                     @foreach ($users_level3 as $user)
-                                    <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->ref }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
+                                    <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->uid }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
                                     @endforeach
                                 </select>
                             </div>

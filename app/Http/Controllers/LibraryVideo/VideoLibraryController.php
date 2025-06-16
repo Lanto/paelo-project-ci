@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\LibraryVideo;
 
+use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
 use App\Models\LibraryVideo;
 use App\Models\LibraryVideoHistory;
@@ -36,7 +37,8 @@ class VideoLibraryController extends Controller
                 $trackRecordDuration = $userTraining->track_records->sum('duration');
                 $userTraining->track_record_duration_second = $trackRecordDuration;
                 $userTraining->track_record_duration = $this->sec_to_time_full($trackRecordDuration);
-                $completionInfo = $this->completed_info($userTraining);
+                // $completionInfo = $this->completed_info($userTraining);
+                $completionInfo = AppController::completed_info($userTraining);
                 $userTraining->is_completed = $completionInfo['completed'];
                 $userTraining->date = $completionInfo['date'];
                 return $userTraining;

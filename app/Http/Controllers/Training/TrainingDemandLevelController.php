@@ -47,7 +47,7 @@ class TrainingDemandLevelController extends Controller
         $available_users = User::where('company_id', $this->company->id)
                             ->where('status', 1)
                             ->whereNotIn('id', $users_in_group_id)
-                            ->select('id', 'lname', 'fname', 'ref', 'nas')
+                            ->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')
                             ->get();
         
         $data['available_users'] = $available_users;

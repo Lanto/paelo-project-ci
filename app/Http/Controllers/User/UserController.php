@@ -76,9 +76,13 @@ class UserController extends Controller
     /**
      * Display the dashboard view.
      */
-    public function list()
+    public function list($company_id)
     {
-        $users = User::all();
+        $users = User::where('company_id', $company_id)
+            ->whereDoesntHave('role_user', function ($query) {
+                $query->where('role_id', 7); // Exclure les administrateurs
+            })
+            ->get();
         return view('management.users.list', compact('users'));
     }
 
@@ -94,12 +98,11 @@ class UserController extends Controller
             ->where('company_id', auth()->user()->company_id)
             ->whereNotIn('status', [-2, -1]);
 
-        if($is_temporary == 1)
-        {
+        if ($is_temporary == 1) {
             $query = User::with(['department', 'subdepartment', 'location', 'employee_category', 'employer'])
-            ->where('is_deleted', 0)
-            ->where('company_id', auth()->user()->company_id)
-            ->whereIn('status', [-2, -1]);
+                ->where('is_deleted', 0)
+                ->where('company_id', auth()->user()->company_id)
+                ->whereIn('status', [-2, -1]);
         }
         // // Apply status filter if provided
         // if ($request->has('status') && $request->status !== '') {
@@ -214,28 +217,23 @@ class UserController extends Controller
         $data['reports'] = Report::where('company_id', $this->company->id)->get();
         */
         $categories = Category::where('id', '<=', 9)
-                        ->orderBy('id', 'ASC')
-                        ->get();
+            ->orderBy('id', 'ASC')
+            ->get();
         $data["categories"] = $categories;
-        foreach ($categories as $category)
-        {
+        foreach ($categories as $category) {
             $data['user_trainings_' . $category->id] = [];
         }
-        foreach ($user->user_trainings as $user_training)
-        {
+        foreach ($user->user_trainings as $user_training) {
             $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_pr);
             $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
         }
         $data['user_forms_7'] = [];
         $data['user_forms_9'] = [];
-        foreach ($user->user_forms as $user_form)
-        {
-            if ($user_form->form->category_id == 7)
-            {
+        foreach ($user->user_forms as $user_form) {
+            if ($user_form->form->category_id == 7) {
                 $data['user_forms_7'][] = $user_form;
             }
-            if ($user_form->form->category_id == 9)
-            {
+            if ($user_form->form->category_id == 9) {
                 $data['user_forms_9'][] = $user_form;
             }
         }
@@ -261,7 +259,12 @@ class UserController extends Controller
             'trainers',
             // 'trainings',
             // 'training_name',
-            'competencies', 'competencyUsers', 'services', 'users','job_training_groups','documents'
+            'competencies',
+            'competencyUsers',
+            'services',
+            'users',
+            'job_training_groups',
+            'documents'
         ));
     }
 
@@ -384,20 +387,17 @@ class UserController extends Controller
 
         DB::beginTransaction();
 
-        try
-        {
+        try {
 
             $matricule = Matricule::where('company_id', $this->company->id)->first();
-            if (!$matricule)
-            {
+            if (!$matricule) {
                 $matricule = new Matricule();
                 $matricule->id = $this->company->id;
                 $matricule->company_id = $this->company->id;
                 $matricule->counter = 1;
                 $matricule->save();
             }
-            if (!$validatedData['uid'])
-            {
+            if (!$validatedData['uid']) {
                 $company_prefix = $this->getThreeFirstLetters($this->company->name);
                 $company_matric = str_pad($matricule->counter, 5, "0", STR_PAD_LEFT);
                 $uid = $company_prefix . "" . $company_matric;
@@ -426,7 +426,7 @@ class UserController extends Controller
             $role_id = $request->input('role_id');
 
 
-            if($user){
+            if ($user) {
                 $matricule->counter = $matricule->counter + 1;
                 $matricule->save();
             }
@@ -437,13 +437,11 @@ class UserController extends Controller
                 'role_id' => $role_id,  // Récupérer l'ID du rôle du formulaire
             ]);
             DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('User creation failed: ' . $e->getMessage());
+            return redirect()->back()->withErrors(['error' => 'User creation failed: ' . $e->getMessage()]);
         }
-        catch (\Exception $e)
-            {
-                DB::rollBack();
-                Log::error('User creation failed: ' . $e->getMessage());
-                return redirect()->back()->withErrors(['error' => 'User creation failed: ' . $e->getMessage()]);
-            }
 
         // choose email and send email here with password
         if (isset($user) && $user) {
@@ -666,7 +664,7 @@ class UserController extends Controller
         );
 
         // Filter out users that are already assigned
-        $modelAll = $modelAll->filter(function($user) use ($assignedUserIds) {
+        $modelAll = $modelAll->filter(function ($user) use ($assignedUserIds) {
             return !in_array($user->id, $assignedUserIds);
         });
 
@@ -681,7 +679,7 @@ class UserController extends Controller
 
     public function saveSelect(Request $request, $locale, $role, $userID, $userTrainingID)
     {
-        if($request->isMethod('post')) {
+        if ($request->isMethod('post')) {
             $sel = $request->selection;
 
             if ($sel !== null) {
@@ -744,53 +742,53 @@ class UserController extends Controller
 
 
         return view('management.users.select', ['model' => $model, 'role' => $role, 'userID' => $userID, 'userTrainingID' => $userTrainingID]);
-
     }
 
-    public function myTrainees($locale){
+    public function myTrainees($locale)
+    {
 
 
-         //$connected user
-         $connected_user = auth()->user();
+        //$connected user
+        $connected_user = auth()->user();
 
-         //check role
-         $isSupervisor = false;
-         $isInstructor = false;
-         $isSuper_trainer = false;
-         $isTrainee = false;
-         $isContractor = false;
-         $isTrainer = false;
+        //check role
+        $isSupervisor = false;
+        $isInstructor = false;
+        $isSuper_trainer = false;
+        $isTrainee = false;
+        $isContractor = false;
+        $isTrainer = false;
 
-         if($connected_user->role_user->role_id == 2){
-             $isSupervisor = true;
-         }
-         if($connected_user->role_user->role_id == 3){
-             $isInstructor = true;
-         }
-         if($connected_user->role_user->role_id == 1){
-             $isSuper_trainer = true;
-         }
+        if ($connected_user->role_user->role_id == 2) {
+            $isSupervisor = true;
+        }
+        if ($connected_user->role_user->role_id == 3) {
+            $isInstructor = true;
+        }
+        if ($connected_user->role_user->role_id == 1) {
+            $isSuper_trainer = true;
+        }
 
-         if($connected_user->role_user->role_id == 4){
-             $isTrainee = true;
-         }
+        if ($connected_user->role_user->role_id == 4) {
+            $isTrainee = true;
+        }
 
-         if($connected_user->role_user->role_id == 5){
-             $isTrainer = true;
-         }
+        if ($connected_user->role_user->role_id == 5) {
+            $isTrainer = true;
+        }
 
-         if($connected_user->role_user->role_id == 6){
-             $isContractor = true;
-         }
+        if ($connected_user->role_user->role_id == 6) {
+            $isContractor = true;
+        }
 
-         if($isSupervisor){
+        if ($isSupervisor) {
             $trainees = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('supervisors.user_id', auth()->user()->id)
                 ->select('users.id', 'users.fname', 'users.lname')  // Specify exactly which columns you want
                 ->groupBy('users.id', 'users.fname', 'users.lname') // Include all non-aggregated columns
                 ->get();
-        } else if($isInstructor){
+        } else if ($isInstructor) {
             $trainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('instructors.user_id', auth()->user()->id)
@@ -799,10 +797,9 @@ class UserController extends Controller
                 ->get();
         } else {
             $trainees = User::select('id', 'fname', 'lname')
-            ->where('company_id', auth()->user()->company_id)
-            ->orderBy('lname')
-            ->get();
-
+                ->where('company_id', auth()->user()->company_id)
+                ->orderBy('lname')
+                ->get();
         }
 
 
@@ -813,7 +810,8 @@ class UserController extends Controller
         ]);
     }
 
-    public function traineeDetails($locale, $trainee_id){
+    public function traineeDetails($locale, $trainee_id)
+    {
         $trainee = User::findOrFail($trainee_id);
 
         // Get all categories for the trainee
@@ -880,8 +878,8 @@ class UserController extends Controller
 
         // Get competency cards
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
-        ->where('company_id', $this->company->id)
-        ->get();
+            ->where('company_id', $this->company->id)
+            ->get();
 
         $services = TrainingService::all();
         $users = User::all();
@@ -942,16 +940,16 @@ class UserController extends Controller
         $isSupervisor = false;
         $isTrainer = false;
 
-        if($role_id == 4){
+        if ($role_id == 4) {
             $isTrainee = true;
         }
-        if($role_id == 3){
+        if ($role_id == 3) {
             $isInstructor = true;
         }
-        if($role_id == 2){
+        if ($role_id == 2) {
             $isSupervisor = true;
         }
-        if($role_id == 5){
+        if ($role_id == 5) {
             $isTrainer = true;
         }
 
@@ -983,13 +981,13 @@ class UserController extends Controller
         if ($role === 'supervisor') {
             // Delete supervisor record
             Supervisor::where('user_id', $user_id)
-                     ->where('user_training_id', $user_training_id)
-                     ->delete();
+                ->where('user_training_id', $user_training_id)
+                ->delete();
         } else if ($role === 'instructor') {
             // Delete instructor record
             Instructor::where('user_id', $user_id)
-                     ->where('user_training_id', $user_training_id)
-                     ->delete();
+                ->where('user_training_id', $user_training_id)
+                ->delete();
         }
 
         return redirect()->back()->with('success', __('app.deleted_successfully'));
@@ -1000,21 +998,21 @@ class UserController extends Controller
         if ($role === 'supervisor') {
             // First set all supervisors for this training to not prime
             Supervisor::where('user_training_id', $user_training_id)
-                     ->update(['prime' => false]);
+                ->update(['prime' => false]);
 
             // Then set the selected supervisor as prime
             Supervisor::where('user_id', $user_id)
-                     ->where('user_training_id', $user_training_id)
-                     ->update(['prime' => true]);
+                ->where('user_training_id', $user_training_id)
+                ->update(['prime' => true]);
         } else if ($role === 'instructor') {
             // First set all instructors for this training to not prime
             Instructor::where('user_training_id', $user_training_id)
-                     ->update(['prime' => false]);
+                ->update(['prime' => false]);
 
             // Then set the selected instructor as prime
             Instructor::where('user_id', $user_id)
-                     ->where('user_training_id', $user_training_id)
-                     ->update(['prime' => true]);
+                ->where('user_training_id', $user_training_id)
+                ->update(['prime' => true]);
         }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));
@@ -1082,8 +1080,7 @@ class UserController extends Controller
         $users = User::with(['company', 'department', 'work'])->get();
 
         $row = 2;
-        foreach($users as $user)
-        {
+        foreach ($users as $user) {
             $sheet->setCellValue('A' . $row, $user->id);
             $sheet->setCellValue('B' . $row, $user->uid);
             $sheet->setCellValue('C' . $row, $user->nas);
@@ -1110,15 +1107,14 @@ class UserController extends Controller
             $sheet->setCellValue('X' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
             $sheet->setCellValue('Y' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
             $sheet->setCellValue('Z' . $row, $user->is_adminreq == 1 ? 'Yes' : 'No');
-            $sheet->setCellValue('AA' . $row, $user->minority == 1 ? 'Yes' : 'No' );
+            $sheet->setCellValue('AA' . $row, $user->minority == 1 ? 'Yes' : 'No');
             $sheet->setCellValue('AB' . $row, $user->job_status);
             $sheet->setCellValue('AC' . $row, $user->status == 1 ? 'Active' : 'Inactive');
             $row++;
         }
 
         // Auto size columns
-        foreach(range('A', 'Z') as $col)
-        {
+        foreach (range('A', 'Z') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
         $sheet->getColumnDimension('AA')->setAutoSize(true);
@@ -1190,7 +1186,6 @@ class UserController extends Controller
         $folders->save();
 
         return redirect()->back()->with('success', 'Document sauvegardé avec succès.');
-
     }
 
     /**
@@ -1214,12 +1209,12 @@ class UserController extends Controller
 
         // Create password string from user info
         $mdp = $user->username . '-' .
-               str_replace(' ', '_', $company->name) . '_' .
-               str_replace(' ', '_', $user->fname) . '_' .
-               str_replace(' ', '_', $user->lname);
+            str_replace(' ', '_', $company->name) . '_' .
+            str_replace(' ', '_', $user->fname) . '_' .
+            str_replace(' ', '_', $user->lname);
         // Create second password string from user name only
         $mdp2 = str_replace(' ', '_', $user->lname) . '_' .
-                str_replace(' ', '_', $user->fname);
+            str_replace(' ', '_', $user->fname);
 
         $result = $user->userQr($locale, $id);
         $result->saveToFile(public_path('qr-code.png'));
@@ -1239,9 +1234,9 @@ class UserController extends Controller
         $qrCode = $this->viewQr($locale, $id);
         $company = Company::find($user->company_id);
         $mdp = $user->username . '-' .
-               str_replace(' ', '_', $company->name) . '_' .
-               str_replace(' ', '_', $user->fname) . '_' .
-               str_replace(' ', '_', $user->lname);
+            str_replace(' ', '_', $company->name) . '_' .
+            str_replace(' ', '_', $user->fname) . '_' .
+            str_replace(' ', '_', $user->lname);
         return response()->download(public_path('qr-code.png'), $mdp . '.png');
     }
 
@@ -1265,7 +1260,7 @@ class UserController extends Controller
         $user->security_question_id = $request->security_question;
         $user->security_answer = $request->security_answer;
 
-        if($user->save()){
+        if ($user->save()) {
             return redirect(route('admin.dashboard', $locale))->with('success', __('app.security_question_updated_successfully'));
         } else {
             return redirect()->back()->with('error', __('app.security_question_not_updated'));
@@ -1343,7 +1338,8 @@ class UserController extends Controller
         return $password;
     }
 
-    private function sendReinitializePasswordEmail(User $user, $tempPassword){
+    private function sendReinitializePasswordEmail(User $user, $tempPassword)
+    {
         Mail::to($user->email)->send(new ReinitializePasswordMail($user, $tempPassword));
     }
 
@@ -1356,9 +1352,9 @@ class UserController extends Controller
     public function showBlockedUsers($locale)
     {
         $users = User::where('status', User::STATUS_LOCKED)
-                    ->orderBy('lname')
-                    ->orderBy('fname')
-                    ->get();
+            ->orderBy('lname')
+            ->orderBy('fname')
+            ->get();
 
         $setting = Setting::first();
 
@@ -1379,10 +1375,10 @@ class UserController extends Controller
     {
         // Get all active users
         $users = User::where('is_deleted', 0)
-                    ->where('company_id', auth()->user()->company_id)
-                    ->orderBy('lname')
-                    ->orderBy('fname')
-                    ->get();
+            ->where('company_id', auth()->user()->company_id)
+            ->orderBy('lname')
+            ->orderBy('fname')
+            ->get();
 
         // Create temporary directory for QR codes
         $tempDir = storage_path('app/temp/qrcodes_' . time());
@@ -1418,7 +1414,7 @@ class UserController extends Controller
         $zip->close();
 
         // Clean up temporary files after download
-        register_shutdown_function(function() use ($tempDir, $zipFilePath) {
+        register_shutdown_function(function () use ($tempDir, $zipFilePath) {
             // Delete all PNG files in temp directory
             foreach (glob($tempDir . '/*.png') as $file) {
                 @unlink($file);
@@ -1442,12 +1438,12 @@ class UserController extends Controller
     public function enableAllUsers($locale)
     {
         $updated = User::where('is_deleted', 0)
-                    ->where('company_id', auth()->user()->company_id)
-                    ->where('status', User::STATUS_INACTIVE)
-                    ->update(['status' => User::STATUS_ACTIVE]);
+            ->where('company_id', auth()->user()->company_id)
+            ->where('status', User::STATUS_INACTIVE)
+            ->update(['status' => User::STATUS_ACTIVE]);
 
         return redirect()->route('users.index', [$locale, 0])
-                ->with('success', __('users.all_users_enabled', ['count' => $updated]));
+            ->with('success', __('users.all_users_enabled', ['count' => $updated]));
     }
 
     /**
@@ -1460,22 +1456,22 @@ class UserController extends Controller
     {
         // Don't disable the current user
         $updated = User::where('is_deleted', 0)
-                    ->where('company_id', auth()->user()->company_id)
-                    ->where('id', '!=', auth()->user()->id)
-                    ->where('status', User::STATUS_ACTIVE)
-                    ->update(['status' => User::STATUS_INACTIVE]);
+            ->where('company_id', auth()->user()->company_id)
+            ->where('id', '!=', auth()->user()->id)
+            ->where('status', User::STATUS_ACTIVE)
+            ->update(['status' => User::STATUS_INACTIVE]);
 
         return redirect()->route('users.index', [$locale, 0])
-                ->with('success', __('users.all_users_disabled', ['count' => $updated]));
+            ->with('success', __('users.all_users_disabled', ['count' => $updated]));
     }
 
     public function bulkEditSelect($locale)
     {
         $users = User::where('is_deleted', 0)
-                    ->where('company_id', auth()->user()->company_id)
-                    ->orderBy('lname')
-                    ->orderBy('fname')
-                    ->get();
+            ->where('company_id', auth()->user()->company_id)
+            ->orderBy('lname')
+            ->orderBy('fname')
+            ->get();
 
         return view('management.users.bulk-edit-select', [
             'locale' => $locale,
@@ -1543,7 +1539,7 @@ class UserController extends Controller
         Log::info('Bulk edit request data:', $validated);
 
         // Remove role_id from the update data for users table
-        $updateData = array_filter($validated, function($value, $key) {
+        $updateData = array_filter($validated, function ($value, $key) {
             return $key !== 'user_ids' && $key !== 'role_id' && !is_null($value);
         }, ARRAY_FILTER_USE_BOTH);
 
@@ -1622,8 +1618,8 @@ class UserController extends Controller
 
         // Find all users with the given matricules in the current company
         $users = User::where('company_id', auth()->user()->company_id)
-                    ->whereIn('uid', $matricules)
-                    ->get();
+            ->whereIn('uid', $matricules)
+            ->get();
 
         if ($users->isEmpty()) {
             return redirect()->back()->with('error', __('app.no_users_found'));
@@ -1631,10 +1627,10 @@ class UserController extends Controller
 
         // Update the status for all found users
         $updated = User::whereIn('id', $users->pluck('id'))
-                    ->update(['status' => $validated['status']]);
+            ->update(['status' => $validated['status']]);
 
         return redirect()->route('users.index', [$locale, 0])
-                ->with('success', __('app.users_status_updated', ['count' => $updated]));
+            ->with('success', __('app.users_status_updated', ['count' => $updated]));
     }
 
     public function changePassword($locale, $id)
@@ -2014,9 +2010,10 @@ class UserController extends Controller
     /**
      * Remove accents from a string
      */
-    private function removeAccents($string) {
-        $a = ['À','Á','Â','Ã','Ä','Å','Æ','Ç','È','É','Ê','Ë','Ì','Í','Î','Ï','Ð','Ñ','Ò','Ó','Ô','Õ','Ö','Ø','Ù','Ú','Û','Ü','Ý','ß','à','á','â','ã','ä','å','æ','ç','è','é','ê','ë','ì','í','î','ï','ñ','ò','ó','ô','õ','ö','ø','ù','ú','û','ü','ý','ÿ','Ā','ā','Ă','ă','Ą','ą','Ć','ć','Ĉ','ĉ','Ċ','ċ','Č','č','Ď','ď','Đ','đ','Ē','ē','Ĕ','ĕ','Ė','ė','Ę','ę','Ě','ě','Ĝ','ĝ','Ğ','ğ','Ġ','ġ','Ģ','ģ','Ĥ','ĥ','Ħ','ħ','Ĩ','ĩ','Ī','ī','Ĭ','ĭ','Į','į','İ','ı','Ĳ','ĳ','Ĵ','ĵ','Ķ','ķ','Ĺ','ĺ','Ļ','ļ','Ľ','ľ','Ŀ','ŀ','Ł','ł','Ń','ń','Ņ','ņ','Ň','ň','ŉ','Ō','ō','Ŏ','ŏ','Ő','ő','Œ','œ','Ŕ','ŕ','Ŗ','ŗ','Ř','ř','Ś','ś','Ŝ','ŝ','Ş','ş','Š','š','Ţ','ţ','Ť','ť','Ŧ','ŧ','Ũ','ũ','Ū','ū','Ŭ','ŭ','Ů','ů','Ű','ű','Ų','ų','Ŵ','ŵ','Ŷ','ŷ','Ÿ','Ź','ź','Ż','ż','Ž','ž','ſ','ƒ','Ơ','ơ','Ư','ư','Ǎ','ǎ','Ǐ','ǐ','Ǒ','ǒ','Ǔ','ǔ','Ǖ','ǖ','Ǘ','ǘ','Ǚ','ǚ','Ǜ','ǜ','Ǻ','ǻ','Ǽ','ǽ','Ǿ','ǿ'];
-        $b = ['A','A','A','A','A','A','AE','C','E','E','E','E','I','I','I','I','D','N','O','O','O','O','O','O','U','U','U','U','Y','s','a','a','a','a','a','a','ae','c','e','e','e','e','i','i','i','i','n','o','o','o','o','o','o','u','u','u','u','y','y','A','a','A','a','A','a','C','c','C','c','C','c','C','c','D','d','D','d','E','e','E','e','E','e','E','e','E','e','G','g','G','g','G','g','G','g','H','h','H','h','I','i','I','i','I','i','I','i','I','i','IJ','ij','J','j','K','k','L','l','L','l','L','l','L','l','l','l','N','n','N','n','N','n','n','O','o','O','o','O','o','OE','oe','R','r','R','r','R','r','S','s','S','s','S','s','S','s','T','t','T','t','T','t','U','u','U','u','U','u','U','u','U','u','U','u','W','w','Y','y','Y','Z','z','Z','z','Z','z','s','f','O','o','U','u','A','a','I','i','O','o','U','u','U','u','U','u','U','u','U','u','A','a','AE','ae','O','o'];
+    private function removeAccents($string)
+    {
+        $a = ['À', 'Á', 'Â', 'Ã', 'Ä', 'Å', 'Æ', 'Ç', 'È', 'É', 'Ê', 'Ë', 'Ì', 'Í', 'Î', 'Ï', 'Ð', 'Ñ', 'Ò', 'Ó', 'Ô', 'Õ', 'Ö', 'Ø', 'Ù', 'Ú', 'Û', 'Ü', 'Ý', 'ß', 'à', 'á', 'â', 'ã', 'ä', 'å', 'æ', 'ç', 'è', 'é', 'ê', 'ë', 'ì', 'í', 'î', 'ï', 'ñ', 'ò', 'ó', 'ô', 'õ', 'ö', 'ø', 'ù', 'ú', 'û', 'ü', 'ý', 'ÿ', 'Ā', 'ā', 'Ă', 'ă', 'Ą', 'ą', 'Ć', 'ć', 'Ĉ', 'ĉ', 'Ċ', 'ċ', 'Č', 'č', 'Ď', 'ď', 'Đ', 'đ', 'Ē', 'ē', 'Ĕ', 'ĕ', 'Ė', 'ė', 'Ę', 'ę', 'Ě', 'ě', 'Ĝ', 'ĝ', 'Ğ', 'ğ', 'Ġ', 'ġ', 'Ģ', 'ģ', 'Ĥ', 'ĥ', 'Ħ', 'ħ', 'Ĩ', 'ĩ', 'Ī', 'ī', 'Ĭ', 'ĭ', 'Į', 'į', 'İ', 'ı', 'Ĳ', 'ĳ', 'Ĵ', 'ĵ', 'Ķ', 'ķ', 'Ĺ', 'ĺ', 'Ļ', 'ļ', 'Ľ', 'ľ', 'Ŀ', 'ŀ', 'Ł', 'ł', 'Ń', 'ń', 'Ņ', 'ņ', 'Ň', 'ň', 'ŉ', 'Ō', 'ō', 'Ŏ', 'ŏ', 'Ő', 'ő', 'Œ', 'œ', 'Ŕ', 'ŕ', 'Ŗ', 'ŗ', 'Ř', 'ř', 'Ś', 'ś', 'Ŝ', 'ŝ', 'Ş', 'ş', 'Š', 'š', 'Ţ', 'ţ', 'Ť', 'ť', 'Ŧ', 'ŧ', 'Ũ', 'ũ', 'Ū', 'ū', 'Ŭ', 'ŭ', 'Ů', 'ů', 'Ű', 'ű', 'Ų', 'ų', 'Ŵ', 'ŵ', 'Ŷ', 'ŷ', 'Ÿ', 'Ź', 'ź', 'Ż', 'ż', 'Ž', 'ž', 'ſ', 'ƒ', 'Ơ', 'ơ', 'Ư', 'ư', 'Ǎ', 'ǎ', 'Ǐ', 'ǐ', 'Ǒ', 'ǒ', 'Ǔ', 'ǔ', 'Ǖ', 'ǖ', 'Ǘ', 'ǘ', 'Ǚ', 'ǚ', 'Ǜ', 'ǜ', 'Ǻ', 'ǻ', 'Ǽ', 'ǽ', 'Ǿ', 'ǿ'];
+        $b = ['A', 'A', 'A', 'A', 'A', 'A', 'AE', 'C', 'E', 'E', 'E', 'E', 'I', 'I', 'I', 'I', 'D', 'N', 'O', 'O', 'O', 'O', 'O', 'O', 'U', 'U', 'U', 'U', 'Y', 's', 'a', 'a', 'a', 'a', 'a', 'a', 'ae', 'c', 'e', 'e', 'e', 'e', 'i', 'i', 'i', 'i', 'n', 'o', 'o', 'o', 'o', 'o', 'o', 'u', 'u', 'u', 'u', 'y', 'y', 'A', 'a', 'A', 'a', 'A', 'a', 'C', 'c', 'C', 'c', 'C', 'c', 'C', 'c', 'D', 'd', 'D', 'd', 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e', 'G', 'g', 'G', 'g', 'G', 'g', 'G', 'g', 'H', 'h', 'H', 'h', 'I', 'i', 'I', 'i', 'I', 'i', 'I', 'i', 'I', 'i', 'IJ', 'ij', 'J', 'j', 'K', 'k', 'L', 'l', 'L', 'l', 'L', 'l', 'L', 'l', 'l', 'l', 'N', 'n', 'N', 'n', 'N', 'n', 'n', 'O', 'o', 'O', 'o', 'O', 'o', 'OE', 'oe', 'R', 'r', 'R', 'r', 'R', 'r', 'S', 's', 'S', 's', 'S', 's', 'S', 's', 'T', 't', 'T', 't', 'T', 't', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'W', 'w', 'Y', 'y', 'Y', 'Z', 'z', 'Z', 'z', 'Z', 'z', 's', 'f', 'O', 'o', 'U', 'u', 'A', 'a', 'I', 'i', 'O', 'o', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'A', 'a', 'AE', 'ae', 'O', 'o'];
         return str_replace($a, $b, $string);
     }
 
@@ -2040,13 +2037,13 @@ class UserController extends Controller
 
         $approvers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
             ->where('users.company_id', auth()->user()->company_id)
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->where('users_roles.role_id', 1) // Super Trainer
-                      ->orWhere('users_roles.role_id', 5); // Trainer
+                    ->orWhere('users_roles.role_id', 5); // Trainer
             })
             ->select('users.id', 'users.fname', 'users.lname')
             ->get()
-            ->mapWithKeys(function($user) {
+            ->mapWithKeys(function ($user) {
                 return [$user->id => $user->lname . ' ' . $user->fname];
             });
 
@@ -2079,13 +2076,13 @@ class UserController extends Controller
         $companies = Company::all();
         $approvers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
             ->where('users.company_id', auth()->user()->company_id)
-            ->where(function($query) {
+            ->where(function ($query) {
                 $query->where('users_roles.role_id', 1) // Super Trainer
-                      ->orWhere('users_roles.role_id', 5); // Trainer
+                    ->orWhere('users_roles.role_id', 5); // Trainer
             })
             ->select('users.id', 'users.fname', 'users.lname')
             ->get()
-            ->mapWithKeys(function($user) {
+            ->mapWithKeys(function ($user) {
                 return [$user->id => $user->lname . ' ' . $user->fname];
             });
 
@@ -2193,7 +2190,6 @@ class UserController extends Controller
             DB::commit();
             return redirect()->route('users.index_temporary', $locale)
                 ->with('success', __('users.approval_success'));
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('User approval failed: ' . $e->getMessage());
@@ -2215,7 +2211,6 @@ class UserController extends Controller
             DB::commit();
             return redirect()->route('users.index_temporary', $locale)
                 ->with('success', __('users.refuse_success'));
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('User refuse failed: ' . $e->getMessage());
@@ -2237,7 +2232,6 @@ class UserController extends Controller
             DB::commit();
             return redirect()->route('users.index_temporary', $locale)
                 ->with('success', __('users.authorize_success'));
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('User authorization failed: ' . $e->getMessage());
@@ -2262,7 +2256,8 @@ class UserController extends Controller
             ->with('success', __('app.users_deactivated'));
     }
 
-    public function temporary_log($locale){
+    public function temporary_log($locale)
+    {
         $query = User::select('users.*')
             ->leftJoin('users_roles', 'users.id', '=', 'users_roles.user_id')
             ->where('users_roles.role_id', '!=', 'Administrator')
@@ -2307,14 +2302,16 @@ class UserController extends Controller
         ]);
     }
 
-    public function import(){
+    public function import()
+    {
         return view('management.users.import');
     }
 
 
-    public function importHandle($locale, Request $request): RedirectResponse{
+    public function importHandle($locale, Request $request): RedirectResponse
+    {
 
-        if($request->hasFile('users_file')){
+        if ($request->hasFile('users_file')) {
 
             $input = $request->input();
             $notify_users = $request->input('send_notifications') ? true : false;
@@ -2322,13 +2319,13 @@ class UserController extends Controller
             $model = [];
             $match = [];
 
-            foreach($input as $field => $value){
-                if(substr($field, -7, 7) === "_exists"){
-                    if($input[substr($field, 0, -7)] !== null){
+            foreach ($input as $field => $value) {
+                if (substr($field, -7, 7) === "_exists") {
+                    if ($input[substr($field, 0, -7)] !== null) {
                         $model[substr($field, 0, -7)] = strtolower($input[substr($field, 0, -7)]);
                     }
                 }
-                if(substr($field, 0, 6) === "match_"){
+                if (substr($field, 0, 6) === "match_") {
                     $match[substr($field, 6)] = substr($field, 6);
                 }
             }
@@ -2336,55 +2333,57 @@ class UserController extends Controller
             $data = $this->convertToNamedArray($this->handleFileUpload($request), $model);
 
             [$inserted, $failure, $updated] = $this->handleUsersArray($data, $model, $match, $notify_users);
-
         }
 
-        return redirect()->route('users.import', $locale)->with('success',
-        'Import completed. '.$inserted.' successfully imported. '.$updated.' successfully updated. '.$failure.' were not imported due to erros');
+        return redirect()->route('users.import', $locale)->with(
+            'success',
+            'Import completed. ' . $inserted . ' successfully imported. ' . $updated . ' successfully updated. ' . $failure . ' were not imported due to erros'
+        );
     }
 
 
-    private function handleUsersArray(Array $data, Array $model, Array $match, $notify_users): Array {
+    private function handleUsersArray(array $data, array $model, array $match, $notify_users): array
+    {
         $inserted = 0;
         $failure = 0;
         $updated = 0;
 
-        foreach($data as $d){
+        foreach ($data as $d) {
             $user_exists = false;
 
             $user_data = [];
 
-            foreach($model as $field => $field_name){
-                if(array_key_exists($field, $d)){
+            foreach ($model as $field => $field_name) {
+                if (array_key_exists($field, $d)) {
                     $user_data[$field] = trim($d[$field]);
                 }
             }
 
             $user = null;
 
-            foreach($match as $m){
-                if(null === $user){
+            foreach ($match as $m) {
+                if (null === $user) {
                     $user = User::where($m, trim($d[$m]));
                 } else {
                     $user = $user->where($m, trim($d[$m]));
                 }
             }
 
-            if(null !== $user){
+            if (null !== $user) {
                 $user = $user->first();
             }
 
             $user_exists = (null !== $user);
-            if(!$user_exists){
-                if($this->addUser($user_data, $notify_users)) {
+            if (!$user_exists) {
+                if ($this->addUser($user_data, $notify_users)) {
                     $inserted++;
-                } else{
+                } else {
                     $failure++;
                 }
             } else {
-                if($this->updateUser($user, $user_data, $notify_users)) {
+                if ($this->updateUser($user, $user_data, $notify_users)) {
                     $updated++;
-                } else{
+                } else {
                     $failure++;
                 }
             }
@@ -2393,7 +2392,8 @@ class UserController extends Controller
     }
 
 
-    private function addUser(Array $user_data, $notify_users){
+    private function addUser(array $user_data, $notify_users)
+    {
 
         $user = new User();
 
@@ -2405,112 +2405,112 @@ class UserController extends Controller
         $user->lname = $user_data['lname'];
         $user->fname = $user_data['fname'];
 
-        if(!array_key_exists('uid', $user_data)){
+        if (!array_key_exists('uid', $user_data)) {
             $user->setUid();
         } else {
             $user->uid = $user_data['uid'];
         }
 
-        if(!array_key_exists('username', $user_data)){
+        if (!array_key_exists('username', $user_data)) {
             $user->setUsername($user_data['lname'], $user_data['fname']);
         } else {
             $user->username = $user_data['username'];
         }
 
-        if(array_key_exists('corporate_e_mail', $user_data)){
-            if($user_data['corporate_e_mail'] === "" || $user_data['corporate_e_mail'] === null) return false;
+        if (array_key_exists('corporate_e_mail', $user_data)) {
+            if ($user_data['corporate_e_mail'] === "" || $user_data['corporate_e_mail'] === null) return false;
             $user->email = $user_data['corporate_e_mail'];
         }
 
-        if(array_key_exists('personal_e_mail', $user_data)){
-            if($user_data['personal_e_mail'] === "" || $user_data['personal_e_mail'] === null) return false;
+        if (array_key_exists('personal_e_mail', $user_data)) {
+            if ($user_data['personal_e_mail'] === "" || $user_data['personal_e_mail'] === null) return false;
             $user->email2 = $user_data['personal_e_mail'];
         }
 
-        if(array_key_exists('status', $user_data)){
+        if (array_key_exists('status', $user_data)) {
             $user->setStatus($user_data['status']);
         } else {
             $user->status = User::STATUS_INACTIVE;
         }
 
-        if(array_key_exists('nas', $user_data)){
-            if(is_numeric(trim($user_data['nas']))){
+        if (array_key_exists('nas', $user_data)) {
+            if (is_numeric(trim($user_data['nas']))) {
                 $user->nas = str_pad(trim($user_data['nas']), 3, "0", STR_PAD_LEFT);
             }
         }
 
-        if(array_key_exists('phone_number', $user_data)){
+        if (array_key_exists('phone_number', $user_data)) {
             $user->phone_number = $user_data['phone_number'];
         }
 
-        if(array_key_exists('person_id', $user_data)){
+        if (array_key_exists('person_id', $user_data)) {
             $user->person_id = $user_data['person_id'];
         }
 
-        if(array_key_exists('sex', $user_data)){
+        if (array_key_exists('sex', $user_data)) {
             $user->setSex($user_data['sex']);
         }
 
-        if(array_key_exists('job_status', $user_data)){
+        if (array_key_exists('job_status', $user_data)) {
             $user->setJobStatus($user_data['job_status']);
         }
 
-        if(array_key_exists('dateofbirth', $user_data)){
+        if (array_key_exists('dateofbirth', $user_data)) {
             $user->setDate($user_data['dateofbirth'], 'dateofbirth');
         }
 
-        if(array_key_exists('lang', $user_data)){
+        if (array_key_exists('lang', $user_data)) {
             $user->setLanguage($user_data['lang']);
         }
 
-        if(array_key_exists('datestart', $user_data)){
+        if (array_key_exists('datestart', $user_data)) {
             $user->setDate($user_data['datestart'], 'datestart');
         }
 
-        if(array_key_exists('datestop', $user_data)){
+        if (array_key_exists('datestop', $user_data)) {
             $user->setDate($user_data['datestop'], 'datestop');
         }
 
-        if(array_key_exists('minority', $user_data)){
+        if (array_key_exists('minority', $user_data)) {
             $user->setMinority($user_data['minority']);
         }
 
-        if(array_key_exists('department_id', $user_data)){
+        if (array_key_exists('department_id', $user_data)) {
             $user->setField(Department::class, 'department_id', $user_data['department_id']);
         }
 
-        if(array_key_exists('subdepartment_id', $user_data)){
+        if (array_key_exists('subdepartment_id', $user_data)) {
             $user->setField(Subdepartment::class, 'subdepartment_id', $user_data['subdepartment_id']);
         }
 
-        if(array_key_exists('location_id', $user_data)){
+        if (array_key_exists('location_id', $user_data)) {
             $user->setField(Location::class, 'location_id', $user_data['location_id']);
         }
 
-        if(array_key_exists('employer_id', $user_data)){
+        if (array_key_exists('employer_id', $user_data)) {
             $user->setField(Employer::class, 'employer_id', $user_data['employer_id']);
         }
 
-        if(array_key_exists('section_id', $user_data)){
+        if (array_key_exists('section_id', $user_data)) {
             $user->setField(Section::class, 'section_id', $user_data['section_id']);
         }
 
-        if(array_key_exists('word_id', $user_data)){
+        if (array_key_exists('word_id', $user_data)) {
             $user->setField(Work::class, 'word_id', $user_data['word_id']);
         }
 
-        if(array_key_exists('team_id', $user_data)){
+        if (array_key_exists('team_id', $user_data)) {
             $user->setField(Team::class, 'team_id', $user_data['team_id']);
         }
 
-        if(array_key_exists('employe_category_id', $user_data)){
+        if (array_key_exists('employe_category_id', $user_data)) {
             $user->setField(EmployeCategory::class, 'employe_category_id', $user_data['employe_category_id']);
         }
 
         $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
 
         $user->generateRandomPassword();
-        if(!$user->save()) return false;
+        if (!$user->save()) return false;
 
         $role_id = 4;
 
@@ -2530,120 +2530,121 @@ class UserController extends Controller
         return true;
     }
 
-    private function updateUser(User $user, Array $user_data, $notify_users){
+    private function updateUser(User $user, array $user_data, $notify_users)
+    {
         $old_status = $user->status;
 
         $user->lname = $user_data['lname'];
         $user->fname = $user_data['fname'];
 
-        if(!array_key_exists('uid', $user_data)){
+        if (!array_key_exists('uid', $user_data)) {
             $user->setUid();
         } else {
             $user->uid = $user_data['uid'];
         }
 
-        if(!array_key_exists('username', $user_data)){
+        if (!array_key_exists('username', $user_data)) {
             $user->setUsername($user_data['lname'], $user_data['fname']);
         } else {
             $user->username = $user_data['username'];
         }
 
-        if(array_key_exists('corporate_e_mail', $user_data)){
-            if($user_data['corporate_e_mail'] === "" || $user_data['corporate_e_mail'] === null) return false;
+        if (array_key_exists('corporate_e_mail', $user_data)) {
+            if ($user_data['corporate_e_mail'] === "" || $user_data['corporate_e_mail'] === null) return false;
             $user->email = $user_data['corporate_e_mail'];
         }
 
-        if(array_key_exists('personal_e_mail', $user_data)){
-            if($user_data['personal_e_mail'] === "" || $user_data['personal_e_mail'] === null) return false;
+        if (array_key_exists('personal_e_mail', $user_data)) {
+            if ($user_data['personal_e_mail'] === "" || $user_data['personal_e_mail'] === null) return false;
             $user->email2 = $user_data['personal_e_mail'];
         }
 
-        if(array_key_exists('status', $user_data)){
+        if (array_key_exists('status', $user_data)) {
             $user->setStatus($user_data['status']);
-            if($old_status === 0 && $user->status === 3){
+            if ($old_status === 0 && $user->status === 3) {
                 $user->generateRandomPassword();
             }
         } else {
             $user->status = User::STATUS_INACTIVE;
         }
 
-        if(array_key_exists('nas', $user_data)){
-            if(is_numeric(trim($user_data['nas']))){
+        if (array_key_exists('nas', $user_data)) {
+            if (is_numeric(trim($user_data['nas']))) {
                 $user->nas = str_pad(trim($user_data['nas']), 3, "0", STR_PAD_LEFT);
             }
         }
 
-        if(array_key_exists('phone_number', $user_data)){
+        if (array_key_exists('phone_number', $user_data)) {
             $user->phone_number = $user_data['phone_number'];
         }
 
-        if(array_key_exists('person_id', $user_data)){
+        if (array_key_exists('person_id', $user_data)) {
             $user->person_id = $user_data['person_id'];
         }
 
-        if(array_key_exists('sex', $user_data)){
+        if (array_key_exists('sex', $user_data)) {
             $user->setSex($user_data['sex']);
         }
 
-        if(array_key_exists('job_status', $user_data)){
+        if (array_key_exists('job_status', $user_data)) {
             $user->setJobStatus($user_data['job_status']);
         }
 
-        if(array_key_exists('dateofbirth', $user_data)){
+        if (array_key_exists('dateofbirth', $user_data)) {
             $user->setDate($user_data['dateofbirth'], 'dateofbirth');
         }
 
-        if(array_key_exists('lang', $user_data)){
+        if (array_key_exists('lang', $user_data)) {
             $user->setLanguage($user_data['lang']);
         }
 
-        if(array_key_exists('datestart', $user_data)){
+        if (array_key_exists('datestart', $user_data)) {
             $user->setDate($user_data['datestart'], 'datestart');
         }
 
-        if(array_key_exists('datestop', $user_data)){
+        if (array_key_exists('datestop', $user_data)) {
             $user->setDate($user_data['datestop'], 'datestop');
         }
 
-        if(array_key_exists('minority', $user_data)){
+        if (array_key_exists('minority', $user_data)) {
             $user->setMinority($user_data['minority']);
         }
 
-        if(array_key_exists('department_id', $user_data)){
+        if (array_key_exists('department_id', $user_data)) {
             $user->setField(Department::class, 'department_id', $user_data['department_id']);
         }
 
-        if(array_key_exists('subdepartment_id', $user_data)){
+        if (array_key_exists('subdepartment_id', $user_data)) {
             $user->setField(Subdepartment::class, 'subdepartment_id', $user_data['subdepartment_id']);
         }
 
-        if(array_key_exists('location_id', $user_data)){
+        if (array_key_exists('location_id', $user_data)) {
             $user->setField(Location::class, 'location_id', $user_data['location_id']);
         }
 
-        if(array_key_exists('employer_id', $user_data)){
+        if (array_key_exists('employer_id', $user_data)) {
             $user->setField(Employer::class, 'employer_id', $user_data['employer_id']);
         }
 
-        if(array_key_exists('section_id', $user_data)){
+        if (array_key_exists('section_id', $user_data)) {
             $user->setField(Section::class, 'section_id', $user_data['section_id']);
         }
 
-        if(array_key_exists('word_id', $user_data)){
+        if (array_key_exists('word_id', $user_data)) {
             $user->setField(Work::class, 'word_id', $user_data['word_id']);
         }
 
-        if(array_key_exists('team_id', $user_data)){
+        if (array_key_exists('team_id', $user_data)) {
             $user->setField(Team::class, 'team_id', $user_data['team_id']);
         }
 
-        if(array_key_exists('employe_category_id', $user_data)){
+        if (array_key_exists('employe_category_id', $user_data)) {
             $user->setField(EmployeCategory::class, 'employe_category_id', $user_data['employe_category_id']);
         }
 
         $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
 
-        if(!$user->update()) return false;
+        if (!$user->update()) return false;
 
         if ($notify_users && 0 === $old_status && 3 === $user->status) {
             $email = $user->email ? $user->email : $user->email2;
@@ -2655,15 +2656,16 @@ class UserController extends Controller
 
 
 
-    private function handleFileUpload(Request $request) : Array{
+    private function handleFileUpload(Request $request): array
+    {
         $sheet_name = $request->input('worksheet');
         $extension =  $request->file('users_file')->clientExtension();
         $path = $request->file('users_file')->store('documents', 'public');
         $filePath = Storage::path("public/" . $path);
 
-        if($extension == 'xlsx'){
+        if ($extension == 'xlsx') {
             $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xlsx();
-        } elseif($extension == 'xls'){
+        } elseif ($extension == 'xls') {
             $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xls();
         }
 
@@ -2677,13 +2679,14 @@ class UserController extends Controller
     }
 
 
-    private function convertToNamedArray(Array $data, $model): Array {
+    private function convertToNamedArray(array $data, $model): array
+    {
         $index = null;
         $keys = array_shift($data);
         $keys = array_map('strtolower', $keys);
 
         $new_keys = [];
-        foreach($keys as $k){
+        foreach ($keys as $k) {
             // if($k === "") continue;
             $new_keys[] = array_search($k, $model);
         }
@@ -2691,7 +2694,7 @@ class UserController extends Controller
         //to declare new set of array
         $named = [];
         // to loop the remaining array
-        foreach($data as $ln => $vals) {
+        foreach ($data as $ln => $vals) {
             $vals = array_map('trim', $vals);
             $key = !is_null($index) ? $vals[$index] : $ln;
             $named[strtolower($key)] = array_combine($new_keys, $vals);
