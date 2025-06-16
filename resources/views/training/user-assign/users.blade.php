@@ -2,14 +2,8 @@
 @section('title', __("app.assign_training_by_users"))
 @section('content')
 <div class="main-content container-fluid">
-    <div class="d-md-flex align-items-center justify-content-between mb-7">
-        <div class="mb-4 mb-md-0">
-            <h4 class="fs-6 mb-0">{{ __('app.assign_training_by_users') }}</h4>
-            <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($users) }}</b> {{ __('app.items') }}</div>
-        </div>
-        <div class="d-flex align-items-center justify-content-between gap-6">
-            
-        </div>
+    <div class="mb-3 mb-md-0 text-center">
+        <h4 class="fs-6 mb-4">{{ __('app.assign_training_by_users') }}</h4>
     </div>
     <section class="section">
         <div class="card">

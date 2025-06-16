@@ -13,11 +13,16 @@ use App\Models\Location;
 use App\Models\Presentiel;
 use App\Models\Trainer;
 use App\Models\Training;
+use App\Models\TrainingCost;
 use App\Models\TrainingLocation;
 use App\Models\User;
 use App\Models\UserForm;
+use Barryvdh\DomPDF\Facade\Pdf;
+use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Response;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 
@@ -26,25 +31,66 @@ class PresentielController extends Controller
     /**
      * index
      */
-    public function index(Request $request)
+    public function index(Request $request, $locale)
     {
+        $request_data = request()->all();
+        $search = $request_data['search'] ?? [];
         $data = array();
 
         $is_archive = $request->is_archive ?? 0;
-        $qb_presentiels = Presentiel::where('company_id', $this->company->id);
-        $qb_presentiels = $qb_presentiels->where('completed', $is_archive);
-        $presentiels = $qb_presentiels->get();
+        if (count($search))
+        {
+            $new_search = $search;
+            foreach ($new_search as $key => $val)
+            {
+                if (!$val)
+                {
+                    if ($val !== "0")
+                    {
+                        unset($new_search[$key]);
+                    }
+                }
+                else if (strpos($key, '_date') !== false)
+                {
+                    $format = "d/m/Y";
+                    list($date_start, $date_end) = explode(' - ', $val, 2);
+                    $date_start = DateTime::createFromFormat($format, $date_start);
+                    $date_start = $date_start->format('Y-m-d');
+                    $date_end = DateTime::createFromFormat($format, $date_end);
+                    $date_end = $date_end->format('Y-m-d');
+                    $new_search[$key] = ['start' => $date_start, 'end' => $date_end];
+                }
+            }
+            $this->request_data = $new_search;
+            Session::put('request_data_csv', $this->request_data);
+        }
+        $qb_presentiels = $this->get_qb('training', $is_archive);
+        $presentiels = $qb_presentiels->paginate($this->setting->paginate);
 
-        $data['presentiels'] = [];
+        $data['presentiels_trainee'] = [];
         foreach ($presentiels as $i => $presentiel)
         {
             $trainees = $this->unserialize($presentiel->trainees);
             $trainees = User::whereIn('id', $trainees)->get();
-            $presentiel->trainees = $trainees;
-            $data['presentiels'][$i] = $presentiel;
+            $data['presentiels_trainee'][$presentiel->id] = $trainees;
         }
 
+        $data['current_route_name'] = Route::currentRouteName();
+        $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
+        $data['training_locations'] = TrainingLocation::where('company_id', 0)->get();
+        $data['followups'] = ["0" => __('app.no'), "1" => __('app.yes')];
+        $data['search'] = $search;
+        $data['presentiels'] = $presentiels;
         $data['is_archive'] = $is_archive;
+        $data['format']  = ['csv' => __('app.CSV'), 'html' => __('app.HTML'), 'txt' => __('app.Text'), 'pdf' => __('app.PDF'), 'xls' => __('app.Excel_95'), 'xlsx' => __('app.Excel_2007')];
+
+        $mapping_costs = $this->get_mapping_costs($request);
+        $maps_costs = $mapping_costs['maps'];
+        $data['maps_costs'] = $maps_costs;
+
+        $mapping_trainings = $this->get_mapping_trainings($request);
+        $maps_trainings = $mapping_trainings['maps'];
+        $data['maps_trainings'] = $maps_trainings;
 
         return view('training.presentiel.index', $data);
     }
@@ -56,12 +102,18 @@ class PresentielController extends Controller
     {
         $data = array();
 
-        $data['trainings'] = Training::select('id', 'name', 'prefix')
+        $data['trainings'] = Training::select('id', 'name', 'prefix', 'max_attendancy')
                                     ->where('company_id', $this->company->id)
                                     ->where('active', 1)
                                     ->where('disable', 0)
                                     ->where('platform_id', 2)
                                     ->get();
+        $training_max_attendancy = [];
+        foreach ($data['trainings'] as $training)
+        {
+            $training_max_attendancy[$training->id] = $training->max_attendancy;
+        }
+        $data['training_max_attendancy'] = $training_max_attendancy;
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
         $data['training_locations'] = TrainingLocation::where('company_id', 0)->get();
         $data['trainees'] = DB::table('users')
@@ -69,7 +121,7 @@ class PresentielController extends Controller
                             // ->whereIn('users_roles.role_id', [4])
                             ->where('users.status', '=', 1)
                             ->where('users.company_id', $this->company->id)
-                            ->select(['users.id', 'users.fname', 'users.lname', 'users.ref'])
+                            ->select(['users.id', 'users.fname', 'users.lname', 'users.uid'])
                             ->orderBy('users.fname', 'asc')
                             ->orderBy('users.lname', 'asc')
                             ->orderBy('users.id', 'asc')
@@ -98,7 +150,7 @@ class PresentielController extends Controller
         $data = array();
 
         $id = $request->id;
-        $presentiel = Presentiel::find($id);
+        $presentiel = Presentiel::find($id);    
         if ($presentiel)
         {
             $this->check_company($presentiel);
@@ -132,19 +184,19 @@ class PresentielController extends Controller
                 }
             }
         }
-        foreach ($presentiel->assigned_training as $assigned_training)
+        foreach ($presentiel->assigned_training as $presentiel)
         {
-            $data['assigned_training'][$assigned_training->id] = $assigned_training;
+            $data['assigned_training'][$presentiel->id] = $presentiel;
         }
 
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
         $data['training_locations'] = TrainingLocation::where('company_id', 0)->get();
         $data['trainees'] = DB::table('users')
-                            ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
-                            ->whereIn('users_roles.role_id', [4])
+                            // ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
+                            // ->whereIn('users_roles.role_id', [4])
                             ->where('users.status', '=', 1)
                             ->where('users.company_id', $this->company->id)
-                            ->select(['users.id', 'users.fname', 'users.lname', 'users.ref'])
+                            ->select(['users.id', 'users.fname', 'users.lname', 'users.ref', 'users.uid'])
                             ->orderBy('users.fname', 'asc')
                             ->orderBy('users.lname', 'asc')
                             ->orderBy('users.id', 'asc')
@@ -252,14 +304,14 @@ class PresentielController extends Controller
                 $presentiel = Presentiel::create($data);
                 if ($presentiel)
                 {
-                    $assigned_trainings = $this->create_assigned_training($presentiel, $trainees);
+                    $presentiels = $this->create_assigned_training($presentiel, $trainees);
                     $activities_presentiel = $this->create_activities_presentiel($presentiel);
 
                     foreach ($activities_presentiel as $activity_presentiel)
                     {
-                        foreach ($assigned_trainings as $assigned_training)
+                        foreach ($presentiels as $presentiel)
                         {
-                            $this->create_activity($activity_presentiel, $assigned_training);
+                            $this->create_activity($activity_presentiel, $presentiel);
                         }
                     }
 
@@ -306,13 +358,13 @@ class PresentielController extends Controller
                 }
             }
 
-            $assigned_trainings = $this->create_assigned_training($presentiel, $trainee_id);
+            $presentiels = $this->create_assigned_training($presentiel, $trainee_id);
             $activities_presentiel = $presentiel->activities_presentiel;
             foreach ($activities_presentiel as $activity_presentiel)
             {
-                foreach ($assigned_trainings as $assigned_training)
+                foreach ($presentiels as $presentiel)
                 {
-                    $this->create_activity($activity_presentiel, $assigned_training);
+                    $this->create_activity($activity_presentiel, $presentiel);
                 }
             }
         }
@@ -329,43 +381,43 @@ class PresentielController extends Controller
      */
     protected function create_assigned_training($presentiel, $trainees)
     {
-        $assigned_trainings = [];
+        $presentiels = [];
 
         $form = Form::where('training_id', $presentiel->training_id)->where('presentiel', 1)->first();
         
         foreach ($trainees as $trainee_id)
         {
-            $assigned_training = new AssignedTraining();
-            $assigned_training->platform_id = $presentiel->training->platform_id;
-            $assigned_training->category_id = $presentiel->training->category_id;
-            $assigned_training->training_id = $presentiel->training_id;
-            $assigned_training->user_id = $trainee_id;
-            $assigned_training->trainer_id = $presentiel->trainer_id;
-            $assigned_training->start_date = $presentiel->start_date;
-            $assigned_training->comments = '';
-            $assigned_training->status = 'In Progress';
-            $assigned_training->training_passed = 0;
-            $assigned_training->presentiel_id = $presentiel->id;
-            $assigned_training->company_id = $presentiel->company_id;
-            $assigned_training->save();
+            $presentiel = new AssignedTraining();
+            $presentiel->platform_id = $presentiel->training->platform_id;
+            $presentiel->category_id = $presentiel->training->category_id;
+            $presentiel->training_id = $presentiel->training_id;
+            $presentiel->user_id = $trainee_id;
+            $presentiel->trainer_id = $presentiel->trainer_id;
+            $presentiel->start_date = $presentiel->start_date;
+            $presentiel->comments = '';
+            $presentiel->status = 'In Progress';
+            $presentiel->training_passed = 0;
+            $presentiel->presentiel_id = $presentiel->id;
+            $presentiel->company_id = $presentiel->company_id;
+            $presentiel->save();
 
             if ($form)
             {
                 $data_user_form = array(
-                    'user_id' => $assigned_training->user_id,
+                    'user_id' => $presentiel->user_id,
                     'form_id' => $form->id,
-                    'category_id' => $assigned_training->training->category_id,
-                    'assigned_training_id' => $assigned_training->id
+                    'category_id' => $presentiel->training->category_id,
+                    'assigned_training_id' => $presentiel->id
                 );
                 $user_form = UserForm::create($data_user_form);
-                $assigned_training->user_form_id = $user_form->id;
-                $assigned_training->save();
+                $presentiel->user_form_id = $user_form->id;
+                $presentiel->save();
             }
 
-            $assigned_trainings[$trainee_id] = $assigned_training;
+            $presentiels[$trainee_id] = $presentiel;
         }
 
-        return $assigned_trainings;
+        return $presentiels;
     }
 
     /**
@@ -408,10 +460,10 @@ class PresentielController extends Controller
     /**
      * create_activity
      */
-    protected function create_activity($activity_presentiel, $assigned_training)
+    protected function create_activity($activity_presentiel, $presentiel)
     {
         $activity = new Activity();
-        $activity->assigned_training_id = $assigned_training->id;
+        $activity->assigned_training_id = $presentiel->id;
         $activity->date = $activity_presentiel->date;
         $activity->type = $activity_presentiel->type;
         $activity->completed = $activity_presentiel->completed;
@@ -480,9 +532,9 @@ class PresentielController extends Controller
                 $activity_presentiel->save();
             }
 
-            foreach ($presentiel->assigned_training as $assigned_training)
+            foreach ($presentiel->assigned_training as $presentiel)
             {
-                AppController::save_training(false, $assigned_training, false, false);
+                AppController::save_training(false, $presentiel, false, false);
             }
         }
         else
@@ -512,9 +564,9 @@ class PresentielController extends Controller
                 }
                 $activity_presentiel->delete();
             }
-            foreach ($presentiel->assigned_training as $assigned_training)
+            foreach ($presentiel->assigned_training as $presentiel)
             {
-                $assigned_training->delete();
+                $presentiel->delete();
             }
             foreach ($presentiel->training_costs as $training_cost)
             {
@@ -543,16 +595,16 @@ class PresentielController extends Controller
         {
             $this->check_company($presentiel);
 
-            $assigned_training = AssignedTraining::find($id);
-            if ($assigned_training)
+            $presentiel = AssignedTraining::find($id);
+            if ($presentiel)
             {
-                $this->check_company($assigned_training);
+                $this->check_company($presentiel);
 
-                Activity::where('assigned_training_id', $assigned_training->id)->delete();
-                $assigned_training->user_form->delete();
-                UserTrainingController::destroy_related($assigned_training->user_training, $assigned_training);
-                // $assigned_training->user_training->delete();
-                // $assigned_training->delete();
+                Activity::where('assigned_training_id', $presentiel->id)->delete();
+                $presentiel->user_form->delete();
+                UserTrainingController::destroy_related($presentiel->user_training, $presentiel);
+                // $presentiel->user_training->delete();
+                // $presentiel->delete();
 
                 return redirect()->route('presentiel.view', [$locale, $presentiel_id])->with('success', __('message.successfully_deleted'));
             }
@@ -587,9 +639,9 @@ class PresentielController extends Controller
             $user_form = UserForm::find($id);
             if ($user_form)
             {
-                $assigned_training = $user_form->assigned_training;
-                $assigned_training->user_form_id = 0;
-                $assigned_training->save();
+                $presentiel = $user_form->assigned_training;
+                $presentiel->user_form_id = 0;
+                $presentiel->save();
 
                 $user_form->delete();
 
@@ -647,5 +699,399 @@ class PresentielController extends Controller
         $presentiel->save();
 
         return $cost;
+    }
+
+    /**
+     * export_costs
+     */
+    public function export_costs(Request $request, $locale)
+    {
+        $format = $request->input('format');
+        
+        $is_archive = $request->is_archive ?? 0;
+        $this->request_data = Session::get('request_data_csv', []);
+        $training_costs = $this->get_qb('cost', $is_archive)->distinct('training_costs.id')->get();
+
+        $mapping = $this->get_mapping_costs($request);
+        $mapping_keys = $mapping['keys'];
+        $mapping_vals = $mapping['vals'];
+
+        $data = [];
+        $data['head'] = $mapping_keys;
+
+        foreach ($training_costs as $num => $training_cost)
+        {
+            $presentiel = $training_cost->presentiel;
+            foreach ($mapping_vals as $i => $val)
+            {
+                $str = '$val = ' . $val . ';';
+                eval($str);
+                $data[$training_cost->id][$i] = $val;
+            }
+        }
+
+        $filename = "export_presentiel_cost_" . date('Ymd_His') . "." . $format;
+
+        if ($format != 'pdf')
+        {
+            $handle = fopen($filename, 'w+');
+        }
+
+        if ($format == 'csv')
+        {
+            foreach ($data as $row)
+            {
+                fputcsv($handle, $row);
+            }
+        }
+        if ($format == 'html' || $format == 'pdf')
+        {
+            $html = '
+                <!DOCTYPE html>
+                <html lang="'.$locale.'">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <meta name="description" content="' . __('app.export_presentiel_cost') . '" />
+                    <meta name="company" content="Paelo" />
+                    <meta name="lastModifiedBy" content="Paelo" />
+                    <meta name="created" content="' . date('Y-m-d H:i:s') . '" />
+                    <meta name="modified" content="' . date('Y-m-d H:i:s') . '" />
+                    <title>' . __('app.export_presentiel_cost') . '</title>
+                    <style>th{background-color:#E5E5E5;}' . ($format == 'pdf' ? 'body {font-size: 5px;}' : '') . '</style>
+                </head>
+                <body>
+            ';
+            $html .= "<table border='1' cellspacing='0' width='100%'>";
+            $html .= "<thead><tr>";
+            foreach ($mapping_keys as $key)
+            {
+                $html .= "<th>" . htmlspecialchars($key) . "</th>";
+            }
+            $html .= "</tr></thead>";
+            $html .= "<tbody>";
+            foreach ($data as $k => $row)
+            {
+                if (in_array($k, array('head')))
+                {
+                    continue;
+                }
+                $html .= "<tr>";
+                foreach ($row as $cell)
+                {
+                    $html .= "<td>" . htmlspecialchars($cell) . "</td>";
+                }
+                $html .= "</tr>";
+            }
+            $html .= "</tbody>";
+            $html .= "</table>";
+            $html .= "</body></html>";
+            if ($format == 'html')
+            {
+                fwrite($handle, $html);
+            }
+        }
+        if ($format == 'txt')
+        {
+            foreach ($data as $row) 
+            {
+                fputcsv($handle, $row, "\t");
+            }
+        }
+        if ($format == 'pdf')
+        {
+            $pdf = Pdf::loadHTML($html);
+            $pdf->setPaper('A4', 'landscape');
+            return $pdf->download($filename);
+        }
+        if ($format == 'xls')
+        {
+            foreach ($data as $row) 
+            {
+                fputcsv($handle, $row, "\t");
+            }
+        }
+        if ($format == 'xlsx')
+        {
+            foreach ($data as $row) 
+            {
+                fputcsv($handle, $row, "\t");
+            }
+        }
+
+        if ($format != 'pdf')
+        {
+            fclose($handle);
+        }
+
+        return Response::download($filename)->deleteFileAfterSend();
+    }
+
+    /**
+     * export_trainings
+     */
+    public function export_trainings(Request $request, $locale)
+    {
+        $format = $request->input('format');
+        
+        $is_archive = $request->is_archive ?? 0;
+        $this->request_data = Session::get('request_data_csv', []);
+        $presentiels = $this->get_qb('training', $is_archive)->distinct('presentiel.id')->get();
+
+        $mapping = $this->get_mapping_trainings($request);
+        $mapping_keys = $mapping['keys'];
+        $mapping_vals = $mapping['vals'];
+
+        $data = [];
+        $data['head'] = $mapping_keys;
+
+        foreach ($presentiels as $num => $presentiel)
+        {
+            foreach ($mapping_vals as $i => $val)
+            {
+                $str = '$val = ' . $val . ';';
+                eval($str);
+                $data[$presentiel->id][$i] = $val;
+            }
+        }
+
+        $filename = "export_presentiel_" . date('Ymd_His') . "." . $format;
+
+        if ($format != 'pdf')
+        {
+            $handle = fopen($filename, 'w+');
+        }
+
+        if ($format == 'csv')
+        {
+            foreach ($data as $row) 
+            {
+                fputcsv($handle, $row);
+            }
+        }
+        if ($format == 'html' || $format == 'pdf')
+        {
+            $html = '
+                <!DOCTYPE html>
+                <html lang="'.$locale.'">
+                <head>
+                    <meta charset="UTF-8">
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <meta name="description" content="' . __('app.export_presentiel') . '" />
+                    <meta name="company" content="Paelo" />
+                    <meta name="lastModifiedBy" content="Paelo" />
+                    <meta name="created" content="' . date('Y-m-d H:i:s') . '" />
+                    <meta name="modified" content="' . date('Y-m-d H:i:s') . '" />
+                    <title>' . __('app.export_presentiel') . '</title>
+                    <style>th{background-color:#E5E5E5;}' . ($format == 'pdf' ? 'body {font-size: 5px;}' : '') . '</style>
+                </head>
+                <body>
+            ';
+            $html .= "<table border='1' cellspacing='0' width='100%'>";
+            $html .= "<thead><tr>";
+            foreach ($mapping_keys as $key)
+            {
+                $html .= "<th>" . htmlspecialchars($key) . "</th>";
+            }
+            $html .= "</tr></thead>";
+            $html .= "<tbody>";
+            foreach ($data as $k => $row) 
+            {
+                if (in_array($k, array('head')))
+                {
+                    continue;
+                }
+                $html .= "<tr>";
+                foreach ($row as $cell) 
+                {
+                    $html .= "<td>" . htmlspecialchars($cell) . "</td>";
+                }
+                $html .= "</tr>";
+            }
+            $html .= "</tbody>";
+            $html .= "</table>";
+            $html .= "</body></html>";
+            if ($format == 'html')
+            {
+                fwrite($handle, $html);
+            }
+        }
+        if ($format == 'txt')
+        {
+            foreach ($data as $row) 
+            {
+                fputcsv($handle, $row, "\t");
+            }
+        }
+        if ($format == 'pdf')
+        {
+            $pdf = Pdf::loadHTML($html);
+            $pdf->setPaper('A4', 'landscape');
+            return $pdf->download($filename);
+        }
+        if ($format == 'xls')
+        {
+            foreach ($data as $row) 
+            {
+                fputcsv($handle, $row, "\t");
+            }
+        }
+        if ($format == 'xlsx')
+        {
+            foreach ($data as $row) 
+            {
+                fputcsv($handle, $row, "\t");
+            }
+        }
+
+        if ($format != 'pdf')
+        {
+            fclose($handle);
+        }
+
+        return Response::download($filename)->deleteFileAfterSend();
+    }
+
+    /**
+     * get_qb
+     */
+    public function get_qb($export='training', $is_archive=0)
+    {
+        if ($export == 'cost')
+        {
+            $presentiel_qb = TrainingCost:: select('training_costs.*');
+            $presentiel_qb = $presentiel_qb->leftJoin('presentiel', 'presentiel.id', '=', 'training_costs.presentiel_id');
+        }
+        else
+        {
+            $presentiel_qb = Presentiel::select('presentiel.*');
+        }
+        $presentiel_qb = $presentiel_qb->leftJoin('training', 'training.id', '=', 'presentiel.training_id');
+        $presentiel_qb = $presentiel_qb->where('presentiel.completed', $is_archive);
+        $presentiel_qb = $presentiel_qb->where('presentiel.company_id', $this->company->id);
+
+        $presentiel_qb = $this->set_qb('prefix', 'training.prefix', 'like', $presentiel_qb);
+        $presentiel_qb = $this->set_qb('name', 'training.name', 'like', $presentiel_qb);
+        $presentiel_qb = $this->set_qb('start_date', 'presentiel.start_date', 'between', $presentiel_qb);
+        $presentiel_qb = $this->set_qb('end_date', 'presentiel.end_date', 'between', $presentiel_qb);
+        $presentiel_qb = $this->set_qb('training_location_id', 'presentiel.training_location_id', '=', $presentiel_qb);
+        $presentiel_qb = $this->set_qb('trainer_id', 'presentiel.trainer_id', '=', $presentiel_qb);
+        $presentiel_qb = $this->set_qb('followup', 'presentiel.followup', '=', $presentiel_qb);
+
+        return $presentiel_qb;
+    }
+
+    /**
+     * get_mapping_costs
+     */
+    private function get_mapping_costs($request)
+    {
+        $alls = [
+            '#' => '$num + 1',
+            'ID' => '$training_cost->id',
+            'app.cost' => '$training_cost->cost',
+            'app.training_cost' => '$training_cost->cost_type->name',
+            'app.date' => '$training_cost->date',
+            'app.prefix' => '$presentiel->training->prefix',
+            'app.training' => '$presentiel->training->name',
+            'app.assignment_date' => '$presentiel->start_date',
+            'app.due_date' => '$presentiel->end_date',
+            'app.start_time' => '$presentiel->time_start',
+            'app.stop_time' => '$presentiel->time_stop',
+            'app.trainer' => '$presentiel->trainer->lname . " " . $presentiel->trainer->fname',
+            'app.trainees' => 'count($this->unserialize($presentiel->trainees))',
+            'app.activities_duration_hours' => '$presentiel->duration',
+            'app.activities_duration_minutes' => '0',
+            'app.notes' => '$training_cost->notes'
+        ];
+        $request_data = $request->all();
+        $format = $request_data['format'] ?? '';
+        unset($request_data['_token']);
+        unset($request_data['format']);
+        $alls_new = [];
+        if (count($request_data) && $format)
+        {
+            foreach ($alls as $key => $val)
+            {
+                if (in_array($key, $request_data))
+                {
+                    $alls_new[$key] = $val;
+                }
+            }
+            $alls = $alls_new;
+        }
+        
+        $keys = [];
+        $vals = [];
+        $maps = [];
+        foreach ($alls as $key => $val)
+        {
+            $keys[] = __($key);
+            $vals[] = $val;
+            $maps[$key] = __($key);
+        }
+        return [
+            'alls' => $alls,
+            'keys' => $keys,
+            'vals' => $vals,
+            'maps' => $maps
+        ];
+    }
+    
+    /**
+     * get_mapping_trainings
+     */
+    private function get_mapping_trainings($request)
+    {
+        $alls = [
+            '#' => '$num + 1',
+            'ID' => '$presentiel->id',
+            'app.prefix' => '$presentiel->training->prefix',
+            'app.training' => '$presentiel->training->name',
+            'app.assignment_date' => '$presentiel->start_date',
+            'app.due_date' => '$presentiel->end_date',
+            'app.start_time' => '$presentiel->time_start',
+            'app.stop_time' => '$presentiel->time_stop',
+            'app.training_location' => '$presentiel->training_location->name',
+            'app.trainer' => '$presentiel->trainer->lname . " " . $presentiel->trainer->fname',
+            'app.trainees' => 'count($this->unserialize($presentiel->trainees))',
+            'app.activities_duration_hours' => '$presentiel->duration',
+            'app.activities_duration_minutes' => '0',
+            'app.completed_follow_up_actions' => '$presentiel->followup',
+            'app.total_cost' => '$presentiel->cost',
+            'app.comments_notes' => '$presentiel->comments'
+        ];
+        $request_data = $request->all();
+        $format = $request_data['format'] ?? '';
+        unset($request_data['_token']);
+        unset($request_data['format']);
+        $alls_new = [];
+        if (count($request_data) && $format)
+        {
+            foreach ($alls as $key => $val)
+            {
+                if (in_array($key, $request_data))
+                {
+                    $alls_new[$key] = $val;
+                }
+            }
+            $alls = $alls_new;
+        }
+        
+        $keys = [];
+        $vals = [];
+        $maps = [];
+        foreach ($alls as $key => $val)
+        {
+            $keys[] = __($key);
+            $vals[] = $val;
+            $maps[$key] = __($key);
+        }
+        return [
+            'alls' => $alls,
+            'keys' => $keys,
+            'vals' => $vals,
+            'maps' => $maps
+        ];
     }
 }

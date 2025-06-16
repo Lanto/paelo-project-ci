@@ -93,6 +93,14 @@ class AppController extends Controller
         {
             $date = date("Y-m-d", $timestamp);
         }
+        if ($user_training->training->result == 1 && $user_training->attestation && $user_training->attest_date)
+        {
+            $date = $user_training->attest_date;
+        }
+        else if ($user_training->training->result == 2 && $user_training->certification && $user_training->cert_date)
+        {
+            $date = $user_training->cert_date;
+        }
         return ['completed' => $completed, 'date' => $date, 'duration' => $duration];
     }
 
@@ -104,6 +112,11 @@ class AppController extends Controller
         if (!$assigned_trainings instanceof Collection)
         {
             $assigned_trainings = [$assigned_trainings];
+        }
+
+        if (!isset($user_training->user_id))
+        {
+            $user_training = false;
         }
 
         if ($user_training)
@@ -147,6 +160,7 @@ class AppController extends Controller
                 $assigned_training->result = 100;
                 $assigned_training->status = 'Completed';
                 $assigned_training->training_passed = 1;
+                $assigned_training->completed = 1;
 
                 $assigned_training->save();
             }

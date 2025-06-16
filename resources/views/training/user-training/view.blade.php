@@ -28,7 +28,7 @@
                     </div>
                     <div class="col-md-6 text-end">
                         <h4 class="card-title">
-                            {{ $tasks_status[2] }} / {{ $tasks_status[0] }} {{ __('app.completed') }}
+                            {{ $tasks_status[1] }} / {{ $tasks_status[0] }} {{ __('app.completed') }}
                         </h4>
                     </div>
                 </div>

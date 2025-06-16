@@ -17,6 +17,7 @@ use App\Models\Trainer;
 use App\Models\Training;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class LiveReadingController extends Controller
 {
@@ -40,8 +41,8 @@ class LiveReadingController extends Controller
         
         if ($category_id)
         {
-            $trainer = Trainer::where('company_id', $this->company->id)->where('user_id', $this->user->id)->first();
-            $trainer_id = $trainer->id ?? false;
+            // $trainer = Trainer::where('company_id', $this->company->id)->where('user_id', $this->user->id)->first();
+            $trainer_id = $this->user->id;
             $qb_trainings = Training::select('training.id', 'training.name', 'training.prefix')
                 ->leftJoin('live_readings', 'live_readings.training_id', '=', 'training.id')
                 ->where(function ($query) use ($trainer_id)
@@ -88,9 +89,21 @@ class LiveReadingController extends Controller
                     ->whereIn('category_id', [1, 2])
                     ->get();
         $data['search_trainings'] = $search_trainings;
+        /*
         $trainers = Trainer::where('company_id', $this->company->id)
                 ->orWhereNull('company_id')
                 ->get();
+        */
+        $trainers = DB::table('users')
+                    ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
+                    ->whereIn('users_roles.role_id', [1, 2, 3, 5 , 6, 7])
+                    ->where('users.status', '=', 1)
+                    ->where('users.company_id', $this->company->id)
+                    ->select(['users.id', 'users.fname', 'users.lname'])
+                    ->orderBy('users.fname', 'asc')
+                    ->orderBy('users.lname', 'asc')
+                    ->orderBy('users.id', 'asc')
+                    ->get();
         $data['trainers'] = $trainers;
         $data['completeds'] = ["1" => __('app.yes'), "0" => __('app.no')];
 
@@ -147,9 +160,9 @@ class LiveReadingController extends Controller
             $this->check_company($training);
 
             $users_in_group_id = session()->get("users_in_group_$training_id", []);
-            $users_in_group = User::select('id', 'lname', 'fname', 'ref', 'nas')->whereIn('id', $users_in_group_id)->get();
+            $users_in_group = User::select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->whereIn('id', $users_in_group_id)->get();
 
-            $qb_available_users = User::select('id', 'lname', 'fname', 'ref', 'nas');
+            $qb_available_users = User::select('id', 'lname', 'fname', 'ref', 'nas', 'uid');
             $qb_available_users = $qb_available_users->where('company_id', $this->company->id);
             $qb_available_users = $qb_available_users->where('status', 1);
             $qb_available_users = $qb_available_users->whereNotIn('id', $users_in_group_id);
@@ -213,7 +226,7 @@ class LiveReadingController extends Controller
                 $live_reading->date = $start_date;
                 $live_reading->trainees = serialize($users_in_group_existing);
                 $user_id = $this->user->id;
-                $trainer = Trainer::where('user_id', $user_id)->first();
+                $trainer = false /*Trainer::where('user_id', $user_id)->first()*/;
                 $live_reading->trainer_id = $trainer ? $trainer->id : $user_id;
                 $live_reading->completed = 0;
                 $live_reading->duration = 0;

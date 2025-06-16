@@ -97,4 +97,5 @@ return [
     "no_permission" => "You do not have permission to perform this action.",
     "account_unlocked" => "The user account has been successfully unlocked.",
     "module_task_not_found" => "The training does not have modules and/or tasks",
+    "requires_theory_or_practice" => 'You must at least choose "yes" in "requires theory" or in "requires practice"',
 ];

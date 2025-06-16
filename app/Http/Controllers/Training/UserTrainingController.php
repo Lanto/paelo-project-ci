@@ -525,6 +525,7 @@ class UserTrainingController extends Controller
                         }
                         else
                         {
+                            $completed_tasks++;
                             $completed_tasks_list[$module_id]++;
                             $completed_tasks_list_all[$module_id][$track_record->task_id] = date("Y-m-d", $track_record->last_stop);
                         }

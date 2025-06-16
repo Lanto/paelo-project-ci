@@ -64,6 +64,10 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('presentiel.destroy-user-form');
         Route::delete('/delete_file/{filename}', [PresentielController::class, 'delete_file'])
             ->name('presentiel.file.delete');
+        Route::post('/export-costs', [PresentielController::class, 'export_costs'])
+            ->name('presentiel.export-costs');
+        Route::post('/export-trainings', [PresentielController::class, 'export_trainings'])
+            ->name('presentiel.export-trainings');
     });
 
     Route::prefix('training-cost')->group(function ()

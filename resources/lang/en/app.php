@@ -777,6 +777,12 @@ return [
     "user_s_form_not_submitted_yet" => "User's Form Not Submitted Yet",
     "save_the_form_as_it_is" => "Save the form as it is",
     "submit_form" => "Submit form",
+    "activities_duration_minutes" => "Activities Duration Minutes",
+    "activities_duration_hours" => "Activities Duration Hours",
+    "total_cost" => "Total Cost",
+    "training_cost" => "Training Cost",
+    "export_presentiel_cost" => "Export Presentiel Cost",
+    "export_presentiel" => "Export Presentiel",
 
     // Account unblock email translations
     'account_unblock_request' => 'Account Unblock Request',
@@ -851,6 +857,9 @@ return [
     "save_and_return" => "Save and Return",
     "save_and_add_competency" => "Save and Add Competency",
     "invalid_phone_number" => "The phone number is not valid. Expected format: XXX-XXX-XXXX",
+    "do_not_send_notification_to_trainees" => "Do <u>NOT</u> send notification to trainees",
+    "export_costs" => "Export costs",
+    "export_trainings" => "Export trainings",
 
     // User information fields
     "email" => "Email",

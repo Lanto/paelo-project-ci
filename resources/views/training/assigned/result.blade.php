@@ -403,7 +403,7 @@
                                             </ul>
                                         </div>
                                     </td>
-                                    <td>{{ $assigned_training->user->ref }}</td>
+                                    <td>{{ $assigned_training->user->uid }}</td>
                                     <td>{{ $assigned_training->user->lname }}, {{ $assigned_training->user->fname }}</td>
                                     <td>{{ $assigned_training->user->username }}</td>
                                     <td>{{ $assigned_training->user->role_user->role->name }}</td>
@@ -553,7 +553,7 @@
                                 <select class="form-select" id="modal_user_id" name="user_id" aria-label="{{ __('app.user_id') }}" disabled>
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($users as $user)
-                                    <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} ({{ $user->ref }})</option>
+                                    <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} ({{ $user->uid }})</option>
                                     @endforeach
                                 </select>
                                 <label for="modal_user_id">{{ __('app.user') }}</label>

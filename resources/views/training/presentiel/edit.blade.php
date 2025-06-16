@@ -107,7 +107,7 @@
                                 <select class="form-select select2" id="trainees" name="trainees[]" aria-label="{{ __('app.trainees') }}" multiple disabled>
                                     <!-- <option>{{ __('app.select') }} {{ __('app.trainees') }} ...</option> -->
                                     @foreach ($trainees as $trainee)
-                                    <option value="{{ $trainee->id }}">[{{ $trainee->ref}}] {{ $trainee->fname}} {{ $trainee->lname}}</option>
+                                    <option value="{{ $trainee->id }}">[{{ $trainee->uid }}] {{ $trainee->fname}} {{ $trainee->lname}}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -207,6 +207,7 @@
             } else {
                 $("#trainees").attr("disabled", true);
             }
+            $("#trainees").change();
         });
 
         $("#start_date").change(function() {
@@ -224,6 +225,26 @@
             } else {
                 $(".show_in_reccuring_calendar").hide();
             }
+        }).change();
+
+
+        var training_max_attendancy = <?=json_encode($training_max_attendancy)?>;
+        $("#trainees").change(function() {
+            var training_id = $("#training_id").val();
+            var max_attendancy = 0;
+            if (training_id) {
+                max_attendancy = training_max_attendancy[training_id];
+            }
+            console.log(max_attendancy);
+            var selected = $(this).find('option:selected').length;
+            var options = $(this).find('option');
+
+            if (selected >= max_attendancy) {
+                options.not(':selected').prop('disabled', true);
+            } else {
+                options.prop('disabled', false);
+            }
+            $("#number_attendancy").html(selected);
         }).change();
     });
 </script>

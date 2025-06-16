@@ -36,7 +36,6 @@
         <div class="card">
             <div class="card-body">
                 <div class="row">
-                 
                     @foreach ($user_trainings as $user_training)
                     @php
                     if (!$user_training->training->name) continue;
@@ -326,6 +325,23 @@
                     </div>
                 </div>
                 @elseif (!count($user_trainings))
+                <style>
+                    .overlay-text {
+                        position: absolute;
+                        top: 50%;
+                        left: 50%;
+                        transform: translate(-50%, -50%);
+                        color: white;
+                        background-color: rgba(0, 0, 0, 0.5);
+                        padding: 10px 20px;
+                        border-radius: 5px;
+                    }
+                </style>
+                <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ __('menus.' . $category->code) }}">
+                <div class="overlay-text">
+                    <h1 style="color: white;">{{ __("app.no_results_found") }}</h1>
+                </div>
+                @elseif (in_array($category_id, [10, 11, 12]))
                 <style>
                     .overlay-text {
                         position: absolute;

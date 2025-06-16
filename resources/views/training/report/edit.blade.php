@@ -86,7 +86,7 @@
                                 <select class="form-select select2" id="recipients" name="recipients[]" aria-label="{{ __('app.recipients') }}" multiple="multiple">
                                     @foreach ($users as $user)
                                     <option value="{{ $user->id }}" {{ in_array($user->id, $training_report->recipients) ? 'selected' : '' }}>
-                                        {{ $user->lname }}, {{ $user->fname }} [{{ $user->ref }}]
+                                        {{ $user->lname }}, {{ $user->fname }} [{{ $user->uid }}]
                                     </option>
                                     @endforeach
                                 </select>
