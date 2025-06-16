@@ -23,13 +23,12 @@ class CompetencyServiceController extends Controller
 
     public function list()
     {
-        //
-
         $services = TrainingService::all();
         $competencies = Competency::all();
         $services = TrainingService::with('competencies')->get();
+        $otherServices = TrainingService::where('company_id', '!=', auth()->user()->company_id)->get();
         
-        return view('management.competency_cards.competency_service_list', compact('services', 'competencies'));
+        return view('management.competency_cards.competency_service_list', compact('services', 'competencies', 'otherServices'));
     }
 
     /**

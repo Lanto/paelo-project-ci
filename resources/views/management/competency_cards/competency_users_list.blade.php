@@ -128,9 +128,9 @@
                 </table>
 
                 <!-- Pagination -->
-                {{-- <div class="d-flex justify-content-center">
+                <div class="d-flex justify-content-center">
                     {{ $competencyUsers->appends(request()->query())->links('pagination::bootstrap-5') }}
-                </div> --}}
+                </div>
             </div>
 
 

@@ -1,6 +1,7 @@
 @extends('layouts.app-bo')
 @section('title', __("app.assign_training_by_users"))
 @section('content')
+
 <div class="main-content container-fluid">
     <div class="d-md-flex align-items-center justify-content-between mb-7">
         <div class="mb-4 mb-md-0">

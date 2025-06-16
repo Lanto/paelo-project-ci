@@ -1648,10 +1648,18 @@ class UserController extends Controller
     {
         $validatedData = $request->validate([
             'old_password' => 'required|string',
-            'new_password' => 'required|string|min:8',
+            'new_password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[0-9]).+$/'
+            ],
             'confirm_password' => 'required|same:new_password',
             'security_question' => 'required',
             'security_answer' => 'required|string'
+        ], [
+            'new_password.regex' => 'Le mot de passe doit contenir au moins 1 chiffre.',
+            'new_password.min' => 'Le mot de passe doit contenir au moins 8 caractères.'
         ]);
 
         $user = User::findOrFail($id);

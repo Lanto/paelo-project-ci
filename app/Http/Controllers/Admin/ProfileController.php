@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Illuminate\Support\Facades\Hash;
 
 class ProfileController extends Controller
 {
@@ -149,8 +150,18 @@ class ProfileController extends Controller
     {
         $request->validate([
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', 'confirmed', 'min:8'],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[0-9]).+$/',
+                'confirmed'
+            ],
+        ], [
+            'password.regex' => 'Le mot de passe doit contenir au moins 1 chiffre.',
+            'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.'
         ]);
+        
         // Validate current password
         if (!Hash::check($request->current_password, $request->user()->password)) {
             return back()->withErrors(['current_password' => __('The provided password does not match your current password.'),

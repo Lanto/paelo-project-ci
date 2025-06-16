@@ -366,33 +366,35 @@
                                                 {{ __("app.actions") }}
                                             </button>
                                             <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                <li>
-                                                    <a href="javascript:void(0)" class="dropdown-item assigned-training-edit" data-id="{{ $assigned_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assigned-training-edit">
-                                                        <i class="ti ti-edit fs-5"></i>
-                                                        {{ __('app.view_and_update') }}
-                                                    </a>
-                                                </li>
-                                                <li>
-                                                    <a href="javascript:void(0)" class="dropdown-item" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
-                                                        <i class="ti ti-trash fs-5"></i>
-                                                        {{ __('app.delete') }}
-                                                    </a>
-                                                </li>
-                                                @if ($assigned_training->status != 'Completed' && $assigned_training->completed != 1)
-                                                <li>
-                                                    <a href="javascript:void(0)" class="dropdown-item assigned-training-attestation" data-id="{{ $assigned_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assigned-training-attestation">
-                                                        <i class="ti ti-certificate fs-5"></i>
-                                                        {{ __('app.attestation') }}
-                                                    </a>
-                                                </li>
-                                                @endif
-                                                @if ($assigned_training->training->platform->id == 2 && count($assigned_training->activities))
-                                                <li>
-                                                    <a href="{{ route('activity.list', [$locale, $assigned_training->id]) }}" class="dropdown-item">
-                                                        <i class="ti ti-chart-area-line fs-5"></i>
-                                                        {{ __('app.activities') }}
-                                                    </a>
-                                                </li>
+                                                @if(auth()->user()->role_user->role->id != 2)
+                                                    <li>
+                                                        <a href="javascript:void(0)" class="dropdown-item assigned-training-edit" data-id="{{ $assigned_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assigned-training-edit">
+                                                            <i class="ti ti-edit fs-5"></i>
+                                                            {{ __('app.view_and_update') }}
+                                                        </a>
+                                                    </li>
+                                                    <li>
+                                                        <a href="javascript:void(0)" class="dropdown-item" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
+                                                            <i class="ti ti-trash fs-5"></i>
+                                                            {{ __('app.delete') }}
+                                                        </a>
+                                                    </li>
+                                                    @if ($assigned_training->status != 'Completed' && $assigned_training->completed != 1)
+                                                    <li>
+                                                        <a href="javascript:void(0)" class="dropdown-item assigned-training-attestation" data-id="{{ $assigned_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assigned-training-attestation">
+                                                            <i class="ti ti-certificate fs-5"></i>
+                                                            {{ __('app.attestation') }}
+                                                        </a>
+                                                    </li>
+                                                    @endif
+                                                    @if ($assigned_training->training->platform->id == 2 && count($assigned_training->activities))
+                                                    <li>
+                                                        <a href="{{ route('activity.list', [$locale, $assigned_training->id]) }}" class="dropdown-item">
+                                                            <i class="ti ti-chart-area-line fs-5"></i>
+                                                            {{ __('app.activities') }}
+                                                        </a>
+                                                    </li>
+                                                    @endif
                                                 @endif
                                                 <li>
                                                     <a href="{{ route('assigned-training.upload', [$locale, $assigned_training->id]) }}" class="dropdown-item">
@@ -400,13 +402,15 @@
                                                         {{ __('app.upload_documents') }}
                                                     </a>
                                                 </li>
-                                                @if ($assigned_training->user_form_id || count($assigned_training->user_forms))
-                                                <li>
-                                                    <a href="{{ route('user-form.list', [$locale, $assigned_training->user_id, $assigned_training->presentiel_id ?? 0]) }}" class="dropdown-item">
-                                                        <i class="ti ti-clipboard-list fs-5"></i>
-                                                        {{ __('app.training_forms') }}
-                                                    </a>
-                                                </li>
+                                                @if(auth()->user()->role_user->role->id != 2)
+                                                    @if ($assigned_training->user_form_id || count($assigned_training->user_forms))
+                                                    <li>
+                                                        <a href="{{ route('user-form.list', [$locale, $assigned_training->user_id, $assigned_training->presentiel_id ?? 0]) }}" class="dropdown-item">
+                                                            <i class="ti ti-clipboard-list fs-5"></i>
+                                                            {{ __('app.training_forms') }}
+                                                        </a>
+                                                    </li>
+                                                    @endif
                                                 @endif
                                             </ul>
                                         </div>

@@ -28,12 +28,12 @@ class CompetencyUserController extends Controller
                 $q->where('employer_id', auth()->user()->employer_id);
             })
             ->orderBy('id', 'asc') // Tri par le prénom de l'utilisateur
-            ->get();
+            ->paginate(15);
         } else {
             $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
             ->orderBy('id', 'asc') // Tri par le prénom de l'utilisateur
-            ->get();
+            ->paginate(15);
         }
         $competencies = Competency::all();
         $services = TrainingService::all();
