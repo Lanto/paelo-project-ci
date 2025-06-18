@@ -11,7 +11,7 @@ return [
             'delete' => 'Le mécanisme a été supprimé avec succès',
         ],
         'error' => [
-            'delete' => 'Une erreur s'est produite lors de la suppression du mécanisme',
+            'delete' => 'Une erreur s\'est produite lors de la suppression du mécanisme',
         ],
         'confirm' => [
             'delete' => 'Voulez-vous vraiment supprimer ce mécanisme ?',

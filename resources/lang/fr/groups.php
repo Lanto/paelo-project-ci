@@ -7,7 +7,7 @@ return [
     'create_title' => 'Créer un nouveau groupe',
     'create_description' => 'Créer un nouveau groupe et ajouter des membres.',
     'index_title' => 'Liste des groupes',
-    'index_description' => 'Gérer les groupes d'utilisateurs dans votre organisation.',
+    'index_description' => 'Gérer les groupes d\'utilisateurs dans votre organisation.',
 
     // Form fields
     'name' => 'Nom du groupe',
@@ -27,10 +27,10 @@ return [
     'deleted_success' => 'Le groupe a été supprimé avec succès.',
     'delete_confirm' => 'Êtes-vous sûr de vouloir supprimer ce groupe ? Cette action est irréversible.',
     'no_users' => 'Aucun utilisateur disponible.',
-    'no_groups' => 'Aucun groupe n'a été trouvé.',
+    'no_groups' => 'Aucun groupe n\'a été trouvé.',
     'delete_success' => 'Le groupe a été supprimé avec succès.',
-    'delete_error' => 'Une erreur s'est produite lors de la suppression du groupe.',
-    'unauthorized_delete' => 'Vous n'êtes pas autorisé à supprimer ce groupe.',
+    'delete_error' => 'Une erreur s\'est produite lors de la suppression du groupe.',
+    'unauthorized_delete' => 'Vous n\'êtes pas autorisé à supprimer ce groupe.',
 
     // Actions
     'create' => 'Créer un groupe',
@@ -50,4 +50,4 @@ return [
     'name_unique' => 'Ce nom de groupe est déjà pris.',
     'description_max' => 'La description ne peut excéder :max characters.',
     'users_required' => 'Veuillez choisir au moins un utilisateur.',
-]; 
+];

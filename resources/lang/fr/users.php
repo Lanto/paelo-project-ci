@@ -173,12 +173,12 @@ return [
     "company_website_min" => "Le site web de l'entreprise doit comporter au moins 3 caractères",
     "company_logo_min" => "Le logo de l'entreprise doit comporter au moins 3 caractères",
     "COMPANY" => 'Entreprise',
-    "company_name" => 'Nom de l'entreprise',
-    "company_address" => 'Adresse de l'entreprise',
-    "company_phone" => 'Téléphone de l'entreprise',
-    "company_email" => 'Courriel de l'entreprise',
-    "company_website" => 'Site web de l'entreprise',
-    "company_logo" => 'Logo de l'entreprise',
+    "company_name" => 'Nom de l\'entreprise',
+    "company_address" => 'Adresse de l\'entreprise',
+    "company_phone" => 'Téléphone de l\'entreprise',
+    "company_email" => 'Courriel de l\'entreprise',
+    "company_website" => 'Site web de l\'entreprise',
+    "company_logo" => 'Logo de l\'entreprise',
 
     // Bulk actions
     "bulk_actions" => "Actions en bloc",
@@ -220,7 +220,7 @@ return [
     "completion_date" => "Date d'achèvement",
 
     // General
-    'approve' => 'Approuver l'utilisateur',
+    'approve' => 'Approuver l\'utilisateur',
     'authorize' => 'Autoriser',
     'update' => 'Mise à jour',
     'refuse_and_delete' => 'Refuser et supprimer',
@@ -233,14 +233,14 @@ return [
     'approver' => 'Approbateur',
 
     // Emergency Information
-    'emergency_information' => 'Contact en cas d'urgence',
+    'emergency_information' => 'Contact en cas d\'urgence',
 
     // Visit Information
     'visit_information' => 'Informations sur les visites',
     'position' => 'Position',
 
     // Employer Information
-    'employer_information' => 'Informations sur l'employeur',
+    'employer_information' => 'Informations sur l\'employeur',
     'contractor_responsible' => 'Entrepreneur responsable',
 
     // Other Information

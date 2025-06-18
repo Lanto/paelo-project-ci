@@ -2,7 +2,7 @@
 
 return [
     'energies' => 'Énergies',
-    'energies_management' => 'Gestion de l'énergie',
+    'energies_management' => 'Gestion de l\'énergie',
     'items' => 'Énergies',
     'create_energy' => 'Créer énergie',
     'edit_energy' => 'Modifier énergie',
@@ -19,7 +19,7 @@ return [
             'label' => 'Étiquette',
         ],
         'placeholder' => [
-            'type' => 'Choisir un type d'énergie',
+            'type' => 'Choisir un type d\'énergie',
         ],
         'option' => [
             'electrique' => 'Électrique',

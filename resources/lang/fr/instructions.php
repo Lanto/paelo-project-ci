@@ -1,8 +1,8 @@
 <?php
 
 return [
-    'instruction_management' => 'Gestion de l'instruction',
-    'show_title' => 'Détails de l'instruction',
+    'instruction_management' => 'Gestion de l\'instruction',
+    'show_title' => 'Détails de l\'instruction',
     'edit_instruction' => 'Modifier les instructions',
     'create_instruction' => 'Créer une instruction',
     'items' => 'Éléments',

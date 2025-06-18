@@ -20,7 +20,7 @@ return [
     ],
     'message' => [
         'confirm' => [
-            'delete' => 'étes-vous sûr de vouloir supprimer ce métier ?',
+            'delete' => 'Êtes-vous sûr de vouloir supprimer ce métier ?',
         ]
     ]
 ];
