@@ -15,7 +15,7 @@ return [
     'update_your_account_s_profile_information_and_email_address' => 'Mettre à jour votre compte\'s profile information and email address.',
     'name' => 'Nom',
     'email' => 'Courriel',
-    'click_here_to_re_send_the_verification_email' => 'Cliquez ici pour renvoyer le courriel de v�rification.',
+    'click_here_to_re_send_the_verification_email' => 'Cliquez ici pour renvoyer le courriel de vérification.',
     'your_email_address_is_unverified' => 'Votre adresse électronique n\'a pas été vérifiée.',
     'a_new_verification_link_has_been_sent_to_your_email_address' => 'Un nouveau lien de vérification a été envoyé à votre adresse électronique.',
     'id_matricule_number' => 'ID (numéro de matricule)',

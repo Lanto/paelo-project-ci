@@ -60,7 +60,7 @@ return [
     "account_locked" => "Votre compte a été verrouillé en raison d'un trop grand nombre de tentatives de connexion infructueuses. Veuillez cliquer sur",
     "account_locked_after_attempts" => "Votre compte a été verrouillé suite à 3 tentatives de connexion infructueuses. Veuillez cliquer sur",
     "failed_two_attempts_left" => "Identifiant ou mot de passe incorrect. Attention ! Il vous reste deux chances de vous connecter.",
-    "failed_one_attempt_left" => "Identifiant ou mot de passe incorrect. Attention ! Vous avez une derniére chance de vous connecter sinon votre compte sera verrouill�.",
+    "failed_one_attempt_left" => "Identifiant ou mot de passe incorrect. Attention ! Vous avez une derniére chance de vous connecter sinon votre compte sera verrouillé.",
     "i_am_blocked" => "Je suis bloqué",
 
     // Unblock account translations
