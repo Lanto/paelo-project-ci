@@ -3,9 +3,9 @@
 return [
     'trades' => 'Trades',
     'trades_management' => 'Trades Management',
-    'items' => 'trades',
-    'create_trade' => 'Create trade',
-    'edit_trade' => 'Edit trade',
+    'items' => 'Trades',
+    'create_trade' => 'Create Trade',
+    'edit_trade' => 'Edit Trade',
     'table' => [
         'id' => 'ID',
         'name' => 'Name',

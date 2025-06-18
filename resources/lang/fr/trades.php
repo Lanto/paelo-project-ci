@@ -3,13 +3,13 @@
 return [
     'trades' => 'Métiers',
     'trades_management' => 'Gestion des métiers',
-    'items' => 'métiers',
-    'create_trade' => 'Créer un métier',
-    'edit_trade' => 'Modifier le métier',
+    'items' => 'Métiers',
+    'create_trade' => 'Créer des métiers',
+    'edit_trade' => 'éditer le métier',
     'table' => [
         'id' => 'ID',
         'name' => 'Nom',
-        'details' => 'Détails', 
+        'details' => 'Détails',
         'order' => 'Ordre'
     ],
     'form' => [
@@ -20,7 +20,7 @@ return [
     ],
     'message' => [
         'confirm' => [
-            'delete' => 'Êtes-vous sûr de vouloir supprimer ce métier ?',
+            'delete' => 'étes-vous sûr de vouloir supprimer ce métier ?',
         ]
     ]
 ];

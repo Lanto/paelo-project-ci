@@ -63,5 +63,5 @@ return [
     "go_through_2_stages_authorization_approval" => "Go through 2 stages: authorization/approval",
     "directly_approved_profile" => "Directly approved profile",
 
-    "are_you_still_watching_this_video" => "Are you still watching this video ?",
+    "are_you_still_watching_this_video" => "Are you still watching this video?",
 ];

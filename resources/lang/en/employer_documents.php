@@ -20,10 +20,10 @@ return [
     'notification_status' => 'Notification Status',
 
     // Help messages
-    'select_document' => 'Select a document',
-    'select_employer' => 'Select an employer',
-    'select_establishment' => 'Select an establishment',
-    'upload_proof' => 'Upload proof (PDF, JPG, PNG)',
+    'select_document' => 'Select A Document',
+    'select_employer' => 'Select An Employer',
+    'select_establishment' => 'Select An Establishment',
+    'upload_proof' => 'Upload Proof (PDF, JPG, PNG)',
     'validity_help' => 'Validity date must be after the document date',
 
     // Buttons and actions
@@ -86,10 +86,10 @@ return [
     'updated_at' => 'Updated At',
     'actions' => 'Actions',
 
-    'waiting_approval' => 'Waiting for approval',
+    'waiting_approval' => 'Waiting for Approval',
     'refuse' => 'Refuse',
     'validate' => 'Validate',
-    'no_proof' => 'No proof',
+    'no_proof' => 'No Proof',
     'confirm_delete' => 'Are you sure you want to refuse this document?',
     'confirm_approve' => 'Are you sure you want to approve this document?',
 ]; 

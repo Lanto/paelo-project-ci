@@ -1,10 +1,10 @@
 <?php
 
 return [
-    'position_management' => 'Position management',
-    'create_position' => 'Create position',
-    'edit_position' => 'Edit position',
-    'show_title' => 'Position details',
+    'position_management' => 'Position Management',
+    'create_position' => 'Create Position',
+    'edit_position' => 'Edit Position',
+    'show_title' => 'Position Details',
     'items' => 'Items',
     'table' => [
         'label_fr' => 'Label FR',

@@ -5,7 +5,7 @@
 return [
     'access_guides' => 'Click here to access our guides',
     'about_title' => 'About',
-    'description' => 'This is a learning management system. It manages on-the-job professional training, procedures, and regular health and safety training.',
+    'description' => 'This is a Training Management System. It manages on-the-job professional training, procedures, and regular health and safety training.',
     'version_title' => 'PAELO Version',
     'version_code' => 'PA-2023-11',
     'contact_title' => 'Contact',
@@ -14,5 +14,5 @@ return [
     'phone' => 'Phone',
     'email' => 'E-mail',
     'website' => 'Website',
-    'thank_you' => 'Thank you',
+    'thank_you' => 'Thank You',
 ];
