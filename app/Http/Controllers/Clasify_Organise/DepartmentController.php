@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Clasify_Organise;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
 use Illuminate\Http\Request;
+use App\Models\Company;
 
 class DepartmentController extends Controller
 {
@@ -12,7 +13,7 @@ class DepartmentController extends Controller
      */
     public function index()
     {
-        $departments = Department::all();
+        $departments = Department::where('company_id',auth()->user()->company_id)->get();
         return view('management.clasify_and_organise.department', compact('departments'));
     }
 

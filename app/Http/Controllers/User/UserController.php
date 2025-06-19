@@ -78,11 +78,7 @@ class UserController extends Controller
      */
     public function list($company_id)
     {
-        $users = User::where('company_id', $company_id)
-            ->whereDoesntHave('role_user', function ($query) {
-                $query->where('role_id', 7); // Exclure les administrateurs
-            })
-            ->get();
+        $users = User::where('company_id',auth()->user()->company_id)->get();
         return view('management.users.list', compact('users'));
     }
 

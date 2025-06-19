@@ -12,7 +12,7 @@ class SubdepartmentController extends Controller
      */
     public function index()
     {
-        $subdepartments = Subdepartment::all();
+        $subdepartments = Subdepartment::where('company_id',auth()->user()->company_id)->get();
         return view('management.clasify_and_organise.subdepartment', compact('subdepartments'));
     }
 

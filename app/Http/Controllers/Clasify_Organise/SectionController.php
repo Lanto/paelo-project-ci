@@ -12,7 +12,7 @@ class SectionController extends Controller
      */
     public function index()
     {
-        $sections = Section::all();
+        $sections = Section::where('company_id',auth()->user()->company_id)->get();
         return view('management.clasify_and_organise.section', compact('sections'));
     }
 
