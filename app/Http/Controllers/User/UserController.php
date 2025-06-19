@@ -76,7 +76,7 @@ class UserController extends Controller
     /**
      * Display the dashboard view.
      */
-    public function list($company_id)
+    public function list()
     {
         $users = User::where('company_id',auth()->user()->company_id)->get();
         return view('management.users.list', compact('users'));

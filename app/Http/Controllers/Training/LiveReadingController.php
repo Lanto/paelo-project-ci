@@ -111,6 +111,7 @@ class LiveReadingController extends Controller
         $data['training_id'] = $training_id;
 
         $qb_live_reading = LiveReading::select('live_readings.*');
+        $qb_live_reading = $qb_live_reading->where('live_readings.company_id',$this->company->id);
         $qb_live_reading = $qb_live_reading->leftJoin('training', 'training.id', '=', 'live_readings.training_id');
         $search = $request_data['search'] ?? [];
         if (count($search))
