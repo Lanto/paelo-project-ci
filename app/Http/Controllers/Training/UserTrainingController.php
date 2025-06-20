@@ -232,7 +232,7 @@ class UserTrainingController extends Controller
                 }
                 $user_training_ids[] = $user_training->id;
                 // send email to user for new training assignation on queue
-                dispatch(new TrainingEmailJob('new_training', $user, $training));
+                dispatch(new TrainingEmailJob('new_training', $user, $training, []));
             }
         }
         else

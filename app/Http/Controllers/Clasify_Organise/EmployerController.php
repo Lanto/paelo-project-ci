@@ -12,7 +12,7 @@ class EmployerController extends Controller
      */
     public function index()
     {
-        $employers = Employer::all();
+        $employers = Employer::where('company_id',auth()->user()->company_id)->get();
         return view('management.clasify_and_organise.employer', compact('employers'));
     }
 

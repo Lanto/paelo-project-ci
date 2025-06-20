@@ -76,13 +76,9 @@ class UserController extends Controller
     /**
      * Display the dashboard view.
      */
-    public function list($company_id)
+    public function list()
     {
-        $users = User::where('company_id', $company_id)
-            ->whereDoesntHave('role_user', function ($query) {
-                $query->where('role_id', 7); // Exclure les administrateurs
-            })
-            ->get();
+        $users = User::where('company_id',auth()->user()->company_id)->get();
         return view('management.users.list', compact('users'));
     }
 
@@ -149,24 +145,24 @@ class UserController extends Controller
             ->where('company_id', $this->company->id)
             ->where('user_id', $id)
             ->get();
-        $competencies = Competency::all();
-        $UserRole = UsersRoles::all();
-        $services = TrainingService::all();
-        $users = User::all();
+        $competencies = Competency::where('company_id', $this->company->id)->get();
+        $UserRole = UsersRoles::where('company_id', $this->company->id)->get();
+        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $users = User::where('company_id', $this->company->id)->get();
         $user = User::findOrFail($id);
-        $companies = Company::all();
-        $placeofbirths = PlaceOfBirth::all();
+        $companies = Company::where('company_id', $this->company->id)->get();
+        $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
         $departments = Department::where('company_id', $this->company->id)->get();
         $employers = Employer::where('company_id', $this->company->id)->get();
-        $sections = Section::all();
-        $portofregistrys = PortOfRegistry::all();
+        $sections = Section::where('company_id', $this->company->id)->get();
+        $portofregistrys = PortOfRegistry::where('company_id', $this->company->id)->get();
         $locations = Location::where('company_id', $this->company->id)->get();
         $teams = Team::where('company_id', $this->company->id)->get();
-        $employeeCategories = EmployeCategory::all();
-        $jobs = Work::all();
-        $rols = Role::all();
-        $langues = Langs::all();
+        $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
+        $jobs = Work::where('company_id', $this->company->id)->get();
+        $rols = Role::where('company_id', $this->company->id)->get();
+        $langues = Langs::where('company_id', $this->company->id)->get();
         $documents = ExternalTrainingFolder::where('user_id', $id)->get();
         // $trainings = $training_name = Training::where('company_id', $this->company->id)->get();
         $is_temporary = $request->session()->get('management.users.list.is_temporary');
@@ -274,17 +270,17 @@ class UserController extends Controller
     public function create(Request $request)
     {
         $companies = Company::all();
-        $placeofbirths = PlaceOfBirth::all();
+        $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $UserRole = UsersRoles::all();
-        $subdepartments = Subdepartment::all();
-        $departments = Department::all();
-        $employers = Employer::all();
-        $sections = Section::all();
-        $portofregistrys = PortOfRegistry::all();
-        $locations = Location::all();
-        $teams = Team::all();
-        $employeeCategories = EmployeCategory::all();
-        $jobs = Work::all();
+        $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
+        $departments = Department::where('company_id', $this->company->id)->get();
+        $employers = Employer::where('company_id', $this->company->id)->get();
+        $sections = Section::where('company_id', $this->company->id)->get();
+        $portofregistrys = PortOfRegistry::where('company_id', $this->company->id)->get();
+        $locations = Location::where('company_id', $this->company->id)->get();
+        $teams = Team::where('company_id', $this->company->id)->get();
+        $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
+        $jobs = Work::where('company_id', $this->company->id)->get();
         $rols = Role::all();
         $langues = Langs::all();
         $is_temporary = $request->session()->get('management.users.list.is_temporary');
@@ -458,20 +454,20 @@ class UserController extends Controller
     public function edit($locale, $id)
     {
         $user = User::findOrFail($id);
-        $companies = Company::all();
-        $placeofbirths = PlaceOfBirth::all();
-        $UserRole = UsersRoles::all();
-        $subdepartments = Subdepartment::all();
-        $departments = Department::all();
-        $employers = Employer::all();
-        $sections = Section::all();
-        $portofregistrys = PortOfRegistry::all();
-        $locations = Location::all();
-        $teams = Team::all();
-        $employeeCategories = EmployeCategory::all();
-        $jobs = Work::all();
-        $rols = Role::all();
-        $langues = Langs::all();
+        $companies = Company::where('company_id', $this->company->id)->get();
+        $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
+        $UserRole = UsersRoles::where('company_id', $this->company->id)->get();
+        $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
+        $departments = Department::where('company_id', $this->company->id)->get();
+        $employers = Employer::where('company_id', $this->company->id)->get();
+        $sections = Section::where('company_id', $this->company->id)->get();
+        $portofregistrys = PortOfRegistry::where('company_id', $this->company->id)->get();
+        $locations = Location::where('company_id', $this->company->id)->get();
+        $teams = Team::where('company_id', $this->company->id)->get();
+        $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
+        $jobs = Work::where('company_id', $this->company->id)->get();
+        $rols = Role::where('company_id', $this->company->id)->get();
+        $langues = Langs::where('company_id', $this->company->id)->get();
         $is_temporary = 0;
         $company = Company::find(auth()->user()->company_id);
 
@@ -881,10 +877,10 @@ class UserController extends Controller
             ->where('company_id', $this->company->id)
             ->get();
 
-        $services = TrainingService::all();
-        $users = User::all();
+        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $users = User::where('company_id', $this->company->id)->get();
 
-        $competencies = Competency::all();
+        $competencies = Competency::where('company_id', $this->company->id)->get();
 
         // Calculate overall progress
         $overall_progress = 0;
@@ -1495,11 +1491,11 @@ class UserController extends Controller
         $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
         $locations = Location::where('company_id', auth()->user()->company_id)->get();
         $teams = Team::where('company_id', auth()->user()->company_id)->get();
-        $employeeCategories = EmployeCategory::all();
-        $jobs = Work::all();
-        $sections = Section::all();
+        $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
+        $jobs = Work::where('company_id', $this->company->id)->get();
+        $sections = Section::where('company_id', $this->company->id)->get();
         $employers = Employer::where('company_id', auth()->user()->company_id)->get();
-        $roles = Role::all();
+        $roles = Role::where('company_id', $this->company->id)->get();
 
         // Stocker les IDs sélectionnés en session
         session(['selected_users' => $selected_users]);
@@ -1816,19 +1812,19 @@ class UserController extends Controller
     public function contractorcreate(Request $request)
     {
         // Get necessary data for the form
-        $companies = Company::all();
-        $placeofbirths = PlaceOfBirth::all();
+        $companies = Company::where('company_id', $this->company->id)->get();
+        $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
         $departments = Department::where('company_id', auth()->user()->company_id)->get();
         $employers = Employer::where('company_id', auth()->user()->company_id)->get();
-        $sections = Section::all();
-        $portofregistrys = PortOfRegistry::all();
+        $sections = Section::where('company_id', $this->company->id)->get();
+        $portofregistrys = PortOfRegistry::where('company_id', $this->company->id)->get();
         $locations = Location::where('company_id', auth()->user()->company_id)->get();
         $teams = Team::where('company_id', auth()->user()->company_id)->get();
-        $employeeCategories = EmployeCategory::all();
-        $jobs = Work::all();
-        $rols = Role::all();
-        $langues = Langs::all();
+        $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
+        $jobs = Work::where('company_id', $this->company->id)->get();
+        $rols = Role::where('company_id', $this->company->id)->get();
+        $langues = Langs::where('company_id', $this->company->id)->get();
         $company = Company::find(auth()->user()->company_id);
 
         if ($request->isMethod('post')) {
@@ -2027,12 +2023,12 @@ class UserController extends Controller
         $locations = Location::where('company_id', auth()->user()->company_id)->get();
         $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
         $departments = Department::where('company_id', auth()->user()->company_id)->get();
-        $employers = Employer::all();
-        $sections = Section::all();
-        $portofregistrys = PortOfRegistry::all();
+        $employers = Employer::where('company_id', $this->company->id)->get();
+        $sections = Section::where('company_id', $this->company->id)->get();
+        $portofregistrys = PortOfRegistry::where('company_id', $this->company->id)->get();
         $teams = Team::where('company_id', auth()->user()->company_id)->get();
-        $works = Work::all();
-        $companies = Company::all();
+        $works = Work::where('company_id', $this->company->id)->get();
+        $companies = Company::where('company_id', $this->company->id)->get();
 
 
         $approvers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
@@ -2069,11 +2065,11 @@ class UserController extends Controller
         $locations = Location::where('company_id', auth()->user()->company_id)->get();
         $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
         $departments = Department::where('company_id', auth()->user()->company_id)->get();
-        $employers = Employer::all();
-        $sections = Section::all();
-        $works = Work::all();
-        $roles = Role::all();
-        $companies = Company::all();
+        $employers = Employer::where('company_id', $this->company->id)->get();
+        $sections = Section::where('company_id', $this->company->id)->get();
+        $works = Work::where('company_id', $this->company->id)->get();
+        $roles = Role::where('company_id', $this->company->id)->get();
+        $companies = Company::where('company_id', $this->company->id)->get();
         $approvers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
             ->where('users.company_id', auth()->user()->company_id)
             ->where(function ($query) {
@@ -2283,7 +2279,7 @@ class UserController extends Controller
 
     public function contractor_inventory($locale)
     {
-        $user = CompetencyUser::all();
+        $user = CompetencyUser::where('company_id', $this->company->id)->get();
 
         $competencyUsers = CompetencyUser::with(['user', 'company', 'service', 'competency'])
             ->join('users', 'user_competencies.user_id', '=', 'users.id')
