@@ -1,7 +1,6 @@
 @extends('layouts.app-bo')
 @section('title', __("app.assign_training_by_users"))
 @section('content')
-
 <div class="main-content container-fluid">
     <div class="mb-3 mb-md-0 text-center">
         <h4 class="fs-6 mb-4">{{ __('app.assign_training_by_users') }}</h4>

@@ -2,7 +2,6 @@
 @section('title', __('app.user_training'))
 @section('content')
 
-
     <div class="main-content container-fluid">
         <section class="section">
             <div class="card">

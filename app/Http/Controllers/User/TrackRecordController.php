@@ -126,7 +126,7 @@ class TrackRecordController extends Controller
                     $track_record->last_stop_date = $track_record->last_stop ? date("Y-m-d", $track_record->last_stop) : '';
                 }
                 $status_modules[$module_id]['completed'] = $completed;
-                $status_modules[$module_id]['date'] = date("Y-m-d", $timestamp);
+                $status_modules[$module_id]['date'] = $completed ? date("Y-m-d", $timestamp) : false;
                 $status_modules[$module_id]['type'] = $track_record->module->type;
             }
             $tasks_total = count($user_training->track_records);
@@ -763,7 +763,14 @@ class TrackRecordController extends Controller
             }
             else
             {
-                return redirect()->route('track-record.view', [$locale, $track_record->user_training->id])->with('success', __('message.successfully_registered'));
+                if ($track_record->module->type == 'Exam')
+                {
+                    return redirect()->route('track-record.review', [$locale, $track_record->user_training->id, $track_record->module->id])->with('success', __('message.successfully_registered'));
+                }
+                else
+                {
+                    return redirect()->route('track-record.view', [$locale, $track_record->user_training->id])->with('success', __('message.successfully_registered'));
+                }
             }
         }
         else 

@@ -1,15 +1,15 @@
 <?php
 
 return [
-    'device_icon_management' => 'Gestion des icônes',
-    'items' => 'Éléments',
-    'create_device_icon' => 'Créer une icône',
-    'edit_device_icon' => 'Modifier une icône',
+    'device_icon_management' => 'Gestion des icônes de dispositfs',
+    'items' => 'Icônes',
+    'create_device_icon' => 'Créer une icône de dispositif',
+    'edit_device_icon' => 'Modifier l\'icône de dispositif',
     'form' => [
         'label' => [
             'icon' => 'Icône',
             'description_fr' => 'Description FR',
-            'description_en' => 'Description EN',
+            'description_en' => 'Description EN', 
             'description' => 'Description',
         ],
     ],
@@ -20,11 +20,11 @@ return [
     ],
     'message' => [
         'confirm' => [
-            'delete' => 'Êtes-vous sûr de vouloir supprimer cette icône ?',
+            'delete' => 'Êtes-vous sûr de vouloir supprimer cette icône de dispositif ?',
         ],
         'success' => [
-            'create' => 'Icône créée avec succès',
-            'update' => 'L\'icône a été mise à jour avec succès',
+            'create' => 'L\'icône de dispositif a été créée avec succès',
+            'update' => 'L\'icône de dispositif a été modifiée avec succès',
         ],
     ],
 ];

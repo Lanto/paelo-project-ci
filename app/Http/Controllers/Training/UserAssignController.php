@@ -39,9 +39,6 @@ class UserAssignController extends Controller
 
         $paginate = $this->setting->paginate;
         $users_qb = User::where('company_id', $this->company->id);
-        if (auth()->user()->role_user->role->id == 6) {
-            $users_qb->where('employer_id', auth()->user()->employer_id);
-        }
         $this->set_qb('uid', 'users.uid', 'like', $users_qb);
         $this->set_qb('nas', 'users.nas', 'like', $users_qb);
         $this->set_qb('fname', 'users.fname', 'like', $users_qb);
@@ -51,13 +48,10 @@ class UserAssignController extends Controller
         $this->set_qb('user_status', 'users.status', '=', $users_qb);
         $users = $users_qb->paginate($paginate);
 
-        
-
         $data['users'] = $users;
         $data['user_status'] = [0 => __('users.inactive'), 1 => __('users.active')];
         $data['departments'] = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['parameters'] = $parameters;
-
 
         return view('training.user-assign.users', $data);
     }

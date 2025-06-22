@@ -18,11 +18,9 @@
                             <div class="d-flex justify-content-between align-items-center">
                                 <h5 class="mb-0">{{ __('User Information') }}</h5>
                                 <div>
-                                    @if(auth()->user()->role_user->role->id == 1)
-                                        <a href="{{ route('users.edit', ['locale' => $locale, 'id' => $user->id]) }}" class="btn btn-primary btn-sm">
-                                            <i class="ti ti-edit"></i> {{ __('Edit') }}
-                                        </a>
-                                    @endif
+                                    <a href="{{ route('users.edit', ['locale' => $locale, 'id' => $user->id]) }}" class="btn btn-primary btn-sm">
+                                        <i class="ti ti-edit"></i> {{ __('Edit') }}
+                                    </a>
                                     
                                     @if($user->status == -10)
                                     <a href="{{ route('users.unlockAccount', ['locale' => $locale, 'user_id' => $user->id]) }}" class="btn btn-success btn-sm">

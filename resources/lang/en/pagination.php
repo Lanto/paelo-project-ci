@@ -18,6 +18,6 @@ return [
     'Showing' => 'Showing',
     'to' => 'to',
     'of' => 'of',
-    'results' => 'Results',
+    'results' => 'results',
     'items' => 'Items',
 ];

@@ -33,16 +33,7 @@ class NewPasswordController extends Controller
             'token' => ['required'],
             'security_question' => ['required'],
             'security_answer' => ['required'],
-            'password' => [
-                'required',
-                'string',
-                'min:8',
-                'regex:/^(?=.*[0-9]).+$/',
-                'confirmed'
-            ],
-        ], [
-            'password.regex' => 'Le mot de passe doit contenir au moins 1 chiffre.',
-            'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.'
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ]);
 
         // Récupérer l'utilisateur basé sur le token de réinitialisation

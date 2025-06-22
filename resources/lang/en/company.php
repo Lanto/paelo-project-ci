@@ -10,6 +10,6 @@ return [
     "create_group" => "Create Group",
     "group_name" => "Group name",
     "create_at" => "Create at",
-    "update_company" => "Update company",
-    "update_group" => "Update Group",
+    "update_company" => "UPDATE company",
+    "update_group" => "Update GROUP",
 ];

@@ -19,13 +19,13 @@ return [
     // Create/Edit Form
     'create_title' => 'Create Document',
     'edit_title' => 'Edit Document',
-    'name_required' => 'Name Is Required',
+    'name_required' => 'Name is required',
     'save' => 'Save',
     'cancel' => 'Cancel',
 
     // Messages
-    'created_success' => 'Document Created Successfully',
-    'updated_success' => 'Document Updated Successfully',
-    'deleted_success' => 'Document Deleted Successfully',
+    'created_success' => 'Document created successfully',
+    'updated_success' => 'Document updated successfully',
+    'deleted_success' => 'Document deleted successfully',
     'delete_confirm' => 'Are you sure you want to delete this document?',
 ]; 

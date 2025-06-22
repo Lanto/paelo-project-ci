@@ -1,15 +1,15 @@
 <?php
 
 return [
-    // Titles and descriptions
-    'edit_title' => 'Modifier Groupe',
-    'edit_description' => 'Modifier les informations sur le groupe et gérer ses membres.',
+    // Titres et descriptions
+    'edit_title' => 'Modifier le groupe',
+    'edit_description' => 'Modifiez les informations du groupe et gérez ses membres.',
     'create_title' => 'Créer un nouveau groupe',
-    'create_description' => 'Créer un nouveau groupe et ajouter des membres.',
+    'create_description' => 'Créez un nouveau groupe et ajoutez des membres.',
     'index_title' => 'Liste des groupes',
-    'index_description' => 'Gérer les groupes d\'utilisateurs dans votre organisation.',
+    'index_description' => 'Gérez les groupes d\'utilisateurs de votre organisation.',
 
-    // Form fields
+    // Champs du formulaire
     'name' => 'Nom du groupe',
     'description' => 'Description',
     'department' => 'Département',
@@ -26,11 +26,11 @@ return [
     'updated_success' => 'Le groupe a été mis à jour avec succès.',
     'deleted_success' => 'Le groupe a été supprimé avec succès.',
     'delete_confirm' => 'Êtes-vous sûr de vouloir supprimer ce groupe ? Cette action est irréversible.',
-    'no_users' => 'Aucun utilisateur disponible.',
-    'no_groups' => 'Aucun groupe n\'a été trouvé.',
     'delete_success' => 'Le groupe a été supprimé avec succès.',
-    'delete_error' => 'Une erreur s\'est produite lors de la suppression du groupe.',
+    'delete_error' => 'Une erreur est survenue lors de la suppression du groupe.',
     'unauthorized_delete' => 'Vous n\'êtes pas autorisé à supprimer ce groupe.',
+    'no_users' => 'Aucun utilisateur disponible.',
+    'no_groups' => 'Aucun groupe trouvé.',
 
     // Actions
     'create' => 'Créer un groupe',
@@ -40,14 +40,14 @@ return [
     'cancel' => 'Annuler',
     'back' => 'Retour',
     'add' => 'Ajouter',
-    'remove' => 'Retirer',
+    'remove' => 'Supprimer',
     'search' => 'Rechercher',
-    'show_all' => 'Tout afficher',
+    'show_all' => 'Afficher tout',
     'select' => 'Sélectionner',
 
     // Validation
     'name_required' => 'Le nom du groupe est requis.',
-    'name_unique' => 'Ce nom de groupe est déjà pris.',
-    'description_max' => 'La description ne peut excéder :max characters.',
-    'users_required' => 'Veuillez choisir au moins un utilisateur.',
-];
+    'name_unique' => 'Ce nom de groupe est déjà utilisé.',
+    'description_max' => 'La description ne peut pas dépasser :max caractères.',
+    'users_required' => 'Veuillez sélectionner au moins un utilisateur.',
+]; 

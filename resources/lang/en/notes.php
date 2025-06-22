@@ -3,9 +3,9 @@
 return [
     'notes' => 'Notes',
     'notes_management' => 'Notes Management',
-    'items' => 'Notes',
-    'create_note' => 'Create Note',
-    'edit_note' => 'Edit Note',
+    'items' => 'notes',
+    'create_note' => 'Create note',
+    'edit_note' => 'Edit note',
     'table' => [
         'id' => 'ID',
         'label' => 'Label',

@@ -2,9 +2,13 @@
 
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\Admin\AdminViewController;
+use App\Http\Controllers\Admin\AssignmentController;
 use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\CompaniesController;
 use App\Http\Controllers\Admin\GroupController;
+use App\Http\Controllers\Admin\PermissionController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\RouteController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TMController; 
@@ -105,4 +109,69 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
                
             });
         });
+
+    // Roles
+    Route::prefix('{locale}')->group(function () {
+        Route::prefix('settings/roles')->group(function ()
+        {
+            Route::get('/', [RoleController::class, 'index'])
+                ->name('admin-roles.index');
+            Route::get('/view/{id}', [RoleController::class, 'view'])
+                ->name('admin-roles.view');
+            Route::post('/', [RoleController::class, 'store'])
+                ->name('admin-roles.store');
+            Route::delete('/', [RoleController::class, 'destroy'])
+                ->name('admin-roles.destroy');
+            Route::post('/set-active-tab', [RoleController::class, 'set_active_tab'])
+                ->name('admin-roles.set-active-tab');
+            Route::post('/users', [RoleController::class, 'store_users'])
+                ->name('admin-roles.store-users');
+            Route::post('/menus', [RoleController::class, 'store_menus'])
+                ->name('admin-roles.store-menus');
+            Route::post('/routes', [RoleController::class, 'store_routes'])
+                ->name('admin-roles.store-routes');
+            Route::post('/updates', [RoleController::class, 'store_updates'])
+                ->name('admin-roles.store-updates');
+            Route::post('/permissions', [RoleController::class, 'store_permissions'])
+                ->name('admin-roles.store-permissions');
+        });
+
+        Route::prefix('settings/assignment')->group(function ()
+        {
+            Route::get('/', [AssignmentController::class, 'index'])
+                ->name('admin-assignment.index');
+            Route::get('/view/{id}', [AssignmentController::class, 'view'])
+                ->name('admin-assignment.view');
+            Route::post('/', [AssignmentController::class, 'store'])
+                ->name('admin-assignment.store');
+        });
+
+        Route::prefix('settings/routes')->group(function ()
+        {
+            Route::get('/', [RouteController::class, 'index'])
+                ->name('admin-route.index');
+            Route::get('/view/{id}', [RouteController::class, 'view'])
+                ->name('admin-route.view');
+            Route::post('/', [RouteController::class, 'store'])
+                ->name('admin-route.store');
+            Route::delete('/', [RouteController::class, 'destroy'])
+                ->name('admin-route.destroy');
+            Route::get('/sync', [RouteController::class, 'sync'])
+                ->name('admin-route.sync');
+        });
+
+        Route::prefix('settings/permissions')->group(function ()
+        {
+            Route::get('/', [PermissionController::class, 'index2'])
+                ->name('admin-permission.index');
+            Route::get('/view/{id}', [PermissionController::class, 'view'])
+                ->name('admin-permission.view');
+            Route::post('/', [PermissionController::class, 'store'])
+                ->name('admin-permission.store');
+            Route::post('/roles', [PermissionController::class, 'store_roles'])
+                ->name('admin-permission.store-roles');
+            Route::delete('/', [PermissionController::class, 'destroy'])
+                ->name('admin-permission.destroy');
+        });
+    });
 });

@@ -66,12 +66,14 @@ class AppServiceProvider extends ServiceProvider
             {
                 $user_id = Auth::user()->id;
 
+                DB::statement("SET SESSION sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))");
                 $menus = DB::table('menus')
                             ->leftJoin('roles_menus', 'roles_menus.menu_id', 'menus.id')
                             ->leftJoin('users_roles', 'users_roles.role_id', 'roles_menus.role_id')
                             ->where('users_roles.user_id', '=', $user_id)
                             ->where('menus.status', '=', 1)
                             ->select('menus.*')
+                            ->groupBy('menus.id')
                             ->orderBy('menus.position', 'asc')
                             ->orderBy('menus.number', 'asc')
                             ->orderBy('menus.id', 'asc')
@@ -106,6 +108,8 @@ class AppServiceProvider extends ServiceProvider
                     {
                         if ($position == "LEFT")
                         {
+                            // if (!isset($menus_left[$menu_level1])) $menus_left[$menu_level1] = array();
+                            // if (!isset($menus_left[$menu_level1][$menu_level2])) $menus_left[$menu_level1][$menu_level2] = array();
                             $menus_left[$menu_level1][$menu_level2][$menu_level3] = $link;
                         }
                         else if ($position == "TOP")

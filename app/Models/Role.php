@@ -10,4 +10,59 @@ class Role extends Model
     use HasFactory;
 
     protected $table = 'roles';
+
+    protected $fillable = [
+        'role_id',
+        'menu_id'
+    ];
+
+    /**
+     * Get the menus
+     * 
+     * @return Menu Object
+     */
+    public function menus()
+    {
+        return $this->belongsToMany(Menu::class, 'roles_menus', 'role_id', 'menu_id')->orderBy('number');
+    }
+
+    /**
+     * Get the routes
+     * 
+     * @return Route Object
+     */
+    public function routes()
+    {
+        return $this->belongsToMany(Route::class, 'roles_routes', 'role_id', 'route_id')->orderBy('id');
+    }
+
+    /**
+     * Get the updates
+     * 
+     * @return Update Object
+     */
+    public function updates()
+    {
+        return $this->belongsToMany(Update::class, 'updates_roles', 'role_id', 'update_id')->orderBy('id');
+    }
+
+    /**
+     * Get the users
+     * 
+     * @return User Object
+     */
+    public function users()
+    {
+        return $this->belongsToMany(User::class, 'users_roles', 'role_id', 'user_id')->orderBy('fname')->orderBy('lname');
+    }
+
+    /**
+     * Get the permissions
+     * 
+     * @return Permission Object
+     */
+    public function permissions()
+    {
+        return $this->belongsToMany(Permission::class, 'roles_permissions', 'role_id', 'permission_id')->orderBy('id');
+    }
 }

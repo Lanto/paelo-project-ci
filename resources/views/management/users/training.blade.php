@@ -1,4 +1,4 @@
-<div class="tab-pane show active" id="pills-notifications" role="tabpanel" aria-labelledby="pills-notifications-tab" tabindex="0">
+<div class="tab-pane fade" id="pills-notifications" role="tabpanel" aria-labelledby="pills-notifications-tab" tabindex="0">
     <div class="row justify-content-center">
         <div class="main-content container-fluid">
             <section class="section">

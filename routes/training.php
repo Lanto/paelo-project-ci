@@ -217,6 +217,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.add-result');
         Route::post('/remove-result', [UserTrainingController::class, 'remove_result'])
             ->name('user-training.remove-result');
+        Route::get('/add-result-module/{id}', [UserTrainingController::class, 'add_result_module'])
+            ->name('user-training.add-result-module');
     });
 
     Route::prefix('user-form')->group(function ()
@@ -281,7 +283,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.index');
         Route::get('/archive/{is_archived}', [TrainingController::class, 'index'])
             ->name('training.index.full');
-        Route::get('/group/{group_company_id}', [TrainingController::class, 'index'])
+        Route::get('/group/{group_company_id?}', [TrainingController::class, 'index'])
             ->name('training.index.group.company');
         Route::get('/create/{category_id}', [TrainingController::class, 'create'])
             ->name('training.create');

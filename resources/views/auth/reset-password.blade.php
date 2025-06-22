@@ -147,20 +147,8 @@
                         <i data-feather="lock"></i>
                     </div>
                     <x-input-label for="password" :value="__('Password')" />
-                    <x-text-input id="password" class="block mt-1 w-full form-control {{ $errors->has('password') ? 'is-invalid' : '' }}" type="password" name="password" required autocomplete="new-password" minlength="8" onkeyup="checkPasswordValidation()" />
+                    <x-text-input id="password" class="block mt-1 w-full form-control {{ $errors->has('password') ? 'is-invalid' : '' }}" type="password" name="password" required autocomplete="new-password" />
                     <i class="password-toggle" data-feather="eye" onclick="togglePassword('password')"></i>
-                    <div id="password-requirements" class="form-text">
-                        <small class="text-muted">
-                            <i class="fas fa-info-circle"></i> 
-                            Le mot de passe doit contenir au moins 8 caractères et au moins 1 chiffre.
-                        </small>
-                    </div>
-                    <div id="password-length-error" class="invalid-feedback" style="display: none;">
-                        <strong>Le mot de passe doit contenir au moins 8 caractères.</strong>
-                    </div>
-                    <div id="password-digit-error" class="invalid-feedback" style="display: none;">
-                        <strong>Le mot de passe doit contenir au moins 1 chiffre.</strong>
-                    </div>
                     <x-input-error :messages="$errors->get('password')" class="mt-2" />
                 </div>
             </div>
@@ -172,7 +160,7 @@
                         <i data-feather="lock"></i>
                     </div>
                     <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
-                    <x-text-input id="password_confirmation" class="block mt-1 w-full form-control" type="password" name="password_confirmation" required autocomplete="new-password" onkeyup="checkPasswordMatch()" />
+                    <x-text-input id="password_confirmation" class="block mt-1 w-full form-control" type="password" name="password_confirmation" required autocomplete="new-password" />
                     <i class="password-toggle" data-feather="eye" onclick="togglePassword('password_confirmation')"></i>
                     <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
                 </div>
@@ -198,55 +186,6 @@
         const form = document.getElementById('reset-password-form');
         
         let debounceTimer;
-        let hasStartedTyping = false; // Variable pour suivre si l'utilisateur a commencé à taper
-        
-        // Fonction pour valider le mot de passe
-        function validatePassword(password) {
-            const errors = [];
-            
-            // Vérifier la longueur minimale
-            if (password.length < 8) {
-                errors.push('length');
-            }
-            
-            // Vérifier la présence d'au moins 1 chiffre
-            if (!/\d/.test(password)) {
-                errors.push('digit');
-            }
-            
-            return errors;
-        }
-        
-        // Fonction pour vérifier la validation du mot de passe
-        function checkPasswordValidation() {
-            const password = passwordInput.value;
-            const lengthError = document.getElementById('password-length-error');
-            const digitError = document.getElementById('password-digit-error');
-            
-            // Masquer tous les messages d'erreur
-            lengthError.style.display = 'none';
-            digitError.style.display = 'none';
-            passwordInput.classList.remove('is-invalid');
-            
-            // Valider le mot de passe seulement si l'utilisateur a commencé à taper
-            if (hasStartedTyping) {
-                const passwordErrors = validatePassword(password);
-                
-                // Afficher les erreurs de validation
-                if (passwordErrors.includes('length')) {
-                    lengthError.style.display = 'block';
-                    passwordInput.classList.add('is-invalid');
-                }
-                
-                if (passwordErrors.includes('digit')) {
-                    digitError.style.display = 'block';
-                    passwordInput.classList.add('is-invalid');
-                }
-            }
-            
-            // Vérifier la correspondance des mots de passe
-            checkPasswordMatch();
-        }
         
         // Fonction pour vérifier la correspondance des mots de passe
         function checkPasswordMatch() {
@@ -255,15 +194,6 @@
                 // Désactiver le bouton si les champs sont vides
                 submitBtn.disabled = true;
                 return false;
-            }
-            
-            // Vérifier d'abord la validation du mot de passe seulement si l'utilisateur a commencé à taper
-            if (hasStartedTyping) {
-                const passwordErrors = validatePassword(passwordInput.value);
-                if (passwordErrors.length > 0) {
-                    submitBtn.disabled = true;
-                    return false;
-                }
             }
             
             if (passwordInput.value !== confirmInput.value) {
@@ -288,16 +218,14 @@
         
         // Vérifier après un délai lorsque l'utilisateur tape
         passwordInput.addEventListener('input', function() {
-            hasStartedTyping = true; // Marquer que l'utilisateur a commencé à taper
             // Masquer immédiatement l'erreur pendant la saisie
             errorMessage.style.display = 'none';
             // Désactiver le bouton pendant la saisie
             submitBtn.disabled = true;
-            debounce(checkPasswordValidation);
+            debounce(checkPasswordMatch);
         });
         
         confirmInput.addEventListener('input', function() {
-            hasStartedTyping = true; // Marquer que l'utilisateur a commencé à taper
             // Masquer immédiatement l'erreur pendant la saisie
             errorMessage.style.display = 'none';
             // Désactiver le bouton pendant la saisie
@@ -313,7 +241,8 @@
             }
         });
         
-        // Pas de vérification initiale - attendre que l'utilisateur commence à taper
+        // Vérification initiale (au cas où des valeurs seraient pré-remplies)
+        checkPasswordMatch();
     });
 
     function togglePassword(inputId) {

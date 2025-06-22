@@ -18,17 +18,11 @@ class CompetencyCardsRequestController extends Controller
     public function index()
     {
         //
-        $users = User::whereHas('role_user', function($query) {
-            $query->whereIn('role_id', [1, 5]); // 4 for super_trainer, 5 for trainer
-        })->get();
+        $users = User::all();
         //$competencies = competency::all();
         $competencies = CompetencyCard::all();
 
-        $pending_competency_cards = CompetencyCard::where('approved', 0)->get();
-
-        $approved_competency_cards = CompetencyCard::where('approved', 1)->get();
-
-        return view('management.competency_cards.competency_cards_requests_create', compact('competencies','users','pending_competency_cards','approved_competency_cards'));
+        return view('management.competency_cards.competency_cards_requests_create', compact('competencies','users'));
     }
 
     /**   
@@ -111,7 +105,7 @@ class CompetencyCardsRequestController extends Controller
      * Update the specified resource in storage.
      */
     public function update($locale, Request $request, $id)
-    {
+{
     try {
         // Validation des données
         $request->validate([
@@ -134,7 +128,6 @@ class CompetencyCardsRequestController extends Controller
         $competencycards->created_by = $request->input('created_by');
         $competencycards->company_id = auth()->user()->company_id;
 
-       
         // Gestion du fichier 'coursePlan'
         if ($request->hasFile('coursePlan')) {
             $file = $request->file('coursePlan');
@@ -154,19 +147,6 @@ class CompetencyCardsRequestController extends Controller
 
         // Sauvegarder les changements
         $competencycards->save();
-
-        $competency = new Competency();
-        $competency->name = $request->input('competency_name');
-        $competency->prefix = $request->input('competency_name');
-        $competency->company_id = auth()->user()->company_id;
-        $competency->save();
-
-        $trainingService = new TrainingService();
-        $trainingService->name = $request->input('training_service');
-        $trainingService->company_id = auth()->user()->company_id;
-        $trainingService->competency_id = $competency->id;
-        $trainingService->save();
-
 
         // Retourner une réponse JSON si la requête est AJAX
         if ($request->ajax()) {

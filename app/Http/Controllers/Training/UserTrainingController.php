@@ -1167,7 +1167,7 @@ class UserTrainingController extends Controller
             $user_training->reassigned = 1;
             $user_training->save();
 
-            dispatch(new TrainingEmailJob('renewal_training', $user_training->user,  $user_training));
+            dispatch(new TrainingEmailJob('renewal_training', $user_training->user,  $user_training, []));
         }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));
@@ -1298,6 +1298,54 @@ class UserTrainingController extends Controller
         }
     }
     
+    /**
+     * add_result_module
+     */
+    public function add_result_module(Request $request)
+    {
+        $id = $request->id;
+        $date = date('Y-m-d');
+        $user_training_module = UserTrainingModule::find($id);
+        
+        if ($user_training_module)
+        {
+            $user_training = $user_training_module->user_training;
+
+            foreach($user_training->track_records as $track_record)
+            {
+                if ($track_record->module_id == $user_training_module->module_id)
+                {
+                    $track_record->answer_points = $track_record->task->id;
+                    $track_record->save();
+                }
+            }
+
+            $user_training_module->completion_date = $date;
+            $user_training_module->score = 100;
+            $user_training_module->save();
+
+            $user_training = UserTraining::find($user_training->id);
+            $user_training_module_is_completed = true;
+            foreach ($user_training->user_training_modules as $user_training_module)
+            {
+                if (!$user_training_module->completion_date || $user_training_module->score < 80)
+                {
+                    $user_training_module_is_completed = false;
+                }
+            }
+            if ($user_training_module_is_completed)
+            {
+                AppController::save_training($user_training, $user_training->assigned_trainings, $this->user->id, $date);
+            }
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
     public function create_reminder()
     {
         $trainingCategories = TrainingCategory::select('id', 'name')->get();

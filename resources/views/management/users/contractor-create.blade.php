@@ -179,7 +179,7 @@
                         <div class="row mt-2">
                             <div class="col-lg-4">
                                 <div class="form-group field-fname_field has-success">
-                                    <label class="control-label" for="fname">{{ __('app.first_name') }} <span class="text-danger">*</span></label>
+                                    <label class="control-label" for="fname">{{ __('app.first_name') }}</label>
                                     <input type="text" class="form-control input-lg @error('fname') is-invalid @enderror" 
                                         id="fname" name="fname" value="{{ old('fname') }}" required>
                                     @error('fname')
@@ -189,7 +189,7 @@
                             </div>
                             <div class="col-lg-4">
                                 <div class="form-group">
-                                    <label for="lname">{{ __('app.last_name') }} <span class="text-danger">*</span></label>
+                                    <label for="lname">{{ __('app.last_name') }}</label>
                                     <input type="text" class="form-control @error('lname') is-invalid @enderror" 
                                         id="lname" name="lname" value="{{ old('lname') }}" required>
                                     @error('lname')
@@ -215,9 +215,9 @@
                         <div class="row mt-2">
                             <div class="col-lg-4">
                                 <div class="form-group">
-                                    <label for="email">{{ __('app.email') }} <span class="text-danger">*</span></label>
+                                    <label for="email">{{ __('app.email') }}</label>
                                     <input type="email" class="form-control @error('email') is-invalid @enderror" 
-                                        id="email" name="email" value="{{ old('email') }}" required>
+                                        id="email" name="email" value="{{ old('email') }}">
                                     @error('email')
                                         <span class="invalid-feedback">{{ $message }}</span>
                                     @enderror
@@ -238,10 +238,10 @@
                                     <label for="lang">{{ __('app.language') }}</label>
                                     <select class="form-control @error('lang') is-invalid @enderror" id="lang" name="lang">
                                         <option value="">{{ __('app.select') }}</option>
-                                        <option value="en" {{ old('lang', 'fr') == 'en' ? 'selected' : '' }}>English</option>
-                                        <option value="fr" {{ old('lang', 'fr') == 'fr' ? 'selected' : '' }}>Français</option>
-                                        <option value="es" {{ old('lang', 'fr') == 'es' ? 'selected' : '' }}>Español</option>
-                                        <option value="pt" {{ old('lang', 'fr') == 'pt' ? 'selected' : '' }}>Portugais</option>
+                                        <option value="en" {{ old('lang') == 'en' ? 'selected' : '' }}>English</option>
+                                        <option value="fr" {{ old('lang') == 'fr' ? 'selected' : '' }}>Français</option>
+                                        <option value="es" {{ old('lang') == 'es' ? 'selected' : '' }}>Español</option>
+                                        <option value="pt" {{ old('lang') == 'pt' ? 'selected' : '' }}>Portugais</option>
                                     </select>
                                     @error('lang')
                                         <span class="invalid-feedback">{{ $message }}</span>
@@ -255,7 +255,7 @@
                                 <div class="form-group">
                                     <label for="dateofbirth">{{ __('app.date_of_birth') }}</label>
                                     <input type="date" class="form-control @error('dateofbirth') is-invalid @enderror" 
-                                        id="dateofbirth" name="dateofbirth" value="{{ old('dateofbirth') }}">
+                                        id="dateofbirth" name="dateofbirth" value="{{ old('dateofbirth') }}" required>
                                     @error('dateofbirth')
                                         <span class="invalid-feedback">{{ $message }}</span>
                                     @enderror
@@ -319,9 +319,9 @@
                         <div class="row mt-2">
                             <div class="col-lg-4">
                                 <div class="form-group">
-                                    <label for="datestart">{{ __('app.start_date') }} <span class="text-danger">*</span></label>
+                                    <label for="datestart">{{ __('app.start_date') }}</label>
                                     <input type="date" class="form-control @error('datestart') is-invalid @enderror" 
-                                        id="datestart" name="datestart" value="{{ old('datestart') }}" required>
+                                        id="datestart" name="datestart" value="{{ old('datestart') }}">
                                     @error('datestart')
                                         <span class="invalid-feedback">{{ $message }}</span>
                                     @enderror
@@ -339,12 +339,12 @@
                             </div>
                             <div class="col-lg-4">
                                 <div class="form-group">
-                                    <label for="location_id">{{ __('app.location') }} <span class="text-danger">*</span></label>
-                                    <select class="form-control @error('location_id') is-invalid @enderror" id="location_id" name="location_id" required>
+                                    <label for="location_id">{{ __('app.location') }}</label>
+                                    <select class="form-control @error('location_id') is-invalid @enderror" id="location_id" name="location_id">
                                         <option value="">{{ __('app.select') }}</option>
                                         @foreach($locations as $location)
                                             <option value="{{ $location->id }}" {{ old('location_id') == $location->id ? 'selected' : '' }}>
-                                                {{ $location->name }}
+                                                {{ $location->location_name }}
                                             </option>
                                         @endforeach
                                     </select>

@@ -3,9 +3,9 @@
 return [
     'energies' => 'Energies',
     'energies_management' => 'Energy Management',
-    'items' => 'Energies',
-    'create_energy' => 'Create Energy',
-    'edit_energy' => 'Edit Energy',
+    'items' => 'energies',
+    'create_energy' => 'Create energy',
+    'edit_energy' => 'Edit energy',
     'table' => [
         'id' => 'ID',
         'label' => 'Label',
@@ -19,7 +19,7 @@ return [
             'label' => 'Label',
         ],
         'placeholder' => [
-            'type' => 'Choose A Type for Energy',
+            'type' => 'Choose a type for energy',
         ],
         'option' => [
             'electrique' => 'Electric',

@@ -3,21 +3,21 @@
 return [
     'notes' => 'Notes',
     'notes_management' => 'Gestion des notes',
-    'items' => 'Notes',
+    'items' => 'notes',
     'create_note' => 'Créer une note',
-    'edit_note' => 'Modifier une note',
+    'edit_note' => 'Modifier la note',
     'table' => [
         'id' => 'ID',
-        'label' => 'Étiquette',
+        'label' => 'Libellé',
         'image' => 'Image',
         'order' => 'Ordre',
     ],
     'form' => [
         'label' => [
-            'label_fr' => 'Étiquette FR',
-            'label_en' => 'Étiquette EN',
+            'label_fr' => 'Libellé FR',
+            'label_en' => 'Libellé EN', 
             'image' => 'Image',
-            'label' => 'Étiquette',
+            'label' => 'Libellé',
         ],
     ],
     'message' => [

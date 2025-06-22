@@ -21,20 +21,11 @@ class CompetencyUserController extends Controller
      */
     public function list()
     {
-        if(auth()->user()->role_user->role_id == 6){
-            $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
-            ->where('company_id', $this->company->id)
-            ->whereHas('user', function($q) {
-                $q->where('employer_id', auth()->user()->employer_id);
-            })
-            ->orderBy('id', 'asc') // Tri par le prénom de l'utilisateur
-            ->paginate(15);
-        } else {
-            $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
+        
+        $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
             ->orderBy('id', 'asc') // Tri par le prénom de l'utilisateur
-            ->paginate(15);
-        }
+            ->get();
         $competencies = Competency::all();
         $services = TrainingService::all();
         $users = User::all();
@@ -49,19 +40,11 @@ class CompetencyUserController extends Controller
      */
     public function index($id)
     {
-          //$competencyUsers = CompetencyUser::all();
-       
-        if(auth()->user()->role_user->role_id == 6){
-            
-            $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
-            ->where('company_id', $this->company->id)
-            ->where('employer_id', auth()->user()->employer_id)
-            ->get();
-        } else {
-            $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
+    
+        //$competencyUsers = CompetencyUser::all();
+        $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
             ->get();
-        }
         $competencies = Competency::all();
         $services = TrainingService::all();
         $users = User::all();
@@ -75,13 +58,9 @@ class CompetencyUserController extends Controller
      */
     public function create()
     {
-        if(auth()->user()->role_user->role_id == 6){
-            $users = User::where(['company_id' => auth()->user()->company_id, 'employer_id' => auth()->user()->employer_id])->get();
-        }else{
-            $users = User::where('company_id', auth()->user()->company_id)->get();
-        }
-        $competencies = Competency::where('company_id', auth()->user()->company_id)->get(); // assuming you have a Competency model
-        $services = TrainingService::where('company_id', auth()->user()->company_id)->get();
+        $users = User::all();
+        $competencies = Competency::all(); // assuming you have a Competency model
+        $services = TrainingService::all();
         return view('management.competency_cards.competency_users', compact('users', 'competencies', 'services'));
     }
 
@@ -293,30 +272,5 @@ class CompetencyUserController extends Controller
 
         $writer->save('php://output');
         exit;
-    }
-
-    /**
-     * Display the specified competency user details.
-     */
-    public function view($locale, $id)
-    {
-        try {
-            $competencyUser = CompetencyUser::with(['user', 'competency', 'service'])
-                ->where('company_id', auth()->user()->company_id)
-                ->findOrFail($id);
-
-            // Vérifier si le fichier existe
-            if ($competencyUser->certification) {
-                $filePath = storage_path('app/public/' . $competencyUser->certification);
-                if (!file_exists($filePath)) {
-                    // Si le fichier n'existe pas, on met le chemin à null
-                    $competencyUser->certification = null;
-                }
-            }
-
-            return view('management.users.competency-user-view', compact('competencyUser'));
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', __('users.error_loading_certification') . ': ' . $e->getMessage());
-        }
     }
 }

@@ -20,11 +20,11 @@ return [
     ],
     'message' => [
         'confirm' => [
-            'delete' => 'Are You Sure You Want to Delete This Device Icon?',
+            'delete' => 'Are you sure you want to delete this device icon?',
         ],
         'success' => [
-            'create' => 'Device Icon Created Successfully',
-            'update' => 'Device Icon Updated Successfully',
+            'create' => 'Device icon created successfully',
+            'update' => 'Device icon updated successfully',
         ],
     ],
 ];

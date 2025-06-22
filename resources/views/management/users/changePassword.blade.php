@@ -41,22 +41,10 @@
                                     <label for="new_password">{{ __('auth.new_password') }}</label>
                                     <div class="input-group">
                                         <input type="password" class="form-control @error('new_password') is-invalid @enderror" 
-                                            id="new_password" name="new_password" required onkeyup="checkPasswordMatch()" minlength="8">
+                                            id="new_password" name="new_password" required onkeyup="checkPasswordMatch()">
                                         <button class="btn btn-outline-secondary" type="button" onclick="togglePassword('new_password')">
                                             <i class="fas fa-eye"></i>
                                         </button>
-                                    </div>
-                                    <div id="password-requirements" class="form-text">
-                                        <small class="text-muted">
-                                            <i class="fas fa-info-circle"></i> 
-                                            Le mot de passe doit contenir au moins 8 caractères et au moins 1 chiffre.
-                                        </small>
-                                    </div>
-                                    <div id="password-length-error" class="invalid-feedback" style="display: none;">
-                                        <strong>Le mot de passe doit contenir au moins 8 caractères.</strong>
-                                    </div>
-                                    <div id="password-digit-error" class="invalid-feedback" style="display: none;">
-                                        <strong>Le mot de passe doit contenir au moins 1 chiffre.</strong>
                                     </div>
                                     @error('new_password')
                                         <span class="invalid-feedback" role="alert">
@@ -136,7 +124,6 @@
 <script type="text/javascript">
 document.addEventListener('DOMContentLoaded', function() {
     let debounceTimer;
-    let hasStartedTyping = false; // Variable pour suivre si l'utilisateur a commencé à taper
 
     window.togglePassword = function(fieldId) {
         const field = document.getElementById(fieldId);
@@ -154,85 +141,32 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     };
 
-    function validatePassword(password) {
-        const errors = [];
-        
-        // Vérifier la longueur minimale
-        if (password.length < 8) {
-            errors.push('length');
-        }
-        
-        // Vérifier la présence d'au moins 1 chiffre
-        if (!/\d/.test(password)) {
-            errors.push('digit');
-        }
-        
-        return errors;
-    }
-
     window.checkPasswordMatch = function() {
         clearTimeout(debounceTimer);
         debounceTimer = setTimeout(function() {
             const newPassword = document.getElementById('new_password');
             const confirmPassword = document.getElementById('confirm_password');
             const message = document.getElementById('password-match-message');
-            const lengthError = document.getElementById('password-length-error');
-            const digitError = document.getElementById('password-digit-error');
             const submitButton = document.querySelector('button[type="submit"]');
-            
-            let hasErrors = false;
 
-            // Valider le nouveau mot de passe seulement si l'utilisateur a commencé à taper
-            if (hasStartedTyping) {
-                const passwordErrors = validatePassword(newPassword.value);
-                
-                // Masquer tous les messages d'erreur
-                lengthError.style.display = 'none';
-                digitError.style.display = 'none';
-                newPassword.classList.remove('is-invalid');
-                
-                // Afficher les erreurs de validation du mot de passe
-                if (passwordErrors.includes('length')) {
-                    lengthError.style.display = 'block';
-                    newPassword.classList.add('is-invalid');
-                    hasErrors = true;
-                }
-                
-                if (passwordErrors.includes('digit')) {
-                    digitError.style.display = 'block';
-                    newPassword.classList.add('is-invalid');
-                    hasErrors = true;
-                }
-            }
-
-            // Vérifier la correspondance des mots de passe seulement si l'utilisateur a commencé à taper
-            if (hasStartedTyping && newPassword.value.length >= 3 && confirmPassword.value.length >= 3) {
+            // Ne vérifier que si les deux champs ont au moins 3 caractères
+            if (newPassword.value.length >= 3 && confirmPassword.value.length >= 3) {
                 if (newPassword.value !== confirmPassword.value) {
                     message.style.display = 'block';
                     confirmPassword.classList.add('is-invalid');
-                    hasErrors = true;
+                    submitButton.disabled = true;
                 } else {
                     message.style.display = 'none';
                     confirmPassword.classList.remove('is-invalid');
+                    submitButton.disabled = false;
                 }
             } else {
                 message.style.display = 'none';
                 confirmPassword.classList.remove('is-invalid');
+                submitButton.disabled = false;
             }
-
-            // Désactiver le bouton de soumission s'il y a des erreurs
-            submitButton.disabled = hasErrors;
         }, 500); // Attendre 500ms après la dernière frappe
     };
-
-    // Marquer que l'utilisateur a commencé à taper
-    document.getElementById('new_password').addEventListener('input', function() {
-        hasStartedTyping = true;
-    });
-
-    document.getElementById('confirm_password').addEventListener('input', function() {
-        hasStartedTyping = true;
-    });
 });
 </script>
 @endpush

@@ -22,7 +22,7 @@ class TrainingEmailJob implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct($type, User $user, $trainings, $data = null)
+    public function __construct($type, User $user, $trainings, $data)
     {
         $this->type = $type;
         $this->user = $user;

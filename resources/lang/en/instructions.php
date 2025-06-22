@@ -1,10 +1,10 @@
 <?php
 
 return [
-    'instruction_management' => 'Instruction Management',
-    'show_title' => 'Instruction Details',
-    'edit_instruction' => 'Edit Instruction',
-    'create_instruction' => 'Create Instruction',
+    'instruction_management' => 'Instruction management',
+    'show_title' => 'Instruction details',
+    'edit_instruction' => 'Edit instruction',
+    'create_instruction' => 'Create instruction',
     'items' => 'Items',
     'table' => [
         'label_fr' => 'Label FR',

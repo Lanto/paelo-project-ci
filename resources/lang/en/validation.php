@@ -174,7 +174,7 @@ return [
 
     'custom' => [
         'attribute-name' => [
-            'rule-name' => 'Custom-message',
+            'rule-name' => 'custom-message',
         ],
     ],
 

@@ -26,9 +26,9 @@ return [
     'updated_success' => 'Group has been updated successfully.',
     'deleted_success' => 'Group has been deleted successfully.',
     'delete_confirm' => 'Are you sure you want to delete this group? This action is irreversible.',
-    'no_users' => 'No available user.',
-    'no_groups' => 'No group found.',
-    'delete_success' => 'The group has been deleted successfully.',
+    'no_users' => 'No users available.',
+    'no_groups' => 'No groups found.',
+    'delete_success' => 'The group has been successfully deleted.',
     'delete_error' => 'An error occurred while deleting the group.',
     'unauthorized_delete' => 'You are not authorized to delete this group.',
 
@@ -48,6 +48,6 @@ return [
     // Validation
     'name_required' => 'Group name is required.',
     'name_unique' => 'This group name is already taken.',
-    'description_max' => 'Description cannot exceed: max characters.',
+    'description_max' => 'Description cannot exceed :max characters.',
     'users_required' => 'Please select at least one user.',
 ]; 

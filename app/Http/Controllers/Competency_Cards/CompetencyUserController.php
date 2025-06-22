@@ -9,7 +9,6 @@ use App\Models\CompetencyUser;
 use App\Models\TrainingService;
 use App\Models\User;
 use App\Models\Competency; // assuming you have a Competency model
-use Illuminate\Support\Facades\Storage;
 
 class CompetencyUserController extends Controller
 {
@@ -34,12 +33,6 @@ class CompetencyUserController extends Controller
         // Construire la requête avec les filtres
         $query = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id);
-
-        if (auth()->user()->role_user->role_id == 6) {
-            $query->whereHas('user', function($q) {
-                $q->where('employer_id', auth()->user()->employer_id);
-            });
-        }
 
         if ($search) {
             $query->where(function ($q) use ($search) {
@@ -241,43 +234,18 @@ class CompetencyUserController extends Controller
     {
         // Rechercher l'enregistrement
         $competencyUser = CompetencyUser::find($id);
-
+    
         // Vérifier si l'enregistrement existe
         if (!$competencyUser) {
             return redirect()->route('competencyuser.index', ['locale' => $locale])
                              ->with('error', 'L\'élément que vous essayez de supprimer n\'existe pas.');
         }
-
+    
         // Supprimer l'enregistrement
         $competencyUser->delete();
-
+    
         // Rediriger avec un message de succès
         return redirect()->route('competencyuser.list', ['locale' => $locale])
                          ->with('success', 'Élément supprimé avec succès.');
-    }
-
-    /**
-     * Display the specified competency user details.
-     */
-    public function view($locale, $id)
-    {
-        try {
-            $competencyUser = CompetencyUser::with(['user', 'competency', 'service'])
-                ->where('company_id', auth()->user()->company_id)
-                ->findOrFail($id);
-
-            // Vérifier si le fichier existe
-            if ($competencyUser->certification) {
-                $filePath = storage_path('app/public/' . $competencyUser->certification);
-                if (!file_exists($filePath)) {
-                    // Si le fichier n'existe pas, on met le chemin à null
-                    $competencyUser->certification = null;
-                }
-            }
-
-            return view('management.users.competency-user-view', compact('competencyUser'));
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', __('users.error_loading_certification') . ': ' . $e->getMessage());
-        }
     }
 }

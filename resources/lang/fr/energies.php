@@ -1,25 +1,25 @@
 <?php
 
 return [
-    'energies' => 'Énergies',
-    'energies_management' => 'Gestion de l\'énergie',
-    'items' => 'Énergies',
-    'create_energy' => 'Créer énergie',
-    'edit_energy' => 'Modifier énergie',
+    'energies' => 'Energies',
+    'energies_management' => 'Gestion des énergies',
+    'items' => 'energies',
+    'create_energy' => 'Créer une énergie',
+    'edit_energy' => 'Modifier l\'énergie',
     'table' => [
         'id' => 'ID',
-        'label' => 'Étiquette',
+        'label' => 'Libellé',
         'type' => 'Type',
     ],
     'form' => [
         'label' => [
-            'label_fr' => 'Étiquette FR',
-            'label_en' => 'Étiquette EN',
+            'label_fr' => 'Libellé FR',
+            'label_en' => 'Libellé EN',
             'type' => 'Type',
-            'label' => 'Étiquette',
+            'label' => 'Libellé',
         ],
         'placeholder' => [
-            'type' => 'Choisir un type d\'énergie',
+            'type' => 'Choisir un type pour l\'énergie',
         ],
         'option' => [
             'electrique' => 'Électrique',
