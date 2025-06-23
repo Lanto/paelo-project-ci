@@ -185,6 +185,56 @@ class UserTrainingController extends Controller
     }
 
     /**
+     * create_department_group - Assigner des formations en groupe aux utilisateurs d'un département
+     */
+    public function create_department_group(Request $request)
+    {
+        $data = array();
+
+        $department_id = $request->department_id;
+        $category_id = $request->category_id;
+
+        $department = Department::find($department_id);
+        $category = Category::find($category_id);
+        
+        if ($department && $category)
+        {
+            // Vérifier que le département appartient à la compagnie
+            if ($department->company_id && $department->company_id != $this->company->id) {
+                $this->not_found();
+            }
+
+            // Récupérer tous les utilisateurs du département
+            $users = User::where('company_id', $this->company->id)
+                ->where('department_id', $department_id)
+                ->where('status', 1)
+                ->orderBy('fname', 'ASC')
+                ->orderBy('lname', 'ASC')
+                ->get();
+
+            // Récupérer les formations disponibles pour cette catégorie
+            $trainings = Training::select('training.*')
+                ->where('training.category_id', $category->id)
+                ->where('training.company_id', $this->company->id)
+                ->where('training.active', 1)
+                ->where('training.disable', 0)
+                ->orderBy('training.name', 'ASC')
+                ->get();
+
+            $data["department"] = $department;
+            $data["category"] = $category;
+            $data["users"] = $users;
+            $data["trainings"] = $trainings;
+            $data["user_count"] = $users->count();
+        }
+        else
+        {
+            $this->not_found();
+        }
+        return view('training.user-training.create-department-group', $data);
+    }
+
+    /**
      * store
      */
     public function store(Request $request, $locale)
@@ -232,7 +282,7 @@ class UserTrainingController extends Controller
                 }
                 $user_training_ids[] = $user_training->id;
                 // send email to user for new training assignation on queue
-                dispatch(new TrainingEmailJob('new_training', $user, $training));
+                dispatch(new TrainingEmailJob('new_training', $user, $training, null));
             }
         }
         else
@@ -314,6 +364,117 @@ class UserTrainingController extends Controller
             $this->not_found();
         }
         return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * store_department_group - Assigner des formations en groupe aux utilisateurs d'un département
+     */
+    public function store_department_group(Request $request, $locale)
+    {
+        $validation = [
+            'start_date' => 'required',
+            'department_id' => 'required',
+            'category_id' => 'required',
+            'training_id' => 'required|array'
+        ];
+        $request->validate($validation);
+
+        $department_id = $request->department_id;
+        $category_id = $request->category_id;
+        $training_ids = $request->training_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+
+        $department = Department::find($department_id);
+        $category = Category::find($category_id);
+        
+        if (!$department || !$category) {
+            return redirect()->back()->with('error', __('app.invalid_department_or_category'));
+        }
+
+        // Vérifier que le département appartient à la compagnie
+        if ($department->company_id && $department->company_id != $this->company->id) {
+            return redirect()->back()->with('error', __('app.unauthorized_department'));
+        }
+
+        // Récupérer tous les utilisateurs du département
+        $users = User::where('company_id', $this->company->id)
+            ->where('department_id', $department_id)
+            ->where('status', 1)
+            ->get();
+
+        if ($users->isEmpty()) {
+            return redirect()->back()->with('error', __('app.no_users_in_department'));
+        }
+
+        // Récupérer les formations sélectionnées
+        $trainings = Training::whereIn('id', $training_ids)
+            ->where('category_id', $category_id)
+            ->where('company_id', $this->company->id)
+            ->where('active', 1)
+            ->where('disable', 0)
+            ->get();
+
+        if ($trainings->isEmpty()) {
+            return redirect()->back()->with('error', __('app.no_valid_trainings'));
+        }
+
+        // Récupérer le survey si nécessaire
+        $survey = Training::where('company_id', $this->company->id)
+            ->where('category_id', 5)
+            ->where('active', 1)
+            ->first();
+
+        $assigned_count = 0;
+        $skipped_count = 0;
+
+        foreach ($users as $user) {
+            foreach ($trainings as $training) {
+                // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
+                $existing_assignment = UserTraining::where('user_id', $user->id)
+                    ->where('training_id', $training->id)
+                    ->where('attestation', '!=', 1)
+                    ->where('certification', '!=', 1)
+                    ->first();
+
+                if (!$existing_assignment) {
+                    // Récupérer le trainer pour cet utilisateur
+                    $trainer = Trainer::where('company_id', $this->company->id)
+                        ->where('user_id', $user->id)
+                        ->first();
+
+                    // Assigner la formation
+                    list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer);
+
+                    // Assigner le survey si nécessaire
+                    if ($survey) {
+                        list($user_survey, $assigned_survey) = $this->store_template($survey, $user, $start_date, $end_date, $trainer);
+                        $user_training->survey_id = $user_survey->id;
+                        $user_training->save();
+                        $assigned_training->survey_id = $user_survey->id;
+                        $assigned_training->save();
+                    }
+
+                    $assigned_count++;
+
+                    // Envoyer l'email de notification
+                    dispatch(new TrainingEmailJob('new_training', $user, $training, null));
+                } else {
+                    $skipped_count++;
+                }
+            }
+        }
+
+        // Envoyer l'email de groupe
+        dispatch(new GroupTrainingEmailJob('new_training', $users->first(), 'department'));
+
+        $message = __('app.trainings_assigned_to_department', [
+            'assigned' => $assigned_count,
+            'skipped' => $skipped_count,
+            'department' => $department->name
+        ]);
+
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
 
     /**
@@ -1167,7 +1328,7 @@ class UserTrainingController extends Controller
             $user_training->reassigned = 1;
             $user_training->save();
 
-            dispatch(new TrainingEmailJob('renewal_training', $user_training->user,  $user_training));
+            dispatch(new TrainingEmailJob('renewal_training', $user_training->user,  $user_training, null));
         }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));

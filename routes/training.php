@@ -160,6 +160,14 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
     {
         Route::get('/', [UserAssignController::class, 'users'])
             ->name('assign-users.list');
+        Route::get('/groups', [UserAssignController::class, 'groups'])
+            ->name('training.user-assign.groups');
+        Route::post('/groups', [UserAssignController::class, 'store'])
+            ->name('training.user-assign.store');
+        Route::get('/trainings', [UserAssignController::class, 'getTrainings'])
+            ->name('training.user-assign.trainings');
+        Route::get('/user-count', [UserAssignController::class, 'getUserCount'])
+            ->name('training.user-assign.user-count');
         Route::get('/view/{id}', [UserAssignController::class, 'view'])
             ->name('assign-users.view');
     });
@@ -176,8 +184,12 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.create-job-itinerary');
         Route::get('/create-department/{user_id}/{category_id}', [UserTrainingController::class, 'create_department'])
             ->name('user-training.create-department');
+        Route::get('/create-department-group/{department_id}/{category_id}', [UserTrainingController::class, 'create_department_group'])
+            ->name('user-training.create-department-group');
         Route::post('/create-other', [UserTrainingController::class, 'store_other'])
             ->name('user-training.store-other');
+        Route::post('/store-department-group', [UserTrainingController::class, 'store_department_group'])
+            ->name('user-training.store-department-group');
         Route::get('/view/{id}', [UserTrainingController::class, 'view'])
             ->name('user-training.view');
         Route::delete('/', [UserTrainingController::class, 'destroy'])
