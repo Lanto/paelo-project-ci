@@ -17,7 +17,7 @@ class ContactFormController extends Controller
 {
     public function create()
     {
-        $companies = Company::all();
+        $companies = Company::orderBy('name')->get();
         return view('auth.contact-form', compact('companies'));
     }
 

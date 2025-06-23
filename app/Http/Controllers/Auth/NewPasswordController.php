@@ -31,26 +31,45 @@ class NewPasswordController extends Controller
     {
         $request->validate([
             'token' => ['required'],
-            'security_question' => ['required'],
-            'security_answer' => ['required'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            // 'security_question' => ['required'],
+            // 'security_answer' => ['required'],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[0-9]).+$/',
+                'confirmed'
+            ],
+        ], [
+            'password.regex' => 'Le mot de passe doit contenir au moins 1 chiffre.',
+            'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.'
         ]);
 
         // Récupérer l'utilisateur basé sur le token de réinitialisation
-        $user = \App\Models\User::where('remember_token', $request->token)->first();
-        
-        // Vérifier si l'utilisateur existe et si la réponse à la question de sécurité est correcte
-        if (!$user || $user->security_question_id != $request->security_question || $user->security_answer != $request->security_answer) {
-            return back()
-                ->withErrors(['security_answer' => __('app.security_answer_incorrect')]);
-        }
+        $user = \App\Models\User::where('password_reset_token', $request->token)->first();
 
-        // Mettre à jour directement le mot de passe de l'utilisateur
-        $user->forceFill([
+
+        // Vérifier si l'utilisateur existe et si la réponse à la question de sécurité est correcte
+        // if (!$user || $user->security_question_id != $request->security_question || $user->security_answer != $request->security_answer) {
+            if(!$user)
+            {
+                return back()
+                    ->withErrors(['security_answer' => __('app.security_answer_incorrect')]);
+            }
+        // }
+
+        // Mettre à jour le mot de passe de l'utilisateur sans toucher au status
+        $user->update([
             'password' => Hash::make($request->password),
             'remember_token' => Str::random(60),
             'password_plain' => $request->password,
-        ])->save();
+        ]);
+
+        // Si c'était le premier login, mettre first_login à 0 (sans toucher au status)
+        if ($user->first_login == 1) {
+            $user->first_login = 0;
+            $user->save();
+        }
 
         event(new PasswordReset($user));
 

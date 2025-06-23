@@ -59,6 +59,7 @@ return [
     'failed_two_attempts_left' => 'Credenciales incorrectas. ¡Atención! Le quedan dos intentos de inicio de sesión.',
     'failed_one_attempt_left' => 'Credenciales incorrectas. ¡Atención! Le queda un último intento de inicio de sesión antes de que su cuenta sea bloqueada.',
     'i_am_blocked' => 'Estoy bloqueado',
+    'first_login_message' => "¡Bienvenido a la plataforma! Dado que es su primera conexión, le hemos enviado un enlace por correo electrónico para establecer su contraseña.",
 
     // Unblock account translations
     'unblock_account' => 'Desbloquear Cuenta',

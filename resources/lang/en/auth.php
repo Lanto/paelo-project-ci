@@ -62,6 +62,7 @@ return [
     "failed_two_attempts_left" => "Incorrect login or password. Attention! You have two chances left to log in.",
     "failed_one_attempt_left" => "Incorrect login or password. Attention! You have one last chance to log in and your account will be locked.",
     "i_am_blocked" => "I am blocked",
+    'first_login_message' => "Welcome to the platform! Since this is your first login, we have sent you a link by email to set your password.",
 
     // Unblock account translations
     'unblock_account' => 'Unblock Account',

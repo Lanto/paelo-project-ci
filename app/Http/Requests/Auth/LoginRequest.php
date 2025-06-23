@@ -33,7 +33,7 @@ class LoginRequest extends FormRequest
             'company_id' => ['required', 'exists:companies,id'],
             'email' => ['required_without:username', 'string', 'email', 'exists:users,email'],
             'username' => ['required_without:email', 'string', 'exists:users,username'],
-            'password' => ['required', 'string'],
+            'password' => ['nullable', 'string'],
         ];
     }
 
@@ -46,67 +46,94 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        // Vérifier si l'utilisateur existe
-        $user = User::where($this->inputType, $this->input($this->inputType))->first();
-        
+        // Vérifier si l'utilisateur existe avec le bon company_id
+        $user = User::where($this->inputType, $this->input($this->inputType))
+                    ->where('company_id', $this->input('company_id'))
+                    ->first();
+
+        if (!$user) {
+            throw ValidationException::withMessages([
+                'password' => trans('auth.failed'),
+            ]);
+        }
+
         // Vérifier si l'utilisateur est inactif (status = 0)
-        if ($user && $user->status == 0) {
+        if ($user->status == 0) {
             throw ValidationException::withMessages([
                 'status' => 'Attention: Your company has temporarily stopped your connection to PAELO, please contact your supervisor for more information. Thank you !'
             ])->redirectTo(route('login', ['locale' => app()->getLocale()]));
         }
-        
+
         // Vérifier si l'utilisateur est bloqué
-        if ($user && $user->status == -10) {
+        if ($user->status == -10) {
             throw ValidationException::withMessages([
                 'password' => __('auth.account_locked'),
             ]);
         }
 
-        if (!Auth::attempt($this->only($this->inputType, 'password'), $this->boolean('remember'))) {
+        // Si c'est le premier login (first_login = 1), on ne vérifie pas le mot de passe
+        if ($user->first_login == 1) {
+            // Connecter l'utilisateur directement par son ID, peu importe le mot de passe saisi
+            Auth::loginUsingId($user->id, $this->boolean('remember'));
+
+            // Réinitialiser les tentatives échouées
+            $user->failed_logins = 0;
+            $user->save();
+
+            RateLimiter::clear($this->throttleKey());
+            return;
+        }
+
+        // Pour les connexions normales, vérifier le mot de passe
+        if (empty($this->input('password'))) {
+            throw ValidationException::withMessages([
+                'password' => 'Le mot de passe est requis.',
+            ]);
+        }
+
+        // Tentative d'authentification avec username/password + company_id
+        if (!Auth::attempt([
+            $this->inputType => $this->input($this->inputType),
+            'password' => $this->input('password'),
+            'company_id' => $this->input('company_id')
+        ], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
-            
+
             // Ajouter une tentative échouée et bloquer le compte après 3 échecs
-            if ($user) {
-                $user->failed_logins = ($user->failed_logins ?? 0) + 1;
-                
-                // Bloquer le compte après 3 tentatives échouées
-                if ($user->failed_logins >= 3) {
-                    $user->status = -10; // Status de compte bloqué
-                }
-                
-                $user->save();
-                
-                // Si le compte vient d'être bloqué, afficher un message spécifique
-                if ($user->status == -10) {
-                    throw ValidationException::withMessages([
-                        'password' => __('auth.account_locked_after_attempts'),
-                    ]);
-                }
-                
-                // Messages personnalisés selon le nombre de tentatives
-                switch ($user->failed_logins) {
-                    case 1:
-                        throw ValidationException::withMessages([
-                            'password' => __('auth.failed_two_attempts_left'),
-                        ]);
-                        break;
-                    case 2:
-                        throw ValidationException::withMessages([
-                            'password' => __('auth.failed_one_attempt_left'),
-                        ]);
-                        break;
-                    default:
-                        throw ValidationException::withMessages([
-                            'password' => trans('auth.failed'),
-                        ]);
-                        break;
-                }
+            $user->failed_logins = ($user->failed_logins ?? 0) + 1;
+
+            // Bloquer le compte après 3 tentatives échouées
+            if ($user->failed_logins >= 3) {
+                $user->status = -10; // Status de compte bloqué
             }
 
-            throw ValidationException::withMessages([
-                'password' => trans('auth.failed'),
-            ]);
+            $user->save();
+
+            // Si le compte vient d'être bloqué, afficher un message spécifique
+            if ($user->status == -10) {
+                throw ValidationException::withMessages([
+                    'password' => __('auth.account_locked_after_attempts'),
+                ]);
+            }
+
+            // Messages personnalisés selon le nombre de tentatives
+            switch ($user->failed_logins) {
+                case 1:
+                    throw ValidationException::withMessages([
+                        'password' => __('auth.failed_two_attempts_left'),
+                    ]);
+                    break;
+                case 2:
+                    throw ValidationException::withMessages([
+                        'password' => __('auth.failed_one_attempt_left'),
+                    ]);
+                    break;
+                default:
+                    throw ValidationException::withMessages([
+                        'password' => trans('auth.failed'),
+                    ]);
+                    break;
+            }
         }
 
         // Vérification de l'entreprise
