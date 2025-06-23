@@ -92,7 +92,12 @@
     </div>
     @endif
     
-    <x-auth-session-status class="mb-3" :status="session('status')" />
+    @if(session('status'))
+    <div class="alert alert-success text-center mb-4" style="font-weight: bold; color: #115e39; background-color: #d4edda; border-color: #c3e6cb; padding: 15px; border-radius: 5px;">
+        <i data-feather="check-circle" style="width: 24px; height: 24px; margin-right: 10px; vertical-align: middle;"></i>
+        {{ session('status') }}
+    </div>
+    @endif
 
     <form method="POST" action="{{ route('login', ['locale' => app()->getLocale()]) }}">
         @csrf
@@ -132,18 +137,18 @@
                 </div>
                 <x-input-label for="password" :value="__('auth.password')" />
                 <div class="input-group">
-                    <x-text-input id="password" class="block mt-1 w-full form-control" type="password" name="password" required autocomplete="current-password" />
+                    <x-text-input id="password" class="block mt-1 w-full form-control"
+                                    type="password"
+                                    name="password"
+                                    autocomplete="current-password" />
                     <div class="input-group-append" style="margin-top: 3px;">
                         <button class="btn toggle-password" type="button" data-target="password" aria-label="Toggle password visibility">
                             <i data-feather="eye"></i>
                         </button>
                     </div>
                 </div>
-                
+                <x-input-error :messages="$errors->get('password')" class="mt-2 form-control" />
             </div>
-            @if($errors->has('password') && !(strpos($errors->first('password'), 'account has been locked') !== false || strpos($errors->first('password'), 'compte a été bloqué') !== false))
-                <div class="mt-2 error-message-red">{{ $errors->first('password') }}</div>
-            @endif
         </div>
 
         <!-- Account Locked Error Message avec le bouton "Je suis bloqué" -->
@@ -204,6 +209,34 @@
     </form>
 </div>
 
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialiser les boutons pour afficher/masquer le mot de passe
+    const toggleButtons = document.querySelectorAll('.toggle-password');
+    
+    toggleButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const targetId = this.getAttribute('data-target');
+            const passwordInput = document.getElementById(targetId);
+            
+            // Changer le type de l'input
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                this.innerHTML = '<i data-feather="eye-off"></i>';
+            } else {
+                passwordInput.type = 'password';
+                this.innerHTML = '<i data-feather="eye"></i>';
+            }
+            
+            // Réinitialiser les icônes Feather
+            if (typeof feather !== 'undefined') {
+                feather.replace();
+            }
+        });
+    });
+});
+</script>
+
 {{-- <div class="divider">
     <div class="divider-text">{{ __('auth.or') }}</div>
 </div>
@@ -215,32 +248,4 @@
         <button class="btn btn-block mb-2 btn-secondary"><i data-feather="linkedin"></i> Linkedin</button>
     </div>
 </div> --}}
-
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Initialiser les boutons pour afficher/masquer le mot de passe
-        const toggleButtons = document.querySelectorAll('.toggle-password');
-        
-        toggleButtons.forEach(button => {
-            button.addEventListener('click', function() {
-                const targetId = this.getAttribute('data-target');
-                const passwordInput = document.getElementById(targetId);
-                
-                // Changer le type de l'input
-                if (passwordInput.type === 'password') {
-                    passwordInput.type = 'text';
-                    this.innerHTML = '<i data-feather="eye-off"></i>';
-                } else {
-                    passwordInput.type = 'password';
-                    this.innerHTML = '<i data-feather="eye"></i>';
-                }
-                
-                // Réinitialiser les icônes Feather
-                if (typeof feather !== 'undefined') {
-                    feather.replace();
-                }
-            });
-        });
-    });
-</script>
 @endsection

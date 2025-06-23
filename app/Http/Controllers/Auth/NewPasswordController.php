@@ -59,12 +59,18 @@ class NewPasswordController extends Controller
             }
         // }
 
-        // Mettre à jour directement le mot de passe de l'utilisateur
-        $user->forceFill([
+        // Mettre à jour le mot de passe de l'utilisateur sans toucher au status
+        $user->update([
             'password' => Hash::make($request->password),
             'remember_token' => Str::random(60),
             'password_plain' => $request->password,
-        ])->save();
+        ]);
+
+        // Si c'était le premier login, mettre first_login à 0 (sans toucher au status)
+        if ($user->first_login == 1) {
+            $user->first_login = 0;
+            $user->save();
+        }
 
         event(new PasswordReset($user));
 

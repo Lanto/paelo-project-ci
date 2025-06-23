@@ -70,7 +70,8 @@ class User extends Authenticatable
         'capterra_review', 'capterra_review_date', 'security_question_id', 'security_answer',
         'last_login', 'is_adminreq', 'port_attach_id', 'adress', 'phone_number', 'position',
         'emergency_contact', 'emergency_phone_number', 'supervisor', 'last_login_at', 'last_login_ip',
-        'unblock_code', 'unblock_code_time', 'temporary_log', 'creator_id', 'authorizer', 'authorize_date', 'validator_id', 'validate_date'
+        'unblock_code', 'unblock_code_time', 'temporary_log', 'creator_id', 'authorizer', 'authorize_date', 'validator_id', 'validate_date',
+        'first_login'
     ];
 
     /**
