@@ -95,10 +95,10 @@
         <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
         <!-- Section 1: Security Questions -->
-        <div class="section mb-4">
-            <h4 class="mb-3">{{ __('Security Information') }}</h4>
+        {{-- <div class="section mb-4">
+            <h4 class="mb-3">{{ __('Security Information') }}</h4> --}}
 
-            <!-- Security Question -->
+            {{-- <!-- Security Question -->
             <div class="form-group position-relative has-icon-left mb-4">
                 <div class="position-relative">
                     <div class="form-control-icon">
@@ -119,9 +119,9 @@
                     <input type="hidden" name="security_question" value="{{ $user->security_question_id }}">
                     <x-input-error :messages="$errors->get('security_question')" class="mt-2" />
                 </div>
-            </div>
+            </div> --}}
 
-            <!-- Security Answer -->
+            {{-- <!-- Security Answer -->
             <div class="form-group position-relative has-icon-left mb-4">
                 <div class="position-relative">
                     <div class="form-control-icon">
@@ -133,8 +133,8 @@
                 @if($errors->has('security_answer'))
                     <div class="text-danger" data-validation-error="security_answer">{{ $errors->first('security_answer') }}</div>
                 @endif
-            </div>
-        </div>
+            </div> --}}
+        {{-- </div> --}}
 
         <!-- Section 2: Password Reset -->
         <div class="section">
@@ -149,12 +149,7 @@
                     <x-input-label for="password" :value="__('Password')" />
                     <x-text-input id="password" class="block mt-1 w-full form-control {{ $errors->has('password') ? 'is-invalid' : '' }}" type="password" name="password" required autocomplete="new-password" minlength="8" onkeyup="checkPasswordValidation()" />
                     <i class="password-toggle" data-feather="eye" onclick="togglePassword('password')"></i>
-                    <div id="password-requirements" class="form-text">
-                        <small class="text-muted">
-                            <i class="fas fa-info-circle"></i> 
-                            Le mot de passe doit contenir au moins 8 caractères et au moins 1 chiffre.
-                        </small>
-                    </div>
+                   
                     <div id="password-length-error" class="invalid-feedback" style="display: none;">
                         <strong>Le mot de passe doit contenir au moins 8 caractères.</strong>
                     </div>

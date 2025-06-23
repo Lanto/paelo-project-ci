@@ -205,7 +205,7 @@
                                                                             {{ __('menus.' . $category->code)}}
                                                                         </a>
                                                                         @else
-                                                                        <a href="#" class="dropdown-item department-training-link" data-category-id="{{ $category->id }}">
+                                                                        <a href="#" class="dropdown-item group-training-link" data-category-id="{{ $category->id }}">
                                                                             {{ __('menus.' . $category->code)}}
                                                                         </a>
                                                                         @endif
@@ -287,7 +287,7 @@
                                                                             {{ __('menus.' . $category->code)}}
                                                                         </a>
                                                                         @else
-                                                                        <a href="#" class="dropdown-item department-training-link" data-category-id="{{ $category->id }}">
+                                                                        <a href="#" class="dropdown-item employer-training-link" data-category-id="{{ $category->id }}">
                                                                             {{ __('menus.' . $category->code)}}
                                                                         </a>
                                                                         @endif
@@ -413,7 +413,7 @@
                                                                             {{ __('menus.' . $category->code)}}
                                                                         </a>
                                                                         @else
-                                                                        <a href="#" class="dropdown-item department-training-link" data-category-id="{{ $category->id }}">
+                                                                        <a href="#" class="dropdown-item filters-training-link" data-category-id="{{ $category->id }}">
                                                                             {{ __('menus.' . $category->code)}}
                                                                         </a>
                                                                         @endif
@@ -978,6 +978,99 @@ document.addEventListener('DOMContentLoaded', function() {
                 .replace('DEPARTMENT_ID_PLACEHOLDER', departmentId)
                 .replace('CATEGORY_ID_PLACEHOLDER', categoryId);
             
+            // Rediriger vers la page
+            window.location.href = url;
+        });
+    });
+    
+    // Gérer les clics sur les liens de formation par groupe d'utilisateurs
+    const groupTrainingLinks = document.querySelectorAll('.group-training-link');
+    groupTrainingLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Récupérer l'ID du groupe sélectionné
+            const groupSelect = document.getElementById('group');
+            const groupId = groupSelect ? groupSelect.value : null;
+            
+            if (!groupId) {
+                alert('{{ __("app.please_select_group") }}');
+                return;
+            }
+            
+            // Récupérer l'ID de la catégorie depuis l'attribut data
+            const categoryId = this.getAttribute('data-category-id');
+            
+            // Construire l'URL
+            const url = `{{ route('user-training.create-user-group', [app()->getLocale(), 'GROUP_ID_PLACEHOLDER', 'CATEGORY_ID_PLACEHOLDER']) }}`
+                .replace('GROUP_ID_PLACEHOLDER', groupId)
+                .replace('CATEGORY_ID_PLACEHOLDER', categoryId);
+            
+            // Rediriger vers la page
+            window.location.href = url;
+        });
+    });
+
+    // Gérer les clics sur les liens de formation par employeur
+    const employerTrainingLinks = document.querySelectorAll('.employer-training-link');
+    employerTrainingLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+            
+            // Récupérer l'ID de l'employeur sélectionné
+            const employerSelect = document.getElementById('employer');
+            const employerId = employerSelect ? employerSelect.value : null;
+            
+            if (!employerId) {
+                alert('{{ __("app.please_select_employer") }}');
+                return;
+            }
+            
+            // Récupérer l'ID de la catégorie depuis l'attribut data
+            const categoryId = this.getAttribute('data-category-id');
+            
+            // Construire l'URL
+            const url = `{{ route('user-training.create-employer-group', [app()->getLocale(), 'EMPLOYER_ID_PLACEHOLDER', 'CATEGORY_ID_PLACEHOLDER']) }}`
+                .replace('EMPLOYER_ID_PLACEHOLDER', employerId)
+                .replace('CATEGORY_ID_PLACEHOLDER', categoryId);
+            
+            // Rediriger vers la page
+            window.location.href = url;
+        });
+    });
+
+    // Gérer les clics sur les liens de formation par filtres avancés
+    const filtersTrainingLinks = document.querySelectorAll('.filters-training-link');
+    filtersTrainingLinks.forEach(link => {
+        link.addEventListener('click', function(e) {
+            e.preventDefault();
+
+            // Récupérer les valeurs des filtres
+            const departmentId = document.getElementById('filterDepartment').value;
+            const subdepartmentId = document.getElementById('filterSubdepartment').value;
+            const locationId = document.getElementById('filterLocation').value;
+            const employerId = document.getElementById('filterEmployer').value;
+
+            if (!departmentId && !subdepartmentId && !locationId && !employerId) {
+                alert('{{ __("app.please_select_first") }}');
+                return;
+            }
+
+            // Récupérer l'ID de la catégorie depuis l'attribut data
+            const categoryId = this.getAttribute('data-category-id');
+
+            // Construire l'URL avec les filtres en query string
+            let url = `{{ route('user-training.create-filters-group', [app()->getLocale(), 'CATEGORY_ID_PLACEHOLDER']) }}`
+                .replace('CATEGORY_ID_PLACEHOLDER', categoryId);
+
+            const params = new URLSearchParams();
+            if (departmentId) params.append('department_id', departmentId);
+            if (subdepartmentId) params.append('subdepartment_id', subdepartmentId);
+            if (locationId) params.append('location_id', locationId);
+            if (employerId) params.append('employer_id', employerId);
+
+            url += '?' + params.toString();
+
             // Rediriger vers la page
             window.location.href = url;
         });

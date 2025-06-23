@@ -229,6 +229,18 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.add-result');
         Route::post('/remove-result', [UserTrainingController::class, 'remove_result'])
             ->name('user-training.remove-result');
+        Route::get('/create-user-group/{group_id}/{category_id}', [UserTrainingController::class, 'create_user_group'])
+            ->name('user-training.create-user-group');
+        Route::post('/store-user-group', [UserTrainingController::class, 'store_user_group'])
+            ->name('user-training.store-user-group');
+        Route::get('/create-employer-group/{employer_id}/{category_id}', [UserTrainingController::class, 'create_employer_group'])
+            ->name('user-training.create-employer-group');
+        Route::post('/store-employer-group', [UserTrainingController::class, 'store_employer_group'])
+            ->name('user-training.store-employer-group');
+        Route::get('/create-filters-group/{category_id}', [UserTrainingController::class, 'create_filters_group'])
+            ->name('user-training.create-filters-group');
+        Route::post('/store-filters-group', [UserTrainingController::class, 'store_filters_group'])
+            ->name('user-training.store-filters-group');
     });
 
     Route::prefix('user-form')->group(function ()

@@ -29,10 +29,11 @@ class NewPasswordController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        
         $request->validate([
             'token' => ['required'],
-            'security_question' => ['required'],
-            'security_answer' => ['required'],
+            // 'security_question' => ['required'],
+            // 'security_answer' => ['required'],
             'password' => [
                 'required',
                 'string',
@@ -46,13 +47,17 @@ class NewPasswordController extends Controller
         ]);
 
         // Récupérer l'utilisateur basé sur le token de réinitialisation
-        $user = \App\Models\User::where('remember_token', $request->token)->first();
+        $user = \App\Models\User::where('password_reset_token', $request->token)->first();
+       
         
         // Vérifier si l'utilisateur existe et si la réponse à la question de sécurité est correcte
-        if (!$user || $user->security_question_id != $request->security_question || $user->security_answer != $request->security_answer) {
-            return back()
-                ->withErrors(['security_answer' => __('app.security_answer_incorrect')]);
-        }
+        // if (!$user || $user->security_question_id != $request->security_question || $user->security_answer != $request->security_answer) {
+            if(!$user)
+            {
+                return back()
+                    ->withErrors(['security_answer' => __('app.security_answer_incorrect')]);
+            }
+        // }
 
         // Mettre à jour directement le mot de passe de l'utilisateur
         $user->forceFill([

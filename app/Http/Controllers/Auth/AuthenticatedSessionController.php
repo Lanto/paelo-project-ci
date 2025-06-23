@@ -22,8 +22,8 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(): View
     {
-        // Récupérer toutes les entreprises depuis la base de données
-        $Companies = Company::all();
+        // Récupérer toutes les entreprises depuis la base de données triées par ordre alphabétique
+        $Companies = Company::orderBy('name')->get();
 
         // Récupérer toutes les langues
         $langs = Langs::all();
