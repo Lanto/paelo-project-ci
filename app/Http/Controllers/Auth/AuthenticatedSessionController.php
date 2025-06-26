@@ -14,9 +14,6 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
 use App\Models\User;
 use Illuminate\Support\Facades\Lang;
-use Illuminate\Support\Str;
-use App\Mail\PasswordResetMail;
-use Illuminate\Support\Facades\Mail;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -25,8 +22,8 @@ class AuthenticatedSessionController extends Controller
      */
     public function create(): View
     {
-        // Récupérer toutes les entreprises depuis la base de données triées par ordre alphabétique
-        $Companies = Company::orderBy('name')->get();
+        // Récupérer toutes les entreprises depuis la base de données
+        $Companies = Company::all();
 
         // Récupérer toutes les langues
         $langs = Langs::all();
@@ -59,37 +56,16 @@ class AuthenticatedSessionController extends Controller
     {
         $request->authenticate();
 
-        $user = $request->user();
-
-        // Vérification du premier login
-        if ($user->first_login == 1) {
-            // Générer un token de réinitialisation
-            $user->password_reset_token = Str::random(60);
-            $user->save();
-
-            // Envoi du mail de réinitialisation
-            Mail::to($user->email)->send(new PasswordResetMail($user));
-
-            // Déconnexion de l'utilisateur
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-
-            // Message d'information
-            return redirect()->route('login', ['locale' => app()->getLocale()])
-                ->with('status', __("auth.first_login_message"));
-        }
-
         $request->session()->regenerate();
 
-        $user->update([
+        $request->user()->update([
             'last_login_at' => Carbon::now()->toDateTimeString(),
             'last_login_ip' => $request->getClientIp()
         ]);
         
         // App::setlocale(Auth::user()->lang);
         
-        if ($user->supervisor == 'Administrator') {
+        if (Auth::user()->supervisor == 'Administrator') {
             return redirect(route('admin.dashboard', ['locale' => App::currentLocale()]));
         }
         return redirect()->intended(route('admin.dashboard', ['locale' => App::currentLocale()], absolute: false));

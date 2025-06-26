@@ -59,7 +59,7 @@
 
     th,
     td {
-        padding: 12px 16px;
+        padding: 12px 0px;
         border: 1px solid #e9ecef;
         text-align: left;
         font-size: 0.9rem;
@@ -204,15 +204,21 @@
                             <th class="sticky-search-button">{{ __('users.first_name') }}</th>
                             <th class="sticky-search-button">{{ __('users.last_name') }}</th>
                             <th>{{ __('users.username') }}</th>
-                            <th>{{ __('users.date_of_birth') }}</th>
-                            <th>{{ __('users.place_of_birth') }}</th>
+                            @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                <th>{{ __('users.date_of_birth') }}</th>
+                                <th>{{ __('users.place_of_birth') }}</th>
+                            @endif
                             <th>{{ __('users.person_id') }}</th>
                             <th>{{ __('users.role') }}</th>
                             <th>{{ __('users.job') }}</th>
-                            <th>{{ __('users.corporate_e_mail') }}</th>
-                            <th>{{ __('users.personal_e_mail') }}</th>
+                            @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                <th>{{ __('users.corporate_e_mail') }}</th>
+                                <th>{{ __('users.personal_e_mail') }}</th>
+                            @endif
                             <th>{{ __('users.language') }}</th>
-                            <th>{{ __('users.sex') }}</th>
+                            @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                <th>{{ __('users.sex') }}</th>
+                            @endif
                             <th>{{ __('users.start_date') }}</th>
                             <th>{{ __('users.stop_date') }}</th>
                             <th>{{ __('users.department') }}</th>
@@ -236,15 +242,21 @@
                             <th class="sticky-search-button"><input type="text" class="form-control" placeholder="{{ __('users.first_name') }}"></th>
                             <th class="sticky-search-button"><input type="text" class="form-control" placeholder="{{ __('users.last_name') }}"></th>
                             <th><input type="text" class="form-control" placeholder="{{ __('users.username') }}"></th>
-                            <th><input type="text" class="form-control" placeholder="{{ __('users.date_of_birth') }}"></th>
-                            <th><input type="text" class="form-control" placeholder="{{ __('users.place_of_birth') }}"></th>
+                            @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                <th><input type="text" class="form-control" placeholder="{{ __('users.date_of_birth') }}"></th>
+                                <th><input type="text" class="form-control" placeholder="{{ __('users.place_of_birth') }}"></th>
+                            @endif
                             <th><input type="text" class="form-control" placeholder="{{ __('users.person_id') }}"></th>
                             <th><input type="text" class="form-control" placeholder="{{ __('users.role') }}"></th>
                             <th><input type="text" class="form-control" placeholder="{{ __('users.job') }}"></th>
-                            <th><input type="text" class="form-control" placeholder="{{ __('users.corporate_e_mail') }}"></th>
-                            <th><input type="text" class="form-control" placeholder="{{ __('users.personal_e_mail') }}"></th>
+                            @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                <th><input type="text" class="form-control" placeholder="{{ __('users.corporate_e_mail') }}"></th>
+                                <th><input type="text" class="form-control" placeholder="{{ __('users.personal_e_mail') }}"></th>
+                            @endif
                             <th><input type="text" class="form-control" placeholder="{{ __('users.language') }}"></th>
-                            <th><input type="text" class="form-control" placeholder="{{ __('users.sex') }}"></th>
+                            @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                <th><input type="text" class="form-control" placeholder="{{ __('users.sex') }}"></th>
+                            @endif
                             <th><input type="text" class="form-control" placeholder="{{ __('users.start_date') }}"></th>
                             <th><input type="text" class="form-control" placeholder="{{ __('users.stop_date') }}"></th>
                             <th><input type="text" class="form-control" placeholder="{{ __('users.department') }}"></th>
@@ -354,15 +366,21 @@
                             <td class="sticky-search-button">{{ $user->fname }}</td>
                             <td class="sticky-search-button">{{ $user->lname }}</td>
                             <td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->username }}</a></td>
-                            <td>{{ $user->dateofbirth }}</td>
-                            <td>{{ optional($user->place_of_birth)->name }}</td>
+                            @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                <td>{{ $user->dateofbirth }}</td>
+                                <td>{{ optional($user->place_of_birth)->name }}</td>
+                            @endif
                             <td>{{ $user->person_id }}</td>
                             <td>{{ optional(optional($user->role_user)->role)->name }}</td>
                             <td>{{ optional($user->work)->name }}</td>
-                            <td>{{ $user->email }}</td>
-                            <td>{{ $user->email2 }}</td>
+                            @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                <td>{{ $user->email }}</td>
+                                <td>{{ $user->email2 }}</td>
+                            @endif
                             <td>{{ $user->lang == 1 || $user->lang == "en" ? 'English' : ($user->lang == 2 || $user->lang == "es" ? 'Espagnol' : ($user->lang == 3 || $user->lang == "fr" ? 'Francais' : ($user->lang == 4 || $user->lang == "pt" ? 'Portugais' : $user->lang))) }}</td>
-                            <td>{{ $user->sex == 0 ? 'Male' : ($user->sex == 1 ? 'Female' : $user->sex) }}</td>
+                            @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                <td>{{ $user->sex == 0 ? 'Male' : ($user->sex == 1 ? 'Female' : $user->sex) }}</td>
+                            @endif
                             <td>{{ $user->datestart }}</td>
                             <td>{{ $user->datestop }}</td>
                             <td>{{ optional(($user->department))->name }}</td>
@@ -388,7 +406,7 @@
                                 @endif
                             </td>
                             {{-- <td><span class="badge {{ in_array($user->status, [1,2,3]) ? 'bg-success' : ($user->status == -10 ? 'bg-danger' : 'bg-warning') }}">{{ in_array($user->status, [1,2,3]) ? 'Active' : ($user->status == -10 ? 'Blocked' : 'Inactive') }}</span></td> --}}
-                            <td><span class="badge {{ $user->status == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->status == 1 ? 'Yes' : 'No' }}</span></td>
+                            <td><span class="badge {{ in_array($user->status, [1,2,3]) ? 'bg-success' : 'bg-danger' }}">{{ in_array($user->status, [1,3]) ? 'Active' : 'Inactive' }}</span></td>
                             <td>{{ $user->last_login_at }}</td>
                             <td>{{ $user->id }}</td>
                         </tr>

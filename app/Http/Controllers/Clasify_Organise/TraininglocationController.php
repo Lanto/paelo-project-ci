@@ -12,7 +12,7 @@ class TraininglocationController extends Controller
      */
     public function index()
     {
-        $training_locations = TrainingLocation::where('company_id',auth()->user()->company_id)->get();
+        $training_locations = TrainingLocation::all();
         return view('management.clasify_and_organise.traininglocation', compact('training_locations'));
     }
 

@@ -119,7 +119,7 @@
                         {{ __('app.see_all_trainings') }}
                     </a>
                     @endif
-                    @if (empty($group_company_id) || $company->group_company_id == $group_company_id)
+                    @if (!$group_company_id)
                     <a href="{{ route('training.index.group.company', [$locale, $company->group_company_id]) }}" class="ms-3 btn btn-warning">
                         {{ __('app.see_trainings_of_other_companies_in_my_group') }}
                     </a>

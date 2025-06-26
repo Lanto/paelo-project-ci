@@ -21,7 +21,7 @@ class PasswordResetLinkController extends Controller
      */
     public function create(): View
     {
-        $companies = Company::orderBy('name')->get();
+        $companies = Company::all();
         return view('auth.forgot-password', compact('companies'));
     }
 

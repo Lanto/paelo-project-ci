@@ -13,7 +13,7 @@ class TeamController extends Controller
      */
     public function index()
     {
-        $teams = Team::where('company_id',auth()->user()->company_id)->get();
+        $teams = Team::all();
         return view('management.clasify_and_organise.team', compact('teams'));
     }
 

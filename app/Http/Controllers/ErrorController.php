@@ -12,7 +12,6 @@ class ErrorController extends Controller
     {
         parent::__construct($request);
     }
-
     public function forbidden()
     {
         $data = ["user" => Auth::user()];

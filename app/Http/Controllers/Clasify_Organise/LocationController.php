@@ -12,7 +12,7 @@ class LocationController extends Controller
      */
     public function index()
     {
-        $locations = location::where('company_id',auth()->user()->company_id)->get();
+        $locations = location::all();
         return view('management.clasify_and_organise.location', compact('locations'));
     }
 

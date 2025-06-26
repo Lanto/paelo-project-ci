@@ -495,7 +495,7 @@
     });
 </script>
 
-@if ($task->answer_type == 6)
+@if ($task->answer_type == 6 && count($task->answers_random))
 <script type="text/javascript">
     $("div#data-path-col").css("opacity", "0%");
     $("div#data-path-row").css("border", "solid 1px #aaa");

@@ -13,7 +13,7 @@ class PortOfRegistryController extends Controller
      */
     public function index()
     {
-        $portofregistrys = PortOfRegistry::where('company_id',auth()->user()->company_id)->get();
+        $portofregistrys = PortOfRegistry::all();
         return view('management.clasify_and_organise.portofregistry', compact('portofregistrys'));
     }
 

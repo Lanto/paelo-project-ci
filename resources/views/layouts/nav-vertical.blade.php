@@ -1,23 +1,30 @@
 @php
-    $menus_left = $menus['menus_left'];
-    $menus_top = $menus['menus_top'];
-    $menus_icon = $menus['menus_icon'];
-    $menus_active = $menus['menus_active'];
+$menus_left = $menus['menus_left'];
+$menus_top = $menus['menus_top'];
+$menus_icon = $menus['menus_icon'];
+$menus_active = $menus['menus_active'];
 @endphp
 <!-- Sidebar Start -->
 <style>
     .index {
         z-index: 1001;
     }
+
     .btn-link-block {
         display: block;
         text-decoration: none;
     }
+
     .btn-link-bloc:hover {
         transform: none;
     }
+
     aside.left-sidebar ul#sidebarnav li.sidebar-item {
         width: auto;
+    }
+
+    .menu-item-multiline {
+        white-space: pre-line;
     }
 </style>
 <aside class="left-sidebar with-vertical">
@@ -27,8 +34,8 @@
     <div>
         <div class="brand-logo d-flex align-items-center">
             <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap logo-img">
-                <img src="{{ url('assets/images/logos/dark-logo.svg') }}" alt="Logo" class="dark-logo" width="100px"/>
-                <img src="{{ url('/assets/images/logos/light-logo.svg') }}" alt="Logo" class="light-logo" width="100px"/>
+                <img src="{{ url('assets/images/logos/dark-logo.svg') }}" alt="Logo" class="dark-logo" width="100px" />
+                <img src="{{ url('/assets/images/logos/light-logo.svg') }}" alt="Logo" class="light-logo" width="100px" />
             </a>
         </div>
 
@@ -59,7 +66,7 @@
                                     {{ __('menus.my_profile') }}
                                 </a>
                                 <div class="dropdown-divider"></div>
-                            
+
                                 <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('users.viewQr', [$locale, $user->id]) }}">
                                     <iconify-icon icon="solar:qr-code-linear" class="fs-5 text-primary"></iconify-icon>
                                     {{ __('menus.my_qr_code') }}
@@ -82,48 +89,48 @@
                 </li>
                 <!-- User Profile-->
                 @foreach ($menus_left as $key_level1 => $val_level1)
-                    <li class="nav-small-cap btn btn-link btn-link-block" data-bs-toggle="collapse" data-bs-target="#{{ $key_level1 }}">
-                        <iconify-icon icon="solar:menu-dots-linear" class="mini-icon"></iconify-icon>
-                        <span class="hide-menu">{{ __("menus.".$key_level1) }}</span>
-                    </li>
-                    @if (is_string($val_level1))
-                        <li class="sidebar-item collapse" id="{{ $key_level1 }}">
-                            <a href="{{ $val_level1 }}" class="sidebar-link">
-                                <iconify-icon icon="{{ $menus_icon[$key_level1] }}"></iconify-icon>
-                                <span class="hide-menu">{{ __("menus.".$key_level1) }}</span>
+                <li class="nav-small-cap btn btn-link btn-link-block" data-bs-toggle="collapse" data-bs-target="#{{ $key_level1 }}">
+                    <iconify-icon icon="solar:menu-dots-linear" class="mini-icon"></iconify-icon>
+                    <span class="hide-menu">{{ __("menus.".$key_level1) }}</span>
+                </li>
+                @if (is_string($val_level1))
+                <li class="sidebar-item collapse" id="{{ $key_level1 }}">
+                    <a href="{{ $val_level1 }}" class="sidebar-link">
+                        <iconify-icon icon="{{ $menus_icon[$key_level1] }}"></iconify-icon>
+                        <span class="hide-menu menu-item-multiline">{{ __("menus.".$key_level1) }}</span>
+                    </a>
+                </li>
+                @else
+                @foreach ($val_level1 as $key_level2 => $val_level2)
+                @if (is_string($val_level2))
+                <li class="sidebar-item collapse" id="{{ $key_level1 }}">
+                    <a class="sidebar-link " href="{{ $val_level2 }}">
+                        <iconify-icon icon="{{ $menus_icon[$key_level1.$key_level2] }}"></iconify-icon>
+                        <span class="hide-menu menu-item-multiline">{{ __("menus.".$key_level2) }}</span>
+                    </a>
+                </li>
+                @else
+                <li class="sidebar-item collapse" id="{{ $key_level1 }}">
+                    <a class="sidebar-link has-arrow" href="javascript:void(0)" aria-expanded="false">
+                        <iconify-icon icon="{{ $menus_icon[$key_level1.$key_level2] }}"></iconify-icon>
+                        <span class="hide-menu menu-item-multiline">{{ __("menus.".$key_level2) }}</span>
+                    </a>
+                    <ul aria-expanded="false" class="collapse first-level">
+                        @foreach ($val_level2 as $key_level3 => $val_level3)
+                        @if (is_string($val_level3))
+                        <li class="sidebar-item">
+                            <a class="sidebar-link" href="{{ $val_level3 }}">
+                                <iconify-icon icon="{{ $menus_icon[$key_level1.$key_level2.$key_level3] }}"></iconify-icon>
+                                <span class="hide-menu menu-item-multiline">{{ __("menus.".$key_level3) }}</span>
                             </a>
                         </li>
-                    @else
-                        @foreach ($val_level1 as $key_level2 => $val_level2)
-                            @if (is_string($val_level2))
-                                <li class="sidebar-item collapse" id="{{ $key_level1 }}">
-                                    <a class="sidebar-link" href="{{ $val_level2 }}">
-                                        <iconify-icon icon="{{ $menus_icon[$key_level1.$key_level2] }}"></iconify-icon>
-                                        <span class="hide-menu">{{ __("menus.".$key_level2) }}</span>
-                                    </a>
-                                </li>
-                            @else
-                                <li class="sidebar-item collapse" id="{{ $key_level1 }}">
-                                    <a class="sidebar-link has-arrow" href="javascript:void(0)" aria-expanded="false">
-                                        <iconify-icon icon="{{ $menus_icon[$key_level1.$key_level2] }}"></iconify-icon>
-                                        <span class="hide-menu">{{ __("menus.".$key_level2) }}</span>
-                                    </a>
-                                    <ul aria-expanded="false" class="collapse first-level">
-                                        @foreach ($val_level2 as $key_level3 => $val_level3)
-                                            @if (is_string($val_level3))
-                                                <li class="sidebar-item">
-                                                    <a class="sidebar-link" href="{{ $val_level3 }}">
-                                                        <iconify-icon icon="{{ $menus_icon[$key_level1.$key_level2.$key_level3] }}"></iconify-icon>
-                                                        <span class="hide-menu">{{ __("menus.".$key_level3) }}</span>
-                                                    </a>
-                                                </li>
-                                            @endif
-                                        @endforeach
-                                    </ul>
-                                </li>
-                            @endif
+                        @endif
                         @endforeach
-                    @endif
+                    </ul>
+                </li>
+                @endif
+                @endforeach
+                @endif
                 @endforeach
             </ul>
         </nav>
@@ -131,9 +138,9 @@
         <div class="sidebar-footer hide-menu">
             <!-- item-->
             @if (optional(optional($user->role_user)->role)->name == 'Administrator')
-                <a href="{{ route('permission.index', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="Settings"><iconify-icon icon="solar:settings-linear"></iconify-icon></a>
+            <a href="{{ route('permission.index', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="Settings"><iconify-icon icon="solar:settings-linear"></iconify-icon></a>
             @else
-                <a href="{{ route('profile.edit', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="Settings"><iconify-icon icon="solar:user-linear"></iconify-icon></a>
+            <a href="{{ route('profile.edit', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="Settings"><iconify-icon icon="solar:user-linear"></iconify-icon></a>
             @endif
             <!-- item-->
             <a href="{{ route('other.info', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('menus.info') }}"><iconify-icon icon="solar:info-circle-line-duotone"></iconify-icon></a>
@@ -144,7 +151,7 @@
 </aside>
 
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
+    document.addEventListener("DOMContentLoaded", function() {
         let activeItem = document.querySelector(".sidebar-item .active");
         if (activeItem) {
             let parent = activeItem.closest(".collapse");

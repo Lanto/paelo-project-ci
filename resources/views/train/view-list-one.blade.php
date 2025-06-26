@@ -30,6 +30,8 @@
             $track_record = $track_records[$module->id][$task->id];
             $is_completed = $status_modules[$module->id]['completed'];
             $completed_date = $status_modules[$module->id]['date'];
+            $user_training_module = $user_training_modules[$module->id] ?? false;
+            $score = $user_training_module ? $user_training_module->score : 0;
             @endphp
             <tr>
                 <td>{{ $task->id }}</td>
@@ -37,12 +39,18 @@
                 <td rowspan="{{ count($tasks[$module->id]) }}">
                     {{ $module->name }}
                     @if ($is_completed)
-                    <div class="text-primary">
-                        {{ __('app.completed') }}
-                    </div>
-                    <div class="text-primary">
-                        {{ $completed_date }}
-                    </div>
+                        @if ($score >= 80)
+                            <div class="text-primary">
+                                {{ __('app.completed') }}
+                            </div>
+                            <div class="text-primary">
+                                @if ($module->type == 'Exam') ({{ $score }}%) @endif {{ $completed_date }}
+                            </div>
+                        @else
+                            <div class="text-danger">
+                                @if ($module->type == 'Exam') ({{ $score }}%) @endif {{ $completed_date }}
+                            </div>
+                        @endif
                     @endif
                 </td>
                 @endif

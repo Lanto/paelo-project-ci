@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\Company;
 
 class Department extends Model
 {
@@ -26,14 +25,4 @@ class Department extends Model
     {
         return $this->hasMany(Training::class, 'department_id', 'id')->orderBy('name');
     }
-      /**
-     * Get the company
-     * 
-     * @return Company Object
-     */
-    public function company(): HasOne
-    {
-        return $this->hasOne(Company::class, 'id', 'company_id')->withDefault();
-    }
-
 }

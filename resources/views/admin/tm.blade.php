@@ -1,5 +1,6 @@
 @extends('layouts.app-bo')
 
+
 @section('title', __('other.dashboard'))
 
 @section('content')
@@ -42,39 +43,41 @@
                 </div>
             </div>
         </div>
-        <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
-            <div class="card w-100 position-relative overflow-hidden">
-                <div class="card-body">
-                    <div class="d-flex align-items-end justify-content-between">
-                        <div>
-                            <h4 class="card-title">{{$presentiels}}</h4>
-                            <p class="card-subtitle"><a href="{{ route('presentiel.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                    {{ __('menus.assign_presentiel') }}
+        @if(auth()->user()->role_user->role->id != 6)
+            <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
+                <div class="card w-100 position-relative overflow-hidden">
+                    <div class="card-body">
+                        <div class="d-flex align-items-end justify-content-between">
+                            <div>
+                                <h4 class="card-title">{{$presentiels}}</h4>
+                                <p class="card-subtitle"><a href="{{ route('presentiel.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                        {{ __('menus.assign_presentiel') }}
+
+                                    </a></p>
+                                <p class="card-subtitle"></p>
+                            </div>
+                            <span class="text-success fw-normal">{{ ($presentiels*1)/100 }} %</span>
+                        </div>
+                    </div>
+                    <div id="widgest-chart-3"></div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
+                <div class="card w-100 position-relative overflow-hidden">
+                    <div class="card-body p-4">
+                        <div class="mb-7 pb-8">
+                            <h4 class="card-title mt-1">{{ $training_demandes}}</h4>
+                            <p class="card-subtitle"><a href="{{ route('training-demand.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                    {{ __('app.training_requests') }}
 
                                 </a></p>
-                            <p class="card-subtitle"></p>
                         </div>
-                        <span class="text-success fw-normal">{{ ($presentiels*1)/100 }} %</span>
+                        <span class="text-success fw-normal">{{ ($training_demandes*1)/100 }} %</span>
+                        <div id="widgest-chart-4" class="ms-n2"></div>
                     </div>
                 </div>
-                <div id="widgest-chart-3"></div>
             </div>
-        </div>
-        <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
-            <div class="card w-100 position-relative overflow-hidden">
-                <div class="card-body p-4">
-                    <div class="mb-7 pb-8">
-                        <h4 class="card-title mt-1">{{ $training_demandes}}</h4>
-                        <p class="card-subtitle"><a href="{{ route('training-demand.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                {{ __('app.training_requests') }}
-
-                            </a></p>
-                    </div>
-                    <span class="text-success fw-normal">{{ ($training_demandes*1)/100 }} %</span>
-                    <div id="widgest-chart-4" class="ms-n2"></div>
-                </div>
-            </div>
-        </div>
+        @endif
         <div class="col-12">
             <div class="card">
                 <div class="card-body p-4">
@@ -100,40 +103,42 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-4 d-flex align-items-stretch">
-                            <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
-                                <div class="card-body">
-                                    <div id="widgest-chart-6"></div>
-                                    <div class="d-flex align-items-end justify-content-between mt-7">
-                                        <div>
-                                            <p class="card-subtitle"><a href="{{ route('training-report.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                                    {{ __('app.training_reports') }}
+                        @if(auth()->user()->role_user->role->id != 6)
+                            <div class="col-md-4 d-flex align-items-stretch">
+                                <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
+                                    <div class="card-body">
+                                        <div id="widgest-chart-6"></div>
+                                        <div class="d-flex align-items-end justify-content-between mt-7">
+                                            <div>
+                                                <p class="card-subtitle"><a href="{{ route('training-report.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                                        {{ __('app.training_reports') }}
 
-                                                </a></p>
-                                            <h4 class="mb-0 fw-semibold">{{ $training_reports }}</h4>
+                                                    </a></p>
+                                                <h4 class="mb-0 fw-semibold">{{ $training_reports }}</h4>
+                                            </div>
+                                            <span class="text-success fw-normal">{{ ($training_reports*1)/100 }} %</span>
                                         </div>
-                                        <span class="text-success fw-normal">{{ ($training_reports*1)/100 }} %</span>
                                     </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="col-md-4 d-flex align-items-stretch">
-                            <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
-                                <div class="card-body">
-                                    <div id="current-years"></div>
-                                    <div class="d-flex align-items-end justify-content-between mt-7">
-                                        <div>
-                                            <p class="card-subtitle"><a href="{{ route('users.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                                    {{ __('app.user') }}
+                            <div class="col-md-4 d-flex align-items-stretch">
+                                <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
+                                    <div class="card-body">
+                                        <div id="current-years"></div>
+                                        <div class="d-flex align-items-end justify-content-between mt-7">
+                                            <div>
+                                                <p class="card-subtitle"><a href="{{ route('users.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                                        {{ __('app.user') }}
 
-                                                </a></p>
-                                            <h4 class="mb-0 fw-semibold">{{ $users }}</h4>
+                                                    </a></p>
+                                                <h4 class="mb-0 fw-semibold">{{ $users }}</h4>
+                                            </div>
+                                            <span class="text-success fw-normal">{{ ($users*1)/100 }} %</span>
                                         </div>
-                                        <span class="text-success fw-normal">{{ ($users*1)/100 }} %</span>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        @endif
                     </div>
                 </div>
             </div>

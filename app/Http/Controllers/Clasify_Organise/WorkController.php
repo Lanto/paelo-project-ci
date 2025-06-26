@@ -12,7 +12,7 @@ class WorkController extends Controller
      */
     public function index()
     {
-        $works = Work::where('company_id',auth()->user()->company_id)->get();
+        $works = Work::all();
         return view('management.clasify_and_organise.work', compact('works'));
     }
 

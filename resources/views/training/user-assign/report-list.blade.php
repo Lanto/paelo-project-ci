@@ -21,11 +21,9 @@
             <table class="{{ $setting->table_class }}">
                 <thead class="{{ $setting->table_thead_class }}">
                     <tr>
-                        <th class="table-reference">#</th>
                         <th class="table-actions">{{ __("app.actions") }}</th>
                         <th>{{ __("app.completed") }}</th>
                         <th>{{ __("app.name") }}</th>
-                        <th class="table-reference">#</th>
                     </tr>
                 </thead>
                 <tbody class="{{ $setting->table_tbody_class }}">
@@ -38,7 +36,6 @@
                     $message_warning = '';
                     @endphp
                     <tr>
-                        <td class="table-reference">{{ $user_report->id }}</td>
                         <td class="table-actions">
                             <a href="{{ route('user-report.view', [$locale, $user_report->id]) }}" class="text-primary edit">
                                 <i class="ti ti-eye fs-5"></i>
@@ -58,7 +55,6 @@
                         </td>
                         <td>{{ $user_report->completed_date }}</td>
                         <td>{{ $user_report->report->name }}</td>
-                        <td class="table-reference">{{ $user_report->id }}</td>
                     </tr>
                     @endforeach
                 </tbody>

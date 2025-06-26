@@ -111,6 +111,7 @@ $randomBackground = session('background_image');
       max-width: 75%;
       /* Taille réduite pour les petits écrans */
       height: auto;
+      padding-top: 25px;
     }
   }
 
@@ -120,6 +121,8 @@ $randomBackground = session('background_image');
       max-width: 100%;
       /* Taille légèrement ajustée pour les tablettes */
       height: auto;
+      padding-top: 25px;
+      
     }
   }
 
@@ -129,6 +132,7 @@ $randomBackground = session('background_image');
       max-width: 100%;
       /* Taille adaptée pour les grands écrans */
       height: auto;
+      padding-top: 25px;
     }
   }
 </style>
@@ -210,7 +214,7 @@ $randomBackground = session('background_image');
         <div class="col-md-12">
           <div class="card">
             <div class="card-body">
-              <div class="brand-logo d-flex justify-content-center text-center">
+              <div class="brand-logo d-flex justify-content-center text-center"><br><br><br>
                 <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap logo-img">
                   <img
                     src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
@@ -224,7 +228,7 @@ $randomBackground = session('background_image');
               </div>
 
               <br><br><br><br>
-              <div class="hstack justify-content-between py-1">
+              <!--   <div class="hstack justify-content-between py-1">
                 <h5 class="mb-0 fw-medium text-center">
                   <span data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial">
                     <div class="p-1">
@@ -246,12 +250,13 @@ $randomBackground = session('background_image');
                       </a>
                     </div>
                   </span>
-                </h5>
+                </h5> 
                 <div class="hstack gap-9">
                   <i class="ti ti-book text-warning fs-13 h1 flex-shrink-0"></i>
                   <h2 class="mb-0 fw-medium fs-13 hstack align-items-start"></h2>
                 </div>
-              </div>
+              </div>-->
+             
             </div>
           </div>
         </div>
@@ -523,9 +528,9 @@ $randomBackground = session('background_image');
       </div>
       <div class="modal-body">
         <p class="text-center" style="color:black;font-size:20px;">{{ $mdp }}</p>
-          <div class="text-center">
-            <img src="{{ $qrCode }}" alt="QR Code">
-          </div>
+        <div class="text-center">
+          <img src="{{ $qrCode }}" alt="QR Code">
+        </div>
         <p class="text-center" style="color:black;font-size:20px;">{{ $mdp2 }}</p>
       </div>
       <div class="modal-footer">

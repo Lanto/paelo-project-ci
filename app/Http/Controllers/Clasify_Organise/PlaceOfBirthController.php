@@ -12,7 +12,7 @@ class PlaceOfBirthController extends Controller
      */
     public function index()
     {
-        $placeofbirths = PlaceOfBirth::where('company_id',auth()->user()->company_id)->get();
+        $placeofbirths = PlaceOfBirth::all();
         return view('management.clasify_and_organise.placeofbirth', compact('placeofbirths'));
     }
 

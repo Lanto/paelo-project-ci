@@ -12,7 +12,7 @@ class EmployeCategoryController extends Controller
      */
     public function index()
     {
-        $employecategorys = EmployeCategory::where('company_id',auth()->user()->company_id)->get();
+        $employecategorys = EmployeCategory::all();
         return view('management.clasify_and_organise.employecategory', compact('employecategorys'));
     }
 

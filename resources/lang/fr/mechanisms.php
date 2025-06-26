@@ -14,7 +14,7 @@ return [
             'delete' => 'Une erreur s\'est produite lors de la suppression du mécanisme',
         ],
         'confirm' => [
-            'delete' => 'Êtes-vous sûr de vouloir supprimer ce mécanisme ?',
+            'delete' => 'Voulez-vous vraiment supprimer ce mécanisme ?',
         ],
     ],
     'form' => [
@@ -30,5 +30,5 @@ return [
     'mechanism_management' => 'Gestion des mécanismes',
     'edit_mechanism' => 'Modifier le mécanisme',
     'create_mechanism' => 'Créer un mécanisme',
-    'items' => 'mécanismes',
+    'items' => 'Mécanismes',
 ];

@@ -1,11 +1,11 @@
 @php
-    $menus_top = $menus['menus_top'];
-    $menus_icon = $menus['menus_icon'];
-    $array_icons_only = array('info', 'paelo_upd', 'logout');
+$menus_top = $menus['menus_top'];
+$menus_icon = $menus['menus_icon'];
+$array_icons_only = array('info', 'paelo_upd', 'logout');
 @endphp
 <!--  Header Start -->
 <header class="topbar">
-  
+
   <div class="with-vertical">
     <!-- ---------------------------------- -->
     <!-- Start Vertical Layout Header -->
@@ -20,7 +20,15 @@
       </ul>
 
       <div class="d-block d-lg-none py-4 py-xl-0">
-        <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" height="35px"/>
+        <img
+                src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
+                alt="Logo"
+                class="dark-logo " height="35px" />
+              <img
+                src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
+                alt="Logo"
+                class="light-logo " height="35px" />
+       <!-- <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" height="35px" /> -->
       </div>
       <ul class="navbar-nav navbar-toggler p-0 border-0">
         <li class="nav-item nav-icon-hover-bg dark rounded-circle d-flex">
@@ -57,16 +65,16 @@
               </a>
             </li>
             @foreach ($array_icons_only as $val)
-              @if (array_key_exists($val, $menus_top) && $val != 'logout')
-                <li class="nav-item nav-icon-hover-bg dark rounded-circle">
-                  <a href="{{ $menus_top[$val] }}" class="nav-link rounded-circle" title="{{ __('menus.'.$val) }}">
-                    <iconify-icon icon="{{ $menus_icon[$val] }}" class="fs-6"></iconify-icon>
-                  </a>
-                </li>
-              @endif
+            @if (array_key_exists($val, $menus_top) && $val != 'logout')
+            <li class="nav-item nav-icon-hover-bg dark rounded-circle">
+              <a href="{{ $menus_top[$val] }}" class="nav-link rounded-circle" title="{{ __('menus.'.$val) }}">
+                <iconify-icon icon="{{ $menus_icon[$val] }}" class="fs-6"></iconify-icon>
+              </a>
+            </li>
+            @endif
             @endforeach
 
-            
+
             <!-- ------------------------------- -->
             <!-- start language Dropdown -->
             <!-- ------------------------------- -->
@@ -77,12 +85,12 @@
               <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
                 <div class="message-body">
                   @foreach ($langs as $lang)
-                    <a href="{{ url('/'.$lang->code.$uri) }}" class="d-flex align-items-center gap-2 py-3 px-4 dropdown-item">
-                      <div class="position-relative">
-                        <img src="{{ url('assets/images/flag/icon-flag-'.$lang->code.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
-                      </div>
-                      <p class="mb-0 fs-3">{{ __($lang->name) }}</p>
-                    </a>
+                  <a href="{{ url('/'.$lang->code.$uri) }}" class="d-flex align-items-center gap-2 py-3 px-4 dropdown-item">
+                    <div class="position-relative">
+                      <img src="{{ url('assets/images/flag/icon-flag-'.$lang->code.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
+                    </div>
+                    <p class="mb-0 fs-3">{{ __($lang->name) }}</p>
+                  </a>
                   @endforeach
                 </div>
               </div>
@@ -116,19 +124,19 @@
                     </div>
                   </div>
                   @if (Auth::user()->status != 3)
-                    <div class="message-body">
-                      @foreach ($menus_top as $key => $val)
-                        @if (!in_array($key, $array_icons_only))
-                        <a href="{{ $val }}" class="py-8 px-7 mt-8 d-flex align-items-center">
-                          <span class="d-flex align-items-center justify-content-center bg-info-subtle rounded p-6 fs-7 text-info">
-                            <iconify-icon icon="$menus_icon[$key]"></iconify-icon>
-                          </span>
-                          <div class="w-75 d-inline-block v-middle ps-3">
-                            <h6 class="mb-1 fs-3 lh-base">{{ __("menus.".$key) }}</h6>
-                            <span class="fs-2 d-block text-body-secondary">{{ __("menus.user_account") }}</span>
-                          </div>
-                        </a>
-                      @endif
+                  <div class="message-body">
+                    @foreach ($menus_top as $key => $val)
+                    @if (!in_array($key, $array_icons_only))
+                    <a href="{{ $val }}" class="py-8 px-7 mt-8 d-flex align-items-center">
+                      <span class="d-flex align-items-center justify-content-center bg-info-subtle rounded p-6 fs-7 text-info">
+                        <iconify-icon icon="$menus_icon[$key]"></iconify-icon>
+                      </span>
+                      <div class="w-75 d-inline-block v-middle ps-3">
+                        <h6 class="mb-1 fs-3 lh-base">{{ __("menus.".$key) }}</h6>
+                        <span class="fs-2 d-block text-body-secondary">{{ __("menus.user_account") }}</span>
+                      </div>
+                    </a>
+                    @endif
                     @endforeach
                     <a href="{{route('users.showChangeSecurityQuestion',[$locale, 'id' => Auth::user()->id])}}" class="py-8 px-7 mt-8 d-flex align-items-center">
                       <span class="d-flex align-items-center justify-content-center bg-info-subtle rounded p-6 fs-7 text-info">
@@ -183,7 +191,7 @@
           <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
         </div>
         <div class="offcanvas-body pt-0" data-simplebar style="height: calc(100vh - 80px)">
-          
+
         </div>
       </nav>
     </div>
@@ -197,10 +205,19 @@
           </a>
         </li>
         <li class="nav-item d-none d-xl-flex align-items-center">
-            <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap nav-link">
-              <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" height="50px"/>
-            </a>
-          </li>
+          <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap nav-link">
+           <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" height="50px" style="padding-right: 30px;" />
+           <img
+                src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
+                alt="Logo"
+                class="dark-logo " height="50px" />
+              <img
+                src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
+                alt="Logo"
+                class="light-logo " height="50x" />
+           
+          </a>
+        </li>
       </ul>
       <ul class="navbar-nav navbar-toggler p-0 border-0">
         <li class="nav-item nav-icon-hover-bg dark rounded-circle d-flex">
@@ -232,13 +249,13 @@
             </li>
 
             @foreach ($array_icons_only as $val)
-              @if (array_key_exists($val, $menus_top) && $val != 'logout')
-                <li class="nav-item nav-icon-hover-bg dark rounded-circle">
-                  <a href="{{ $menus_top[$val] }}" class="nav-link rounded-circle" title="{{ __('menus.'.$val) }}">
-                    <iconify-icon icon="{{ $menus_icon[$val] }}" class="fs-6"></iconify-icon>
-                  </a>
-                </li>
-              @endif
+            @if (array_key_exists($val, $menus_top) && $val != 'logout')
+            <li class="nav-item nav-icon-hover-bg dark rounded-circle">
+              <a href="{{ $menus_top[$val] }}" class="nav-link rounded-circle" title="{{ __('menus.'.$val) }}">
+                <iconify-icon icon="{{ $menus_icon[$val] }}" class="fs-6"></iconify-icon>
+              </a>
+            </li>
+            @endif
             @endforeach
             <!-- ------------------------------- -->
             <!-- start language Dropdown -->
@@ -250,12 +267,12 @@
               <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
                 <div class="message-body">
                   @foreach ($langs as $lang)
-                    <a href="{{ url('/'.$lang->code.$uri) }}" class="d-flex align-items-center gap-2 py-3 px-4 dropdown-item">
-                      <div class="position-relative">
-                        <img src="{{ url('assets/images/flag/icon-flag-'.$lang->code.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
-                      </div>
-                      <p class="mb-0 fs-3">{{ __($lang->name) }}</p>
-                    </a>
+                  <a href="{{ url('/'.$lang->code.$uri) }}" class="d-flex align-items-center gap-2 py-3 px-4 dropdown-item">
+                    <div class="position-relative">
+                      <img src="{{ url('assets/images/flag/icon-flag-'.$lang->code.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
+                    </div>
+                    <p class="mb-0 fs-3">{{ __($lang->name) }}</p>
+                  </a>
                   @endforeach
                 </div>
               </div>
@@ -290,20 +307,20 @@
                   </div>
                   <div class="message-body">
                     @foreach ($menus_top as $key => $val)
-                      @if (!in_array($key, $array_icons_only))
-                        <a href="{{ $val }}" class="py-8 px-7 mt-8 d-flex align-items-center">
-                          <span class="d-flex align-items-center justify-content-center bg-info-subtle rounded p-6 fs-7 text-info">
-                            <iconify-icon icon="$menus_icon[$key]"></iconify-icon>
-                          </span>
-                          <div class="w-75 d-inline-block v-middle ps-3">
-                            <h6 class="mb-1 fs-3 lh-base">{{ __("menus.".$key) }}</h6>
-                            <span class="fs-2 d-block text-body-secondary">{{ __("menus.user_account") }}</span>
-                          </div>
-                        </a>
-                      @endif
+                    @if (!in_array($key, $array_icons_only))
+                    <a href="{{ $val }}" class="py-8 px-7 mt-8 d-flex align-items-center">
+                      <span class="d-flex align-items-center justify-content-center bg-info-subtle rounded p-6 fs-7 text-info">
+                        <iconify-icon icon="$menus_icon[$key]"></iconify-icon>
+                      </span>
+                      <div class="w-75 d-inline-block v-middle ps-3">
+                        <h6 class="mb-1 fs-3 lh-base">{{ __("menus.".$key) }}</h6>
+                        <span class="fs-2 d-block text-body-secondary">{{ __("menus.user_account") }}</span>
+                      </div>
+                    </a>
+                    @endif
                     @endforeach
                   </div>
-                
+
                   <div class="d-grid py-4 px-7 pt-8">
                     <a href="{{ $menus_top['logout'] }}" class="btn btn-info">{{ __("menus.logout") }}</a>
                   </div>

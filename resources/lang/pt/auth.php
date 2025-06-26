@@ -59,7 +59,6 @@ return [
     'failed_two_attempts_left' => 'Credenciais incorretas. Atenção! Você tem duas tentativas de login restantes.',
     'failed_one_attempt_left' => 'Credenciais incorretas. Atenção! Você tem uma última tentativa de login antes que sua conta seja bloqueada.',
     'i_am_blocked' => 'Estou bloqueado',
-    'first_login_message' => "Bem-vindo à plataforma! Como esta é sua primeira conexão, enviamos um link por email para definir sua senha.",
 
     // Unblock account translations
     'unblock_account' => 'Desbloquear Conta',

@@ -626,7 +626,7 @@ class TrainingController extends Controller
                 {
                     $module = $task['module'];
                     $task = $task['task'];
-                    $this->create_track_record($user_training, $module, $task);
+                    TrackRecord::create_track_record($user_training, $module, $task);
                 }
 
                 if ($user_training->progress != 100)
@@ -642,45 +642,6 @@ class TrainingController extends Controller
         {
             $this->not_found();
         }
-    }
-
-    /**
-     * create_track_record
-     */
-    protected function create_track_record($user_training, $module, $task)
-    {
-        $track_record = new TrackRecord();
-        $track_record->user_training_id = $user_training->id;
-        $track_record->module_id = $module->id;
-        $track_record->module_order = $module->pivot->order;
-        $track_record->module_name = $module->name;
-        $track_record->task_id = $task->id;
-        $track_record->task_order = $task->order;
-        $track_record->task_title = $task->title;
-        $track_record->task_data_path = $task->data_path;
-        $track_record->data_type = $task->data_type;
-        $track_record->trainee = 0;
-        $track_record->instructor = 0;
-        $track_record->supervisor = 0;
-        $track_record->question = $task->question;
-        $track_record->answer_type = $task->answer_type;
-        $track_record->answer_points = -1;
-        $track_record->task_duration = $task->duration;
-        $track_record->save();
-
-        foreach ($task->answers as $answer)
-        {
-            $track_record_answer = new TrackRecordAnswer();
-            $track_record_answer->track_record_id = $track_record->id;
-            $track_record_answer->answer = $answer->answer;
-            $track_record_answer->correct = $answer->correct;
-            $track_record_answer->feedback = $answer->feedback;
-            $track_record_answer->filename = $answer->filename;
-            $track_record_answer->filepath = $answer->filepath;
-            $track_record_answer->save();
-        }
-
-        return $track_record;
     }
 
     /**

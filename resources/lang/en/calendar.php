@@ -16,6 +16,6 @@ return [
     "trainings" => "Trainings",
     "reset" => "Reset",
     "filter" => "Filter",
-    "edit_the_training" => "Edit the training",
-    "register_participant" => "Register a participant",
+    "edit_the_training" => "Edit the Training",
+    "register_participant" => "Register a Participant",
 ];

@@ -70,8 +70,7 @@ class User extends Authenticatable
         'capterra_review', 'capterra_review_date', 'security_question_id', 'security_answer',
         'last_login', 'is_adminreq', 'port_attach_id', 'adress', 'phone_number', 'position',
         'emergency_contact', 'emergency_phone_number', 'supervisor', 'last_login_at', 'last_login_ip',
-        'unblock_code', 'unblock_code_time', 'temporary_log', 'creator_id', 'authorizer', 'authorize_date', 'validator_id', 'validate_date',
-        'first_login'
+        'unblock_code', 'unblock_code_time', 'temporary_log', 'creator_id', 'authorizer', 'authorize_date', 'validator_id', 'validate_date'
     ];
 
     /**
@@ -180,16 +179,6 @@ class User extends Authenticatable
     public function role_user(): HasOne
     {
         return $this->hasOne(UsersRoles::class, 'user_id', 'id')->withDefault();
-    }
-
-    /**
-     * Get the roles
-     * 
-     * @return Role Object
-     */
-    public function roles()
-    {
-        return $this->belongsToMany(Role::class, 'users_roles', 'user_id', 'role_id');
     }
 
     /**
@@ -554,5 +543,21 @@ class User extends Authenticatable
     
         $this->password_plain = $password;
         $this->password = hash('sha256', $password);
+    }
+
+    /**
+     * Find the user instance for the given credentials.
+     * This method is used by Laravel's authentication system.
+     *
+     * @param string $username
+     * @return \Illuminate\Database\Eloquent\Model|null
+     */
+    public function findForPassport($username)
+    {
+        // Cette méthode sera appelée par Laravel, mais nous gérons l'authentification
+        // avec company_id dans le LoginRequest, donc nous retournons simplement l'utilisateur
+        return $this->where('username', $username)
+                    ->orWhere('email', $username)
+                    ->first();
     }
 }

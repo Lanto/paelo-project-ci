@@ -17,7 +17,16 @@ class PasswordController extends Controller
     {
         $validated = $request->validateWithBag('updatePassword', [
             'current_password' => ['required', 'current_password'],
-            'password' => ['required', Password::defaults(), 'confirmed'],
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[0-9]).+$/',
+                'confirmed'
+            ],
+        ], [
+            'password.regex' => 'Le mot de passe doit contenir au moins 1 chiffre.',
+            'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.'
         ]);
 
         $request->user()->update([

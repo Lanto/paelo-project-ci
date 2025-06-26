@@ -19,7 +19,7 @@ class LibraryVideoHistoryController extends Controller
 
         // Initialiser la requête avec les relations
         $query = LibraryVideoHistory::with(['video', 'user']);
-         
+
         // Appliquer les filtres si des paramètres sont fournis
         if ($request->filled('video_name')) {
             $query->whereHas('video', function ($q) use ($request) {

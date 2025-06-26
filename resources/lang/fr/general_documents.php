@@ -2,24 +2,24 @@
 
 return [
     // Menu
-    'menu_title' => 'Documents Généraux',
-    'name' => 'Documents Généraux',
-    'list_documents' => 'Liste des Documents Généraux',
-    'list_establishments' => 'Liste des Établissements',
-    'list_approved_documents' => 'Liste des Documents Approuvés',
+    'menu_title' => 'Documents généraux',
+    'name' => 'Documents généraux',
+    'list_documents' => 'Liste des documents généraux',
+    'list_establishments' => 'Liste des établissements',
+    'list_approved_documents' => 'Liste des documents approuvés',
 
     // Index
-    'create_document' => 'Créer un Document',
-    'document_name' => 'Nom du Document',
+    'create_document' => 'Créer un document',
+    'document_name' => 'Nom du document',
     'actions' => 'Actions',
     'edit' => 'Modifier',
     'delete' => 'Supprimer',
-    'back_to_menu' => 'Retour au Menu',
+    'back_to_menu' => 'Retour au menu',
 
     // Create/Edit Form
-    'create_title' => 'Créer un Document',
-    'edit_title' => 'Modifier le Document',
-    'name_required' => 'Le nom est obligatoire',
+    'create_title' => 'Créer un document',
+    'edit_title' => 'Modifier le document',
+    'name_required' => 'Le nom est requis',
     'save' => 'Enregistrer',
     'cancel' => 'Annuler',
 

@@ -21,7 +21,6 @@
             <table class="{{ $setting->table_class }}">
                 <thead class="{{ $setting->table_thead_class }}">
                     <tr>
-                        <th class="table-reference">#</th>
                         <th class="table-actions">{{ __("app.actions") }}</th>
                         <th>{{ __("app.attestation") }}</th>
                         <th>{{ __("app.certification") }}</th>
@@ -49,7 +48,6 @@
                         <th>{{ __("app.s") }}</th>
                         <th>{{ __("app.tasks") }}</th>
                         @endif
-                        <th class="table-reference">#</th>
                     </tr>
                 </thead>
                 <tbody class="{{ $setting->table_tbody_class }}">
@@ -77,7 +75,6 @@
                     foreach ($user_training->training->modules as $module) $count_tasks += count($module->tasks);
                     @endphp
                     <tr {!! $style_color !!}>
-                        <td class="table-reference">{{ $user_training->id }}</td>
                         <td class="table-actions">
                             <a href="{{ route('user-training.view', [$locale, $user_training->id]) }}" class="text-primary view" data-bs-toggle="tooltip" title="{{ __('app.view') }}">
                                 <i class="ti ti-eye fs-5"></i>
@@ -167,7 +164,6 @@
                         <td>{{ 0 }}</td>
                         <td>{{ $count_tasks }}</td>
                         @endif
-                        <td class="table-reference">{{ $user_training->id }}</td>
                     </tr>
                     @endforeach
                 </tbody>

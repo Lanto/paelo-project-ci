@@ -3,7 +3,7 @@
 return [
     'table' => [
         'id' => 'MCH',
-        'type' => 'Mechanism type',
+        'type' => 'Mechanism Type',
         'icon' => 'Icon',
     ],
     'message' => [
@@ -14,12 +14,12 @@ return [
             'delete' => 'An error occurred when deleting the mechanism',
         ],
         'confirm' => [
-            'delete' => 'Are you sure you want to do away with this mechanism?',
+            'delete' => 'Do you really want to remove this mechanism?',
         ],
     ],
     'form' => [
         'label' => [
-            'type' => 'Mechanism type',
+            'type' => 'Mechanism Type',
             'icon' => 'Icon',
         ],
         'button' => [
@@ -27,8 +27,8 @@ return [
             'cancel' => 'Cancel',
         ]
     ],
-    'mechanism_management' => 'Mechanism management',
-    'edit_mechanism' => 'Modify the mechanism',
-    'create_mechanism' => 'Create a mechanism',
-    'items' => 'mechanisms',
+    'mechanism_management' => 'Mechanism Management',
+    'edit_mechanism' => 'Modify the Mechanism',
+    'create_mechanism' => 'Create a Mechanism',
+    'items' => 'Mechanisms',
 ];

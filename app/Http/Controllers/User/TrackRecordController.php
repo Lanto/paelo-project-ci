@@ -126,7 +126,7 @@ class TrackRecordController extends Controller
                     $track_record->last_stop_date = $track_record->last_stop ? date("Y-m-d", $track_record->last_stop) : '';
                 }
                 $status_modules[$module_id]['completed'] = $completed;
-                $status_modules[$module_id]['date'] = $completed ? date("Y-m-d", $timestamp) : false;
+                $status_modules[$module_id]['date'] = date("Y-m-d", $timestamp);
                 $status_modules[$module_id]['type'] = $track_record->module->type;
             }
             $tasks_total = count($user_training->track_records);
@@ -156,6 +156,12 @@ class TrackRecordController extends Controller
                 }
             }
 
+            $user_training_modules = [];
+            foreach ($user_training->user_training_modules as $user_training_module)
+            {
+                $user_training_modules[$user_training_module->module->id] = $user_training_module;
+            }
+            
             $data['type_modules'] = $type_modules;
             $data['tasks'] = $tasks;
             $data['track_records'] = $track_records;
@@ -163,6 +169,7 @@ class TrackRecordController extends Controller
             $data['completed_training'] = $completed_training;
             $data['theory_completed'] = $theory_completed;
             $data['blink_exam_module_id'] = $blink_exam_module_id;
+            $data['user_training_modules'] = $user_training_modules;
             
             $documents_training = $this->unserialize($user_training->training->documents);
             $documents_user_training = $this->unserialize($user_training->documents);
@@ -209,7 +216,8 @@ class TrackRecordController extends Controller
         }
         else
         {
-            return redirect()->route('track-record.view', [$locale, $track_record->user_training->id]);
+            return redirect()->route('track-record.review', [$locale, $track_record->user_training->id, $track_record->module->id]);
+            // return redirect()->route('track-record.view', [$locale, $track_record->user_training->id]);
         }
     }
 
@@ -591,8 +599,9 @@ class TrackRecordController extends Controller
                 Session::put('answer', 'OK');
             }
 
-            if ($track_record->task->question && $track_record->module->type != 'Exam')
+            if (count($track_record->task->answers) && $track_record->module->type != 'Exam')
             {
+                return redirect()->route('track-record.exam', [$locale, $track_record_id])->with('success', __('message.successfully_registered'));
                 /*
                 if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam')
                 {
@@ -603,7 +612,6 @@ class TrackRecordController extends Controller
                     return redirect()->route('track-record.exam', [$locale, $track_record_id])->with('success', __('message.successfully_registered'));
                 }
                 */
-                return redirect()->route('track-record.next-get', [$locale, $track_record_id])->with('success', __('message.successfully_registered'));
             }
             else
             {
@@ -763,6 +771,8 @@ class TrackRecordController extends Controller
             }
             else
             {
+                return redirect()->route('track-record.review', [$locale, $track_record->user_training->id, $track_record->module->id])->with('success', __('message.successfully_registered'));
+                /*
                 if ($track_record->module->type == 'Exam')
                 {
                     return redirect()->route('track-record.review', [$locale, $track_record->user_training->id, $track_record->module->id])->with('success', __('message.successfully_registered'));
@@ -771,6 +781,7 @@ class TrackRecordController extends Controller
                 {
                     return redirect()->route('track-record.view', [$locale, $track_record->user_training->id])->with('success', __('message.successfully_registered'));
                 }
+                */
             }
         }
         else 
@@ -800,8 +811,8 @@ class TrackRecordController extends Controller
 
         $track_records = TrackRecord::where('user_training_id', $user_training_id)
                                 ->where('module_id', $module_id)
-                                ->where('question', '!=', '')
-                                ->whereNotNull('question')
+                                // ->where('question', '!=', '')
+                                // ->whereNotNull('question')
                                 ->orderBy('task_order', 'asc')
                                 ->get();
         if (count($track_records)) 
@@ -883,6 +894,45 @@ class TrackRecordController extends Controller
         {
             $this->not_found();
         }
+    }
+
+    /**
+     * create_track_record
+     */
+    public static function create_track_record($user_training, $module, $task)
+    {
+        $track_record = new TrackRecord();
+        $track_record->user_training_id = $user_training->id;
+        $track_record->module_id = $module->id;
+        $track_record->module_order = $module->pivot->order;
+        $track_record->module_name = $module->name;
+        $track_record->task_id = $task->id;
+        $track_record->task_order = $task->order;
+        $track_record->task_title = $task->title;
+        $track_record->task_data_path = $task->data_path;
+        $track_record->data_type = $task->data_type;
+        $track_record->trainee = 0;
+        $track_record->instructor = 0;
+        $track_record->supervisor = 0;
+        $track_record->question = $task->question;
+        $track_record->answer_type = $task->answer_type;
+        $track_record->answer_points = -1;
+        $track_record->task_duration = $task->duration;
+        $track_record->save();
+
+        foreach ($task->answers as $answer)
+        {
+            $track_record_answer = new TrackRecordAnswer();
+            $track_record_answer->track_record_id = $track_record->id;
+            $track_record_answer->answer = $answer->answer;
+            $track_record_answer->correct = $answer->correct;
+            $track_record_answer->feedback = $answer->feedback;
+            $track_record_answer->filename = $answer->filename;
+            $track_record_answer->filepath = $answer->filepath;
+            $track_record_answer->save();
+        }
+
+        return $track_record;
     }
 
     public function validateModule(string $locale, int $module_id, int $user_training_id)

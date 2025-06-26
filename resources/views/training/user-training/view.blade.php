@@ -223,23 +223,10 @@
                                 @if ($category_id == 1)
                                 <td>
                                     @if ($user_training_module->completion_date)
-                                        @if ($user_training_module->score >= 80)
-                                            <i class="ti ti-star fs-5 text-primary"></i> 
-                                            <span class="text-primary">
-                                            @if ($module->type == 'Exam')
-                                                ({{ $user_training_module->score }}) 
-                                            @endif
-                                            {{ $user_training_module->completion_date }}
-                                            </span>
-                                        @else
-                                            <i class="ti ti-x fs-5 text-danger"></i>
-                                            <span class="text-danger">
-                                            @if ($module->type == 'Exam')
-                                                ({{ $user_training_module->score }}) 
-                                            @endif
-                                            {{ $user_training_module->completion_date }}
-                                            </span>
+                                        @if ($module->type == 'Exam')
+                                            ({{ $user_training_module->score }}) 
                                         @endif
+                                        {{ $user_training_module->completion_date }}
                                     @endif
                                 </td>
                                 @endif
@@ -269,11 +256,9 @@
                                 <td>{{ count($module->tasks) }}</td>
                                 @if ($category_id == 1)
                                 <td class="table-actions">
-                                    @if (!$user_training_module->completion_date || $user_training_module->score < 80)
-                                        <a href="{{ route('user-training.add-result-module', [$locale, $user_training_module->id]) }}" class="text-primary view">
-                                            <i class="ti ti-star fs-5"></i>
-                                        </a>
-                                    @endif
+                                    <a href="#" class="text-primary view">
+                                        <i class="ti ti-star fs-5"></i>
+                                    </a>
                                 </td>
                                 @endif
                             </tr>

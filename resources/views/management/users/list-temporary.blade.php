@@ -73,10 +73,14 @@
                             <th>{{ __('users.first_name') }}</th>
                             <th>{{ __('users.last_name') }}</th>
                             <th>{{ __('users.username') }}</th>
+                            @if(auth()->user()->role_user->role_id != 5)
                             <th>{{ __('users.date_of_birth') }}</th>
+                            @endif
                             <th>{{ __('users.work_name') }}</th>
+                            @if(auth()->user()->role_user->role_id != 5)
                             <th>{{ __('users.corporate_e_mail') }}</th>
                             <th>{{ __('users.personal_e_mail') }}</th>
+                            @endif
                             <th>{{ __('users.language') }}</th>
                             <th>{{ __('users.start_date') }}</th>
                             <th>{{ __('users.stop_date') }}</th>
@@ -101,10 +105,14 @@
                             <th><input type="text" class="form-control" placeholder="{{ __('users.first_name') }}"></th>
                             <th><input type="text" class="form-control" placeholder="{{ __('users.last_name') }}"></th>
                             <th><input type="text" class="form-control" placeholder="{{ __('users.username') }}"></th>
+                            @if(auth()->user()->role_user->role_id != 5)
                             <th><input type="date" class="form-control" placeholder="{{ __('users.date_of_birth') }}"></th>
+                            @endif
                             <th><input type="text" class="form-control" placeholder="{{ __('users.work_name') }}"></th>
+                            @if(auth()->user()->role_user->role_id != 5)
                             <th><input type="email" class="form-control" placeholder="{{ __('users.corporate_e_mail') }}"></th>
                             <th><input type="email" class="form-control" placeholder="{{ __('users.personal_e_mail') }}"></th>
+                            @endif
                             <th>
                                 <select class="form-control">
                                     <option value="">{{ __('users.language') }}</option>
@@ -167,10 +175,14 @@
                             <td>{{ $user->fname }}</td>
                             <td>{{ $user->lname }}</td>
                             <td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->username }}</a></td>
+                            @if(auth()->user()->role_user->role_id != 5)
                             <td>{{ $user->dateofbirth }}</td>
+                            @endif
                             <td>{{ optional($user->work)->name }}</td>
+                            @if(auth()->user()->role_user->role_id != 5)
                             <td>{{ $user->email }}</td>
                             <td>{{ $user->email2 }}</td>
+                            @endif
                             <td>{{ $user->lang == 1 || $user->lang == "en" ? __('app.language_english') : ($user->lang == 2 || $user->lang == "es" ? __('app.language_spanish') : ($user->lang == 3 || $user->lang == "fr" ? __('app.language_french') : ($user->lang == 4 || $user->lang == "pt" ? __('app.language_portuguese') : $user->lang))) }}</td>
                             <td>{{ $user->datestart }}</td>
                             <td>{{ $user->datestop }}</td>

@@ -46,7 +46,7 @@ class VideoLibraryController extends Controller
         // Construction de la requête pour récupérer les vidéos filtrées
         // Début de la requête pour les vidéos
         $query = LibraryVideo::query();
-        $query->where('company_id', auth()->user()->company_id);
+
         // Filtre par nom de vidéo
         if ($request->filled('videoName')) {
             // Recherche par nom de vidéo avec un LIKE pour la correspondance partielle
@@ -64,8 +64,6 @@ class VideoLibraryController extends Controller
             // Vérifie si le job est sélectionné et applique le filtre par 'work_id'
             $query->where('work_id', $request->job);
         }
-
-
 
         // Filtre par date de création
         if ($request->filled('creationDate')) {
@@ -117,9 +115,7 @@ class VideoLibraryController extends Controller
 
     public function list($locale, $category_id)
     {
-        $libraryVideos = LibraryVideo::orderBy('display_order', 'asc')
-        ->where('company_id', auth()->user()->company_id)
-        ->get();
+        $libraryVideos = LibraryVideo::orderBy('display_order', 'asc')->get();
         $video = $libraryVideos->pluck('id');
         $departments = Department::where('company_id', $this->company->id)->get();
         $works = Work::all();

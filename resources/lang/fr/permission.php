@@ -3,14 +3,14 @@
 // lang/en/permission.php
 
 return [
-    "permission" => "Permission",
+    "permission" => "Autorisation",
     "role" => "Rôle",
     "menu" => "Menu",
-    "route" => "Route",
-    "update" => "Mettre à jour",
+    "route" => "Itinéraire",
+    "update" => "Mise à jour",
     "name" => "Nom",
     "position" => "Position",
-    "number" => "Numéro",
+    "number" => "Nombre",
     "level1" => "Niveau 1",
     "level2" => "Niveau 2",
     "level3" => "Niveau 3",
