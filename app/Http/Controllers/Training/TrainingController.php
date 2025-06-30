@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\User\TrackRecordController;
 use App\Models\Category;
 use App\Models\Company;
 use App\Models\Department;
@@ -626,7 +627,8 @@ class TrainingController extends Controller
                 {
                     $module = $task['module'];
                     $task = $task['task'];
-                    TrackRecord::create_track_record($user_training, $module, $task);
+                    
+                    TrackRecordController::create_track_record($user_training, $module, $task);
                 }
 
                 if ($user_training->progress != 100)

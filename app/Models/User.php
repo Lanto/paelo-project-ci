@@ -47,7 +47,7 @@ class User extends Authenticatable
     const STATUS_ACTIVE = 1;
     const STATUS_PASSWORDRESET = 2;
     const STATUS_PASSWORDCHANGE = 3;
-    const STATUS_ALL_ACTIVE_SEARCH = 100; 
+    const STATUS_ALL_ACTIVE_SEARCH = 100;
 
     /**
      * The attributes that are mass assignable.
@@ -55,22 +55,96 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $table = 'users';
-    
+
     protected $fillable = [
-        'uid', 'fname', 'lname', 'username', 'password', 'password_ref', 'name', 'email_verified_at',
-        'remember_token', 'authkey', 'authkey_expiry', 'password_reset_token', 'status', 'email', 'email2',
-        'ref', 'lang', 'company_id', 'department_id', 'work_id', 'sex', 'datestart', 'datestop', 'division',
-        'subdepartment_id', 'employer_id', 'location_id', 'section_id', 'minority', 'job_status', 'avatar',
-        'dateofbirth', 'person_id', 'password_plain', 'logins', 'cat1', 'cat2', 'cat3', 'cat4', 'cat5',
-        'cat6', 'cat7', 'cat8', 'cat9', 'iscontractor', 'nas', 'cross_id', 'use_automatic_matricule',
-        'stripe_session_id', 'stripe_session_users', 'team_id', 'is_procedure_resp', 'is_lockout_resp',
-        'access_demande_courriel', 'access_contact_courriel', 'access_traininggroup',
-        'access_traininggroup_done', 'access_traininggroup_date', 'stripe_customer_id',
-        'employe_category_id', 'place_of_birth_id', 'is_deleted', 'failed_logins', 'goal_resp_level',
-        'capterra_review', 'capterra_review_date', 'security_question_id', 'security_answer',
-        'last_login', 'is_adminreq', 'port_attach_id', 'adress', 'phone_number', 'position',
-        'emergency_contact', 'emergency_phone_number', 'supervisor', 'last_login_at', 'last_login_ip',
-        'unblock_code', 'unblock_code_time', 'temporary_log', 'creator_id', 'authorizer', 'authorize_date', 'validator_id', 'validate_date'
+        'uid',
+        'fname',
+        'lname',
+        'username',
+        'password',
+        'password_ref',
+        'name',
+        'email_verified_at',
+        'remember_token',
+        'authkey',
+        'authkey_expiry',
+        'password_reset_token',
+        'status',
+        'email',
+        'email2',
+        'ref',
+        'lang',
+        'company_id',
+        'department_id',
+        'work_id',
+        'sex',
+        'datestart',
+        'datestop',
+        'division',
+        'subdepartment_id',
+        'employer_id',
+        'location_id',
+        'section_id',
+        'minority',
+        'job_status',
+        'avatar',
+        'dateofbirth',
+        'person_id',
+        'password_plain',
+        'logins',
+        'cat1',
+        'cat2',
+        'cat3',
+        'cat4',
+        'cat5',
+        'cat6',
+        'cat7',
+        'cat8',
+        'cat9',
+        'iscontractor',
+        'nas',
+        'cross_id',
+        'use_automatic_matricule',
+        'stripe_session_id',
+        'stripe_session_users',
+        'team_id',
+        'is_procedure_resp',
+        'is_lockout_resp',
+        'access_demande_courriel',
+        'access_contact_courriel',
+        'access_traininggroup',
+        'access_traininggroup_done',
+        'access_traininggroup_date',
+        'stripe_customer_id',
+        'employe_category_id',
+        'place_of_birth_id',
+        'is_deleted',
+        'failed_logins',
+        'goal_resp_level',
+        'capterra_review',
+        'capterra_review_date',
+        'security_question_id',
+        'security_answer',
+        'last_login',
+        'is_adminreq',
+        'port_attach_id',
+        'adress',
+        'phone_number',
+        'position',
+        'emergency_contact',
+        'emergency_phone_number',
+        'supervisor',
+        'last_login_at',
+        'last_login_ip',
+        'unblock_code',
+        'unblock_code_time',
+        'temporary_log',
+        'creator_id',
+        'authorizer',
+        'authorize_date',
+        'validator_id',
+        'validate_date',
+        'first_login'
     ];
 
     /**
@@ -190,7 +264,7 @@ class User extends Authenticatable
     {
         return $this->hasOne(Team::class, 'id', 'team_id')->withDefault();
     }
-    
+
     /**
      * Get the employee_category
      * 
@@ -261,32 +335,28 @@ class User extends Authenticatable
         return $this->hasMany(UserTraining::class, 'user_id', 'id')->orderBy('category_id');
     }
 
-    public function generate_matricule_id($company_id = NULL){
-        if(!$company_id){
+    public function generate_matricule_id($company_id = NULL)
+    {
+        if (!$company_id) {
             $company_id = $this->company_id;
-        } 
+        }
         $prefix = '';
         $company_model = Company::where('id', $company_id)->first();
 
-        if($company_model->id == -1){
+        if ($company_model->id == -1) {
             $prefix = '';
         } else {
-            if($company_model->companyName == 'Forage Nordik Drilling'){
+            if ($company_model->companyName == 'Forage Nordik Drilling') {
                 $prefix = "FNK";
-            } 
-            elseif($company_model->companyName == 'Groupe Lebel - Pohénégamook'){
+            } elseif ($company_model->companyName == 'Groupe Lebel - Pohénégamook') {
                 $prefix = "POH";
-            } 
-            elseif($company_model->companyName == 'Groupe Lebel - Kamouraska'){
+            } elseif ($company_model->companyName == 'Groupe Lebel - Kamouraska') {
                 $prefix = "KAM";
-            } 
-            elseif($company_model->companyName == 'Groupe Minier Windfall'){
+            } elseif ($company_model->companyName == 'Groupe Minier Windfall') {
                 $prefix = "GMW";
-            } 
-            elseif($company_model->companyName == 'PH Tech'){
+            } elseif ($company_model->companyName == 'PH Tech') {
                 $prefix = "PHT";
-            } 
-            else {
+            } else {
                 $prefix = mb_substr($company_model->name, 0, 3);
             }
         }
@@ -294,7 +364,7 @@ class User extends Authenticatable
         $matricule = Matricule::where('company_id', $company_id)->first();
         $counter = $matricule->counter;
 
-        while($d = User::where(['company_id' => $company_id, 'id' => $prefix . str_pad($counter, 5, '0', STR_PAD_LEFT)])->first()){
+        while ($d = User::where(['company_id' => $company_id, 'id' => $prefix . str_pad($counter, 5, '0', STR_PAD_LEFT)])->first()) {
             $counter++;
         }
         $matricule->counter = $counter;
@@ -311,12 +381,12 @@ class User extends Authenticatable
         $user = User::findOrFail($id);
 
         if ($user->nas && $user->nas != '') {
-            $code = $user->id . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' . 
-                   str_replace($accents, $nonAccents, $user->fname) . ' (' . 
-                   str_pad($user->nas, 3, "0", STR_PAD_LEFT) . ')';
+            $code = $user->id . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' .
+                str_replace($accents, $nonAccents, $user->fname) . ' (' .
+                str_pad($user->nas, 3, "0", STR_PAD_LEFT) . ')';
         } else {
-            $code = $user->id . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' . 
-                   str_replace($accents, $nonAccents, $user->fname);
+            $code = $user->id . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' .
+                str_replace($accents, $nonAccents, $user->fname);
         }
 
         $qrCode = new QrCode(
@@ -330,13 +400,11 @@ class User extends Authenticatable
             backgroundColor: new Color(255, 255, 255)
         );
 
-    
+
         $writer = new PngWriter();
         $result = $writer->write($qrCode);
-        
-        return $result;
 
-       
+        return $result;
     }
 
     /**
@@ -352,7 +420,7 @@ class User extends Authenticatable
         if (empty($value) && $this->id) {
             return \DB::table('users')->where('id', $this->id)->value('password_plain');
         }
-        
+
         return $value;
     }
 
@@ -375,7 +443,8 @@ class User extends Authenticatable
     }
 
 
-    public function generateUsername($last_name, $first_name){
+    public function generateUsername($last_name, $first_name)
+    {
         $accents = ['À', 'Á', 'Â', 'Ã', 'Ä', 'Å', 'Æ', 'Ç', 'È', 'É', 'Ê', 'Ë', 'Ì', 'Í', 'Î', 'Ï', 'Ð', 'Ñ', 'Ò', 'Ó', 'Ô', 'Õ', 'Ö', 'Ø', 'Ù', 'Ú', 'Û', 'Ü', 'Ý', 'ß', 'à', 'á', 'â', 'ã', 'ä', 'å', 'æ', 'ç', 'è', 'é', 'ê', 'ë', 'ì', 'í', 'î', 'ï', 'ñ', 'ò', 'ó', 'ô', 'õ', 'ö', 'ø', 'ù', 'ú', 'û', 'ü', 'ý', 'ÿ', 'Ā', 'ā', 'Ă', 'ă', 'Ą', 'ą', 'Ć', 'ć', 'Ĉ', 'ĉ', 'Ċ', 'ċ', 'Č', 'č', 'Ď', 'ď', 'Đ', 'đ', 'Ē', 'ē', 'Ĕ', 'ĕ', 'Ė', 'ė', 'Ę', 'ę', 'Ě', 'ě', 'Ĝ', 'ĝ', 'Ğ', 'ğ', 'Ġ', 'ġ', 'Ģ', 'ģ', 'Ĥ', 'ĥ', 'Ħ', 'ħ', 'Ĩ', 'ĩ', 'Ī', 'ī', 'Ĭ', 'ĭ', 'Į', 'į', 'İ', 'ı', 'Ĳ', 'ĳ', 'Ĵ', 'ĵ', 'Ķ', 'ķ', 'Ĺ', 'ĺ', 'Ļ', 'ļ', 'Ľ', 'ľ', 'Ŀ', 'ŀ', 'Ł', 'ł', 'Ń', 'ń', 'Ņ', 'ņ', 'Ň', 'ň', 'ŉ', 'Ō', 'ō', 'Ŏ', 'ŏ', 'Ő', 'ő', 'Œ', 'œ', 'Ŕ', 'ŕ', 'Ŗ', 'ŗ', 'Ř', 'ř', 'Ś', 'ś', 'Ŝ', 'ŝ', 'Ş', 'ş', 'Š', 'š', 'Ţ', 'ţ', 'Ť', 'ť', 'Ŧ', 'ŧ', 'Ũ', 'ũ', 'Ū', 'ū', 'Ŭ', 'ŭ', 'Ů', 'ů', 'Ű', 'ű', 'Ų', 'ų', 'Ŵ', 'ŵ', 'Ŷ', 'ŷ', 'Ÿ', 'Ź', 'ź', 'Ż', 'ż', 'Ž', 'ž', 'ſ', 'ƒ', 'Ơ', 'ơ', 'Ư', 'ư', 'Ǎ', 'ǎ', 'Ǐ', 'ǐ', 'Ǒ', 'ǒ', 'Ǔ', 'ǔ', 'Ǖ', 'ǖ', 'Ǘ', 'ǘ', 'Ǚ', 'ǚ', 'Ǜ', 'ǜ', 'Ǻ', 'ǻ', 'Ǽ', 'ǽ', 'Ǿ', 'ǿ'];
         $nonAccents = ['A', 'A', 'A', 'A', 'A', 'A', 'AE', 'C', 'E', 'E', 'E', 'E', 'I', 'I', 'I', 'I', 'D', 'N', 'O', 'O', 'O', 'O', 'O', 'O', 'U', 'U', 'U', 'U', 'Y', 's', 'a', 'a', 'a', 'a', 'a', 'a', 'ae', 'c', 'e', 'e', 'e', 'e', 'i', 'i', 'i', 'i', 'n', 'o', 'o', 'o', 'o', 'o', 'o', 'u', 'u', 'u', 'u', 'y', 'y', 'A', 'a', 'A', 'a', 'A', 'a', 'C', 'c', 'C', 'c', 'C', 'c', 'C', 'c', 'D', 'd', 'D', 'd', 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e', 'G', 'g', 'G', 'g', 'G', 'g', 'G', 'g', 'H', 'h', 'H', 'h', 'I', 'i', 'I', 'i', 'I', 'i', 'I', 'i', 'I', 'i', 'IJ', 'ij', 'J', 'j', 'K', 'k', 'L', 'l', 'L', 'l', 'L', 'l', 'L', 'l', 'l', 'l', 'N', 'n', 'N', 'n', 'N', 'n', 'n', 'O', 'o', 'O', 'o', 'O', 'o', 'OE', 'oe', 'R', 'r', 'R', 'r', 'R', 'r', 'S', 's', 'S', 's', 'S', 's', 'S', 's', 'T', 't', 'T', 't', 'T', 't', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'W', 'w', 'Y', 'y', 'Y', 'Z', 'z', 'Z', 'z', 'Z', 'z', 's', 'f', 'O', 'o', 'U', 'u', 'A', 'a', 'I', 'i', 'O', 'o', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'A', 'a', 'AE', 'ae', 'O', 'o'];
 
@@ -383,29 +452,31 @@ class User extends Authenticatable
         $first_name = str_replace($accents, $nonAccents, $first_name);
 
         $i = 0;
-        $username = strtolower(str_replace(" " , "_", $last_name)) . "." . strtolower(str_replace(" " , "_", $first_name));
+        $username = strtolower(str_replace(" ", "_", $last_name)) . "." . strtolower(str_replace(" ", "_", $first_name));
         $user_exists = User::where(['company_id' => $this->company_id, 'username' => $username])->first();
-        if($user_exists){
-            while($user_exists){
+        if ($user_exists) {
+            while ($user_exists) {
                 $i++;
                 // $username .= $i;
-                $user_exists = User::where(['company_id' => $this->company_id, 'username' => $username.$i])->first();
+                $user_exists = User::where(['company_id' => $this->company_id, 'username' => $username . $i])->first();
             }
         }
-        return $i ? $username.$i : $username;
+        return $i ? $username . $i : $username;
     }
 
 
-    public function setStatus($status, $old_status = null){
+    public function setStatus($status, $old_status = null)
+    {
         $value = 0;
         $status = trim($status);
-        if(strtolower($status) === "yes" ||
-           strtolower($status) === "oui" ||
-           strtolower($status) === "active" ||
-           strtolower($status) === "actif" ||
-           intval($status) == 1
+        if (
+            strtolower($status) === "yes" ||
+            strtolower($status) === "oui" ||
+            strtolower($status) === "active" ||
+            strtolower($status) === "actif" ||
+            intval($status) == 1
         ) {
-            if($old_status === 0 || $old_status === NULL){
+            if ($old_status === 0 || $old_status === NULL) {
                 $value = User::STATUS_PASSWORDCHANGE;
                 // random password
             } else {
@@ -418,27 +489,30 @@ class User extends Authenticatable
     }
 
 
-    public function setUsername($last_name, $first_name){
+    public function setUsername($last_name, $first_name)
+    {
         $this->username = $this->generateUsername($last_name, $first_name);
     }
 
-    public function setUid(){
+    public function setUid()
+    {
         $this->uid = $this->generate_matricule_id();
     }
 
-    public function setSex($value){
-        if($value === null || trim($value) === ""){
+    public function setSex($value)
+    {
+        if ($value === null || trim($value) === "") {
             $this->sex = null;
-        } elseif(
+        } elseif (
             strtolower($value) == "m" ||
             strtolower($value) == "male"  ||
-            strtolower($value) == "homme" 
+            strtolower($value) == "homme"
         ) {
             $this->sex = 0;
-        } elseif(
+        } elseif (
             strtolower($value) == "f" ||
             strtolower($value) == "female"  ||
-            strtolower($value) == "femme" 
+            strtolower($value) == "femme"
         ) {
             $this->sex = 1;
         } else {
@@ -446,36 +520,40 @@ class User extends Authenticatable
         }
     }
 
-    public function setDate($value, $attribute){
-        if($value != ""){
-            $value = str_replace("/", "-", $value)    ;
+    public function setDate($value, $attribute)
+    {
+        if ($value != "") {
+            $value = str_replace("/", "-", $value);
             $this->{$attribute} = $value;
         }
     }
 
-    public function setLanguage($value){
+    public function setLanguage($value)
+    {
         $lang = strtolower($value);
-        if($lang == "français" || $lang == "french" || $lang == "fr"){
+        if ($lang == "français" || $lang == "french" || $lang == "fr") {
             $this->lang = "fr";
         }
-        if($lang == "english" || $lang == "anglais" || $lang == "en"){
+        if ($lang == "english" || $lang == "anglais" || $lang == "en") {
             $this->lang = "en";
         }
-        if($lang == "spanish" || $lang == "español" || $lang == "es"){
+        if ($lang == "spanish" || $lang == "español" || $lang == "es") {
             $this->lang = "es";
         }
-        if($lang == "portuguese" || $lang == "português" || $lang == "pt"){
+        if ($lang == "portuguese" || $lang == "português" || $lang == "pt") {
             $this->lang = "es";
         }
     }
 
-    public function setMinority($value){
-        if($value === null || $value === ""){
+    public function setMinority($value)
+    {
+        if ($value === null || $value === "") {
             $this->minority = null;
         }
-        if(strtolower($value) == "yes" ||
-           strtolower(($value) == "oui") ||
-           intval($value) == 1
+        if (
+            strtolower($value) == "yes" ||
+            strtolower(($value) == "oui") ||
+            intval($value) == 1
         ) {
             $this->minority = 1;
         } else {
@@ -483,33 +561,38 @@ class User extends Authenticatable
         }
     }
 
-    public function setJobStatus($value){
-        if(strtolower($value) === "permanent"){
+    public function setJobStatus($value)
+    {
+        if (strtolower($value) === "permanent") {
             $this->job_status = 1;
-        } elseif(strtolower($value) === "permanent part-time" ||
-                 strtolower($value) === "permanent temps partiel"
-        ){
+        } elseif (
+            strtolower($value) === "permanent part-time" ||
+            strtolower($value) === "permanent temps partiel"
+        ) {
             $this->job_status = 2;
-        } elseif(strtolower($value) === "temporary full-time" ||
-                 strtolower($value) === "temporaire temps plein"
-        ){
+        } elseif (
+            strtolower($value) === "temporary full-time" ||
+            strtolower($value) === "temporaire temps plein"
+        ) {
             $this->job_status = 3;
-        } elseif(strtolower($value) === "temporary part-time" ||
-                  strtolower($value) === "temporaire temps partiel"
-        ){
+        } elseif (
+            strtolower($value) === "temporary part-time" ||
+            strtolower($value) === "temporaire temps partiel"
+        ) {
             $this->job_status = 4;
         }
     }
 
-    public function setField($class, $field_name, $value){
-        
-        if($value === "" || $value === null){
+    public function setField($class, $field_name, $value)
+    {
+
+        if ($value === "" || $value === null) {
             $this->department_id = null;
         }
         $entry = null;
         $entry = $class::where(['company_id' => $this->company_id, 'name' => $value])->first();
-        
-        if($entry){
+
+        if ($entry) {
             $this->{$field_name} = $entry->id;
         } else {
             $entry = new $class();
@@ -520,27 +603,28 @@ class User extends Authenticatable
         }
     }
 
-    public function generateRandomPassword(){
+    public function generateRandomPassword()
+    {
         $length = 10;
         $uppercaseChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // Excluding 'O'
         $lowercaseChars = 'abcdefghijkmnpqrstuvwxyz'; // Excluding 'o'
         $numbers = '123456789'; // Excluding '0'
-    
+
         // Ensure we have at least one of each required character type
         $password = '';
         $password .= $uppercaseChars[random_int(0, strlen($uppercaseChars) - 1)];
         $password .= $lowercaseChars[random_int(0, strlen($lowercaseChars) - 1)];
         $password .= $numbers[random_int(0, strlen($numbers) - 1)];
-    
+
         // Create the remaining part of the password
         $allChars = $uppercaseChars . $lowercaseChars . $numbers;
         for ($i = 3; $i < $length; $i++) {
             $password .= $allChars[random_int(0, strlen($allChars) - 1)];
         }
-    
+
         // Shuffle the password to avoid predictable patterns
         $password = str_shuffle($password);
-    
+
         $this->password_plain = $password;
         $this->password = hash('sha256', $password);
     }
@@ -557,7 +641,7 @@ class User extends Authenticatable
         // Cette méthode sera appelée par Laravel, mais nous gérons l'authentification
         // avec company_id dans le LoginRequest, donc nous retournons simplement l'utilisateur
         return $this->where('username', $username)
-                    ->orWhere('email', $username)
-                    ->first();
+            ->orWhere('email', $username)
+            ->first();
     }
 }

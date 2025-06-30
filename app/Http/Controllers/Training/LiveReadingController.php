@@ -295,9 +295,9 @@ class LiveReadingController extends Controller
                 $result_qrcode_list = explode('_', $result_qrcode);
                 if (count($result_qrcode_list))
                 {
-                    $matricule_id = $result_qrcode_list[0];
-                    $user_qrcode = User::select('id')->where('uid', $matricule_id)->first();
-                    if ($user_qrcode)
+                    $result_id = $result_qrcode_list[0];
+                    $user_qrcode = User::select('id')->where('uid', $result_id)->orWhere('id', $result_id)->first();
+                    if ($user_qrcode && $user_qrcode->id)
                     {
                         $users_in_group_existing[] = $user_qrcode->id;
                     }

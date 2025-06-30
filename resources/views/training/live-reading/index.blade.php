@@ -36,31 +36,31 @@
                         </div>
                     </div>
                     @if ($category_id)
-                    <div class="row mb-4">
-                        <div class="col-md-12">
-                            <div class="form-floating select2-auto-height">
-                                <select class="form-select select2" id="training_id" name="training_id" aria-label="{{ __('app.training') }}" onchange="this.form.submit()">
-                                    <option value="">{{ __('app.select') }} ...</option>
-                                    @foreach ($trainings as $training)
-                                    <option value="{{ $training->id }}" {{ $training->id == $training_id ? 'selected' : ''}}>
-                                        {{ $training->name }} [{{ $training->prefix }}]
-                                    </option>
-                                    @endforeach
-                                </select>
-                                <label for="training_id">{{ __('app.training') }}</label>
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <div class="form-floating select2-auto-height">
+                                    <select class="form-select select2" id="training_id" name="training_id" aria-label="{{ __('app.training') }}" onchange="this.form.submit()">
+                                        <option value="">{{ __('app.select') }} ...</option>
+                                        @foreach ($trainings as $training)
+                                        <option value="{{ $training->id }}" {{ $training->id == $training_id ? 'selected' : ''}}>
+                                            {{ $training->name }} [{{ $training->prefix }}]
+                                        </option>
+                                        @endforeach
+                                    </select>
+                                    <label for="training_id">{{ __('app.training') }}</label>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    @if ($training_id)
-                    <div class="row">
-                        <div class="col-md-12 text-center mb-3">
-                            <a href="{{ route('training.live-reading.select-trainees', [$locale, $training->id]) }}" class="btn btn-success">
-                                {{ __("app.select_participants") }}
-                                <i class="ti ti-user-plus fs-4"></i>
-                            </a>
+                        @if ($training_id)
+                        <div class="row">
+                            <div class="col-md-12 text-center mb-3">
+                                <a href="{{ route('training.live-reading.select-trainees', [$locale, $training_id]) }}" class="btn btn-success">
+                                    {{ __("app.select_participants") }}
+                                    <i class="ti ti-user-plus fs-4"></i>
+                                </a>
+                            </div>
                         </div>
-                    </div>
-                    @endif
+                        @endif
                     @endif
                 </form>
             </div>

@@ -93,9 +93,9 @@
                                     document.addEventListener("DOMContentLoaded", function() {
                                         const task_video = document.getElementById("task-video");
                                         const submit_store = document.getElementById("submit_store");
-                                        submit_store.disabled = true;
+                                        if (submit_store) submit_store.disabled = true;
                                         task_video.addEventListener("ended", () => {
-                                            submit_store.disabled = false;
+                                            if (submit_store) submit_store.disabled = false;
                                         });
                                         task_video.addEventListener("play", () => {
                                             bouton.disabled = true;

@@ -17,9 +17,8 @@ class UnblockAccountController extends Controller
      * Affiche le formulaire de déblocage de compte.
      */
     public function showUnblockForm(Request $request, $locale)
-    {
-        // Récupérer toutes les entreprises pour le dropdown
-        $companies = Company::all();
+    {  // Récupérer toutes les entreprises pour le dropdown triées par ordre alphabétique
+        $companies = Company::orderBy('name')->get();
         
         // Récupérer toutes les langues pour le sélecteur de langue
         $langs = Langs::all();
