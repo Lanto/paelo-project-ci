@@ -51,6 +51,7 @@
                                 <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_media" value="media" {{ $data_type_checked_media }} disabled>
                                 <label class="form-check-label" for="data_type_media">{{ __('app.media_question') }}</label>
                             </div>
+                            @if ($training->platform_id != 5)
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_url" value="url" {{ $data_type_checked_url }} disabled>
                                 <label class="form-check-label" for="data_type_url">{{ __('app.url') }}</label>
@@ -63,8 +64,10 @@
                             </div>
                             @endif
                             @endif
+                            @endif
                         </div>
                     </div>
+                    @if ($training->platform_id != 5)
                     @if ($training->category->id != 2)
                     @if ($training->category->id != 3)
                     <div class="row div_documents div_task">
@@ -101,6 +104,7 @@
                         </div>
                     </div>
                     @endif
+                    @endif
                     <div class="row div_upload div_task mt-3" oncontextmenu="return false;">
                         <div class="col-md-12">
                             <div class="form">
@@ -125,18 +129,26 @@
                                     </div>
                                     @endif
                                     @if ($task->data_type == 'media')
-                                    <div class="image-container">
-                                        @foreach ($data_path as $data_path_key => $data_path_val)
-                                        <div>
-                                            <img src="{{ $data_path_val }}" style="width:100%;height:auto;" title="{{ $data_path_key }}">
+                                        @if ($training->platform_id == 5)
+                                        <iframe width="100%" height="600px" frameborder="0" title="{{ $task->name }}"
+                                            src="https://view.officeapps.live.com/op/embed.aspx?src={{ $data_path }}"
+                                            allowfullscreen>
+                                        </iframe>
+                                        @else
+                                        <div class="image-container">
+                                            @foreach ($data_path as $data_path_key => $data_path_val)
+                                            <div>
+                                                <img src="{{ $data_path_val }}" style="width:100%;height:auto;" title="{{ $data_path_key }}">
+                                            </div>
+                                            @endforeach
                                         </div>
-                                        @endforeach
-                                    </div>
+                                        @endif
                                     @endif
                                 </div>
                             </div>
                         </div>
                     </div>
+                    @if ($training->platform_id != 5)
                     @if ($training->category->id != 2)
                     @if ($training->category->id != 3)
                     <div class="row div_question div_task mt-3">
@@ -231,6 +243,7 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                     @endif
                     @endif
                     @endif

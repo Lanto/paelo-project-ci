@@ -34,6 +34,12 @@ class ModuleController extends Controller
 
         $data['company_id'] = $this->company->id;
         $training_id = $data['training_id'];
+        $training = Training::find($training_id);
+
+        if ($training && $training->platform_id == 5) 
+        {
+            $data['type'] = 'Presentation';
+        }
 
         $data = $this->get_not_null($data);
         if ($module) 

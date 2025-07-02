@@ -104,6 +104,12 @@
                                 </script>
                             </div>
                             @endif
+                            @if ($task->data_type == 'media' && $track_record->user_training->training->platform_id == 5)
+                            <iframe width="100%" height="600px" frameborder="0" title="{{ $task->name }}"
+                                src="https://view.officeapps.live.com/op/embed.aspx?src={{ $data_path }}"
+                                allowfullscreen>
+                            </iframe>
+                            @endif
                             @if ($task->data_type == 'url' && $data_path)
                             <div class="embed-responsive embed-responsive-16by9">
                                 @if (strpos($data_path, 'iframe') !== false)

@@ -37,10 +37,12 @@
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         @if ($training->category_id != 2)
+                        @if ($training->platform_id != 5)
                         <a href="#" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-select-module" id="select-module-from-list">
                             <i class="ti ti-circle-plus fs-4"></i>
                             {{ __("app.select_module_from_list") }}
                         </a>
+                        @endif
                         <a href="#" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-module" id="create-new-module">
                             <i class="ti ti-plus fs-4"></i>
                             {{ __("app.create_new_module") }}
@@ -192,6 +194,7 @@
                     </div>
                     @if ($training->category_id != 2)
                     @if ($training->category_id != 3)
+                    @if ($training->platform_id != 5)
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
@@ -212,6 +215,7 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                     @endif
                     @endif
                 </div>

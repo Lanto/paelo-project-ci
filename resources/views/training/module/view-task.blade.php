@@ -55,13 +55,20 @@
                         </div>
                         @endif
                         @if ($task->data_type == 'media')
-                        <div class="image-container">
-                            @foreach ($data_path as $data_path_key => $data_path_val)
-                            <div>
-                                <img src="{{ $data_path_val }}" style="width:100%;height:auto;" title="{{ $data_path_key }}">
+                            @if ($training->platform_id == 5)
+                            <iframe width="100%" height="600px" frameborder="0" title="{{ $task->name }}"
+                                src="https://view.officeapps.live.com/op/embed.aspx?src={{ $data_path }}"
+                                allowfullscreen>
+                            </iframe>
+                            @else
+                            <div class="image-container">
+                                @foreach ($data_path as $data_path_key => $data_path_val)
+                                <div>
+                                    <img src="{{ $data_path_val }}" style="width:100%;height:auto;" title="{{ $data_path_key }}">
+                                </div>
+                                @endforeach
                             </div>
-                            @endforeach
-                        </div>
+                            @endif
                         @endif
                     </div>
                 </div>

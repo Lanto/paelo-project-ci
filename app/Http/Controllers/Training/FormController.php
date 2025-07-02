@@ -28,7 +28,7 @@ class FormController extends Controller
         $data['trainings'] = Training::select('id', 'name', 'prefix')
                                 ->where('company_id', $this->company->id)
                                 ->where('active', 1)
-                                ->where('disable', 0)
+                                // ->where('disable', 0)
                                 ->where('platform_id', 2)
                                 ->get();
 

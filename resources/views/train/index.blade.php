@@ -100,9 +100,15 @@
                             </div>
                             @endif
                             @if ($user_training->is_completed && $user_training->date)
-                            <div class="text-overlay text-primary">
-                                {{ __('app.attestation') }} {{ $user_training->date }}
-                            </div>
+                                @if ($user_training->score >= 80)
+                                    <div class="text-overlay text-primary">
+                                        {{ __('app.attestation') }} {{ $user_training->date }}
+                                    </div>
+                                @else
+                                    <div class="text-overlay text-danger">
+                                        ({{ $user_training->score }}%) {{ $user_training->date }}
+                                    </div>
+                                @endif
                             @endif
                             <div class="card-body">
                                 <div class="row">

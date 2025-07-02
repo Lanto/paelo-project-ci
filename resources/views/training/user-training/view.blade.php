@@ -218,15 +218,23 @@
                             if ($category_id == 1) $colspan = 6;
                             if ($category_id == 2) $colspan = 4;
                             if (in_array($category_id, array(3, 4, 5, 6))) $colspan = 6;
+                            $score = $user_training_module ? $user_training_module->score : 0;
+                            $completion_date = $user_training_module ? $user_training_module->completion_date : '';
                             @endphp
                             <tr>
                                 @if ($category_id == 1)
                                 <td>
-                                    @if ($user_training_module->completion_date)
-                                        @if ($module->type == 'Exam')
-                                            ({{ $user_training_module->score }}) 
-                                        @endif
-                                        {{ $user_training_module->completion_date }}
+                                    @if ($score >= 80)
+                                        <div class="text-primary">
+                                            {{ __('app.completed') }}
+                                        </div>
+                                        <div class="text-primary">
+                                            @if ($module->type == 'Exam') ({{ $score }}%) @endif {{ $completion_date }}
+                                        </div>
+                                    @else
+                                        <div class="text-danger">
+                                            @if ($module->type == 'Exam') ({{ $score }}%) @endif {{ $completion_date }}
+                                        </div>
                                     @endif
                                 </td>
                                 @endif

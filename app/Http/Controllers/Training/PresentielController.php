@@ -105,7 +105,7 @@ class PresentielController extends Controller
         $data['trainings'] = Training::select('id', 'name', 'prefix', 'max_attendancy')
                                     ->where('company_id', $this->company->id)
                                     ->where('active', 1)
-                                    ->where('disable', 0)
+                                    // ->where('disable', 0)
                                     ->where('platform_id', 2)
                                     ->get();
         $training_max_attendancy = [];

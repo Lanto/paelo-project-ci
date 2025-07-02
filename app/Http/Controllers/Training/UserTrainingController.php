@@ -57,7 +57,7 @@ class UserTrainingController extends Controller
         $user_id = $request->user_id;
         $category_id = $request->category_id;
         $platform_id = $request->platform_id;
-
+        $platform_id = $platform_id ?? ($category_id == 1 ? 1: false);
         $user = User::find($user_id);
         $category = Category::find($category_id);
         if ($user && $category)
@@ -74,7 +74,7 @@ class UserTrainingController extends Controller
                             ->where('training.category_id', $category->id)
                             ->where('training.company_id', $this->company->id)
                             ->where('training.active', 1)
-                            ->where('training.disable', 0)
+                            // ->where('training.disable', 0)
                             ->where('training.platform_id', ($platform_id ? '=' : '!='), ($platform_id ? : -1))
                             ->orderBy('training.name', 'ASC')
                             ->get();
@@ -219,7 +219,7 @@ class UserTrainingController extends Controller
                 ->where('training.category_id', $category->id)
                 ->where('training.company_id', $this->company->id)
                 ->where('training.active', 1)
-                ->where('training.disable', 0)
+                // ->where('training.disable', 0)
                 ->orderBy('training.name', 'ASC')
                 ->get();
 
@@ -414,7 +414,7 @@ class UserTrainingController extends Controller
             ->where('category_id', $category_id)
             ->where('company_id', $this->company->id)
             ->where('active', 1)
-            ->where('disable', 0)
+            // ->where('disable', 0)
             ->get();
 
         if ($trainings->isEmpty()) {
@@ -484,9 +484,10 @@ class UserTrainingController extends Controller
      */
     public function store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training = [])
     {
+        $company_id = isset($this->company->id) ? $this->company->id : $training->company_id;
         if (!$trainer)
         {
-            $trainer = Trainer::where('company_id', $this->company->id)
+            $trainer = Trainer::where('company_id', $company_id)
                             ->where('lname', $training->platform->type)
                             ->first();
         }
@@ -507,7 +508,7 @@ class UserTrainingController extends Controller
             $user_training->platform_id = $training->platform->id;
             $user_training->activate_on = $start_date;
             if ($end_date) $user_training->due_date = $end_date;
-            $user_training->company_id = $this->company->id;
+            $user_training->company_id = $company_id;
             $user_training->survey_id = 0;
             if (isset($data_user_training['training_group_id'])) {
                 $user_training->training_group_id = $data_user_training['training_group_id'];
@@ -549,7 +550,7 @@ class UserTrainingController extends Controller
             if (isset($data_user_training['job_training_group_id'])) {
                 $assigned_training->job_training_group_id = $data_user_training['job_training_group_id'];
             }
-            $assigned_training->company_id = $this->company->id;
+            $assigned_training->company_id = $company_id;
             $assigned_training->survey_id = 0;
             $assigned_training->comments = '';
             $assigned_training->save();
@@ -1366,24 +1367,6 @@ class UserTrainingController extends Controller
         {
             $this->check_company($user_training);
 
-            /*
-            if ($user_training->training->result == 1)
-            {
-                $user_training->attestation = 1;
-                $user_training->attest_date = $date;
-                $user_training->certification = 0;
-                $user_training->cert_date = null;
-            }
-            else if ($user_training->training->result == 2)
-            {
-                $user_training->attestation = 0;
-                $user_training->attest_date = null;
-                $user_training->certification = 1;
-                $user_training->cert_date = $date;
-            }
-            $user_training->save();
-            */
-
             AppController::save_training($user_training, $user_training->assigned_trainings, $this->user->id, $date);
             foreach($user_training->track_records as $track_record)
             {
@@ -1613,7 +1596,7 @@ class UserTrainingController extends Controller
                 ->where('training.category_id', $category->id)
                 ->where('training.company_id', $this->company->id)
                 ->where('training.active', 1)
-                ->where('training.disable', 0)
+                // ->where('training.disable', 0)
                 ->orderBy('training.name', 'ASC')
                 ->get();
 
@@ -1676,7 +1659,7 @@ class UserTrainingController extends Controller
             ->where('category_id', $category->id)
             ->where('company_id', $this->company->id)
             ->where('active', 1)
-            ->where('disable', 0)
+            // ->where('disable', 0)
             ->get();
 
         if ($trainings->isEmpty()) {
@@ -1764,7 +1747,7 @@ class UserTrainingController extends Controller
                 ->where('training.category_id', $category->id)
                 ->where('training.company_id', $this->company->id)
                 ->where('training.active', 1)
-                ->where('training.disable', 0)
+                // ->where('training.disable', 0)
                 ->orderBy('training.name', 'ASC')
                 ->get();
 
@@ -1827,7 +1810,7 @@ class UserTrainingController extends Controller
             ->where('category_id', $category->id)
             ->where('company_id', $this->company->id)
             ->where('active', 1)
-            ->where('disable', 0)
+            // ->where('disable', 0)
             ->get();
 
         if ($trainings->isEmpty()) {
@@ -1926,7 +1909,7 @@ class UserTrainingController extends Controller
                 ->where('training.category_id', $category->id)
                 ->where('training.company_id', $this->company->id)
                 ->where('training.active', 1)
-                ->where('training.disable', 0)
+                // ->where('training.disable', 0)
                 ->orderBy('training.name', 'ASC')
                 ->get();
 
@@ -2022,7 +2005,7 @@ class UserTrainingController extends Controller
             ->where('category_id', $category->id)
             ->where('company_id', $this->company->id)
             ->where('active', 1)
-            ->where('disable', 0)
+            // ->where('disable', 0)
             ->get();
 
         if ($trainings->isEmpty()) {
