@@ -285,12 +285,16 @@ class TrackRecordController extends Controller
             $task = $track_record->task;
             $data_path = $task->data_path;
             $data_path_name = "";
-            if (in_array($task->data_type, array('image', 'video', 'scorm')))
+            if (in_array($task->data_type, array('image', 'video', 'scorm', 'media')))
             {
                 $data_path = $this->unserialize($task->data_path);
                 $data_path_name = array_keys($data_path);
                 $data_path_name = end($data_path_name);
                 $data_path = Storage::url(end($data_path));
+                if ($track_record->user_training->training->platform_id == 5)
+                {
+                    $data_path = asset($data_path);
+                }
             }
             $data['task'] = $task;
             $data['data_path'] = $data_path;
@@ -365,7 +369,31 @@ class TrackRecordController extends Controller
         $data = [];
 
         $track_record_id = $request->track_record_id;
-        $track_record = TrackRecord::find($track_record_id);
+        if ($track_record_id < 0)
+        {
+            $next_track_record_id = false;
+            $track_records = session()->get('track_records', []);
+            $track_record = $track_records[$track_record_id] ?? false;
+
+            $track_records_keys = array_keys($track_records);
+            $track_record_index = array_search($track_record_id, $track_records_keys);
+            if ($track_record_index !== false && isset($track_records_keys[$track_record_index + 1])) 
+            {
+                $next_track_record_id = $track_records_keys[$track_record_index + 1];
+                $next_track_record = $track_records[$next_track_record_id];
+            }
+            $data['next_track_record_id'] = $next_track_record_id;
+        }
+        else
+        {
+            $track_record = TrackRecord::find($track_record_id);
+            $track_records = TrackRecord::select('id')
+                                    ->where('user_training_id', $track_record->user_training->id)
+                                    ->where('module_id', $track_record->module->id)
+                                    ->orderBy('module_order', 'asc')
+                                    ->orderBy('task_order', 'asc')
+                                    ->get();
+        }
 
         if ($track_record) 
         {
@@ -399,21 +427,16 @@ class TrackRecordController extends Controller
             $last_start = strtotime('now');
             Session::put('last_start', $last_start);
 
-            $track_records = TrackRecord::select('id')
-                                    ->where('user_training_id', $track_record->user_training->id)
-                                    ->where('module_id', $track_record->module->id)
-                                    ->orderBy('module_order', 'asc')
-                                    ->orderBy('task_order', 'asc')
-                                    ->get();
-
             $count = count($track_records);
-            foreach ($track_records as $i => $track_record_line)
+            $i = 0;
+            foreach ($track_records as $track_record_line)
             {
                 $number = $i + 1;
                 if ($track_record_line->id == $track_record->id)
                 {
                     break;
                 }
+                $i++;
             }
             $progress_bar = round((100 / $count) * $number);
             $progress_bar = $count == $number ? 100 : $progress_bar;

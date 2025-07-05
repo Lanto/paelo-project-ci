@@ -110,10 +110,27 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-check fs-7">
+                                @if (isset($next_track_record_id))
+                                    @php
+                                    if ($next_track_record_id)
+                                    {
+                                        $read = route('track-record.read', ['locale' => $locale, 'track_record_id' => $next_track_record_id]);
+                                    }
+                                    else
+                                    {
+                                        $read = route('training.index', [$locale]);
+                                    } 
+                                    @endphp
+                                    <input class="form-check-input" type="checkbox" onclick="window.location.href = '{{ $read }}';">
+                                    <label class="form-check-label" for="trainee">
+                                        {{ __('app.i_read_the_procedure') }}
+                                    </label>
+                                @else
                                 <input class="form-check-input" type="checkbox" name="trainee" id="trainee" value="1" onchange="this.form.submit()" {{ $track_record->trainee ? "checked" : "" }}>
                                 <label class="form-check-label" for="trainee">
                                     {{ __('app.i_read_the_procedure') }}
                                 </label>
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-4">
