@@ -111,10 +111,7 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
     Route::prefix('{locale}')->group(function () {
         Route::prefix('admin/logs')->group(function () {
             Route::get('/', [LogController::class, 'index'])->name('admin.logs.index');
-            // Route::get('/{log}', [LogController::class, 'show'])->name('admin.logs.show');
-            // Route::get('/user/{user}', [LogController::class, 'userLogs'])->name('admin.logs.user');
-            // Route::get('/statistics', [LogController::class, 'statistics'])->name('admin.logs.statistics');
-            // Route::get('/export', [LogController::class, 'export'])->name('admin.logs.export');
+            Route::get('/filter', [LogController::class, 'getFilteredLogs'])->name('admin.logs.filter');
         });
     });
 });

@@ -20,41 +20,47 @@
 
             <div class="card-body">
                 <!-- Filtres -->
-                <div class="row mb-4">
-                    <div class="col-md-3">
-                        <label for="user_filter" class="form-label">Utilisateur</label>
-                        <select class="form-select" id="user_filter">
-                            <option value="">Tous les utilisateurs</option>
-                            @foreach($users as $user)
-                                <option value="{{ $user->id }}">{{ $user->full_name }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-3">
-                        <label for="activity_filter" class="form-label">Type d'activité</label>
-                        <select class="form-select" id="activity_filter">
-                            <option value="">Toutes les activités</option>
-                            @foreach(App\Models\Logs::ACTIVITY_TYPES as $key => $value)
-                                <option value="{{ $key }}">{{ $value }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <label for="start_date" class="form-label">Date</label>
-                        <input type="date" class="form-control" id="start_date">
-                    </div>
-                    <div class="col-md-2">
-                        <label class="form-label">&nbsp;</label>
-                        <div>
-                            <button class="btn btn-primary" onclick="filterLogs()">
-                                <i class="fas fa-search"></i> Filtrer
-                            </button>
-                            <button class="btn btn-secondary" onclick="resetFilters()">
-                                <i class="fas fa-times"></i> Réinitialiser
-                            </button>
+                <form id="filterForm" method="GET" action="{{ route('admin.logs.index', $locale) }}">
+                    <div class="row mb-4">
+                        <div class="col-md-3">
+                            <label for="user_filter" class="form-label">Utilisateur</label>
+                            <select class="form-select" id="user_filter" name="user_id">
+                                <option value="">Tous les utilisateurs</option>
+                                @foreach($users as $user)
+                                    <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
+                                        {{ $user->full_name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="activity_filter" class="form-label">Type d'activité</label>
+                            <select class="form-select" id="activity_filter" name="activity_type">
+                                <option value="">Toutes les activités</option>
+                                @foreach(App\Models\Logs::ACTIVITY_TYPES as $key => $value)
+                                    <option value="{{ $key }}" {{ request('activity_type') == $key ? 'selected' : '' }}>
+                                        {{ $value }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <label for="start_date" class="form-label">Date</label>
+                            <input type="date" class="form-control" id="start_date" name="start_date" value="{{ request('start_date') }}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">&nbsp;</label>
+                            <div>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-search"></i> Filtrer
+                                </button>
+                                <a href="{{ route('admin.logs.index', $locale) }}" class="btn btn-secondary">
+                                    <i class="fas fa-times"></i> Réinitialiser
+                                </a>
+                            </div>
                         </div>
                     </div>
-                </div>
+                </form>
 
                 <!-- Tableau des logs -->
                 <div class="table-responsive">
@@ -66,6 +72,7 @@
                                 <th>Utilisateur</th>
                                 <th>Type d'activité</th>
                                 <th>Commentaire</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -76,6 +83,11 @@
                                     <td>{{ $log->user ? $log->user->full_name : 'N/A' }}</td>
                                     <td>{{ $log->activity_type_text }}</td>
                                     <td>{{ $log->comment ?? 'N/A' }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-info" title="Voir détails">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </td>
                                 </tr>
                             @empty
                                 <tr>
@@ -88,11 +100,23 @@
 
                 <!-- Pagination -->
                 <div class="d-flex justify-content-center mt-4">
-                    {{ $logs->links() }}
+                    {{ $logs->appends(request()->query())->links() }}
                 </div>
                 
             </div>
         </div>
     </section>
 </div>
+
+@endsection
+
+@section('scripts')
+<script>
+$(document).ready(function() {
+    // Filtrage automatique lors du changement des filtres
+    $('#user_filter, #activity_filter, #start_date').on('change', function() {
+        $('#filterForm').submit();
+    });
+});
+</script>
 @endsection
