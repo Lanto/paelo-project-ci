@@ -321,6 +321,8 @@ class UserAssignController extends Controller
             }
         }
 
+        LogService::logTrainingAssignmentGroup($users, $trainings);
+
         return redirect()->back()->with('success', __('app.trainings_assigned_successfully', ['count' => $assignedCount]));
     }
 

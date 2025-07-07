@@ -44,6 +44,8 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 use Symfony\Component\Mailer\Test\Constraint\EmailIsQueued;
 use App\Models\Group;
+use App\Services\LogService;
+use Illuminate\Support\Facades\Auth;
 
 class UserTrainingController extends Controller
 {
@@ -283,6 +285,9 @@ class UserTrainingController extends Controller
                     */
                 }
                 $user_training_ids[] = $user_training->id;
+
+                LogService::logTrainingAssignment($user, $training);
+
                 // send email to user for new training assignation on queue
                 dispatch(new TrainingEmailJob('new_training', $user, $training, null));
             }
@@ -1232,6 +1237,8 @@ class UserTrainingController extends Controller
                 }
             }
             $user_training->delete();
+
+            LogService::logUserTrainingDeletion($user_training, Auth::id());
 
             return true;
         }

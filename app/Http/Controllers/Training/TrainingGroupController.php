@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Training;
 use App\Models\TrainingGroup;
+use App\Services\LogService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class TrainingGroupController extends Controller
 {
@@ -53,6 +55,8 @@ class TrainingGroupController extends Controller
             $training_group->prefix = $prefix;
             $training_group->description = $description;
             $training_group->save();
+
+            LogService::logTrainingGroupModification($training_group, Auth::id());
         }
         else
         {

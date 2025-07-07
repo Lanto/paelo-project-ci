@@ -20,9 +20,11 @@ use App\Models\Trainer;
 use App\Models\Training;
 use App\Models\User;
 use App\Models\UserTraining;
+use App\Services\LogService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DateTime;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
 
@@ -411,6 +413,13 @@ class AssignedTrainingController extends Controller
                 $user_training->due_date = $due_date;
                 $user_training->assigned_date = $start_date;
                 $user_training->activate_on = $start_date;
+            }
+
+            if($start_date && old('start_date') !== $start_date){
+                LogService::logAssignmentDateModification($assigned_training->training->name, $start_date, Auth::id());
+            }
+            if($due_date && old('due_date') !== $due_date){
+                LogService::logDueDateModification($assigned_training->training->name, $due_date, Auth::id());
             }
 
             $assigned_training->save();

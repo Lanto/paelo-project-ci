@@ -25,7 +25,7 @@ class LogService
                 'company_id' => $user->company_id,
                 'user_id' => $userId ?? $user->id,
                 'activity_type' => $activityType,
-                'time' => now(),
+                'time' => now()->timestamp,
                 'comment' => $comment
             ]);
 
@@ -59,6 +59,49 @@ class LogService
             Logs::ACTIVITY_TYPES['USER_CREATION'] ?? Logs::ACTION_USER_CREATION,
             "Création de l'utilisateur: {$user->fname} {$user->lname} ({$user->email})",
             $createdBy
+        );
+    }
+
+    public static function logUserActivation(User $user, $activatedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['USER_ACTIVATION'] ?? Logs::ACTION_USER_ACTIVATION,
+            "Activation de l'utilisateur: {$user->fname} {$user->lname} ({$user->email})",
+            $activatedBy
+        );
+    }
+
+    public static function logUserDeactivation(User $user, $deactivatedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['USER_DEACTIVATION'] ?? Logs::ACTION_USER_DEACTIVATION,
+            "Désactivation de l'utilisateur: {$user->fname} {$user->lname} ({$user->email})",
+            $deactivatedBy
+        );
+    }
+
+    public static function logUserMassActivation($updated)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['MASS_ACTIVATION'] ?? Logs::ACTION_MASS_ACTIVATION,
+            "Activation de {$updated} utilisateurs"
+        );
+    }
+
+    public static function logUserMassDeactivation($updated)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['MASS_DEACTIVATION'] ?? Logs::ACTION_MASS_DEACTIVATION,
+            "Désactivation de {$updated} utilisateurs",
+        );
+    }
+
+    public static function logUserRoleModification(User $user, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['USER_ROLE_MODIFICATION'] ?? Logs::ACTION_USER_ROLE_MODIFICATION,
+            "Modification du rôle de l'utilisateur: {$user->fname} {$user->lname}",
+            $modifiedBy
         );
     }
 
@@ -100,12 +143,84 @@ class LogService
     /**
      * Logger une assignation de formation
      */
-    public static function logTrainingAssignment($trainingName, $userName, $assignedBy = null)
+    public static function logTrainingAssignment($user, $training, $assignedBy = null)
     {
         return self::log(
             Logs::ACTIVITY_TYPES['TRAINING_ASSIGNMENT'] ?? Logs::ACTION_TRAINING_ASSIGNMENT,
-            "Assignation de formation '{$trainingName}' à {$userName}",
+            "Assignation de formation '{$training->name}' à {$user->fname} {$user->lname}",
             $assignedBy
+        );
+    }
+
+    public static function logTrainingAssignmentGroup($users, $trainings, $assignedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['GROUP_ASSIGNMENT'] ?? Logs::ACTION_GROUP_ASSIGNMENT,
+            "Assignation de formation '{$trainings->name}' à {$users->count()} utilisateurs",
+            $assignedBy
+        );
+    }
+
+    public static function logAssignmentDateModification($training_name, $start_date, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ASSIGNMENT_DATE_MODIFICATION'] ?? Logs::ACTION_ASSIGNMENT_DATE_MODIFICATION,
+            "Modification de la date d'assignation de la formation '{$training_name}' à {$start_date}",
+            $modifiedBy
+        );
+    }
+
+    public static function logDueDateModification($training_name, $due_date, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['DUE_DATE_MODIFICATION'] ?? Logs::ACTION_DUE_DATE_MODIFICATION,
+            "Modification de la date d'échéance de la formation '{$training_name}' à {$due_date}",
+            $modifiedBy
+        );
+    }
+
+    public static function logTrainingCreation($training, $createdBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['TRAINING_CREATION'] ?? Logs::ACTION_TRAINING_CREATION,
+            "Création de la formation '{$training->name}'",
+            $createdBy
+        );
+    }
+
+    public static function logTrainingModification($training, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['TRAINING_MODIFICATION'] ?? Logs::ACTION_TRAINING_MODIFICATION,
+            "Modification de la formation '{$training->name}'",
+            $modifiedBy
+        );
+    }
+
+    public static function logTrainingGroupModification($training_group, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['TRAINING_GROUP_MODIFICATION'] ?? Logs::ACTION_TRAINING_GROUP_MODIFICATION,
+            "Modification du groupe de formation '{$training_group->name}'",
+            $modifiedBy
+        );
+    }
+
+    public static function logTrainingDeletion($training, $deletedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['TRAINING_DELETION'] ?? Logs::ACTION_TRAINING_DELETION,
+            "Suppression de la formation '{$training->name}'",
+            $deletedBy
+        );
+    }
+
+    public static function logUserTrainingDeletion($user_training, $deletedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['USER_TRAINING_DELETION'] ?? Logs::ACTION_USER_TRAINING_DELETION,
+            "Suppression de la formation utilisateur '{$user_training->training->name}'",
+            $deletedBy
         );
     }
 } 

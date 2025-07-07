@@ -582,8 +582,18 @@ class UserController extends Controller
             // Update user data
             $user->update($validatedData);
 
+            // check user has been actived
+            if(old($user->status) !== $user->status && $user->status == 1){
+                LogService::logUserActivation($user, Auth::id());
+            }
+
+            // check user has been deactivated
+            if(old($user->status) !== $user->status && $user->status == 0){
+                LogService::logUserDeactivation($user, Auth::id());
+            }
+
             // Handle role update if role_id is provided
-            if ($role_id) {
+            if ($role_id && $role_id !== old($user->role_id)) {
                 // Delete existing role
                 UsersRoles::where('user_id', $user->id)->delete();
 
@@ -592,6 +602,8 @@ class UserController extends Controller
                     'user_id' => $user->id,
                     'role_id' => $role_id
                 ]);
+
+                LogService::logUserRoleModification($user, Auth::id());
             }
 
             DB::commit();
@@ -1453,6 +1465,8 @@ class UserController extends Controller
             ->where('status', User::STATUS_INACTIVE)
             ->update(['status' => User::STATUS_ACTIVE]);
 
+        LogService::logUserMassActivation($updated);
+
         return redirect()->route('users.index', [$locale, 0])
             ->with('success', __('users.all_users_enabled', ['count' => $updated]));
     }
@@ -1471,6 +1485,8 @@ class UserController extends Controller
             ->where('id', '!=', auth()->user()->id)
             ->where('status', User::STATUS_ACTIVE)
             ->update(['status' => User::STATUS_INACTIVE]);
+
+        LogService::logUserMassDeactivation($updated);
 
         return redirect()->route('users.index', [$locale, 0])
             ->with('success', __('users.all_users_disabled', ['count' => $updated]));
