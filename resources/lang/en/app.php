@@ -931,4 +931,7 @@ return [
     'lockout_management_merge' => 'Merge Lockouts',
     'lockout_management' => 'Lockout Management',
     'configure' => 'Configure',
+
+    // Logs
+    "logs_management" => "Logs Management",
 ];

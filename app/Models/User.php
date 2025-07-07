@@ -644,4 +644,12 @@ class User extends Authenticatable
             ->orWhere('email', $username)
             ->first();
     }
+
+    /**
+     * Get the user's full name.
+     */
+    public function getFullNameAttribute()
+    {
+        return trim($this->fname . ' ' . $this->lname);
+    }
 }

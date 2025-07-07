@@ -931,4 +931,7 @@ return [
     'lockout_management_merge' => 'Fusionner les cadenassage',
     'lockout_management' => 'Gestion du cadenassage',
     'configure' => 'Configurer',
+
+    // Logs
+    "logs_management" => "Gestion des journaux",
 ];
