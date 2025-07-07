@@ -472,8 +472,8 @@ class UserController extends Controller
         $teams = Team::where('company_id', $this->company->id)->get();
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
-        $rols = Role::where('company_id', $this->company->id)->get();
-        $langues = Langs::where('company_id', $this->company->id)->get();
+        $rols = Role::all();
+        $langues = Langs::all();
         $is_temporary = 0;
         $company = Company::find(auth()->user()->company_id);
 
