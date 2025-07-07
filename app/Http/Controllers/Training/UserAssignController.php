@@ -10,8 +10,15 @@ use App\Models\Group;
 use App\Models\Location;
 use App\Models\Subdepartment;
 use App\Models\Training;
+use App\Models\TrainingGroup;
 use App\Models\User;
 use App\Models\UserTraining;
+use App\Models\Section;
+use App\Models\Team;
+use App\Models\EmployeCategory;
+use App\Models\PlaceOfBirth;
+use App\Models\Langs;
+use App\Models\Work;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -45,7 +52,7 @@ class UserAssignController extends Controller
         $paginate = $this->setting->paginate;
         $users_qb = User::where('company_id', $this->company->id);
         if (auth()->user()->role_user->role->id == 6) {
-            $users_qb->where('employer_id', auth()->user()->employer_id);
+                $users_qb->where('employer_id', auth()->user()->employer_id);
         }
         $this->set_qb('uid', 'users.uid', 'like', $users_qb);
         $this->set_qb('nas', 'users.nas', 'like', $users_qb);
@@ -56,7 +63,7 @@ class UserAssignController extends Controller
         $this->set_qb('user_status', 'users.status', '=', $users_qb);
         $users = $users_qb->paginate($paginate);
 
-
+        
 
         $data['users'] = $users;
         $data['user_status'] = [0 => __('users.inactive'), 1 => __('users.active')];
@@ -182,11 +189,54 @@ class UserAssignController extends Controller
             ->orderBy('name', 'ASC')
             ->get();
 
+        // Récupérer tous les jobs (postes)
+        $jobs = Work::where('company_id', $this->company->id)
+            ->orWhereNull('company_id')
+            ->orderBy('name', 'ASC')
+            ->get();
+
         // Récupérer toutes les localisations
         $locations = Location::where('company_id', $this->company->id)
             ->orWhereNull('company_id')
             ->orderBy('name', 'ASC')
             ->get();
+
+
+
+        // Récupérer toutes les sections
+        $sections = Section::where('company_id', $this->company->id)
+            ->orWhereNull('company_id')
+            ->orderBy('name', 'ASC')
+            ->get();
+
+        // Récupérer toutes les équipes
+        $teams = Team::where('company_id', $this->company->id)
+            ->orWhereNull('company_id')
+            ->orderBy('name', 'ASC')
+            ->get();
+
+        // Récupérer toutes les catégories d'employés
+        $employeeCategories = EmployeCategory::where('company_id', $this->company->id)
+            ->orWhereNull('company_id')
+            ->orderBy('name', 'ASC')
+            ->get();
+
+        // Récupérer tous les lieux de naissance
+        $birthPlaces = PlaceOfBirth::where('company_id', $this->company->id)
+            ->orWhereNull('company_id')
+            ->orderBy('name', 'ASC')
+            ->get();
+
+        // Récupérer toutes les minorités (temporairement désactivé - modèle non trouvé)
+        $minorities = collect(); // Minority::where('company_id', $this->company->id)->orWhereNull('company_id')->orderBy('name', 'ASC')->get();
+
+        // Définir les langues disponibles (codes de langue statiques)
+        $languages = collect([
+            (object) ['id' => 'fr', 'name' => 'Français'],
+            (object) ['id' => 'en', 'name' => 'English'],
+            (object) ['id' => 'pt', 'name' => 'Português'],
+            (object) ['id' => 'es', 'name' => 'Español'],
+        ]);
 
         // Récupérer le nombre total de formations
         $totalTrainings = Training::where('company_id', $this->company->id)
@@ -194,10 +244,15 @@ class UserAssignController extends Controller
             ->where('disable', 0)
             ->count();
 
+        // Récupérer tous les groupes de formations
+        $trainingGroups = TrainingGroup::where('company_id', $this->company->id)
+            ->orderBy('name', 'ASC')
+            ->get();
+
         // Gérer les filtres si présents
         $filtered = false;
         $filters = [];
-
+        
         if ($request->has('depVal') || $request->has('grVal') || $request->has('empVal')) {
             $filtered = true;
             $filters = [
@@ -213,6 +268,14 @@ class UserAssignController extends Controller
         $data['employers'] = $employers;
         $data['subdepartments'] = $subdepartments;
         $data['locations'] = $locations;
+        $data['sections'] = $sections;
+        $data['teams'] = $teams;
+        $data['employeeCategories'] = $employeeCategories;
+        $data['birthPlaces'] = $birthPlaces;
+        $data['minorities'] = $minorities;
+        $data['languages'] = $languages;
+        $data['jobs'] = $jobs;
+        $data['trainingGroups'] = $trainingGroups;
         $data['totalTrainings'] = $totalTrainings;
         $data['filtered'] = $filtered;
         $data['filters'] = $filters;
@@ -226,22 +289,22 @@ class UserAssignController extends Controller
     public function store(Request $request, $locale)
     {
         $data = $request->all();
-
+        
         // Récupérer les valeurs des filtres
         $depVal = $request->get('depVal');
         $grVal = $request->get('grVal');
         $empVal = $request->get('empVal');
-
+        
         // Récupérer les formations sélectionnées
         $selectedTrainings = $request->get('selected_trainings', []);
-
+        
         if (empty($selectedTrainings)) {
             return redirect()->back()->with('error', __('app.no_trainings_selected'));
         }
 
         // Déterminer le type d'assignation et récupérer les utilisateurs
         $users = collect();
-
+        
         if ($depVal) {
             // Assigner par département
             $users = User::where('company_id', $this->company->id)
@@ -263,7 +326,7 @@ class UserAssignController extends Controller
         } else {
             // Assigner par filtres avancés
             $query = User::where('company_id', $this->company->id)->where('status', 1);
-
+            
             if ($request->get('filterDepartment')) {
                 $query->where('department_id', $request->get('filterDepartment'));
             }
@@ -276,7 +339,7 @@ class UserAssignController extends Controller
             if ($request->get('filterEmployer')) {
                 $query->where('employer_id', $request->get('filterEmployer'));
             }
-
+            
             $users = $query->get();
         }
 
@@ -298,7 +361,7 @@ class UserAssignController extends Controller
         // Assigner les formations aux utilisateurs
         $assignedCount = 0;
         $startDate = now()->format('Y-m-d');
-
+        
         foreach ($users as $user) {
             foreach ($trainings as $training) {
                 // Vérifier si la formation n'est pas déjà assignée
@@ -306,7 +369,7 @@ class UserAssignController extends Controller
                     ->where('training_id', $training->id)
                     ->where('status', '!=', 'Completed')
                     ->first();
-
+                
                 if (!$existingAssignment) {
                     // Créer l'assignation
                     $userTraining = new UserTraining();
@@ -315,7 +378,7 @@ class UserAssignController extends Controller
                     $userTraining->start_date = $startDate;
                     $userTraining->status = 'Assigned';
                     $userTraining->save();
-
+                    
                     $assignedCount++;
                 }
             }
@@ -331,13 +394,13 @@ class UserAssignController extends Controller
     {
         $type = $request->get('type'); // department, group, employer, filters
         $value = $request->get('value');
-
+        
         $trainings = Training::where('company_id', $this->company->id)
             ->where('active', 1)
             ->where('disable', 0)
             ->with(['category', 'platform'])
             ->orderBy('name', 'ASC');
-
+        
         // Filtrer selon le type
         switch ($type) {
             case 'department':
@@ -345,7 +408,7 @@ class UserAssignController extends Controller
                     $trainings->where('department_id', $value);
                 }
                 break;
-
+                
             case 'employer':
                 // Pour l'employeur, on peut filtrer par utilisateurs de cet employeur
                 if ($value) {
@@ -353,16 +416,16 @@ class UserAssignController extends Controller
                         ->where('employer_id', $value)
                         ->where('status', 1)
                         ->pluck('id');
-
+                    
                     // Récupérer les formations assignées à ces utilisateurs
                     $assignedTrainingIds = UserTraining::whereIn('user_id', $userIds)
                         ->pluck('training_id');
-
+                    
                     // Exclure les formations déjà assignées
                     $trainings->whereNotIn('id', $assignedTrainingIds);
                 }
                 break;
-
+                
             case 'group':
                 if ($value) {
                     $group = Group::find($value);
@@ -371,24 +434,24 @@ class UserAssignController extends Controller
                             ->where('company_id', $this->company->id)
                             ->where('status', 1)
                             ->pluck('users.id');
-
+                        
                         // Récupérer les formations assignées à ces utilisateurs
                         $assignedTrainingIds = UserTraining::whereIn('user_id', $userIds)
                             ->pluck('training_id');
-
+                        
                         // Exclure les formations déjà assignées
                         $trainings->whereNotIn('id', $assignedTrainingIds);
                     }
                 }
                 break;
-
+                
             case 'filters':
                 // Pour les filtres avancés, on peut appliquer plusieurs critères
                 $departmentId = $request->get('department');
                 $subdepartmentId = $request->get('subdepartment');
                 $locationId = $request->get('location');
                 $employerId = $request->get('employer');
-
+                
                 if ($departmentId) {
                     $trainings->where('department_id', $departmentId);
                 }
@@ -404,17 +467,17 @@ class UserAssignController extends Controller
                         ->where('employer_id', $employerId)
                         ->where('status', 1)
                         ->pluck('id');
-
+                    
                     $assignedTrainingIds = UserTraining::whereIn('user_id', $userIds)
                         ->pluck('training_id');
-
+                    
                     $trainings->whereNotIn('id', $assignedTrainingIds);
                 }
                 break;
         }
-
+        
         $trainings = $trainings->get();
-
+        
         return response()->json([
             'success' => true,
             'trainings' => $trainings->map(function($training) {
@@ -436,26 +499,62 @@ class UserAssignController extends Controller
     {
         $query = User::where('company_id', $this->company->id)
             ->where('status', 1);
-
-        // Appliquer les filtres
+        
+        // Appliquer tous les filtres
         if ($request->get('department')) {
             $query->where('department_id', $request->get('department'));
         }
-
+        
         if ($request->get('subdepartment')) {
             $query->where('subdepartment_id', $request->get('subdepartment'));
         }
-
-        if ($request->get('location')) {
-            $query->where('location_id', $request->get('location'));
-        }
-
+        
         if ($request->get('employer')) {
             $query->where('employer_id', $request->get('employer'));
         }
-
+        
+        if ($request->get('position')) {
+            $query->where('work_id', $request->get('position'));
+        }
+        
+        if ($request->get('location')) {
+            $query->where('location_id', $request->get('location'));
+        }
+        
+        if ($request->get('section')) {
+            $query->where('section_id', $request->get('section'));
+        }
+        
+        if ($request->get('team')) {
+            $query->where('team_id', $request->get('team'));
+        }
+        
+        if ($request->get('employee_category')) {
+            $query->where('employe_category_id', $request->get('employee_category'));
+        }
+        
+        if ($request->get('birth_place')) {
+            $query->where('birth_place_id', $request->get('birth_place'));
+        }
+        
+        if ($request->get('minority')) {
+            $query->where('minority', $request->get('minority'));
+        }
+        
+        if ($request->get('gender')) {
+            $query->where('sex', $request->get('gender'));
+        }
+        
+        if ($request->get('language')) {
+            $query->where('lang', $request->get('language'));
+        }
+        
+        if ($request->get('work_status') !== null && $request->get('work_status') !== '') {
+            $query->where('job_status', $request->get('work_status'));
+        }
+        
         $userCount = $query->count();
-
+        
         return response()->json([
             'success' => true,
             'user_count' => $userCount

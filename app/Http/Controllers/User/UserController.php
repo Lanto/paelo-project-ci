@@ -146,11 +146,11 @@ class UserController extends Controller
             ->where('user_id', $id)
             ->get();
         $competencies = Competency::where('company_id', $this->company->id)->get();
-        $UserRole = UsersRoles::where('company_id', $this->company->id)->get();
+        $UserRole = UsersRoles::all();
         $services = TrainingService::where('company_id', $this->company->id)->get();
         $users = User::where('company_id', $this->company->id)->get();
         $user = User::findOrFail($id);
-        $companies = Company::where('company_id', $this->company->id)->get();
+        $companies = Company::all();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
         $departments = Department::where('company_id', $this->company->id)->get();
@@ -161,8 +161,8 @@ class UserController extends Controller
         $teams = Team::where('company_id', $this->company->id)->get();
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
-        $rols = Role::where('company_id', $this->company->id)->get();
-        $langues = Langs::where('company_id', $this->company->id)->get();
+        $rols = Role::all();
+        $langues = Langs::all();
         $documents = ExternalTrainingFolder::where('user_id', $id)->get();
         // $trainings = $training_name = Training::where('company_id', $this->company->id)->get();
         $is_temporary = $request->session()->get('management.users.list.is_temporary');

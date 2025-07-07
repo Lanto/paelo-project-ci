@@ -201,6 +201,16 @@ class User extends Authenticatable
     {
         return $this->hasOne(Team::class, 'id', 'team_id')->withDefault();
     }
+
+    /**
+     * Get the user groups
+     * 
+     * @return UserGroup Object
+     */
+    public function user_groups()
+    {
+        return $this->hasMany(UserGroup::class, 'user_id', 'id');
+    }
     
     /**
      * Get the employee_category
