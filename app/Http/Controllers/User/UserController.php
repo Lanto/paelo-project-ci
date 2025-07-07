@@ -69,6 +69,8 @@ use App\Models\Evaluation;
 use App\Models\AssignedTraining;
 use App\Models\CompetencyCard;
 use App\Mail\TemporaryApproval;
+use App\Services\LogService;
+use App\Models\Logs;
 
 class UserController extends Controller
 {
@@ -446,6 +448,9 @@ class UserController extends Controller
         }
         Mail::to($email)->send(new UserCreated($user, $request->password, $email));
 
+        // Logger l'action
+        LogService::logUserCreation($user, Auth::id());
+
         return redirect()->route('users.list', $locale)->with('success', 'User created successfully.');
     }
 
@@ -590,6 +595,8 @@ class UserController extends Controller
             }
 
             DB::commit();
+            // Logger l'action
+            LogService::logUserModification($user, Auth::id());
             return redirect()->route('users.index', [$locale, 0])->with('success', 'User updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -605,6 +612,13 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         $user->is_deleted = 1;
         $user->save();
+
+        // Logger avant la suppression
+        LogService::log(
+            Logs::ACTIVITY_TYPES['USER_DELETION'] ?? 20,
+            "Suppression de l'utilisateur: {$user->fname} {$user->lname}",
+            Auth::id()
+        );
 
         return redirect()->route('users.index', [$locale, 0])
             ->with('success', 'User deleted successfully.');

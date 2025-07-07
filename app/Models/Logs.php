@@ -18,6 +18,13 @@ class Logs extends Model
     protected $table = 'logs';
 
     /**
+     * Indicates if the model should be timestamped.
+     *
+     * @var bool
+     */
+    public $timestamps = false;
+
+    /**
      * The attributes that are mass assignable.
      *
      * @var array<int, string>
@@ -72,6 +79,34 @@ class Logs extends Model
         24 => 'Suppression formation utilisateur',
         25 => 'Suppression vidéothèque'
     ];
+
+    // Actions constants
+    const ACTION_USER_ACTIVATION = 1;
+    const ACTION_MASS_ACTIVATION = 2;
+    const ACTION_TRAINING_ASSIGNMENT = 3;
+    const ACTION_GROUP_ASSIGNMENT = 4;
+    const ACTION_USER_CREATION = 5;
+    const ACTION_TRAINING_CREATION = 6;
+    const ACTION_USER_DEACTIVATION = 7;
+    const ACTION_MASS_DEACTIVATION = 8;
+    const ACTION_ATTESTATION_GRANTED = 9;
+    const ACTION_CERTIFICATION_GRANTED = 10;
+    const ACTION_LOGIN_FAILURE = 11;
+    const ACTION_USER_MODIFICATION = 12;
+    const ACTION_TRAINING_MODIFICATION = 13;
+    const ACTION_ASSIGNMENT_DATE_MODIFICATION = 14;
+    const ACTION_DUE_DATE_MODIFICATION = 15;
+    const ACTION_USER_ROLE_MODIFICATION = 16;
+    const ACTION_TRAINING_GROUP_MODIFICATION = 17;
+    const ACTION_PASSWORD_RESET = 18;
+    const ACTION_LOGIN = 19;
+    const ACTION_USER_DELETION = 20;
+    const ACTION_TRAINING_DELETION = 21;
+    const ACTION_ATTESTATION_DELETION = 22;
+    const ACTION_CERTIFICATION_DELETION = 23;
+    const ACTION_USER_TRAINING_DELETION = 24;
+    const ACTION_VIDEO_LIBRARY_DELETION = 25;
+    const ACTION_LOGOUT = 26;
 
     /**
      * Get the company that owns the log.
