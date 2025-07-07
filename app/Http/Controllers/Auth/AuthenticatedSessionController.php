@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use App\Mail\PasswordResetMail;
 use Illuminate\Support\Facades\Mail;
+use App\Services\LogService;
+use Exception;
 
 class AuthenticatedSessionController extends Controller
 {
@@ -93,6 +95,9 @@ class AuthenticatedSessionController extends Controller
         ]);
         
         // App::setlocale(Auth::user()->lang);
+
+        // Logger la connexion réussie
+        LogService::logLogin($user);
         
         if ($user->supervisor == 'Administrator') {
             return redirect(route('admin.dashboard', ['locale' => App::currentLocale()]));
