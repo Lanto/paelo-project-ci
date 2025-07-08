@@ -31,6 +31,7 @@ use App\Models\User;
 use App\Models\Groups;
 use App\Models\TrainingLog;
 use App\Models\TrainingSigner;
+use App\Services\LogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -326,10 +327,15 @@ class TrainingController extends Controller
                 */
             }
             $training->update($data);
+
+            LogService::logTrainingModification($training, Auth::id());
         }
         else
         {
             $training = Training::create($data);
+
+            LogService::logTrainingCreation($training, Auth::id());
+
             $category_id = $request->category_id;
             if ($category_id == 2 && $training)
             {
@@ -415,6 +421,8 @@ class TrainingController extends Controller
             }
 
             $training->delete();
+
+            LogService::logTrainingDeletion($training, Auth::id());
 
             return redirect()->route('training.index', $locale)->with('success', __('message.successfully_deleted'));
         } 

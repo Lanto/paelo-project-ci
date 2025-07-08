@@ -1083,4 +1083,6 @@ return [
     'filter_criteria' => 'Filter Criteria',
     'estimated_users' => 'Estimated Users',
     'assign_training_group_to_filtered_users' => 'Assign Training Group to Filtered Users',
+    "logs_management" => "Logs Management",
+
 ];

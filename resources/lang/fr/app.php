@@ -1033,9 +1033,6 @@ return [
     'lockout_management_merge' => 'Fusionner les cadenassage',
     'lockout_management' => 'Gestion du cadenassage',
     'configure' => 'Configurer',
-<<<<<<< HEAD
-=======
-    // Traductions pour l'assignation des formations (user-assign)
     'by_department' => 'Par département',
     'by_user_group' => 'Par groupe d\'utilisateurs',
     'by_employer' => 'Par employeur',
@@ -1118,5 +1115,7 @@ return [
     'job_itinerary_assigned_successfully' => 'Itinéraire de travail assigné avec succès à :count utilisateur(s)',
     'applied_filters' => 'Filtres appliqués',
     'filtered_users' => 'Utilisateurs filtrés',
->>>>>>> features/feat-Malala
+
+    "logs_management" => "Gestion des journaux",
+
 ];

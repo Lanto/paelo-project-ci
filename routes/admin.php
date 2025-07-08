@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AdminViewController;
 use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\Admin\CompaniesController;
 use App\Http\Controllers\Admin\GroupController;
+use App\Http\Controllers\Admin\LogController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\TMController; 
@@ -105,4 +106,12 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
                
             });
         });
+
+    // LOGS
+    Route::prefix('{locale}')->group(function () {
+        Route::prefix('admin/logs')->group(function () {
+            Route::get('/', [LogController::class, 'index'])->name('admin.logs.index');
+            Route::get('/filter', [LogController::class, 'getFilteredLogs'])->name('admin.logs.filter');
+        });
+    });
 });

@@ -1,0 +1,226 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Logs;
+use App\Models\User;
+use Illuminate\Support\Facades\Auth;
+
+class LogService
+{
+    /**
+     * Logger une action utilisateur
+     */
+    public static function log($activityType, $comment = null, $userId = null)
+    {
+
+        try {
+            $user = Auth::user();
+            
+            if (!$user) {
+                return false;
+            }
+
+            Logs::create([
+                'company_id' => $user->company_id,
+                'user_id' => $userId ?? $user->id,
+                'activity_type' => $activityType,
+                'time' => now()->timestamp,
+                'comment' => $comment
+            ]);
+
+            return true;
+        } catch (\Exception $e) {
+            \Log::error('Erreur lors du logging d\'action: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Logger une action avec des données structurées
+     */
+    public static function logWithData($activityType, $data = [], $userId = null)
+    {
+        $comment = null;
+        
+        if (!empty($data)) {
+            $comment = json_encode($data, JSON_UNESCAPED_UNICODE);
+        }
+
+        return self::log($activityType, $comment, $userId);
+    }
+
+    /**
+     * Logger une création d'utilisateur
+     */
+    public static function logUserCreation(User $user, $createdBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['USER_CREATION'] ?? Logs::ACTION_USER_CREATION,
+            "Création de l'utilisateur: {$user->fname} {$user->lname} ({$user->email})",
+            $createdBy
+        );
+    }
+
+    public static function logUserActivation(User $user, $activatedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['USER_ACTIVATION'] ?? Logs::ACTION_USER_ACTIVATION,
+            "Activation de l'utilisateur: {$user->fname} {$user->lname} ({$user->email})",
+            $activatedBy
+        );
+    }
+
+    public static function logUserDeactivation(User $user, $deactivatedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['USER_DEACTIVATION'] ?? Logs::ACTION_USER_DEACTIVATION,
+            "Désactivation de l'utilisateur: {$user->fname} {$user->lname} ({$user->email})",
+            $deactivatedBy
+        );
+    }
+
+    public static function logUserMassActivation($updated)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['MASS_ACTIVATION'] ?? Logs::ACTION_MASS_ACTIVATION,
+            "Activation de {$updated} utilisateurs"
+        );
+    }
+
+    public static function logUserMassDeactivation($updated)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['MASS_DEACTIVATION'] ?? Logs::ACTION_MASS_DEACTIVATION,
+            "Désactivation de {$updated} utilisateurs",
+        );
+    }
+
+    public static function logUserRoleModification(User $user, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['USER_ROLE_MODIFICATION'] ?? Logs::ACTION_USER_ROLE_MODIFICATION,
+            "Modification du rôle de l'utilisateur: {$user->fname} {$user->lname}",
+            $modifiedBy
+        );
+    }
+
+    /**
+     * Logger une modification d'utilisateur
+     */
+    public static function logUserModification(User $user, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['USER_MODIFICATION'] ?? Logs::ACTION_USER_MODIFICATION,
+            "Modification de l'utilisateur: {$user->fname} {$user->lname}",
+            $modifiedBy
+        );
+    }
+
+    /**
+     * Logger une connexion
+     */
+    public static function logLogin(User $user)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['LOGIN'] ?? Logs::ACTION_LOGIN,
+            "Connexion réussie - IP: " . request()->ip(),
+            $user->id
+        );
+    }
+
+    /**
+     * Logger un échec de connexion
+     */
+    public static function logLoginFailure($email, $reason = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['LOGIN_FAILURE'] ?? Logs::ACTION_LOGIN_FAILURE,
+            "Échec de connexion pour: {$email}" . ($reason ? " - Raison: {$reason}" : "")
+        );
+    }
+
+    /**
+     * Logger une assignation de formation
+     */
+    public static function logTrainingAssignment($user, $training, $assignedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['TRAINING_ASSIGNMENT'] ?? Logs::ACTION_TRAINING_ASSIGNMENT,
+            "Assignation de formation '{$training->name}' à {$user->fname} {$user->lname}",
+            $assignedBy
+        );
+    }
+
+    public static function logTrainingAssignmentGroup($users, $trainings, $assignedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['GROUP_ASSIGNMENT'] ?? Logs::ACTION_GROUP_ASSIGNMENT,
+            "Assignation de formation '{$trainings->name}' à {$users->count()} utilisateurs",
+            $assignedBy
+        );
+    }
+
+    public static function logAssignmentDateModification($training_name, $start_date, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ASSIGNMENT_DATE_MODIFICATION'] ?? Logs::ACTION_ASSIGNMENT_DATE_MODIFICATION,
+            "Modification de la date d'assignation de la formation '{$training_name}' à {$start_date}",
+            $modifiedBy
+        );
+    }
+
+    public static function logDueDateModification($training_name, $due_date, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['DUE_DATE_MODIFICATION'] ?? Logs::ACTION_DUE_DATE_MODIFICATION,
+            "Modification de la date d'échéance de la formation '{$training_name}' à {$due_date}",
+            $modifiedBy
+        );
+    }
+
+    public static function logTrainingCreation($training, $createdBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['TRAINING_CREATION'] ?? Logs::ACTION_TRAINING_CREATION,
+            "Création de la formation '{$training->name}'",
+            $createdBy
+        );
+    }
+
+    public static function logTrainingModification($training, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['TRAINING_MODIFICATION'] ?? Logs::ACTION_TRAINING_MODIFICATION,
+            "Modification de la formation '{$training->name}'",
+            $modifiedBy
+        );
+    }
+
+    public static function logTrainingGroupModification($training_group, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['TRAINING_GROUP_MODIFICATION'] ?? Logs::ACTION_TRAINING_GROUP_MODIFICATION,
+            "Modification du groupe de formation '{$training_group->name}'",
+            $modifiedBy
+        );
+    }
+
+    public static function logTrainingDeletion($training, $deletedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['TRAINING_DELETION'] ?? Logs::ACTION_TRAINING_DELETION,
+            "Suppression de la formation '{$training->name}'",
+            $deletedBy
+        );
+    }
+
+    public static function logUserTrainingDeletion($user_training, $deletedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['USER_TRAINING_DELETION'] ?? Logs::ACTION_USER_TRAINING_DELETION,
+            "Suppression de la formation utilisateur '{$user_training->training->name}'",
+            $deletedBy
+        );
+    }
+} 

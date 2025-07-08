@@ -483,4 +483,7 @@ return [
     "previous" => "Anterior",
     "lockout_management" => "Gestión de consignaciones",
     "configure" => "Configurar",
+
+    // Logs
+    "logs_management" => "Gestión de registros",
 ];

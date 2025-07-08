@@ -66,8 +66,8 @@ abstract class Controller
             $this->company = $company;
             View::share('company', $company);
         }
-        /*  $user_setting = UserSetting::whereIn('user_id', $users_id)->orderBy('user_id', 'DESC')->first();
-        if ($user_setting->user_id == 0 && Auth::check())
+        $user_setting = UserSetting::whereIn('user_id', $users_id)->orderBy('user_id', 'DESC')->first();
+        if ($user_setting && $user_setting->user_id == 0 && Auth::check())
         {
             $user_id = Auth::user()->id;
             $user_setting = new UserSetting(['id' => $user_id, 'user_id' => $user_id]);
@@ -75,7 +75,6 @@ abstract class Controller
         }
         $this->user_setting = $user_setting;
         View::share('user_setting', $user_setting);
-*/
         $user_setting = UserSetting::whereIn('user_id', $users_id)->orderBy('user_id', 'DESC')->first();
 
         if (!$user_setting && Auth::check()) {

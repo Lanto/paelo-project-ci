@@ -458,4 +458,7 @@ return [
     'lockout_management_merge' => 'Mergir consignações',
     'lockout_management' => 'Gestão de consignações',
     'configure' => 'Configurar',
+
+    // Logs
+    "logs_management" => "Gestão de registros",
 ];

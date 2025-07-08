@@ -69,6 +69,8 @@ use App\Models\Evaluation;
 use App\Models\AssignedTraining;
 use App\Models\CompetencyCard;
 use App\Mail\TemporaryApproval;
+use App\Services\LogService;
+use App\Models\Logs;
 
 class UserController extends Controller
 {
@@ -446,6 +448,9 @@ class UserController extends Controller
         }
         Mail::to($email)->send(new UserCreated($user, $request->password, $email));
 
+        // Logger l'action
+        LogService::logUserCreation($user, Auth::id());
+
         return redirect()->route('users.list', $locale)->with('success', 'User created successfully.');
     }
 
@@ -467,8 +472,8 @@ class UserController extends Controller
         $teams = Team::where('company_id', $this->company->id)->get();
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
-        $rols = Role::where('company_id', $this->company->id)->get();
-        $langues = Langs::where('company_id', $this->company->id)->get();
+        $rols = Role::all();
+        $langues = Langs::all();
         $is_temporary = 0;
         $company = Company::find(auth()->user()->company_id);
 
@@ -577,8 +582,18 @@ class UserController extends Controller
             // Update user data
             $user->update($validatedData);
 
+            // check user has been actived
+            if(old($user->status) !== $user->status && $user->status == 1){
+                LogService::logUserActivation($user, Auth::id());
+            }
+
+            // check user has been deactivated
+            if(old($user->status) !== $user->status && $user->status == 0){
+                LogService::logUserDeactivation($user, Auth::id());
+            }
+
             // Handle role update if role_id is provided
-            if ($role_id) {
+            if ($role_id && $role_id !== old($user->role_id)) {
                 // Delete existing role
                 UsersRoles::where('user_id', $user->id)->delete();
 
@@ -587,9 +602,13 @@ class UserController extends Controller
                     'user_id' => $user->id,
                     'role_id' => $role_id
                 ]);
+
+                LogService::logUserRoleModification($user, Auth::id());
             }
 
             DB::commit();
+            // Logger l'action
+            LogService::logUserModification($user, Auth::id());
             return redirect()->route('users.index', [$locale, 0])->with('success', 'User updated successfully.');
         } catch (\Exception $e) {
             DB::rollBack();
@@ -605,6 +624,13 @@ class UserController extends Controller
         $user = User::findOrFail($id);
         $user->is_deleted = 1;
         $user->save();
+
+        // Logger avant la suppression
+        LogService::log(
+            Logs::ACTIVITY_TYPES['USER_DELETION'] ?? 20,
+            "Suppression de l'utilisateur: {$user->fname} {$user->lname}",
+            Auth::id()
+        );
 
         return redirect()->route('users.index', [$locale, 0])
             ->with('success', 'User deleted successfully.');
@@ -1439,6 +1465,8 @@ class UserController extends Controller
             ->where('status', User::STATUS_INACTIVE)
             ->update(['status' => User::STATUS_ACTIVE]);
 
+        LogService::logUserMassActivation($updated);
+
         return redirect()->route('users.index', [$locale, 0])
             ->with('success', __('users.all_users_enabled', ['count' => $updated]));
     }
@@ -1457,6 +1485,8 @@ class UserController extends Controller
             ->where('id', '!=', auth()->user()->id)
             ->where('status', User::STATUS_ACTIVE)
             ->update(['status' => User::STATUS_INACTIVE]);
+
+        LogService::logUserMassDeactivation($updated);
 
         return redirect()->route('users.index', [$locale, 0])
             ->with('success', __('users.all_users_disabled', ['count' => $updated]));
