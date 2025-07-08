@@ -85,6 +85,8 @@ return [
     'new_password' => 'Nouveau mot de passe',
     'save' => 'Enregistrer',
     'logout' => 'Déconnexion',
-    'select_security_question' => 'Sélectionner une question de sécurité',
-
+    'select_security_question' => 'Sélectionnez une question de sécurité',
+    'first_login_message' => "Bienvenue sur la plateforme ! Étant donné qu'il s'agit de votre première connexion, nous vous avons envoyé un lien par email pour définir votre mot de passe.",
+    'select_company_required' => 'Veuillez sélectionner une entreprise.',
+    'username_required' => 'Veuillez entrer un nom d\'utilisateur.',
 ];

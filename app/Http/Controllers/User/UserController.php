@@ -150,7 +150,7 @@ class UserController extends Controller
         $services = TrainingService::where('company_id', $this->company->id)->get();
         $users = User::where('company_id', $this->company->id)->get();
         $user = User::findOrFail($id);
-        $companies = Company::where('id', $this->company->id)->get();
+        $companies = Company::all();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
         $departments = Department::where('company_id', $this->company->id)->get();

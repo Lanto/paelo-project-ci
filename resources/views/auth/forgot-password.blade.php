@@ -11,7 +11,7 @@
     <x-auth-session-status class="mb-4" :status="session('status')" />
     
     
-    <form method="POST" action="{{ route('password.email', ['locale' => app()->getLocale()]) }}">
+    <form method="POST" action="{{ route('password.email', ['locale' => app()->getLocale()]) }}" onsubmit="return validateForm()">
         @csrf
         
         <!-- Company -->
@@ -52,7 +52,29 @@
         
         if(c.value > 0){
             u.disabled = false;
+            u.required = true;
+        } else {
+            u.disabled = true;
+            u.required = false;
+            u.value = '';
         }
+    }
+    
+    function validateForm() {
+        var company = document.getElementById("company").value;
+        var username = document.getElementById("username").value;
+        
+        if (!company) {
+            alert("{{ __('auth.select_company_required') }}");
+            return false;
+        }
+        
+        if (!username) {
+            alert("{{ __('auth.username_required') }}");
+            return false;
+        }
+        
+        return true;
     }
     </script>
 </div>

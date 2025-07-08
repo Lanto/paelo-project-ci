@@ -1,0 +1,304 @@
+@extends('layouts.app-bo')
+@section('title', __("app.select_training_group"))
+@section('content')
+
+<div class="main-content container-fluid">
+    <section class="section">
+        <div class="text-center mb-4">
+            <h3>{{ __("app.select_training_group") }}</h3>
+            <p class="text-muted">{{ __('app.select_training_group_description') ?? 'Choisissez un groupe de formations à assigner aux utilisateurs filtrés' }}</p>
+        </div>
+
+        <!-- Informations des filtres appliqués -->
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="ti ti-filter me-2"></i>
+                    {{ __('app.applied_filters') }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h6 class="text-info">{{ __('app.filter_criteria') }}</h6>
+                        <div class="filter-info">
+                            @if($department_id)
+                                @php
+                                    $department = \App\Models\Department::find($department_id);
+                                @endphp
+                                <span class="badge bg-primary me-2 mb-2">
+                                    <i class="ti ti-building me-1"></i>
+                                    {{ __('app.department') }}: {{ $department ? $department->name : 'N/A' }}
+                                </span>
+                            @endif
+                            @if($subdepartment_id)
+                                @php
+                                    $subdepartment = \App\Models\Subdepartment::find($subdepartment_id);
+                                @endphp
+                                <span class="badge bg-secondary me-2 mb-2">
+                                    <i class="ti ti-layers me-1"></i>
+                                    {{ __('app.subdepartment') }}: {{ $subdepartment ? $subdepartment->name : 'N/A' }}
+                                </span>
+                            @endif
+                            @if($location_id)
+                                @php
+                                    $location = \App\Models\Location::find($location_id);
+                                @endphp
+                                <span class="badge bg-warning me-2 mb-2">
+                                    <i class="ti ti-map-pin me-1"></i>
+                                    {{ __('app.location') }}: {{ $location ? $location->name : 'N/A' }}
+                                </span>
+                            @endif
+                            @if($employer_id)
+                                @php
+                                    $employer = \App\Models\Employer::find($employer_id);
+                                @endphp
+                                <span class="badge bg-success me-2 mb-2">
+                                    <i class="ti ti-briefcase me-1"></i>
+                                    {{ __('app.employer') }}: {{ $employer ? $employer->name : 'N/A' }}
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h6 class="text-muted">{{ __('app.estimated_users') }}:</h6>
+                        <div class="text-center">
+                            <span class="badge bg-info fs-5">
+                                <i class="ti ti-users me-1"></i>
+                                {{ __('app.users_count') }}: <span id="estimatedUserCount">...</span>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sélection du groupe de formations et dates -->
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="ti ti-users-group me-2"></i>
+                    {{ __('app.select_training_group') }}
+                </h5>
+            </div>
+            <div class="card-body">
+                @if($trainingGroups->count() > 0)
+                    <form id="trainingGroupForm" method="POST" action="{{ route('user-training.store-training-group-filters', app()->getLocale()) }}">
+                        @csrf
+                        <input type="hidden" name="department_id" value="{{ $department_id }}">
+                        <input type="hidden" name="subdepartment_id" value="{{ $subdepartment_id }}">
+                        <input type="hidden" name="location_id" value="{{ $location_id }}">
+                        <input type="hidden" name="employer_id" value="{{ $employer_id }}">
+                        
+                        <div class="row justify-content-center">
+                            <div class="col-md-8">
+                                <!-- Sélection du groupe de formations -->
+                                <div class="form-floating mb-4">
+                                    <select class="form-select form-select-lg" id="training_group_select" name="training_group_id" required>
+                                        <option value="">{{ __('app.select_training_group') }}</option>
+                                        @foreach($trainingGroups as $trainingGroup)
+                                            <option value="{{ $trainingGroup->id }}" data-count="{{ $trainingGroup->training_count ?? 0 }}">
+                                                {{ $trainingGroup->name }} ({{ $trainingGroup->training_count ?? 0 }} {{ __('app.trainings') }})
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    <label for="training_group_select">
+                                        <i class="ti ti-users-group me-2"></i>
+                                        {{ __('app.training_group') }}
+                                    </label>
+                                </div>
+                                
+                                <!-- Dates d'assignation -->
+                                <div class="row mb-4">
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="date" class="form-control" id="start_date" name="start_date" required>
+                                            <label for="start_date">{{ __('app.start_date') }} *</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating">
+                                            <input type="date" class="form-control" id="end_date" name="end_date">
+                                            <label for="end_date">{{ __('app.end_date') }}</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Informations de l'assignation -->
+                                <div id="assignmentInfo" class="alert alert-info mb-4" style="display: none;">
+                                    <div class="row text-center">
+                                        <div class="col-md-4">
+                                            <h6 class="text-primary">{{ __('app.users_count') }}</h6>
+                                            <span class="badge bg-primary fs-6" id="userCountDisplay">...</span>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <h6 class="text-success">{{ __('app.trainings_count') }}</h6>
+                                            <span class="badge bg-success fs-6" id="trainingCountDisplay">0</span>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <h6 class="text-warning">{{ __('app.total_assignments') }}</h6>
+                                            <span class="badge bg-warning fs-6" id="totalAssignmentsDisplay">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-center">
+                                    <button type="submit" class="btn btn-success btn-lg me-3" id="continueBtn" disabled>
+                                        <i class="ti ti-check me-2"></i>
+                                        {{ __('app.assign_training_group_to_filtered_users') }}
+                                    </button>
+                                    <a href="{{ route('training.user-assign.groups', app()->getLocale()) }}" class="btn btn-secondary btn-lg">
+                                        <i class="ti ti-arrow-left me-2"></i>
+                                        {{ __('app.back_to_groups') }}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </form>
+                @else
+                    <div class="text-center py-5">
+                        <div class="icon-circle bg-light mb-3 mx-auto">
+                            <i class="ti ti-alert-circle fs-2 text-muted"></i>
+                        </div>
+                        <h5 class="text-muted">{{ __('app.no_training_groups_available') }}</h5>
+                        <p class="text-muted">{{ __('app.no_training_groups_description') ?? 'Aucun groupe de formations n\'est disponible pour le moment.' }}</p>
+                    </div>
+                @endif
+            </div>
+        </div>
+    </section>
+</div>
+
+<style>
+.icon-circle {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.card {
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.card-header {
+    border-bottom: none;
+    padding: 1rem 1.5rem;
+}
+
+.btn {
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.badge {
+    font-size: 0.75rem;
+}
+
+.filter-info {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.form-select-lg {
+    padding: 1rem 1.5rem;
+    font-size: 1.1rem;
+}
+
+.btn-lg {
+    padding: 12px 30px;
+    font-size: 1.1rem;
+}
+
+.form-floating > .form-control,
+.form-floating > .form-select {
+    height: calc(3.5rem + 2px);
+    line-height: 1.25;
+}
+
+.form-floating > label {
+    padding: 1rem 0.75rem;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const trainingGroupSelect = document.getElementById('training_group_select');
+    const startDateInput = document.getElementById('start_date');
+    const endDateInput = document.getElementById('end_date');
+    const continueBtn = document.getElementById('continueBtn');
+    const assignmentInfo = document.getElementById('assignmentInfo');
+    const userCountDisplay = document.getElementById('userCountDisplay');
+    const trainingCountDisplay = document.getElementById('trainingCountDisplay');
+    const totalAssignmentsDisplay = document.getElementById('totalAssignmentsDisplay');
+
+    // Calculer le nombre d'utilisateurs estimé
+    calculateEstimatedUsers();
+
+    function calculateEstimatedUsers() {
+        const params = new URLSearchParams();
+        if ('{{ $department_id }}') params.append('department', '{{ $department_id }}');
+        if ('{{ $subdepartment_id }}') params.append('subdepartment', '{{ $subdepartment_id }}');
+        if ('{{ $location_id }}') params.append('location', '{{ $location_id }}');
+        if ('{{ $employer_id }}') params.append('employer', '{{ $employer_id }}');
+
+        fetch(`{{ route('training.user-assign.user-count', [app()->getLocale()]) }}?${params}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('estimatedUserCount').textContent = data.user_count;
+                    userCountDisplay.textContent = data.user_count;
+                } else {
+                    document.getElementById('estimatedUserCount').textContent = '0';
+                    userCountDisplay.textContent = '0';
+                }
+            })
+            .catch(error => {
+                console.error('Erreur lors du calcul des utilisateurs:', error);
+                document.getElementById('estimatedUserCount').textContent = '0';
+                userCountDisplay.textContent = '0';
+            });
+    }
+
+    function updateAssignmentInfo() {
+        const selectedOption = trainingGroupSelect.options[trainingGroupSelect.selectedIndex];
+        const trainingCount = selectedOption ? parseInt(selectedOption.dataset.count) || 0 : 0;
+        const userCount = parseInt(userCountDisplay.textContent) || 0;
+        const totalAssignments = trainingCount * userCount;
+
+        trainingCountDisplay.textContent = trainingCount;
+        totalAssignmentsDisplay.textContent = totalAssignments;
+
+        if (trainingGroupSelect.value && startDateInput.value) {
+            assignmentInfo.style.display = 'block';
+            continueBtn.disabled = false;
+        } else {
+            assignmentInfo.style.display = 'none';
+            continueBtn.disabled = true;
+        }
+    }
+
+    trainingGroupSelect.addEventListener('change', updateAssignmentInfo);
+    startDateInput.addEventListener('change', updateAssignmentInfo);
+    endDateInput.addEventListener('change', updateAssignmentInfo);
+
+    // Validation du formulaire
+    document.getElementById('trainingGroupForm').addEventListener('submit', function(e) {
+        if (!trainingGroupSelect.value) {
+            e.preventDefault();
+            alert('{{ __("app.please_select_training_group") }}');
+            return false;
+        }
+        if (!startDateInput.value) {
+            e.preventDefault();
+            alert('{{ __("app.please_select_start_date") }}');
+            return false;
+        }
+    });
+});
+</script>
+@endsection 

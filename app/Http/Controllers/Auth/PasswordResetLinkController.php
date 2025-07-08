@@ -33,18 +33,21 @@ class PasswordResetLinkController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $request->validate([
-            'company' => ['required'],
+            'company' => ['required', 'exists:companies,id'],
             'username' => ['required', 'string'],
         ]);
 
-        $user = User::where('username', $request->username)->first();
-        $user->password_reset_token = Str::random(60);
-        $user->save();
+        $user = User::where('username', $request->username)
+                   ->where('company_id', $request->company)
+                   ->first();
 
         if (!$user) {
             return back()->withInput()
-                ->withErrors(['username' => __('We can\'t find a user with that username.')]);
+                ->withErrors(['username' => __('auth.user_not_found')]);
         }
+
+        $user->password_reset_token = Str::random(60);
+        $user->save();
 
         $this->sendPasswordResetLink($user);
 

@@ -212,7 +212,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.store-supervisor');
         Route::post('/instructor', [UserTrainingController::class, 'store_instructor'])
             ->name('user-training.store-instructor');
-
+        
         Route::post('/assign', [UserTrainingController::class, 'assign'])
             ->name('user-training.assign');
         Route::post('/reassign', [UserTrainingController::class, 'reassign'])
@@ -235,14 +235,44 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.create-user-group');
         Route::post('/store-user-group', [UserTrainingController::class, 'store_user_group'])
             ->name('user-training.store-user-group');
+        Route::get('/select-training-group/{user_group_id}', [UserTrainingController::class, 'select_training_group'])
+            ->name('user-training.select-training-group');
+        Route::get('/create-user-training-group/{user_group_id}/{training_group_id}', [UserTrainingController::class, 'create_user_training_group'])
+            ->name('user-training.create-user-training-group');
+        Route::post('/store-user-training-group', [UserTrainingController::class, 'store_user_training_group'])
+            ->name('user-training.store-user-training-group');
+        Route::post('/store-user-training-group-direct', [UserTrainingController::class, 'storeUserTrainingGroup'])
+            ->name('user-training.store-user-training-group-direct');
         Route::get('/create-employer-group/{employer_id}/{category_id}', [UserTrainingController::class, 'create_employer_group'])
             ->name('user-training.create-employer-group');
         Route::post('/store-employer-group', [UserTrainingController::class, 'store_employer_group'])
             ->name('user-training.store-employer-group');
         Route::get('/create-filters-group/{category_id}', [UserTrainingController::class, 'create_filters_group'])
             ->name('user-training.create-filters-group');
+        Route::get('/test-filters-group/{category_id}', [UserTrainingController::class, 'test_filters_group'])
+            ->name('user-training.test-filters-group');
         Route::post('/store-filters-group', [UserTrainingController::class, 'store_filters_group'])
             ->name('user-training.store-filters-group');
+        Route::get('/select-training-group-filters', [UserTrainingController::class, 'select_training_group_filters'])
+            ->name('user-training.select-training-group-filters');
+        Route::post('/store-training-group-filters', [UserTrainingController::class, 'store_training_group_filters'])
+            ->name('user-training.store-training-group-filters');
+        Route::get('/create-job-itinerary-group/{group_id}/{category_id}', [UserTrainingController::class, 'create_job_itinerary_group'])
+            ->name('user-training.create-job-itinerary-group');
+        Route::post('/store-job-itinerary-group', [UserTrainingController::class, 'store_job_itinerary_group'])
+            ->name('user-training.store-job-itinerary-group');
+        Route::get('/create-job-itinerary-filters/{category_id}', [UserTrainingController::class, 'create_job_itinerary_filters'])
+            ->name('user-training.create-job-itinerary-filters');
+        Route::post('/store-job-itinerary-filters', [UserTrainingController::class, 'store_job_itinerary_filters'])
+            ->name('user-training.store-job-itinerary-filters');
+        Route::get('/select-job-itinerary/{user_group_id}', [UserTrainingController::class, 'select_job_itinerary'])
+            ->name('user-training.select-job-itinerary');
+        Route::get('/select-job-itinerary-filters', [UserTrainingController::class, 'select_job_itinerary_filters'])
+            ->name('user-training.select-job-itinerary-filters');
+        Route::post('/store-user-job-itinerary-direct', [UserTrainingController::class, 'store_user_job_itinerary_direct'])
+            ->name('user-training.store-user-job-itinerary-direct');
+        Route::post('/store-user-job-itinerary-filters-direct', [UserTrainingController::class, 'store_user_job_itinerary_filters_direct'])
+            ->name('user-training.store-user-job-itinerary-filters-direct');
     });
 
     Route::prefix('user-form')->group(function ()
