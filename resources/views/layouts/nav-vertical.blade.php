@@ -52,7 +52,14 @@ $menus_active = $menus['menus_active'];
                         <!-- User profile image -->
                         <div class="profile-img m-auto">
                             {{-- @dd($user) --}}
-                            <img src="{{ $user && $user?->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}" alt="user" class="w-100 rounded-circle" />
+                            @php
+                            $user = Auth::user();
+                            @endphp
+
+                            <img
+                                src="{{ $user && $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}"
+                                alt="user"
+                                class="w-100 rounded-circle" />
                         </div>
                         <!-- User profile text-->
                         <div class="profile-text py-2 dropdown-center hide-menu">

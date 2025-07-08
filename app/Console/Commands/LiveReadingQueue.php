@@ -6,6 +6,7 @@ use App\Http\Controllers\Training\LiveReadingController;
 use App\Models\LiveReading;
 use Illuminate\Console\Command;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class LiveReadingQueue extends Command
 {
@@ -28,14 +29,26 @@ class LiveReadingQueue extends Command
      */
     public function handle()
     {
-        $live_readings = LiveReading::select('id')->where('queue', '>', 0)->where('completed', 1)->get();
-        foreach ($live_readings as $live_reading)
+        try 
         {
-            $request = new Request(['locale' => env('APP_LOCALE', 'en')]);
-            $liveReadingController = new LiveReadingController($request);
-            $liveReadingController->attestation($request, $request->locale, $live_reading->id);
-            $live_reading->queue = 0;
-            $live_reading->save();
+            DB::beginTransaction();
+
+            $live_readings = LiveReading::select('id')->where('queue', '>', 0)->where('completed', 1)->get();
+            foreach ($live_readings as $live_reading)
+            {
+                $request = new Request(['locale' => env('APP_LOCALE', 'en')]);
+                $liveReadingController = new LiveReadingController($request);
+                $liveReadingController->attestation($request, $request->locale, $live_reading->id);
+                $live_reading->queue = 0;
+                $live_reading->save();
+            }
+
+            DB::commit();
+        } 
+        catch (\Exception $e) 
+        {
+            DB::rollBack();
+            file_put_contents(storage_path('logs/live-reading-queue.log'), $e->getMessage() . PHP_EOL, FILE_APPEND);
         }
     }
 }

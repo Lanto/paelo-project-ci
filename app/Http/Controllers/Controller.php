@@ -41,12 +41,9 @@ abstract class Controller
     {
         // locale
         $locale = $request->segment(1);
-        if (in_array($locale, config('languages')))
-        {
+        if (in_array($locale, config('languages'))) {
             App::setLocale($locale);
-        }
-        else
-        {
+        } else {
             $locale = env('APP_LOCALE', 'en');
             App::setLocale($locale);
         }
@@ -60,8 +57,7 @@ abstract class Controller
 
         // user_setting
         $users_id = [0];
-        if (Auth::check())
-        {
+        if (Auth::check()) {
             $user = Auth::user();
             $this->user = $user;
             $users_id[] = $user->id;
@@ -70,7 +66,7 @@ abstract class Controller
             $this->company = $company;
             View::share('company', $company);
         }
-        $user_setting = UserSetting::whereIn('user_id', $users_id)->orderBy('user_id', 'DESC')->first();
+        /*  $user_setting = UserSetting::whereIn('user_id', $users_id)->orderBy('user_id', 'DESC')->first();
         if ($user_setting->user_id == 0 && Auth::check())
         {
             $user_id = Auth::user()->id;
@@ -79,7 +75,38 @@ abstract class Controller
         }
         $this->user_setting = $user_setting;
         View::share('user_setting', $user_setting);
+*/
+        $user_setting = UserSetting::whereIn('user_id', $users_id)->orderBy('user_id', 'DESC')->first();
 
+        if (!$user_setting && Auth::check()) {
+            $user_id = Auth::user()->id;
+            $user_setting = new UserSetting([
+                'id' => $user_id,
+                'user_id' => $user_id,
+                'layout' => 'vertical',
+                'sidebar_type' => 'full',
+                'boxed_layout' => false,
+                'direction' => 'ltr',
+                'theme' => 'light',
+                'color_theme' => 'Blue_Theme',
+                'card_border' => false,
+            ]);
+            $user_setting->save();
+        }
+
+        // ✅ Toujours une instance, même si vide
+        if (!$user_setting) {
+            $user_setting = new UserSetting([
+                'layout' => 'vertical',
+                'sidebar_type' => 'full',
+                'boxed_layout' => false,
+                'direction' => 'ltr',
+                'theme' => 'light',
+                'color_theme' => 'Blue_Theme',
+                'card_border' => false,
+            ]);
+        }
+        View::share('user_setting', $user_setting);
         $this->set_path();
     }
 
@@ -127,16 +154,13 @@ abstract class Controller
     /**
      * time_to_second
      */
-    public function time_to_second($time) 
+    public function time_to_second($time)
     {
         $list_time = explode(':', $time, 3);
-        if (count($list_time) == 1) 
-        {
+        if (count($list_time) == 1) {
             $list_time[] = 0;
             $list_time[] = 0;
-        }
-        else if (count($list_time) == 2) 
-        {
+        } else if (count($list_time) == 2) {
             $list_time[] = 0;
         }
         list($hours, $minutes, $seconds) = $list_time;
@@ -157,16 +181,13 @@ abstract class Controller
     /**
      * time_to_minute
      */
-    public function time_to_minute($time) 
+    public function time_to_minute($time)
     {
         $list_time = explode(':', $time, 3);
-        if (count($list_time) == 1) 
-        {
+        if (count($list_time) == 1) {
             $list_time[] = 0;
             $list_time[] = 0;
-        }
-        else if (count($list_time) == 2) 
-        {
+        } else if (count($list_time) == 2) {
             $list_time[] = 0;
         }
         list($hours, $minutes, $seconds) = $list_time;
@@ -176,15 +197,13 @@ abstract class Controller
     /**
      * get_not_null
      */
-    public function get_not_null($data=array())
+    public function get_not_null($data = array())
     {
         $new_data = array();
-        foreach ($data as $key => $val)
-        {
-            if ($val != null) 
-            {
+        foreach ($data as $key => $val) {
+            if ($val != null) {
                 $new_data[$key] = $val;
-            }  
+            }
         }
         return $new_data;
     }
@@ -194,10 +213,8 @@ abstract class Controller
      */
     protected function check_company($object)
     {
-        if (isset($object->company_id) && isset($this->company))
-        {
-            if ($object->company_id != $this->company->id)
-            {
+        if (isset($object->company_id) && isset($this->company)) {
+            if ($object->company_id != $this->company->id) {
                 abort(403, __("message.unauthorized_access"));
             }
         }
@@ -217,10 +234,9 @@ abstract class Controller
     public function set_path()
     {
         $path_public = "public";
-        $path_company = md5("PAELO*"."0"."-Company/2024");
-        if (isset($this->company) && $this->company->id)
-        {
-            $path_company = md5("PAELO*".$this->company->id."-Company/2024");
+        $path_company = md5("PAELO*" . "0" . "-Company/2024");
+        if (isset($this->company) && $this->company->id) {
+            $path_company = md5("PAELO*" . $this->company->id . "-Company/2024");
         }
         $path_documents = "$path_public/documents/$path_company/";
         $path_images = "$path_public/images/$path_company/";
@@ -261,8 +277,7 @@ abstract class Controller
      */
     public function store_files($files, $path)
     {
-        switch ($path)
-        {
+        switch ($path) {
             case 'images':
                 $path = $this->path_images;
                 break;
@@ -282,13 +297,11 @@ abstract class Controller
                 $path = $this->path_documents;
                 break;
         }
-        if (!is_array($files))
-        {
+        if (!is_array($files)) {
             $files = [$files];
         }
         $file_paths = [];
-        foreach ($files as $file) 
-        {
+        foreach ($files as $file) {
             $file_name = $file->getClientOriginalName();
             // $extension = $file->getClientOriginalExtension();
             $store_name = $file_name/* . '.' . $extension*/;
@@ -305,20 +318,16 @@ abstract class Controller
     public function delete_paths($paths)
     {
         $results = [];
-        if (!is_array($paths))
-        {
+        if (!is_array($paths)) {
             $paths = [$paths];
         }
-        foreach ($paths as $path)
-        {
+        foreach ($paths as $path) {
             $result = "not_found";
-            if (Storage::exists($path) && Storage::fileExists($path))
-            {
+            if (Storage::exists($path) && Storage::fileExists($path)) {
                 // $path = Storage::path($path);
                 $result = Storage::delete($path);
             }
-            if (Storage::exists($path) && Storage::directoryExists($path)) 
-            {
+            if (Storage::exists($path) && Storage::directoryExists($path)) {
                 // $path = Storage::path($path);
                 $result = Storage::deleteDirectory($path);
             }
@@ -333,11 +342,9 @@ abstract class Controller
     public function download($locale, $filename)
     {
         $downloads = Session::get('downloads', []);
-        if (array_key_exists($filename, $downloads))
-        {
+        if (array_key_exists($filename, $downloads)) {
             $filepath = $downloads[$filename];
-            if (Storage::exists($filepath)) 
-            {
+            if (Storage::exists($filepath)) {
                 return Storage::download($filepath, $filename);
             }
         }
@@ -350,22 +357,17 @@ abstract class Controller
      */
     public function unserialize($string)
     {
-        try 
-        {
+        try {
             $array = unserialize($string);
-        }
-        catch (\Exception $e) 
-        {
+        } catch (\Exception $e) {
             $array = [];
         }
 
-        if ($array == false)
-        {
+        if ($array == false) {
             $array = [];
         }
-        
-        if (is_string($array))
-        {
+
+        if (is_string($array)) {
             $array = $this->unserialize($array);
         }
         return $array;
@@ -374,63 +376,45 @@ abstract class Controller
     /**
      * set_qb
      */
-    protected function set_qb($key, $column, $operator, &$query_builder) 
+    protected function set_qb($key, $column, $operator, &$query_builder)
     {
-        if ($operator == 'like')
-        {
+        if ($operator == 'like') {
             $value = $this->request_data[$key] ?? false;
             $query_builder = $value ? $query_builder->where($column, $operator, "%$value%") : $query_builder;
-        }
-        else if ($operator == '=')
-        {
+        } else if ($operator == '=') {
             $value = $this->request_data[$key] ?? false;
             $query_builder = $value != "" ? $query_builder->where($column, $operator, $value) : $query_builder;
-        }
-        else if ($operator == 'between')
-        {
+        } else if ($operator == 'between') {
             $start = $this->request_data[$key]['start'] ?? false;
             $end = $this->request_data[$key]['end'] ?? false;
-            if (in_array($key, ['completion_date']))
-            {
-                if ($start && $end)
-                {
+            if (in_array($key, ['completion_date'])) {
+                if ($start && $end) {
                     $query_builder = $query_builder->where(function ($query) use ($start, $end) {
                         $query->whereBetween('assigned_training.cert_date', [$start, $end])
                             ->orwhereBetween('assigned_training.attest_date', [$start, $end]);
                     });
-                }
-                else if ($start)
-                {
+                } else if ($start) {
                     $query_builder = $query_builder->where(function ($query) use ($start, $end) {
                         $query->whereBetween('assigned_training.cert_date', '>=', $start)
                             ->orwhereBetween('assigned_training.attest_date', '>=', $start);
                     });
-                }
-                else if ($end)
-                {
+                } else if ($end) {
                     $query_builder = $query_builder->where(function ($query) use ($start, $end) {
                         $query->whereBetween('assigned_training.cert_date', '<=', $end)
                             ->orwhereBetween('assigned_training.attest_date', '<=', $end);
                     });
                 }
-            }
-            else
-            {
-                if ($start && $end)
-                {
+            } else {
+                if ($start && $end) {
                     $query_builder = $query_builder->whereBetween($column, [$start, $end]);
-                }
-                else if ($start)
-                {
+                } else if ($start) {
                     $query_builder = $query_builder->where($column, '>=', $start);
-                }
-                else if ($end)
-                {
+                } else if ($end) {
                     $query_builder = $query_builder->where($column, '<=', $end);
                 }
             }
         }
-        
+
         return $query_builder;
     }
 }

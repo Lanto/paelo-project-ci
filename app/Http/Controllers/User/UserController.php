@@ -627,7 +627,7 @@ class UserController extends Controller
         $data['surveys'] = Training::where('company_id', $this->company->id)->where('category_id', 5)->get();
         $data['signers'] = Signer::where('company_id', $this->company->id)->get();
         $data['yes_or_no_lists'] = RList::where('type', 'yes_or_no')->get();
-        $data['following_trainings'] = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1)->where('disable', 0)->get();
+        $data['following_trainings'] = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1)/*->where('disable', 0)*/->get();
         $data['procedure'] = $request->procedure;
 
         $this->data = $data;

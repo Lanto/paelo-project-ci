@@ -241,7 +241,7 @@ class UserAssignController extends Controller
         // Récupérer le nombre total de formations
         $totalTrainings = Training::where('company_id', $this->company->id)
             ->where('active', 1)
-            ->where('disable', 0)
+            // ->where('disable', 0)
             ->count();
 
         // Récupérer tous les groupes de formations
@@ -351,7 +351,7 @@ class UserAssignController extends Controller
         $trainings = Training::whereIn('id', $selectedTrainings)
             ->where('company_id', $this->company->id)
             ->where('active', 1)
-            ->where('disable', 0)
+            // ->where('disable', 0)
             ->get();
 
         if ($trainings->isEmpty()) {
@@ -397,7 +397,7 @@ class UserAssignController extends Controller
         
         $trainings = Training::where('company_id', $this->company->id)
             ->where('active', 1)
-            ->where('disable', 0)
+            // ->where('disable', 0)
             ->with(['category', 'platform'])
             ->orderBy('name', 'ASC');
         

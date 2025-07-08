@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\User\TrackRecordController;
 use App\Models\AssignedTraining;
 use App\Models\LiveReading;
 use App\Models\UserTraining;
@@ -57,7 +58,8 @@ class LiveReadingController extends Controller
                 })
                 ->where('training.company_id', $this->company->id)
                 ->where('training.active', 1)
-                ->where('training.disable', 0)
+                ->whereNotIn('platform_id', [2])
+                // ->where('training.disable', 0)
                 ->groupBy('training.id')
                 ->groupBy('training.name')
                 ->groupBy('training.prefix')
@@ -85,7 +87,7 @@ class LiveReadingController extends Controller
         $search_trainings = Training::select('id', 'name', 'prefix')
                     ->where('company_id', $this->company->id)
                     ->where('active', 1)
-                    ->where('disable', 0)
+                    // ->where('disable', 0)
                     ->whereIn('category_id', [1, 2])
                     ->get();
         $data['search_trainings'] = $search_trainings;
@@ -131,7 +133,7 @@ class LiveReadingController extends Controller
         $track_records = [];
         foreach ($live_readings as $live_reading)
         {
-            $track_records[$live_reading->id] = $this->get_last_track_record($live_reading->trainer_id, $live_reading->training_id);
+            $track_records[$live_reading->id] = $this->get_last_track_record($live_reading->trainer_id, $live_reading->training_id, $live_reading->training->category_id);
         }
 
         $data['search'] = $search;
@@ -162,13 +164,13 @@ class LiveReadingController extends Controller
             $users_in_group_id = session()->get("users_in_group_$training_id", []);
             $users_in_group = User::select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->whereIn('id', $users_in_group_id)->get();
 
-            $qb_available_users = User::select('id', 'lname', 'fname', 'ref', 'nas', 'uid');
-            $qb_available_users = $qb_available_users->where('company_id', $this->company->id);
-            $qb_available_users = $qb_available_users->where('status', 1);
-            $qb_available_users = $qb_available_users->whereNotIn('id', $users_in_group_id);
-            $qb_available_users = $department_id ? $qb_available_users->where('department_id', $department_id) : $qb_available_users;
-            $qb_available_users = $subdepartment_id ? $qb_available_users->where('subdepartment_id', $subdepartment_id) : $qb_available_users;
-            $qb_available_users = $location_id ? $qb_available_users->where('location_id', $location_id) : $qb_available_users;
+            $qb_available_users = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid');
+            $qb_available_users = $qb_available_users->where('users.company_id', $this->company->id);
+            $qb_available_users = $qb_available_users->where('users.status', '>=', 1);
+            $qb_available_users = $qb_available_users->whereNotIn('users.id', $users_in_group_id);
+            $qb_available_users = $department_id ? $qb_available_users->where('users.department_id', $department_id) : $qb_available_users;
+            $qb_available_users = $subdepartment_id ? $qb_available_users->where('users.subdepartment_id', $subdepartment_id) : $qb_available_users;
+            $qb_available_users = $location_id ? $qb_available_users->where('users.location_id', $location_id) : $qb_available_users;
             $available_users = $qb_available_users->get();
 
             $departments = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
@@ -243,6 +245,7 @@ class LiveReadingController extends Controller
                         $track_record->answer_points = -1;
                         $track_record->last_stop = 0;
                         $track_record->duration = 0;
+                        $track_record->trainee = 0;
                         $track_record->trainee_date = null;
                         $track_record->save();
                     }
@@ -295,7 +298,7 @@ class LiveReadingController extends Controller
                 $result_qrcode_list = explode('_', $result_qrcode);
                 if (count($result_qrcode_list))
                 {
-                    $result_id = $result_qrcode_list[0];
+                    $result_id = trim($result_qrcode_list[0]);
                     $user_qrcode = User::select('id')->where('uid', $result_id)->orWhere('id', $result_id)->first();
                     if ($user_qrcode && $user_qrcode->id)
                     {
@@ -328,18 +331,36 @@ class LiveReadingController extends Controller
 
             $userTrainingController = new UserTrainingController($request);
             $trainees = $this->unserialize($live_reading->trainees);
-            $users = User::whereIn('id', $trainees)->get();
+            if (isset($this->user))
+            {
+                if (count($trainees) > 10) // app:live-reading-queue
+                {
+                    $users = [];
+                    $live_reading->queue = count($trainees);
+                }
+                else 
+                {
+                    $users = User::whereIn('id', $trainees)->get();
+                }
+            }
+            else 
+            {
+                $users = User::whereIn('id', $trainees)->get();
+            }
             $start_date = date('Y-m-d');
             $end_date = null;
-            $trainer = Trainer::where('id', $live_reading->trainer_id)->first();
+            $trainer = Trainer::where('user_id', $live_reading->trainer_id)->first();
             foreach($users as $user)
             {
-                if ($user->id == $trainer->user->id)
+                if ($user->id == $live_reading->trainer_id/*$trainer->user->id*/)
                 {
                     continue;
                 }
 
-                $user_training = UserTraining::where('user_id', $user->id)->where('training_id', $training->id)->first();
+                $user_training = UserTraining::where('user_id', $user->id)
+                                            ->where('training_id', $training->id)
+                                            ->orderBy('assigned_date', 'desc')
+                                            ->first();
                 if (!$user_training)
                 {
                     list($user_training, $assigned_training) = $userTrainingController->store_template($training, $user, $start_date, $end_date, $trainer);
@@ -347,21 +368,31 @@ class LiveReadingController extends Controller
                 else
                 {
                     $assigned_training = AssignedTraining::where('user_training_id', $user_training->id)->first();
-                    if ($assigned_training->status == 'Completed')
+                    if ($assigned_training->status == 'Completed' || $assigned_training->completed == 1)
                     {
                         list($user_training, $assigned_training) = $userTrainingController->store_template($training, $user, $start_date, $end_date, $trainer);
                     }
+                    $reassign = true;
                 }
 
                 if ($user_training && $assigned_training)
                 {
-                    AppController::save_training($user_training, $assigned_training, $this->user->id, $start_date);
+                    AppController::save_training($user_training, $assigned_training, $live_reading->trainer_id, $start_date);
 
                     foreach ($user_training->track_records as $track_record)
                     {
                         $track_record->answer_points = $track_record->id;
+                        if ($user_training->category_id == 2)
+                        {
+                            $track_record->trainee = 1;
+                        }
                         $track_record->trainee_date = date('Y-m-d');
                         $track_record->save();
+                    }
+
+                    if (isset($reassign) && $reassign)
+                    {
+                        TrackRecordController::reassign($user_training);
                     }
                 }
             }
@@ -481,10 +512,17 @@ class LiveReadingController extends Controller
 
         session()->put('live_reading_id', $live_reading->id);
         
-        $track_record = $this->get_last_track_record($this->user->id, $live_reading->training_id);
+        $track_record = $this->get_last_track_record($this->user->id, $live_reading->training_id, $live_reading->training->category_id);
         if ($track_record)
         {
-            return redirect()->route('track-record.exam', ['locale' => $locale, 'track_record_id' => $track_record->id]);
+            if ($live_reading->training->category_id == 2)
+            {
+                return redirect()->route('track-record.read', ['locale' => $locale, 'track_record_id' => $track_record->id]);
+            }
+            else
+            {
+                return redirect()->route('track-record.exam', ['locale' => $locale, 'track_record_id' => $track_record->id]);
+            }
         }
         else
         {
@@ -528,9 +566,22 @@ class LiveReadingController extends Controller
     /**
      * 
      */
-    public function get_last_track_record($user_id, $training_id)
+    public function get_last_track_record($user_id, $training_id, $category_id)
     {
-        $track_record = TrackRecord::select('track_record.*')
+        if ($category_id == 2)
+        {
+            $track_record = TrackRecord::select('track_record.*')
+                            ->leftJoin('user_training', 'user_training.id', '=', 'track_record.user_training_id')
+                            ->where('user_training.user_id', $user_id)
+                            ->where('user_training.training_id', $training_id)
+                            ->where('track_record.trainee', '=', 0)
+                            ->orderBy('track_record.module_order', 'asc')
+                            ->orderBy('track_record.task_order', 'asc')
+                            ->first();
+        }
+        else
+        {
+            $track_record = TrackRecord::select('track_record.*')
                             ->leftJoin('user_training', 'user_training.id', '=', 'track_record.user_training_id')
                             ->where('user_training.user_id', $user_id)
                             ->where('user_training.training_id', $training_id)
@@ -538,7 +589,7 @@ class LiveReadingController extends Controller
                             ->orderBy('track_record.module_order', 'asc')
                             ->orderBy('track_record.task_order', 'asc')
                             ->first();
-
+        }
         return $track_record;
     }
 

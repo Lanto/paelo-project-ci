@@ -29,6 +29,7 @@
             @php
             $track_record = $track_records[$module->id][$task->id];
             $is_completed = $status_modules[$module->id]['completed'];
+            $is_validated = $status_modules[$module->id]['validated'];
             $completed_date = $status_modules[$module->id]['date'];
             $user_training_module = $user_training_modules[$module->id] ?? false;
             $score = $user_training_module ? $user_training_module->score : 0;
@@ -75,7 +76,7 @@
                     @if ($theory_completed)
                         @if ($i == 0)
                         <td class="text-center" rowspan="{{ count($tasks[$module->id]) }}">
-                            @if (!$track_record->user_training->training->disable && !$is_completed)
+                            @if (!$is_completed || ($is_validated && !$track_record->user_training->training->disable))
                             <a href="{{ route('track-record.randomize', [$locale, $track_record->id]) }}">
                                 <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
                             </a>

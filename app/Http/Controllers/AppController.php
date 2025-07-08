@@ -88,6 +88,23 @@ class AppController extends Controller
             }
         }
 
+        $score = 0;
+        $nombre = 0;
+        foreach ($user_training->user_training_modules as $user_training_module)
+        {
+            if ($user_training_module->type == 'Exam')
+            {
+                $score = $score + $user_training_module->score;
+                $nombre = $nombre + 1;
+            }
+        }
+        if ($nombre == 0)
+        {
+            $score = 100;
+            $nombre = 1;
+        }
+        $score = round($score / $nombre);
+
         $date = false;
         if ($timestamp) 
         {
@@ -101,7 +118,7 @@ class AppController extends Controller
         {
             $date = $user_training->cert_date;
         }
-        return ['completed' => $completed, 'date' => $date, 'duration' => $duration];
+        return ['completed' => $completed, 'date' => $date, 'duration' => $duration, 'score' => $score];
     }
 
     /**
@@ -121,18 +138,33 @@ class AppController extends Controller
 
         if ($user_training)
         {            
-            if ($user_training->training->result == 1)
+            $completed_info = AppController::completed_info($user_training);
+            $score = $completed_info['score'];
+
+            if ($score >= 80)
             {
-                $user_training->attestation = $user_training->attestation + 1;
-                $user_training->attest_assigner = $user_id;
-                $user_training->attest_date = $date;
+                if ($user_training->training->result == 1)
+                {
+                    $user_training->attestation = $user_training->attestation + 1;
+                    $user_training->attest_assigner = $user_id;
+                    $user_training->attest_date = $date;
+                }
+                if ($user_training->training->result == 2)
+                {
+                    $user_training->certification = $user_training->attestation + 1;
+                    $user_training->cert_assigner = $user_id;
+                    $user_training->cert_date = $date;
+                }
             }
-            if ($user_training->training->result == 2)
+            else 
             {
-                $user_training->certification = $user_training->attestation + 1;
-                $user_training->cert_assigner = $user_id;
-                $user_training->cert_date = $date;
+                $user_training->attest_assigner = null;
+                $user_training->attest_date = null;
+
+                $user_training->cert_assigner = null;
+                $user_training->cert_date = null;
             }
+
             if ($user_training->training->disable)
             {
                 // $user_training->active = 0;

@@ -21,14 +21,14 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
 
       <div class="d-block d-lg-none py-4 py-xl-0">
         <img
-                src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
-                alt="Logo"
-                class="dark-logo " height="35px" />
-              <img
-                src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
-                alt="Logo"
-                class="light-logo " height="35px" />
-       <!-- <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" height="35px" /> -->
+          src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
+          alt="Logo"
+          class="dark-logo " height="35px" />
+        <img
+          src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
+          alt="Logo"
+          class="light-logo " height="35px" />
+        <!-- <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" height="35px" /> -->
       </div>
       <ul class="navbar-nav navbar-toggler p-0 border-0">
         <li class="nav-item nav-icon-hover-bg dark rounded-circle d-flex">
@@ -105,6 +105,10 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
             <li class="nav-item dropdown">
               <a class="nav-link" href="javascript:void(0)" id="drop1" aria-expanded="false">
                 <div class="d-flex align-items-center lh-base">
+                  {{-- @dd($user) --}}
+                  @php
+                  $user = Auth::user();
+                  @endphp
                   <img src="{{ $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}" class="rounded-circle" width="35" height="35" alt="monster-img" />
                 </div>
               </a>
@@ -114,6 +118,10 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
                     <h5 class="mb-0 fs-5">{{ __("menus.user_profile") }}</h5>
                   </div>
                   <div class="d-flex align-items-center py-9 mx-7 border-bottom">
+                    {{-- @dd($user) --}}
+                    @php
+                    $user = Auth::user();
+                    @endphp
                     <img src="{{ $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}" class="rounded-circle" width="80" height="80" alt="" />
                     <div class="ms-3">
                       <h5 class="mb-1 fs-4">{{ Auth::user()->lname }} {{ Auth::user()->fname }}</h5>
@@ -206,16 +214,16 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
         </li>
         <li class="nav-item d-none d-xl-flex align-items-center">
           <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap nav-link">
-           <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" height="50px" style="padding-right: 30px;" />
-           <img
-                src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
-                alt="Logo"
-                class="dark-logo " height="50px" />
-              <img
-                src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
-                alt="Logo"
-                class="light-logo " height="50x" />
-           
+            <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" height="50px" style="padding-right: 30px;" />
+            <img
+              src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
+              alt="Logo"
+              class="dark-logo " height="50px" />
+            <img
+              src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
+              alt="Logo"
+              class="light-logo " height="50x" />
+
           </a>
         </li>
       </ul>

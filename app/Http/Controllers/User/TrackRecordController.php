@@ -82,6 +82,7 @@ class TrackRecordController extends Controller
             {
                 $completed = true;
                 $timestamp = false;
+                $validated = true;
                 foreach ($list_task as $i => $track_record)
                 {
                     if ($i == 0)
@@ -94,6 +95,7 @@ class TrackRecordController extends Controller
                         {
                             $completed = false;
                             $completed_training = false;
+                            $validated = false;
                         }
                         else
                         {
@@ -118,6 +120,11 @@ class TrackRecordController extends Controller
                                 $completed_training = false;
                             }
                         }
+
+                        if ($track_record->answer_points <= 0)
+                        {
+                            $validated = false;
+                        }
                     }
                     if ($timestamp < $track_record->last_stop)
                     {
@@ -128,6 +135,7 @@ class TrackRecordController extends Controller
                 $status_modules[$module_id]['completed'] = $completed;
                 $status_modules[$module_id]['date'] = date("Y-m-d", $timestamp);
                 $status_modules[$module_id]['type'] = $track_record->module->type;
+                $status_modules[$module_id]['validated'] = $validated;
             }
             $tasks_total = count($user_training->track_records);
             $tasks_status = [$tasks_total, $completed_tasks, $tasks_total - $completed_tasks];
@@ -162,11 +170,14 @@ class TrackRecordController extends Controller
                 $user_training_modules[$user_training_module->module->id] = $user_training_module;
             }
             
+            $completed_info = AppController::completed_info($user_training);
+            $score = $completed_info['score'];
+
             $data['type_modules'] = $type_modules;
             $data['tasks'] = $tasks;
             $data['track_records'] = $track_records;
             $data['status_modules'] = $status_modules;
-            $data['completed_training'] = $completed_training;
+            $data['completed_training'] = $score >= 80 && $completed_training;
             $data['theory_completed'] = $theory_completed;
             $data['blink_exam_module_id'] = $blink_exam_module_id;
             $data['user_training_modules'] = $user_training_modules;
@@ -274,12 +285,16 @@ class TrackRecordController extends Controller
             $task = $track_record->task;
             $data_path = $task->data_path;
             $data_path_name = "";
-            if (in_array($task->data_type, array('image', 'video', 'scorm')))
+            if (in_array($task->data_type, array('image', 'video', 'scorm', 'media')))
             {
                 $data_path = $this->unserialize($task->data_path);
                 $data_path_name = array_keys($data_path);
                 $data_path_name = end($data_path_name);
                 $data_path = Storage::url(end($data_path));
+                if ($track_record->user_training->training->platform_id == 5)
+                {
+                    $data_path = asset($data_path);
+                }
             }
             $data['task'] = $task;
             $data['data_path'] = $data_path;
@@ -354,7 +369,31 @@ class TrackRecordController extends Controller
         $data = [];
 
         $track_record_id = $request->track_record_id;
-        $track_record = TrackRecord::find($track_record_id);
+        if ($track_record_id < 0)
+        {
+            $next_track_record_id = false;
+            $track_records = session()->get('track_records', []);
+            $track_record = $track_records[$track_record_id] ?? false;
+
+            $track_records_keys = array_keys($track_records);
+            $track_record_index = array_search($track_record_id, $track_records_keys);
+            if ($track_record_index !== false && isset($track_records_keys[$track_record_index + 1])) 
+            {
+                $next_track_record_id = $track_records_keys[$track_record_index + 1];
+                $next_track_record = $track_records[$next_track_record_id];
+            }
+            $data['next_track_record_id'] = $next_track_record_id;
+        }
+        else
+        {
+            $track_record = TrackRecord::find($track_record_id);
+            $track_records = TrackRecord::select('id')
+                                    ->where('user_training_id', $track_record->user_training->id)
+                                    ->where('module_id', $track_record->module->id)
+                                    ->orderBy('module_order', 'asc')
+                                    ->orderBy('task_order', 'asc')
+                                    ->get();
+        }
 
         if ($track_record) 
         {
@@ -388,21 +427,16 @@ class TrackRecordController extends Controller
             $last_start = strtotime('now');
             Session::put('last_start', $last_start);
 
-            $track_records = TrackRecord::select('id')
-                                    ->where('user_training_id', $track_record->user_training->id)
-                                    ->where('module_id', $track_record->module->id)
-                                    ->orderBy('module_order', 'asc')
-                                    ->orderBy('task_order', 'asc')
-                                    ->get();
-
             $count = count($track_records);
-            foreach ($track_records as $i => $track_record_line)
+            $i = 0;
+            foreach ($track_records as $track_record_line)
             {
                 $number = $i + 1;
                 if ($track_record_line->id == $track_record->id)
                 {
                     break;
                 }
+                $i++;
             }
             $progress_bar = round((100 / $count) * $number);
             $progress_bar = $count == $number ? 100 : $progress_bar;
@@ -537,16 +571,22 @@ class TrackRecordController extends Controller
                                                 ->where('module_id', $track_record->module_id)
                                                 ->get();
                 $score = count($task_track_records);
+                $completed_module = $score;
                 foreach ($task_track_records as $task_track_record)
                 {
                     if ($task_track_record->answer_points <= -1)
                     {
                         $score--;
                     }
+
+                    if ($task_track_record->answer_points == -1)
+                    {
+                        $completed_module--;
+                    }
                 }
                 
                 $user_training_module->completion_date = null;
-                if ($score == count($task_track_records))
+                if ($completed_module == count($task_track_records))
                 {
                     $user_training_module->completion_date = date('Y-m-d');
                 }
@@ -565,23 +605,7 @@ class TrackRecordController extends Controller
                 AppController::save_training($user_training, $assigned_training, $this->user->id, $date);
                 if ($user_training->reassigned)
                 {
-                    $reassign_user_trainings = UserTraining::where('training_id', $user_training->training_id)
-                                                ->where('user_id', $user_training->user_id)
-                                                ->where('id', '!=', $user_training->id)
-                                                ->get();
-                    $attestation = 0;
-                    $certification = 0;
-                    foreach ($reassign_user_trainings as $reassign_user_training)
-                    {
-                        $attestation += $reassign_user_training->attestation;
-                        $certification += $reassign_user_training->certification;
-                        UserTrainingController::destroy_related($reassign_user_training, false);
-                    }
-
-                    $user_training->attestation = $user_training->attestation + $attestation;
-                    $user_training->certification = $user_training->certification + $certification;
-                    $user_training->reassigned = 0;
-                    $user_training->save();
+                    TrackRecordController::reassign($user_training);
                 }
             }
 
@@ -661,7 +685,20 @@ class TrackRecordController extends Controller
             
             if ($track_record->trainee)
             {
-                return redirect()->route('track-record.view', [$locale, $user_training_id])->with('success', __('message.successfully_registered'));
+                if (session()->get('live_reading_id', false))
+                {
+                    // return redirect()->route('training.live-reading.index', [$locale])->with('success', __('message.successfully_registered'));
+                    $liveReadingController = new LiveReadingController($request);
+                    $result_live_reading = $liveReadingController->redirect_live_reading($locale);
+                    if ($result_live_reading)
+                    {
+                        return $result_live_reading;
+                    }
+                }
+                else
+                {
+                    return redirect()->route('track-record.view', [$locale, $user_training_id])->with('success', __('message.successfully_registered'));
+                }
             }
             else
             {
@@ -933,6 +970,30 @@ class TrackRecordController extends Controller
         }
 
         return $track_record;
+    }
+
+    /**
+     * reassign
+     */
+    public static function reassign($user_training)
+    {
+        $reassign_user_trainings = UserTraining::where('training_id', $user_training->training_id)
+                                                ->where('user_id', $user_training->user_id)
+                                                ->where('id', '!=', $user_training->id)
+                                                ->get();
+        $attestation = 0;
+        $certification = 0;
+        foreach ($reassign_user_trainings as $reassign_user_training)
+        {
+            $attestation += $reassign_user_training->attestation;
+            $certification += $reassign_user_training->certification;
+            UserTrainingController::destroy_related($reassign_user_training, false);
+        }
+
+        $user_training->attestation = $user_training->attestation + $attestation;
+        $user_training->certification = $user_training->certification + $certification;
+        $user_training->reassigned = 0;
+        $user_training->save();
     }
 
     public function validateModule(string $locale, int $module_id, int $user_training_id)

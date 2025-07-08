@@ -1,3 +1,39 @@
+/*
+--
+-- Maj pour la table `track_record`
+--
+
+ALTER TABLE `track_record` ADD `answer` VARCHAR(255) NULL DEFAULT NULL AFTER `question`;
+
+
+--
+-- Ajout colonne pour la file d'attente `live_readings`
+--
+ALTER TABLE `live_readings` ADD `queue` INT NOT NULL DEFAULT '0' AFTER `duration`;
+
+
+--
+-- Ajout colonne da la table `presentiel`
+--
+ALTER TABLE `presentiel` ADD `show_to_calendar` TINYINT NULL DEFAULT '1' AFTER `migration_id`;
+
+
+--
+-- Ajout colonne da la table `forms`
+--
+ALTER TABLE `forms` ADD `contractor_assign` TINYINT NOT NULL DEFAULT '0' AFTER `is_archived`, 
+    ADD `is_supervisor` TINYINT NOT NULL DEFAULT '0' AFTER `contractor_assign`;
+
+--
+-- Ajout colonne da la table `user_formss`
+--
+ALTER TABLE `user_forms` ADD `is_submitted` TINYINT NOT NULL DEFAULT '0' AFTER `signature_s`;
+
+
+*/
+--
+-- Structure de la table `training_signers`
+--
 
 CREATE TABLE `training_signers` (
   `id` int(11) NOT NULL,
@@ -23,6 +59,7 @@ ALTER TABLE `training_signers`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 
+/*
 --
 -- Maj pour la table `routes`
 --
@@ -131,3 +168,43 @@ ALTER TABLE `roles_permissions`
 ALTER TABLE `roles_permissions`
   ADD CONSTRAINT `roles_permissions_ibfk_1` FOREIGN KEY (`permission_id`) REFERENCES `permissions` (`id`),
   ADD CONSTRAINT `roles_permissions_ibfk_2` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`);
+*/
+
+
+--
+-- Structure de la table `user_training_queue`
+--
+
+CREATE TABLE `user_training_queue` (
+  `id` int(11) NOT NULL,
+  `user_id` int(11) NOT NULL,
+  `category_id` int(11) NOT NULL,
+  `training_id` int(11) NOT NULL,
+  `date_start` date NOT NULL,
+  `date_due` date DEFAULT NULL,
+  `training_group_id` int(11) NOT NULL DEFAULT 0,
+  `job_training_group_id` int(11) NOT NULL DEFAULT 0,
+  `company_id` int(11) NOT NULL DEFAULT 0,
+  `training_demand_id` int(11) NOT NULL DEFAULT 0,
+  `presentiel_id` int(11) NOT NULL DEFAULT 0,
+  `priority` int(11) NOT NULL DEFAULT 1,
+  `completed` int(11) NOT NULL DEFAULT 0,
+  `source` int(11) NOT NULL DEFAULT 0,
+  `reassign` tinyint(1) NOT NULL DEFAULT 0,
+  `training_update` tinyint(1) NOT NULL DEFAULT 0,
+  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
+  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Index pour la table `user_training_queue`
+--
+ALTER TABLE `user_training_queue`
+  ADD PRIMARY KEY (`id`);
+
+--
+-- AUTO_INCREMENT pour la table `user_training_queue`
+--
+ALTER TABLE `user_training_queue`
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=1;
+

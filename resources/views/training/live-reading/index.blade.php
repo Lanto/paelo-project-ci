@@ -1,6 +1,6 @@
 @extends('layouts.app-bo')
 
-@section('title', __('app.training_groups'))
+@section('title', __('app.live_readings'))
 
 @section('content')
 <div class="main-content container-fluid">

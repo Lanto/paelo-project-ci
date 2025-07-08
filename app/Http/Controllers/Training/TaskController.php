@@ -132,10 +132,17 @@ class TaskController extends Controller
                 }
                 else if ($data_type == 'media')
                 {
-                    $validation['upload'] = 'required|file|mimes:jpg,jpeg,png,bmp,gif,svg,webp,mp4,mov,avi,wmv,flv,m3u8,ts,3gp';
-                    if ($training->category->id == 2)
+                    if ($training->platform_id == 5)
                     {
-                        $validation['upload'] .= ',pdf';
+                        $validation['upload'] = 'required|file|mimes:ppt,pptx';
+                    }
+                    else 
+                    {
+                        $validation['upload'] = 'required|file|mimes:jpg,jpeg,png,bmp,gif,svg,webp,mp4,mov,avi,wmv,flv,m3u8,ts,3gp';
+                        if ($training->category->id == 2)
+                        {
+                            $validation['upload'] .= ',pdf';
+                        }
                     }
                 }
                 else
@@ -179,7 +186,7 @@ class TaskController extends Controller
                 $data_extension = $file->getClientOriginalExtension();
                 if ($data_type == 'media')
                 {
-                    if ($data_extension != 'pdf')
+                    if (!in_array($data_extension, ['pdf', 'ppt', 'pptx']))
                     {
                         $data_type = explode('/', $mime_type)[0];
                     }
@@ -199,6 +206,10 @@ class TaskController extends Controller
                         $images_path = PDFController::pdf_to_images($filepath, $path_directories); 
                         $file_paths = $images_path; 
                     }
+                }
+                else if ($data_type == 'media' && in_array($data_extension, ['ppt', 'pptx']))
+                {
+                    $file_paths = $this->store_files($request->file('upload'), 'documents');
                 }
                 else
                 {
@@ -298,6 +309,10 @@ class TaskController extends Controller
                     return redirect()->route('task.question.create', [$locale, $training_id, $module_id, $task->id])->with('success', __('message.successfully_registered'));
                 }
             }
+            if ($training->platform_id == 5)
+            {
+                return redirect()->route('task.view', [$locale, $training_id, $module_id, $task->id])->with('success_stay', __('message.powerpoint_presentation_successfully_uploaded'));
+            }
             return redirect()->route('task.view', [$locale, $training_id, $module_id, $task->id])->with('success', __('message.successfully_registered'));
         }
         else
@@ -362,6 +377,10 @@ class TaskController extends Controller
                 $new_data_path[$key_data_path] = Storage::url($val_data_path);
             }
             $data_path = $new_data_path;
+            if ($training->platform_id == 5)
+            {
+                $data_path = asset(reset($data_path));
+            }
         }
         $data['data_path'] = $data_path;
         $data['data_path_name'] = $data_path_name;
@@ -415,6 +434,10 @@ class TaskController extends Controller
                 $new_data_path[$key_data_path] = Storage::url($val_data_path);
             }
             $data_path = $new_data_path;
+            if ($training->platform_id == 5)
+            {
+                $data_path = asset(reset($data_path));
+            }
         }
         $data['data_path'] = $data_path;
         $data['data_path_name'] = $data_path_name;

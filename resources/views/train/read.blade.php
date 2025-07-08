@@ -15,9 +15,19 @@
                             </h4>
                         </div>
                         <div class="d-flex align-items-center justify-content-between gap-6">
+                             @if (session()->get('live_reading_id', false))
+                            <a href="{{ route('training.live-reading.index', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                {{ __("app.back") }}
+                            </a>
+                            @elseif ($track_record->id < 0)
+                            <a href="{{ route('training.index', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                {{ __("app.back") }}
+                            </a>
+                            @else
                             <a href="{{ route('track-record.view', [$locale, $track_record->user_training->id]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 {{ __("app.back") }}
                             </a>
+                            @endif
                         </div>
                     </div>
                     <div class="row">
@@ -100,10 +110,27 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-check fs-7">
+                                @if (isset($next_track_record_id))
+                                    @php
+                                    if ($next_track_record_id)
+                                    {
+                                        $read = route('track-record.read', ['locale' => $locale, 'track_record_id' => $next_track_record_id]);
+                                    }
+                                    else
+                                    {
+                                        $read = route('training.index', [$locale]);
+                                    } 
+                                    @endphp
+                                    <input class="form-check-input" type="checkbox" onclick="window.location.href = '{{ $read }}';">
+                                    <label class="form-check-label" for="trainee">
+                                        {{ __('app.i_read_the_procedure') }}
+                                    </label>
+                                @else
                                 <input class="form-check-input" type="checkbox" name="trainee" id="trainee" value="1" onchange="this.form.submit()" {{ $track_record->trainee ? "checked" : "" }}>
                                 <label class="form-check-label" for="trainee">
                                     {{ __('app.i_read_the_procedure') }}
                                 </label>
+                                @endif
                             </div>
                         </div>
                         <div class="col-md-4">

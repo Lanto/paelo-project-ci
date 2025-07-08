@@ -43,7 +43,7 @@
                     $data_type_checked_url = old('data_type') == 'url' ? 'checked' : '';
                     $data_type_checked_scorm = old('data_type') == 'scorm' ? 'checked' : '';
                     @endphp
-                    <div class="row">
+                    <div class="row mb-3">
                         <div class="col-md-12">
                             <div class="form-label">
                                 <label>{{ __('app.select_the_content_type_of_the_task')}} : </label>
@@ -52,6 +52,7 @@
                                 <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_media" value="media" {{ $data_type_checked_media }} required>
                                 <label class="form-check-label" for="data_type_media">{{ __('app.media_question') }}</label>
                             </div>
+                            @if ($training->platform_id != 5)
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_url" value="url" {{ $data_type_checked_url }} required>
                                 <label class="form-check-label" for="data_type_url">{{ __('app.url') }}</label>
@@ -64,9 +65,11 @@
                             </div>
                             @endif
                             @endif
+                            @endif
                             @error('data_type')<div class="alert alert-danger">{{ $message }}</div>@enderror
                         </div>
                     </div>
+                    @if ($training->platform_id != 5)
                     @if ($training->category->id != 2)
                     @if ($training->category->id != 3)
                     <div class="row div_scorm_quiz_2004_version div_task">
@@ -100,6 +103,7 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                     <div class="row div_upload div_task">
                         <div class="col-md-12">
                             <br />
@@ -110,6 +114,7 @@
                             </div>
                         </div>
                     </div>
+                    @if ($training->platform_id != 5)
                     @if ($training->category->id != 2)
                     @if ($training->category->id != 3)
                     <div class="row div_upload_scorm_package_zip_file div_task">
@@ -152,6 +157,7 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                     @endif
                     <div class="form-actions">
                         <div class="card-body border-top text-center">

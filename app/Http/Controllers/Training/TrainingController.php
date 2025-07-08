@@ -914,7 +914,14 @@ class TrainingController extends Controller
             $track_record = reset($track_records);
             if ($track_record)
             {
-                return redirect()->route('track-record.exam', ['locale' => $locale, 'track_record_id' => $track_record->id]);
+                if ($training->category_id == 2)
+                {
+                    return redirect()->route('track-record.read', ['locale' => $locale, 'track_record_id' => $track_record->id]);
+                }
+                else
+                {
+                    return redirect()->route('track-record.exam', ['locale' => $locale, 'track_record_id' => $track_record->id]);
+                }
             }
         }
         else

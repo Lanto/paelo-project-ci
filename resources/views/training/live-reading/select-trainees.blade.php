@@ -113,12 +113,12 @@
                                 {{ __('app.selected_users') }} : <span id="selected_users"></span>
                             </div>
                             <br /><br />
-                            <button type="submit" name="action" class="btn btn-success" value="add" style="width: 100px;">
+                            <button type="submit" name="action" class="btn btn-success" value="add" id="btn-add-user" style="width: 100px;">
                                 {{ __('app.add') }}
                                 <i class="ti ti-square-arrow-right fs-4"></i>
                             </button>
                             <br /><br />
-                            <button type="submit" name="action" class="btn btn-danger" value="remove" style="width: 100px;">
+                            <button type="submit" name="action" class="btn btn-danger" value="remove" id="btn-remove-user" style="width: 100px;">
                                 <i class="ti ti-square-arrow-left fs-4"></i>
                                 {{ __('app.remove') }}
                             </button>
@@ -140,7 +140,7 @@
                                     @foreach ($users_in_group as $user)
                                     <tr>
                                         <td>
-                                            <input type="checkbox" id="users_in_group_{{ $user->id }}" name="users_in_group[{{ $user->id }}]" value="{{ $user->id }}" class="form-check-input">
+                                            <input type="checkbox" id="users_in_group_{{ $user->id }}" name="users_in_group[{{ $user->id }}]" value="{{ $user->id }}" class="form-check-input users-in-group">
                                             <label class="form-check-label" for="users_in_group_{{ $user->id }}">{{ $user->fname }} {{ $user->lname }} [{{ $user->uid }}]</label>
                                         </td>
                                     </tr>
@@ -197,9 +197,34 @@
             language: {
                 search: "",
                 searchPlaceholder: "{{ __('app.search_by_name_or_family_name_or_matricule_id') }}"
-            }
+            },
+            scrollY: '400px',
+            scrollCollapse: true,
+            paging: false
         };
         set_data_table(config);
+
+        $("input[type='checkbox'].available-users").change(function()
+        {
+            var selected_users = $("input[type='checkbox'].available-users:checked").length;
+            $("#selected_users").html(selected_users);
+        }).change();
+
+        $('#btn-add-user').prop('disabled', true);
+        $('.available-users').on('change', function() {
+            $('#btn-add-user').prop('disabled', true);
+            if ($('.available-users:checked').length > 0) {
+                $('#btn-add-user').prop('disabled', false);
+            }
+        }).change();
+
+        $('#btn-remove-user').prop('disabled', true);
+        $('.users-in-group').on('change', function() {
+            $('#btn-remove-user').prop('disabled', true);
+            if ($('.users-in-group:checked').length > 0) {
+                $('#btn-remove-user').prop('disabled', false);
+            }
+        }).change();
     });
 
     function set_data_table(config) {
@@ -209,12 +234,6 @@
         $('.dataTables_filter label').addClass('w-100');
         $('.dataTables_filter input[type="search"]').addClass('form-control w-100');
     }
-
-    $("input[type='checkbox'].available-users").change(function()
-    {
-        var selected_users = $("input[type='checkbox'].available-users:checked").length;
-        $("#selected_users").html(selected_users);
-    }).change();
 </script>
 
 <script>
