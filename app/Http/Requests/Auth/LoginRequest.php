@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use App\Models\User;
+use App\Services\LogService;
 use Illuminate\Validation\Rule;
 
 class LoginRequest extends FormRequest
@@ -71,6 +72,7 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+
         // Vérifier si l'utilisateur existe avec le bon company_id
         $user = User::where($this->inputType, $this->input($this->inputType))
             ->where('company_id', $this->input('company_id'))
@@ -105,6 +107,7 @@ class LoginRequest extends FormRequest
                 // Bloquer le compte après 3 tentatives échouées
                 if ($user->failed_logins >= 3) {
                     $user->status = -10; // Status de compte bloqué
+                    LogService::logAccountBlocked($user);
                 }
 
                 $user->save();
@@ -119,16 +122,19 @@ class LoginRequest extends FormRequest
                 // Messages personnalisés selon le nombre de tentatives
                 switch ($user->failed_logins) {
                     case 1:
+                        LogService::logLoginFailed($user, request()->ip(), __('auth.failed_two_attempts_left'));
                         throw ValidationException::withMessages([
                             'password' => __('auth.failed_two_attempts_left'),
                         ]);
                         break;
                     case 2:
+                        LogService::logLoginFailed($user, request()->ip(), __('auth.failed_one_attempt_left'));
                         throw ValidationException::withMessages([
                             'password' => __('auth.failed_one_attempt_left'),
                         ]);
                         break;
                     default:
+                        LogService::logLoginFailed($user, request()->ip(), __('auth.failed'));
                         throw ValidationException::withMessages([
                             'password' => trans('auth.failed'),
                         ]);

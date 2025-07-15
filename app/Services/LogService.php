@@ -232,4 +232,22 @@ class LogService
             $user
         );
     }
+
+    public static function logLoginFailed(User $user, $ip, $reason)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['LOGIN_FAILURE'] ?? Logs::ACTION_LOGIN_FAILURE,
+            "Échec de connexion pour: {$user->fname} {$user->lname} - IP: {$ip} - Raison: {$reason}",
+            $user
+        );
+    }
+
+    public static function logAccountBlocked(User $user)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACCOUNT_BLOCKED'] ?? Logs::ACTION_ACCOUNT_BLOCKED,
+            "Compte bloqué pour: {$user->fname} {$user->lname} - IP: " . request()->ip(),
+            $user
+        );
+    }
 } 
