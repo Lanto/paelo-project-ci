@@ -117,7 +117,12 @@ class AuthenticatedSessionController extends Controller
             $request->session()->forget('original_user_id');
             return redirect()->route('admin.dashboard', ['locale' => App::currentLocale()]);
         }
+        $user = Auth::user();
+
+        
         Auth::guard('web')->logout();
+
+        LogService::logLogout($user);
 
         $request->session()->invalidate();
 

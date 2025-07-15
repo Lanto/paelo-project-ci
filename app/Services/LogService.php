@@ -11,19 +11,19 @@ class LogService
     /**
      * Logger une action utilisateur
      */
-    public static function log($activityType, $comment = null, $userId = null)
+    public static function log($activityType, $comment = null, $user)
     {
 
         try {
-            $user = Auth::user();
+            $currentUser = Auth::user();
             
-            if (!$user) {
+            if (!$user && !$currentUser) {
                 return false;
             }
 
             Logs::create([
-                'company_id' => $user->company_id,
-                'user_id' => $userId ?? $user->id,
+                'company_id' => $currentUser->company_id ?? $user->company_id,
+                'user_id' => $currentUser->id ?? $user->id,
                 'activity_type' => $activityType,
                 'time' => now()->timestamp,
                 'comment' => $comment
@@ -221,6 +221,15 @@ class LogService
             Logs::ACTIVITY_TYPES['USER_TRAINING_DELETION'] ?? Logs::ACTION_USER_TRAINING_DELETION,
             "Suppression de la formation utilisateur '{$user_training->training->name}'",
             $deletedBy
+        );
+    }
+
+    public static function logLogout(User $user)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['LOGOUT'] ?? Logs::ACTION_LOGOUT,
+            "Déconnexion de l'utilisateur: {$user->fname} {$user->lname} - IP: " . request()->ip(),
+            $user
         );
     }
 } 
