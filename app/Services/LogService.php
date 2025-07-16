@@ -259,4 +259,13 @@ class LogService
             $user
         );
     }
+
+    public static function logAccountReinitializedPassword(User $user)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACTION_PASSWORD_RESET'] ?? Logs::ACTION_PASSWORD_RESET,
+            "Mot de passe réinitialisé pour: {$user->fname} {$user->lname}",
+            $user
+        );
+    }
 } 

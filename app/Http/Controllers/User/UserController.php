@@ -1329,6 +1329,8 @@ class UserController extends Controller
         // Send email with temporary password
         $this->sendReinitializePasswordEmail($user, $tempPassword);
 
+        LogService::logAccountReinitializedPassword($user);
+
         return redirect()->back()->with('success', __('auth.temporary_password_sent'));
     }
 
