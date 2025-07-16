@@ -250,4 +250,13 @@ class LogService
             $user
         );
     }
+
+    public static function logAccountUnlocked(User $user, $ip)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACCOUNT_UNLOCKED'] ?? Logs::ACTION_ACCOUNT_UNLOCKED,
+            "Compte débloqué pour: {$user->fname} {$user->lname} - IP: {$ip}",
+            $user
+        );
+    }
 } 
