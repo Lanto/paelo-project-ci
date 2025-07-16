@@ -71,7 +71,7 @@
                     <div class="row mt-4">
                         <div class="col-md-6">
                             <div class="form-floating mb-3">
-                                <input type="date" class="form-control" id="start_date" name="start_date" required>
+                                <input type="date" class="form-control" id="start_date" name="start_date" required value="{{ date('Y-m-d') }}">
                                 <label for="start_date">{{ __('app.start_date') }} *</label>
                             </div>
                         </div>
