@@ -77,9 +77,11 @@
                         @if ($i == 0)
                         <td class="text-center" rowspan="{{ count($tasks[$module->id]) }}">
                             @if (!$is_completed || ($is_validated && !$track_record->user_training->training->disable))
-                            <a href="{{ route('track-record.randomize', [$locale, $track_record->id]) }}">
-                                <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
-                            </a>
+                                @if (!$user_training_module->completion_date)
+                                <a href="{{ route('track-record.randomize', [$locale, $track_record->id]) }}">
+                                    <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
+                                </a>
+                                @endif
                             @endif
                         </td>
                         <td class="text-center" rowspan="{{ count($tasks[$module->id]) }}">

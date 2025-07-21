@@ -815,6 +815,12 @@ return [
     "user_s_form_not_submitted_yet" => "User's Form Not Submitted Yet",
     "save_the_form_as_it_is" => "Save the Form As It Is",
     "submit_form" => "Submit Form",
+    "activities_duration_minutes" => "Activities Duration Minutes",
+    "activities_duration_hours" => "Activities Duration Hours",
+    "total_cost" => "Total Cost",
+    "training_cost" => "Training Cost",
+    "export_presentiel_cost" => "Export Presentiel Cost",
+    "export_presentiel" => "Export Presentiel",
 
     // Account unblock email translations
     'account_unblock_request' => 'Account Unblock Request',
@@ -969,6 +975,9 @@ return [
     "save_and_return" => "Save and Return",
     "save_and_add_competency" => "Save and Add Competency",
     "invalid_phone_number" => "The phone number is not valid. Expected format: XXX-XXX-XXXX",
+    "do_not_send_notification_to_trainees" => "Do <u>NOT</u> send notification to trainees",
+    "export_costs" => "Export costs",
+    "export_trainings" => "Export trainings",
 
     // User information fields
     "email" => "Email",
@@ -1049,6 +1058,7 @@ return [
     'lockout_management_merge' => 'Merge Lockouts',
     'lockout_management' => 'Lockout Management',
     'configure' => 'Configure',
+    "cancel_and_delete_session" => "Cancel and delete session",
     'by_department' => 'By department',
     'by_user_group' => 'By user group',
     'by_employer' => 'By employer',
@@ -1084,5 +1094,5 @@ return [
     'estimated_users' => 'Estimated Users',
     'assign_training_group_to_filtered_users' => 'Assign Training Group to Filtered Users',
     "logs_management" => "Logs Management",
-
+    "retake_exam" => "Retake exam",
 ];

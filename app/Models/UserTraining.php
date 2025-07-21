@@ -331,4 +331,24 @@ class UserTraining extends Model
         return $this->hasMany(AssignedTraining::class, 'user_training_id', 'id')->orderBy('id');
     }
 
+    /**
+     * score
+     */
+    public function score()
+    {
+        $score = 0;
+        $number = 0;
+        foreach ($this->user_training_modules as $user_training_module)
+        {
+            $score += $user_training_module->score < 0 ? 0 : $user_training_module->score;
+            $number++;
+        }
+
+        if ($number > 0)
+        {
+            $score = round($score / $number);
+        }
+
+        return $score;
+    }
 }

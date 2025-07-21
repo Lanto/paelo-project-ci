@@ -13,6 +13,13 @@
                         </h4>
                         <div class="mb-3 card-subtitle"><b> {{ __('app.training') }} : </b> [{{ $presentiel->training->prefix }}] {{ $presentiel->training->name }}</div>
                     </div>
+                    @php
+                    $action = route('presentiel.destroy-trainee', [$locale, $presentiel->id]);
+                    $id = "";
+                    $name = "";
+                    $message_question_cancel = __('message.confirm_cancel_session_presentiel');
+                    $message_warning_cancel = __('message.confirm_cancel_session_presentiel_message');
+                    @endphp
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         <a href="#" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-trainee">
                             <i class="ti ti-user fs-4"></i>
@@ -25,6 +32,10 @@
                         <a href="#" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9 form-activity-presentiel-edit" data-bs-toggle="modal" data-bs-target="#modal-dialog-activity-presentiel" id="modal-dialog-activity-presentiel-create">
                             <i class="ti ti-activity fs-4"></i>
                             {{ __('app.add_activity') }}
+                        </a>
+                        <a href="#" class="btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning_cancel }}', '{{ $message_question_cancel }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                            <i class="ti ti-circle-rectangle fs-4"></i>
+                            {{ __('app.cancel_and_delete_session') }}
                         </a>
                         <a href="{{ route('presentiel.list', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>

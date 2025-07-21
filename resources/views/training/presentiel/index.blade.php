@@ -113,7 +113,7 @@
                                 </th>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
-                                @foreach ($presentiels as $presentiel)
+                                @foreach ($presentiels as $i => $presentiel)
                                 @php
                                 $action = route('presentiel.destroy', [$locale]);
                                 $id = $presentiel->id;
@@ -122,7 +122,7 @@
                                 $message_warning = __('message.confirmation_delete_item_training');
                                 @endphp
                                 <tr>
-                                    <td>{{ $presentiel->id }}</td>
+                                    <td>{{ $i + 1 }}</td>
                                     <td>{{ $presentiel->training->prefix }}</td>
                                     <td>{{ $presentiel->training->name }}</td>
                                     <td class="text-center">{{ $presentiel->start_date }}</td>

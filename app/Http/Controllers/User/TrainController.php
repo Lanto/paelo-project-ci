@@ -48,7 +48,7 @@ class TrainController extends Controller
                 $supervisor_forms = [];
                 $users_supervisor_user_forms = [];
                 $is_supervisor = false;
-                if (in_array($this->user->role_user->role->id, [2]))
+                if (in_array($this->user->role_user->role->id, [1, 2]))
                 {
                     $is_supervisor = true;
                     $supervisor_forms = Form::where('company_id', $this->company->id)
