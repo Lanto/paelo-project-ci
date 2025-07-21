@@ -11,7 +11,7 @@ return [
     'si_vous_avez_des_questions' => 'Si vous avez des questions lors de vos formations, vous pouvez à tout moment écrire à l\'adresse suivante, au département formation pour qu\'un formateur vous réponde',
     'first_connection_check_temp_password' => 'S\'il s\'agit de votre première connexion à PAÉLO, veuillez vérifier si vous avez reçu l\'e-mail de création de compte initial pour voir votre mot de passe temporaire.',
     'use_personal_password' => 'Si vous avez déjà votre mot de passe personnel, vous devez l\'utiliser pour vous connecter.',
-    'forgot_password_click_link' => 'En cas d\'oubli de votre mot de passe, cliquez sur',
+    'forgot_password_click_link' => 'En cas d\'oubli de votre mot de passe, cliquez sur "Mot de passe oublié".',
     'nouvelle_formation_assignee' => 'Nouvelle formation attribuée',
     'vous_avez_ete_assigne_au_parcours_de_formation' => 'Vous avez été affecté à un nouvel itinéraire professionnel.',
     'vous_avez_ete_assigne_au_departement_de_formation' => 'Vous avez été affecté à une nouvelle formation départementale.',
