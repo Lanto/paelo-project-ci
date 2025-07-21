@@ -258,7 +258,7 @@ class TrackRecordController extends Controller
         else
         {
             $track_record = TrackRecord::find($track_record_id);
-            $track_records = TrackRecord::select('id')
+            $track_records = TrackRecord::select('id', 'duration')
                                     ->where('user_training_id', $track_record->user_training->id)
                                     ->where('module_id', $track_record->module->id)
                                     ->orderBy('module_order', 'asc')
@@ -320,6 +320,17 @@ class TrackRecordController extends Controller
                     break;
                 }
                 $i++;
+            }
+            if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam')
+            {
+                $number = 1;
+                foreach ($track_records as $track_record_line)
+                {
+                    if ($track_record_line->duration != 0)
+                    {
+                        $number = $number + 1;
+                    }
+                }
             }
             
             $progress_bar = round((100 / $count) * $number);
@@ -767,24 +778,44 @@ class TrackRecordController extends Controller
         $track_record = TrackRecord::find($track_record_id);
         if ($track_record) 
         {
-            $next_track_records = TrackRecord::select('id', 'module_id')
-                                    ->where('user_training_id', $track_record->user_training->id)
-                                    ->orderBy('module_order', 'asc')
-                                    ->orderBy('task_order', 'asc')
-                                    ->get();
-            $next_track_record_id = false;
-            $next_track_record_object = false;
-            $next = false;
-            foreach ($next_track_records as $i => $next_track_record)
+            if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam')
             {
-                if ($next_track_record->id == $track_record->id)
-                {
-                    $next = $i + 1;
-                }
-                if ($i === $next)
+                $next_track_record_id = false;
+                $next_track_record_object = false;
+                $next_track_record = TrackRecord::select('*')
+                                            ->where('user_training_id', $track_record->user_training->id)
+                                            ->where('module_id', $track_record->module->id)
+                                            // ->where('answer_points', '<=', 0)
+                                            ->where('duration', '=', 0)
+                                            ->inRandomOrder()
+                                            ->first();
+                if ($next_track_record)
                 {
                     $next_track_record_id = $next_track_record->id;
                     $next_track_record_object = $next_track_record;
+                }
+            }
+            else 
+            {
+                $next_track_records = TrackRecord::select('id', 'module_id')
+                                        ->where('user_training_id', $track_record->user_training->id)
+                                        ->orderBy('module_order', 'asc')
+                                        ->orderBy('task_order', 'asc')
+                                        ->get();
+                $next_track_record_id = false;
+                $next_track_record_object = false;
+                $next = false;
+                foreach ($next_track_records as $i => $next_track_record)
+                {
+                    if ($next_track_record->id == $track_record->id)
+                    {
+                        $next = $i + 1;
+                    }
+                    if ($i === $next)
+                    {
+                        $next_track_record_id = $next_track_record->id;
+                        $next_track_record_object = $next_track_record;
+                    }
                 }
             }
 

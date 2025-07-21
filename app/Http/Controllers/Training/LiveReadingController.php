@@ -251,11 +251,19 @@ class LiveReadingController extends Controller
                     }
 
                     $assigned_training = AssignedTraining::where('user_training_id', $user_training->id)->first();
-                    $assigned_training->start_date = $start_date;
-                    $assigned_training->due_date = $end_date;
-                    $assigned_training->status = 'In Progress';
-                    $assigned_training->training_passed = 0;
-                    $assigned_training->save();
+                    if ($assigned_training)
+                    {
+                        $assigned_training->start_date = $start_date;
+                        $assigned_training->due_date = $end_date;
+                        $assigned_training->status = 'In Progress';
+                        $assigned_training->training_passed = 0;
+                        $assigned_training->save();
+                    }
+                    else
+                    {
+                        $userTrainingController = new UserTrainingController($request);
+                        list($user_training, $assigned_training) = $userTrainingController->store_template($training, $user, $start_date, $end_date, $trainer, [], $user_training);
+                    }
                 }
                 else 
                 {
@@ -266,6 +274,8 @@ class LiveReadingController extends Controller
                 $live_reading->save();
                 if ($live_reading)
                 {
+                    session()->forget("users_in_group_$training_id");
+
                     session()->put('live_reading_id', $live_reading->id);
                     $resume = $this->redirect_live_reading($locale);
                     if ($resume)
@@ -314,6 +324,46 @@ class LiveReadingController extends Controller
         {
             $this->not_found();
         }
+    }
+
+    /**
+     * scan_qrcode
+     */
+    public function scan_qrcode(Request $request, $locale)
+    {
+        $request_data = $request->all();
+        $result_qrcode = $request_data['result_qrcode'] ?? false;
+        $training_id = $request_data['training_id'];
+
+        $user_id = 0;
+        $user_name = "";
+        if ($training_id)
+        {
+            $users_in_group_existing = session()->get("users_in_group_$training_id", []);
+            if ($result_qrcode)
+            {
+                $result_qrcode_list = explode('_', $result_qrcode);
+                if (count($result_qrcode_list))
+                {
+                    $result_id = trim($result_qrcode_list[0]);
+                    $user_qrcode = User::select('id', 'fname', 'lname', 'uid')->where('uid', $result_id)->orWhere('id', $result_id)->first();
+                    if ($user_qrcode && $user_qrcode->id)
+                    {
+                        $user_id = $user_qrcode->id;
+                        $user_name = $user_qrcode->fname . ' ' . $user_qrcode->lname . ' [' . $user_qrcode->uid . ']';
+                        $users_in_group_existing[] = $user_qrcode->id;
+                    }
+                }
+            }
+            session()->put("users_in_group_$training_id", $users_in_group_existing);
+        }
+        
+        $return = [
+            'user_id' => $user_id,
+            'user_name' => $user_name
+        ];
+        
+        echo json_encode($return);
     }
 
     /**

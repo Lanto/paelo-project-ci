@@ -24,6 +24,7 @@
                         <th class="table-actions">{{ __("app.actions") }}</th>
                         <th>{{ __("app.attestation") }}</th>
                         <th>{{ __("app.certification") }}</th>
+                        <th class="text-center">{{ __("app.score") }}</th>
                         <th>{{ __("app.department") }}</th>
                         <th>{{ __("app.sub_department") }}</th>
                         <th>{{ __("app.prefix") }}</th>
@@ -80,48 +81,55 @@
                                 <i class="ti ti-eye fs-5"></i>
                             </a>
                             @if ($is_assign)
-                            <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete" title="{{ __('app.delete') }}">
-                                <i class="ti ti-trash fs-5"></i>
-                            </a>
-                            @if ($user_training->active)
-                            <a href="{{ route('user-training.disable', [$locale, $user_training->id]) }}" class="text-primary edit" title="{{ __('app.disable') }}">
-                                <i class="ti ti-player-pause fs-5"></i>
-                            </a>
-                            @else
-                            <a href="{{ route('user-training.enable', [$locale, $user_training->id]) }}" class="text-primary edit" title="{{ __('app.enable') }}">
-                                <i class="ti ti-player-play fs-5"></i>
-                            </a>
-                            @endif
-                            @if ($user_training->training->result == 1)
-                                @if ($user_training->attestation)
-                                <a href="javascript:void(0)" class="text-primary remove-result" data-id="{{ $user_training->id }}" data-type="attestation" data-bs-toggle="modal" data-bs-target="#modal-dialog-remove-result" title="{{ __('app.attestation') }}">
-                                    <i class="ti ti-star fs-5"></i>
+                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete" title="{{ __('app.delete') }}">
+                                    <i class="ti ti-trash fs-5"></i>
                                 </a>
-                                @else 
-                                <a href="javascript:void(0)" class="text-primary add-result" data-id="{{ $user_training->id }}" data-type="attestation" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-result" title="{{ __('app.attestation') }}">
-                                    <i class="ti ti-star fs-5"></i>
+                                @if ($user_training->active)
+                                <a href="{{ route('user-training.disable', [$locale, $user_training->id]) }}" class="text-primary edit" title="{{ __('app.disable') }}">
+                                    <i class="ti ti-player-pause fs-5"></i>
+                                </a>
+                                @else
+                                <a href="{{ route('user-training.enable', [$locale, $user_training->id]) }}" class="text-primary edit" title="{{ __('app.enable') }}">
+                                    <i class="ti ti-player-play fs-5"></i>
                                 </a>
                                 @endif
-                            @endif
-                            @if ($user_training->training->result == 2)
-                                @if ($user_training->certification)
-                                <a href="javascript:void(0)" class="text-primary remove-result" data-id="{{ $user_training->id }}" data-type="certification" data-bs-toggle="modal" data-bs-target="#modal-dialog-remove-result" title="{{ __('app.certification') }}">
-                                    <i class="ti ti-circle-check fs-5"></i>
+                                @if ($user_training->training->result == 1)
+                                    @if ($user_training->attestation)
+                                    <a href="javascript:void(0)" class="text-primary remove-result" data-id="{{ $user_training->id }}" data-type="attestation" data-bs-toggle="modal" data-bs-target="#modal-dialog-remove-result" title="{{ __('app.attestation') }}">
+                                        <i class="ti ti-star fs-5"></i>
+                                    </a>
+                                    @else 
+                                    <a href="javascript:void(0)" class="text-primary add-result" data-id="{{ $user_training->id }}" data-type="attestation" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-result" title="{{ __('app.attestation') }}">
+                                        <i class="ti ti-star fs-5"></i>
+                                    </a>
+                                    @endif
+                                @endif
+                                @if ($user_training->training->result == 2)
+                                    @if ($user_training->certification)
+                                    <a href="javascript:void(0)" class="text-primary remove-result" data-id="{{ $user_training->id }}" data-type="certification" data-bs-toggle="modal" data-bs-target="#modal-dialog-remove-result" title="{{ __('app.certification') }}">
+                                        <i class="ti ti-circle-check fs-5"></i>
+                                    </a>
+                                    @else 
+                                    <a href="javascript:void(0)" class="text-primary add-result" data-id="{{ $user_training->id }}" data-type="certification" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-result" title="{{ __('app.certification') }}">
+                                        <i class="ti ti-circle-check fs-5"></i>
+                                    </a>
+                                    @endif
+                                @endif
+                                <a href="javascript:void(0)" class="text-primary assign-training" data-id="{{ $user_training->id }}" data-type="assign" data-bs-toggle="modal" data-bs-target="#modal-dialog-assignenment-date" title="{{ __('app.assigned_date') }}">
+                                    <i class="ti ti-calendar fs-5"></i>
                                 </a>
-                                @else 
-                                <a href="javascript:void(0)" class="text-primary add-result" data-id="{{ $user_training->id }}" data-type="certification" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-result" title="{{ __('app.certification') }}">
-                                    <i class="ti ti-circle-check fs-5"></i>
+                                @if ($user_training->training->result == 1 && $user_training->attestation)
+                                <a href="javascript:void(0)" class="text-primary reassign-training" data-id="{{ $user_training->id }}" data-type="reassign" data-bs-toggle="modal" data-bs-target="#modal-dialog-assignenment-date" title="{{ __('app.reassign') }}">
+                                    <i class="ti ti-reload fs-5"></i>
                                 </a>
                                 @endif
-                            @endif
-                            <a href="javascript:void(0)" class="text-primary assign-training" data-id="{{ $user_training->id }}" data-type="assign" data-bs-toggle="modal" data-bs-target="#modal-dialog-assignenment-date" title="{{ __('app.assigned_date') }}">
-                                <i class="ti ti-calendar fs-5"></i>
-                            </a>
-                            @if ($user_training->training->result == 1 && $user_training->attestation)
-                            <a href="javascript:void(0)" class="text-primary reassign-training" data-id="{{ $user_training->id }}" data-type="reassign" data-bs-toggle="modal" data-bs-target="#modal-dialog-assignenment-date" title="{{ __('app.reassign') }}">
-                                <i class="ti ti-reload fs-5"></i>
-                            </a>
-                            @endif
+                                @if(in_array(Auth::user()->role_user->role_id, [1, 2, 3, 5]))
+                                    @if ($user_training->score() < 80 && $user_training->progress == 100 && $user_training->attestation == 0 && $user_training->certification == 0)
+                                    <a href="{{ route('user-training.retake-exam', [$locale, $user_training->id]) }}" class="text-primary retake-exam" title="{{ __('app.retake_exam') }}">
+                                        <i class="ti ti-refresh-alert fs-5"></i>
+                                    </a>
+                                    @endif
+                                @endif
                             @endif
                         </td>
                         <td>
@@ -140,6 +148,7 @@
                             </div>
                             {{ $user_training->certification ? $user_training->cert_date : '' }}
                         </td>
+                        <td class="text-center">{{ $user_training->score() }}</td>
                         <td>{{ $user_training->training->department->name }}</td>
                         <td>{{ $user_training->training->subdepartment->name }}</td>
                         <td>{{ $user_training->training->prefix }}</td>

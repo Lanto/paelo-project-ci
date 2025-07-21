@@ -58,62 +58,7 @@
 </div>
 @foreach($employers as $employer)
 <!-- Create employer Modal -->
-<div class="modal fade text-left" id="info" tabindex="-1" role="dialog" aria-labelledby="myModalLabel120" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
-        <div class="modal-content">
-            <div class="modal-header bg-info">
-                <h5 class="modal-title white" id="myModalLabel120">
-                    <h2>{{ __('other.create') }} {{ __('users.employer') }}</h2>
-                </h5>
-                <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="container" style="margin-top:20px;">
-                    <div class="company-create">
-                        <div class="company-form">
-                            <form id="create-employer-form" action="{{ route('employer.store',['locale' => app()->getLocale(), 'id' => $employer->id]) }}" method="post">
-                                @csrf
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="form-group field-employer_company required">
-                                            <label class="control-label" for="name">{{ __('other.name') }} {{ __('users.employer') }}</label>
-                                            <input type="text" id="name" class="form-control" name="name" maxlength="255" aria-required="true">
-                                            <div class="help-block"></div>
-                                            @error('name')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                    @if ($errors->any())
-                                    <div class="alert alert-danger">
-                                        <ul>
-                                            @foreach ($errors->all() as $error)
-                                            <li>{{ $error }}</li>
-                                            @endforeach
-                                        </ul>
-                                    </div>
-                                    @endif
 
-                                </div>
-
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light-secondary" data-bs-dismiss="modal">
-                    <i class="bx bx-x d-block d-sm-none"></i>
-                    <span class="d-none d-sm-block">{{ __('other.close') }}</span>
-                </button>
-                <div class="form-group">
-                    <button type="submit" id="create-employer-button" class="btn btn-success">{{ __('other.save') }}</button>
-                </div>
-            </div>
-            </form>
-        </div>
-    </div>
-</div>
 <!-- Edit employer Modal -->
 <div class="modal fade" id="edit-employer-modal-{{ $employer->id }}" tabindex="-1" role="dialog" aria-labelledby="editemployerModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
@@ -174,4 +119,44 @@
     </div>
 </div>
 @endforeach
+<!-- Create employer Modal -->
+<div class="modal fade text-left" id="info" tabindex="-1" role="dialog" aria-labelledby="myModalLabel120" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header bg-info">
+                <h5 class="modal-title white" id="myModalLabel120">
+                    <h2>{{ __('other.create') }} {{ __('users.employer') }}</h2>
+                </h5>
+                <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="create-employer-form" action="{{ route('employer.store', ['locale' => app()->getLocale()]) }}" method="post">
+                    @csrf
+                    <div class="form-group field-employer_company required">
+                        <label for="name">{{ __('other.name') }}</label>
+                        <input type="text" id="name" class="form-control" name="name" maxlength="255" value="{{ old('name') }}">
+                        @error('name')
+                            <div class="text-danger">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul>
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light-secondary" data-bs-dismiss="modal">{{ __('other.close') }}</button>
+                        <button type="submit" class="btn btn-success">{{ __('other.save') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
 @endsection

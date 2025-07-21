@@ -234,7 +234,7 @@
                                     {{ $now_attendancy }} / {{ $max_attendancy }}
                                 </p>
                                 <p class="presentiel-edit-field">
-                                    <input type="number" class="form-control" id="max_attendancy" name="max_attendancy" value="{{ old('max_attendancy') ? : (isset($presentiel) ? $presentiel->training_id : '') }}" placeholder="{{ __('app.max_attendancy') }}" required/>
+                                    <input type="number" class="form-control" id="max_attendancy" name="max_attendancy" value="{{ old('max_attendancy') ? : (isset($presentiel) ? $presentiel->training->max_attendancy : '') }}" placeholder="{{ __('app.max_attendancy') }}" disabled/>
                                 </p>
                             </div>
                         </div>
@@ -398,6 +398,8 @@
                     $name = $assign_training->user->lname . ' ' . $assign_training->user->fname;
                     $message_question = __('message.confirmation_delete_item');
                     $message_warning = "";
+                    $message_question_cancel = __('message.confirm_cancel_session_presentiel');
+                    $message_warning_cancel = __('message.confirm_cancel_session_presentiel_message');
                     @endphp
                     <td class="table-actions sticky-search-button">
                         @if ($assign_training->attest_date)
@@ -414,6 +416,9 @@
                             <i class="ti ti-trash fs-5 text-danger"></i>
                         </a>
                         @endif
+                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning_cancel }}', '{{ $message_question_cancel }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                            <i class="ti ti-circle-rectangle fs-5 text-secondary"></i>
+                        </a>
                     </td>
                     @if ($presentiel->training->form_id || $form)
                     <td class="table-actions sticky-search-button">

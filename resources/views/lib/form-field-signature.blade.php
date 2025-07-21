@@ -18,8 +18,8 @@
 
 @if (!$is_view)
     <script>
-        const penColor = "rgb(66, 133, 244)";
-        const backgroundcolor = "rgb(255,255,255,0)";
+        var penColor = "rgb(66, 133, 244)";
+        var backgroundcolor = "rgb(255,255,255,0)";
     </script>
     @if ($form_field->type == 16)
     <script>
@@ -37,13 +37,6 @@
         {
             var dataURL = signaturePadSignature.toDataURL();
             document.querySelector("#hidden_signature").value = dataURL;
-        }
-    </script>
-    @else
-    <script>
-        function save_signature()
-        {
-            
         }
     </script>
     @endif
@@ -66,13 +59,6 @@
             document.querySelector("#hidden_signature_i").value = dataURL;
         }
     </script>
-    @else
-    <script>
-        function save_signature_i()
-        {
-            
-        }
-    </script>
     @endif
     
     @if ($form_field->type == 18)
@@ -91,13 +77,6 @@
         {
             var dataURL = signaturePadSignatureS.toDataURL();
             document.querySelector("#hidden_signature_s").value = dataURL;
-        }
-    </script>
-    @else
-    <script>
-        function save_signature_s()
-        {
-            
         }
     </script>
     @endif
@@ -119,4 +98,30 @@
         </script>
         @endif
     @endif
+
+    <script>
+        if (typeof save_signature !== 'function') 
+        {
+            function save_signature()
+            {
+                
+            }
+        }
+
+        if (typeof save_signature_i !== 'function') 
+        {
+            function save_signature_i()
+            {
+                
+            }
+        }
+
+        if (typeof save_signature_s !== 'function') 
+        {
+            function save_signature_s()
+            {
+                
+            }
+        }
+    </script>
 @endif

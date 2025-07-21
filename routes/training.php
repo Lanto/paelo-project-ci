@@ -273,6 +273,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.store-user-job-itinerary-direct');
         Route::post('/store-user-job-itinerary-filters-direct', [UserTrainingController::class, 'store_user_job_itinerary_filters_direct'])
             ->name('user-training.store-user-job-itinerary-filters-direct');
+        Route::get('/retake-exam/{id}', [UserTrainingController::class, 'retake_exam'])
+            ->name('user-training.retake-exam');
     });
 
     Route::prefix('user-form')->group(function ()
@@ -757,6 +759,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.live-reading.upload.store');
         Route::get('/resume/{id}', [LiveReadingController::class, 'resume'])
             ->name('training.live-reading.resume');
+        Route::post('/scan-qrcode', [LiveReadingController::class, 'scan_qrcode'])
+            ->name('training.live-reading.scan-qrcode');
         /*
         Route::post('/', [LiveReadingController::class, 'store'])
             ->name('training-live-reading.store');

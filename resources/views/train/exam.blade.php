@@ -142,11 +142,13 @@
                             @foreach($scorm_manifest['sco'] as $i => $line)
                             @php $launch = $line['launch']; @endphp
                             <div class="p-3 text-center" id="contentTable" oncontextmenu="return false;">
-                                <button type="button" class="btn btn-success btn-lg mb-4" onclick="openFullscreen(this);">
-                                    {{ __('app.click_here_to_enlarge') }}
-                                    &nbsp;
-                                    <i class="ti ti-arrows-maximize"></i>
-                                </button>
+                                <div class="mb-1">
+                                    <button type="button" class="btn btn-success btn-lg mb-4" onclick="openFullscreen(this);">
+                                        {{ __('app.click_here_to_enlarge') }}
+                                        &nbsp;
+                                        <i class="ti ti-arrows-maximize"></i>
+                                    </button>
+                                </div>
                                 <iframe id="extContent"
                                     width="1024"
                                     height="576"

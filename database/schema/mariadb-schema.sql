@@ -1,4 +1,4 @@
-/*
+
 --
 -- Maj pour la table `track_record`
 --
@@ -30,7 +30,7 @@ ALTER TABLE `forms` ADD `contractor_assign` TINYINT NOT NULL DEFAULT '0' AFTER `
 ALTER TABLE `user_forms` ADD `is_submitted` TINYINT NOT NULL DEFAULT '0' AFTER `signature_s`;
 
 
-*/
+
 --
 -- Structure de la table `training_signers`
 --
@@ -59,7 +59,7 @@ ALTER TABLE `training_signers`
   MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
 
 
-/*
+
 --
 -- Maj pour la table `routes`
 --
@@ -168,7 +168,7 @@ ALTER TABLE `roles_permissions`
 ALTER TABLE `roles_permissions`
   ADD CONSTRAINT `roles_permissions_ibfk_1` FOREIGN KEY (`permission_id`) REFERENCES `permissions` (`id`),
   ADD CONSTRAINT `roles_permissions_ibfk_2` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`);
-*/
+
 
 
 --

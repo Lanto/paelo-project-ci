@@ -86,7 +86,7 @@
                                 {{ __('app.submit_form') }}
                             </button>
                             @else
-                            <button type="submit" class="btn btn-primary m-3" onclick="save_signature();save_signature_i();save_signature_s();">
+                            <button type="submit" class="btn btn-primary m-3" name="is_submitted" value="1" onclick="save_signature();save_signature_i();save_signature_s();">
                                 <i class="ti ti-device-floppy fs-4"></i>
                                 {{ __('app.save_form') }}
                             </button>

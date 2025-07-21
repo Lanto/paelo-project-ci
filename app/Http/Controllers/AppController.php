@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\LogService;
+use DateTime;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -95,7 +96,7 @@ class AppController extends Controller
         {
             if ($user_training_module->type == 'Exam')
             {
-                $score = $score + $user_training_module->score;
+                $score = $score + ($user_training_module->score > 0 ? $user_training_module->score : 0);
                 $nombre = $nombre + 1;
             }
         }
@@ -107,7 +108,7 @@ class AppController extends Controller
         $score = round($score / $nombre);
 
         $date = false;
-        if ($timestamp) 
+        if ($timestamp)
         {
             $date = date("Y-m-d", $timestamp);
         }
@@ -137,8 +138,9 @@ class AppController extends Controller
             $user_training = false;
         }
 
+        $refresh_date = AppController::get_refresh_date($user_training, $assigned_trainings, $date);
         if ($user_training)
-        {            
+        {
             $completed_info = AppController::completed_info($user_training);
             $score = $completed_info['score'];
 
@@ -157,7 +159,7 @@ class AppController extends Controller
                     $user_training->cert_date = $date;
                 }
             }
-            else 
+            else
             {
                 $user_training->attest_assigner = null;
                 $user_training->attest_date = null;
@@ -170,6 +172,12 @@ class AppController extends Controller
             {
                 // $user_training->active = 0;
             }
+
+            if ($refresh_date)
+            {
+                $user_training->refresh_date = $refresh_date;
+            }
+
             $user_training->progress = 100;
             $user_training->save();
 
@@ -198,6 +206,22 @@ class AppController extends Controller
                         $assigned_training->cert_date = $date;
                     }
                 }
+                else
+                {
+                    if ($assigned_training->training->result == 1)
+                    {
+                        $assigned_training->attest_date = $date;
+                    }
+                    if ($assigned_training->training->result == 2)
+                    {
+                        $assigned_training->cert_date = $date;
+                    }
+                }
+
+                if ($refresh_date)
+                {
+                    $assigned_training->refresh_date = $refresh_date;
+                }
 
                 $assigned_training->result = 100;
                 $assigned_training->status = 'Completed';
@@ -209,5 +233,39 @@ class AppController extends Controller
         }
 
         return ['user_training' => $user_training, 'assigned_training' => $assigned_training];
+    }
+
+    /**
+     * get_refresh_date
+     */
+    protected static function get_refresh_date($user_training, $assigned_trainings, $date)
+    {
+        $refresh = 0;
+        $refresh_date = null;
+
+        if ($user_training)
+        {
+            $refresh = $user_training->training->refresh;
+        }
+        else
+        {
+            if (count($assigned_trainings))
+            {
+                $assigned_training = $assigned_trainings[0];
+                if ($assigned_training)
+                {
+                    $refresh = $assigned_training->training->refresh;
+                }
+            }
+        }
+
+        if ($refresh && $date)
+        {
+            $date = new DateTime($date);
+            $date->modify('+' . $refresh . ' year');
+            $refresh_date = $date->format('Y-m-d');
+        }
+
+        return $refresh_date;
     }
 }
