@@ -1084,5 +1084,6 @@ return [
     'estimated_users' => 'Estimated Users',
     'assign_training_group_to_filtered_users' => 'Assign Training Group to Filtered Users',
     "logs_management" => "Logs Management",
+    'trainings_queued_message_info' => "The training(s) has/have been queued for assignment and will appear in the user's profile after 8p.m.",
 
 ];

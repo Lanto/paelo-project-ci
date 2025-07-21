@@ -258,7 +258,7 @@ class AssignedTrainingController extends Controller
     {
         $data = [];
 
-        $data['users'] = User::where('company_id', $this->company->id)->where('status', 1)->select('id', 'lname', 'fname', 'ref', 'uid')->get();
+        $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 2, 3])->select('id', 'lname', 'fname', 'ref', 'uid')->get();
         $data['roles'] = Role::where('status', 1)->get();
         $data['departments'] = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();

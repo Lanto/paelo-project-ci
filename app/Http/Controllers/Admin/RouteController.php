@@ -16,7 +16,7 @@ class RouteController extends Controller
      */
     public function index(Request $request)
     {
-        $roles = Role::select('*')->where('status', 1)->get();
+        $roles = Role::select('*')->whereIn('status', [1, 2, 3])->get();
 
         DB::statement("SET SESSION sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))");
         $paginate = $this->setting->paginate;
@@ -81,7 +81,7 @@ class RouteController extends Controller
                 $selected_roles = $route->roles;
                 $selected_roles_ids = collect($selected_roles)->pluck('id')->all();
                 $available_roles = Role::select('*')
-                                    ->where('status', 1)
+                                    ->whereIn('status', [1, 2, 3])
                                     ->whereNotIn('id', $selected_roles_ids)
                                     ->get();
 

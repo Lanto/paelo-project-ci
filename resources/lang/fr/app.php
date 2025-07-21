@@ -1117,5 +1117,6 @@ return [
     'filtered_users' => 'Utilisateurs filtrés',
 
     "logs_management" => "Gestion des journaux",
+    'trainings_queued_message_info' => "La/les formation(s) a/ont été mise(s) en file d'attente pour être attribuée(s), et elle(s) apparaîtra/ont dans le profil de l'utilisateur après 8p.m.",
 
 ];
