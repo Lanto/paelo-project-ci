@@ -268,4 +268,13 @@ class LogService
             $user
         );
     }
+
+    public static function logVideothequeDeletion($libraryVideo, $deletedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACTION_VIDEO_LIBRARY_DELETION'] ?? Logs::ACTION_VIDEO_LIBRARY_DELETION,
+            "Suppression de la vidéo de la vidéothèque '{$libraryVideo->name}'",
+            $deletedBy
+        );
+    }
 } 
