@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\LogService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -171,6 +172,15 @@ class AppController extends Controller
             }
             $user_training->progress = 100;
             $user_training->save();
+
+            if ($user_training->training->result == 1)
+            {
+                LogService::logUserTrainingAttestation($user_training, $user_id);
+            }
+            if ($user_training->training->result == 2)
+            {
+                LogService::logUserTrainingCertification($user_training, $user_id);
+            }
         }
 
         foreach ($assigned_trainings as $assigned_training)

@@ -1415,6 +1415,15 @@ class UserTrainingController extends Controller
             $user_training->cert_date = null;
             $user_training->save();
 
+            if ($user_training->training->result == 1)
+            {
+                LogService::logUserTrainingAttestationDeletion($user_training, Auth::id());
+            }
+            if ($user_training->training->result == 2)
+            {
+                LogService::logUserTrainingCertificationDeletion($user_training, Auth::id());
+            }
+
             return redirect()->back()->with('success', __('message.successfully_registered'));
         }
         else

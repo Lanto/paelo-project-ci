@@ -277,4 +277,40 @@ class LogService
             $deletedBy
         );
     }
+
+    public static function logUserTrainingAttestationDeletion($user_training, $deletedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACTION_ATTESTATION_DELETION'] ?? Logs::ACTION_ATTESTATION_DELETION,
+            "Suppression de l'attestation de la formation utilisateur '{$user_training->training->name}'",
+            $deletedBy
+        );
+    }
+
+    public static function logUserTrainingCertificationDeletion($user_training, $deletedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACTION_CERTIFICATION_DELETION'] ?? Logs::ACTION_CERTIFICATION_DELETION,
+            "Suppression de la certification de la formation utilisateur '{$user_training->training->name}'",
+            $deletedBy
+        );
+    }
+
+    public static function logUserTrainingAttestation($user_training, $attestedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACTION_ATTESTATION_GRANTED'] ?? Logs::ACTION_ATTESTATION_GRANTED,
+            "Attestation de la formation utilisateur '{$user_training->training->name}'",
+            $attestedBy
+        );
+    }
+
+    public static function logUserTrainingCertification($user_training, $certifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACTION_CERTIFICATION_GRANTED'] ?? Logs::ACTION_CERTIFICATION_GRANTED,
+            "Certification de la formation utilisateur '{$user_training->training->name}'",
+            $certifiedBy
+        );
+    }
 } 
