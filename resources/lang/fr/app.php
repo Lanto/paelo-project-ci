@@ -818,7 +818,7 @@ return [
     'account_unblock_request' => 'Demande de déblocage de compte',
     'hello' => 'Bonjour',
     'account_unblock_code_message' => 'Nous avons reçu une demande de déblocage de votre compte. Veuillez utiliser le code suivant pour terminer le processus :',
-    'code_valid_for_hours' => 'Ce code est valable pendant :heures heures.',
+    'code_valid_for_hours' => 'Ce code est valable pendant :hours heures.',
     'if_not_requested_ignore' => 'Si vous n\'avez pas demandé cette action, veuillez ignorer cet e-mail et votre compte restera bloqué pour des raisons de sécurité.',
     'contact_support_if_needed' => 'Si vous avez besoin d\'aide, veuillez contacter notre équipe d\'assistance.',
     'all_rights_reserved' => 'Tous droits réservés.',
