@@ -112,12 +112,17 @@ class FormController extends Controller
         {
             $data['company_id'] = $this->company->id;
         }
+        
+        $data = $this->get_not_null($data);
 
         $data['presentiel'] = $data['presentiel'] ?? 0;
         $data['contractor_assign'] = $data['contractor_assign'] ?? 0;
         $data['is_supervisor'] = $data['is_supervisor'] ?? 0;
+        if (!$data['presentiel'])
+        {
+            $data['training_id'] = 0;
+        }
 
-        $data = $this->get_not_null($data);
         if ($form) 
         {
             $this->check_company($form);
@@ -129,7 +134,22 @@ class FormController extends Controller
             $form = Form::create($data);
         }
         
-        return redirect()->route('form.view', [$locale, $form->id])->with('success', __('message.successfully_registered'));
+        if ($data['is_supervisor'])
+        {
+            $form_field = FormField::where('form_id', $form->id)->where('type', 19)->first();
+            if (!$form_field)
+            {
+                $form_field = new FormField();
+                $form_field->form_id = $form->id;
+                $form_field->field = "Assign to User";
+                $form_field->type = 19;
+                $form_field->order = 1;
+                $form_field->required = 1;
+                $form_field->save();
+            }
+        }
+
+        return redirect()->route('form.edit', [$locale, $form->id])->with('success', __('message.successfully_registered'));
     }
 
     /**

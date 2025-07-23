@@ -78,9 +78,9 @@ class UserController extends Controller
     /**
      * Display the dashboard view.
      */
-        public function list()
+    public function list()
     {
-        $users = User::where('company_id',auth()->user()->company_id)->get();
+        $users = User::where('company_id', auth()->user()->company_id)->get();
         return view('management.users.list', compact('users'));
     }
 
@@ -143,6 +143,8 @@ class UserController extends Controller
      */
     public function view(Request $request, $locale, $id)
     {
+        $editor = Auth::user(); // l'utilisateur connecté (celui qui fait l'action)
+        $rols = [];
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
             ->where('user_id', $id)
@@ -163,7 +165,11 @@ class UserController extends Controller
         $teams = Team::where('company_id', $this->company->id)->get();
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
-        $rols = Role::all();
+        if ($editor && $editor->id == 1 && $editor->company_id == 1) {
+            $rols = Role::all();
+        } else {
+            $rols = Role::where('id', '!=', 7)->get();
+        }
         $langues = Langs::all();
         $documents = ExternalTrainingFolder::where('user_id', $id)->get();
         // $trainings = $training_name = Training::where('company_id', $this->company->id)->get();
@@ -271,6 +277,8 @@ class UserController extends Controller
      */
     public function create(Request $request)
     {
+        $editor = Auth::user(); // l'utilisateur connecté (celui qui fait l'action)
+        $rols = [];
         $companies = Company::all();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $UserRole = UsersRoles::all();
@@ -283,7 +291,12 @@ class UserController extends Controller
         $teams = Team::where('company_id', $this->company->id)->get();
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
-        $rols = Role::all();
+        if ($editor && $editor->id == 1 && $editor->company_id == 1) {
+            $rols = Role::all();
+        } else {
+            $rols = Role::where('id', '!=', 7)->get();
+        }
+
         $langues = Langs::all();
         $is_temporary = $request->session()->get('management.users.list.is_temporary');
         $company = Company::find(auth()->user()->company_id);
@@ -459,6 +472,9 @@ class UserController extends Controller
      */
     public function edit($locale, $id)
     {
+
+        $editor = Auth::user(); // l'utilisateur connecté (celui qui fait l'action)
+        $rols = [];
         $user = User::findOrFail($id);
         $companies = Company::where('id', $this->company->id)->get();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
@@ -472,7 +488,11 @@ class UserController extends Controller
         $teams = Team::where('company_id', $this->company->id)->get();
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
-        $rols = Role::all();
+        if ($editor && $editor->id == 1 && $editor->company_id == 1) {
+            $rols = Role::all();
+        } else {
+            $rols = Role::where('id', '!=', 7)->get();
+        }
         $langues = Langs::all();
         $is_temporary = 0;
         $company = Company::find(auth()->user()->company_id);
@@ -1301,6 +1321,8 @@ class UserController extends Controller
         if (!$user->security_question_id && !$user->security_answer) {
             $user->status = User::STATUS_PASSWORDCHANGE;
             $user->failed_logins = 0;
+
+            LogService::logAccountUnlocked($user, request()->ip());
         } else {
             $user->status = User::STATUS_PASSWORDRESET;
             $user->failed_logins = 0;
@@ -1326,6 +1348,8 @@ class UserController extends Controller
 
         // Send email with temporary password
         $this->sendReinitializePasswordEmail($user, $tempPassword);
+
+        LogService::logAccountReinitializedPassword($user);
 
         return redirect()->back()->with('success', __('auth.temporary_password_sent'));
     }

@@ -8,6 +8,8 @@ use App\Http\Controllers\Controller;
 use App\Models\AssignedTraining;
 use App\Models\Company;
 use App\Models\Training;
+use App\Models\UserForm;
+use App\Models\UserReport;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -112,6 +114,43 @@ class AdminController extends Controller
                 if ($assigned_training->training->category->id) {
                     $categories_stats[$assigned_training->training->category->id]['in_progress'] += 1;
                 }
+            }
+        }
+
+        $user_forms = UserForm::where('user_id', $this->user->id)->get();
+        foreach ($user_forms as $user_form)
+        {
+            $categories_stats[$user_form->form->category->id]['all'] += 1;
+            if ($user_form->completed)
+            {
+                $categories_stats[$user_form->form->category->id]['completed'] += 1;
+            }
+            else
+            {
+                if ($user_form->created_at == $user_form->updated_at)
+                {
+                    $categories_stats[$user_form->form->category->id]['not_started'] += 1;
+                }
+                $categories_stats[$user_form->form->category->id]['in_progress'] += 1;
+            }
+        }
+        
+        $user_reports = UserReport::where('user_id', $this->user->id)->get();
+        foreach ($user_reports as $user_report)
+        {
+            $user_report->report->category_id = 8;
+            $categories_stats[$user_report->report->category_id]['all'] += 1;
+            if ($user_report->completed)
+            {
+                $categories_stats[$user_report->report->category_id]['completed'] += 1;
+            }
+            else
+            {
+                if ($user_report->created_at == $user_report->updated_at)
+                {
+                    $categories_stats[$user_report->report->category_id]['not_started'] += 1;
+                }
+                $categories_stats[$user_report->report->category_id]['in_progress'] += 1;
             }
         }
 

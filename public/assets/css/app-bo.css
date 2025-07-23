@@ -48,3 +48,11 @@ td.table-actions {
 .left-sidebar #sidebarnav .nav-small-cap, .left-sidebar #sidebarnav .sidebar-item {
     width: max-content;
 }
+
+input[type='button']:disabled, input[type='submit']:disabled, button:disabled {
+    cursor: not-allowed;
+}
+
+select:invalid + .select2-container .select2-selection {
+    border: 1px solid red;
+}

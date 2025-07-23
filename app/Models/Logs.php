@@ -77,7 +77,10 @@ class Logs extends Model
         22 => 'Suppression attestation',
         23 => 'Suppression certification',
         24 => 'Suppression formation utilisateur',
-        25 => 'Suppression vidéothèque'
+        25 => 'Suppression vidéothèque',
+        26 => 'Déconnexion',
+        27 => 'Compte bloqué',
+        28 => 'Compte débloqué'
     ];
 
     // Actions constants
@@ -107,6 +110,8 @@ class Logs extends Model
     const ACTION_USER_TRAINING_DELETION = 24;
     const ACTION_VIDEO_LIBRARY_DELETION = 25;
     const ACTION_LOGOUT = 26;
+    const ACTION_ACCOUNT_BLOCKED = 27;
+    const ACTION_ACCOUNT_UNLOCKED = 28;
 
     /**
      * Get the company that owns the log.

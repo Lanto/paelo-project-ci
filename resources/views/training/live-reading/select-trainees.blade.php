@@ -95,9 +95,9 @@
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody id="tbody_available_users">
                                     @foreach ($available_users as $user)
-                                    <tr>
+                                    <tr id="tr_available_users_{{ $user->id }}">
                                         <td>
                                             <input type="checkbox" id="available_users_{{ $user->id }}" name="available_users[{{ $user->id }}]" value="{{ $user->id }}" class="form-check-input available-users">
                                             <label class="form-check-label" for="available_users_{{ $user->id }}">{{ $user->fname }} {{ $user->lname }} [{{ $user->uid }}]</label>
@@ -136,9 +136,9 @@
                                         </th>
                                     </tr>
                                 </thead>
-                                <tbody>
+                                <tbody id="tbody_users_in_group">
                                     @foreach ($users_in_group as $user)
-                                    <tr>
+                                    <tr id="tr_users_in_group_{{ $user->id }}">
                                         <td>
                                             <input type="checkbox" id="users_in_group_{{ $user->id }}" name="users_in_group[{{ $user->id }}]" value="{{ $user->id }}" class="form-check-input users-in-group">
                                             <label class="form-check-label" for="users_in_group_{{ $user->id }}">{{ $user->fname }} {{ $user->lname }} [{{ $user->uid }}]</label>
@@ -210,6 +210,12 @@
             $("#selected_users").html(selected_users);
         }).change();
 
+        set_change_add();
+
+        set_change_remove();
+    });
+
+    function set_change_add() {
         $('#btn-add-user').prop('disabled', true);
         $('.available-users').on('change', function() {
             $('#btn-add-user').prop('disabled', true);
@@ -217,7 +223,9 @@
                 $('#btn-add-user').prop('disabled', false);
             }
         }).change();
+    }
 
+    function set_change_remove() {
         $('#btn-remove-user').prop('disabled', true);
         $('.users-in-group').on('change', function() {
             $('#btn-remove-user').prop('disabled', true);
@@ -225,7 +233,7 @@
                 $('#btn-remove-user').prop('disabled', false);
             }
         }).change();
-    });
+    }
 
     function set_data_table(config) {
         $.noConflict();
@@ -238,9 +246,43 @@
 
 <script>
     function onScanSuccess(decodedText, decodedResult) {
-        document.getElementById("result_qrcode").value = decodedText;
-        html5QrcodeScanner.clear();
-        document.getElementById("form-select-user").submit();
+        // document.getElementById("result_qrcode").value = decodedText;
+        // html5QrcodeScanner.clear();
+        // document.getElementById("form-select-user").submit();
+        document.getElementById("result_qrcode").value = "";
+
+        $.ajax({
+            url: '{{ route("training.live-reading.scan-qrcode", [$locale]) }}',
+            type: 'POST',
+            data: {
+                _token: '{{ csrf_token() }}',
+                training_id: '{{ $training->id }}',
+                result_qrcode: decodedText
+            },
+            dataType: 'json',
+            success: function(data) {
+                var user_id = data.user_id;
+                var user_name = data.user_name;
+                if (user_id) {
+                    const tr_available_users = document.querySelector('#tr_available_users_' + user_id);
+                    if (tr_available_users) {
+                        tr_available_users.remove();
+                        var tr_users_in_group = `<tr id="tr_users_in_group_USERID" class="odd">
+                                        <td class="sorting_1">
+                                            <input type="checkbox" id="users_in_group_USERID" name="users_in_group[USERID]" value="USERID" class="form-check-input users-in-group">
+                                            <label class="form-check-label" for="users_in_group_6">USERNAME</label>
+                                        </td>
+                                    </tr>`;
+                        tr_users_in_group = tr_users_in_group.replaceAll('USERID', user_id);
+                        tr_users_in_group = tr_users_in_group.replaceAll('USERNAME', user_name);
+                        const tbody_users_in_group = document.getElementById("tbody_users_in_group");
+                        tbody_users_in_group.insertAdjacentHTML("beforeend", tr_users_in_group);
+
+                        set_change_remove();
+                    }
+                }
+            }
+        });
     }
 
     function onScanError(errorMessage) {

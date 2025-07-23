@@ -174,9 +174,11 @@
                 $("div.div_training_id").show();
                 $("#contractor_assign").prop("checked", false);
                 $("#is_supervisor").prop("checked", false);
+                $("#training_id").prop("required", true);
             } else {
                 $("div.div_training_id").hide();
                 $("#training_id").val("").trigger("change");
+                $("#training_id").prop("required", false);
             }
         }).change();
 
@@ -186,6 +188,7 @@
                 $("#is_supervisor").prop("checked", false);
                 $("div.div_training_id").hide();
                 $("#training_id").val("").trigger("change");
+                $("#training_id").prop("required", false);
             }
         }).change();
 
@@ -195,6 +198,7 @@
                 $("#contractor_assign").prop("checked", false);
                 $("div.div_training_id").hide();
                 $("#training_id").val("").trigger("change");
+                $("#training_id").prop("required", false);
             }
         }).change();
 

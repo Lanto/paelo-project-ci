@@ -41,6 +41,11 @@ class UserFormController extends Controller
         $category = Category::find($category_id);
         if ($user && $category)
         {
+            $contractor_assign = [0, 1];
+            if ($this->user->role_user->role->id == 6)
+            {
+                $contractor_assign = [1];
+            }
             $this->check_company($user);
             $data["user"] = $user;
             $data["category"] = $category;
@@ -53,6 +58,7 @@ class UserFormController extends Controller
                             ->where('forms.category_id', $category->id)
                             ->where('forms.company_id', $this->company->id)
                             ->where('forms.presentiel', 0)
+                            ->whereIn('forms.contractor_assign', $contractor_assign)
                             ->orderBy('forms.name', 'ASC')
                             ->get();
             $data["forms"] = $forms;

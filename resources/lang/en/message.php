@@ -59,7 +59,7 @@ return [
     "no_tutorial_video" => "No Tutorial Video",
     "skip" => "Skip",
     "you_have_failed_this_exam" => "You have failed this exam.",
-    "you_have_scored_in_this_exam" => "You have scored: score_module in this exam.",
+    "you_have_scored_in_this_exam" => "You have scored :score_module in this exam.",
     "the_passing_grade_is" => "The passing grade is :passing_grade.",
     "view_and_update_training" => "View and Update Training",
     "confirmation_create_activity_for_result_attestation" => "Creating a new activity for this user will result in losing his/her attestation. You then will need to assign it manually.",
@@ -97,4 +97,7 @@ return [
     "no_permission" => "You do not have permission to perform this action.",
     "account_unlocked" => "The user account has been successfully unlocked.",
     "module_task_not_found" => "The training does not have modules and/or tasks",
+    "requires_theory_or_practice" => 'You must at least choose "yes" in "requires theory" or in "requires practice"',
+    "confirm_cancel_session_presentiel" => "Are you sure you want to cancel and delete this session",
+    "confirm_cancel_session_presentiel_message" => "Please note that a notification will be sent to participants to inform them of this cancellation ? If you do not wish to inform them, please use the delete option instead.",
 ];

@@ -11,19 +11,19 @@ class LogService
     /**
      * Logger une action utilisateur
      */
-    public static function log($activityType, $comment = null, $userId = null)
+    public static function log($activityType, $comment = null, $user)
     {
 
         try {
-            $user = Auth::user();
+            $currentUser = Auth::user();
             
-            if (!$user) {
+            if (!$user && !$currentUser) {
                 return false;
             }
 
             Logs::create([
-                'company_id' => $user->company_id,
-                'user_id' => $userId ?? $user->id,
+                'company_id' => $currentUser->company_id ?? $user->company_id,
+                'user_id' => $currentUser->id ?? $user->id,
                 'activity_type' => $activityType,
                 'time' => now()->timestamp,
                 'comment' => $comment
@@ -221,6 +221,96 @@ class LogService
             Logs::ACTIVITY_TYPES['USER_TRAINING_DELETION'] ?? Logs::ACTION_USER_TRAINING_DELETION,
             "Suppression de la formation utilisateur '{$user_training->training->name}'",
             $deletedBy
+        );
+    }
+
+    public static function logLogout(User $user)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['LOGOUT'] ?? Logs::ACTION_LOGOUT,
+            "Déconnexion de l'utilisateur: {$user->fname} {$user->lname} - IP: " . request()->ip(),
+            $user
+        );
+    }
+
+    public static function logLoginFailed(User $user, $ip, $reason)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['LOGIN_FAILURE'] ?? Logs::ACTION_LOGIN_FAILURE,
+            "Échec de connexion pour: {$user->fname} {$user->lname} - IP: {$ip} - Raison: {$reason}",
+            $user
+        );
+    }
+
+    public static function logAccountBlocked(User $user)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACCOUNT_BLOCKED'] ?? Logs::ACTION_ACCOUNT_BLOCKED,
+            "Compte bloqué pour: {$user->fname} {$user->lname} - IP: " . request()->ip(),
+            $user
+        );
+    }
+
+    public static function logAccountUnlocked(User $user, $ip)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACCOUNT_UNLOCKED'] ?? Logs::ACTION_ACCOUNT_UNLOCKED,
+            "Compte débloqué pour: {$user->fname} {$user->lname} - IP: {$ip}",
+            $user
+        );
+    }
+
+    public static function logAccountReinitializedPassword(User $user)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACTION_PASSWORD_RESET'] ?? Logs::ACTION_PASSWORD_RESET,
+            "Mot de passe réinitialisé pour: {$user->fname} {$user->lname}",
+            $user
+        );
+    }
+
+    public static function logVideothequeDeletion($libraryVideo, $deletedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACTION_VIDEO_LIBRARY_DELETION'] ?? Logs::ACTION_VIDEO_LIBRARY_DELETION,
+            "Suppression de la vidéo de la vidéothèque '{$libraryVideo->name}'",
+            $deletedBy
+        );
+    }
+
+    public static function logUserTrainingAttestationDeletion($user_training, $deletedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACTION_ATTESTATION_DELETION'] ?? Logs::ACTION_ATTESTATION_DELETION,
+            "Suppression de l'attestation de la formation utilisateur '{$user_training->training->name}'",
+            $deletedBy
+        );
+    }
+
+    public static function logUserTrainingCertificationDeletion($user_training, $deletedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACTION_CERTIFICATION_DELETION'] ?? Logs::ACTION_CERTIFICATION_DELETION,
+            "Suppression de la certification de la formation utilisateur '{$user_training->training->name}'",
+            $deletedBy
+        );
+    }
+
+    public static function logUserTrainingAttestation($user_training, $attestedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACTION_ATTESTATION_GRANTED'] ?? Logs::ACTION_ATTESTATION_GRANTED,
+            "Attestation de la formation utilisateur '{$user_training->training->name}'",
+            $attestedBy
+        );
+    }
+
+    public static function logUserTrainingCertification($user_training, $certifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['ACTION_CERTIFICATION_GRANTED'] ?? Logs::ACTION_CERTIFICATION_GRANTED,
+            "Certification de la formation utilisateur '{$user_training->training->name}'",
+            $certifiedBy
         );
     }
 } 

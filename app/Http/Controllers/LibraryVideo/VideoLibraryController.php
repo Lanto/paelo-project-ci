@@ -10,6 +10,7 @@ use App\Models\Category;
 use App\Models\UserTraining;
 use App\Models\Department;
 use App\Models\Work;
+use App\Services\LogService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\Request;
@@ -270,6 +271,8 @@ class VideoLibraryController extends Controller
 
             // Supprimer la vidéo
             $libraryVideo->delete();
+
+            LogService::logVideothequeDeletion($libraryVideo, $this->user);
 
             return redirect()->route('training-library_video.list', ['locale' => $locale, 'category_id' => 11])
                 ->with('success', 'Vidéo supprimée avec succès.');

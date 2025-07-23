@@ -294,6 +294,7 @@
                                             <tr>
                                                 <th class="text-center" width="25%">{{ __("app.completed") }}</th>
                                                 <th>{{ __("app.name") }}</th>
+                                                <th>{{ __("app.Assign to User") }}</th>
                                                 <th class="table-actions">{{ __("app.actions") }}</th>
                                             </tr>
                                         </thead>
@@ -309,6 +310,7 @@
                                                     @endif
                                                 </td>
                                                 <td>{{ $user_form->form->name }}</td>
+                                                <td>{{ $user_form->user->fname }} {{ $user_form->user->lname }}</td>
                                                 <td class="table-actions">
                                                     <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
                                                         <i class="ti ti-player-play fs-6 text-primary"></i>
@@ -318,7 +320,7 @@
                                             @endforeach
                                             @if (!count($users_supervisor_user_forms))
                                             <tr>
-                                                <td colspan="3">
+                                                <td colspan="4">
                                                     {{ __('app.no_results_found') }}
                                                 </td>
                                             </tr>
