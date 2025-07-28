@@ -2,18 +2,18 @@
 // LMSInitialize
 function LMSInitialize(initializeInput) {
     displayLog("LMSInitialize: " + initializeInput);
-    document.getElementById("submit_store").disabled = true;
+    if (document.getElementById("submit_store")) document.getElementById("submit_store").disabled = true;
     if (version === 1) {
         API.cmi = data_scorm['cmi'];
         if ((this.cmi["cmi.core.lesson_status"] == "completed") || (this.cmi["cmi.core.lesson_status"] == "passed")) {
-            document.getElementById("submit_store").disabled = false;
+            if (document.getElementById("submit_store")) document.getElementById("submit_store").disabled = false;
         }
     }
     if (version === 2004) {
         API_1484_11.cmi = data_scorm['cmi'];
         API_1484_11.adl = data_scorm['adl'];
         if ((this.cmi["cmi.completion_status"] == "completed" || this.cmi["cmi.completion_status"] == "passed") || this.cmi["cmi.success_status"] == "passed") {
-            document.getElementById("submit_store").disabled = false;
+            if (document.getElementById("submit_store")) document.getElementById("submit_store").disabled = false;
         }
     }
     return "true";
@@ -60,7 +60,7 @@ function LMSSetValue(varname, varvalue) {
         }
     }
     if (enable_submit) {
-        document.getElementById("submit_store").disabled = false;
+        if (document.getElementById("submit_store")) document.getElementById("submit_store").disabled = false;
     }
 
     return varname;
