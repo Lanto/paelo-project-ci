@@ -1648,7 +1648,7 @@ class UserTrainingController extends Controller
     }
 
     /**
-     * store_user_group - Assigner des formations en groupe aux utilisateurs d'un groupe
+     * solo training for user group, ok
      */
     public function store_user_group(Request $request, $locale)
     {
@@ -1706,9 +1706,9 @@ class UserTrainingController extends Controller
         foreach ($users as $user) {
             foreach ($trainings as $training) {
                 // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
-                $existing_assignment = AssignedTraining::where('user_id', $user->id)
+                $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
                     ->where('training_id', $training->id)
-                    ->where('status', '!=', 'Completed')
+                    ->where('completed', 0)
                     ->first();
 
                 if ($existing_assignment) {
@@ -1723,8 +1723,14 @@ class UserTrainingController extends Controller
                         ->first();
 
                     // Créer l'assignation
-                    list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer);
-
+                    $user_training_queue = new UserTrainingQueue();
+                    $user_training_queue->user_id = $user->id;
+                    $user_training_queue->training_id = $training->id;
+                    $user_training_queue->start_date = $start_date;
+                    $user_training_queue->end_date = $end_date;
+                    $user_training_queue->trainer_id = $trainer->id;
+                    $user_training_queue->save();
+                   
                     $assigned_count++;
 
                     // Envoyer un email de notification si configuré
@@ -1739,7 +1745,7 @@ class UserTrainingController extends Controller
             }
         }
 
-        $message = __('app.trainings_assigned_to_group', [
+        $message = __('app.trainings_queued_message_info', [
             'assigned' => $assigned_count,
             'skipped' => $skipped_count,
             'group' => $group->name
@@ -2806,7 +2812,7 @@ class UserTrainingController extends Controller
 
         $filters_summary = implode(', ', $filters_text);
 
-        $message = __('app.trainings_queued_message', [
+        $message = __('app.trainings_queued_message_info', [
             'assigned' => $assigned_count,
             'skipped' => $skipped_count,
             'filters' => $filters_summary
@@ -3220,7 +3226,7 @@ class UserTrainingController extends Controller
 
             DB::commit();
 
-            $message = __('app.trainings_queued_message', [
+            $message = __('app.trainings_queued_message_info', [
                 'assigned' => $assigned_count,
                 'skipped' => $skipped_count,
                 'user_group' => $userGroup->name,
@@ -3418,7 +3424,7 @@ class UserTrainingController extends Controller
 
         $filters_summary = implode(', ', $filters_text);
 
-        $message = __('app.trainings_queued_message', [
+        $message = __('app.trainings_queued_message_info', [
             'assigned' => $assigned_count,
             'skipped' => $skipped_count,
             'group_name' => $trainingGroup->name,
@@ -3633,7 +3639,7 @@ class UserTrainingController extends Controller
             'assigned' => $success_count,
             'skipped' => $error_count,
             'group' => $userGroup->name,
-            'message' => __('app.trainings_queued_message_info')
+            'message' => __('app.trainings_queued_message_info')    
         ]));
     }
 
@@ -3758,7 +3764,7 @@ class UserTrainingController extends Controller
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.queued_message', [
             'assigned' => $success_count,
             'skipped' => $error_count,
-            'message' => __('app.trainings_queued_message_info')
+            'message' => __('app.trainings_queued_message_info')    
         ]));
     }
 }

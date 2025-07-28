@@ -117,6 +117,68 @@
                 @endphp
                 @include("training.user-assign.training-list")
 
+                <!-- Section Formations Présentielles -->
+                <div class="card mt-5" id="presentiel_trainings">
+                    <div class="card-body">
+                        <div class="d-md-flex align-items-center justify-content-between">
+                            <div class="mb-4 mb-md-0">
+                                <h4 class="card-title">
+                                    <iconify-icon icon="mdi:account-group"></iconify-icon>
+                                    Formations Présentielles
+                                </h4>
+                                <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($user_presentiel_trainings) }}</b> {{ __('app.items') }}</div>
+                            </div>
+                        </div>
+                        <div class="{{ isset($setting) ? $setting->table_div_class : 'table-responsive' }}">
+                            <table class="{{ isset($setting) ? $setting->table_class : 'table table-bordered' }}">
+                                <thead class="{{ isset($setting) ? $setting->table_thead_class : '' }}">
+                                    <tr>
+                                        <th>{{ __("app.attestation") }}</th>
+                                        <th>{{ __("app.certification") }}</th>
+                                        <th>{{ __("app.department") }}</th>
+                                        <th>{{ __("app.sub_department") }}</th>
+                                        <th>{{ __("app.prefix") }}</th>
+                                        <th>{{ __("app.revision") }}</th>
+                                        <th>{{ __("app.name") }}</th>
+                                        <th>{{ __("app.refresh_date") }}</th>
+                                        <th>{{ __("app.time_taken") }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="{{ isset($setting) ? $setting->table_tbody_class : '' }}">
+                                    @forelse($user_presentiel_trainings as $presentiel)
+                                        @php
+                                            $assigned_training = $presentiel->assigned_training->where('user_id', $user->id)->first();
+                                        @endphp
+                                        <tr>
+                                            <td>
+                                                @if($assigned_training && $assigned_training->attestation)
+                                                    <i class="ti ti-star fs-5"></i> {{ $assigned_training->attest_date }}
+                                                @endif
+                                            </td>
+                                            <td>
+                                                @if($assigned_training && $assigned_training->certification)
+                                                    <i class="ti ti-circle-check fs-5"></i> {{ $assigned_training->cert_date }}
+                                                @endif
+                                            </td>
+                                            <td>{{ $presentiel->training->department->name ?? '-' }}</td>
+                                            <td>{{ $presentiel->training->subdepartment->name ?? '-' }}</td>
+                                            <td>{{ $presentiel->training->prefix ?? '-' }}</td>
+                                            <td>{{ $presentiel->training->rev ?? '-' }}</td>
+                                            <td>{{ $presentiel->training->name ?? '-' }}</td>
+                                            <td>{{ $assigned_training->refresh_date ?? '-' }}</td>
+                                            <td>{{ $assigned_training->time_taken ?? '-' }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="9" class="text-center">Aucune formation présentielle</td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- form -->
                 @php
                 $category_id = 7;

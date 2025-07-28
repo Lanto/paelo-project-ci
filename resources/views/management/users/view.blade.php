@@ -27,14 +27,13 @@
                         <span class="d-none d-md-block">{{ __('users.account') }} </span>
                     </button>
                 </li>
-            @else
+            @endif
             <li class="nav-item" role="presentation">
-                <button class="nav-link position-relative rounded-0 active d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-notifications-tab" data-bs-toggle="pill" data-bs-target="#pills-notifications" type="button" role="tab" aria-controls="pills-notifications">
+                <button class="nav-link position-relative rounded-0  d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-notifications-tab" data-bs-toggle="pill" data-bs-target="#pills-notifications" type="button" role="tab" aria-controls="pills-notifications">
                     <i class="ti ti-user-circle me-2 fs-6"></i>
                     <span class="d-none d-md-block">{{ __('app.training') }} </span>
                 </button>
             </li>
-            @endif
             {{-- <li class="nav-item" role="presentation">
                 <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center {{ in_array(Auth::user()->role_user->role_id, [2, 3, 5]) ? 'active' : 'bg-transparent' }} fs-3 py-3" 
                         id="pills-notifications-tab" 
@@ -71,9 +70,9 @@
             <div class="tab-content" id="pills-tabContent">
                 @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                     @include('management.users.account')
-                @else
-                    @include('management.users.training')
                 @endif
+                    @include('management.users.training')
+                
                 @include('management.users.competency-cards')
 
                 @include('management.users.jobitinerary')
