@@ -1518,41 +1518,24 @@ class UserTrainingController extends Controller
         ->where('certification', 0)
         ->orWhere('certification', null);
 
-        $count = $query->clone()->count();
-
-        $count_email = $query->clone()
-            ->where(function($q) {
-                $q->where('users.email', '!=', null)
-                  ->where('users.email', '<>', '');
-            })
-            ->orWhere(function($q) {
-                $q->where('users.email2', '!=', null)
-                  ->where('users.email2', '<>', '');
-            })
-            ->count();
-
-        $count_no_email_perso = $query->clone()
-            ->where('users.email',  null)
-            ->where('users.email', '')
-            ->count();
-
-        $count_no_email_pro = $query->clone()
-            ->where('users.email2', null)
-            ->where('users.email2', '')
-            ->count();
+        $result = $query->get();
 
         return response()->json([
-            'count' => $count,
-            'count_email' => $count_email,
-            'count_no_email_perso' => $count_no_email_perso,
-            'count_no_email_pro' => $count_no_email_pro
+            'count' => $result
         ]);
     }
 
     private function getFilteredUsersQuery(Request $request)
     {
-        $query = UserTraining::query()
-            ->join('users', 'user_training.user_id', '=', 'users.id');
+        $query = DB::table('user_training as ut')
+            ->join('users as u', 'ut.user_id', '=', 'u.id')
+            ->where('u.company_id', Auth::user()->company_id)
+            ->select(
+                DB::raw('COUNT(DISTINCT u.id) as total_users'),
+                DB::raw('COUNT(DISTINCT CASE WHEN u.email IS NULL AND u.email2 IS NOT NULL AND u.email <> "" THEN u.id END) AS users_without_email_perso'),
+                DB::raw('COUNT(DISTINCT CASE WHEN u.email2 IS NULL AND u.email IS NOT NULL AND u.email2 <> "" THEN u.id END) AS users_without_email_pro'),
+                DB::raw('COUNT(DISTINCT CASE WHEN u.email IS NOT NULL AND u.email2 IS NOT NULL AND u.email <> "" AND u.email2 <> "" THEN u.id END) AS users_with_email')
+            );
 
         if ($request->training_category_id) {
             $query->where('category_id', $request->training_category_id);
@@ -1563,15 +1546,15 @@ class UserTrainingController extends Controller
         }
 
         if ($request->department_id) {
-            $query->where('users.department_id', $request->department_id);
+            $query->where('u.department_id', $request->department_id);
         }
 
         if ($request->subdepartment_id) {
-            $query->where('users.subdepartment_id', $request->subdepartment_id);
+            $query->where('u.subdepartment_id', $request->subdepartment_id);
         }
 
         if ($request->employer_id) {
-            $query->where('users.employer_id', $request->employer_id);
+            $query->where('u.employer_id', $request->employer_id);
         }
 
         if ($request->job_id) {
@@ -1579,7 +1562,7 @@ class UserTrainingController extends Controller
         }
 
         if ($request->location_id) {
-            $query->where('users.location_id', $request->location_id);
+            $query->where('u.location_id', $request->location_id);
         }
 
         if ($request->section_id) {

@@ -173,18 +173,17 @@
             type: 'GET',
             data: filters,
             success: function(response) {
-                const userList = $('#user_list');
-                
+                const userList = $('#user_list');                
 
-                if (response.count > 0) {
+                if (response.count.length > 0) {
                     userList.empty();
                     userList.append(`
                         <div class="form-check">
                             <div class="alert alert-info mt-3">
-                                <p><strong>Total d'utilisateurs trouvés:</strong> ${response.count}</p>
-                                <p><strong>Utilisateurs avec courriel:</strong> ${response.count_email}</p>
-                                <p><strong>Utilisateurs sans courriel perso:</strong> ${response.count_no_email_perso}</p>
-                                <p><strong>Utilisateurs sans courriel pro:</strong> ${response.count_no_email_pro}</p>
+                                <p><strong>Total d'utilisateurs trouvés:</strong> ${response.count[0].total_users}</p>
+                                <p><strong>Utilisateurs avec courriel:</strong> ${response.count[0].users_with_email}</p>
+                                <p><strong>Utilisateurs sans courriel perso:</strong> ${response.count[0].users_without_email_perso}</p>
+                                <p><strong>Utilisateurs sans courriel pro:</strong> ${response.count[0].users_without_email_pro}</p>
                             </div>
                         </div>
                     `);
