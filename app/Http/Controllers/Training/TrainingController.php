@@ -31,7 +31,6 @@ use App\Models\User;
 use App\Models\Groups;
 use App\Models\TrainingLog;
 use App\Models\TrainingSigner;
-use App\Services\LogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -124,8 +123,8 @@ class TrainingController extends Controller
         $trainings = Training::whereIn('company_id', $company_ids)->where('is_archived', $is_archived)->get();
         foreach ($trainings as $i => $training)
         {
-            $training->duration_th = $this->sec_to_time($training->duration_th);
-            $training->duration_pr = $this->sec_to_time($training->duration_pr);
+            $training->duration_th = $this->minute_to_time($training->duration_th); // #conversion-time (sec_to_time)
+            $training->duration_pr = $this->minute_to_time($training->duration_pr); // #conversion-time (sec_to_time)
             $data['training_' . $training->category_id][$i] = $training;
             $count_all_training++;
             if ($training->active == 0) $count_disable_training++;
@@ -327,15 +326,10 @@ class TrainingController extends Controller
                 */
             }
             $training->update($data);
-
-            LogService::logTrainingModification($training, Auth::id());
         }
         else
         {
             $training = Training::create($data);
-
-            LogService::logTrainingCreation($training, Auth::id());
-
             $category_id = $request->category_id;
             if ($category_id == 2 && $training)
             {
@@ -421,8 +415,6 @@ class TrainingController extends Controller
             }
 
             $training->delete();
-
-            LogService::logTrainingDeletion($training, Auth::id());
 
             return redirect()->route('training.index', $locale)->with('success', __('message.successfully_deleted'));
         } 

@@ -75,8 +75,8 @@
                                 <td>{{ __('menus.' . $training->category->code )}}</td>
                                 <td>{{ $training->name }}</td>
                                 <td class="text-center">$ {{ $training->cost }}</td>
-                                <td class="text-center">{{ App\Helper\Times::sec_to_time($training->duration_th) }}</td>
-                                <td class="text-center">{{ App\Helper\Times::sec_to_time($training->duration_pr) }}</td>
+                                <td class="text-center">{{ App\Helper\Times::minute_to_time($training->duration_th) }}</td> <!-- #conversion-time (sec_to_time) -->
+                                <td class="text-center">{{ App\Helper\Times::minute_to_time($training->duration_pr) }}</td> <!-- #conversion-time (sec_to_time) -->
                                 <td>{{ $user->employer->name }}</td>
                                 <td>{{ $training->training_level->name }}</td>
                                 <td>{{ $user->department->name }}</td>

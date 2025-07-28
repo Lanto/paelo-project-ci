@@ -66,8 +66,8 @@ abstract class Controller
             $this->company = $company;
             View::share('company', $company);
         }
-        $user_setting = UserSetting::whereIn('user_id', $users_id)->orderBy('user_id', 'DESC')->first();
-        if ($user_setting && $user_setting->user_id == 0 && Auth::check())
+        /*  $user_setting = UserSetting::whereIn('user_id', $users_id)->orderBy('user_id', 'DESC')->first();
+        if ($user_setting->user_id == 0 && Auth::check())
         {
             $user_id = Auth::user()->id;
             $user_setting = new UserSetting(['id' => $user_id, 'user_id' => $user_id]);
@@ -75,6 +75,7 @@ abstract class Controller
         }
         $this->user_setting = $user_setting;
         View::share('user_setting', $user_setting);
+*/
         $user_setting = UserSetting::whereIn('user_id', $users_id)->orderBy('user_id', 'DESC')->first();
 
         if (!$user_setting && Auth::check()) {
@@ -115,14 +116,6 @@ abstract class Controller
     public function sec_to_time($seconds)
     {
         return gmdate("H:i", $seconds);
-        // CarbonInterval::seconds(3600)->cascade()->forHumans('His');
-        $duration = Carbon::now()->subSeconds($seconds);
-        $placeholder = [
-            'h' => $duration->format('H'),
-            'm' => $duration->format('i'),
-            's' => $duration->format('s')
-        ];
-        return __(':h::m::s', $placeholder);
     }
 
     /**
@@ -131,14 +124,6 @@ abstract class Controller
     public function sec_to_time_full($seconds)
     {
         return gmdate("H:i:s", $seconds);
-        // CarbonInterval::seconds(3600)->cascade()->forHumans('His');
-        $duration = Carbon::now()->subSeconds($seconds);
-        $placeholder = [
-            'h' => $duration->format('H'),
-            'm' => $duration->format('i'),
-            's' => $duration->format('s')
-        ];
-        return __(':h::m::s', $placeholder);
     }
 
     /**

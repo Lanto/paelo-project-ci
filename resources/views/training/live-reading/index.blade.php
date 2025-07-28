@@ -184,7 +184,7 @@
                                     </td>
                                     <td>
                                         @foreach ($live_reading->getTraineesList() as $trainee)
-                                        <div>[{{ $trainee->ref}}] {{ $trainee->fname}} {{ $trainee->lname}}</div>
+                                        <div>[{{ $trainee->uid}}] {{ $trainee->fname}} {{ $trainee->lname}}</div>
                                         @endforeach</td>
                                     <td class="table-actions sticky-search-button">
                                         @if (!$live_reading->completed) 

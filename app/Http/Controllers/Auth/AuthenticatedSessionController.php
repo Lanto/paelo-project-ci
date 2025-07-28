@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Str;
 use App\Mail\PasswordResetMail;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\ValidationException;
 use App\Services\LogService;
 use Exception;
 
@@ -32,17 +33,16 @@ class AuthenticatedSessionController extends Controller
 
         // Récupérer toutes les langues
         $langs = Langs::all();
+
         $uri = App()->request->getRequestUri();
         $uris = explode("/", $uri);
         $lang = $uris[1];
         $lang = Langs::where("code", "=", $lang)->first();
-        if (!$lang)
-        {
+
+        if (!$lang) {
             $lang = Lang::locale();
             $new_uri = $uri;
-        }
-        else
-        {
+        } else {
             $lang = $lang->code;
             unset($uris[1]);
             $new_uri = implode("/", $uris);
@@ -50,8 +50,18 @@ class AuthenticatedSessionController extends Controller
         $uri = $new_uri;
         App()->setlocale($lang);
 
-        // Passer les entreprises à la vue
-        return view('auth.login', compact('Companies', 'langs', 'uri'));
+        // Vérifier si l'utilisateur est redirigé avec le paramètre migrated=1
+        $migrated = request()->query('migrated');
+        $showMigrationMessage = $migrated == '1';
+
+        // Récupérer la compagnie sélectionnée (pour garder la sélection en cas d'erreur)
+        $selectedCompany = old('company_id'); // Pour les erreurs de validation
+        if (!$selectedCompany) {
+            $selectedCompany = session('selected_company'); // Pour les autres cas
+        }
+
+        // Passer les données à la vue
+        return view('auth.login', compact('Companies', 'langs', 'uri', 'showMigrationMessage', 'selectedCompany'));
     }
 
     /**
@@ -59,13 +69,12 @@ class AuthenticatedSessionController extends Controller
      */
     public function store(LoginRequest $request): RedirectResponse
     {
-        
         $request->authenticate();
 
         $user = $request->user();
 
         // Vérification du premier login
-       
+
         // Vérification du premier login
         if ($user->first_login == 1 && 0) {
             // Générer un token de réinitialisation
@@ -94,12 +103,12 @@ class AuthenticatedSessionController extends Controller
             'last_login_at' => Carbon::now()->toDateTimeString(),
             'last_login_ip' => $request->getClientIp()
         ]);
-        
+
         // App::setlocale(Auth::user()->lang);
 
         // Logger la connexion réussie
         LogService::logLogin($user);
-        
+
         if ($user->supervisor == 'Administrator') {
             return redirect(route('admin.dashboard', ['locale' => App::currentLocale()]));
         }
@@ -118,17 +127,30 @@ class AuthenticatedSessionController extends Controller
             $request->session()->forget('original_user_id');
             return redirect()->route('admin.dashboard', ['locale' => App::currentLocale()]);
         }
-        $user = Auth::user();
-
-        
         Auth::guard('web')->logout();
-
-        LogService::logLogout($user);
 
         $request->session()->invalidate();
 
         $request->session()->regenerateToken();
 
         return redirect('/' . App::currentLocale() . '');
+    }
+    protected function sendFailedLoginResponse(Request $request)
+    {
+        // Sauvegarder la compagnie sélectionnée en session
+        if ($request->has('company_id')) {
+            session(['selected_company' => $request->company_id]);
+        }
+
+        throw ValidationException::withMessages([
+            $this->username() => [trans('auth.failed')],
+        ]);
+    }
+    protected function authenticated(Request $request, $user)
+    {
+        // Nettoyer la session après connexion réussie
+        session()->forget('selected_company');
+
+        // Votre logique existante...
     }
 }

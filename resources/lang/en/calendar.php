@@ -18,4 +18,5 @@ return [
     "filter" => "Filter",
     "edit_the_training" => "Edit the Training",
     "register_participant" => "Register a Participant",
+    "message_register_participant" => "The registration for this training is no longer available because the training has already started.",
 ];

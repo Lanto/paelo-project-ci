@@ -146,7 +146,7 @@ class CompaniesController extends Controller
         $userData['status'] = $userData['status'] ?? 1;
         $userData['ref'] = $this->generateUniqueRef();
         // Générer un mot de passe aléatoire
-        $defaultPassword = 'test@123'; // Mot de passe aléatoire de 12 caractères
+        $defaultPassword = 'k34@gXVl(FO4ApS'; // Mot de passe aléatoire de 12 caractères
         $userData['password'] = bcrypt($defaultPassword); // Hash du mot de passe
 
         // Gestion du téléchargement de l'avatar

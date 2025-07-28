@@ -5,6 +5,9 @@
     div.filter {
         padding: 3px;
     }
+    .modal-content {
+        width: fit-content;
+    }
 </style>
 <div class="main-content container-fluid">
     <section class="section">
@@ -116,14 +119,23 @@
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <a href="{{ route('presentiel.view', [$locale, '__presentiel_id__']) }}" class="btn btn-success" id="edit_the_training">
+                <a href="{{ route('presentiel.view', [$locale, '__presentiel_id__']) }}" class="btn btn-success me-2" id="register_participant">
+                    <i class="ti ti-user-plus fs-4"></i>
+                    {{ __("calendar.register_participant") }}
+                </a>
+                <a href="{{ route('presentiel.view', [$locale, '__presentiel_id__']) }}" class="btn btn-success ms-2" id="edit_the_training">
                     <i class="ti ti-edit fs-4"></i>
                     {{ __("calendar.edit_the_training") }}
                 </a>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <div class="modal-body" id="modal-body-content">
-
+            <div class="modal-body">
+                <span class="mb-4 badge bg-warning-subtle text-warning fs-4" style="padding: 20px;width: 100%;text-align: left;" id="message_register_participant">
+                    {{ __('calendar.message_register_participant') }}
+                </span>
+                <div id="modal-body-content">
+                    <h3>{{ __('message.loading_please_wait') }}</h3>
+                </div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn bg-danger-subtle text-danger" data-bs-dismiss="modal">

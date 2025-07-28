@@ -27,7 +27,8 @@ class CalendarController extends Controller
         $location_id = $request_data['location_id'] ?? false;
         $trainer_id = $request_data['trainer_id'] ?? false;
 
-        $presentiels_qb = Presentiel::where('presentiel.company_id', $this->company->id);
+        $presentiels_qb = Presentiel::select('presentiel.*');
+        $presentiels_qb = $presentiels_qb->where('presentiel.company_id', $this->company->id);
         $presentiels_qb = $presentiels_qb->leftJoin('training', 'training.id', '=', 'presentiel.training_id');
         $presentiels_qb = $trainin_ids ? $presentiels_qb->whereIn('presentiel.training_id', $trainin_ids) : $presentiels_qb;
         $presentiels_qb = $department_id ? $presentiels_qb->where('training.department_id', $department_id) : $presentiels_qb;
@@ -61,8 +62,8 @@ class CalendarController extends Controller
                 'groupId' => $presentiel->training->id,
                 'id'  => $presentiel->id,
                 'title' => $presentiel->training->name,
-                'start' => $presentiel->start_date . 'T' . $presentiel->time_start,
-                'end' => $presentiel->end_date .  'T' . $presentiel->time_stop,
+                'start' => $presentiel->start_date . 'T' . ($presentiel->time_start ?? '00:00:00'),
+                'end' => $presentiel->end_date .  'T' . ($presentiel->time_stop ?? '23:59:59'),
                 'extendedProps' => [
                     'calendar' => $presentiel->reccuring_calendar ? 'Warning' : 'Primary',
                     'description' => $description
@@ -128,7 +129,7 @@ class CalendarController extends Controller
         $data['assigned_training'] = [];
         foreach ($presentiel->activities_presentiel as $i => $activity_presentiel)
         {
-            $activity_presentiel->duration = $this->minute_to_time($activity_presentiel->duration);
+            $activity_presentiel->duration = $this->sec_to_time_full($activity_presentiel->duration); // #conversion-time (minute_to_time)
             $data['activities_presentiel'][$i] = $activity_presentiel;
             foreach ($activity_presentiel->activities as $activity)
             {
@@ -145,6 +146,8 @@ class CalendarController extends Controller
 
         $data['presentiel'] = $presentiel;
         $data['is_modal'] = true;
+        $data['trainers'] = [];
+        $data['training_locations'] = [];
 
         return view('training.presentiel.view-tpl', $data);
     }

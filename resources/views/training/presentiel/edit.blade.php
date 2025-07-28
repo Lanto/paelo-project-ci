@@ -88,7 +88,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="training_location_id" name="training_location_id" aria-label="{{ __('app.training_location') }}">
+                                <select class="form-select select2" id="training_location_id" name="training_location_id" aria-label="{{ __('app.training_location') }}" required>
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($training_locations as $training_location)
                                     <option value="{{ $training_location->id }}" {{ old('training_location_id') ? 'selected' : (isset($presentiel) && $training_location->id == $presentiel->training_location_id ? 'selected' : '') }}>{{ $training_location->name}}</option>
@@ -104,7 +104,7 @@
                                 <label>{{ __('app.trainees') }} : </label>
                             </div>
                             <div class="form-floating mb-3">
-                                <select class="form-select select2" id="trainees" name="trainees[]" aria-label="{{ __('app.trainees') }}" multiple disabled>
+                                <select class="form-select select2" id="trainees" name="trainees[]" aria-label="{{ __('app.trainees') }}" multiple disabled required>
                                     <!-- <option>{{ __('app.select') }} {{ __('app.trainees') }} ...</option> -->
                                     @foreach ($trainees as $trainee)
                                     <option value="{{ $trainee->id }}">[{{ $trainee->uid }}] {{ $trainee->fname}} {{ $trainee->lname}}</option>

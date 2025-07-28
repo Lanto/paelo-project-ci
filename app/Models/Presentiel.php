@@ -33,7 +33,8 @@ class Presentiel extends Model
         'is_grantable',
         'cost_redistribution',
         'training_category_id',
-        'migration_id'
+        'migration_id',
+        'show_to_calendar'
     ];
 
     /**

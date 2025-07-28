@@ -59,7 +59,7 @@ class LiveReadingController extends Controller
                 ->where('training.company_id', $this->company->id)
                 ->where('training.active', 1)
                 ->whereNotIn('platform_id', [2])
-                // ->where('training.disable', 0)
+                ->where('training.paid', 0)
                 ->groupBy('training.id')
                 ->groupBy('training.name')
                 ->groupBy('training.prefix')

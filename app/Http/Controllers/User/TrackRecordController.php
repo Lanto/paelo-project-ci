@@ -430,6 +430,7 @@ class TrackRecordController extends Controller
                     $new_data_path[$key_data_path] = Storage::url($val_data_path);
                 }
                 $data_path = $new_data_path;
+                ksort($data_path);
             }
             $data['task'] = $task;
             $data['data_path'] = $data_path;

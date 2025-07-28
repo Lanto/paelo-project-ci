@@ -86,8 +86,8 @@ class StatisticController extends Controller
                 __('menus.' . $training->category->code),
                 $training->name,
                 '$ ' . $training->cost,
-                Times::sec_to_time($training->duration_th),
-                Times::sec_to_time($training->duration_pr),
+                Times::minute_to_time($training->duration_th), // #conversion-time (sec_to_time)
+                Times::minute_to_time($training->duration_pr),  // #conversion-time (sec_to_time)
                 $user->employer->name,
                 $training->training_level->name,
                 $user->department->name,

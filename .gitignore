@@ -12,3 +12,8 @@ public/lockouts/
 .env
 /.cache
 /config/pdf.php
+php.ini
+public/assets/images/backgrounds/
+public/assets
+.htaccess
+chmod_loop.sh

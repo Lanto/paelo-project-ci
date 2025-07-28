@@ -127,7 +127,7 @@
                                         <div id="current-years"></div>
                                         <div class="d-flex align-items-end justify-content-between mt-7">
                                             <div>
-                                                <p class="card-subtitle"><a href="{{ route('users.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                                <p class="card-subtitle"><a href="{{ route('users.list', [$locale,0]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
                                                         {{ __('app.user') }}
 
                                                     </a></p>

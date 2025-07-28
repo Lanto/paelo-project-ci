@@ -26,7 +26,7 @@ Route::middleware('auth', 'access')->group(function () {
     // user
     Route::prefix('{locale}')->group(function () {
         Route::get('/management/users/list/{is_temporary}', [UserController::class, 'index'])->name('users.index');
-        Route::get('/management/users/list/', [UserController::class, 'list'])->name('users.list');
+        Route::get('/management/users/list/{id}', [UserController::class, 'list'])->name('users.list');
         Route::get('/management/users/employee-list', [UserController::class, 'employeeList'])->name('users.employee-list');
         Route::get('/management/users/deactivate-employee/{id}', [UserController::class, 'deactivateEmployee'])->name('users.deactivate-employee');
         Route::get('/management/users/contractorcreate', [UserController::class, 'contractorcreate'])->name('users.contractorcreate');

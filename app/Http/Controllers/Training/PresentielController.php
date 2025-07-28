@@ -174,7 +174,7 @@ class PresentielController extends Controller
         $data['assigned_training'] = [];
         foreach ($presentiel->activities_presentiel as $i => $activity_presentiel)
         {
-            $activity_presentiel->duration = $this->minute_to_time($activity_presentiel->duration);
+            $activity_presentiel->duration = $this->sec_to_time_full($activity_presentiel->duration); // #conversion-time (minute_to_time)
             $data['activities_presentiel'][$i] = $activity_presentiel;
             foreach ($activity_presentiel->activities as $activity)
             {
@@ -281,6 +281,9 @@ class PresentielController extends Controller
             {
                 $training_id = $data["training_id"] ?? false;
                 $training = Training::find($training_id);
+
+                $data = $this->get_not_null($data);
+                
                 $data['is_grantable'] = $data['is_grantable'] ?? 0;
                 $data['cost_redistribution'] = $data['cost_redistribution'] ?? 0;
                 $data['reccuring_calendar'] = $data['reccuring_calendar'] ?? 0;
@@ -300,7 +303,6 @@ class PresentielController extends Controller
 
                 }
 
-                $data = $this->get_not_null($data);
                 $presentiel = Presentiel::create($data);
                 if ($presentiel)
                 {

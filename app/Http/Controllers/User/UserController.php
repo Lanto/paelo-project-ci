@@ -1321,8 +1321,6 @@ class UserController extends Controller
         if (!$user->security_question_id && !$user->security_answer) {
             $user->status = User::STATUS_PASSWORDCHANGE;
             $user->failed_logins = 0;
-
-            LogService::logAccountUnlocked($user, request()->ip());
         } else {
             $user->status = User::STATUS_PASSWORDRESET;
             $user->failed_logins = 0;
@@ -1348,8 +1346,6 @@ class UserController extends Controller
 
         // Send email with temporary password
         $this->sendReinitializePasswordEmail($user, $tempPassword);
-
-        LogService::logAccountReinitializedPassword($user);
 
         return redirect()->back()->with('success', __('auth.temporary_password_sent'));
     }

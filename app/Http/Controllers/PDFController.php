@@ -209,7 +209,7 @@ class PDFController extends Controller
             $page->setImageCompression(Imagick::COMPRESSION_JPEG);
             $page->setImageCompressionQuality(100);
 
-            $imageName = 'page-' . ($i + 1) . '.jpg';
+            $imageName = 'page-' . str_pad(($i + 1), 2, "0", STR_PAD_LEFT) . '.jpg';
             $imagePath = $files_path . $imageName;
 
             // Sauvegarder l'image dans le chemin spécifié

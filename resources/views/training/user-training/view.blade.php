@@ -218,7 +218,7 @@
                             if ($category_id == 1) $colspan = 6;
                             if ($category_id == 2) $colspan = 4;
                             if (in_array($category_id, array(3, 4, 5, 6))) $colspan = 6;
-                            $score = $user_training_module ? $user_training_module->score : 0;
+                            $score = $user_training_module ? ($user_training_module->score < 0 ? 0 : $user_training_module->score) : 0;
                             $completion_date = $user_training_module ? $user_training_module->completion_date : '';
                             @endphp
                             <tr>

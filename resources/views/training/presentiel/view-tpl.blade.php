@@ -584,3 +584,21 @@
         });
     });
 </script>
+
+@if ($is_modal)
+<script type="text/javascript">
+    $(function() {
+        setTimeout(function(){
+            const start_date = '{{ $presentiel->start_date }}';
+            const cur_date = '{{ date("Y-m-d") }}';
+            if (cur_date < start_date) {
+                $('#register_participant').show();
+                $('#message_register_participant').hide();
+            } else {
+                $('#register_participant').hide();
+                $('#message_register_participant').show();
+            }
+        }, 0);
+    });
+</script>
+@endif

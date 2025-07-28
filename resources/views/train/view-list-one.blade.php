@@ -32,7 +32,7 @@
             $is_validated = $status_modules[$module->id]['validated'];
             $completed_date = $status_modules[$module->id]['date'];
             $user_training_module = $user_training_modules[$module->id] ?? false;
-            $score = $user_training_module ? $user_training_module->score : 0;
+            $score = $user_training_module ? ($user_training_module->score < 0 ? 0 : $user_training_module->score) : 0;
             @endphp
             <tr>
                 <td>{{ $task->id }}</td>
