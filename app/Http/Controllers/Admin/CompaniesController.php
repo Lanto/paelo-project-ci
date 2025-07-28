@@ -9,6 +9,7 @@ use App\Models\GroupsCompany;
 use App\Models\UsersRoles;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Models\Matricule;
 
 
 class CompaniesController extends Controller
@@ -86,6 +87,14 @@ class CompaniesController extends Controller
 
         // Création de l'entreprise
         $company = Company::create($companyData);
+
+        if($company){
+           // création d'une ligne dans la table matricule
+           $matricule = new Matricule();
+           $matricule->company_id = $company->id;
+           $matricule->counter = 1;
+           $matricule->save();
+        }
 
         // Validation des données utilisateur par défaut
         $userData = $request->validate([

@@ -406,7 +406,7 @@
                                 @endif
                             </td>
                             {{-- <td><span class="badge {{ in_array($user->status, [1,2,3]) ? 'bg-success' : ($user->status == -10 ? 'bg-danger' : 'bg-warning') }}">{{ in_array($user->status, [1,2,3]) ? 'Active' : ($user->status == -10 ? 'Blocked' : 'Inactive') }}</span></td> --}}
-                            <td><span class="badge {{ in_array($user->status, [1,2,3]) ? 'bg-success' : 'bg-danger' }}">{{ in_array($user->status, [1,3]) ? 'Active' : 'Inactive' }}</span></td>
+                            <td><span class="badge {{ in_array($user->status, [1,2,3]) ? 'bg-success' : 'bg-danger' }}">{{ in_array($user->status, [1,3]) ? 'Yes' : 'No' }}</span></td>
                             <td>{{ $user->last_login_at }}</td>
                             <td>{{ $user->id }}</td>
                         </tr>
