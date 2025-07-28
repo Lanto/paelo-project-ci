@@ -1738,6 +1738,11 @@ class UserTrainingController extends Controller
             }
         }
 
+        // Logger l'affectation de formations au groupe
+        if ($success_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+        }
+
         $message = __('app.trainings_queued_message_info', [
             'assigned' => $success_count,
             'skipped' => $error_count,
