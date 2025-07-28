@@ -60,11 +60,11 @@ class Presentiel extends Model
     /**
      * Get the trainer
      * 
-     * @return Trainer Object
+     * @return User Object
      */
     public function trainer(): HasOne
     {
-        return $this->hasOne(Trainer::class, 'id', 'trainer_id')->withDefault();
+        return $this->hasOne(User::class, 'id', 'trainer_id')->withDefault();
     }
 
     /**

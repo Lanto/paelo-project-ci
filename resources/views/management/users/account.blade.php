@@ -71,7 +71,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td class="fw-bold text-muted">{{ __('users.place_of_birth') }}</td>
-                                                        <td class="border-end">{{ $user->place_of_birth_id ? $placeofbirths->find($user->place_of_birth_id)['name'] : '' }}</td>
+                                                        <td class="border-end">{{ $user->place_of_birth_id && $placeofbirths && $placeofbirths->find($user->place_of_birth_id) ? $placeofbirths->find($user->place_of_birth_id)->name : '' }}</td>
                                                         <td class="fw-bold text-muted">{{ __('users.adress') }}</td>
                                                         <td>{{ $user->adress }}</td>
                                                     </tr>
@@ -88,13 +88,16 @@
                                                     </tr>
                                                     <tr>
                                                         <td class="fw-bold text-muted">{{ __('app.company_id') }}</td>
-                                                        <td class="border-end">{{ $user->company_id ? $companies->find($user->company_id)['name'] : '' }}</td>
+                                                        @php $company = $user->company_id ? $companies->find($user->company_id) : null; @endphp
+                                                        <td class="border-end">{{ $company ? $company['name'] : '' }}</td>
                                                         <td class="fw-bold text-muted">{{ __('app.department') }}</td>
-                                                        <td>{{ $user->department_id && $departments->find($user->department_id) ? $departments->find($user->department_id)['name'] : '' }}</td>
+                                                        @php $department = $user->department_id ? $departments->find($user->department_id) : null; @endphp
+                                                        <td>{{ $department ? $department['name'] : '' }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="fw-bold text-muted">{{ __('app.work_id') }}</td>
-                                                        <td class="border-end">{{ $user->work_id ? $jobs->find($user->work_id)['name'] : '' }}</td>
+                                                        @php $job = $user->work_id ? $jobs->find($user->work_id) : null; @endphp
+                                                        <td class="border-end">{{ $job ? $job['name'] : '' }}</td>
                                                         <td class="fw-bold text-muted">{{ __('users.status') }}</td>
                                                         <td>
                                                             <span class="badge {{ $user->status == 1 ? 'bg-success' : ($user->status == -10 ? 'bg-danger' : 'bg-warning') }}">
@@ -113,17 +116,20 @@
                                                         <td class="fw-bold text-muted">{{ __('app.stop_date') }}</td>
                                                         <td class="border-end">{{ $user->datestop }}</td>
                                                         <td class="fw-bold text-muted">{{ __('app.section') }}</td>
-                                                        <td>{{ $user->section_id ? $sections->find($user->section_id)['name'] : '' }}</td>
+                                                        @php $section = $user->section_id ? $sections->find($user->section_id) : null; @endphp
+                                                        <td>{{ $section ? $section['name'] : '' }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="fw-bold text-muted">{{ __('app.team') }}</td>                                                        
                                                         <td class="border-end">{{ $user->team_id ? $teams->find($user->team_id)['name'] : '' }}</td>
                                                         <td class="fw-bold text-muted">{{ __('app.location_division') }}</td>
-                                                        <td>{{ $user->location_id ? $locations->find($user->location_id)['name'] : '' }}</td>
+                                                        @php $location = $user->location_id ? $locations->find($user->location_id) : null; @endphp
+                                                        <td>{{ $location ? $location['name'] : '' }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="fw-bold text-muted">{{ __('app.employee_categories') }}</td>
-                                                        <td class="border-end">{{ $user->employe_category_id ? $employeeCategories->find($user->employe_category_id)['name'] : '' }}</td>
+                                                        @php $employeeCategory = $user->employe_category_id ? $employeeCategories->find($user->employe_category_id) : null; @endphp
+                                                        <td class="border-end">{{ $employeeCategory ? $employeeCategory['name'] : '' }}</td>
                                                         <td class="fw-bold text-muted">{{ __('app.requisition_s_adminnistrator') }}</td>
                                                         <td><span class="badge {{ $user->is_adminreq == 1 ? 'bg-success' : 'bg-secondary' }}">{{ $user->is_adminreq == 1 ? 'Oui' : 'Non' }}</span></td>
                                                     </tr>
