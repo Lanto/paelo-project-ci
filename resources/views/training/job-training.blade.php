@@ -29,7 +29,7 @@
                                 <th>{{ __("app.prefix") }}</th>
                                 <th>{{ __("app.title") }}</th>
                                 <th>{{ __("app.description") }}</th>
-                                <th>{{ __("app.trainings") }}</th>
+                                <th>{{ __("menus.trainings") }}</th>
                                 <th class="table-actions">{{ __("app.actions") }}</th>
                             </tr>
                         </thead>

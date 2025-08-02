@@ -1097,4 +1097,6 @@ return [
     'trainings_queued_message_info' => "The training(s) has/have been queued for assignment and will appear in the user's profile after 8p.m.",
     'trainings_queued_message' => ":assigned training(s) assigned and :skipped skipped for group :group",
     "retake_exam" => "Retake exam",
+    'create_groupe_formation' => 'Create training group',
+    'create_from_existing_group' => 'Create Training group from existing group',
 ];

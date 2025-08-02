@@ -92,4 +92,5 @@ return [
     'no_proof' => 'No Proof',
     'confirm_delete' => 'Are you sure you want to refuse this document?',
     'confirm_approve' => 'Are you sure you want to approve this document?',
+    'create_new_document' => 'Creat new document',
 ]; 

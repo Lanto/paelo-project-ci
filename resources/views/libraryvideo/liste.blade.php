@@ -59,7 +59,7 @@
                                     <form action="{{ route('training-library_video.destroy', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="POST" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn icon btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this item?');">
+                                        <button type="submit" class="btn icon btn-danger" title="Delete" onclick="return confirm('{{ __('message.confirmation_remove') }}');">
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                                 <path d="M19 5h-4.2l-.8-1H9.97l-.8 1H5v2h14V5zm-3 12H8l-.6-7.6h10.3L16 17zm-2.25-8.75c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm-3.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm6.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25z" />
                                             </svg>
@@ -101,7 +101,7 @@
         <div class="modal-content">
             <div class="modal-header bg-warning">
                 <h5 class="modal-title white" id="editLocationModalLabel-{{ $location->id }}">
-                    {{ __('other.update') }} {{ __('other.video') }}
+                    {{ __('videolibrary.updatevideo') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -144,7 +144,7 @@
                             </div>
 
                             <div class="form-group mb-3">
-                                <label for="video-{{ $location->id }}">{{ __("other.uploid") }} {{ __("other.video") }}</label>
+                                <label for="video-{{ $location->id }}">{{ __("videolibrary.uploid") }}</label>
                                 <input type="file" class="form-control" id="video-{{ $location->id }}" name="video" accept="video/*">
                                 @error('video')
                                 <div class="text-danger">{{ $message }}</div>
@@ -178,7 +178,7 @@
                             </div>
 
                             <div class="form-group mb-3">
-                                <label for="date_creation-{{ $location->id }}">{{ __("other.creationdate") }}</label>
+                                <label for="date_creation-{{ $location->id }}">{{ __("users.Date_of_issue") }}</label>
                                 <input type="date" id="date_creation-{{ $location->id }}" class="form-control" name="date_creation" value="{{ old('date_creation', $location->date_creation) }}" required>
                                 @error('date_creation')
                                 <div class="text-danger">{{ $message }}</div>

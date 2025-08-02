@@ -16,11 +16,11 @@
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         <a href="#" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" id="dialog-create">
                             <i class="ti ti-plus fs-4"></i>
-                            {{ __("app.create") }}
+                            {{ __("app.create_groupe_formation") }}
                         </a>
                         <a href="#" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" id="dialog-create-existing">
                             <i class="ti ti-plus fs-4"></i>
-                            {{ __("app.create_from_existing") }}
+                            {{ __("app.create_from_existing_group") }}
                         </a>
                     </div>
                 </div>
@@ -39,7 +39,7 @@
                                 <th>{{ __("app.prefix") }}</th>
                                 <th>{{ __("app.title") }}</th>
                                 <th>{{ __("app.description") }}</th>
-                                <th>{{ __("app.trainings") }}</th>
+                                <th>{{ __("menus.trainings") }}</th>
                                 <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
                             </tr>
                         </thead>

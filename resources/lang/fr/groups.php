@@ -14,7 +14,7 @@ return [
     'description' => 'Description',
     'department' => 'Département',
     'subdepartment' => 'Sous-département',
-    'location' => 'Localisation',
+    'location' => 'Division',
     'search_placeholder' => 'Rechercher un utilisateur...',
 
     // Sections

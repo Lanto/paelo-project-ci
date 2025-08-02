@@ -594,6 +594,14 @@
             if (cur_date < start_date) {
                 $('#register_participant').show();
                 $('#message_register_participant').hide();
+
+                var route = "{{ route('training-demand.create-calendar', [$locale, '__training_id__', '__presentiel_id__']) }}";
+                var training_id = "{{ $presentiel->training->id }}";
+                var presentiel_id = "{{ $presentiel->id }}";
+                var href = route;
+                var href = href.replace('__training_id__', training_id);
+                var href = href.replace('__presentiel_id__', presentiel_id);
+                $("#register_participant").attr("href", href);
             } else {
                 $('#register_participant').hide();
                 $('#message_register_participant').show();

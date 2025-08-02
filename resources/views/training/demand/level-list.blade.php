@@ -14,6 +14,7 @@
                         </h4>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
+                        @if (!$training_demand_level1)
                         <a href="{{ route('training-demand-level.create', [$locale, 1]) }}" class="btn btn-warning d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-edit fs-4"></i>
                             {{ __("app.edit_supervisor_users_1st_level") }}
@@ -26,6 +27,7 @@
                             <i class="ti ti-edit fs-4"></i>
                             {{ __("app.edit_training_department_users_3rd_level") }}
                         </a>
+                        @endif
                         <a href="{{ route('training-demand.list', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
@@ -45,7 +47,9 @@
                                 <th>{{ __("app.training_request_step_1_notification") }}</th>
                                 <th>{{ __("app.training_request_step_2_notification") }}</th>
                                 <th>{{ __("app.training_request_step_3_notification") }}</th>
+                                @if (!$training_demand_level1)
                                 <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
+                                @endif
                             </tr>
                         </thead>
                         <tbody class="{{ $setting->table_tbody_class }}">
@@ -82,11 +86,13 @@
                                     <i class="ti ti-circle-x text-danger fs-4"></i>
                                     @endif
                                 </td>
+                                @if (!$training_demand_level1)
                                 <td class="table-actions sticky-search-button">
                                     <a href="javascript:void(0)" class="text-primary delete" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
                                         <i class="ti ti-trash fs-5"></i>
                                     </a>
                                 </td>
+                                @endif
                             </tr>
                             @endforeach
                         </tbody>

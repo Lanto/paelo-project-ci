@@ -291,9 +291,8 @@
 
                             <div class="row" style="margin-bottom: 10px;">
                                 <div class="col-lg-12">
-                                    <h1>Upload Trainings file</h1>
-                                    <h3>Select the fields that are included in the file, and write the corresponding
-                                        columns.</h3>
+                                    <h1>{{ __('users.import_training') }}</h1>
+                                    <h3>{{ __('users.select_field') }}</h3>
                                 </div>
                             </div>
 
@@ -327,7 +326,7 @@
                                                         name="match_name" checked />
                                                 </div>
                                                 <div class="col-md-10" style="font-size:1.2rem; text-align:left;">
-                                                    <label for="match_name">{{ __('app.name') }}</label>
+                                                    <label for="match_name">{{ __('app.training_name') }}</label>
                                                 </div>
                                             </div>
                                         </div>

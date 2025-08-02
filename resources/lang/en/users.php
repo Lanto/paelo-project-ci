@@ -307,4 +307,13 @@ return [
     "export_competency_users" => "Export Competency Users",
     "export_success" => "Competency Users Exported Successfully",
     "export_error" => "Error Exporting Competency Users",
+    "edit_user" => "Edit User",
+    "import_training" => "Upload Trainings file",
+    "select_field" => "Select the fields that are included in the file, and write the corresponding columns.",
+    "update_service" => "Update service",
+    "create_competency_one_user" => "Create competency for one user",
+    "user_information" => "User information",
+    "competency_details" => "competency information",
+    "certification" => "Certification",
+    "certification_not_found" => "No certification",
 ];

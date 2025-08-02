@@ -5,10 +5,10 @@
     <div class="row">
         <div class="col-12">
             <div class="page-title-box d-flex align-items-center justify-content-between">
-                <h4 class="mb-0">{{ __('users.competency') }} {{ __('users.details') }}</h4>
+                <h4 class="mb-0">{{ __('users.competency_details') }}</h4>
                 <div class="page-title-right">
                     <a href="{{ url()->previous() }}" class="btn btn-secondary mb-4">
-                        <i class="fas fa-arrow-left me-1"></i> {{ __('other.back') }}
+                        <i class="fas fa-arrow-left me-1"></i> {{ __('app.back') }}
                     </a>
                 </div>
             </div>

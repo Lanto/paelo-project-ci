@@ -8,10 +8,15 @@
             <div class="card-body">
                 <div class="d-md-flex align-items-center justify-content-between">
                     <div class="mb-4 mb-md-0">
+                        <!--
                         <h4 class="card-title">
                             {{ __("app.schedule_a_presentiel_training") }}
                         </h4>
-                        <div class="mb-3 card-subtitle"><b> {{ __('app.training') }} : </b> [{{ $presentiel->training->prefix }}] {{ $presentiel->training->name }}</div>
+                        -->
+                        <div class="card-subtitle">
+                            <b> {{ __('app.training') }} : </b> <br>
+                            [{{ $presentiel->training->prefix }}] {{ $presentiel->training->name }}
+                        </div>
                     </div>
                     @php
                     $action = route('presentiel.destroy-trainee', [$locale, $presentiel->id]);

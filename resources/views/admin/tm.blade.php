@@ -111,7 +111,7 @@
                                         <div class="d-flex align-items-end justify-content-between mt-7">
                                             <div>
                                                 <p class="card-subtitle"><a href="{{ route('training-report.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                                        {{ __('app.training_reports') }}
+                                                        {{ __('menus.statistics_and_training_reports') }}
 
                                                     </a></p>
                                                 <h4 class="mb-0 fw-semibold">{{ $training_reports }}</h4>
