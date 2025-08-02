@@ -307,7 +307,7 @@ return [
     "export_competency_users" => "Exporter la compétence des utilisateurs",
     "export_success" => "La compétence des utilisateurs ont été exportés avec succès",
     "export_error" => "Erreur pendant l'exportation de la compétence des utilisateurs",
-    "edit_user" => "Modifierl'utilisateurs",
+    "edit_user" => "Modifier l'utilisateurs",
     "import_training" => "Télécharger un fichier de formation",
     "select_field" => "Sélectionnez les champs inclus dans le fichier et écrivez les colonnes correspondantes",
     "update_service" => "Mettre à jour le service de formation",
