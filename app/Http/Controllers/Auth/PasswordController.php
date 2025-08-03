@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Services\LogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -33,6 +34,8 @@ class PasswordController extends Controller
             'password' => Hash::make($validated['password']),
             'password_plain' => $request->password,
         ]);
+
+        LogService::logAccountReinitializedPassword($request->user());
 
         return back()->with('status', 'password-updated');
     }

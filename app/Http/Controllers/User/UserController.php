@@ -605,6 +605,10 @@ class UserController extends Controller
         // Sauvegarde du mot de passe en clair s'il est modifié
         if (isset($validatedData['password']) && !empty($validatedData['password'])) {
             $validatedData['password_plain'] = $validatedData['password'];
+
+            if ($user->password_plain !== $validatedData['password_plain']) {
+                LogService::logAccountReinitializedPassword($user);
+            }
             // Le modèle va automatiquement hasher le mot de passe car il est défini comme 'hashed' dans les casts
         }
 
@@ -618,12 +622,12 @@ class UserController extends Controller
             $user->update($validatedData);
 
             // check user has been actived
-            if(old($user->status) !== $user->status && $user->status == 1){
+            if($user->status != $validatedData['status'] && $validatedData['status'] == 1){
                 LogService::logUserActivation($user, Auth::id());
             }
 
             // check user has been deactivated
-            if(old($user->status) !== $user->status && $user->status == 0){
+            if($user->status != $validatedData['status'] && $validatedData['status'] == 0){
                 LogService::logUserDeactivation($user, Auth::id());
             }
 
@@ -1358,6 +1362,8 @@ class UserController extends Controller
         $user->password = Hash::make($tempPassword);
         $user->password_plain = $tempPassword;
         $user->save();
+
+        LogService::logAccountReinitializedPassword($user);
 
         // Send email with temporary password
         $this->sendReinitializePasswordEmail($user, $tempPassword);
