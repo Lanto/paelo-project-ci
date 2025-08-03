@@ -221,6 +221,15 @@ class LogService
         );
     }
 
+    public static function logJobTrainingModification($job_training, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['TRAINING_GROUP_MODIFICATION'] ?? Logs::ACTION_TRAINING_GROUP_MODIFICATION,
+            "Modification de l'itinéraire par poste '{$job_training->name}'",
+            $modifiedBy
+        );
+    }
+
     public static function logTrainingDeletion($training, $deletedBy = null)
     {
         return self::log(

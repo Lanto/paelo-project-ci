@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\JobTrainingGroup;
 use App\Models\Training;
+use App\Services\LogService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class JobTrainingController extends Controller
 {
@@ -48,6 +50,8 @@ class JobTrainingController extends Controller
         {
             $this->check_company($job_training_group);
             $job_training_group->update($data);
+
+            LogService::logJobTrainingModification($job_training_group, Auth::id());
         }
         else
         {
@@ -91,6 +95,7 @@ class JobTrainingController extends Controller
             $this->check_company($job_training_group);
             $job_training_group->trainings()->detach($training_id);
 
+            LogService::logJobTrainingModification($job_training_group, Auth::id());
             return redirect()->route('job-training.view', [$locale, $job_training_group->id])->with('success', __('message.successfully_registered'));
         } 
         else 
@@ -169,6 +174,8 @@ class JobTrainingController extends Controller
         if ($job_training_group)
         {
             $job_training_group->trainings()->attach($training_ids);
+
+            LogService::logJobTrainingModification($job_training_group, Auth::id());
             return redirect()->route('job-training.view', [$locale, $id])->with('success', __('message.successfully_registered'));
         }
         else

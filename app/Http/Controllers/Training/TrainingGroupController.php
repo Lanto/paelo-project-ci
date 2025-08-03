@@ -179,6 +179,8 @@ class TrainingGroupController extends Controller
         if ($training_group)
         {
             $training_group->trainings()->attach($training_ids);
+
+            LogService::logTrainingGroupModification($training_group, Auth::id());
             return redirect()->route('training-group.view', [$locale, $id])->with('success', __('message.successfully_registered'));
         }
         else
@@ -200,6 +202,7 @@ class TrainingGroupController extends Controller
             $this->check_company($training_group);
             $training_group->trainings()->detach($training_id);
 
+            LogService::logTrainingGroupModification($training_group, Auth::id());
             return redirect()->route('training-group.view', [$locale, $training_group->id])->with('success', __('message.successfully_registered'));
         } 
         else 
