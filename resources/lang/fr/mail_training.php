@@ -2,8 +2,8 @@
 
 return [
     'vous_avez_ete_assigne_a_la_formation' => 'Vous avez été affecté à une nouvelle formation.',
-    'nouvelle_groupe_formation_assignee' => 'Vous avez été affecté à une nouvelle formation de groupe.',
-    'vous_avez_ete_assigne_a_la_groupe_formation' => 'Vous avez été affecté à une nouvelle formation de groupe.',
+    'nouvelle_groupe_formation_assignee' => 'Vous avez été affecté à une nouvelle groupe de formation.',
+    'vous_avez_ete_assigne_a_la_groupe_formation' => 'Vous avez été affecté à une nouvelle groupe de formation.',
     'log_into_your_account' => 'Veuillez vous connecter à votre compte pour commencer votre formation.',
     'vous_pouvez_acceder_a_votre_formation' => 'Vous pouvez accéder à votre formation en cliquant sur le bouton ci-dessous.',
     'login' => 'Connexion',

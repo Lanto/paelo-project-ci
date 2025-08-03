@@ -159,7 +159,11 @@ class LogService
     {
         $trainingNames = $trainings->pluck('name')->implode(', ');
         $trainingCount = $trainings->count();
-        $userCount = $users->count();
+        if ($users instanceof User) {
+            $userCount = 1;
+        } else {
+            $userCount = $users->count();
+        }
         
         $message = $trainingCount > 1 
             ? "Assignation de {$trainingCount} formations ({$trainingNames}) à {$userCount} utilisateurs"

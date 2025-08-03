@@ -382,6 +382,8 @@ class UserTrainingController extends Controller
                 }
             }
 
+            LogService::logTrainingAssignmentGroup($user, $trainings);
+
             dispatch(new GroupTrainingEmailJob('new_training', $user, $type));
         }
         else
