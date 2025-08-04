@@ -98,6 +98,8 @@ return [
     "file_too_large" => "The course may not be greater than 2 MB",
     "Date_of_issue" => "Date of issue",
     "Validity_in_years" => "Validity in years",
+    "enable_fields" => "Enable disabled fields",
+    "disable_fields" => "Disable fields",
     "download_certificate" => "Download Certificate",
     "declaration"=>"I declare that the information I have provided is true, accurate, and complete, and that the attached competency card is indeed valid.",
     "request"=>"Request for A New Competency Card",

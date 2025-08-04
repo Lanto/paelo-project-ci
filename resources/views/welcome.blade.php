@@ -39,7 +39,7 @@
                                 </div>
                                 @else
                                     <a
-                                        href="{{ route('login') }}"
+                                        href="{{ route('login', ['locale' => 'fr']) }}"
                                     >
                                         Log in
                                     </a>
@@ -83,7 +83,7 @@
                                 </x-nav-link>
                                 @else
                                     <a
-                                        href="{{ route('login') }}"
+                                        href="{{ route('login', ['locale' => 'fr']) }}"
                                     >
                                         Log in
                                     </a>

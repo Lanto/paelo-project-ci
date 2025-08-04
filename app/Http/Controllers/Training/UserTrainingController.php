@@ -2776,6 +2776,9 @@ class UserTrainingController extends Controller
                 }
             }
         }
+        if ($assigned_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+        }
 
         \Log::info('Fin assignation par filtres', [
             'assigned_count' => $assigned_count,
@@ -3216,6 +3219,9 @@ class UserTrainingController extends Controller
             }
 
             DB::commit();
+            if ($assigned_count > 0) {
+                LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+            }
 
             $message = __('app.trainings_queued_message', [
                 'assigned' => $assigned_count,
@@ -3414,6 +3420,10 @@ class UserTrainingController extends Controller
         }
 
         $filters_summary = implode(', ', $filters_text);
+
+        if ($assigned_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+        }
 
         $message = __('app.trainings_queued_message', [
             'assigned' => $assigned_count,
@@ -3625,6 +3635,9 @@ class UserTrainingController extends Controller
                 $success_count++;
             }
         }
+        if ($success_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+        }
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.queued_message', [
             'assigned' => $success_count,
@@ -3750,6 +3763,10 @@ class UserTrainingController extends Controller
                     $error_count++;
                 }
             }
+        }
+
+        if ($success_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.queued_message', [
