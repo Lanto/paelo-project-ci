@@ -36,7 +36,7 @@
         </div>
 
         <div class="clearfix">
-            <a href="{{ route('login', ['locale' => app()->getLocale()]) }}" class="btn btn-info float-left">
+            <a href="{{ route('login', ['locale' => 'fr']) }}" class="btn btn-info float-left">
                 {{ __('Back') }}
             </a>
             <x-primary-button class="btn btn-success float-right">
