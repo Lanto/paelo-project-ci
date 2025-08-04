@@ -174,7 +174,7 @@
         </div>
 
         <!-- Account Locked Error Message avec le bouton "Je suis bloqué" -->
-        @if($errors->has('password') && (strpos($errors->first('password'), 'account has been locked') !== false || strpos($errors->first('password'), 'compte a été bloqué') !== false))
+        @if($errors->has('password') && (strpos($errors->first('password'), 'account has been locked') !== false || strpos($errors->first('password'), 'compte a été verrouillé') !== false))
         <div class="alert alert-danger text-center mt-4 mb-4" style="font-weight: bold; color: #fff;">
             {{ $errors->first('password') }}
 
