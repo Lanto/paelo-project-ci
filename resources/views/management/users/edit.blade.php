@@ -8,6 +8,13 @@
         background-color: #e9ecef;
     }
 
+    /* Style pour les champs en lecture seule */
+    input[readonly] {
+        background-color: #f8f9fa;
+        color: #6c757d;
+        cursor: not-allowed;
+    }
+
     /* Added styles */
     .card {
         box-shadow: 0 4px 8px rgba(0,0,0,0.1);
@@ -86,6 +93,10 @@
 </style>
 
 <script>
+    // Variables pour les textes des boutons
+    var disableText = "{{ __('users.disable_fields') }}";
+    var enableText = "{{ __('users.enable_fields') }}";
+    
     // Define the companyInitial variable in the global scope
     var companyInitial = "{{ $user->uid ?? '' }}";
     
@@ -149,12 +160,71 @@
             idField.setAttribute('readonly', 'readonly');
         }
     }
+
+    // Fonction pour activer/désactiver les champs en lecture seule
+    function enableFields() {
+        console.log("Here...");
+        var btn = document.getElementById("btn-finish");
+        var id1 = document.getElementById("username_field");
+        var id2 = document.getElementById("fname_field");
+        var id3 = document.getElementById("lname_field");
+        var id4 = document.getElementById("id_field");
+        var id5 = document.getElementById("users-password");
+        var id6 = document.getElementById("personID_field");
+        
+        if (id1.readOnly === true) {
+            // Activer les champs
+            id1.readOnly = false;
+            id2.readOnly = false;
+            id3.readOnly = false;
+            id4.readOnly = false;
+            id5.readOnly = false;
+            id6.readOnly = false;
+            
+            // Retirer la classe readonly
+            id1.classList.remove('readonly');
+            id2.classList.remove('readonly');
+            id3.classList.remove('readonly');
+            id4.classList.remove('readonly');
+            id5.classList.remove('readonly');
+            id6.classList.remove('readonly');
+            
+            // Changer le texte et la classe du bouton
+            btn.innerHTML = disableText;
+            btn.classList.remove("btn-danger");
+            btn.classList.add("btn-primary");
+        } else {
+            // Désactiver les champs
+            id1.readOnly = true;
+            id2.readOnly = true;
+            id3.readOnly = true;
+            id4.readOnly = true;
+            id5.readOnly = true;
+            id6.readOnly = true;
+            
+            // Ajouter la classe readonly
+            id1.classList.add('readonly');
+            id2.classList.add('readonly');
+            id3.classList.add('readonly');
+            id4.classList.add('readonly');
+            id5.classList.add('readonly');
+            id6.classList.add('readonly');
+            
+            // Changer le texte et la classe du bouton
+            btn.innerHTML = enableText;
+            btn.classList.remove("btn-primary");
+            btn.classList.add("btn-danger");
+        }
+    }
    
     // Function to toggle password visibility
     $(document).ready(function() {
         // Afficher automatiquement le mot de passe en texte lors du chargement de la page pour l'édition
         $('#users-password').attr('type', 'password');
         $('#reveal-password').prop('checked', false);
+        
+        // Appliquer la classe readonly aux champs en lecture seule
+        $('input[readonly]').addClass('readonly');
         
         $('#reveal-password').change(function() {
             if ($(this).is(':checked')) {

@@ -98,6 +98,8 @@ return [
     "file_too_large" => "Le cours ne doit pas dépasser 2 Mo",
     "Date_of_issue" => "Date d'émission",
     "Validity_in_years" => "Validité en années",
+    "enable_fields" => "Activer les champs protégés",
+    "disable_fields" => "Désactiver les champs",
     "download_certificate" => "Télécharger le certificat",
     "declaration"=>"Je déclare que les informations que j'ai fournies sont vraies, exactes et complètes et que la carte de compétence ci-jointe est effectivement valide.",
     "request"=>"Demander une nouvelle carte de compétence",
