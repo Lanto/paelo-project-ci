@@ -157,7 +157,7 @@ $randomBackground = session('background_image');
       <div class="card uncover-exciting-enhancements notAllowed">
         <div class="card-body position-relative z-1 row p-3">
           <div class="col-xl-7 col-xxl-10">
-            <h2 class="mb-2 lh-sm pb-1">{{ __('menus.assign_trainings') }}</h2>
+           <!-- <h2 class="mb-2 lh-sm pb-1">{{ __('menus.assign_trainings') }}</h2> -->
             <div class="row gap-2">
               <div class="col-md-7">
                 <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
@@ -178,7 +178,7 @@ $randomBackground = session('background_image');
                 </button>
               </div>
             </div>
-            <h2 class="mb-6 mt-5 lh-sm pb-1">{{ __('other.disabled') }} {{ __('menus.trainings') }}</h2>
+            <h2 class="mb-6 mt-5 lh-sm pb-1">{{ __('menus.desactive_trainings') }}</h2>
             <div class="row gap-2">
               <div class="col-md-7">
                 <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">

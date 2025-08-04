@@ -15,7 +15,7 @@
                         <div class="mb-3 card-subtitle"><b>{{ __('app.level') }} : </b> {{ $levels[$level] ?? '-' }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('training-demand.list', $locale) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                        <a href="{{ route('training-demand-level.list', $locale) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
                         </a>
@@ -39,7 +39,7 @@
                                     @foreach ($available_users as $user)
                                     <tr>
                                         <td>
-                                            <input type="checkbox" id="available_users_{{ $user->id }}" name="available_users[{{ $user->id }}]" value="{{ $user->id }}" class="form-check-input">
+                                            <input type="checkbox" id="available_users_{{ $user->id }}" name="available_users[{{ $user->id }}]" value="{{ $user->id }}" class="form-check-input available-users">
                                             <label class="form-check-label" for="available_users_{{ $user->id }}">{{ $user->fname }} {{ $user->lname }} [{{ $user->uid }}]</label>
                                         </td>
                                     </tr>
@@ -49,12 +49,12 @@
                         </div>
                         <div class="col-md-2 text-center">
                             <br /><br /><br /><br />
-                            <button type="submit" name="action" class="btn btn-success" value="add" style="width: 100px;">
+                            <button type="submit" name="action" class="btn btn-success" value="add" id="btn-add-user" style="width: 100px;">
                                 {{ __('app.add') }}
                                 <i class="ti ti-square-arrow-right fs-4"></i>
                             </button>
                             <br /><br />
-                            <button type="submit" name="action" class="btn btn-danger" value="remove" style="width: 100px;">
+                            <button type="submit" name="action" class="btn btn-danger" value="remove" id="btn-remove-user" style="width: 100px;">
                                 <i class="ti ti-square-arrow-left fs-4"></i>
                                 {{ __('app.remove') }}
                             </button>
@@ -72,7 +72,7 @@
                                     @foreach ($users_in_group as $user)
                                     <tr>
                                         <td>
-                                            <input type="checkbox" id="users_in_group_{{ $user->id }}" name="users_in_group[{{ $user->id }}]" value="{{ $user->id }}" class="form-check-input">
+                                            <input type="checkbox" id="users_in_group_{{ $user->id }}" name="users_in_group[{{ $user->id }}]" value="{{ $user->id }}" class="form-check-input users-in-group">
                                             <label class="form-check-label" for="users_in_group_{{ $user->id }}">{{ $user->fname }} {{ $user->lname }} [{{ $user->uid }}]</label>
                                         </td>
                                     </tr>
@@ -123,6 +123,29 @@
         $('#users_in_group').DataTable(config);
         $('.dataTables_filter label').addClass('w-100');
         $('.dataTables_filter input[type="search"]').addClass('form-control w-100');
+
+        set_change_add();
+        set_change_remove();
+    }
+
+    function set_change_add() {
+        $('#btn-add-user').prop('disabled', true);
+        $('.available-users').on('change', function() {
+            $('#btn-add-user').prop('disabled', true);
+            if ($('.available-users:checked').length > 0) {
+                $('#btn-add-user').prop('disabled', false);
+            }
+        }).change();
+    }
+
+    function set_change_remove() {
+        $('#btn-remove-user').prop('disabled', true);
+        $('.users-in-group').on('change', function() {
+            $('#btn-remove-user').prop('disabled', true);
+            if ($('.users-in-group:checked').length > 0) {
+                $('#btn-remove-user').prop('disabled', false);
+            }
+        }).change();
     }
 </script>
 @endsection

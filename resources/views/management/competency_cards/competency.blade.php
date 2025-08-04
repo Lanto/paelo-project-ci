@@ -54,7 +54,7 @@
                                         <form action="{{ route('competency.destroy', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="POST" style="display: inline;">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="btn icon btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this item?');">
+                                            <button type="submit" class="btn icon btn-danger" title="Delete" onclick="return confirm('{{ __('message.confirmation_remove') }}');">
                                                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                                     <path d="M19 5h-4.2l-.8-1H9.97l-.8 1H5v2h14V5zm-3 12H8l-.6-7.6h10.3L16 17zm-2.25-8.75c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm-3.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm6.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25z" />
                                                 </svg>
@@ -79,7 +79,7 @@
         <div class="modal-content">
             <div class="modal-header bg-info">
                 <h5 class="modal-title white" id="createLocationModalLabel">
-                {{ __('other.create') }} {{ __('users.competency') }}
+                {{ __('menus.create_competency') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -93,7 +93,7 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="form-group field-location_company required">
-                                            <label class="control-label" for="name">{{ __('users.competency') }} {{ __('other.name') }}</label>
+                                            <label class="control-label" for="name">{{ __('menus.competency_name') }}</label>
                                             <input type="text" id="name" class="form-control" name="name" maxlength="255" aria-required="true">
                                             <div class="help-block"></div>
                                             @error('name')
@@ -144,7 +144,7 @@
         <div class="modal-content">
             <div class="modal-header bg-warning">
                 <h5 class="modal-title white" id="editLocationModalLabel-{{ $location->id }}">
-                {{ __('other.update') }} {{ __('users.competency') }}
+               {{ __('menus.competency_update') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -159,7 +159,7 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="form-group field-location_company required">
-                                            <label class="control-label" for="edit-location-name-{{ $location->id }}">{{ __('users.competency') }} {{ __('other.name') }}</label>
+                                            <label class="control-label" for="edit-location-name-{{ $location->id }}">{{ __('menus.competency_name') }}</label>
                                             <input type="text" id="edit-location-name-{{ $location->id }}" value="{{ old('name', $location->name) }}" class="form-control" name="name" maxlength="255" aria-required="true">
                                             <div class="help-block"></div>
                                             @error('name')

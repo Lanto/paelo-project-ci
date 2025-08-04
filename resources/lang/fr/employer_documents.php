@@ -6,7 +6,7 @@ return [
     'create_document' => 'Créer un document d\'employeur',
     'edit_document' => 'Modifier le document de l\'employeur',
     'document_details' => 'Détails du document de l\'employeur',
-    'document_list' => 'Liste des documents de l\'employeur',
+    "document_list" => "Liste des documents généreaux approuvés",
 
     // Form fields
     'document' => 'Document',
@@ -92,4 +92,5 @@ return [
     'no_proof' => 'Aucun document de preuve',
     'confirm_delete' => 'Êtes-vous sûr de vouloir refuser ce document ?',
     'confirm_approve' => 'Êtes-vous sûr de vouloir approuver ce document ?',
+    'create_new_document' => 'Créer un nouveau document d\'employeur',
 ];

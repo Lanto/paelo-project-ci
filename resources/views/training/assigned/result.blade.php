@@ -103,7 +103,7 @@
                                     <th>{{ __('app.comments') }}</th>
                                     <th>{{ __('app.result') }}</th>
                                     <th>{{ __('app.status') }}</th>
-                                    <th>{{ __('app.refresh') }}</th>
+                                    <th>{{ __('app.refresh_date') }}</th>
                                     <th>{{ __('app.training_valid') }}</th>
                                     <th class="table-reference">#</th>
                                 </tr>
@@ -619,11 +619,11 @@
                         <div class="col-md-4">
                             <div class="form-floating mb-3 modal_attest_date">
                                 <input type="date" id="modal_attest_date" name="attest_date" class="form-control">
-                                <label for="modal_attest_date">{{ __('app.attestation') }}</label>
+                                <label for="modal_attest_date">{{ __('app.attest_date') }}</label>
                             </div>
                             <div class="form-floating mb-3 modal_cert_date">
                                 <input type="date" id="modal_cert_date" name="cert_date" class="form-control">
-                                <label for="modal_cert_date">{{ __('app.certification') }}</label>
+                                <label for="modal_cert_date">{{ __('app.cert_date') }}</label>
                             </div>
                         </div>
                         <div class="col-md-4">

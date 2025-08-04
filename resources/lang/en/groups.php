@@ -14,7 +14,7 @@ return [
     'description' => 'Description',
     'department' => 'Department',
     'subdepartment' => 'Subdepartment',
-    'location' => 'Location',
+    'location' => 'Division',
     'search_placeholder' => 'Search for a user...',
 
     // Sections
@@ -50,4 +50,5 @@ return [
     'name_unique' => 'This group name is already taken.',
     'description_max' => 'Description cannot exceed: max characters.',
     'users_required' => 'Please select at least one user.',
+    "filters"=>"Par filtre multiples"
 ]; 

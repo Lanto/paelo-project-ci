@@ -43,12 +43,14 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
           <ul class="navbar-nav flex-row ms-auto align-items-center justify-content-center">
             <li class="nav-item search-box d-none d-xl-flex align-items-center">
               <div class="nav-link">
+                <!--
                 <form class="app-search position-relative">
                   <input type="text" class="form-control rounded-pill border-0 shadow-none" placeholder="{{ __('layouts.search_for') }}..." />
                   <a href="javascript:void(0)" class="srh-btn">
                     <iconify-icon icon="solar:magnifer-linear" class="position-absolute top-50 end-0 translate-middle-y me-2 fs-5"></iconify-icon>
                   </a>
                 </form>
+                !-->
               </div>
             </li>
             <li class="nav-item">
@@ -60,9 +62,11 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
               </a>
             </li>
             <li class="nav-item">
-              <a id="tuto" onclick="resetIntro()" class="nav-link nav-icon-hover-bg rounded-circle" href="#">
+               <span class="nav-link nav-icon-hover-bg rounded-circle" data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial">
+             <!-- <a id="tuto" onclick="resetIntro()" class="nav-link nav-icon-hover-bg rounded-circle" href="#"> !-->
                 <iconify-icon icon="solar:play-line-duotone" class="fs-6"></iconify-icon>
-              </a>
+              <!-- </a> -->
+              <span>
             </li>
             @foreach ($array_icons_only as $val)
             @if (array_key_exists($val, $menus_top) && $val != 'logout')
@@ -129,6 +133,10 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
                       <p class="mb-0 d-flex align-items-center gap-2">
                         <i class="ti ti-mail fs-4"></i> {{ Auth::user()->email }}
                       </p>
+                      <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('profile.edit', $locale)}}">
+                        <iconify-icon icon="solar:user-linear" class="fs-5 text-primary"></iconify-icon>
+                        {{ __('menus.my_profile') }}
+                      </a>
                     </div>
                   </div>
                   @if (Auth::user()->status != 3)
@@ -314,6 +322,7 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
                     </div>
                   </div>
                   <div class="message-body">
+
                     @foreach ($menus_top as $key => $val)
                     @if (!in_array($key, $array_icons_only))
                     <a href="{{ $val }}" class="py-8 px-7 mt-8 d-flex align-items-center">

@@ -140,7 +140,9 @@
                                     <th>{{ __("app.date_of_training") }}</th>
                                     <th>{{ __("app.training_location") }}</th>
                                     @if (!$is_closed)
-                                    <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
+                                        @if (!$training_demand_level1)
+                                        <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
+                                        @endif
                                     @endif
                                 </tr>
                             </thead>
@@ -222,14 +224,18 @@
                                     </th>
                                     <th></th>
                                     <th></th>
-                                    <th class="sticky-search-button">
-                                        <a class="btn bg-danger-subtle text-danger" href="{{ route('training-demand.list', $locale) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
-                                            <i class="ti ti-filter-off fs-4"></i>
-                                        </a>
-                                        <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
-                                            <i class="ti ti-search fs-4"></i>
-                                        </button>
-                                    </th>
+                                    @if (!$is_closed)
+                                        @if (!$training_demand_level1)
+                                        <th class="sticky-search-button">
+                                            <a class="btn bg-danger-subtle text-danger" href="{{ route('training-demand.list', $locale) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                                <i class="ti ti-filter-off fs-4"></i>
+                                            </a>
+                                            <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                                <i class="ti ti-search fs-4"></i>
+                                            </button>
+                                        </th>
+                                        @endif
+                                    @endif
                                 </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
@@ -250,40 +256,48 @@
                                     <td class="{{ $decision_status_bg[$training_demand->status] ?? '' }}">
                                         @if ($training_demand->status == -1) {{ $training_demand->refusal_raison_level2 }} @endif
                                         @if ($training_demand->status == 1) {{ $training_demand->completed_date }} @endif
-                                        @if ($training_demand->status == 0) {{ $decision_status[$training_demand->status] }} @endif
+                                        @if ($training_demand->status == 0) {{ $decision_status[$training_demand->status] ?? '' }} @endif
                                     </td>
                                     <td class="{{ $decision_status_bg[$training_demand->decision_made] ?? '' }}">
-                                        {{-- @if ($training_demand->decision_made == -1) {{ $training_demand->refusal_raison_level3 }} @endif
+                                        @if ($training_demand->decision_made == -1) {{ $training_demand->refusal_raison_level3 }} @endif
                                         @if ($training_demand->decision_made == 1) {{ $training_demand->decision_date }} @endif
-                                        @if ($training_demand->decision_made == 0) {{ $decision_status[$training_demand->decision_made] }} @endif --}}
+                                        @if ($training_demand->decision_made == 0) {{ $decision_status[$training_demand->decision_made] ?? '' }} @endif
                                     </td>
                                     <td>{{ $training_demand->demand_date }}</td>
-                                    <td>{{ $training_demand->user->fname }} {{ $training_demand->user->lname }}</td>
+                                    <td>
+                                        @foreach ($training_demand->users as $tr_user)
+                                        <div class="">{{ $tr_user->fname }} {{ $tr_user->lname }}</div>
+                                        @endforeach
+                                    </td>
                                     <td>{{ $training_demand->training->platform->type }}</td>
                                     <td>{{ $training_demand->training->name }}</td>
                                     <td>{{ $training_demand->description }}</td>
                                     <td>{{ $training_demand->team->name }}</td>
                                     <td>{{ $training_demand->start_date }}</td>
-                                    <td>{{ $training_demand->location }}</td>
+                                    <td>{{ $training_demand->training_location->name }}</td>
                                     @if (!$is_closed)
-                                    <td class="table-actions sticky-search-button">
-                                        <a href="javascript:void(0)" class="text-primary form-view" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-view">
-                                            <i class="ti ti-eye fs-5"></i>
-                                        </a>
-                                        @if ($training_demand->status && !$training_demand->is_closed)
-                                        <a href="javascript:void(0)" class="text-primary form-close" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-close">
-                                            <i class="ti ti-browser-x fs-5"></i>
-                                        </a>
+                                        @if (!$training_demand_level1)
+                                        <td class="table-actions sticky-search-button">
+                                            <a href="javascript:void(0)" class="text-primary form-view" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-view">
+                                                <i class="ti ti-eye fs-5"></i>
+                                            </a>
+                                            @if ($training_demand->status && !$training_demand->is_closed)
+                                            <a href="javascript:void(0)" class="text-primary form-close" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-close">
+                                                <i class="ti ti-browser-x fs-5"></i>
+                                            </a>
+                                            @endif
+                                            @if ((!$training_demand->is_closed))
+                                            <a href="javascript:void(0)" class="text-danger delete" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
+                                                <i class="ti ti-trash fs-5"></i>
+                                            </a>
+                                            @if ($is_level4 || $training_demand->level2_approval || $training_demand->level3_approval)
+                                            <a href="javascript:void(0)" class="text-primary form-edit" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit">
+                                                <i class="ti ti-edit fs-5"></i>
+                                            </a>
+                                            @endif
+                                            @endif
+                                        </td>
                                         @endif
-                                        @if ($is_level4 && !$training_demand->is_closed)
-                                        <a href="javascript:void(0)" class="text-danger delete" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
-                                            <i class="ti ti-trash fs-5"></i>
-                                        </a>
-                                        <a href="javascript:void(0)" class="text-primary form-edit" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit">
-                                            <i class="ti ti-edit fs-5"></i>
-                                        </a>
-                                        @endif
-                                    </td>
                                     @endif
                                 </tr>
                                 @endforeach
@@ -363,17 +377,39 @@
                     </h4>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body" id="modal-body-content-edit">
-                    {{ __('message.loading_please_wait') }}
+                <div class="modal-body">
+                    <div id="modal-body-content-edit">
+
+                    </div>
+                    <div class="container">
+                        <div class="row" id="div_select2_level3">
+                            <div class="col-md-12">
+                                <div class="form-label ms-2" style="color: var(--bs-body-color-rgb)">
+                                    <label for="select2_level3">{{ __('app.3rd_level_treatment') }}</label>
+                                </div>
+                                <div class="form-floating mb-3">
+                                    <select class="form-select select2" id="select2_level3" name="level3[]" multiple="multiple">
+                                        @foreach ($users_level3 as $user)
+                                        <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->uid }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">
                         <i class="ti ti-circle-x fs-4"></i>
-                        {{ __('app.cancel') }}
+                        {{ __('app.close') }}
                     </button>
-                    <button type="submit" class="btn btn-primary">
+                    <button type="submit" name="submit_level2" id="submit_level2" value="1" class="btn btn-success">
                         <i class="ti ti-check fs-4"></i>
-                        {{ __('app.validate') }}
+                        {{ __('app.submit_level2') }}
+                    </button>
+                    <button type="submit" name="submit_level3" id="submit_level3" value="1" class="btn btn-danger">
+                        <i class="ti ti-check fs-4"></i>
+                        {{ __('app.submit_level3') }}
                     </button>
                 </div>
             </div>
@@ -384,6 +420,12 @@
 <!-- Javascript -->
 <script type="text/javascript">
     $(function() {
+        add_select_all('select2_level3');
+
+        $("#select2_level3").select2({
+            dropdownParent: $('#modal-dialog-edit .modal-content')
+        });
+
         $("a.form-view").click(function() {
             var id = $(this).data("id");
             $.ajax({
@@ -427,5 +469,27 @@
             });
         <?php } ?>
     });
+
+    function add_select_all(id) {
+        $('#' + id).select2({
+            placeholder: "{{ __('app.select') }} ...",
+            allowClear: true
+        });
+
+        const selectAllOption = new Option("{{ __('app.select_all') }}", 'select_all');
+        $('#' + id).prepend(selectAllOption).trigger('change');
+
+        $('#' + id).on('select2:select', function(e) {
+            if (e.params.data.id === 'select_all') {
+                $('#' + id).find('option:not([value="select_all"])').prop('selected', true).trigger('change');
+            }
+        });
+
+        $('#' + id).on('select2:unselect', function(e) {
+            if (e.params.data.id === 'select_all') {
+                $('#' + id).find('option').prop('selected', false).trigger('change');
+            }
+        });
+    }
 </script>
 @endsection

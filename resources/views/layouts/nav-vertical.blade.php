@@ -63,11 +63,11 @@ $menus_active = $menus['menus_active'];
                         </div>
                         <!-- User profile text-->
                         <div class="profile-text py-2 dropdown-center hide-menu">
-                            <a href="javascript:void(0)" class="dropdown-toggle link u-dropdown" data-bs-toggle="dropdown" role="button" aria-haspopup="true" aria-expanded="true">
-                                {{ Auth::user()->lname }} {{ Auth::user()->fname }}
+                            <a href="javascript:void(0)" class="link u-dropdown" aria-haspopup="true" aria-expanded="true">
+                                {{ Auth::user()->fname }} {{ Auth::user()->lname }} 
                                 <span class="caret"></span>
                             </a>
-                            <div class="dropdown-menu">
+                    <!--     <div class="dropdown-menu">
                                 <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('profile.edit', $locale)}}">
                                     <iconify-icon icon="solar:user-linear" class="fs-5 text-primary"></iconify-icon>
                                     {{ __('menus.my_profile') }}
@@ -89,7 +89,7 @@ $menus_active = $menus['menus_active'];
                                         {{ __('menus.view_profile') }}
                                     </a>
                                 </div>
-                            </div>
+                            </div> !-->
                         </div>
                     </div>
                     <!-- End User profile text-->
@@ -141,20 +141,21 @@ $menus_active = $menus['menus_active'];
                 @endforeach
             </ul>
         </nav>
-
-        <div class="sidebar-footer hide-menu">
-            <!-- item-->
+ <!-- item
+    <div class="sidebar-footer hide-menu">
+           
             @if (optional(optional($user->role_user)->role)->name == 'Administrator')
             <a href="{{ route('permission.index', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="Settings"><iconify-icon icon="solar:settings-linear"></iconify-icon></a>
             @else
             <a href="{{ route('profile.edit', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="Settings"><iconify-icon icon="solar:user-linear"></iconify-icon></a>
             @endif
-            <!-- item-->
+           
             <a href="{{ route('other.info', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('menus.info') }}"><iconify-icon icon="solar:info-circle-line-duotone"></iconify-icon></a>
-            <!-- item-->
+           
             <a href="{{ $menus_top['logout'] }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('menus.logout') }}"><iconify-icon icon="solar:power-bold"></iconify-icon></a>
         </div>
     </div>
+    !-->
 </aside>
 
 <script>

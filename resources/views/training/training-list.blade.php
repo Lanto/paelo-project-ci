@@ -33,7 +33,7 @@
                         <th>{{ __("app.sub_department") }}</th>
                         <th>{{ __("app.prefix") }}</th>
                         <th>{{ __("app.revision") }}</th>
-                        <th>{{ __("app.name") }}</th>
+                        <th>{{ __("app.training_name") }}</th>
                         <th>{{ __("app.equipment") }}</th>
                         <th>{{ __("app.duration_theory_practice") }}</th>
                         <th>{{ __("app.cost") }}</th>

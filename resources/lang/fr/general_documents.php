@@ -7,7 +7,7 @@ return [
     'list_documents' => 'Liste des documents généraux',
     'list_establishments' => 'Liste des établissements',
     'list_approved_documents' => 'Liste des documents approuvés',
-
+    "approved_documents" =>"Liste des documents généraux approuvés",
     // Index
     'create_document' => 'Créer un document',
     'document_name' => 'Nom du document',
