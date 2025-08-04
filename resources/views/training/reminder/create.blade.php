@@ -36,7 +36,7 @@
                             <select name="training_category_id" id="training_category_id" class="form-control" onchange="loadTrainings(this.value)">
                                 <option value="">{{ __("app.select_training_category") }}</option>
                                 @foreach ($trainingCategories as $trainingCategory)
-                                    <option value="{{ $trainingCategory->id }}">{{ $trainingCategory->new_name }}</option>
+                                    <option value="{{ $trainingCategory->id }}">{{ $trainingCategory->name }}</option>
                                 @endforeach
                             </select>
                         </div>
