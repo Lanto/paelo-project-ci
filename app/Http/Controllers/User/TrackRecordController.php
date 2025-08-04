@@ -427,6 +427,10 @@ class TrackRecordController extends Controller
                 $new_data_path = [];
                 foreach ($data_path as $key_data_path => $val_data_path)
                 {
+                    if (strlen($key_data_path) == 5)
+                    {
+                        $key_data_path = str_pad($key_data_path, 6, '0', STR_PAD_LEFT);
+                    }
                     $new_data_path[$key_data_path] = Storage::url($val_data_path);
                 }
                 $data_path = $new_data_path;
