@@ -51,7 +51,7 @@
           </li>
           @else
           <li>
-            <a class="nav-link scrollto" href="{{ route('login', ['locale' => app()->getLocale()]) }}">
+            <a class="nav-link scrollto" href="{{ route('login', ['locale' => 'fr']) }}">
               Login
             </a>
           </li>
