@@ -39,8 +39,20 @@ class AuthenticateMiddleware extends Authenticate
         && $request->route()->getName() !== 'logout') {
             // Si l'utilisateur est connecté et son status est 3
             // Rediriger vers la page de changement de mot de passe
+            // Utiliser la langue de l'utilisateur connecté
+            $userLang = Auth::user()->lang;
+            
+            // Si la langue est un ID numérique, récupérer le code de langue
+            if (is_numeric($userLang)) {
+                $langModel = \App\Models\Langs::find($userLang);
+                $userLocale = $langModel ? $langModel->code : 'fr';
+            } else {
+                // Si c'est déjà un code de langue (fr, en, es, pt)
+                $userLocale = $userLang ?: 'fr';
+            }
+            
             return redirect()->route('users.changePassword', [
-                'locale' => app()->getLocale(),
+                'locale' => $userLocale,
                 'id' => Auth::user()->id
             ]);
         }
