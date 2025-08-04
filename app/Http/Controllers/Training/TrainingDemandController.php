@@ -2,25 +2,36 @@
 
 namespace App\Http\Controllers\Training;
 
+use App\Helper\SpreadSheet;
 use App\Http\Controllers\Controller;
 use App\Jobs\TrainingDemandEmailJob;
 use App\Jobs\TrainingEmailJob;
 use App\Models\Category;
-use App\Models\Location;
+use App\Models\Form;
 use App\Models\Platform;
+use App\Models\Presentiel;
+use App\Models\Report;
 use App\Models\Team;
+use App\Models\Trainer;
 use App\Models\Training;
 use App\Models\TrainingDemand;
 use App\Models\TrainingDemandLevel;
+use App\Models\TrainingLocation;
 use App\Models\User;
+use App\Services\LogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
+use PhpOffice\PhpSpreadsheet\Reader\Csv;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class TrainingDemandController extends Controller
 {
     protected $request_data;
+    protected $training_category_ids = [1, 2, 3, 4, 5, 6];
+    protected $form_category_ids = [7, 9];
+    protected $report_category_ids = [8];
 
     /**
      * contruct
@@ -40,7 +51,7 @@ class TrainingDemandController extends Controller
         $is_closed = $request->is_closed ?? false;
         $is_closed = $request->input('is_closed') ?? $is_closed;
 
-        $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 2, 3])->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->get();
+        $data['users'] = User::where('company_id', $this->company->id)->where('status', 1)->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->get();
         $data['platforms'] = Platform::get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
         $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
@@ -63,7 +74,7 @@ class TrainingDemandController extends Controller
                 $data['users_level3'][$training_demand_level->user_id] = $training_demand_level->user;
             }
         }
-        $data['locations'] = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['training_locations'] = TrainingLocation::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['decision_status'] = [0 => __('app.Pending'), 1 => __('app.Approved'), -1 => __('app.Declined')];
 
@@ -107,6 +118,9 @@ class TrainingDemandController extends Controller
                                     ->where('level', 4)
                                     ->get();
         $data['is_level4'] = count($training_demand_levels);
+        $data['training_demand_level1'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 1)->first();
+        $data['training_demand_level2'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 2)->first();
+        $data['training_demand_level3'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
 
         return view('training.demand.index', $data);
     }
@@ -134,6 +148,8 @@ class TrainingDemandController extends Controller
         $this->set_qb('training_name', 'training.name', 'like', $training_demands_qb);
         $this->set_qb('team_id', 'training_demand.team_id', '=', $training_demands_qb);
 
+        $training_demands_qb = $training_demands_qb->orderBy('training_demand.id', 'desc');
+
         return $training_demands_qb;
     }
 
@@ -144,7 +160,43 @@ class TrainingDemandController extends Controller
     {
         $data = array();
         
-        $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 2, 3])->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->get();
+        $training_id = $request->training_id ?? false;
+        $presentiel_id = $request->presentiel_id ?? false;
+        $training = false;
+        $presentiel = false;
+        if ($training_id && $presentiel_id)
+        {
+            $training = Training::find($training_id);    
+            if ($training)
+            {
+                $this->check_company($training);
+            }
+            else
+            {
+                $this->not_found();
+            }
+
+            $presentiel = Presentiel::find($presentiel_id);    
+            if ($presentiel)
+            {
+                $this->check_company($presentiel);
+            }
+            else
+            {
+                $this->not_found();
+            }
+
+            if (!$training || !$presentiel)
+            {
+                $this->not_found();
+            }
+        }
+        $data['training_p'] = $training;
+        $data['presentiel'] = $presentiel;
+        $data['training_id'] = $training_id;
+        $data['presentiel_id'] = $presentiel_id;
+
+        $data['users'] = User::where('company_id', $this->company->id)->where('status', 1)->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->get();
         $data['platforms'] = Platform::get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
         $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
@@ -154,22 +206,14 @@ class TrainingDemandController extends Controller
         $data['users_level3'] = [];
         foreach ($training_demand_levels as $training_demand_level)
         {
-            if ($training_demand_level->req_step1_notification)
-            {
-                $data['users_level1'][$training_demand_level->user_id] = $training_demand_level->user;
-            }
-            if ($training_demand_level->req_step2_notification)
-            {
-                $data['users_level2'][$training_demand_level->user_id] = $training_demand_level->user;
-            }
-            if ($training_demand_level->req_step3_notification)
-            {
-                $data['users_level3'][$training_demand_level->user_id] = $training_demand_level->user;
-            }
+            $data['users_level' . $training_demand_level->level][$training_demand_level->user_id] = $training_demand_level->user;
         }
-        $data['locations'] = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['training_locations'] = TrainingLocation::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['decision_status'] = [0 => __('app.Pending'), 1 => __('app.Approved'), -1 => __('app.Declined')];
+        $data['training_demand_level1'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 1)->first();
+        $data['training_demand_level2'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 2)->first();
+        $data['training_demand_level3'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
 
         return view('training.demand.add', $data);
     }
@@ -210,9 +254,32 @@ class TrainingDemandController extends Controller
         if ($training_demand)
         {
             $this->check_company($training_demand);
+
+            $training_demand_level2 = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 2)->first();
+            $training_demand_level3 = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
+            if ($training_demand_level2)
+            {
+                $training_demand->decision_date = date("Y-m-d");
+            }
+            if ($training_demand_level3)
+            {
+                $training_demand->completed_date = date("Y-m-d");
+            }
             $training_demand = $this->set_level($training_demand);
             $data['decision_status'] = [0 => __('app.Pending'), 1 => __('app.Approved'), -1 => __('app.Declined')];
             $data['training_demand'] = $training_demand;
+            $data['training_demand_level2'] = $training_demand_level2;
+            $data['training_demand_level3'] = $training_demand_level3;
+            $data['training_demand_level2_only'] = $training_demand_level2 && !$training_demand_level3;
+
+            $training_demand_levels = TrainingDemandLevel::where('company_id', $this->company->id)->get();
+            $data['users_level1'] = [];
+            $data['users_level2'] = [];
+            $data['users_level3'] = [];
+            foreach ($training_demand_levels as $training_demand_level)
+            {
+                $data['users_level' . $training_demand_level->level][$training_demand_level->user_id] = $training_demand_level->user;
+            }
         }
         else
         {
@@ -228,7 +295,8 @@ class TrainingDemandController extends Controller
     public function store(Request $request, $locale)
     {
         $data = $request->all();
-        $id = $request->input('id');
+        $id = $request->input('id') ?? false;
+
         if (!$id)
         {
             $user_ids = $data["user_ids"] ?? [];
@@ -246,11 +314,8 @@ class TrainingDemandController extends Controller
             if (array_search('select_all', $level3)) unset($level3[array_search('select_all', $level3)]);
             if (array_search('select_all', $user_ids)) unset($user_ids[array_search('select_all', $user_ids)]);
             if (array_search('select_all', $training_ids)) unset($training_ids[array_search('select_all', $training_ids)]);
-            
-            $training_demand_levels = TrainingDemandLevel::where('user_id', $this->user->id)
-                                        ->where('level', 3)
-                                        ->get();
-            $is_level3 = count($training_demand_levels);
+
+            $training_demand_level3 = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
 
             foreach ($training_ids as $training_id)
             {
@@ -265,49 +330,26 @@ class TrainingDemandController extends Controller
                 {
                     $data['level3'] = serialize($level3);
                 }
-                if (isset($data['location']) && $data['location'])
-                {
-                    $location = Location::find($data['location']);
-                    $data['location'] = $location->name;
-                }
 
-                $training_demand = TrainingDemand::find($id);
-                
-                if ($training_demand)
-                {
-                    $this->check_company($training_demand);
-                    $training_demand->update($data);
-
-                    foreach ($training_demand->training_demand_users as $training_demand_user)
-                    {
-                        $training_demand_user->delete();
-                    }
-                }
-                else
-                {
-                    $data['company_id'] = $this->company->id;
-                    $data['applicant_id'] = $this->user->id;
-                    $data['user_id'] = $this->user->id;
-                    $data['status'] = 0;
-                    $training_demand = TrainingDemand::create($data);
-                }
-
-                // dump($training_demand);
-                // dump($training_demand->training);
-                // dump($training_demand->training->trainer);
-                // die;
+                $data['company_id'] = $this->company->id;
+                $data['applicant_id'] = $this->user->id;
+                $data['user_id'] = $this->user->id;
+                $data['status'] = 0;
+                $training_demand = TrainingDemand::create($data);
 
                 if ($training_demand && $user_ids)
                 {
                     $training_demand->users()->attach($user_ids);
-                    if ($is_level3)
+                    if ($training_demand_level3)
                     {
                         $training_demand->decision_date = date('Y-m-d');
                         $training_demand->decision_made = 1;
                         $training_demand->completed_date = date('Y-m-d');
                         $training_demand->status = 1;
+                        $training_demand->is_closed = 1;
                         $training_demand->save();
 
+                        $this->assignTraining($request, $training_demand);
                     }
 
                     dispatch(new TrainingDemandEmailJob($user_ids, $training_demand));
@@ -316,10 +358,50 @@ class TrainingDemandController extends Controller
         }
         else
         {
+            $submit_level2 = $data["submit_level2"] ?? 0;
+            $submit_level3 = $data["submit_level3"] ?? 0;
             $training_demand = TrainingDemand::find($id);
-            $training_demand->decision_made = $data['decision_made'] ?? 0;
-            $training_demand->status = $data['status'] ?? 0;
-            $training_demand->start_date = $data['start_date'] ?? '';
+            $training_demand->start_date = $data['start_date'] ?? date("Y-m-d");
+            if ($submit_level2)
+            {
+                $training_demand->decision_made = $data['decision_made'] ?? 0;
+                if ($training_demand->decision_made == 1)
+                {
+                    if (!$training_demand->decision_date)
+                    {
+                        $training_demand->decision_date = date("Y-m-d");
+                    }
+                }
+                else 
+                {
+                    $training_demand->decision_date = null;
+                }
+            }
+            if ($submit_level3)
+            {
+                $training_demand->status = $data['status'] ?? 0;
+                if ($training_demand->status == 1)
+                {
+                    if (!$training_demand->completed_date)
+                    {
+                        $training_demand->completed_date = date("Y-m-d");
+                        $this->assignTraining($request, $training_demand);
+                    }
+                    $training_demand->is_closed = 1;
+                }
+                else 
+                {
+                    if ($training_demand->status == -1)
+                    {
+                        $training_demand->is_closed = 1;
+                    }
+                    $training_demand->completed_date = null;
+                }
+            }
+
+            $level3 = $data["level3"] ?? [];
+            if (array_search('select_all', $level3)) unset($level3[array_search('select_all', $level3)]);
+            $training_demand->level3 = serialize($level3);
             $training_demand->save();
         }
         
@@ -379,6 +461,8 @@ class TrainingDemandController extends Controller
         $level3 = $this->unserialize($training_demand->level3);
         $training_demand->level2 = '';
         $training_demand->level3 = '';
+        $training_demand->level2_approval = false;
+        $training_demand->level3_approval = false;
         if (count($level2))
         {
             foreach (User::whereIn('id', $level2)->get() as $user)
@@ -388,6 +472,10 @@ class TrainingDemandController extends Controller
                     $training_demand->level2 .= ' - ';
                 }
                 $training_demand->level2 .= $user->fname . ' ' . $user->lname;
+            }
+            if (in_array($this->user->id, $level2))
+            {
+                $training_demand->level2_approval = true;
             }
         }
         if (count($level3))
@@ -400,7 +488,12 @@ class TrainingDemandController extends Controller
                 }
                 $training_demand->level3 .= $user->fname . ' ' . $user->lname;
             }
+            if (in_array($this->user->id, $level3))
+            {
+                $training_demand->level3_approval = true;
+            }
         }
+        $training_demand->level3_ids = $level3;
         return $training_demand;
     }
 
@@ -411,22 +504,131 @@ class TrainingDemandController extends Controller
     {
         $platform_id = $request->platform_id;
         $category_id = $request->category_id;
-
-        $trainings_qb = Training::select('id', 'name', 'prefix')
-                        ->where('company_id', $this->company->id)
-                        ->where('active', 1);
-        if ($platform_id)
+        
+        if ($platform_id == 1)
         {
-            $trainings_qb = $trainings_qb->where('platform_id', $platform_id);
+            if (in_array($category_id, $this->training_category_ids))
+            {
+                $trainings_qb = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1);
+                if ($platform_id)
+                {
+                    $trainings_qb = $trainings_qb->where('platform_id', $platform_id);
+                }
+                if ($category_id)
+                {
+                    $trainings_qb = $trainings_qb->where('category_id', $category_id);
+                }
+            }
+            else if (in_array($category_id, $this->form_category_ids))
+            {
+                $trainings_qb = Form::select('id', 'name')->where('company_id', $this->company->id);
+                if ($category_id)
+                {
+                    $trainings_qb = $trainings_qb->where('category_id', $category_id);
+                }
+            }
+            else if (in_array($category_id, $this->report_category_ids))
+            {
+                $trainings_qb = Report::select('id', 'name')->where('company_id', $this->company->id);
+            }
         }
-        if ($category_id)
+        else
         {
-            $trainings_qb = $trainings_qb->where('category_id', $category_id);
-        }
-        $trainings = $trainings_qb->get();
+            $trainings_qb = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1);
+            if ($platform_id)
+            {
+                $trainings_qb = $trainings_qb->where('platform_id', $platform_id);
+            }
+        }   
+        $trainings = isset($trainings_qb) ? $trainings_qb->get() : [];
         $data['trainings'] = $trainings;
 
         return view('training.demand.training-list', $data);
+    }
+
+    /**
+     * assignTraining
+     */
+    private function assignTraining($request, $training_demand)
+    {
+        $training = $training_demand->training;
+        $start_date = $training_demand->start_date;
+        $end_date = null;
+        $trainer = false;
+        $presentielController = new PresentielController($request);
+
+        if (in_array($training->platform_id, [2]) && !$training_demand->presentiel_id)
+        {
+            $trainer = Trainer::where('company_id', $this->company->id)->where('user_id', $this->user->id)->first();
+            $trainer_id = $trainer ? $trainer->id : 0;
+            $trainees = [];
+            foreach ($training_demand->users as $user) $trainees[] = $user->id;
+
+            $presentiel = new Presentiel();
+            $presentiel->company_id = $this->company->id;
+            $presentiel->training_id = $training->id;
+            $presentiel->cost = $training->cost;
+            $presentiel->duration = $training->duration_th + $training->duration_pr;
+            $presentiel->start_date = $training_demand->start_date;
+            $presentiel->trainees = serialize($trainees);
+            $presentiel->trainer_id = $trainer_id;
+            $presentiel->training_demand_id = $training_demand->id;
+            $presentiel->training_location_id = $training_demand->training_location_id;
+            $presentiel->show_to_calendar = 1;
+            $presentiel->save();
+
+            $training_demand->presentiel_id = $presentiel->id;
+            $training_demand->save();
+
+            $activities_presentiel = $presentielController->create_activities_presentiel($presentiel);
+        }
+
+        foreach ($training_demand->users as $user)
+        {
+            if (in_array($training->platform_id, [1]))
+            {
+                if (in_array($training->category_id, $this->training_category_ids))
+                {
+                    $userTrainingController = new UserTrainingController($request);
+                    list($user_training, $assigned_training) = $userTrainingController->store_template($training, $user, $start_date, $end_date, $trainer);
+
+                    LogService::logTrainingAssignment($user, $training);
+                    dispatch(new TrainingEmailJob('new_training', $user, $training, null));
+                }
+                else if (in_array($training->category_id, $this->form_category_ids))
+                {
+
+                }
+                else if (in_array($training->category_id, $this->report_category_ids))
+                {
+                    
+                }
+            }
+            else if (in_array($training->platform_id, [2]))
+            {
+                $presentiel = $training_demand->presentiel;
+                
+                $trainees = [$user->id];
+                $assigned_trainings = $presentielController->create_assigned_training($presentiel, $trainees);
+
+                $activities_presentiel = $presentiel->activities_presentiel;
+                foreach ($activities_presentiel as $activity_presentiel)
+                {
+                    foreach ($assigned_trainings as $assigned_training)
+                    {
+                        $presentielController->create_activity($activity_presentiel, $assigned_training);
+                    }
+                }
+
+                if ($presentiel->show_to_calendar)
+                {
+
+                }
+
+                LogService::logTrainingAssignment($user, $training);
+                dispatch(new TrainingEmailJob('new_training', $user, $training, null));
+            }
+        }
     }
 
     /**
@@ -478,7 +680,7 @@ class TrainingDemandController extends Controller
                 $training_demand->description,
                 $training_demand->team->name,
                 $training_demand->start_date,
-                $training_demand->location
+                $training_demand->training_location->name
             ];
         }
 
@@ -497,6 +699,20 @@ class TrainingDemandController extends Controller
             }
         }
         fclose($handle);
+
+        if (in_array($type, ["xls", "xlsx"]))
+        {
+            $reader = new Csv();
+            $spreadsheet = $reader->load($filename);
+
+            $writer = new Xlsx($spreadsheet);
+            $sheet = $spreadsheet->getActiveSheet();
+
+            $sheet = SpreadSheet::setBold($sheet, 1);
+            $sheet = SpreadSheet::setAutoSize($sheet);
+
+            $writer->save($filename);
+        }
 
         return Response::download($filename)->deleteFileAfterSend();
     }

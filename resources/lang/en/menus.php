@@ -132,7 +132,7 @@ return [
 	"assign_presentiel" => "Assign Presential Training",
 	"import_from_excel_training" => "Import Trainings",
 	"users_groups" => "Users Group",
-	"import_users" => "Import Users",
+	"users_import" => "Import Users",
 	"documents_generaux" => "General documents by company",
 	"documents_generaux_appouved" => "General documents approved",
 	"documents_generaux_demande" => "Request for approval of general documents",

@@ -98,6 +98,7 @@ return [
     "account_unlocked" => "The user account has been successfully unlocked.",
     "module_task_not_found" => "The training does not have modules and/or tasks",
     "requires_theory_or_practice" => 'You must at least choose "yes" in "requires theory" or in "requires practice"',
-    "confirm_cancel_session_presentiel" => "Are you sure you want to cancel and delete this session",
+    "confirmation_remove" => "Are you sure you want to delete this item? This action is permanent. All associated data will be lost permanently and cannot be restored.",
+    "confirm_cancel_session_presentiel" => "Are you sure you want to cancel and delete this session?",
     "confirm_cancel_session_presentiel_message" => "Please note that a notification will be sent to participants to inform them of this cancellation ? If you do not wish to inform them, please use the delete option instead.",
 ];

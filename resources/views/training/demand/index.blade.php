@@ -274,7 +274,7 @@
                                     <td>{{ $training_demand->description }}</td>
                                     <td>{{ $training_demand->team->name }}</td>
                                     <td>{{ $training_demand->start_date }}</td>
-                                    <td>{{ $training_demand->training_location->name }}</td>
+                                    <td>{{ $training_demand->training_location?->name ?? '-' }}</td>
                                     @if (!$is_closed)
                                         @if (!$training_demand_level1)
                                         <td class="table-actions sticky-search-button">
