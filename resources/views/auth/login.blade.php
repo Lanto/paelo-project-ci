@@ -174,7 +174,7 @@
         </div>
 
         <!-- Account Locked Error Message avec le bouton "Je suis bloqué" -->
-        @if($errors->has('password') && (strpos($errors->first('password'), 'account has been locked') !== false || strpos($errors->first('password'), 'compte a été bloqué') !== false))
+        @if($errors->has('password') && (strpos($errors->first('password'), 'account has been locked') !== false || strpos($errors->first('password'), 'compte a été verrouillé') !== false))
         <div class="alert alert-danger text-center mt-4 mb-4" style="font-weight: bold; color: #fff;">
             {{ $errors->first('password') }}
 
@@ -191,10 +191,10 @@
             @if (Route::has('password.request'))
             <span class="text-center" style=" color: red; font-weight: bold;">
                 {{ __('auth.forgot_your_password', [
-                    'forgot' => '<a href="' . route('password.request', ['locale' => app()->getLocale()]) . '">' . __('auth.click_here') . '</a>'
+                    'forgot' => '<a href="' . route('password.request', ['locale' => 'fr']) . '">' . __('auth.click_here') . '</a>'
                 ]) }}
             </span>
-            <a class="underline text-sm text-gray-600 text-gray-400 hover:text-gray-900 hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-800" href="{{ route('password.request', ['locale' => app()->getLocale()]) }}">
+            <a class="underline text-sm text-gray-600 text-gray-400 hover:text-gray-900 hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-800" href="{{ route('password.request', ['locale' => 'fr']) }}">
                 {{ __('auth.click_here') }}
             </a>
             @endif
@@ -204,10 +204,10 @@
             @if (Route::has('password.request'))
             <span class="text-center" style="color: red; font-weight: bold;">
                 {{ __('auth.having_issues', [
-                    'forgot' => '<a href="' . route('password.request', ['locale' => app()->getLocale()]) . '">' . __('auth.click_here') . '</a>'
+                    'forgot' => '<a href="' . route('password.request', ['locale' => 'fr']) . '">' . __('auth.click_here') . '</a>'
                 ]) }}
             </span>
-            <a class="underline text-sm text-gray-600 text-gray-400 hover:text-gray-900 hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-800" href="{{ route('contact.create', ['locale' => app()->getLocale()]) }}">
+            <a class="underline text-sm text-gray-600 text-gray-400 hover:text-gray-900 hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 focus:ring-offset-gray-800" href="{{ route('contact.create', ['locale' => 'fr']) }}">
                 {{ __('auth.click_here_contact') }}
             </a>
             @endif

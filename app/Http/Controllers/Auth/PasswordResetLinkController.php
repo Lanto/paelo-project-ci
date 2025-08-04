@@ -11,6 +11,7 @@ use App\Models\Company;
 use App\Models\User;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\PasswordResetMail;
+use App\Services\LogService;
 use Illuminate\Support\Str;
 
 
@@ -48,6 +49,8 @@ class PasswordResetLinkController extends Controller
 
         $user->password_reset_token = Str::random(60);
         $user->save();
+
+        LogService::logAccountReinitializedPassword($user);
 
         $this->sendPasswordResetLink($user);
 

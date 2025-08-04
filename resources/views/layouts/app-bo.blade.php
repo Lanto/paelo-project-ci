@@ -228,6 +228,8 @@
 
     <script src="{{ url('assets/js/app.js') }}"></script>
     <script>$(function(){task_video_reminder('{{ $company->task_video_reminder }}', '{{ __("admin.are_you_still_watching_this_video") }}')});</script>
+
+    @include('lib.confirm-modal-dialog')
 </body>
 
 </html>

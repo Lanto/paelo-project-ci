@@ -18,7 +18,7 @@
 
     <p>Voici vos informations :</p>
     <ul>
-        <li>Société : {{ $user->company->name }}</li>
+        <li>Nom de l'entreprise : {{ $user->company->name }}</li>
         <li>Login : {{ $user->username }}</li>
     </ul>
 

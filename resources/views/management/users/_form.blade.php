@@ -43,7 +43,7 @@
                             <input type="hidden" id="matricule" value="153">
                             <div class="form-group field-username_field required has-success">
                                 <label class="control-label" for="username_field">{{ __('users.username') }}</label>
-                                <input type="text" id="username_field" class="form-control input-lg @error('username') is-invalid @enderror" name="username" maxlength="64" aria-required="true" aria-invalid="false" value="{{ old('username', $isEdit ? $user->username : '') }}" required>
+                                <input type="text" id="username_field" class="form-control input-lg @error('username') is-invalid @enderror" name="username" maxlength="64" aria-required="true" aria-invalid="false" value="{{ old('username', $isEdit ? $user->username : '') }}" {{ $isEdit ? 'readonly' : '' }} required>
                                 @error('username')
                                     <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
@@ -52,7 +52,7 @@
                         <div class="col-lg-4">
                             <div class="form-group field-personID_field">
                                 <label class="control-label" for="personID_field">{{ __('users.person_id') }}</label>
-                                <input type="text" id="personID_field" class="form-control input-lg @error('person_id') is-invalid @enderror" name="person_id" maxlength="64" value="{{ old('person_id', $isEdit ? $user->person_id : '') }}">
+                                <input type="text" id="personID_field" class="form-control input-lg @error('person_id') is-invalid @enderror" name="person_id" maxlength="64" value="{{ old('person_id', $isEdit ? $user->person_id : '') }}" {{ $isEdit ? 'readonly' : '' }}>
                                 @error('person_id')
                                     <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
@@ -63,7 +63,7 @@
                         <div class="col-lg-4">
                             <div class="form-group field-fname_field has-success">
                                 <label class="control-label" for="fname_field">{{ __('users.first_name') }}</label>
-                                <input type="text" id="fname_field" class="form-control input-lg @error('fname') is-invalid @enderror" name="fname" maxlength="60" aria-invalid="false" value="{{ old('fname', $isEdit ? $user->fname : '') }}">
+                                <input type="text" id="fname_field" class="form-control input-lg @error('fname') is-invalid @enderror" name="fname" maxlength="60" aria-invalid="false" value="{{ old('fname', $isEdit ? $user->fname : '') }}" {{ $isEdit ? 'readonly' : '' }}>
                                 @error('fname')
                                     <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
@@ -72,7 +72,7 @@
                         <div class="col-lg-4">
                             <div class="form-group field-lname_field required has-success">
                                 <label class="control-label" for="lname_field">{{ __('users.last_name') }}</label>
-                                <input type="text" id="lname_field" class="form-control input-lg @error('lname') is-invalid @enderror" name="lname" maxlength="60" aria-required="true" aria-invalid="false" value="{{ old('lname', $isEdit ? $user->lname : '') }}">
+                                <input type="text" id="lname_field" class="form-control input-lg @error('lname') is-invalid @enderror" name="lname" maxlength="60" aria-required="true" aria-invalid="false" value="{{ old('lname', $isEdit ? $user->lname : '') }}" {{ $isEdit ? 'readonly' : '' }}>
                                 @error('lname')
                                     <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
@@ -489,7 +489,7 @@
                                 @endif
                                 
                                 <!-- Champ de mot de passe -->
-                                <input type="text" id="users-password" class="form-control input-lg @error('password') is-invalid @enderror" name="password" maxlength="64" autocomplete="new-password" aria-required="true" aria-invalid="false" value="{{ $password_value }}">
+                                <input type="text" id="users-password" class="form-control input-lg @error('password') is-invalid @enderror" name="password" maxlength="64" autocomplete="new-password" aria-required="true" aria-invalid="false" value="{{ $password_value }}" {{ $isEdit ? 'readonly' : '' }}>
                                 @error('password')
                                     <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
@@ -536,8 +536,15 @@
                         </div>
                     </div>
 
+                  
+
                     <div class="row">
                         <div class="form-group mb-4" style="display: flex; align-items: center; justify-content: center;">
+                            @if($isEdit)                            
+                                <button type="button" id="btn-finish" class="btn btn-danger" style="margin: 5px" name="btnaction" value="finish" onclick="enableFields()">
+                                    {{ __('users.enable_fields') }}
+                                </button>                         
+                            @endif
                             <a href="{{ route('users.index', [$locale, $is_temporary]) }}" class="btn btn-info">
                                 <span class="glyphicon glyphicon-circle-arrow-left"></span>  {{ __('users.back') }}
                             </a>

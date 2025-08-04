@@ -31,7 +31,7 @@ class LogService
 
             return true;
         } catch (\Exception $e) {
-            \Log::error('Erreur lors du logging d\'action: ' . $e->getMessage());
+            \Illuminate\Support\Facades\Log::error('Erreur lors du logging d\'action: ' . $e->getMessage());
             return false;
         }
     }
@@ -84,7 +84,8 @@ class LogService
     {
         return self::log(
             Logs::ACTIVITY_TYPES['MASS_ACTIVATION'] ?? Logs::ACTION_MASS_ACTIVATION,
-            "Activation de {$updated} utilisateurs"
+            "Activation de {$updated} utilisateurs",
+            Auth::user()
         );
     }
 
@@ -93,6 +94,7 @@ class LogService
         return self::log(
             Logs::ACTIVITY_TYPES['MASS_DEACTIVATION'] ?? Logs::ACTION_MASS_DEACTIVATION,
             "Désactivation de {$updated} utilisateurs",
+            Auth::user()
         );
     }
 
@@ -136,7 +138,8 @@ class LogService
     {
         return self::log(
             Logs::ACTIVITY_TYPES['LOGIN_FAILURE'] ?? Logs::ACTION_LOGIN_FAILURE,
-            "Échec de connexion pour: {$email}" . ($reason ? " - Raison: {$reason}" : "")
+            "Échec de connexion pour: {$email}" . ($reason ? " - Raison: {$reason}" : ""),
+            Auth::user()
         );
     }
 
@@ -154,9 +157,21 @@ class LogService
 
     public static function logTrainingAssignmentGroup($users, $trainings, $assignedBy = null)
     {
+        $trainingNames = $trainings->pluck('name')->implode(', ');
+        $trainingCount = $trainings->count();
+        if ($users instanceof User) {
+            $userCount = 1;
+        } else {
+            $userCount = $users->count();
+        }
+        
+        $message = $trainingCount > 1 
+            ? "Assignation de {$trainingCount} formations ({$trainingNames}) à {$userCount} utilisateurs"
+            : "Assignation de la formation '{$trainingNames}' à {$userCount} utilisateurs";
+            
         return self::log(
             Logs::ACTIVITY_TYPES['GROUP_ASSIGNMENT'] ?? Logs::ACTION_GROUP_ASSIGNMENT,
-            "Assignation de formation '{$trainings->name}' à {$users->count()} utilisateurs",
+            $message,
             $assignedBy
         );
     }
@@ -202,6 +217,15 @@ class LogService
         return self::log(
             Logs::ACTIVITY_TYPES['TRAINING_GROUP_MODIFICATION'] ?? Logs::ACTION_TRAINING_GROUP_MODIFICATION,
             "Modification du groupe de formation '{$training_group->name}'",
+            $modifiedBy
+        );
+    }
+
+    public static function logJobTrainingModification($job_training, $modifiedBy = null)
+    {
+        return self::log(
+            Logs::ACTIVITY_TYPES['TRAINING_GROUP_MODIFICATION'] ?? Logs::ACTION_TRAINING_GROUP_MODIFICATION,
+            "Modification de l'itinéraire par poste '{$job_training->name}'",
             $modifiedBy
         );
     }

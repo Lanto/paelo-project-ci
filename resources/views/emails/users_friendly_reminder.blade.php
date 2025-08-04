@@ -2,8 +2,8 @@
 
 @section('content')
 <div class="header">
-    <h1>{{__("mail_training.rappel_acces_application", [], 'fr')}}</h1>
-    <h1>{{__("mail_training.rappel_acces_application", [], 'en')}}</h1>
+    <h1>{{__("mail_training.rappel_acces_application_title", [], 'fr')}}</h1>
+    <h1>{{__("mail_training.rappel_acces_application_title", [], 'en')}}</h1>
 </div>
 
 <div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">

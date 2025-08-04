@@ -31,9 +31,9 @@
                     <div class="row mb-3">
                         <div class="col-md-3">
                             @if (in_array(Auth::user()->role_user->role->id, array(1, 5)))
-                                <a href="{{ route('training-library_video.list', [$locale, $category->id]) }}" class="btn btn-primary w-100">
-                                    {{ __("other.addelement") }}
-                                </a>
+                            <a href="{{ route('training-library_video.list', [$locale, $category->id]) }}" class="btn btn-primary w-100">
+                                {{ __("videolibrary.addelement") }}
+                            </a>
                             @endif
 
                         </div>
@@ -49,7 +49,7 @@
                             <div class="col-md-3">
                                 <label class="form-label" for="department">{{ __("users.department") }}</label>
                                 <select class="form-select" id="department" name="department">
-                                    <option value="">{{ __("other.select") }}</option>
+                                    <option value="">{{ __("videolibrary.select") }}</option>
                                     @foreach ($departments as $dept)
                                     <option value="{{ $dept->id }}" {{ request('department') == $dept->id ? 'selected' : '' }}>{{ $dept->name }}</option>
                                     @endforeach
@@ -59,7 +59,7 @@
                             <div class="col-md-3">
                                 <label class="form-label" for="job">{{ __("users.job") }}</label>
                                 <select class="form-select" id="job" name="job">
-                                    <option value="">{{ __("other.select") }}</option>
+                                    <option value="">{{ __("videolibrary.select") }}</option>
                                     @foreach ($jobs as $job)
                                     <option value="{{ $job->id }}" {{ request('job') == $job->id ? 'selected' : '' }}>{{ $job->name }}</option>
                                     @endforeach
@@ -74,26 +74,21 @@
 
                         <div class="row mb-3">
                             <div class="col-md-2">
-                                <button class="btn btn-success w-100" type="submit">{{ __("other.recherche") }}</button>
+                                <button class="btn btn-success w-100" type="submit">{{ __("videolibrary.recherche") }}</button>
                             </div>
                             <div class="col-md-2">
-                                <a href="{{ route('training-library_video.index', ['locale' => app()->getLocale(), 'category_id' => $category->id]) }}" class="btn btn-secondary w-100">{{ __("other.initialise") }}</a>
+                                <a href="{{ route('training-library_video.index', ['locale' => app()->getLocale(), 'category_id' => $category->id]) }}" class="btn btn-secondary w-100">{{ __("users.reset_filters") }}</a>
                             </div>
                             <div class="col-md-2">
-                                <a href="{{ route('training-library_video_history.list', ['locale' => app()->getLocale()],11) }}" class="btn btn-warning w-100">{{ __("other.historique") }}</a>
+                                <a href="{{ route('training-library_video_history.list', ['locale' => app()->getLocale()],11) }}" class="btn btn-warning w-100">{{ __("videolibrary.historique") }}</a>
                             </div>
                             <div class="col-md-3">
-                                <button class="btn btn-warning w-100">{{ __("other.historiqueOthercompanies") }}</button>
+                                <button class="btn btn-warning w-100">{{ __("videolibrary.historiqueOthercompanies") }}</button>
                             </div>
                         </div>
 
                 </div>
                 </form>
-
-
-
-
-
             </div>
 
             <div class="card">
@@ -122,7 +117,7 @@
                                             data-bs-target="#modal-dialog-category-tutorial-video"
                                             data-video="{{ $libraryVideos->filename ? asset($libraryVideos->filename) : $libraryVideos->url }}"
                                             data-library-video-id="{{ $libraryVideos->id }}">
-                                            {{ __('other.view') }}
+                                            {{ __('videolibrary.view') }}
                                         </a>
                                     </div>
                                 </div>

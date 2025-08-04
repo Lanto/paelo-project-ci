@@ -7,6 +7,7 @@ return [
     'list_documents' => 'List of General Documents',
     'list_establishments' => 'List of Establishments',
     'list_approved_documents' => 'List of Approved Documents',
+     "approved_documents" =>"List of approved general documents ",
 
     // Index
     'create_document' => 'Create Document',

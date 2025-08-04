@@ -124,7 +124,7 @@
         <div class="modal-content">
             <div class="modal-header bg-info">
                 <h5 class="modal-title white" id="createLocationModalLabel">
-                    {{ __('other.create') }} {{ __('users.competency') }}
+                    {{ __('menus.create_competency') }}
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -132,11 +132,11 @@
                 <form action="{{ route('competencycardrequests.store',app()->getLocale()) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="mb-3">
-                        <label for="competency_name" class="form-label">Competency Name</label>
+                        <label for="competency_name" class="form-label">{{ __('other.name') }} {{ __('users.competency') }}</label>
                         <input type="text" name="competency_name" class="form-control" required>
                     </div>
                     <div class="mb-3">
-                        <label for="training_service" class="form-label">Training Service</label>
+                        <label for="training_service" class="form-label">{{ __('users.training_service') }}</label>
                         <input type="text" name="training_service" class="form-control" required>
                     </div>
                     <div class="mb-3">

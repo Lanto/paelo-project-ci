@@ -41,7 +41,7 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>{{ __('other.name') }} {{ __('users.service') }}</th>
+                            <th>{{ __('users.service_name') }}</th>
                             <th>{{ __('users.competency') }}</th>
                             <th>{{ __('other.action') }}</th>
                         </tr>
@@ -51,7 +51,7 @@
                         <tr>
                             <td>{{ $location->id }}</td>
                             <td>{{ $location->name }}</td>
-                            <td>{{ $location->competencies->name }}</td>
+                            <td>{{ $location->competencies ? $location->competencies->name : 'No Competency' }}</td>
                             <td>
                                 <div class="btn-location" role="group" aria-label="Service Actions">
                                     @if($location->curriculum)
@@ -99,7 +99,7 @@
                         <tr>
                             <th>#</th>
                             <th>{{ __('users.company') }}</th>
-                            <th>{{ __('other.name') }} {{ __('users.service') }}</th>
+                            <th>{{ __('users.service_name') }}</th>
                             <th>{{ __('users.competency') }}</th>
                         </tr>
                     </thead>
@@ -126,7 +126,7 @@
         <div class="modal-content">
             <div class="modal-header bg-warning">
                 <h5 class="modal-title white" id="editLocationModalLabel-{{ $location->id }}">
-                    {{ __('other.update') }} {{ __('users.service') }}
+                    {{ __('users.update_service') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>

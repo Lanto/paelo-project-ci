@@ -74,27 +74,23 @@ class AuthenticatedSessionController extends Controller
         $user = $request->user();
 
         // Vérification du premier login
-
-        // Vérification du premier login
         if ($user->first_login == 1 && 0) {
-            // Générer un token de réinitialisation
             $user->password_reset_token = Str::random(60);
             $user->save();
 
             try {
-                // Envoi du mail de réinitialisation
                 Mail::to($user->email)->send(new PasswordResetMail($user));
             } catch (Exception $e) {
             }
-            /*
-            // Déconnexion de l'utilisateur
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
 
-            // Message d'information
-            return redirect()->route('login', ['locale' => app()->getLocale()])
-                ->with('status', __("auth.first_login_message"));*/
+            /*
+        Auth::logout();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login', ['locale' => app()->getLocale()])
+            ->with('status', __("auth.first_login_message"));
+        */
         }
 
         $request->session()->regenerate();
@@ -104,16 +100,31 @@ class AuthenticatedSessionController extends Controller
             'last_login_ip' => $request->getClientIp()
         ]);
 
-        // App::setlocale(Auth::user()->lang);
+        // Mapping des langues (code ou ID)
+        $langMap = [
+            '1' => 'fr',
+            '2' => 'en',
+            '3' => 'pt',
+            'fr' => 'fr',
+            'en' => 'en',
+            'pt' => 'pt',
+        ];
 
-        // Logger la connexion réussie
+        // Appliquer la langue de l'utilisateur
+        $locale = $langMap[$user->lang] ?? 'fr'; // Valeur par défaut : fr
+        App::setLocale($locale);
+
+        // Logger la connexion
         LogService::logLogin($user);
 
+        // Rediriger en fonction du rôle
         if ($user->supervisor == 'Administrator') {
-            return redirect(route('admin.dashboard', ['locale' => App::currentLocale()]));
+            return redirect(route('admin.dashboard', ['locale' => $user->lang]));
         }
-        return redirect()->intended(route('admin.dashboard', ['locale' => App::currentLocale()], absolute: false));
+
+        return redirect()->intended(route('admin.dashboard', ['locale' => $user->lang], absolute: false));
     }
+
 
     /**
      * Destroy an authenticated session.
@@ -127,6 +138,15 @@ class AuthenticatedSessionController extends Controller
             $request->session()->forget('original_user_id');
             return redirect()->route('admin.dashboard', ['locale' => App::currentLocale()]);
         }
+        
+        // Logger la déconnexion de l'utilisateur
+        if (Auth::check()) {
+            $user = Auth::user();
+            if ($user instanceof \App\Models\User) {
+                LogService::logLogout($user);
+            }
+        }
+        
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

@@ -382,6 +382,8 @@ class UserTrainingController extends Controller
                 }
             }
 
+            LogService::logTrainingAssignmentGroup($user, $trainings);
+
             dispatch(new GroupTrainingEmailJob('new_training', $user, $type));
         }
         else
@@ -1704,54 +1706,48 @@ class UserTrainingController extends Controller
             return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_valid_trainings_selected'));
         }
 
-        $assigned_count = 0;
-        $skipped_count = 0;
+        $success_count = 0;
+        $error_count = 0;
 
         foreach ($users as $user) {
             foreach ($trainings as $training) {
                 // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
                 $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
                     ->where('training_id', $training->id)
+                    ->where('priority', 2)
                     ->where('completed', 0)
                     ->first();
 
                 if ($existing_assignment) {
-                    $skipped_count++;
+                    $error_count++;
                     continue;
                 }
 
-                try {
-                    // Récupérer le formateur par défaut
-                    $trainer = Trainer::where('company_id', $this->company->id)
-                        ->where('lname', $training->platform->type)
-                        ->first();
+                $queue = new UserTrainingQueue();
+                $queue->user_id = $user->id;
+                $queue->category_id = $training->category_id;
+                $queue->training_id = $training->id;
+                $queue->date_start = $start_date;
+                $queue->date_due = $end_date;
+                $queue->training_group_id = 0;
+                $queue->job_training_group_id = 0;
+                $queue->company_id = $this->company->id;
+                $queue->priority = 2;
+                $queue->completed = 0;
+                $queue->save();
 
-                    // Créer l'assignation
-                    $user_training_queue = new UserTrainingQueue();
-                    $user_training_queue->user_id = $user->id;
-                    $user_training_queue->training_id = $training->id;
-                    $user_training_queue->start_date = $start_date;
-                    $user_training_queue->end_date = $end_date;
-                    $user_training_queue->trainer_id = $trainer->id;
-                    $user_training_queue->save();
-
-                    $assigned_count++;
-
-                    // Envoyer un email de notification si configuré
-                    if (config('app.send_training_emails', true)) {
-                        dispatch(new GroupTrainingEmailJob('new_training', $user, 'group'));
-                    }
-
-                } catch (\Exception $e) {
-                    $skipped_count++;
-                    \Log::error('Erreur lors de l\'assignation de formation en groupe: ' . $e->getMessage());
-                }
+                $success_count++;
             }
         }
 
+        // Logger l'affectation de formations au groupe
+        if ($success_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+        }
+
         $message = __('app.trainings_queued_message_info', [
-            'assigned' => $assigned_count,
-            'skipped' => $skipped_count,
+            'assigned' => $success_count,
+            'skipped' => $error_count,
             'group' => $group->name
         ]);
 
@@ -2780,6 +2776,9 @@ class UserTrainingController extends Controller
                 }
             }
         }
+        if ($assigned_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+        }
 
         \Log::info('Fin assignation par filtres', [
             'assigned_count' => $assigned_count,
@@ -3220,6 +3219,9 @@ class UserTrainingController extends Controller
             }
 
             DB::commit();
+            if ($assigned_count > 0) {
+                LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+            }
 
             $message = __('app.trainings_queued_message', [
                 'assigned' => $assigned_count,
@@ -3418,6 +3420,10 @@ class UserTrainingController extends Controller
         }
 
         $filters_summary = implode(', ', $filters_text);
+
+        if ($assigned_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+        }
 
         $message = __('app.trainings_queued_message', [
             'assigned' => $assigned_count,
@@ -3629,6 +3635,9 @@ class UserTrainingController extends Controller
                 $success_count++;
             }
         }
+        if ($success_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+        }
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.queued_message', [
             'assigned' => $success_count,
@@ -3754,6 +3763,10 @@ class UserTrainingController extends Controller
                     $error_count++;
                 }
             }
+        }
+
+        if ($success_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.queued_message', [

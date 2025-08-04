@@ -38,7 +38,7 @@ class AssignGroupTrainingEmail extends Mailable
                 $subject = 'PAELO - Nouveau groupe de formation / New group training';
                 break;
             case 'job_itinerary':
-                $subject = 'PAELO - Nouveau parcours de formation / New job itinerary';
+                $subject = 'PAELO - Nouveau itinéraire par poste / New job itinerary';
                 break;
             case 'department':
                 $subject = 'PAELO - Nouveau département de formation / New department training';

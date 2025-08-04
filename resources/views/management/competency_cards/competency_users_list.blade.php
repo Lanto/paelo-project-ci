@@ -21,8 +21,7 @@
                             <i class="fas fa-arrow-left"></i> {{ __("app.back") }}
                         </a>
                         <a class="btn btn-success" href="{{ route('competencyuser.create', ['locale' => app()->getLocale()]) }}">
-                            <i class="fas fa-plus"></i> {{ __('other.create') }} {{ __('users.competency') }} {{ __('users.users') }}
-                        </a>
+                            <i class="fas fa-plus"></i> {{ __('users.create_competency_one_user') }}                        </a>
                         @if(auth()->user()->role_user->role_id != 6)
                             <a class="btn btn-secondary" href="{{ route('competencyuser.export', ['locale' => app()->getLocale()]) }}">
                                 <i class="fas fa-file-excel"></i> {{ __('other.export') }}
@@ -48,7 +47,7 @@
                         <tr>
                             <th class="col-1">#</th>
                             <th class="col-2">{{ __('users.users') }}</th>
-                            <th class="col-2">{{ __('other.name') }} {{ __('users.service') }}</th>
+                            <th class="col-2">{{ __('users.service_name') }}</th>
                             <th class="col-2">{{ __('users.competency') }}</th>
                             <th class="col-1">{{ __('users.Date_of_issue') }}</th>
                             <th class="col-1">{{ __('users.Validity_in_years') }}</th>
@@ -158,7 +157,7 @@
         <div class="modal-content">
             <div class="modal-header d-flex align-items-center">
                 <h5 class="modal-medium white" id="editLocationModalLabel-{{ $location->id }}">
-                    {{ __('other.update') }} {{ __('users.service') }}
+                    {{ __('users.update_service') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -168,7 +167,7 @@
                     <div class="page-title mb-4">
                         <div class="row align-items-center">
                             <div class="col-12 col-md-6">
-                                <h3>{{ __('other.update') }} {{ __('users.competency') }} {{ __('users.users') }}</h3>
+                                <h3>{{ __('users.update_service') }}</h3>
                             </div>
                         </div>
                     </div>

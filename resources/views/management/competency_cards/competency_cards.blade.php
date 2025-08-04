@@ -21,7 +21,6 @@
                         <div class="d-flex align-items-center justify-content-between">
                             <h6 class="mb-1 fw-semibold" href="">{{ __('users.list_of_all_competency') }}</h6>
                         </div>
-                        <span class="d-block text-truncate text-truncate fs-11 text-body-color">Just see the my new admin!</span>
                     </div>
                 </a>
                 <a href="{{ route('competencyservice.list', app()->getLocale()) }}" class="p-3 pe-0 border-bottom d-flex align-items-center dropdown-item gap-3">

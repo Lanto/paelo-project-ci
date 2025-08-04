@@ -1,5 +1,5 @@
 @extends('layouts.app-bo')
-@section('title', __('app.create_new_training_demand'))
+@section('title', $presentiel ? __("calendar.register_participant") : __('app.create_new_training_demand'))
 @section('content')
 
 <div class="main-content container-fluid">
@@ -10,20 +10,32 @@
                     <div class="mb-4 mb-md-0">
                         <h4 class="card-title">
                             <iconify-icon icon="solar:book-bookmark-minimalistic-outline"></iconify-icon>
+                            @if ($presentiel)
+                            {{ __("calendar.register_participant") }}
+                            @else
                             {{ __("app.create_new_training_demand") }}
+                            @endif
                         </h4>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('training-demand.list', $locale) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                        @if ($presentiel)
+                        <a href="{{ route('admin.calendar', $locale) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
                         </a>
+                        @else 
+                            <a href="{{ route('training-demand.list', $locale) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-arrow-back-up fs-4"></i>
+                                {{ __("app.back") }}
+                            </a>
+                        @endif
                     </div>
                 </div>
                 <br />
                 <form action="{{ route('training-demand.store', $locale) }}" method="POST" enctype="multipart/form-data" onsubmit="return validation()" class="needs-validation" novalidate>
                     @csrf
                     <input type="hidden" name="id" value="{{ isset($training_demand) ? $training_demand->id : '' }}" />
+                    @if ($presentiel)<input type="hidden" name="presentiel_id" value="{{ $presentiel ? $presentiel->id : '' }}" />@endif
                     <div class="row">
                         <div class="col-md-4">
                             <div class="form-floating mb-3 select2-auto-height">
@@ -71,7 +83,7 @@
                     </div>
                     <div class="row">
                         <div class="col-md-6">
-                            <div class="form-floating mb-3">
+                            <div class="form-floating mb-3" id="div_platform_id">
                                 <select class="form-select" id="platform_id" name="platform_id" aria-label="{{ __('app.platform') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($platforms as $platform)
@@ -82,7 +94,7 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <div class="form-floating mb-3">
+                            <div class="form-floating mb-3" id="div_category_id">
                                 <select class="form-select" id="category_id" name="category_id" aria-label="{{ __('app.training_category') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($categories as $category)
@@ -100,7 +112,7 @@
                                 <select class="form-select select2" id="training_ids" name="training_ids[]" aria-label="{{ __('app.training_name') }}" multiple="multiple">
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($trainings as $training)
-                                    <option value="{{ $training->id }}">{{ $training->name }} [{{ $training->prefix }}]</option>
+                                    <option value="{{ $training->id }}">{{ $training->name }} @if (isset($training->prefix) && $training->prefix) [{{ $training->prefix }}] @endif</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -137,7 +149,9 @@
                                 <label for="level3">{!! __('app.skip_2nd_level_and_directly_send_to_3rd_level_approval') !!}</label>
                                 <select class="form-select select2" id="level3" name="level3[]" aria-label="{{ __('app.skip_2nd_level_and_directly_send_to_3rd_level_approval') }}" multiple="multiple">
                                     @foreach ($users_level3 as $user)
-                                    <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->uid }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
+                                    <option value="{{ $user->id }}" @if ($training_demand_level3 && $user->id == $training_demand_level3->user_id) selected @endif>
+                                        {{ $user->lname }}, {{ $user->fname }} [{{ $user->uid }}] @if ($user->nas) [{{ $user->nas }}] @endif
+                                    </option>
                                     @endforeach
                                 </select>
                             </div>
@@ -157,13 +171,13 @@
                         </div>
                         <div class="col-md-6">
                             <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="location_id" name="location_id" aria-label="{{ __('app.training_location') }}">
+                                <select class="form-select select2" id="training_location_id" name="training_location_id" aria-label="{{ __('app.training_location') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
-                                    @foreach ($locations as $location)
-                                    <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                    @foreach ($training_locations as $training_location)
+                                    <option value="{{ $training_location->id }}">{{ $training_location->name }}</option>
                                     @endforeach
                                 </select>
-                                <label for="location_id">{{ __('app.training_location') }}</label>
+                                <label for="training_location_id">{{ __('app.training_location') }}</label>
                             </div>
                         </div>
                     </div>
@@ -226,6 +240,35 @@
         $("#platform_id, #category_id").change(function() {
             set_training_list();
         });
+        $("#platform_id").change(function() {
+            var platform_id = $(this).val();
+            if (platform_id == 1) {
+                $("#div_category_id").show();
+            } else {
+                $("#category_id").val("");
+                $("#div_category_id").hide();
+            }
+        });
+
+        $("#level2").change(function(){
+            let count = $(this).val() ? $(this).val().length : 0;
+            if (count) {
+                $("#level3").val(null).trigger('change');
+                $("#level3").attr("disabled", true);
+            } else {
+                $("#level3").removeAttr("disabled");
+            }
+        });
+
+        $("#level3").change(function(){
+            let count = $(this).val() ? $(this).val().length : 0;
+            if (count) {
+                $("#level2").val(null).trigger('change');
+                $("#level2").attr("disabled", true);
+            } else {
+                $("#level2").removeAttr("disabled");
+            }
+        });
     });
 
     function validation() {
@@ -233,6 +276,7 @@
         var valid = true;
         if (user_ids.length) {
             $('#error-user_ids').hide();
+            $("#start_date, #platform_id, #category_id, #training_ids, #level2, #training_location_id").removeAttr("disabled");
         } else {
             $('#error-user_ids').show();
             valid = false;
@@ -281,4 +325,35 @@
         });
     }
 </script>
+
+@if ($presentiel)
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("#start_date").attr("disabled", true);
+        $("#start_date").val("{{ $presentiel->start_date }}");
+
+        $("#platform_id").attr("disabled", true);
+        $("#platform_id").val("{{ $training_p->platform_id }}").trigger('change');
+
+        $("#category_id").attr("disabled", true);
+        $("#category_id").val("{{ $training_p->category_id }}").trigger('change');
+
+        setTimeout(function(){
+            $("#training_ids").attr("disabled", true);
+            $("#training_ids").val(["{{ $training_p->id }}"]).trigger('change');
+        }, 1000);
+
+        $("#level2").attr("disabled", true);
+
+        $("#training_location_id").attr("disabled", true);
+    });
+</script>
+@endif
+@if ($training_demand_level2)
+<script type="text/javascript">
+    $(document).ready(function() {
+        $("#level2").attr("disabled", true);
+    });
+</script>
+@endif
 @endsection
