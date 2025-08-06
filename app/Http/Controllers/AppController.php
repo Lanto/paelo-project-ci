@@ -6,6 +6,7 @@ use App\Services\LogService;
 use DateTime;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use stdClass;
 
@@ -158,6 +159,8 @@ class AppController extends Controller
                     $user_training->cert_assigner = $user_id;
                     $user_training->cert_date = $date;
                 }
+
+                $user_training = AppController::set_result_trainer($user_training);
             }
             else
             {
@@ -267,5 +270,27 @@ class AppController extends Controller
         }
 
         return $refresh_date;
+    }
+
+    /**
+     * set_result_trainer
+     */
+    public static function set_result_trainer($user_training)
+    {
+        $user = $user_training->user;
+        
+        if (in_array($user->role_user->role_id, [1, 2, 5]))
+        {
+            if ($user_training->attestation)
+            {
+                $user_training->attestation = 1;
+            }
+            if ($user_training->certification)
+            {
+                $user_training->certification = 1;
+            }
+        }
+
+        return $user_training;
     }
 }

@@ -15,9 +15,11 @@ class AssignedTraining extends Model
     protected $fillable = [
         'platform_id',
         'category_id',
+        'mygroup_id',
         'training_id',
         'type',
         'user_id',
+        'trainer_id',
         'start_date',
         'due_date',
         'cert_date',

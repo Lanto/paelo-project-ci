@@ -90,7 +90,7 @@
                             <div class="card-header text-bg-{{ $user_training->is_completed ? 'success' : ($user_training->track_record_duration_second ? 'warning' : 'danger') }}">
                                 <h4 class="mb-0 text-white card-title">{{ $user_training->training->name }}</h4>
                             </div>
-                            @if (!in_array($user_training->training->category->id, array(2)))
+                            @if (!in_array($user_training->training->category->id, array(0/*2*/)))
                             <div class="h-200px">
                                 @if ($image_name)
                                 <img class="card-img-top img-responsive w-100 h-200px" src="{{ Storage::url($image_path) }}" alt="{{ $image_name }}">

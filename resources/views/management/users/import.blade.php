@@ -205,7 +205,7 @@
             </div>
         @endif --}}
         <div class="page-title text-center">
-            <h3>{{ __('users.import_from_excel') }}</h3>
+            <h3>{{ __('users.import_user') }}</h3>
         </div>
 
         <div class="col-md-12 col-lg-12 d-flex align-items-stretch">
@@ -220,9 +220,8 @@
 
                             <div class="row" style="margin-bottom: 10px;">
                                 <div class="col-lg-12">
-                                    <h1>Upload Users file</h1>
-                                    <h3>Select the fields that are included in the file, and write the corresponding
-                                        columns.</h3>
+                                    <h1>{{ __('users.uploid_users') }}</h1>
+                                    <h3>{{ __('users.select_field') }}</h3>
                                 </div>
                             </div>
 
@@ -404,7 +403,7 @@
                             <div class="row" style="margin-top:25px;">
                                 <div class="col-md-3"></div>
                                 <div class="col-md-6 text-center">
-                                    <h3>File Upload</h3>
+                                    <h3>{{ __('users.upload') }}</h3>
                                     <input type="file"
                                         accept=".csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel"
                                         name="users_file" id="users_file" class="form-control"
@@ -425,7 +424,7 @@
                             <div class="row" style="margin-top: 20px;">
                                 <div class="col-lg-12 text-center">
                                     <button type="submit" class="btn btn-primary btn-lg" id="submit_btn"
-                                        disabled>Import</button>
+                                        disabled>{{ __('app.submit') }}</button>
                                 </div>
                             </div>
                         </form>

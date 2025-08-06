@@ -157,7 +157,7 @@
                         @if (!$is_assign)
                         <td>{{ $user_training->training->equipement->name }}</td>
                         @endif
-                        <td>{{ $user_training->training->duration }}</td>
+                        <td>{{ App\Helper\Times::sec_to_time_full($user_training->duration()) }}</td>
                         <td>{{ $user_training->refresh_date ? $user_training->refresh_date : '-' }}</td>
                         @if ($category_id == 1)
                         <td>{{ 0 }}</td>

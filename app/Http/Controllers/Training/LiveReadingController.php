@@ -407,20 +407,38 @@ class LiveReadingController extends Controller
                     continue;
                 }
 
-                $user_training = UserTraining::where('user_id', $user->id)
+                $user_trainings = UserTraining::where('user_id', $user->id)
                                             ->where('training_id', $training->id)
                                             ->orderBy('assigned_date', 'desc')
-                                            ->first();
-                if (!$user_training)
+                                            ->get();
+                if (!count($user_trainings))
                 {
                     list($user_training, $assigned_training) = $userTrainingController->store_template($training, $user, $start_date, $end_date, $trainer);
                 }
                 else
                 {
-                    $assigned_training = AssignedTraining::where('user_training_id', $user_training->id)->first();
-                    if ($assigned_training->status == 'Completed' || $assigned_training->completed == 1)
+                    $is_completed = true;
+                    $exist_user_training = false;
+                    $exist_assigned_training = false;
+                    foreach ($user_trainings as $user_training)
+                    {
+                        $assigned_training = AssignedTraining::where('user_training_id', $user_training->id)->first();
+                        if ($assigned_training->status != 'Completed' && $assigned_training->completed != 1)
+                        {
+                            $is_completed = false;
+                            $exist_user_training = $user_training;
+                            $exist_assigned_training = $assigned_training;
+                            break;
+                        }
+                    }
+                    
+                    if ($is_completed)
                     {
                         list($user_training, $assigned_training) = $userTrainingController->store_template($training, $user, $start_date, $end_date, $trainer);
+                    }
+                    else 
+                    {
+                        list($user_training, $assigned_training) = [$exist_user_training, $exist_assigned_training];
                     }
                     $reassign = true;
                 }
@@ -466,9 +484,13 @@ class LiveReadingController extends Controller
                 $live_reading->completed = 1;
                 $live_reading->save();
             }
-        }
 
-        return redirect()->route('training.live-reading.index', [$locale])->with('success_stay', __('message.live_reading_training_queued_assignment'));
+            return redirect()->route('training.live-reading.index', [$locale])->with('success_stay', __('message.live_reading_training_queued_assignment'));
+        }
+        else 
+        {
+            return redirect()->back()->with('error_stay', __('message.not_found'));
+        }
     }
 
     /**

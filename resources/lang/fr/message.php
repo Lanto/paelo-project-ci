@@ -97,7 +97,9 @@ return [
     "no_permission" => "Vous n'êtes pas autorisé à effectuer cette action.",
     "account_unlocked" => "Le compte de l’utilisateur a été déverrouillé avec succès.",
     "module_task_not_found" => "La formation ne comporte pas de modules et/ou de tâches",
+    "requires_theory_or_practice" => 'Vous devez au moins choisir "oui" dans la "formation théorique" ou dans la "formation pratique"',
     "confirmation_remove" => "Êtes-vous sûr de vouloir supprimer cette élément? Cette action est définitive. Toutes les données associées seront perdues de façon permanente et ne pouront pas être restaurées",
     "confirm_cancel_session_presentiel" => "Êtes-vous sûr de vouloir annuler et supprimer cette session",
     "confirm_cancel_session_presentiel_message" => "Veuillez, notez qu\'une notification va être envoyé aux participants pour leur informer cette annulation ? Si vous ne souhaitez pas les informer, veuillez plutôt utiliser l\'option suppression.",
+   
 ];

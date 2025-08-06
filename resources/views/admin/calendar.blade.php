@@ -119,7 +119,7 @@
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <a href="{{ route('presentiel.view', [$locale, '__presentiel_id__']) }}" class="btn btn-success me-2" id="register_participant">
+                <a href="#" class="btn btn-success me-2" id="register_participant">
                     <i class="ti ti-user-plus fs-4"></i>
                     {{ __("calendar.register_participant") }}
                 </a>
@@ -281,6 +281,7 @@
 
         // Active Calender
         var calendar = new FullCalendar.Calendar(calendarEl, {
+            locale: '{{ $locale }}',
             selectable: true,
             height: checkWidowWidth() ? 900 : 1052,
             initialView: checkWidowWidth() ? "listWeek" : "dayGridMonth",
@@ -316,7 +317,23 @@
                 }
             },
             eventMouseEnter: calendarMouseOver,
-            eventMouseLeave: calendarMouseOut
+            eventMouseLeave: calendarMouseOut,
+            buttonText: {
+                today: '{{ __("calendar.today") }}',
+                month: '{{ __("calendar.month") }}',
+                week: '{{ __("calendar.week") }}',
+                day: '{{ __("calendar.day") }}',
+                list: '{{ __("calendar.list") }}',
+            },
+            buttonHints: {
+                prev: '{{ __("calendar.preview") }}',
+                next: '{{ __("calendar.next") }}',
+                today: '{{ __("calendar.today_view") }}',
+                month: '{{ __("calendar.month_view") }}',
+                week: '{{ __("calendar.week_view") }}',
+                day: '{{ __("calendar.day_view") }}',
+            },
+            allDayText: '{{ __("calendar.all_day") }}',
         });
 
         // Calendar Init

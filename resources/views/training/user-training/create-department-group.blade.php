@@ -101,7 +101,7 @@
                     <div class="row mt-4">
                         <div class="col-md-6">
                             <div class="form-floating mb-3">
-                                <input type="date" class="form-control" id="start_date" name="start_date" required value="{{ date('Y-m-d') }}">
+                                <input type="date" class="form-control @error('start_date') is-invalid @enderror" id="start_date" name="start_date" value="{{ old('start_date') ? : date('Y-m-d') }}" placeholder="{{ __('app.assignment_date') }}" required />
                                 <label for="start_date">{{ __('app.assignment_date') }}</label>
                                 @error('start_date')<div class="alert alert-danger">{{ $message }}</div>@enderror
                             </div>

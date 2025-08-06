@@ -14,7 +14,7 @@
     <section class="section">
         <div class="card">
             <div class="card-header">
-                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createLocationModal">{{ __('other.create') }} {{ __('users.competency_card') }}</a>
+                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createLocationModal">{{ __('users.competency_card_request') }}</a>
             </div>
             <div class="card-body">
                 <!-- Pending Approval Cards -->
@@ -124,7 +124,7 @@
         <div class="modal-content">
             <div class="modal-header bg-info">
                 <h5 class="modal-title white" id="createLocationModalLabel">
-                    {{ __('menus.create_competency') }}
+                    {{ __('users.create_competency') }}
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -132,7 +132,7 @@
                 <form action="{{ route('competencycardrequests.store',app()->getLocale()) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="mb-3">
-                        <label for="competency_name" class="form-label">{{ __('other.name') }} {{ __('users.competency') }}</label>
+                        <label for="competency_name" class="form-label">{{ __('users.competency_name') }}</label>
                         <input type="text" name="competency_name" class="form-control" required>
                     </div>
                     <div class="mb-3">
@@ -148,7 +148,7 @@
                         
                     </div>
                     <div class="mb-3">
-                        <label for="approved_by" class="form-label">{{ __('users.approuved') }} {{ __('users.by') }}</label>
+                        <label for="approved_by" class="form-label">{{ __('users.approuved_by') }}</label>
                         <select id="approved_by" class="form-control" name="approved_by">
                             <option value="">{{ __('users.username') }}</option>
                             @foreach($users as $user)

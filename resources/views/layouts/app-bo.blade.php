@@ -178,46 +178,42 @@
         });
     </script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/5.0.0/intro.min.js"></script>
-    <script>
-        window.onload = function() {
-            // Vérifier si l'introduction a déjà été vue
-            if (!localStorage.getItem('introSeen')) {
-                // Configurer et lancer Intro.js
-                introJs().setOptions({
-                    steps: [{
-                            intro: '{{ __("menus.welcome") }} {{ __("menus.for") }} click Next'
-                        },
-                        {
-                            element: document.querySelector('#navbar'),
-                            intro: '{{ __("menus.hide_side_menu") }} '
-                        },
-                        {
-                            element: document.querySelector('#modesombre'),
-                            intro: '{{ __("menus.dark") }} '
-                        },
-                        {
-                            element: document.querySelector('#themesetup'),
-                            intro: '{{ __("menus.custom_theme") }} '
-                        },
-                        {
-                            element: document.querySelector('#tuto'),
-                            intro: '{{ __("menus.tuto") }} '
-                        },
-                    ],
-                    showProgress: true,
-                    showBullets: false
-                }).start();
+<script>
+    // Fonction pour démarrer le tutoriel
+    function startIntro() {
+        introJs().setOptions({
+            steps: [
+                { intro: '{{ __("menus.welcome") }} {{ __("menus.for") }} click Suivant' },
+                { element: document.querySelector('#navbar'), intro: '{{ __("menus.hide_side_menu") }}' },
+                { element: document.querySelector('#modesombre'), intro: '{{ __("menus.dark") }}' },
+                { element: document.querySelector('#themesetup'), intro: '{{ __("menus.custom_theme") }}' },
+                { element: document.querySelector('#tuto'), intro: '{{ __("menus.tuto") }}' },
+            ],
+            showProgress: true,
+            showBullets: false
+        }).start();
 
-                // Marquer l'introduction comme vue
-                localStorage.setItem('introSeen', 'true');
-            }
-        };
+        // Marquer comme vu
+        localStorage.setItem('introSeen', 'true');
+    }
 
-        function resetIntro() {
-            localStorage.removeItem('introSeen');
-            introJs().start();
+    // Activer le tuto uniquement si pas encore vu
+    document.addEventListener('DOMContentLoaded', function () {
+        const startBtn = document.getElementById('startTuto');
+
+        if (startBtn && !localStorage.getItem('introSeen')) {
+            startBtn.addEventListener('click', function () {
+                startIntro();
+            });
         }
-    </script>
+    });
+
+    // Optionnel : fonction pour réinitialiser le tuto
+    function resetIntro() {
+        localStorage.removeItem('introSeen');
+        introJs().start();
+    }
+</script>
     <script src="{{ url('assets/libs/apexcharts/dist/apexcharts.min.js') }}"></script>
     <!--
     <script src="{{ url('assets/js/dashboards/dashboard3.js') }}"></script>
