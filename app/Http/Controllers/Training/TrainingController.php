@@ -311,6 +311,7 @@ class TrainingController extends Controller
             $data['paid'] = intval($data['paid'] ?? '0');
             $data['self_assign'] = intval($data['self_assign'] ?? '0');
             $data['contractor_assign'] = intval($data['contractor_assign'] ?? '0');
+            $data['is_immutable'] = intval($data['is_immutable'] ?? '0');
             $data['notification'] = intval($data['notification'] ?? '0');
             if ($data['disable'] != $training->disable)
             {
@@ -329,6 +330,14 @@ class TrainingController extends Controller
         }
         else
         {
+            // Traitement des champs checkbox pour la création
+            $data['randomize'] = intval($data['randomize'] ?? '0');
+            $data['disable'] = intval($data['disable'] ?? '0');
+            $data['paid'] = intval($data['paid'] ?? '0');
+            $data['self_assign'] = intval($data['self_assign'] ?? '0');
+            $data['contractor_assign'] = intval($data['contractor_assign'] ?? '0');
+            $data['is_immutable'] = intval($data['is_immutable'] ?? '0');
+            
             $training = Training::create($data);
             $category_id = $request->category_id;
             if ($category_id == 2 && $training)
@@ -1147,6 +1156,10 @@ class TrainingController extends Controller
             $training->setContractorAssign($training_data['contractor_assign']);
         }
 
+        if(array_key_exists('is_immutable', $training_data)){
+            $training->is_immutable = intval($training_data['is_immutable']);
+        }
+
         if(array_key_exists('form_id', $training_data)){
             $training->setForm($training_data['form_id']);
         }
@@ -1249,6 +1262,10 @@ class TrainingController extends Controller
 
         if(array_key_exists('contractor_assign', $training_data)){
             $training->setContractorAssign($training_data['contractor_assign']);
+        }
+
+        if(array_key_exists('is_immutable', $training_data)){
+            $training->is_immutable = intval($training_data['is_immutable']);
         }
 
         if(array_key_exists('form_id', $training_data)){

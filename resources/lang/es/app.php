@@ -26,6 +26,7 @@ return [
     "legend" => "Leyenda",
     "disable_training" => "Deshabilitar formación",
     "immutable_training" => "Formación inmutable",
+    "is_immutable" => "Formación inmutable",
     "jump_to" => "Ir a",
     "all_training" => "Todas las formaciones",
     "create_training" => "Crear formación",

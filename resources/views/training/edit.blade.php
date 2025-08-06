@@ -199,7 +199,10 @@
                             </div>
                         </div>
                         <div class="col-md-4">
-
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="is_immutable" name="is_immutable" value="1" placeholder="{{ __('app.is_immutable') }}" {{ old('is_immutable') ? 'checked' : (isset($training) && $training->is_immutable ? 'checked' : '') }}>
+                                <label class="form-check-label" for="is_immutable">{{ __('app.is_immutable') }}</label>
+                            </div>
                         </div>
                         <div class="col-md-4">
                             <div class="form-check mb-3">
@@ -213,6 +216,7 @@
                                 <label class="form-check-label" for="contractor_assign">{{ __('app.can_be_assigned_by_a_contractor') }}</label>
                             </div>
                         </div>
+                      
                     </div>
                     <hr>
                     <div class="row">
