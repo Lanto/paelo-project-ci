@@ -377,7 +377,28 @@
                                 <td>{{ $user->email }}</td>
                                 <td>{{ $user->email2 }}</td>
                             @endif
-                            <td>{{ $user->lang == 1 || $user->lang == "en" ? 'English' : ($user->lang == 2 || $user->lang == "es" ? 'Espagnol' : ($user->lang == 3 || $user->lang == "fr" ? 'Francais' : ($user->lang == 4 || $user->lang == "pt" ? 'Portugais' : $user->lang))) }}</td>
+                            <td>
+                                @switch($user->lang)
+                                    @case(1)
+                                    @case('fr') 
+                                        {{ 'Français' }}
+                                        @break
+                                    @case('en')
+                                    @case(2)
+                                        {{ 'English' }}
+                                        @break
+                                    @case('pt')
+                                    @case(3)
+                                        {{ 'Portugais' }}
+                                        @break
+                                    @case(4) 
+                                    @case('es')
+                                        {{ 'Espagnol' }}
+                                        @break
+                                    @default
+                                        {{ $user->lang }}
+                                @endswitch
+                            </td>
                             @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                 <td>{{ $user->sex == 0 ? 'Male' : ($user->sex == 1 ? 'Female' : $user->sex) }}</td>
                             @endif

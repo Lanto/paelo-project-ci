@@ -105,9 +105,11 @@ class AuthenticatedSessionController extends Controller
             '1' => 'fr',
             '2' => 'en',
             '3' => 'pt',
+            '4' => 'es',
             'fr' => 'fr',
             'en' => 'en',
             'pt' => 'pt',
+            'es' => 'es',
         ];
 
         // Appliquer la langue de l'utilisateur
