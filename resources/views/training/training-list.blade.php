@@ -59,9 +59,11 @@
                         <td class="table-actions sticky-search-button">
                             @if (!$training->is_archived)
                             @if (count($training->training_logs))
+                            @if (!$training->is_immutable || $user->username == 'strainer1')
                             <a href="javascript:void(0)" class="text-info edit training-log" data-id="{{ $training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-log">
                                 <i class="ti ti-info-circle fs-5"></i>
                             </a>
+                            @endif
                             @endif
                             @if ($count_task)
                             <a href="{{ route('training.preview', [$locale, $training->id]) }}" class="text-success edit">
@@ -69,10 +71,13 @@
                             </a>
                             @endif
                             @if ($training->active == 0)
+                            @if (!$training->is_immutable || $user->username == 'strainer1')
                             <a href="{{ route('training.enable.get', ['locale' => $locale, 'training_id' => $training->id]) }}" class="text-warning edit">
                                 <i class="ti ti-player-play fs-5"></i>
                             </a>
                             @endif
+                            @endif
+                            @if (!$training->is_immutable || $user->username == 'strainer1')
                             <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-disable" onclick="open_dialig_disable(this)">
                                 <i class="ti ti-eye fs-5"></i>
                             </a>
@@ -85,10 +90,13 @@
                             <a href="#" class="text-dark view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-archive" onclick="open_dialig_archive(this)">
                                 <i class="ti ti-file-zip fs-5"></i>
                             </a>
+                            @endif
                             @else
+                            @if (!$training->is_immutable || $user->username == 'strainer1')
                             <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-unarchive" onclick="open_dialig_unarchive(this)">
                                 <i class="ti ti-file-zip fs-5"></i>
                             </a>
+                            @endif
                             @endif
                         </td>
                         <td class="table-reference">{{ $training->id }}</td>
