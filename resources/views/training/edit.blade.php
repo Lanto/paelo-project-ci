@@ -198,12 +198,14 @@
                                 <label class="form-check-label" for="self_assign">{{ __('app.can_be_self_assigned') }}</label>
                             </div>
                         </div>
+                        @if($user->username == 'strainer1')
                         <div class="col-md-4">
                             <div class="form-check mb-3">
-                                <input type="checkbox" class="form-check-input" id="is_immutable" name="is_immutable" value="1" placeholder="{{ __('app.is_immutable') }}" {{ old('is_immutable') ? 'checked' : (isset($training) && $training->is_immutable ? 'checked' : '') }}>
+                                <input type="checkbox" class="form-check-input" id="is_immutable" name="is_immutable" value="1" placeholder="{{ __('app.is_immutable') }}" onchange="this.form.submit()" {{ old('is_immutable') ? 'checked' : (isset($training) && $training->is_immutable ? 'checked' : '') }}>
                                 <label class="form-check-label" for="is_immutable">{{ __('app.is_immutable') }}</label>
                             </div>
                         </div>
+                        @endif
                         <div class="col-md-4">
                             <div class="form-check mb-3">
                                 <input type="checkbox" class="form-check-input" id="paid" name="paid" value="1" placeholder="{{ __('app.paid_training') }}" {{ old('paid') ? 'checked' : (isset($training) && $training->paid ? 'checked' : '') }}>
