@@ -20,7 +20,7 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
       </ul>
 
       <div class="d-block d-lg-none py-4 py-xl-0">
-        <img
+       <!-- <img
           src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
           alt="Logo"
           class="dark-logo " height="35px" />
@@ -28,7 +28,7 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
           src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
           alt="Logo"
           class="light-logo " height="35px" />
-        <!-- <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" height="35px" /> -->
+         <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" height="35px" /> -->
       </div>
       <ul class="navbar-nav navbar-toggler p-0 border-0">
         <li class="nav-item nav-icon-hover-bg dark rounded-circle d-flex">
@@ -62,11 +62,11 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
               </a>
             </li>
             <li class="nav-item">
-               <span class="nav-link nav-icon-hover-bg rounded-circle" data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial">
-             <!-- <a id="tuto" onclick="resetIntro()" class="nav-link nav-icon-hover-bg rounded-circle" href="#"> !-->
+               <!--<span class="nav-link nav-icon-hover-bg rounded-circle" data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial">-->
+             <a id="startTuto" onclick="resetIntro()" class="nav-link nav-icon-hover-bg rounded-circle" href="#">
                 <iconify-icon icon="solar:play-line-duotone" class="fs-6"></iconify-icon>
-              <!-- </a> -->
-              <span>
+              </a>
+              <!--<span>-->
             </li>
             @foreach ($array_icons_only as $val)
             @if (array_key_exists($val, $menus_top) && $val != 'logout')
@@ -222,7 +222,8 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
         </li>
         <li class="nav-item d-none d-xl-flex align-items-center">
           <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap nav-link">
-            <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" height="50px" style="padding-right: 30px;" />
+            <img src="{{ url('assets/images/logos/dark-logo.svg') }}" alt="Logo" height="50px" style="padding-right: 30px;" />
+            <!--
             <img
               src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
               alt="Logo"
@@ -231,7 +232,7 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
               src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
               alt="Logo"
               class="light-logo " height="50x" />
-
+            !-->
           </a>
         </li>
       </ul>
@@ -247,12 +248,13 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
           <ul class="navbar-nav flex-row mx-auto ms-lg-auto align-items-center justify-content-center">
             <li class="nav-item search-box d-none d-xl-flex align-items-center">
               <div class="nav-link">
-                <form class="app-search position-relative">
+               <!-- <form class="app-search position-relative">
                   <input type="text" class="form-control rounded-pill border-0 shadow-none" placeholder="{{ __('layouts.search_for') }}..." />
                   <a href="javascript:void(0)" class="srh-btn">
                     <iconify-icon icon="solar:magnifer-linear" class="position-absolute top-50 end-0 translate-middle-y me-2 fs-5"></iconify-icon>
                   </a>
                 </form>
+                !-->
               </div>
             </li>
             <li class="nav-item">
@@ -303,7 +305,11 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
             <li class="nav-item dropdown">
               <a class="nav-link" href="javascript:void(0)" id="drop1" aria-expanded="false">
                 <div class="d-flex align-items-center lh-base">
-                  <img src="{{ url('assets/images/profile/user-1.jpg') }}" class="rounded-circle" width="35" height="35" alt="monster-img" />
+                  {{-- @dd($user) --}}
+                  @php
+                  $user = Auth::user();
+                  @endphp
+                  <img src="{{ $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}" class="rounded-circle" width="35" height="35" alt="monster-img" />
                 </div>
               </a>
               <div class="dropdown-menu content-dd dropdown-menu-end animated flipInY" aria-labelledby="drop1">
@@ -312,17 +318,25 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
                     <h5 class="mb-0 fs-5">{{ __("menus.user_profile") }}</h5>
                   </div>
                   <div class="d-flex align-items-center py-9 mx-7 border-bottom">
-                    <img src="{{ url('assets/images/profile/user-1.jpg') }}" class="rounded-circle" width="80" height="80" alt="" />
+                    {{-- @dd($user) --}}
+                    @php
+                    $user = Auth::user();
+                    @endphp
+                    <img src="{{ $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}" class="rounded-circle" width="80" height="80" alt="" />
                     <div class="ms-3">
                       <h5 class="mb-1 fs-4">{{ Auth::user()->lname }} {{ Auth::user()->fname }}</h5>
                       <span class="mb-1 d-block">{{ optional(optional(Auth::user())->role)->name }} {{ optional(Auth::user()->work)->name }}</span>
                       <p class="mb-0 d-flex align-items-center gap-2">
                         <i class="ti ti-mail fs-4"></i> {{ Auth::user()->email }}
                       </p>
+                      <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('profile.edit', $locale)}}">
+                        <iconify-icon icon="solar:user-linear" class="fs-5 text-primary"></iconify-icon>
+                        {{ __('menus.my_profile') }}
+                      </a>
                     </div>
                   </div>
+                  @if (Auth::user()->status != 3)
                   <div class="message-body">
-
                     @foreach ($menus_top as $key => $val)
                     @if (!in_array($key, $array_icons_only))
                     <a href="{{ $val }}" class="py-8 px-7 mt-8 d-flex align-items-center">
@@ -336,8 +350,26 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
                     </a>
                     @endif
                     @endforeach
+                    <a href="{{route('users.showChangeSecurityQuestion',[$locale, 'id' => Auth::user()->id])}}" class="py-8 px-7 mt-8 d-flex align-items-center">
+                      <span class="d-flex align-items-center justify-content-center bg-info-subtle rounded p-6 fs-7 text-info">
+                        <iconify-icon icon="$menus_icon['security_question']"></iconify-icon>
+                      </span>
+                      <div class="w-75 d-inline-block v-middle ps-3">
+                        <h6 class="mb-1 fs-3 lh-base">{{ __("menus.security_question") }}</h6>
+                        <span class="fs-2 d-block text-body-secondary">{{ __("menus.user_account") }}</span>
+                      </div>
+                    </a>
+                    <a href="{{route('users.viewQr',[$locale, 'id' => Auth::user()->id])}}" class="py-8 px-7 mt-8 d-flex align-items-center">
+                      <span class="d-flex align-items-center justify-content-center bg-info-subtle rounded p-6 fs-7 text-info">
+                        <iconify-icon icon="$menus_icon['my_qr_code']"></iconify-icon>
+                      </span>
+                      <div class="w-75 d-inline-block v-middle ps-3">
+                        <h6 class="mb-1 fs-3 lh-base">{{ __("menus.my_qr_code") }}</h6>
+                        <span class="fs-2 d-block text-body-secondary">{{ __("menus.user_account") }}</span>
+                      </div>
+                    </a>
                   </div>
-
+                  @endif
                   <div class="d-grid py-4 px-7 pt-8">
                     <a href="{{ $menus_top['logout'] }}" class="btn btn-info">{{ __("menus.logout") }}</a>
                   </div>

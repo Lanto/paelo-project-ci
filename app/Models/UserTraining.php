@@ -351,4 +351,18 @@ class UserTraining extends Model
 
         return $score;
     }
+
+    /**
+     * duration
+     */
+    public function duration()
+    {
+        $duration = 0;
+        foreach ($this->track_records as $track_record)
+        {
+            $duration += $track_record->duration;
+        }
+
+        return $duration;
+    }
 }

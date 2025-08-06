@@ -18,18 +18,18 @@
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
                     <thead>
                         <tr>
-                            <th>#</th>
+                            <th style="display: none;">#</th>
                             <th>{{ __('users.place_of_birth') }} {{ __('other.name') }}</th>
-                            <th>{{ __('users.company') }}</th>
+                            <th style="display: none;">{{ __('users.company') }}</th>
                             <th>{{ __('users.actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
                         @foreach($placeofbirths as $location)
                         <tr>
-                            <td>{{ $location->id }}</td>
+                            <td style="display: none;">{{ $location->id }}</td>
                             <td>{{ $location->name }}</td>
-                            <td>{{ $location->company_id}}</td>
+                            <td style="display: none;">{{ $location->company_id}}</td>
                             <td>
                                 <div class="btn-location" role="location" aria-label="Company Actions">
                                     <a href="javascript:void(0)" class="btn icon btn-warning" title="Edit" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $location->id }}">
@@ -40,7 +40,7 @@
                                     <form action="{{ route('placeofbirth.destroy', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="POST" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn icon btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this item?');">
+                                        <button type="submit" class="btn icon btn-danger" title="Delete" onclick="return confirm('{{ __('message.confirmation_remove') }}');">
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                                 <path d="M19 5h-4.2l-.8-1H9.97l-.8 1H5v2h14V5zm-3 12H8l-.6-7.6h10.3L16 17zm-2.25-8.75c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm-3.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm6.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25z" />
                                             </svg>

@@ -610,6 +610,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-demand.list-closed');
         Route::get('/create', [TrainingDemandController::class, 'create'])
             ->name('training-demand.create');
+        Route::get('/create/{training_id}/{presentiel_id}', [TrainingDemandController::class, 'create'])
+            ->name('training-demand.create-calendar');
         Route::get('/view', [TrainingDemandController::class, 'view'])
             ->name('training-demand.view');
         Route::get('/edit', [TrainingDemandController::class, 'edit'])

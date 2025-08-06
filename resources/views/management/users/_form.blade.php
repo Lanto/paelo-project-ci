@@ -417,7 +417,7 @@
                                 <select id="authassignment-item_name" class="form-control input-lg @error('role_id') is-invalid @enderror" name="role_id" onchange="test();" aria-required="true" required>
                                     <option value="">Select ...</option>
                                     @foreach ($rols as $rol)
-                                    <option value="{{ $rol->id }}" {{ old('role_id', $isEdit ? $user->role_id : 4) == $rol->id ? 'selected' : '' }}>{{ $rol->name }}</option>
+                                    <option value="{{ $rol->id }}" {{ old('role_id', $isEdit ? $user->role_id : 4) == $rol->id ? 'selected' : '' }}>{{ __('users.'.$rol->name) }}</option>
                                     @endforeach
                                 </select>
                                 @error('role_id')

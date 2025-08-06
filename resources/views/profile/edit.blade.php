@@ -69,7 +69,7 @@
                             </div>
                         </div>
                     </div>
-                    <div class="col-lg-6 d-flex align-items-stretch">
+                  <!--  <div class="col-lg-6 d-flex align-items-stretch">
                         <div class="card w-100 border position-relative overflow-hidden">
                             <div class="card-body p-4">
                                 <section>
@@ -193,6 +193,7 @@
                         </div>
                     </div>
                 </div>
+                    -->
             </div>
         </div>
 

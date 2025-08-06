@@ -19,7 +19,7 @@
                 <a href="{{ route('users.downloadQrCode', [$locale, $id]) }}" class="btn btn-primary">
                     {{ __('app.download') }}
                 </a>
-                <a href="{{ route('admin.dashboard', $locale) }}" class="btn btn-secondary">{{ __('Back') }}</a>
+                <a href="{{ route('admin.dashboard', $locale) }}" class="btn btn-secondary">{{ __('app.back') }}</a>
                 
             </div>
         </div>

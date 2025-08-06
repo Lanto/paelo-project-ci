@@ -212,10 +212,10 @@ $randomBackground = session('background_image');
     <div class="col-lg-5">
       <div class="row">
         <div class="col-md-12">
-          <div class="card">
+          <div class="card" style="cursor: unset">
             <div class="card-body">
               <div class="brand-logo d-flex justify-content-center text-center"><br><br><br>
-                <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap logo-img">
+                
                   <img
                     src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
                     alt="Logo"
@@ -224,7 +224,7 @@ $randomBackground = session('background_image');
                     src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
                     alt="Logo"
                     class="light-logo img-fluid" />
-                </a>
+                
               </div>
 
               <br><br><br><br>

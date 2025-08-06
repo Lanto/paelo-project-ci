@@ -18,6 +18,7 @@ use App\Models\Instructor;
 use App\Models\Module;
 use App\Models\Supervisor;
 use App\Models\UserTrainingModule;
+use Illuminate\Support\Facades\Auth;
 
 class TrackRecordController extends Controller
 {
@@ -133,7 +134,7 @@ class TrackRecordController extends Controller
                     $track_record->last_stop_date = $track_record->last_stop ? date("Y-m-d", $track_record->last_stop) : '';
                 }
                 $status_modules[$module_id]['completed'] = $completed;
-                $status_modules[$module_id]['date'] = date("Y-m-d", $timestamp);
+                $status_modules[$module_id]['date'] = $timestamp ? date("Y-m-d", $timestamp) : '';
                 $status_modules[$module_id]['type'] = $track_record->module->type;
                 $status_modules[$module_id]['validated'] = $validated;
             }
@@ -1029,6 +1030,9 @@ class TrackRecordController extends Controller
         $user_training->attestation = $user_training->attestation + $attestation;
         $user_training->certification = $user_training->certification + $certification;
         $user_training->reassigned = 0;
+
+        $user_training = AppController::set_result_trainer($user_training);
+        
         $user_training->save();
     }
 

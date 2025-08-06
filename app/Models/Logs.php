@@ -5,6 +5,8 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Facades\App;
+
 
 class Logs extends Model
 {
@@ -52,6 +54,40 @@ class Logs extends Model
     /**
      * Activity types constants
      */
+  public static function getActivityTypes(): array
+    {
+        return [
+            self::ACTION_USER_ACTIVATION              => __('users.user_activation'),
+            self::ACTION_MASS_ACTIVATION              => __('users.bulk_activation'),
+            self::ACTION_TRAINING_ASSIGNMENT          => __('users.assign_training'),
+            self::ACTION_GROUP_ASSIGNMENT             => __('users.assign_group'),
+            self::ACTION_USER_CREATION                => __('users.user_creation'),
+            self::ACTION_TRAINING_CREATION            => __('users.training_creation'),
+            self::ACTION_USER_DEACTIVATION            => __('users.user_deactivation'),
+            self::ACTION_MASS_DEACTIVATION            => __('users.bulk_deactivation'),
+            self::ACTION_ATTESTATION_GRANTED          => __('users.issue_attestation'),
+            self::ACTION_CERTIFICATION_GRANTED        => __('users.issue_certification'),
+            self::ACTION_LOGIN_FAILURE                => __('users.login_failure'),
+            self::ACTION_USER_MODIFICATION            => __('users.user_update'),
+            self::ACTION_TRAINING_MODIFICATION        => __('users.training_update'),
+            self::ACTION_ASSIGNMENT_DATE_MODIFICATION => __('users.assignment_date_update'),
+            self::ACTION_DUE_DATE_MODIFICATION        => __('users.due_date_update'),
+            self::ACTION_USER_ROLE_MODIFICATION       => __('users.user_role_update'),
+            self::ACTION_TRAINING_GROUP_MODIFICATION  => __('users.training_group_update'),
+            self::ACTION_PASSWORD_RESET               => __('users.password_reset'),
+            self::ACTION_LOGIN                        => __('users.login'),
+            self::ACTION_USER_DELETION                => __('users.user_deletion'),
+            self::ACTION_TRAINING_DELETION            => __('users.training_deletion'),
+            self::ACTION_ATTESTATION_DELETION         => __('users.attestation_deletion'),
+            self::ACTION_CERTIFICATION_DELETION       => __('users.certification_deletion'),
+            self::ACTION_USER_TRAINING_DELETION       => __('users.user_training_deletion'),
+            self::ACTION_VIDEO_LIBRARY_DELETION       => __('users.videotheque_deletion'),
+            self::ACTION_LOGOUT                       => __('users.logout'),
+            self::ACTION_ACCOUNT_BLOCKED              => __('users.account_blocked'),
+            self::ACTION_ACCOUNT_UNLOCKED             => __('users.account_unblocked'),
+        ];
+    }
+
     const ACTIVITY_TYPES = [
         1 => 'Activation d\'utilisateur',
         2 => 'Activation en masse',
@@ -164,8 +200,12 @@ class Logs extends Model
     /**
      * Get the activity type as text.
      */
-    public function getActivityTypeTextAttribute()
+    public function getActivityTypeTextAttributed()
+    {
+        return self::getActivityTypes()[$this->activity_type] ?? __('users.unknown_type');
+    }
+        public function getActivityTypeTextAttribute()
     {
         return self::ACTIVITY_TYPES[$this->activity_type] ?? 'Type inconnu';
     }
-} 
+}

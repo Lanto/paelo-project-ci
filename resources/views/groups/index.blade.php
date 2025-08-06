@@ -175,13 +175,15 @@
                                 <th class="sticky-search-button">{{ __('groups.description') }}</th>
                                 <th>{{ __('groups.group_users') }}</th>                                
                                 <th class="table-actions sticky-search-button">{{ __('groups.actions') }}</th>
+                               
                             </tr>
                             <tr class="no-sort">                                  
                                 <th></th>                              
                                 <th class="sticky-search-button"><input type="text" class="form-control" placeholder="{{ __('groups.search_placeholder') }}"></th>
                                 <th class="sticky-search-button"><input type="text" class="form-control" placeholder="{{ __('groups.search_placeholder') }}"></th>
-                                <th><input type="text" class="form-control" placeholder="{{ __('groups.search_placeholder') }}"></th>
-                                <th class="table-actions sticky-search-button"></th>
+                                <th class="table-actions sticky-search-button"><input type="text" class="form-control" placeholder="{{ __('groups.search_placeholder') }}"></th>
+                                
+                                
                             </tr>
                         </thead>
                         <tbody>
@@ -190,7 +192,7 @@
                                     <td>{{ $group->id }}</td>
                                     <td class="sticky-search-button">{{ $group->name }}</td>
                                     <td class="sticky-search-button">{{ Str::limit($group->description, 50) }}</td>
-                                    <td>
+                                    <td class="sticky-search-button">
                                         @if($group->users->count() > 0)
                                             <ul class="list-unstyled mb-0">
                                                 @foreach($group->users as $user)
@@ -213,6 +215,7 @@
                                             </button>
                                         </form>
                                     </td>
+                                    
                                 </tr>
                             @empty
                                 <tr>
@@ -232,7 +235,8 @@
 <script>
     $(document).ready(function() {
         // Vérifier si la table est déjà initialisée
-        if (!$.fn.DataTable.isDataTable('#default_order')) {
+        
+    /*    if (!$.fn.DataTable.isDataTable('#default_order')) {
             let table = $('#default_order').DataTable({
                 language: {
                     url: "{{ asset('js/datatables/' . app()->getLocale() . '.json') }}"
@@ -243,7 +247,9 @@
                 order: [[0, 'asc']],
                 columnDefs: [
                     { orderable: false, targets: [4] } // Désactiver le tri sur la colonne des actions
-                ]
+                ],
+                searching: false
+                
             });
 
             // Gérer la recherche dans les colonnes
@@ -256,6 +262,7 @@
                 });
             });
         }
-    });
+    */
+   }); 
 </script>
 @endsection 

@@ -27,7 +27,7 @@ class CompetencyServiceController extends Controller
         $competencies = Competency::all();
         $services = TrainingService::with('competencies')->get();
         $otherServices = TrainingService::where('company_id', '!=', auth()->user()->company_id)->get();
-        
+
         return view('management.competency_cards.competency_service_list', compact('services', 'competencies', 'otherServices'));
     }
 
@@ -37,17 +37,18 @@ class CompetencyServiceController extends Controller
 
      */
 
-    // public function create($locale)
-    // {
-    //     var_dump('create'); die();
+    public function create($locale)
+    {
+        //var_dump('create'); die();
 
-    //     // Get all competencies to populate the select dropdown
+        //Get all competencies to populate the select dropdown
 
-    //     $competencies = Competency::all();
-    //     $services = TrainingService::all();
+        $services = TrainingService::where('company_id', auth()->user()->company_id)->get();
+        $competencies = Competency::where('company_id', auth()->user()->company_id)->get();
 
-    //     return view('management.competency_cards.competency_service', compact('competencies', 'services'));
-    // }
+
+        return view('management.competency_cards.competency_service', compact('competencies', 'services'));
+    }
 
 
     /**
@@ -90,7 +91,7 @@ class CompetencyServiceController extends Controller
             }
 
             $trainingService = new TrainingService();
-            
+
             if ($request->filled('newService')) {
                 $trainingService->name = trim($request->input('newService'));
             } else {
@@ -141,7 +142,6 @@ class CompetencyServiceController extends Controller
 
             return redirect()->route('competencyservice.list', $locale)
                 ->with('success', __('users.service_created_successfully'));
-
         } catch (\Exception $e) {
             if ($request->ajax()) {
                 return response()->json([
@@ -210,7 +210,7 @@ class CompetencyServiceController extends Controller
             }
 
             $trainingService = TrainingService::findOrFail($id);
-            
+
             if ($request->filled('newService')) {
                 $trainingService->name = trim($request->input('newService'));
             } else {
@@ -253,7 +253,6 @@ class CompetencyServiceController extends Controller
 
             return redirect()->route('competencyservice.list', $locale)
                 ->with('success', __('users.service_updated_successfully'));
-
         } catch (\Exception $e) {
             return redirect()->back()
                 ->withInput()

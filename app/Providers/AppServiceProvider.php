@@ -66,17 +66,23 @@ class AppServiceProvider extends ServiceProvider
             {
                 $user_id = Auth::user()->id;
 
-                $menus = DB::table('menus')
+                $menus_by_role = DB::table('menus')
                             ->leftJoin('roles_menus', 'roles_menus.menu_id', 'menus.id')
                             ->leftJoin('users_roles', 'users_roles.role_id', 'roles_menus.role_id')
                             ->where('users_roles.user_id', '=', $user_id)
                             ->where('menus.status', '=', 1)
-                            ->select('menus.*')
-                            ->orderBy('menus.position', 'asc')
-                            ->orderBy('menus.number', 'asc')
-                            ->orderBy('menus.id', 'asc')
+                            ->select('menus.*');
+                $menus_by_training_requests = DB::table('training_demand_levels')
+                            ->leftJoin('menus', 'menus.menu_level1', '=', DB::raw("'training_requests'"))
+                            ->where('training_demand_levels.user_id', $user_id)
+                            ->where('training_demand_levels.level', 1)
+                            ->select('menus.*');
+                $menus = $menus_by_role
+                            ->union($menus_by_training_requests)
+                            ->orderBy('position', 'asc')
+                            ->orderBy('number', 'asc')
+                            ->orderBy('id', 'asc')
                             ->get();
-                
                 $menus_active = "";
                 foreach($menus as $menu)
                 {

@@ -50,5 +50,8 @@ return [
     'name_unique' => 'This group name is already taken.',
     'description_max' => 'Description cannot exceed: max characters.',
     'users_required' => 'Please select at least one user.',
-    "filters"=>"Par filtre multiples"
+    "filters"=>"Filters",
+    "actions"=>"Action",
+    'basic_info' => 'Information group',
+    'user_management' => 'Managment group',
 ]; 

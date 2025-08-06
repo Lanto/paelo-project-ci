@@ -98,13 +98,13 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                     @if(auth()->user()->role_user->role_id != 5)
                         <div class="col-lg-4">
                             <div class="form-group">
-                                <label for="email">{{ __('users.email') }}</label>
+                                <label for="email">{{ __('users.corporate_e_mail') }}</label>
                                 <input type="email" class="form-control" id="email" name="email" value="{{ $user->email }}" disabled>
                             </div>
                         </div>
                         <div class="col-lg-4">
                             <div class="form-group">
-                                <label for="email2">{{ __('users.email2') }}</label>
+                                <label for="email2">{{ __('users.personal_e_mail') }}</label>
                                 <input type="email" class="form-control" id="email2" name="email2" value="{{ $user->email2 }}" disabled>
                             </div>
                         </div>                   
@@ -165,7 +165,7 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                     </div>
                     <div class="col-lg-4">
                         <div class="form-group">
-                            <label for="authorizer">{{ __('users.approver') }}</label>
+                            <label for="authorizer">{{ __('users.approved') }}</label>
                             <select class="form-control" id="authorizer" name="authorizer" disabled>
                                 <option value="">{{ __('app.select') }}</option>
                                
@@ -214,7 +214,7 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                     </div>
                     <div class="col-lg-4">
                         <div class="form-group">
-                            <label for="location">{{ __('users.location') }}</label>
+                            <label for="location">{{ __('users.location_division') }}</label>
                             <select class="form-control" id="location" name="location" disabled>
                                 <option value="">{{ __('app.select') }}</option>
                                 @foreach($locations as $id => $name)
@@ -293,7 +293,7 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                     </div>
                     <div class="col-lg-4">
                         <div class="form-group">
-                            <label>{{ __('users.email') }}</label>
+                            <label>{{ __('users.email_contractor') }}</label>
                             <input type="text" class="form-control" value="{{ optional($user->creator)->email }}" disabled>
                         </div>
                     </div>

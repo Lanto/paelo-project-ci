@@ -17,6 +17,12 @@ if ($("#zero_config").length) $("#zero_config").DataTable();
  ****************************************/
 if ($("#default_order").length) $("#default_order").DataTable({
   order: [[3, "desc"]],
+  searching: false
+});
+
+if ($("#default_order_with_search").length) $("#default_order_with_search").DataTable({
+  order: [[3, "desc"]],
+  searching: true
 });
 
 /****************************************

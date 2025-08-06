@@ -21,6 +21,7 @@ class TrainingDemandLevelController extends Controller
         
         $data['training_demand_levels'] = $training_demand_levels;
         $data['levels'] = [1 => __('app.supervisor'), 2 => __('app.general_foreman'), 3 => __('app.training_department')];
+        $data['training_demand_level1'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 1)->first();
         
         return view('training.demand.level-list', $data);
     }
@@ -36,6 +37,12 @@ class TrainingDemandLevelController extends Controller
         $training_demand_levels = TrainingDemandLevel::where('company_id', $this->company->id)
                                     ->where('level', $level)
                                     ->get();
+        $levels_role_ids = [
+            1 => [1, 2, 3, 4, 5 , 6, 7],
+            2 => [1, 2, 5],
+            3 => [1, 5]
+        ];
+        $role_ids = $levels_role_ids[$level] ?? [];
         $users_in_group_id = [];
         $users_in_group = [];
         foreach ($training_demand_levels as $training_demand_level)
@@ -44,10 +51,12 @@ class TrainingDemandLevelController extends Controller
             $users_in_group[$training_demand_level->user_id] = $training_demand_level->user;
         }
         
-        $available_users = User::where('company_id', $this->company->id)
-                            ->whereIn('status', [1, 2, 3])
-                            ->whereNotIn('id', $users_in_group_id)
-                            ->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')
+        $available_users = User::where('users.company_id', $this->company->id)
+                            ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
+                            ->whereIn('users_roles.role_id', $role_ids)
+                            ->where('users.status', 1)
+                            ->whereNotIn('users.id', $users_in_group_id)
+                            ->select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid')
                             ->get();
         
         $data['available_users'] = $available_users;

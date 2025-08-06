@@ -33,7 +33,7 @@
                         <div>
                             <h4 class="card-title">{{ $users_trainings }}</h4>
                             <p class="card-subtitle"><a href="{{ route('assign-users.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                    {{ __('menus.assign_trainings') }}
+                                    {{ __('menus.assign_training') }}
 
                                 </a></p>
                         </div>

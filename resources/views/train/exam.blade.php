@@ -98,7 +98,7 @@
                                             if (submit_store) submit_store.disabled = false;
                                         });
                                         task_video.addEventListener("play", () => {
-                                            bouton.disabled = true;
+                                            if (typeof bouton !== 'undefined') bouton.disabled = true;
                                         });
                                     });
                                 </script>

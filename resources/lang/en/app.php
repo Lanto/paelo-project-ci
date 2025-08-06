@@ -1100,4 +1100,6 @@ return [
     "retake_exam" => "Retake exam",
     'create_groupe_formation' => 'Create training group',
     'create_from_existing_group' => 'Create Training group from existing group',
+
+    "Presentation" => "Presentation",
 ];

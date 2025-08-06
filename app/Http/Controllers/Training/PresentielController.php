@@ -189,8 +189,8 @@ class PresentielController extends Controller
             $data['assigned_training'][$assigned_training->id] = $assigned_training;
         }
 
-        $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
-        $data['training_locations'] = TrainingLocation::where('company_id', 0)->get();
+        // $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
+        $data['training_locations'] = TrainingLocation::where('company_id', 0)->orWhere('company_id', $this->company->id)->get();
         $data['trainees'] = DB::table('users')
                             // ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
                             // ->whereIn('users_roles.role_id', [4])
@@ -381,7 +381,7 @@ class PresentielController extends Controller
     /**
      * create_assigned_training
      */
-    protected function create_assigned_training($presentiel, $trainees)
+    public function create_assigned_training($presentiel, $trainees)
     {
         $assigned_trainings = [];
 
@@ -425,7 +425,7 @@ class PresentielController extends Controller
     /**
      * create_activities_presentiel
      */
-    protected function create_activities_presentiel($presentiel)
+    public function create_activities_presentiel($presentiel)
     {
         $training = $presentiel->training;
         $types = [];
@@ -462,7 +462,7 @@ class PresentielController extends Controller
     /**
      * create_activity
      */
-    protected function create_activity($activity_presentiel, $assigned_training)
+    public function create_activity($activity_presentiel, $assigned_training)
     {
         $activity = new Activity();
         $activity->assigned_training_id = $assigned_training->id;

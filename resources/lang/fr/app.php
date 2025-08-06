@@ -605,7 +605,7 @@ return [
     "update_group" => "Mettre à jour le groupe",
     "training_reports" => "Rapports de formation",
     "end_date_period" => "Date de fin / Période",
-    "scheduled" => "Prévu",
+    "scheduled" => "Programmée",
     "one_day" => "Un jour",
     "one_month" => "Un mois",
     "three_months" => "Trois mois",
@@ -1125,4 +1125,6 @@ return [
     'trainings_queued_message' => ":assigned formation(s) assignée(s) et :skipped ignorée(s) pour le groupe :group",
     'create_groupe_formation' => 'Créer un groupe de formation',
     "create_from_existing_group" => "Créer un groupe de formation à partir d'un groupe existant",
+
+    "Presentation" => "Presentation",
 ];

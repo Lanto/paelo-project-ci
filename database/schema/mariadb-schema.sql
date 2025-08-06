@@ -26,3 +26,14 @@ UPDATE `menus` SET `id`=101, `menu_level1`='management', `menu_level2`='gestion_
 UPDATE `menus` SET `id`=102, `menu_level1`='management', `menu_level2`='gestion_lockouts', `menu_level3`='positions', `position`='LEFT', `number`=58, `icon`='solar:target-line-duotone', `link`='/{locale}/positions', `status`=1, `created_at`='2024-10-07 23:00:44', `updated_at`='2025-08-01 18:03:41' WHERE `id`=102;
 UPDATE `menus` SET `id`=103, `menu_level1`='management', `menu_level2`='gestion_lockouts', `menu_level3`='device_icons', `position`='LEFT', `number`=58, `icon`='arcticons:minimal-o-icon-pack', `link`='/{locale}/device_icons', `status`=1, `created_at`='2024-10-07 23:00:44', `updated_at`='2025-08-01 18:03:42' WHERE `id`=103;
 UPDATE `menus` SET `id`=104, `menu_level1`='management', `menu_level2`='gestion_lockouts', `menu_level3`='instructions', `position`='LEFT', `number`=58, `icon`='fluent:lightbulb-checkmark-20-regular', `link`='/{locale}/instructions', `status`=1, `created_at`='2024-10-07 23:00:44', `updated_at`='2025-08-01 18:03:43' WHERE `id`=104;
+
+
+
+
+UPDATE `roles` SET `id`=1, `name`='super_Trainer', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:12' WHERE `id`=1;
+UPDATE `roles` SET `id`=2, `name`='supervisor', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:16' WHERE `id`=2;
+UPDATE `roles` SET `id`=3, `name`='instructor', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:20' WHERE `id`=3;
+UPDATE `roles` SET `id`=4, `name`='trainee', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:24' WHERE `id`=4;
+UPDATE `roles` SET `id`=5, `name`='trainer', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:28' WHERE `id`=5;
+UPDATE `roles` SET `id`=6, `name`='contractor_responsible', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:36' WHERE `id`=6;
+UPDATE `roles` SET `id`=7, `name`='Administrator', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2024-07-11 03:43:15' WHERE `id`=7;

@@ -122,7 +122,7 @@ class AuthenticatedSessionController extends Controller
             return redirect(route('admin.dashboard', ['locale' => $user->lang]));
         }
 
-        return redirect()->intended(route('admin.dashboard', ['locale' => $user->lang], absolute: false));
+        return redirect()->intended(route('admin.dashboard', ['locale' => $locale], absolute: false));
     }
 
 

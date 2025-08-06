@@ -93,13 +93,13 @@
                 <div class="row">
                     <div class="col-lg-4">
                         <div class="form-group">
-                            <label for="email">{{ __('users.email') }}</label>
+                            <label for="email">{{ __('users.corporate_e_mail') }}</label>
                             <input type="email" class="form-control" id="email" name="email" value="{{ $user->email }}" disabled>
                         </div>
                     </div>
                     <div class="col-lg-4">
                         <div class="form-group">
-                            <label for="email2">{{ __('users.email2') }}</label>
+                            <label for="email2">{{ __('users.personal_e_mail') }}</label>
                             <input type="email" class="form-control" id="email2" name="email2" value="{{ $user->email2 }}" disabled>
                         </div>
                     </div>
@@ -146,7 +146,7 @@
                     </div>
                     <div class="col-lg-4">
                         <div class="form-group">
-                            <label for="approvalID">{{ __('users.approver') }}</label>
+                            <label for="approvalID">{{ __('users.approved') }}</label>
                             <select class="form-control" id="approvalID" name="approvalID" disabled>
                                 <option value="">{{ __('app.select') }}</option>
                                 @foreach($approvers as $id => $name)
@@ -193,7 +193,7 @@
                     </div>
                     <div class="col-lg-4">
                         <div class="form-group">
-                            <label for="location">{{ __('users.location') }}</label>
+                            <label for="location">{{ __('users.location_division') }}</label>
                             <select class="form-control" id="location" name="location" disabled>
                                 <option value="">{{ __('app.select') }}</option>
                                 @foreach($locations as $id => $name)
