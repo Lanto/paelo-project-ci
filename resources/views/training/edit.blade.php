@@ -415,6 +415,7 @@
                 $("#self_assign").attr("disabled", true);
                 $("#contractor_assign").attr("disabled", true);
                 $("#task_video_restrict_fstforward").attr("disabled", true);
+                $("#is_immutable").attr("disabled", true);
             } else {
                 $("#max_attendancy").attr("disabled", true);
                 $("#requires_theory").attr("disabled", true);
@@ -438,6 +439,7 @@
                 $("#paid").attr("disabled", true);
                 $("#self_assign").attr("disabled", true);
                 $("#contractor_assign").attr("disabled", true);
+                $("#is_immutable").attr("disabled", true);
 
                 $("#refresh").attr("disabled", true);
 
@@ -449,14 +451,17 @@
                 }
             }
 
+            // Logique pour is_immutable : disponible seulement si platform_id == 1
             if (platform_id == 1) {
                 $("#requires_theory").removeAttr("disabled");
                 $("#duration_th").removeAttr("disabled");
                 $("#needs_exam_th").removeAttr("disabled");
+                $("#is_immutable").removeAttr("disabled");
             } else {
                 $("#requires_theory").attr("disabled", true);
                 $("#duration_th").attr("disabled", true);
                 $("#needs_exam_th").attr("disabled", true);
+                $("#is_immutable").attr("disabled", true);
                 if (platform_id == 2) {
                     $("#requires_theory").removeAttr("disabled");
                 }
