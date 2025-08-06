@@ -21,6 +21,7 @@ class ModuleController extends Controller
             $validated = $request->validate([
                 'name' => 'required',
                 'type' => 'required',
+                
             ]);
             Log::info('Validated : ', $validated);
         }
@@ -50,6 +51,12 @@ class ModuleController extends Controller
         else
         {
             $data['type'] = $data['type'] ?? 'Theory / Exercises';
+            
+            // Si la formation est immutable, le nouveau module doit aussi être immutable
+            if ($training && $training->is_immutable) {
+                $data['is_immutable'] = 1;
+            }
+            
             $module = Module::create($data);
             $module->trainings()->attach([$training_id]);
         }
