@@ -73,8 +73,6 @@ class PDFController extends Controller
             $logo_path = public_path('assets/images/logos/dark-logo.png'); // .png uniquement !
         }
         
-        
-
         // ✅ Titre propre pour le nom du PDF
         $title = $this->user->fname . " " . $this->user->lname . " - " . $training->name;
         $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
@@ -86,10 +84,25 @@ class PDFController extends Controller
             'title' => $title,
             'department' => $department,
             'logo_path' => $logo_path,
+            'user' => $this->user,
         ];
 
-        // ✅ Génération du PDF
-        $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
+        // Vérifier si le préfixe de la formation est "APSM-FI-25"
+        if ($training->prefix === 'APSM-FI-25') {
+            // Encoder l'image de fond en base64
+            $background_image_path = public_path('images/APSM_TMD_Competency_Card.jpg');
+            if (file_exists($background_image_path)) {
+                $background_image_base64 = base64_encode(file_get_contents($background_image_path));
+                $data['background_image_base64'] = $background_image_base64;
+            }
+            
+            // Utiliser une vue spéciale pour ce préfixe
+            $pdf = Pdf::loadView('pdf.user-training-attestation-apsm', $data);
+        } else {
+            // Utiliser la vue normale
+            $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
+        }
+        
         $pdf->setPaper('letter', 'landscape');
 
         return $pdf->stream("$title.pdf");

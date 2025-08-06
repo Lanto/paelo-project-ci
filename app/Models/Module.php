@@ -16,7 +16,8 @@ class Module extends Model
         'type',
         'category_id',
         'company_id',
-        'scorm_quiz'
+        'scorm_quiz',
+        'is_immutable'
     ];
 
     /**

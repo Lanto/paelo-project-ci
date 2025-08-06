@@ -10,6 +10,7 @@ return [
     "We_hereby_certify_that" => "We hereby certify that",
     "has_successfully" => "Has successfully completed or participated in the training activity related to",
     "valable" => "Valid until",
-    "Certificate" => "Certificate of Achievement"
+    "Certificate" => "Certificate of Achievement",
+    "attestation_date" => "Attestation Date"
 
 ];

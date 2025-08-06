@@ -34,6 +34,7 @@ return [
     "legend" => "Légende",
     "disable_training" => "Formation désactivée",
     "immutable_training" => "Formation immuable",
+    "is_immutable" => "Formation immuable",
     "jump_to" => "Sauter à",
     "all_training" => "Toutes les formations",
     "create_training" => "Créer une formation",

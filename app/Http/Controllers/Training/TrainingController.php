@@ -311,6 +311,7 @@ class TrainingController extends Controller
             $data['paid'] = intval($data['paid'] ?? '0');
             $data['self_assign'] = intval($data['self_assign'] ?? '0');
             $data['contractor_assign'] = intval($data['contractor_assign'] ?? '0');
+            $data['is_immutable'] = intval($data['is_immutable'] ?? '0');
             $data['notification'] = intval($data['notification'] ?? '0');
             if ($data['disable'] != $training->disable)
             {
@@ -326,9 +327,31 @@ class TrainingController extends Controller
                 */
             }
             $training->update($data);
+            
+            // Mettre à jour tous les modules associés à ce training si is_immutable a changé
+            if (array_key_exists('is_immutable', $data)) {
+                $modules = Module::whereIn('id', function($query) use ($training) {
+                    $query->select('module_id')
+                          ->from('training_modules')
+                          ->where('training_id', $training->id);
+                })->get();
+                
+                foreach($modules as $module) {
+                    $module->is_immutable = $training->is_immutable;
+                    $module->save();
+                }
+            }
         }
         else
         {
+            // Traitement des champs checkbox pour la création
+            $data['randomize'] = intval($data['randomize'] ?? '0');
+            $data['disable'] = intval($data['disable'] ?? '0');
+            $data['paid'] = intval($data['paid'] ?? '0');
+            $data['self_assign'] = intval($data['self_assign'] ?? '0');
+            $data['contractor_assign'] = intval($data['contractor_assign'] ?? '0');
+            $data['is_immutable'] = intval($data['is_immutable'] ?? '0');
+            
             $training = Training::create($data);
             $category_id = $request->category_id;
             if ($category_id == 2 && $training)
@@ -337,10 +360,25 @@ class TrainingController extends Controller
                     "name" => $training->name,
                     "type" => "Field does not apply",
                     "company_id" => $this->company->id,
-                    "category_id" => $category_id
+                    "category_id" => $category_id,
+                    "is_immutable" => $training->is_immutable
                 ];
                 $module = Module::create($data);
                 $module->trainings()->attach([$training->id]);
+            }
+            else
+            {
+                // Mettre à jour tous les modules existants associés à ce training
+                $modules = Module::whereIn('id', function($query) use ($training) {
+                    $query->select('module_id')
+                          ->from('training_modules')
+                          ->where('training_id', $training->id);
+                })->get();
+                
+                foreach($modules as $module) {
+                    $module->is_immutable = $training->is_immutable;
+                    $module->save();
+                }
             }
 
             if ($rev)
@@ -465,6 +503,7 @@ class TrainingController extends Controller
                 foreach ($modules as $module)
                 {
                     $new_module = $module->replicate();
+                    $new_module->is_immutable = $module->is_immutable; // S'assurer que is_immutable est copié
                     $new_module->save();
                     $new_module_id = $new_module->id;
                     $new_module_ids[] = $new_module_id;
@@ -1147,6 +1186,10 @@ class TrainingController extends Controller
             $training->setContractorAssign($training_data['contractor_assign']);
         }
 
+        if(array_key_exists('is_immutable', $training_data)){
+            $training->is_immutable = intval($training_data['is_immutable']);
+        }
+
         if(array_key_exists('form_id', $training_data)){
             $training->setForm($training_data['form_id']);
         }
@@ -1251,6 +1294,10 @@ class TrainingController extends Controller
             $training->setContractorAssign($training_data['contractor_assign']);
         }
 
+        if(array_key_exists('is_immutable', $training_data)){
+            $training->is_immutable = intval($training_data['is_immutable']);
+        }
+
         if(array_key_exists('form_id', $training_data)){
             $training->setForm($training_data['form_id']);
         }
@@ -1295,14 +1342,26 @@ class TrainingController extends Controller
             $training->setField(Equipement::class, 'equipement_id', $training_data['equipement_id']);
         }
 
-
         if(array_key_exists('training_level_id', $training_data)){
             $training->setField(TrainingLevel::class, 'training_level_id', $training_data['training_level_id']);
         }
 
-
-        if(!$training->update()) return false;
-
+        if(!$training->save()) return false;
+        
+        // Mettre à jour tous les modules associés à ce training si is_immutable a changé
+        if(array_key_exists('is_immutable', $training_data)){
+            $modules = Module::whereIn('id', function($query) use ($training) {
+                $query->select('module_id')
+                      ->from('training_modules')
+                      ->where('training_id', $training->id);
+            })->get();
+            
+            foreach($modules as $module) {
+                $module->is_immutable = $training->is_immutable;
+                $module->save();
+            }
+        }
+        
         return true;
     }
 

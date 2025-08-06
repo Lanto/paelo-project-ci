@@ -198,9 +198,14 @@
                                 <label class="form-check-label" for="self_assign">{{ __('app.can_be_self_assigned') }}</label>
                             </div>
                         </div>
+                        @if($user->username == 'strainer1')
                         <div class="col-md-4">
-
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="is_immutable" name="is_immutable" value="1" placeholder="{{ __('app.is_immutable') }}" onchange="this.form.submit()" {{ old('is_immutable') ? 'checked' : (isset($training) && $training->is_immutable ? 'checked' : '') }}>
+                                <label class="form-check-label" for="is_immutable">{{ __('app.is_immutable') }}</label>
+                            </div>
                         </div>
+                        @endif
                         <div class="col-md-4">
                             <div class="form-check mb-3">
                                 <input type="checkbox" class="form-check-input" id="paid" name="paid" value="1" placeholder="{{ __('app.paid_training') }}" {{ old('paid') ? 'checked' : (isset($training) && $training->paid ? 'checked' : '') }}>
@@ -213,6 +218,7 @@
                                 <label class="form-check-label" for="contractor_assign">{{ __('app.can_be_assigned_by_a_contractor') }}</label>
                             </div>
                         </div>
+                      
                     </div>
                     <hr>
                     <div class="row">
@@ -411,6 +417,7 @@
                 $("#self_assign").attr("disabled", true);
                 $("#contractor_assign").attr("disabled", true);
                 $("#task_video_restrict_fstforward").attr("disabled", true);
+                $("#is_immutable").attr("disabled", true);
             } else {
                 $("#max_attendancy").attr("disabled", true);
                 $("#requires_theory").attr("disabled", true);
@@ -434,6 +441,7 @@
                 $("#paid").attr("disabled", true);
                 $("#self_assign").attr("disabled", true);
                 $("#contractor_assign").attr("disabled", true);
+                $("#is_immutable").attr("disabled", true);
 
                 $("#refresh").attr("disabled", true);
 
@@ -445,14 +453,17 @@
                 }
             }
 
+            // Logique pour is_immutable : disponible seulement si platform_id == 1
             if (platform_id == 1) {
                 $("#requires_theory").removeAttr("disabled");
                 $("#duration_th").removeAttr("disabled");
                 $("#needs_exam_th").removeAttr("disabled");
+                $("#is_immutable").removeAttr("disabled");
             } else {
                 $("#requires_theory").attr("disabled", true);
                 $("#duration_th").attr("disabled", true);
                 $("#needs_exam_th").attr("disabled", true);
+                $("#is_immutable").attr("disabled", true);
                 if (platform_id == 2) {
                     $("#requires_theory").removeAttr("disabled");
                 }

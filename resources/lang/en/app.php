@@ -34,6 +34,7 @@ return [
     "legend" => "Legend",
     "disable_training" => "Disable Training",
     "immutable_training" => "Immutable Training",
+    "is_immutable" => "Immutable Training",
     "jump_to" => "Jump to",
     "all_training" => "All Training",
     "create_training" => "Create Training",
