@@ -10,6 +10,7 @@ return [
     "We_hereby_certify_that" => "Nous certifions par la présente que",
     "has_successfully" => "a terminé avec succés ou a participé à l'activité de formation relative à",
     "valable" => "Valable jusqu'au",
-    "Certificate" => "Certificat de réussite"
+    "Certificate" => "Certificat de réussite",
+    "attestation_date" => "Date d'attestation"
 
 ];
