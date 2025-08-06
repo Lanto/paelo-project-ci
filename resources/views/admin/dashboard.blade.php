@@ -97,6 +97,10 @@ $randomBackground = session('background_image');
     width: 100%;
   }
 
+  .card.logo-img img {
+    width: unset;
+  }
+
   .card-body {
     padding: 10px;
   }
@@ -212,7 +216,7 @@ $randomBackground = session('background_image');
     <div class="col-lg-5">
       <div class="row">
         <div class="col-md-12">
-          <div class="card" style="cursor: unset">
+          <div class="card logo-img" style="cursor: unset">
             <div class="card-body">
               <div class="brand-logo d-flex justify-content-center text-center"><br><br><br>
                 
