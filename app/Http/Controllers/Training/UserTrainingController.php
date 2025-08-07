@@ -1654,7 +1654,7 @@ class UserTrainingController extends Controller
     }
 
     /**
-     * store_user_group - Assigner des formations en groupe aux utilisateurs d'un groupe
+     * solo training for user_group , ok
      */
     public function store_user_group(Request $request, $locale)
     {
