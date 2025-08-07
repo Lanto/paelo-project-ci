@@ -1100,6 +1100,10 @@ return [
     "retake_exam" => "Retake exam",
     'create_groupe_formation' => 'Create training group',
     'create_from_existing_group' => 'Create Training group from existing group',
+    'training_assignment_note' => 'Please note that any training to be assigned from this page is scheduled to be assigned from 8:00 PM.',
+    'note_important' => 'Important note:',
+    'queued_message' => ':assigned training(s) queued and :skipped skipped. :message',
+    'confirm_job_itinerary_assignment' => 'Are you sure you want to assign this job itinerary to the selected users?',
 
     "Presentation" => "Presentation",
 ];

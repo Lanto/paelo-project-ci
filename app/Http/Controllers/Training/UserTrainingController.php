@@ -1654,7 +1654,7 @@ class UserTrainingController extends Controller
     }
 
     /**
-     * store_user_group - Assigner des formations en groupe aux utilisateurs d'un groupe
+     * solo training for user_group , ok
      */
     public function store_user_group(Request $request, $locale)
     {
@@ -2806,7 +2806,7 @@ class UserTrainingController extends Controller
 
         $filters_summary = implode(', ', $filters_text);
 
-        $message = __('app.trainings_queued_message', [
+        $message = __('app.trainings_queued_message_info', [
             'assigned' => $assigned_count,
             'skipped' => $skipped_count,
             'filters' => $filters_summary

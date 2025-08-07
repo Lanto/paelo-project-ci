@@ -4,6 +4,17 @@
 @section('content')
 <div class="main-content container-fluid">
   
+    <!-- Note importante en rouge -->
+    <div class="alert alert-danger alert-dismissible fade show text-center" role="alert">
+        <div class="d-flex justify-content-center">
+            <div class="flex-shrink-0">
+                <i class="ti ti-alert-triangle fs-4 text-danger"></i>
+            </div>
+            <div class="ms-3">
+                <strong> {{ __('app.training_assignment_note') }} </strong> 
+            </div>
+        </div>
+    </div>
 
     <div class="users-assign">
         <form id="assign_form" method="POST" action="{{ route('training.user-assign.store', [app()->getLocale()]) }}">
