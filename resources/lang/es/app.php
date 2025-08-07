@@ -487,4 +487,7 @@ return [
 
     // Logs
     "logs_management" => "Gestión de registros",
+    'training_assignment_note' => 'Tenga en cuenta que cualquier formación que se asigne desde esta página está programada para ser asignada a partir de las 8:00 PM.',
+    'note_important' => 'Nota importante:',
+    'queued_message' => ':assigned formación(es) puesta(s) en cola y :skipped ignorada(s). :message',
 ];

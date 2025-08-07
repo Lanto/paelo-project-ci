@@ -1125,6 +1125,9 @@ return [
     'trainings_queued_message' => ":assigned formation(s) assignée(s) et :skipped ignorée(s) pour le groupe :group",
     'create_groupe_formation' => 'Créer un groupe de formation',
     "create_from_existing_group" => "Créer un groupe de formation à partir d'un groupe existant",
+    'training_assignment_note' => 'Veuillez noter que toute formation à assigner à partir de cette page est programmée pour être attribuée à partir de 8h00 PM.',
+    'note_important' => 'Note importante :',
+    'queued_message' => ':assigned formation(s) mise(s) en file d\'attente et :skipped ignorée(s). :message',
 
     "Presentation" => "Presentation",
 ];
