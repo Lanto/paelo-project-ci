@@ -465,4 +465,5 @@ return [
     'training_assignment_note' => 'Por favor, note que qualquer formação a ser atribuída a partir desta página está programada para ser atribuída a partir das 20:00.',
     'note_important' => 'Nota importante:',
     'queued_message' => ':assigned formação(ões) colocada(s) em fila e :skipped ignorada(s). :message',
+    'confirm_job_itinerary_assignment' => 'Tem certeza de que deseja atribuir este itinerário de trabalho aos usuários selecionados?',
 ];

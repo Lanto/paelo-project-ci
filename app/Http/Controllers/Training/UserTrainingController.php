@@ -2806,7 +2806,7 @@ class UserTrainingController extends Controller
 
         $filters_summary = implode(', ', $filters_text);
 
-        $message = __('app.trainings_queued_message', [
+        $message = __('app.trainings_queued_message_info', [
             'assigned' => $assigned_count,
             'skipped' => $skipped_count,
             'filters' => $filters_summary
