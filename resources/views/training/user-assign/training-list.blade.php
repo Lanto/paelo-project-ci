@@ -124,7 +124,7 @@
                                 </a>
                                 @endif
                                 @if(in_array(Auth::user()->role_user->role_id, [1, 2, 3, 5]))
-                                    @if ($user_training->score() < 80 && $user_training->progress == 100 && $user_training->attestation == 0 && $user_training->certification == 0)
+                                    @if ($user_training->score() < 100/* && $user_training->progress == 100*/ && $user_training->attestation == 0 && $user_training->certification == 0)
                                     <a href="{{ route('user-training.retake-exam', [$locale, $user_training->id]) }}" class="text-primary retake-exam" title="{{ __('app.retake_exam') }}">
                                         <i class="ti ti-refresh-alert fs-5"></i>
                                     </a>

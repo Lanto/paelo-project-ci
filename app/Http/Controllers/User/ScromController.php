@@ -19,7 +19,7 @@ class ScromController extends Controller
         $manifest_path = substr($manifest_path, 1);
         if (!file_exists($manifest_path)) 
         {
-            dd("Error : File imsmanifest.xml not found !");
+            return ['error' => 'error_stay', 'message' => __('message.imsmanifest_xml_not_found')];
         }
     
         $xml = simplexml_load_file($manifest_path);
@@ -27,7 +27,7 @@ class ScromController extends Controller
         
         if (!$xml->resources->resource)
         {
-            dd("Error : No SCO detected !");
+            return ['error' => 'error_stay', 'message' => __('message.imsmanifest_xml_sco_not_detected')];
         }
         
         $scorm_data = [];

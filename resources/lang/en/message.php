@@ -101,4 +101,6 @@ return [
     "confirmation_remove" => "Are you sure you want to delete this item? This action is permanent. All associated data will be lost permanently and cannot be restored.",
     "confirm_cancel_session_presentiel" => "Are you sure you want to cancel and delete this session?",
     "confirm_cancel_session_presentiel_message" => "Please note that a notification will be sent to participants to inform them of this cancellation ? If you do not wish to inform them, please use the delete option instead.",
+    "imsmanifest_xml_not_found" => 'SCORM loading error : « IMS Content Packaging » not found !',
+    "imsmanifest_xml_sco_not_detected" => 'SCORM loading error : « SCO » not detected !',
 ];

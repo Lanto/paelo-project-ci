@@ -18,6 +18,7 @@ use App\Models\Instructor;
 use App\Models\Module;
 use App\Models\Supervisor;
 use App\Models\UserTrainingModule;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 
 class TrackRecordController extends Controller
@@ -346,6 +347,12 @@ class TrackRecordController extends Controller
             if ($track_record->task->data_type == 'scorm')
             {
                 $scorm_manifest = ScromController::parse_manifest($data_path);
+                if (array_key_exists('error', $scorm_manifest))
+                {
+                    $error = $scorm_manifest['error'];
+                    $message = $scorm_manifest['message'];
+                    return redirect()->back()->with($error, $message);
+                }
                 $scorm_data = ScromController::get_scorm_data($scorm_manifest, $track_record);
                 $data['scorm_manifest'] = $scorm_manifest;
                 $data['scorm_data'] = $scorm_data;
@@ -428,6 +435,10 @@ class TrackRecordController extends Controller
                 $new_data_path = [];
                 foreach ($data_path as $key_data_path => $val_data_path)
                 {
+                    if (strpos($key_data_path, 'page-') === 0)
+                    {
+                        $key_data_path = str_replace('page-', '', $key_data_path);
+                    }
                     if (strlen($key_data_path) == 5)
                     {
                         $key_data_path = str_pad($key_data_path, 6, '0', STR_PAD_LEFT);

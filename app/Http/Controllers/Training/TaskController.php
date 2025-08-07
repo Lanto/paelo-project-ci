@@ -227,17 +227,32 @@ class TaskController extends Controller
                     $res_zip = $zip->open(Storage::path($filepath));
                     if ($res_zip === true)
                     {
-                        $firstDirectory = "";
+                        $rootFolders = [];
+                        $hasRootFiles = false;
                         for ($i = 0; $i < $zip->numFiles; $i++) 
                         {
                             $stat = $zip->statIndex($i);
-                            $file_Name = $stat['name'];
-                            if (substr($file_Name, -1) === '/')
+                            $name = $stat['name'];
+                            $parts = explode('/', $name);
+                            if (count($parts) === 1) 
                             {
-                                $firstDirectory = $file_Name;
+                                $hasRootFiles = true;
                                 break;
+                            } 
+                            elseif (count($parts) === 2 && substr($name, -1) === '/') 
+                            {
+                                $rootFolders[$parts[0]] = true;
                             }
                         }
+                        if (!$hasRootFiles && count($rootFolders) === 1)
+                        {
+                            $firstDirectory = $rootFolders;
+                        } 
+                        else 
+                        {
+                            $firstDirectory = false;
+                        }
+
                         if (!$firstDirectory)
                         {
                             $path_directories_extract = $path_directories . $file_name . "/";

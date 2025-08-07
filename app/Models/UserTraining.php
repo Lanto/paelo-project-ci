@@ -338,15 +338,23 @@ class UserTraining extends Model
     {
         $score = 0;
         $number = 0;
+        
         foreach ($this->user_training_modules as $user_training_module)
         {
-            $score += $user_training_module->score < 0 ? 0 : $user_training_module->score;
-            $number++;
+            if ($user_training_module->module->type == 'Exam')
+            {
+                $score += $user_training_module->score < 0 ? 0 : $user_training_module->score;
+                $number++;
+            }
         }
 
         if ($number > 0)
         {
             $score = round($score / $number);
+        }
+        else 
+        {
+            $score = 100;
         }
 
         return $score;
