@@ -105,11 +105,11 @@
         font-weight: 600;
     }
 
-    #default_order_length {
+    #groups_table_length {
         padding: 10px;
     }
 
-    #default_order_filter {
+    #groups_table_filter {
         padding: 10px;
     }
 
@@ -167,7 +167,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="table-responsive">
-                    <table id="default_order" class="table table-striped display text-nowrap">
+                    <table id="groups_table" class="table table-striped display text-nowrap">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -175,15 +175,6 @@
                                 <th class="sticky-search-button">{{ __('groups.description') }}</th>
                                 <th>{{ __('groups.group_users') }}</th>                                
                                 <th class="table-actions sticky-search-button">{{ __('groups.actions') }}</th>
-                               
-                            </tr>
-                            <tr class="no-sort">                                  
-                                <th></th>                              
-                                <th class="sticky-search-button"><input type="text" class="form-control" placeholder="{{ __('groups.search_placeholder') }}"></th>
-                                <th class="sticky-search-button"><input type="text" class="form-control" placeholder="{{ __('groups.search_placeholder') }}"></th>
-                                <th class="table-actions sticky-search-button"><input type="text" class="form-control" placeholder="{{ __('groups.search_placeholder') }}"></th>
-                                
-                                
                             </tr>
                         </thead>
                         <tbody>
@@ -215,7 +206,6 @@
                                             </button>
                                         </form>
                                     </td>
-                                    
                                 </tr>
                             @empty
                                 <tr>
@@ -234,35 +224,45 @@
 @section('scripts')
 <script>
     $(document).ready(function() {
-        // Vérifier si la table est déjà initialisée
-        
-    /*    if (!$.fn.DataTable.isDataTable('#default_order')) {
-            let table = $('#default_order').DataTable({
-                language: {
-                    url: "{{ asset('js/datatables/' . app()->getLocale() . '.json') }}"
-                },
-                dom: '<"top"lf>rt<"bottom"ip>',
-                pageLength: 10,
-                lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "{{ __('app.all') }}"]],
-                order: [[0, 'asc']],
-                columnDefs: [
-                    { orderable: false, targets: [4] } // Désactiver le tri sur la colonne des actions
-                ],
-                searching: false
-                
-            });
-
-            // Gérer la recherche dans les colonnes
-            table.columns().every(function() {
-                var column = this;
-                $('input', this.header()).on('keyup change clear', function() {
-                    if (column.search() !== this.value) {
-                        column.search(this.value).draw();
-                    }
-                });
-            });
+        // Détruire l'instance DataTable existante si elle existe
+        if ($.fn.DataTable.isDataTable('#groups_table')) {
+            $('#groups_table').DataTable().destroy();
         }
-    */
+        
+        // Initialiser DataTable avec la configuration appropriée
+        let table = $('#groups_table').DataTable({
+            language: {
+                "sProcessing": "Traitement en cours...",
+                "sSearch": "Rechercher&nbsp;:",
+                "sLengthMenu": "Afficher _MENU_ éléments",
+                "sInfo": "Affichage de l'élément _START_ à _END_ sur _TOTAL_ éléments",
+                "sInfoEmpty": "Affichage de l'élément 0 à 0 sur 0 élément",
+                "sInfoFiltered": "(filtré de _MAX_ éléments au total)",
+                "sInfoPostFix": "",
+                "sLoadingRecords": "Chargement en cours...",
+                "sZeroRecords": "Aucun élément à afficher",
+                "sEmptyTable": "Aucune donnée disponible dans le tableau",
+                "oPaginate": {
+                    "sFirst": "Premier",
+                    "sPrevious": "Précédent",
+                    "sNext": "Suivant",
+                    "sLast": "Dernier"
+                },
+                "oAria": {
+                    "sSortAscending": ": activer pour trier la colonne par ordre croissant",
+                    "sSortDescending": ": activer pour trier la colonne par ordre décroissant"
+                }
+            },
+            dom: '<"top"lf>rt<"bottom"ip>',
+            pageLength: 10,
+            lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Tous"]],
+            order: [[0, 'asc']],
+            columnDefs: [
+                { orderable: false, targets: [4] } // Désactiver le tri sur la colonne des actions
+            ],
+            searching: true,
+            responsive: true
+        });
    }); 
 </script>
 @endsection 
