@@ -380,20 +380,20 @@
                             <td>
                                 @switch($user->lang)
                                     @case(1)
-                                    @case('fr') 
-                                        {{ 'Français' }}
-                                        @break
-                                    @case('en')
-                                    @case(2)
+                                    @case('en') 
                                         {{ 'English' }}
                                         @break
-                                    @case('pt')
-                                    @case(3)
-                                        {{ 'Portugais' }}
-                                        @break
-                                    @case(4) 
+                                    @case(2)
                                     @case('es')
                                         {{ 'Espagnol' }}
+                                        @break
+                                    @case(3)
+                                    @case('fr')
+                                        {{ 'Français' }}
+                                        @break
+                                    @case(4) 
+                                    @case('pt')
+                                        {{ 'Portugais' }}
                                         @break
                                     @default
                                         {{ $user->lang }}
