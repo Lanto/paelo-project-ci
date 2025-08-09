@@ -41,6 +41,6 @@ return [
     'subdepartment' => 'Subdepartment',
     'unauthorized_delete' => 'You are not authorized to delete this group.',
     'updated_success' => 'Group has been updated successfully.',
-    'user_management' => 'Managment group',
+    'user_management' => 'Group Management',
     'users_required' => 'Please select at least one user.',
 ];
