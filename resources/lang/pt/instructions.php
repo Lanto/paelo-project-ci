@@ -5,16 +5,16 @@ return [
     'edit_instruction' => 'Editar instrução',
     'form' => [
         'label' => [
-            'label' => 'Rótulo',
-            'label_en' => 'Rótulo EN',
-            'label_fr' => 'Rótulo FR',
+            'label' => 'Etiqueta',
+            'label_en' => 'Etiqueta EN',
+            'label_fr' => 'Etiqueta FR',
         ],
     ],
-    'instruction_management' => 'Gerenciamento de instruções',
+    'instruction_management' => 'Gestão de instruções',
     'items' => 'Instruções',
     'show_title' => 'Detalhes da instrução',
     'table' => [
-        'label_en' => 'Rótulo EN',
-        'label_fr' => 'Rótulo FR',
+        'label_en' => 'Etiqueta EN',
+        'label_fr' => 'Etiqueta FR',
     ],
 ];

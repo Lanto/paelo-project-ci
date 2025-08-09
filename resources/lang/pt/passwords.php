@@ -1,9 +1,9 @@
 <?php
 
 return [
-    'reset' => 'Votre mot de passe a été réinitialisé.',
-    'sent' => 'Nous vous avons envoyé un lien pour réinitialiser votre mot de passe.',
-    'throttled' => 'Veuillez patienter avant de réessayer.',
-    'token' => 'Ce jeton de réinitialisation du mot de passe n\'est pas valide.',
-    'user' => 'Nous n\\\'avons pas trouvé d\'utilisateur associé à cette adresse e-mail.',
+    'reset' => 'A sua palavra-passe foi reposta.',
+    'sent' => 'Enviámos-lhe um link para repor a sua palavra-passe.',
+    'throttled' => 'Aguarde antes de tentar novamente.',
+    'token' => 'Este token de reposição da palavra-passe não é válido.',
+    'user' => 'Não encontramos um utilizador com esse endereço de e-mail.',
 ];

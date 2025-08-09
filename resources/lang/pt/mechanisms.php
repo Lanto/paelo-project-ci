@@ -5,7 +5,7 @@ return [
     'edit_mechanism' => 'Modificar o mecanismo',
     'form' => [
         'button' => [
-            'cancel' => 'Cancel',
+            'cancel' => 'Cancelar',
             'validate' => 'Validar',
         ],
         'label' => [
@@ -17,10 +17,10 @@ return [
     'mechanism_management' => 'Gestão do mecanismo',
     'message' => [
         'confirm' => [
-            'delete' => 'Tem a certeza de que pretende abolir este mecanismo? ?',
+            'delete' => 'Tem a certeza de que pretende eliminar este mecanismo?',
         ],
         'error' => [
-            'delete' => 'Ocorreu um erro ao apagar o mecanismo',
+            'delete' => 'Ocorreu um erro ao eliminar o mecanismo',
         ],
         'success' => [
             'delete' => 'O mecanismo foi removido com sucesso',

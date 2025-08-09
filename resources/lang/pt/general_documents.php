@@ -2,7 +2,7 @@
 
 return [
     'actions' => 'Ações',
-    'approved_documents' => 'Liste des documents généraux approuvés',
+    'approved_documents' => 'Lista de documentos gerais aprovados',
     'back_to_menu' => 'Voltar ao Menu',
     'cancel' => 'Cancelar',
     'create_document' => 'Criar Documento',
@@ -18,7 +18,7 @@ return [
     'list_documents' => 'Lista de Documentos Gerais',
     'list_establishments' => 'Lista de Estabelecimentos',
     'menu_title' => 'Documentos Gerais',
-    'name' => 'Documents généraux',
+    'name' => 'Documentos gerais',
     'name_required' => 'O nome é obrigatório',
     'save' => 'Salvar',
     'updated_success' => 'Documento atualizado com sucesso',

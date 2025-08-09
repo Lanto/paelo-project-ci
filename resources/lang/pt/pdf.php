@@ -1,13 +1,13 @@
 <?php
 
 return [
-    'Certificate' => 'Certificat de réussite',
-    'We_hereby_certify_that' => 'Nous certifions par la présente que',
-    'attestation_date' => 'Date d\'attestation',
-    'awarded_to' => 'Attribué à',
-    'has_satisfied_the_theoretical_course_requirements' => 'A satisfait aux exigences des cours théoriques',
-    'has_successfully' => 'a terminé avec succés ou a participé à l\'activité de formation relative à',
-    'proof_of_success' => 'Preuve de réussite',
-    'signed' => 'Signé',
-    'valable' => 'Valable jusqu\'au',
+    'Certificate' => 'Certificado de Conclusão',
+    'We_hereby_certify_that' => 'Certificamos por meio desta que',
+    'attestation_date' => 'Data de Certificação',
+    'awarded_to' => 'Concedido a',
+    'has_satisfied_the_theoretical_course_requirements' => 'Satisfez os requisitos dos cursos teóricos',
+    'has_successfully' => 'concluiu com sucesso ou participou da atividade de formação relativa a',
+    'proof_of_success' => 'Comprovante de Conclusão',
+    'signed' => 'Assinado',
+    'valable' => 'Válido até',
 ];

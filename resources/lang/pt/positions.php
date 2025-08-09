@@ -1,20 +1,20 @@
 <?php
 
 return [
-    'create_position' => 'Créer un poste',
-    'edit_position' => 'Modifier un poste',
+    'create_position' => 'Criar cargo',
+    'edit_position' => 'Editar cargo',
     'form' => [
         'label' => [
-            'label' => 'étiquette',
-            'label_en' => 'étiquette EN',
-            'label_fr' => 'étiquette FR',
+            'label' => 'rótulo',
+            'label_en' => 'rótulo EN',
+            'label_fr' => 'rótulo FR',
         ],
     ],
-    'items' => 'éléments',
-    'position_management' => 'Gestion des postes',
-    'show_title' => 'Détails du poste',
+    'items' => 'itens',
+    'position_management' => 'Gestão de cargos',
+    'show_title' => 'Detalhes do cargo',
     'table' => [
-        'label_en' => 'étiquette EN',
-        'label_fr' => 'étiquette FR',
+        'label_en' => 'rótulo EN',
+        'label_fr' => 'rótulo FR',
     ],
 ];

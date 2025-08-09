@@ -1,26 +1,26 @@
 <?php
 
 return [
-    'create_trade' => 'Créer des métiers',
-    'edit_trade' => 'éditer le métier',
+    'create_trade' => 'Criar ofícios',
+    'edit_trade' => 'editar ofício',
     'form' => [
         'label' => [
-            'details' => 'Détails',
-            'name' => 'Nom',
+            'details' => 'Detalhes',
+            'name' => 'Nome',
         ],
     ],
-    'items' => 'Métiers',
+    'items' => 'Ofícios',
     'message' => [
         'confirm' => [
-            'delete' => 'Êtes-vous sûr de vouloir supprimer ce métier ?',
+            'delete' => 'Tem certeza de que deseja excluir este ofício?',
         ],
     ],
     'table' => [
-        'details' => 'Détails',
+        'details' => 'Detalhes',
         'id' => 'ID',
-        'name' => 'Nom',
-        'order' => 'Ordre',
+        'name' => 'Nome',
+        'order' => 'Ordem',
     ],
-    'trades' => 'Métiers',
-    'trades_management' => 'Gestion des métiers',
+    'trades' => 'Ofícios',
+    'trades_management' => 'Gestão de ofícios',
 ];

@@ -2,7 +2,7 @@
 
 return [
     'create_device_icon' => 'Criar Ícone de Dispositivo',
-    'device_icon_management' => 'Gerenciamento de Ícones de Dispositivos',
+    'device_icon_management' => 'Gestão de Ícones de Dispositivos',
     'edit_device_icon' => 'Editar Ícone de Dispositivo',
     'form' => [
         'label' => [
@@ -15,7 +15,7 @@ return [
     'items' => 'Itens',
     'message' => [
         'confirm' => [
-            'delete' => 'Tem certeza que deseja excluir este ícone de dispositivo?',
+            'delete' => 'Tem a certeza que pretende eliminar este ícone de dispositivo?',
         ],
         'success' => [
             'create' => 'Ícone de dispositivo criado com sucesso',

@@ -1,28 +1,28 @@
 <?php
 
 return [
-    'create_note' => 'Créer une note',
-    'edit_note' => 'Modifier une note',
+    'create_note' => 'Criar uma nota',
+    'edit_note' => 'Editar uma nota',
     'form' => [
         'label' => [
-            'image' => 'Image',
-            'label' => 'Étiquette',
-            'label_en' => 'Étiquette EN',
-            'label_fr' => 'Étiquette FR',
+            'image' => 'Imagem',
+            'label' => 'Etiqueta',
+            'label_en' => 'Etiqueta EN',
+            'label_fr' => 'Etiqueta FR',
         ],
     ],
-    'items' => 'Notes',
+    'items' => 'Notas',
     'message' => [
         'confirm' => [
-            'delete' => 'Êtes-vous sûr de vouloir supprimer cette note ?',
+            'delete' => 'Tem certeza de que deseja excluir esta nota?',
         ],
     ],
-    'notes' => 'Notes',
-    'notes_management' => 'Gestion des notes',
+    'notes' => 'Notas',
+    'notes_management' => 'Gestão de notas',
     'table' => [
         'id' => 'ID',
-        'image' => 'Image',
-        'label' => 'Étiquette',
-        'order' => 'Ordre',
+        'image' => 'Imagem',
+        'label' => 'Etiqueta',
+        'order' => 'Ordem',
     ],
 ];

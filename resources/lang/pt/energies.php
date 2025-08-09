@@ -4,12 +4,12 @@ return [
     'create_energy' => 'Criar energia',
     'edit_energy' => 'Editar energia',
     'energies' => 'Energias',
-    'energies_management' => 'Gerenciamento de Energias',
+    'energies_management' => 'Gestão de Energias',
     'form' => [
         'label' => [
-            'label' => 'Rótulo',
-            'label_en' => 'Rótulo EN',
-            'label_fr' => 'Rótulo FR',
+            'label' => 'Etiqueta',
+            'label_en' => 'Etiqueta EN',
+            'label_fr' => 'Etiqueta FR',
             'type' => 'Tipo',
         ],
         'option' => [
@@ -23,12 +23,12 @@ return [
     'items' => 'energias',
     'message' => [
         'confirm' => [
-            'delete' => 'Tem certeza que deseja excluir esta energia?',
+            'delete' => 'Tem a certeza que deseja eliminar esta energia?',
         ],
     ],
     'table' => [
         'id' => 'ID',
-        'label' => 'Rótulo',
+        'label' => 'Etiqueta',
         'type' => 'Tipo',
     ],
 ];

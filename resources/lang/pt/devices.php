@@ -2,7 +2,7 @@
 
 return [
     'create_device' => 'Criar dispositivo',
-    'device_management' => 'Gerenciamento de dispositivos',
+    'device_management' => 'Gestão de dispositivos',
     'edit_device' => 'Editar dispositivo',
     'form' => [
         'label' => [

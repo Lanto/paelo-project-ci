@@ -8,6 +8,6 @@ return [
     'create_group' => 'Criar Grupo',
     'group_name' => 'Nome do Grupo',
     'groups' => 'Grupos',
-    'update_company' => 'Atualizar Empresa',
-    'update_group' => 'Atualizar Grupo',
+    'update_company' => 'Actualizar Empresa',
+    'update_group' => 'Actualizar Grupo',
 ];

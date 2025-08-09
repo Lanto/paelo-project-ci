@@ -25,7 +25,7 @@ return [
             'linked_lockout' => 'Consignação vinculada',
         ],
     ],
-    'form_edit' => 'Modifier le formulaire',
+    'form_edit' => 'Modificar o formulário',
     'label' => [
         'printed_at' => 'Impresso em',
         'redacted_at' => 'Redigido em',
@@ -59,7 +59,7 @@ return [
         'required_equipment' => 'Equipamento necessário',
     ],
     'select' => [
-        'linked_lockout' => 'Consignación vinculada',
+        'linked_lockout' => 'Consignação vinculada',
     ],
     'select_location' => 'Selecionar localização',
     'select_user' => 'Selecionar usuário',
