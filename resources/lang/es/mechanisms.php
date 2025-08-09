@@ -5,7 +5,7 @@ return [
     'edit_mechanism' => 'Modificar el mecanismo',
     'form' => [
         'button' => [
-            'cancel' => 'Cancel',
+            'cancel' => 'Cancelar',
             'validate' => 'Validar',
         ],
         'label' => [

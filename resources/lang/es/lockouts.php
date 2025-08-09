@@ -25,7 +25,7 @@ return [
             'linked_lockout' => 'Consignación vinculada',
         ],
     ],
-    'form_edit' => 'Modifier le formulaire',
+    'form_edit' => 'Modificar el formulario',
     'label' => [
         'printed_at' => 'Impreso el',
         'redacted_at' => 'Redactado el',

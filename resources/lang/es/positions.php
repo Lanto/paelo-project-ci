@@ -1,20 +1,20 @@
 <?php
 
 return [
-    'create_position' => 'Créer un poste',
-    'edit_position' => 'Modifier un poste',
+    'create_position' => 'Crear un puesto',
+    'edit_position' => 'Editar un puesto',
     'form' => [
         'label' => [
-            'label' => 'étiquette',
-            'label_en' => 'étiquette EN',
-            'label_fr' => 'étiquette FR',
+            'label' => 'etiqueta',
+            'label_en' => 'etiqueta EN',
+            'label_fr' => 'etiqueta FR',
         ],
     ],
-    'items' => 'éléments',
-    'position_management' => 'Gestion des postes',
-    'show_title' => 'Détails du poste',
+    'items' => 'elementos',
+    'position_management' => 'Gestión de puestos',
+    'show_title' => 'Detalles del puesto',
     'table' => [
-        'label_en' => 'étiquette EN',
-        'label_fr' => 'étiquette FR',
+        'label_en' => 'etiqueta EN',
+        'label_fr' => 'etiqueta FR',
     ],
 ];

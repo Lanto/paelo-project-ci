@@ -2,7 +2,7 @@
 
 return [
     'actions' => 'Acciones',
-    'approved_documents' => 'Liste des documents généraux approuvés',
+    'approved_documents' => 'Lista de documentos generales aprobados',
     'back_to_menu' => 'Volver al Menú',
     'cancel' => 'Cancelar',
     'create_document' => 'Crear Documento',
