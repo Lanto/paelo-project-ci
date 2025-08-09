@@ -1456,7 +1456,9 @@ class UserTrainingController extends Controller
 
     public function create_reminder()
     {
-        $trainingCategories = TrainingCategory::select('id', 'name')->get();
+        $trainingCategories = Category::where('code', '!=', 'lockout_sheets')->select('id', 'cat_name', 'new_name')->get();
+
+        
         $departments = Department::select('id', 'name')
             ->where('company_id', $this->user->company_id)
             ->orderBy('name')
