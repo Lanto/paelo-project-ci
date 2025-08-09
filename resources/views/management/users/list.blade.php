@@ -462,7 +462,7 @@
 @section('scripts')
 <script>
     $(document).ready(function() {
-        let table = new DataTable('#default_order');
+        let table = new DataTable('#default_order_with_search');
 
         table.columns().every(function() {
             var column = this;
