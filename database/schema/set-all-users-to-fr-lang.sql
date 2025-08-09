@@ -1,0 +1,1 @@
+update users set lang = 3;
