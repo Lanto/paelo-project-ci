@@ -102,10 +102,10 @@ class AuthenticatedSessionController extends Controller
 
         // Mapping des langues (code ou ID)
         $langMap = [
-            '1' => 'fr',
-            '2' => 'en',
-            '3' => 'pt',
-            '4' => 'es',
+            '1' => 'en',
+            '2' => 'es',
+            '3' => 'fr',
+            '4' => 'pt',
             'fr' => 'fr',
             'en' => 'en',
             'pt' => 'pt',
