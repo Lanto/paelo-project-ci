@@ -1,22 +1,20 @@
 <?php
 
-// lang/es/instructions.php
-
 return [
-    'instruction_management' => 'Gestión de instrucciones',
-    'show_title' => 'Detalles de la instrucción',
-    'edit_instruction' => 'Editar instrucción',
     'create_instruction' => 'Crear instrucción',
-    'items' => 'Instrucciones',
-    'table' => [
-        'label_fr' => 'Etiqueta FR',
-        'label_en' => 'Etiqueta EN',
-    ],
+    'edit_instruction' => 'Editar instrucción',
     'form' => [
         'label' => [
-            'label_fr' => 'Etiqueta FR',
-            'label_en' => 'Etiqueta EN',
             'label' => 'Etiqueta',
+            'label_en' => 'Etiqueta EN',
+            'label_fr' => 'Etiqueta FR',
         ],
     ],
-]; 
+    'instruction_management' => 'Gestión de instrucciones',
+    'items' => 'Instrucciones',
+    'show_title' => 'Detalles de la instrucción',
+    'table' => [
+        'label_en' => 'Etiqueta EN',
+        'label_fr' => 'Etiqueta FR',
+    ],
+];

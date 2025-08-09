@@ -1,34 +1,34 @@
 <?php
 
 return [
-    'table' => [
-        'id' => 'MCH',
-        'type' => 'Type de mécanisme',
-        'icon' => 'Icône',
+    'create_mechanism' => 'Créer un mécanisme',
+    'edit_mechanism' => 'Modifier le mécanisme',
+    'form' => [
+        'button' => [
+            'cancel' => 'Annuler',
+            'validate' => 'Valider',
+        ],
+        'label' => [
+            'icon' => 'Icône',
+            'type' => 'Type de mécanisme',
+        ],
     ],
+    'items' => 'Mécanismes',
+    'mechanism_management' => 'Gestion des mécanismes',
     'message' => [
-        'success' => [
-            'delete' => 'Le mécanisme a été supprimé avec succès',
+        'confirm' => [
+            'delete' => 'Voulez-vous vraiment supprimer ce mécanisme ?',
         ],
         'error' => [
             'delete' => 'Une erreur s\'est produite lors de la suppression du mécanisme',
         ],
-        'confirm' => [
-            'delete' => 'Voulez-vous vraiment supprimer ce mécanisme ?',
+        'success' => [
+            'delete' => 'Le mécanisme a été supprimé avec succès',
         ],
     ],
-    'form' => [
-        'label' => [
-            'type' => 'Type de mécanisme',
-            'icon' => 'Icône',
-        ],
-        'button' => [
-            'validate' => 'Valider',
-            'cancel' => 'Annuler',
-        ]
+    'table' => [
+        'icon' => 'Icône',
+        'id' => 'MCH',
+        'type' => 'Type de mécanisme',
     ],
-    'mechanism_management' => 'Gestion des mécanismes',
-    'edit_mechanism' => 'Modifier le mécanisme',
-    'create_mechanism' => 'Créer un mécanisme',
-    'items' => 'Mécanismes',
 ];

@@ -1,0 +1,94 @@
+Array
+(
+    [fr] => Array
+        (
+            [missing] => Array
+                (
+                )
+
+            [extra] => Array
+                (
+                    [909] => create_from_existing_group
+                )
+
+            [total] => 838
+        )
+
+    [es] => Array
+        (
+            [missing] => Array
+                (
+                )
+
+            [extra] => Array
+                (
+                    [402] => completed_by_trainee
+                    [403] => completed_by_instructor
+                    [404] => completed_by_supervisor
+                    [405] => please_fill_both_first_and_last_name
+                    [407] => generate_matricule_id
+                    [408] => already_has_matricule
+                    [409] => generate
+                    [411] => login
+                    [413] => login_as_user
+                    [414] => generate_matricule_id_success
+                    [415] => generate_matricule_id_error
+                    [476] => lockout_management
+                    [477] => configure
+                )
+
+            [total] => 850
+        )
+
+    [pt] => Array
+        (
+            [missing] => Array
+                (
+                    [832] => employee_information
+                    [833] => emergency_information
+                    [834] => visit_information
+                    [835] => employer_information
+                    [836] => other_information
+                    [837] => personal_email
+                    [838] => emergency_contact
+                    [839] => emergency_phone
+                    [840] => contractor_responsible
+                    [841] => employee_exists
+                    [842] => employee_exists_with_employer
+                    [843] => press_save_again
+                    [844] => transfer
+                    [846] => save_and_return
+                    [847] => save_and_add_competency
+                    [848] => invalid_phone_number
+                    [852] => email
+                    [853] => language
+                    [854] => date_of_birth
+                    [855] => select_language
+                    [856] => field_spacing
+                    [857] => field_margin_top
+                    [858] => field_margin_bottom
+                    [859] => field_padding
+                    [860] => form_section_spacing
+                    [861] => form_group_spacing
+                    [862] => form_row_spacing
+                )
+
+            [extra] => Array
+                (
+                    [406] => completed_by_trainee
+                    [407] => completed_by_instructor
+                    [408] => completed_by_supervisor
+                    [409] => please_fill_both_first_and_last_name
+                    [411] => generate_matricule_id
+                    [412] => already_has_matricule
+                    [413] => generate
+                    [415] => login
+                    [417] => login_as_user
+                    [418] => generate_matricule_id_success
+                    [419] => generate_matricule_id_error
+                )
+
+            [total] => 821
+        )
+
+)

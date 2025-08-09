@@ -1,23 +1,18 @@
 <?php
 
 return [
-    'device_icon_management' => 'Gestión de Iconos de Dispositivos',
-    'items' => 'Elementos',
     'create_device_icon' => 'Crear Icono de Dispositivo',
+    'device_icon_management' => 'Gestión de Iconos de Dispositivos',
     'edit_device_icon' => 'Editar Icono de Dispositivo',
     'form' => [
         'label' => [
-            'icon' => 'Icono',
-            'description_fr' => 'Descripción FR',
-            'description_en' => 'Descripción EN',
             'description' => 'Descripción',
+            'description_en' => 'Descripción EN',
+            'description_fr' => 'Descripción FR',
+            'icon' => 'Icono',
         ],
     ],
-    'table' => [
-        'icon' => 'Icono',
-        'description_fr' => 'Descripción FR',
-        'description_en' => 'Descripción EN',
-    ],
+    'items' => 'Elementos',
     'message' => [
         'confirm' => [
             'delete' => '¿Está seguro de que desea eliminar este icono de dispositivo?',
@@ -27,4 +22,9 @@ return [
             'update' => 'Icono de dispositivo actualizado con éxito',
         ],
     ],
-]; 
+    'table' => [
+        'description_en' => 'Descripción EN',
+        'description_fr' => 'Descripción FR',
+        'icon' => 'Icono',
+    ],
+];

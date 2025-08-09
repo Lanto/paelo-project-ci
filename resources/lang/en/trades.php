@@ -1,26 +1,26 @@
 <?php
 
 return [
-    'trades' => 'Trades',
-    'trades_management' => 'Trades Management',
-    'items' => 'Trades',
     'create_trade' => 'Create Trade',
     'edit_trade' => 'Edit Trade',
-    'table' => [
-        'id' => 'ID',
-        'name' => 'Name',
-        'details' => 'Details',
-        'order' => 'Order'
-    ],
     'form' => [
         'label' => [
+            'details' => 'Details',
             'name' => 'Name',
-            'details' => 'Details'
         ],
     ],
+    'items' => 'Trades',
     'message' => [
         'confirm' => [
             'delete' => 'Are you sure you want to delete this trade?',
-        ]
-    ]
+        ],
+    ],
+    'table' => [
+        'details' => 'Details',
+        'id' => 'ID',
+        'name' => 'Name',
+        'order' => 'Order',
+    ],
+    'trades' => 'Trades',
+    'trades_management' => 'Trades Management',
 ];

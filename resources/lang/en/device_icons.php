@@ -1,23 +1,18 @@
 <?php
 
 return [
-    'device_icon_management' => 'Device Icon Management',
-    'items' => 'Items',
     'create_device_icon' => 'Create Device Icon',
+    'device_icon_management' => 'Device Icon Management',
     'edit_device_icon' => 'Edit Device Icon',
     'form' => [
         'label' => [
-            'icon' => 'Icon',
-            'description_fr' => 'Description FR',
-            'description_en' => 'Description EN',
             'description' => 'Description',
+            'description_en' => 'Description EN',
+            'description_fr' => 'Description FR',
+            'icon' => 'Icon',
         ],
     ],
-    'table' => [
-        'icon' => 'Icon',
-        'description_fr' => 'Description FR',
-        'description_en' => 'Description EN',
-    ],
+    'items' => 'Items',
     'message' => [
         'confirm' => [
             'delete' => 'Are You Sure You Want to Delete This Device Icon?',
@@ -26,5 +21,10 @@ return [
             'create' => 'Device Icon Created Successfully',
             'update' => 'Device Icon Updated Successfully',
         ],
+    ],
+    'table' => [
+        'description_en' => 'Description EN',
+        'description_fr' => 'Description FR',
+        'icon' => 'Icon',
     ],
 ];

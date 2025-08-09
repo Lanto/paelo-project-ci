@@ -1,31 +1,25 @@
 <?php
 
 return [
-    // Menu
-    'menu_title' => 'Documents généraux',
-    'name' => 'Documents généraux',
+    'actions' => 'Actions',
+    'approved_documents' => 'Liste des documents généraux approuvés',
+    'back_to_menu' => 'Retour au menu',
+    'cancel' => 'Annuler',
+    'create_document' => 'Créer un document',
+    'create_title' => 'Créer un document',
+    'created_success' => 'Document créé avec succès',
+    'delete' => 'Supprimer',
+    'delete_confirm' => 'Êtes-vous sûr de vouloir supprimer ce document ?',
+    'deleted_success' => 'Document supprimé avec succès',
+    'document_name' => 'Nom du document',
+    'edit' => 'Modifier',
+    'edit_title' => 'Modifier le document',
+    'list_approved_documents' => 'Liste des documents approuvés',
     'list_documents' => 'Liste des documents généraux',
     'list_establishments' => 'Liste des établissements',
-    'list_approved_documents' => 'Liste des documents approuvés',
-    "approved_documents" =>"Liste des documents généraux approuvés",
-    // Index
-    'create_document' => 'Créer un document',
-    'document_name' => 'Nom du document',
-    'actions' => 'Actions',
-    'edit' => 'Modifier',
-    'delete' => 'Supprimer',
-    'back_to_menu' => 'Retour au menu',
-
-    // Create/Edit Form
-    'create_title' => 'Créer un document',
-    'edit_title' => 'Modifier le document',
+    'menu_title' => 'Documents généraux',
+    'name' => 'Documents généraux',
     'name_required' => 'Le nom est requis',
     'save' => 'Enregistrer',
-    'cancel' => 'Annuler',
-
-    // Messages
-    'created_success' => 'Document créé avec succès',
     'updated_success' => 'Document mis à jour avec succès',
-    'deleted_success' => 'Document supprimé avec succès',
-    'delete_confirm' => 'Êtes-vous sûr de vouloir supprimer ce document ?',
-]; 
+];

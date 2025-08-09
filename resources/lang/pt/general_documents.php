@@ -1,30 +1,25 @@
 <?php
 
 return [
-    // Menu
-    'menu_title' => 'Documentos Gerais',
+    'actions' => 'Ações',
+    'approved_documents' => 'Liste des documents généraux approuvés',
+    'back_to_menu' => 'Voltar ao Menu',
+    'cancel' => 'Cancelar',
+    'create_document' => 'Criar Documento',
+    'create_title' => 'Criar Documento',
+    'created_success' => 'Documento criado com sucesso',
+    'delete' => 'Excluir',
+    'delete_confirm' => 'Tem certeza que deseja excluir este documento?',
+    'deleted_success' => 'Documento excluído com sucesso',
+    'document_name' => 'Nome do Documento',
+    'edit' => 'Editar',
+    'edit_title' => 'Editar Documento',
+    'list_approved_documents' => 'Lista de Documentos Aprovados',
     'list_documents' => 'Lista de Documentos Gerais',
     'list_establishments' => 'Lista de Estabelecimentos',
-    'list_approved_documents' => 'Lista de Documentos Aprovados',
-
-    // Index
-    'create_document' => 'Criar Documento',
-    'document_name' => 'Nome do Documento',
-    'actions' => 'Ações',
-    'edit' => 'Editar',
-    'delete' => 'Excluir',
-    'back_to_menu' => 'Voltar ao Menu',
-
-    // Create/Edit Form
-    'create_title' => 'Criar Documento',
-    'edit_title' => 'Editar Documento',
+    'menu_title' => 'Documentos Gerais',
+    'name' => 'Documents généraux',
     'name_required' => 'O nome é obrigatório',
     'save' => 'Salvar',
-    'cancel' => 'Cancelar',
-
-    // Messages
-    'created_success' => 'Documento criado com sucesso',
     'updated_success' => 'Documento atualizado com sucesso',
-    'deleted_success' => 'Documento excluído com sucesso',
-    'delete_confirm' => 'Tem certeza que deseja excluir este documento?',
-]; 
+];

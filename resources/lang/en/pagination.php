@@ -1,23 +1,18 @@
 <?php
 
 return [
-
-    /*
-    |--------------------------------------------------------------------------
-    | Pagination Language Lines
-    |--------------------------------------------------------------------------
-    |
-    | The following language lines are used by the paginator library to build
-    | the simple pagination links. You are free to change them to anything
-    | you want to customize your views to better match your application.
-    |
-    */
-
-    'previous' => '&laquo; Previous',
-    'next' => 'Next &raquo;',
+    'All' => 'Todos',
+    'All selected' => 'Todos los seleccionados',
+    'Deselect all' => 'Deseleccionar todo',
+    'No results found' => 'No se han encontrado resultados',
+    'Select all' => 'Seleccionar todo',
+    'Selected' => 'Selección',
     'Showing' => 'Showing',
-    'to' => 'to',
-    'of' => 'of',
-    'results' => 'Results',
     'items' => 'Items',
+    'next' => 'Next &raquo;',
+    'of' => 'of',
+    'previous' => '&laquo; Previous',
+    'results' => 'Results',
+    'results per page' => 'resultados por página',
+    'to' => 'to',
 ];

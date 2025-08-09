@@ -1,15 +1,13 @@
-<?php 
-
-// lang/pt/company.php
+<?php
 
 return [
-    "companies" => "Empresas",
-    "groups" => "Grupos",
-    "create_companies" => "Criar Empresa",
-    "company_name" => "Nome da Empresa",
-    "create_group" => "Criar Grupo",
-    "group_name" => "Nome do Grupo",
-    "create_at" => "Criado em",
-    "update_company" => "Atualizar Empresa",
-    "update_group" => "Atualizar Grupo",
-]; 
+    'companies' => 'Empresas',
+    'company_name' => 'Nome da Empresa',
+    'create_at' => 'Criado em',
+    'create_companies' => 'Criar Empresa',
+    'create_group' => 'Criar Grupo',
+    'group_name' => 'Nome do Grupo',
+    'groups' => 'Grupos',
+    'update_company' => 'Atualizar Empresa',
+    'update_group' => 'Atualizar Grupo',
+];

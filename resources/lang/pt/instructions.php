@@ -1,22 +1,20 @@
 <?php
 
-// lang/pt/instructions.php
-
 return [
-    'instruction_management' => 'Gerenciamento de instruções',
-    'show_title' => 'Detalhes da instrução',
-    'edit_instruction' => 'Editar instrução',
     'create_instruction' => 'Criar instrução',
-    'items' => 'Instruções',
-    'table' => [
-        'label_fr' => 'Rótulo FR',
-        'label_en' => 'Rótulo EN',
-    ],
+    'edit_instruction' => 'Editar instrução',
     'form' => [
         'label' => [
-            'label_fr' => 'Rótulo FR',
-            'label_en' => 'Rótulo EN',
             'label' => 'Rótulo',
+            'label_en' => 'Rótulo EN',
+            'label_fr' => 'Rótulo FR',
         ],
     ],
-]; 
+    'instruction_management' => 'Gerenciamento de instruções',
+    'items' => 'Instruções',
+    'show_title' => 'Detalhes da instrução',
+    'table' => [
+        'label_en' => 'Rótulo EN',
+        'label_fr' => 'Rótulo FR',
+    ],
+];

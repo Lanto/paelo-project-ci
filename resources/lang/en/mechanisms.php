@@ -1,34 +1,34 @@
 <?php
 
 return [
-    'table' => [
-        'id' => 'MCH',
-        'type' => 'Mechanism Type',
-        'icon' => 'Icon',
+    'create_mechanism' => 'Create a Mechanism',
+    'edit_mechanism' => 'Modify the Mechanism',
+    'form' => [
+        'button' => [
+            'cancel' => 'Cancel',
+            'validate' => 'Validate',
+        ],
+        'label' => [
+            'icon' => 'Icon',
+            'type' => 'Mechanism Type',
+        ],
     ],
+    'items' => 'Mechanisms',
+    'mechanism_management' => 'Mechanism Management',
     'message' => [
-        'success' => [
-            'delete' => 'The mechanism has been successfully removed',
+        'confirm' => [
+            'delete' => 'Do you really want to remove this mechanism?',
         ],
         'error' => [
             'delete' => 'An error occurred when deleting the mechanism',
         ],
-        'confirm' => [
-            'delete' => 'Do you really want to remove this mechanism?',
+        'success' => [
+            'delete' => 'The mechanism has been successfully removed',
         ],
     ],
-    'form' => [
-        'label' => [
-            'type' => 'Mechanism Type',
-            'icon' => 'Icon',
-        ],
-        'button' => [
-            'validate' => 'Validate',
-            'cancel' => 'Cancel',
-        ]
+    'table' => [
+        'icon' => 'Icon',
+        'id' => 'MCH',
+        'type' => 'Mechanism Type',
     ],
-    'mechanism_management' => 'Mechanism Management',
-    'edit_mechanism' => 'Modify the Mechanism',
-    'create_mechanism' => 'Create a Mechanism',
-    'items' => 'Mechanisms',
 ];

@@ -1,18 +1,16 @@
-<?php 
-
-// lang/es/info.php
+<?php
 
 return [
-    'access_guides' => 'Haga clic aquí para acceder a nuestras guías',
     'about_title' => 'Acerca de',
-    'description' => 'Este es un sistema de gestión del aprendizaje. Gestiona la formación profesional en el trabajo, los procedimientos y la formación regular en salud y seguridad.',
-    'version_title' => 'Versión PAELO',
-    'version_code' => 'PA-2023-11',
-    'contact_title' => 'Contacto',
+    'access_guides' => 'Haga clic aquí para acceder a nuestras guías',
     'contact_description' => 'Si tiene alguna pregunta sobre esta aplicación, por favor contáctenos.',
-    'support' => 'Soporte | PAELO Inc.:',
-    'phone' => 'Teléfono',
+    'contact_title' => 'Contacto',
+    'description' => 'Este es un sistema de gestión del aprendizaje. Gestiona la formación profesional en el trabajo, los procedimientos y la formación regular en salud y seguridad.',
     'email' => 'Correo electrónico',
-    'website' => 'Sitio web',
+    'phone' => 'Teléfono',
+    'support' => 'Soporte | PAELO Inc.:',
     'thank_you' => 'Gracias',
-]; 
+    'version_code' => 'PA-2023-11',
+    'version_title' => 'Versión PAELO',
+    'website' => 'Sitio web',
+];

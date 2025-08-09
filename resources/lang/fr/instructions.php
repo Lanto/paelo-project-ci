@@ -1,20 +1,20 @@
 <?php
 
 return [
-    'instruction_management' => 'Gestion de l\'instruction',
-    'show_title' => 'Détails de l\'instruction',
-    'edit_instruction' => 'Modifier les instructions',
     'create_instruction' => 'Créer une instruction',
-    'items' => 'Éléments',
-    'table' => [
-        'label_fr' => 'Étiquette FR',
-        'label_en' => 'Étiquette EN',
-    ],
+    'edit_instruction' => 'Modifier les instructions',
     'form' => [
         'label' => [
-            'label_fr' => 'Étiquette FR',
-            'label_en' => 'Étiquette EN',
             'label' => 'Étiquette',
+            'label_en' => 'Étiquette EN',
+            'label_fr' => 'Étiquette FR',
         ],
+    ],
+    'instruction_management' => 'Gestion de l\'instruction',
+    'items' => 'Éléments',
+    'show_title' => 'Détails de l\'instruction',
+    'table' => [
+        'label_en' => 'Étiquette EN',
+        'label_fr' => 'Étiquette FR',
     ],
 ];
