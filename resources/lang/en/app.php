@@ -1104,6 +1104,8 @@ return [
     'note_important' => 'Important note:',
     'queued_message' => ':assigned training(s) queued and :skipped skipped. :message',
     'confirm_job_itinerary_assignment' => 'Are you sure you want to assign this job itinerary to the selected users?',
-
+ 
+    'assign_to_group' => 'Assign to Group',
+ 
     "Presentation" => "Presentation",
 ];

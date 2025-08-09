@@ -491,4 +491,6 @@ return [
     'note_important' => 'Nota importante:',
     'queued_message' => ':assigned formación(es) puesta(s) en cola y :skipped ignorada(s). :message',
     'confirm_job_itinerary_assignment' => '¿Está seguro de que desea asignar este itinerario de trabajo a los usuarios seleccionados?',
+ 
+    'assign_to_group' => 'Asignar al grupo',
 ];
