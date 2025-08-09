@@ -1,18 +1,18 @@
 <?php
 
 return [
-    'All' => 'Todos',
-    'All selected' => 'Todos los seleccionados',
-    'Deselect all' => 'Deseleccionar todo',
-    'No results found' => 'No se han encontrado resultados',
-    'Select all' => 'Seleccionar todo',
-    'Selected' => 'Selección',
-    'Showing' => 'Montrer',
+    'All' => 'Tous',
+    'All selected' => 'Tous sélectionnés',
+    'Deselect all' => 'Tout désélectionner',
+    'No results found' => 'Aucun résultat trouvé',
+    'Select all' => 'Tout sélectionner', 
+    'Selected' => 'Sélectionné',
+    'Showing' => 'Affichage',
     'items' => 'Éléments',
     'next' => 'Suivant &raquo;',
     'of' => 'de',
     'previous' => '&laquo; Précédent',
     'results' => 'Résultats',
-    'results per page' => 'resultados por página',
+    'results per page' => 'résultats par page',
     'to' => 'à',
 ];

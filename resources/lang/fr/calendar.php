@@ -3,7 +3,7 @@
 return [
     'all_day' => 'Toute la journée',
     'by_department' => 'Par Département',
-    'by_division' => 'Par Division',
+    'by_division' => 'Par Division', 
     'by_subdepartment' => 'Par Sous-département',
     'by_trainer' => 'Par Formateur',
     'by_trainings' => 'Par Formations',
@@ -24,7 +24,7 @@ return [
     'register_participant' => 'Inscrire un participant',
     'reset' => 'Réinitialiser',
     'reset_filters' => 'Réinitialiser les filtres',
-    'today' => 'Aujourd’hui',
+    'today' => 'Aujourd\'hui',
     'today_view' => 'Vue du jour',
     'trainings' => 'Formations',
     'week' => 'Semaine',

@@ -139,4 +139,5 @@ return [
     'welcome' => 'Bienvenue dans l\'application PAÉLO',
     'white_list_ips' => 'White list IPs',
     'work_card' => 'Carte de travail',
+    'import' => 'Importar',
 ];

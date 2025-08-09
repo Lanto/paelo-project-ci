@@ -139,4 +139,5 @@ return [
     'welcome' => 'Welcome in Paelo App',
     'white_list_ips' => 'White list IPs',
     'work_card' => 'Work Card',
+    'import' => 'Import',
 ];
