@@ -25,7 +25,7 @@
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="table-reference" style="display: none;">#</th>
                                 <th>{{ __("app.name") }}</th>
                                 <th class="table-actions">{{ __("app.actions") }}</th>
                             </tr>
@@ -40,7 +40,7 @@
                             $message_warning = '';
                             @endphp
                             <tr>
-                                <td class="table-reference">{{ $training_level->id }}</td>
+                                <td class="table-reference" style="display: none;">{{ $training_level->id }}</td>
                                 <td>{{ $training_level->name }}</td>
                                 <td class="table-actions">
                                     <a href="#" class="text-primary view form-view-edit" data-id="{{ $training_level->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-view">

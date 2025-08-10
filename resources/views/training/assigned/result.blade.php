@@ -48,7 +48,7 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
-                                    <th class="table-reference">#</th>
+                                    <th class="table-reference" style="display: none;">#</th>
                                     <th class="table-actions">{{ __("app.actions") }}</th>
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __("app.matricule_id") }}</th>
                                     <th><i class="ti ti-user-search fs-4"></i> {{ __("app.full_name") }}</th>
@@ -105,12 +105,12 @@
                                     <th>{{ __('app.status') }}</th>
                                     <th>{{ __('app.refresh_date') }}</th>
                                     <th>{{ __('app.training_valid') }}</th>
-                                    <th class="table-reference">#</th>
+                                    <th class="table-reference" style="display: none;">#</th>
                                 </tr>
                             </thead>
                             <thead class="thead-light">
                                 <tr>
-                                    <th class="table-reference"></th>
+                                    <th class="table-reference" style="display: none;"></th>
                                     <th class="table-actions">
                                         <a class="btn bg-danger-subtle text-danger" href="{{ route('assigned-training.result', $locale) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                             <i class="ti ti-filter-off fs-4"></i>
@@ -346,7 +346,7 @@
                                     <th>
 
                                     </th>
-                                    <th class="table-reference"></th>
+                                    <th class="table-reference" style="display: none;"></th>
                                 </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
@@ -359,7 +359,7 @@
                                 $message_warning = '';
                                 @endphp
                                 <tr>
-                                    <td class="table-reference">{{ $assigned_training->id }}</td>
+                                    <td class="table-reference" style="display: none;">{{ $assigned_training->id }}</td>
                                     <td class="table-actions">
                                         <div class="btn-group">
                                             <button class="btn btn-light dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
@@ -470,7 +470,7 @@
                                     <td>{{ $assigned_training->status }}</td>
                                     <td>{{ $assigned_training->refresh_date }}</td>
                                     <td class="text-center">{!! $assigned_training->completed ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
-                                    <td clss="table-reference">{{ $assigned_training->id }}</td>
+                                    <td clss="table-reference" style="display: none;">{{ $assigned_training->id }}</td>
                                 </tr>
                                 <tr class="accordion-collapse collapse" id="collapse-{{ $assigned_training->id }}">
                                     <td class="table-reference"></td>
@@ -483,7 +483,7 @@
                                             <table class="{{ $setting->table_class }}" style="width: auto;">
                                                 <thead class="{{ $setting->table_thead_class }}">
                                                     <tr>
-                                                        <th class="table-reference">#</th>
+                                                        <th class="table-reference" style="display: none;">#</th>
                                                         <th>{{ __("app.trainer") }}</th>
                                                         <th>{{ __("app.type") }}</th>
                                                         <th>{{ __("app.date") }}</th>
@@ -496,7 +496,7 @@
                                                 <tbody class="{{ $setting->table_tbody_class }}">
                                                     @foreach ($assigned_training->activities as $activity)
                                                     <tr data-id="{{ $activity->id }}">
-                                                        <td class="table-reference">{{ $activity->id }}</td>
+                                                        <td class="table-reference" style="display: none;">{{ $activity->id }}</td>
                                                         <td>{{ $activity->trainer->lname }} {{ $activity->trainer->fname }}</td>
                                                         <td class="bg-{{ $activity->type == 'Theory' ? 'primary' : 'info' }}">{{ __('app.' . ($activity->type ? : 'none')) }}</td>
                                                         <td>{{ $activity->date }}</td>

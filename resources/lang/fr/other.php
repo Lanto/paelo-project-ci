@@ -4,7 +4,7 @@
 
 return [
     "update" => "Mettre à jour",
-    "update_paelo" => "Mise à jour sur " . env('APP_NAME'),
+    "update_paelo" => "Mise à jour dans " . env('APP_NAME'),
     "update_installed" => "Mise à jour installée",
     "update_comming" => "Mise à jour en cours",
     "number" => "Nombre",

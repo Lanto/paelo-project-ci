@@ -27,7 +27,7 @@
                 <thead class="{{ $setting->table_thead_class }}">
                     <tr>
                         <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>  
-                        <th class="table-reference">#</th>
+                        <th class="table-reference" style="display: none;">#</th>
                         <th>{{ __("app.platform") }}</th>
                         <th>{{ __("app.department") }}</th>
                         <th>{{ __("app.sub_department") }}</th>
@@ -39,7 +39,7 @@
                         <th>{{ __("app.cost") }}</th>
                         <th>{{ __("app.paid_training") }}</th>
                         <th>{{ __("app.refresh") }}</th>
-                        <th class="table-reference">#</th>
+                        <th class="table-reference" style="display: none;">#</th>
                     </tr>
                 </thead>
                 <tbody class="{{ $setting->table_tbody_class }}">
@@ -99,7 +99,7 @@
                             @endif
                             @endif
                         </td>
-                        <td class="table-reference">{{ $training->id }}</td>
+                        <td class="table-reference" style="display: none;">{{ $training->id }}</td>
                         <td>{{ $training->platform->type }}</td>
                         <td>{{ $training->department->name }}</td>
                         <td>{{ $training->subdepartment->name }}</td>
@@ -111,7 +111,7 @@
                         <td>{{ $training->cost }}</td>
                         <td>{{ $training->paid }}</td>
                         <td>{{ $training->refresh }}</td>
-                        <td class="table-reference">{{ $training->id }}</td>
+                        <td class="table-reference" style="display: none;">{{ $training->id }}</td>
                     </tr>
                     @endforeach
                 </tbody>

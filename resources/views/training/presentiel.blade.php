@@ -29,7 +29,7 @@
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="table-reference" style="display: none;">#</th>
                                 <th>{{ __("app.prefix") }}</th>
                                 <th>{{ __("app.training") }}</th>
                                 <th>{{ __("app.assignment_date") }}</th>

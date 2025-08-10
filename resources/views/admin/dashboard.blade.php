@@ -405,13 +405,13 @@ $randomBackground = session('background_image');
             <h6 class="fw-semibold fs-4">{{ __("menus.$category->code") }}</h6>
             <div class="d-flex align-items-center justify-content-between">
               <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
-              <ul class="list-unstyled d-flex align-items-center mb-0">
+            <!--  <ul class="list-unstyled d-flex align-items-center mb-0">
                 <li><i class="ti ti-star text-warning"></i></li>
                 <li><i class="ti ti-star text-warning"></i></li>
                 <li><i class="ti ti-star text-warning"></i></li>
                 <li><i class="ti ti-star text-warning"></i></li>
                 <li><i class="ti ti-star text-warning"></i></li>
-              </ul>
+              </ul>-->
             </div>
           </div>
         </div>

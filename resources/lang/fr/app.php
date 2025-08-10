@@ -784,7 +784,7 @@ return [
     "having_issues" => "Vous n'arrivez pas à vous connecter ?",
     "click_here_contact" => "Cliquez ici pour nous contacter",
     "security_question" => "Question de sécurité",
-    "security_answer" => "Réponse sur la sécurité",
+    "security_answer" => "Réponse",
     "security_question_updated_successfully" => "Question de sécurité mise à jour avec succès",
     "security_question_not_updated" => "Question de sécurité non mise à jour",
     "company" => "Entreprise",

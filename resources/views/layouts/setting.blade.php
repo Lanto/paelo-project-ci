@@ -1,4 +1,3 @@
-
 <style>
     .index {
         z-index: 1001;
@@ -31,7 +30,7 @@
             </label>
         </div>
 
-        <h6 class="mt-5 fw-semibold fs-4 mb-2">Theme Direction</h6>
+        <!--    <h6 class="mt-5 fw-semibold fs-4 mb-2">Theme Direction</h6>
         <div class="d-flex flex-row gap-3 customizer-box" role="group">
             <input type="radio" class="btn-check" name="direction-l" id="ltr-layout" autocomplete="off" />
             <label class="btn p-9 btn-outline-primary rounded-2" for="ltr-layout">
@@ -43,7 +42,7 @@
                 <i class="icon ti ti-text-direction-rtl fs-7 me-2"></i>RTL
             </label>
         </div>
-
+        -->
         <h6 class="mt-5 fw-semibold fs-4 mb-2">Theme Colors</h6>
 
         <div class="d-flex flex-row flex-wrap gap-3 customizer-box color-pallete" role="group">
@@ -135,7 +134,7 @@
                 </label>
             </div>
         </div>
-
+<!--
         <h6 class="mt-5 fw-semibold fs-4 mb-2">Card With</h6>
 
         <div class="d-flex flex-row gap-3 customizer-box" role="group">
@@ -149,5 +148,6 @@
                 <i class="icon ti ti-border-none fs-7 me-2"></i>Shadow
             </label>
         </div>
+    !-->
     </div>
 </div>
