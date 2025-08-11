@@ -214,7 +214,7 @@ class PDFController extends Controller
         // Définir une haute résolution avant de charger le fichier PDF
         $imagick->setResolution(150, 150);
         $imagick->readImage($pdf_file);
-
+        $pageCount = $imagick->getNumberImages();
         $images = [];
         foreach ($imagick as $i => $page) {
             // Définir le format et la qualité de l'image sans redimensionner

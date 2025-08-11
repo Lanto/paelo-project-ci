@@ -103,4 +103,6 @@ return [
     "confirm_cancel_session_presentiel_message" => "Please note that a notification will be sent to participants to inform them of this cancellation ? If you do not wish to inform them, please use the delete option instead.",
     "imsmanifest_xml_not_found" => 'SCORM loading error : « IMS Content Packaging » not found !',
     "imsmanifest_xml_sco_not_detected" => 'SCORM loading error : « SCO » not detected !',
+    "assign_attestation_for_module" => "Assign attestation for module",
+    "message_processing" => "Processing ...",
 ];

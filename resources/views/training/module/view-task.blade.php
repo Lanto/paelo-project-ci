@@ -70,6 +70,15 @@
                             </div>
                             @endif
                         @endif
+                        @if ($task->data_type == 'scorm')
+                            @if ($data_path_preview)
+                            <img src="{{ $data_path_preview }}" style="max-width:70%;height:auto;" title="{{ $data_path_name }}">
+                            @else 
+                            <br><br><br><br><br><br><br><br>
+                            <h1>{{ $data_path_name }}</h1>
+                            <br><br><br><br><br><br><br><br>
+                            @endif
+                        @endif
                     </div>
                 </div>
                 @if ($training->category->id != 2)

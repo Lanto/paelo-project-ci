@@ -449,13 +449,7 @@ class LiveReadingController extends Controller
 
                     foreach ($user_training->track_records as $track_record)
                     {
-                        $track_record->answer_points = $track_record->id;
-                        if ($user_training->category_id == 2)
-                        {
-                            $track_record->trainee = 1;
-                        }
-                        $track_record->trainee_date = date('Y-m-d');
-                        $track_record->save();
+                        $track_record = AppController::save_track_record($track_record);
                     }
 
                     if (isset($reassign) && $reassign)
@@ -475,8 +469,15 @@ class LiveReadingController extends Controller
                 $duration = 0;
                 foreach ($track_records as $track_record)
                 {
+                    $user_training = $track_record->user_training;
                     $track_record->answer_points = $track_record->id;
+                    if ($user_training->category_id == 2)
+                    {
+                        $track_record->trainee = 1;
+                    }
                     $track_record->trainee_date = date('Y-m-d');
+                    $track_record->last_start = $track_record->last_start ?? strtotime('now');
+                    $track_record->last_stop = $track_record->last_stop ?? strtotime('now');
                     $track_record->save();
                     $duration += $track_record->duration;
                 }

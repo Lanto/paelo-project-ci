@@ -100,12 +100,12 @@
                                 <div class="card overflow-hidden rounded-2 border shadow-sm">
                                     <img src="{{ asset('storage/' . $libraryVideos->image) }}" alt="{{ __('menus.libraryVideos') }}" class="img-fluid card-img-top video-thumbnail">
                                     <div class="position-relative">
-                                        <a href="javascript:void(0)" class="text-bg-primary rounded-circle p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3"
+                                     <!--   <a href="javascript:void(0)" class="text-bg-primary rounded-circle p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3"
                                             data-bs-toggle="modal"
                                             data-bs-target="#modal-dialog-category-tutorial-video"
                                             data-video="{{ $libraryVideos->filename ? asset($libraryVideos->filename) : $libraryVideos->url }}">
                                             <i class="ti ti-basket fs-4"></i>
-                                        </a>
+                                        </a> -->
                                     </div>
                                     <div class="card-body pt-3">
                                         <h6 class="fw-semibold fs-5 mb-2">{{ $libraryVideos->name }}</h6>

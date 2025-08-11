@@ -103,4 +103,6 @@ return [
     "confirm_cancel_session_presentiel_message" => "Veuillez, notez qu\'une notification va être envoyé aux participants pour leur informer cette annulation ? Si vous ne souhaitez pas les informer, veuillez plutôt utiliser l\'option suppression.",
     "imsmanifest_xml_not_found" => 'Erreur de chargement SCORM : « Paquet de contenu IMS » introuvable !',
     "imsmanifest_xml_sco_not_detected" => 'Erreur de chargement SCORM : « SCO » non détecté !',
+    "assign_attestation_for_module" => "Attribuer l’attestation au module",
+    "message_processing" => "Traitement en cours ..",
 ];

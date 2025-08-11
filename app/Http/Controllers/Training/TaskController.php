@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\PDFController;
+use App\Http\Controllers\User\ScromController;
 use App\Models\Module;
 use App\Models\Task;
 use App\Models\Training;
@@ -246,7 +247,7 @@ class TaskController extends Controller
                         }
                         if (!$hasRootFiles && count($rootFolders) === 1)
                         {
-                            $firstDirectory = $rootFolders;
+                            $firstDirectory = array_key_first($rootFolders);
                         } 
                         else 
                         {
@@ -261,13 +262,23 @@ class TaskController extends Controller
                         {
                             $path_directories_extract = $path_directories . $firstDirectory;
                         }
-
+                        
                         $zip->extractTo(Storage::path($path_directories_extract));
                         $zip->close();
-                        $scorm_data_old = $firstDirectory;
-                        $scorm_data_new = $path_directories . $file_name  . '/';
-                        Storage::move($scorm_data_old, $scorm_data_new);
-                        // $data['scorm_data'] = serialize([$firstDirectory => $scorm_data_new]);
+                        $scorm_data_old = $path_directories_extract;
+                        $scorm_data_new = $path_directories . $file_name . '/';
+
+                        if ($firstDirectory)
+                        {
+                            $files_scorm = Storage::allFiles($scorm_data_old);
+                            foreach ($files_scorm as $file_scorm) 
+                            {
+                                $new_path_scorm = str_replace($scorm_data_old, $scorm_data_new, $file_scorm);
+                                $new_path_scorm = str_replace($firstDirectory . '/', '', $new_path_scorm);
+                                Storage::move($file_scorm, $new_path_scorm);
+                            }
+                            $this->delete_paths($scorm_data_old);
+                        }
                     }
                 }
             }
@@ -452,6 +463,36 @@ class TaskController extends Controller
             if ($training->platform_id == 5)
             {
                 $data_path = asset(reset($data_path));
+            }
+        }
+        if (in_array($task->data_type, array('scorm')))
+        {
+            $data_path = $this->unserialize($task->data_path);
+            $data_path_name = array_keys($data_path);
+            $data_path_name = end($data_path_name);
+            $data_path = Storage::url(end($data_path));
+            if ($training->platform_id == 5)
+            {
+                $data_path = asset($data_path);
+            }
+            $scorm_manifest = ScromController::parse_manifest($data_path);
+            if (array_key_exists('error', $scorm_manifest))
+            {
+                $error = $scorm_manifest['error'];
+                $message = $scorm_manifest['message'];
+                $data['data_path_preview'] = "";
+            }
+            else 
+            {
+                if ($scorm_manifest['preview_image'])
+                {
+                    $data['data_path_preview'] = $data_path . $scorm_manifest['preview_image'];
+                }
+                else 
+                {
+                    $data['data_path_preview'] = $scorm_manifest['preview_image'];
+                }
+                $data_path_name = $scorm_manifest['title'];
             }
         }
         $data['data_path'] = $data_path;

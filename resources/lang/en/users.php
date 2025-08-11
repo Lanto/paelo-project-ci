@@ -372,4 +372,20 @@ return [
     "confirm_password_format"    => "Ensure your account is using a long,random password to stay secure",
     "new_password"    => "New password",
      "new_password_format"    => "the password must content  8 caractores et 1 number.",
+    'born' => 'In what city were you born?',
+    'name_pet' => 'What was the name of your first pet?',
+    'name_friends' => 'What is the first name of your best friend?',
+    'save_question' => 'Save',
+    'about' => 'A propos',
+    "about_txt1" => "This is a learning management system. ",
+    "about_txt2" => "It manages on the job professional training, procedures and regular health and safety training. ",
+    "version" => "Version Paélo",
+    "pa_laravel" => "PA-Laravel 2025 V1",
+    "info" => "info",
+    "about_txt3" => "If you have any questions regarding this application please contact us.",
+    "click_guides" => "Click here to access our guides",
+    "motivation"=>"Your continued support inspires us daily.",
+    "thanks"=>"Thank you",
+    "formation_assignier"=>"Assign Trainings"
+
 ];

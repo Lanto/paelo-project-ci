@@ -142,4 +142,5 @@ return [
 	"create_competency"=>"Create competency",
 	"competency_name"=>"Competency Name",
 	"competency_update"=>"Update competency",
+	 "formation_assignier"=>"Assign Trainings"
 ];

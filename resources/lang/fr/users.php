@@ -372,5 +372,20 @@ return [
     "confirm_password_format"    => "Veuillez à ce que votre compte utilise un mot de passe long et aléatoire pour rester sécurisé",
     "new_password"    => "Nouveau mot de passe",
     "new_password_format"    => "Le mot de passe doit contenir au moins 8 caractères et au moins 1 chiffre.",
+    'born' => 'Dans quelle ville êtes-vous né(e) ?',
+    'name_pet' => 'Quel était le nom de votre premier animal de compagnie ?',
+    'name_friends' => 'Quel est le prénom de votre meilleur ami ?',
+    'save_question' => 'Sauvegarder',
+    'about' => 'A propos',
+    "about_txt1" => "Il s’agit d’un système de gestion de l’apprentissage.",
+    "about_txt2" => "Il gère la formation professionnelle en cours d’emploi, les procédures et la formation régulière en matière de santé et de sécurité. ",
+    "version" => "Version Paélo",
+    "pa_laravel" => "PA-Laravel 2025 V1",
+    "info" => "info",
+    "about_txt3" => "Si vous avez des questions concernant cette application, veuillez nous contacter.",
+    "click_guides" => "Click ici pour voir le guide",
+    "motivation"=>"Votre soutien nous motive chaque jour",
+    "thanks"=>"Merci",
+    "formation_assignier"=>"Asignier des Formations"
 
 ];
