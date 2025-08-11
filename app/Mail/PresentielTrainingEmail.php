@@ -15,16 +15,14 @@ class PresentielTrainingEmail extends Mailable
     use Queueable, SerializesModels;
 
     public $user;
-    public $trainings;
     public $data;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(User $user, $trainings, $data)
+    public function __construct(User $user, $data)
     {
         $this->user = $user;
-        $this->trainings = $trainings;
         $this->data = $data;
     }
 
@@ -45,8 +43,6 @@ class PresentielTrainingEmail extends Mailable
     public function content(): Content
     {
         $this->data['user'] = $this->user;
-        $this->data['trainings'] = $this->trainings;
-        $data = $this->data;
         return new Content(
             view: 'emails.users_presentiel_training',
             with: $this->data

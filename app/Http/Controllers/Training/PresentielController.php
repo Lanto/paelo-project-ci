@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Training;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
 use App\Jobs\TrainingEmailJob;
+use App\Jobs\TrainingEmailPresentielJob;
 use App\Models\Activity;
 use App\Models\ActivityPresentiel;
 use App\Models\AssignedTraining;
@@ -322,6 +323,22 @@ class PresentielController extends Controller
 
                     }
                 }
+
+                foreach ($trainees as $trainee)
+                {
+
+                    $data = [
+                        'training_name' => $training->name,
+                        'trainer_name' => $trainer->fname . ' ' . $trainer->lname,
+                        'start_date' => $presentiel->start_date,
+                        'end_date' => $presentiel->end_date,
+                        'time_start' => $presentiel->time_start,
+                        'time_stop' => $presentiel->time_stop,
+                        'location' => $location,
+                    ];
+                    TrainingEmailPresentielJob::dispatch($trainee, $data);
+                }
+
             }
 
             return redirect()->route('presentiel.list', $locale)->with('success', __('message.successfully_registered'));

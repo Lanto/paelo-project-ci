@@ -54,10 +54,6 @@ class TrainingEmailJob implements ShouldQueue
             if($this->type == 'renewal_training'){
                 $mailBuilder->send(new ReAssignTrainingEmail($this->user, $this->trainings));
             }
-
-            if($this->type == 'presentiel_training'){
-                $mailBuilder->send(new PresentielTrainingEmail($this->user, $this->trainings, $this->data));
-            }
             
         }
     }

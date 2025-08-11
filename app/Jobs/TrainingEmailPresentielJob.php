@@ -14,17 +14,15 @@ class TrainingEmailPresentielJob implements ShouldQueue
 {
     use Queueable;
 
-    public $trainees;
-    public $training;
+    public $trainee_id;
     public $data;
 
     /**
      * Create a new job instance.
      */
-    public function __construct($trainees, $training, $data = null)
+    public function __construct($trainee_id, $data = null)
     {
-        $this->trainees = $trainees;
-        $this->training = $training;
+        $this->trainee_id = $trainee_id;
         $this->data = $data;
     }
 
@@ -33,28 +31,27 @@ class TrainingEmailPresentielJob implements ShouldQueue
      */
     public function handle(): void
     {
-        foreach ($this->trainees as $user_id) {
-            $user = User::find($user_id);
-            $email = $user->email ? $user->email : $user->email2;
-            $mailBuilder = null;
+        $user = User::find($this->trainee_id);
+        
+        $email = $user->email ? $user->email : $user->email2;
+        $mailBuilder = null;
 
-            if($email){
-                $mailBuilder = Mail::to($email);
-            }
-            $email = $user->email ? $user->email : $user->email2;
-            $mailBuilder = null;
+        if($email){
+            $mailBuilder = Mail::to($email);
+        }
+        $email = $user->email ? $user->email : $user->email2;
+        $mailBuilder = null;
 
-            if($email){
-                $mailBuilder = Mail::to($email);
-            }
+        if($email){
+            $mailBuilder = Mail::to($email);
+        }
 
-            if($mailBuilder != null && !is_null($user->email2) && $email != $user->email2) {
-                $mailBuilder->cc($user->email2);
-            }
+        if($mailBuilder != null && !is_null($user->email2) && $email != $user->email2) {
+            $mailBuilder->cc($user->email2);
+        }
 
-            if($mailBuilder != null) {
-                $mailBuilder->send(new PresentielTrainingEmail($user, $this->training, $this->data));   
-            }
+        if($mailBuilder != null) {
+            $mailBuilder->send(new PresentielTrainingEmail($user, $this->data));   
         }
     }
 }

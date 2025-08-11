@@ -9,60 +9,40 @@
 
     <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("mail_training.bonjour", [], 'fr')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
 
-    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">{{__("mail_training.new_training_demand", [], 'fr')}}</p>
+    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">
+        Vous avez été invité à participer à une formation qui va se faire en présentiel.
+        Veuillez prendre contact avec formateur pour plus d'informations.
+    </p>
 
     <div style="background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #1976d2; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-        <p style="font-size: 18px; color: #1976d2; font-weight: bold; margin: 0;">{{__("app.training_name", [], 'fr')}} :</p>
-        <p style="font-size: 16px; margin: 10px 0 0 0; color: #333;">{{ $trainings->name }}</p>
+        <p><span style="font-size: 18px; color: #1976d2; font-weight: bold; margin: 0;">{{__("app.training_name", [], 'fr')}} :</span> {{ $training_name }}</p>
         
-        <p style="margin: 15px 0 5px 0;"><strong>Nom du Formateur :</strong> {{ $trainer->fname }} {{ $trainer->lname }}</p>
+        <p style="margin: 15px 0 5px 0;"><strong>Nom du Formateur :</strong> {{ $trainer_name }}</p>
 
         <div style="display: flex; margin: 10px 0;">
             <div style="flex: 1;">
-                <p style="margin: 5px 0;"><strong>Date de début :</strong><br>
-                {{ \Carbon\Carbon::parse($start_date)->format('d/m/Y') }}</p>
+                <p style="margin: 5px 0;"><strong>Date de début :</strong>
+                {{ $start_date }}</p>
             </div>
             <div style="flex: 1;">
-                <p style="margin: 5px 0;"><strong>Date de fin :</strong><br>
-                {{ \Carbon\Carbon::parse($end_date)->format('d/m/Y') }}</p>
+                <p style="margin: 5px 0;"><strong>Date de fin :</strong>
+                {{ $end_date ?? 'Non défini' }}</p>
             </div>
         </div>
 
         <div style="display: flex; margin: 10px 0;">
             <div style="flex: 1;">
-                <p style="margin: 5px 0;"><strong>Heure de début :</strong><br>
-                {{ \Carbon\Carbon::parse($start_time)->format('H:i') }} </p>
+                <p style="margin: 5px 0;"><strong>Heure de début :</strong>
+                {{ $time_start }} </p>
             </div>
             <div style="flex: 1;">
-                <p style="margin: 5px 0;"><strong>Heure de fin :</strong><br>
-                {{ \Carbon\Carbon::parse($end_time)->format('H:i') }} </p>
+                <p style="margin: 5px 0;"><strong>Heure de fin :</strong>
+                {{  $time_stop ?? 'Non défini' }} </p>
             </div>
         </div>
 
-        <p style="margin: 15px 0 5px 0;"><strong>Lieu de la formation :</strong><br>
+        <p style="margin: 15px 0 5px 0;"><strong>Lieu de la formation :</strong>
         {{ $location ?? 'Non défini' }}</p>
-    </div>
-
-    <div style="margin: 30px 0;">
-        <p style="font-size: 16px; margin-bottom: 15px;">{{__("mail_training.log_into_your_account", [], 'fr')}}</p>
-        
-        <div style="background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
-            <p style="margin: 5px 0;"><strong>{{__("app.company_name", [], 'fr')}}</strong> : {{ $user->company->name }}</p>
-            <p style="margin: 5px 0;"><strong>{{__("app.username", [], 'fr')}}</strong> : {{ $user->username }}</p>
-        </div>
-
-        <div style="text-align: center; margin: 25px 0;">
-            <a href="{{ url('/login') }}" style="background-color: #1976d2; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">{{__("mail_training.login", [], 'fr')}}</a>
-        </div>
-    </div>
-
-    <div style="background-color: #fff3e0; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #f57c00;">
-        <p style="color: #f57c00; font-weight: bold; margin: 0 0 15px 0; font-size: 16px;">{{__("mail_training.important", [], 'fr')}} :</p>
-        <ul style="margin: 0; padding-left: 20px; color: #333;">
-            <li style="margin-bottom: 10px;">{{__("mail_training.first_connection_check_temp_password", [], 'fr')}}</li>
-            <li style="margin-bottom: 10px;">{{__("mail_training.use_personal_password", [], 'fr')}}</li>
-            <li>{{__("mail_training.forgot_password_click_link", [], 'fr')}}</li>
-        </ul>
     </div>
 
     <div style="background-color: #fff3e0; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #f57c00;">
@@ -77,65 +57,45 @@
 <div class="content" style="padding: 20px 0;">
     <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("mail_training.bonjour", [], 'en')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
 
-    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">{{__("mail_training.new_training_demand", [], 'en')}}</p>
+    <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">
+        You have been invited to participate in a presential training.
+        Please, get in touch with your trainer for more information.
+    </p>
 
     <div style="background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #1976d2; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
-        <p style="font-size: 18px; color: #1976d2; font-weight: bold; margin: 0;">{{__("app.training_name", [], 'en')}} :</p>
-        <p style="font-size: 16px; margin: 10px 0 0 0; color: #333;">{{ $trainings->name }}</p>
+        <p><span style="font-size: 18px; color: #1976d2; font-weight: bold; margin: 0;">{{__("app.training_name", [], 'en')}} :</span> {{ $training_name }}</p>
 
         <div style="margin: 15px 0;">
-            <p style="margin: 5px 0;"><strong>Name of the trainer:</strong><br>
-            {{ $trainer->fname }} {{ $trainer->lname }}</p>
+            <p style="margin: 5px 0;"><strong>Name of the trainer:</strong>
+            {{ $trainer_name }}</p>
         </div>
 
         <div style="display: flex; margin: 10px 0;">
             <div style="flex: 1;">
-                <p style="margin: 5px 0;"><strong>Start date:</strong><br>
-                {{ \Carbon\Carbon::parse($trainings->start_date)->format('Y-m-d') }}</p>
+                <p style="margin: 5px 0;"><strong>Start date:</strong>
+                {{ $start_date }}</p>
             </div>
             <div style="flex: 1;">
-                <p style="margin: 5px 0;"><strong>End date:</strong><br>
-                {{ \Carbon\Carbon::parse($trainings->end_date)->format('Y-m-d') }}</p>
+                <p style="margin: 5px 0;"><strong>End date:</strong>
+                {{ $end_date ?? 'Not defined' }}</p>
             </div>
         </div>
 
         <div style="display: flex; margin: 10px 0;">
             <div style="flex: 1;">
-                <p style="margin: 5px 0;"><strong>Start time:</strong><br>
-                {{ \Carbon\Carbon::parse($trainings->start_time)->format('H:i') }} ({{ $trainings->timezone }})</p>
+                <p style="margin: 5px 0;"><strong>Start time:</strong>
+                {{ $time_start }}</p>
             </div>
             <div style="flex: 1;">
-                <p style="margin: 5px 0;"><strong>End time:</strong><br>
-                {{ \Carbon\Carbon::parse($trainings->end_time)->format('H:i') }} ({{ $trainings->timezone }})</p>
+                <p style="margin: 5px 0;"><strong>End time:</strong>
+                {{ $time_stop ?? 'Not defined' }}</p>
             </div>
         </div>
 
         <div style="margin: 15px 0;">
-            <p style="margin: 5px 0;"><strong>Training Location:</strong><br>
-            {{ $trainings->location ?? 'Not defined' }}</p>
+            <p style="margin: 5px 0;"><strong>Training Location:</strong>
+            {{ $location ?? 'Not defined' }}</p>
         </div>
-    </div>
-
-    <div style="margin: 30px 0;">
-        <p style="font-size: 16px; margin-bottom: 15px;">{{__("mail_training.log_into_your_account", [], 'en')}}</p>
-        
-        <div style="background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
-            <p style="margin: 5px 0;"><strong>{{__("app.company_name", [], 'en')}}</strong> : {{ $user->company->name }}</p>
-            <p style="margin: 5px 0;"><strong>{{__("app.username", [], 'en')}}</strong> : {{ $user->username }}</p>
-        </div>
-
-        <div style="text-align: center; margin: 25px 0;">
-            <a href="{{ url('/login') }}" style="background-color: #1976d2; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">{{__("mail_training.login", [], 'en')}}</a>
-        </div>
-    </div>
-
-    <div style="background-color: #fff3e0; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #f57c00;">
-        <p style="color: #f57c00; font-weight: bold; margin: 0 0 15px 0; font-size: 16px;">{{__("mail_training.important", [], 'en')}} :</p>
-        <ul style="margin: 0; padding-left: 20px; color: #333;">
-            <li style="margin-bottom: 10px;">{{__("mail_training.first_connection_check_temp_password", [], 'en')}}</li>
-            <li style="margin-bottom: 10px;">{{__("mail_training.use_personal_password", [], 'en')}}</li>
-            <li>{{__("mail_training.forgot_password_click_link", [], 'en')}}</li>
-        </ul>
     </div>
 
     <div style="background-color: #fff3e0; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #f57c00;">
