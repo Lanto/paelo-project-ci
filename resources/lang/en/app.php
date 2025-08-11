@@ -840,6 +840,7 @@ return [
     'training_' => 'Training',
     'training_assigned_at_a_future_date' => 'Training assigned at a future date',
     'training_assignment_note' => 'Please note that any training to be assigned from this page is scheduled to be assigned from 8:00 PM.',
+<<<<<<< HEAD
     'training_catalog' => 'Training Catalog',
     'training_categories' => 'Training Categories',
     'training_category' => 'Training Category',
@@ -973,4 +974,13 @@ return [
     'work_status' => 'Work status',
     'year_to_date_ytd' => 'Year to Date (YTD)',
     'yes' => 'Yes',
+=======
+    'note_important' => 'Important note:',
+    'queued_message' => ':assigned training(s) queued and :skipped skipped. :message',
+    'confirm_job_itinerary_assignment' => 'Are you sure you want to assign this job itinerary to the selected users?',
+ 
+    'assign_to_group' => 'Assign to Group',
+ 
+    "Presentation" => "Presentation",
+>>>>>>> features/feat-malala
 ];

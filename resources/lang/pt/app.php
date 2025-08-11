@@ -615,6 +615,7 @@ return [
     'qrcode_scanner_field' => 'Campo do leitor de QR code',
     'question' => 'Questão',
     'queued_message' => ':assigned formação(ões) colocada(s) em fila e :skipped ignorada(s). :message',
+<<<<<<< HEAD
     'randomize_exam_question_order' => 'Ordem aleatória das questões do exame',
     'read' => 'Lido',
     'reassign' => 'Reatribuir',
@@ -973,4 +974,9 @@ return [
     'work_status' => 'Estado do trabalho',
     'year_to_date_ytd' => 'Acumulado desde o início do ano (YTD)',
     'yes' => 'Sim',
+=======
+    'confirm_job_itinerary_assignment' => 'Tem certeza de que deseja atribuir este itinerário de trabalho aos usuários selecionados?',
+ 
+    'assign_to_group' => 'Atribuir ao grupo',
+>>>>>>> features/feat-malala
 ];

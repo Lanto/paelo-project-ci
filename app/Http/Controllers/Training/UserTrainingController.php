@@ -1627,7 +1627,7 @@ class UserTrainingController extends Controller
             // Récupérer tous les utilisateurs du groupe
             $users = $group->users()
                 ->where('company_id', $this->company->id)
-                ->where('status', 1)
+                ->whereIn('status', [1, 2, 3])
                 ->orderBy('fname', 'ASC')
                 ->orderBy('lname', 'ASC')
                 ->get();
@@ -1689,7 +1689,7 @@ class UserTrainingController extends Controller
         // Récupérer tous les utilisateurs du groupe
         $users = $group->users()
             ->where('company_id', $this->company->id)
-            ->where('status', 1)
+            ->whereIn('status', [1, 2, 3])
             ->get();
 
         if ($users->isEmpty()) {
@@ -1779,7 +1779,7 @@ class UserTrainingController extends Controller
             // Récupérer tous les utilisateurs de l'employeur
             $users = User::where('company_id', $this->company->id)
                 ->where('employer_id', $employer_id)
-                ->where('status', 1)
+                ->whereIn('status', [1, 2, 3])
                 ->orderBy('fname', 'ASC')
                 ->orderBy('lname', 'ASC')
                 ->get();
@@ -1841,7 +1841,7 @@ class UserTrainingController extends Controller
         // Récupérer tous les utilisateurs de l'employeur
         $users = User::where('company_id', $this->company->id)
             ->where('employer_id', $employer_id)
-            ->where('status', 1)
+            ->whereIn('status', [1, 2, 3])
             ->get();
 
         if ($users->isEmpty()) {
