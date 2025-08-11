@@ -35,9 +35,9 @@ class User extends Authenticatable
     const JOB_TEMP_PARTTIME = 4;
 
     const SECURITY_QUESTIONS = [
-        1 => 'In what city were you born?',
-        2 => 'What was the name of your first pet?',
-        3 => 'What is the first name fo your best friend?',
+        1 => 'born',
+        2 => 'name_pet',
+        3 => 'name_friends',
     ];
 
     const STATUS_LOCKED = -10;
@@ -662,4 +662,11 @@ class User extends Authenticatable
     {
         return trim($this->fname . ' ' . $this->lname);
     }
+    public function getLangCodeAttribute()
+{
+    if (is_numeric($this->lang)) {
+        return \App\Models\Langs::where('id', $this->lang)->value('code') ?? 'fr';
+    }
+    return \App\Models\Langs::where('code', $this->lang)->value('code') ?? 'fr';
+}
 }

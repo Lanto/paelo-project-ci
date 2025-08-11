@@ -35,13 +35,27 @@ class ScromController extends Controller
         $scorm_data['schema'] = (string) $xml->metadata->schema;
         $scorm_data['schemaversion'] = (string) $xml->metadata->schemaversion;
         $scorm_data['version'] = $scorm_data['schemaversion'] == "1.2" ? 1 : 2004;
-        foreach ($xml->resources->resource as $resource) {
+        $files = [];
+        foreach ($xml->resources->resource as $resource) 
+        {
             $scorm_data['sco'][] = [
                 'id' => (string) $resource['identifier'],
                 'launch' => (string) $resource['href'],
                 'scormType' => (string) $resource['scormType']
             ];
+            foreach ($resource->file as $file) 
+            {
+                $file_path = (string) $file['href'];
+                if (preg_match('/\.(jpg|jpeg|png|gif)$/i', $file_path)) 
+                {
+                    $files[] = $file_path;
+                }
+            }
         }
+        $preview_image = $files[0] ?? null;
+        if ($preview_image && strpos($preview_image, 'thumbnail') !== false) $preview_image = $preview_image;
+        else $preview_image = null;
+        $scorm_data['preview_image'] = $preview_image;
 
         return $scorm_data;
     }

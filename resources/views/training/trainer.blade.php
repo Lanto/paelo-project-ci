@@ -25,7 +25,7 @@
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="table-reference" style="display: none;">#</th>
                                 <th>{{ __("app.last_name") }}</th>
                                 <th>{{ __("app.first_name") }}</th>
                                 <th>{{ __("app.training_institution") }}</th>
@@ -42,7 +42,7 @@
                             $message_warning = '';
                             @endphp
                             <tr>
-                                <td class="table-reference">{{ $trainer->id }}</td>
+                                <td class="table-reference" style="display: none;">{{ $trainer->id }}</td>
                                 <td>{{ $trainer->lname }}</td>
                                 <td>{{ $trainer->fname }}</td>
                                 <td>{{ $trainer->training_institution }}</td>

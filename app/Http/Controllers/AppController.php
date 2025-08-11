@@ -293,4 +293,36 @@ class AppController extends Controller
 
         return $user_training;
     }
+
+    /**
+     * save_track_record
+     */
+    public static function save_track_record($track_record)
+    {
+        if ($track_record)
+        {
+            $track_record->answer_points = $track_record->id;
+            if ($track_record->user_training->category_id == 2)
+            {
+                $track_record->trainee = 1;
+            }
+            $track_record->trainee_date = date('Y-m-d');
+            if (!$track_record->last_start)
+            {
+                $track_record->last_start = strtotime('now');
+            }
+            if (!$track_record->last_stop)
+            {
+                $track_record->last_stop = strtotime('now');
+            }
+            if (!$track_record->duration)
+            {
+                $track_record->duration = $track_record->last_stop - $track_record->last_start;
+            }
+
+            $track_record->save();
+        }
+
+        return $track_record;
+    }
 }

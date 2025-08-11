@@ -407,6 +407,7 @@
                 $("#max_attendancy").removeAttr("disabled");
                 $("#requires_theory").removeAttr("disabled");
                 $("#requires_practice").removeAttr("disabled");
+                $("#max_attendancy").attr("required", true);
                 $("#requires_theory").attr("required", true);
                 $("#requires_practice").attr("required", true);
 
@@ -422,6 +423,7 @@
                 $("#max_attendancy").attr("disabled", true);
                 $("#requires_theory").attr("disabled", true);
                 $("#requires_practice").attr("disabled", true);
+                $("#max_attendancy").removeAttr("required");
                 $("#requires_theory").removeAttr("required");
                 $("#requires_practice").removeAttr("required");
 

@@ -1,4 +1,3 @@
-
 <!-- Confirm Modal -->
 <div class="modal fade" id="confirmModalDialog" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
@@ -8,7 +7,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body" style="font-size:20px;" class="mt-0">
-                
+
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">
@@ -23,3 +22,40 @@
         </div>
     </div>
 </div>
+
+<!-- Loading Modal -->
+<div class="modal fade" id="loadingModalDialog" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false" style="opacity: 0.5;">
+    <div class="modal-dialog modal-sm modal-dialog-centered">
+        <div class="modal-content text-center p-4">
+            <div style="display: flex; justify-content: center; align-items: center;">
+                <div class="spinner-border text-primary" style="width: 5rem; height: 5rem;border-width: 0.5em;" role="status" aria-hidden="true">
+
+                </div>
+            </div>
+            <div class="mt-4">
+                <strong>
+                    {{ __ ('message.message_processing') }}
+                </strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Loading Modal JavaScript -->
+<script>
+    $(function() {
+        const form = document.querySelector('form');
+        const dialog = document.getElementById('loadingModalDialog')
+        const loadingModalDialog = new bootstrap.Modal(dialog);
+
+        form.addEventListener('submit', function(e) {
+            if (!form.checkValidity()) {
+                form.reportValidity();
+                e.preventDefault();
+                return;
+            }
+
+            loadingModalDialog.show();
+        });
+    });
+</script>

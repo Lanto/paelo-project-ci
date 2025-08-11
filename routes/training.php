@@ -275,6 +275,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.store-user-job-itinerary-filters-direct');
         Route::get('/retake-exam/{id}', [UserTrainingController::class, 'retake_exam'])
             ->name('user-training.retake-exam');
+        Route::post('/attestation-module', [UserTrainingController::class, 'atestation_module'])
+            ->name('user-training.attestation-module');
     });
 
     Route::prefix('user-form')->group(function ()

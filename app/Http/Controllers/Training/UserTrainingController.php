@@ -677,7 +677,7 @@ class UserTrainingController extends Controller
                         {
                             $completed_tasks++;
                             $completed_tasks_list[$module_id]++;
-                            $completed_tasks_list_all[$module_id][$track_record->task_id] = date("Y-m-d", $track_record->last_stop);
+                            $completed_tasks_list_all[$module_id][$track_record->task_id] = $track_record->last_stop ? date("Y-m-d", $track_record->last_stop) : false;
                         }
                     }
                     else
@@ -691,7 +691,7 @@ class UserTrainingController extends Controller
                         {
                             $completed_tasks++;
                             $completed_tasks_list[$module_id]++;
-                            $completed_tasks_list_all[$module_id][$track_record->task_id] = date("Y-m-d", $track_record->last_stop);
+                            $completed_tasks_list_all[$module_id][$track_record->task_id] = $track_record->last_stop ? date("Y-m-d", $track_record->last_stop) : false;
                         }
                     }
                     if ($completed_tasks_list_all[$module_id][$track_record->task_id])
@@ -711,7 +711,7 @@ class UserTrainingController extends Controller
                     }
                 }
                 $status_modules[$module_id]['completed'] = $completed;
-                $status_modules[$module_id]['date'] = $completed ? date("Y-m-d", $timestamp) : null;
+                $status_modules[$module_id]['date'] = $completed && $timestamp ? date("Y-m-d", $timestamp) : null;
             }
             $data['status_modules'] = $status_modules;
             $data['track_record_modules'] = $track_record_modules;
@@ -3776,5 +3776,38 @@ class UserTrainingController extends Controller
             'skipped' => $error_count,
             'message' => __('app.trainings_queued_message_info')
         ]));
+    }
+
+    /**
+     * atestation_module
+     */
+    public function atestation_module(Request $request)
+    {
+        $user_training_id = $request->user_training_id;
+        $user_training_module_id = $request->user_training_module_id;
+
+        $user_training = UserTraining::find($user_training_id);
+        $user_training_module = UserTrainingModule::find($user_training_module_id);
+        if ($user_training && $user_training_module)
+        {
+            $this->check_company($user_training);
+
+            $user_training_module->completion_date = date('Y-m-d');
+            $user_training_module->score = 80;
+            $user_training_module->save();
+            
+            foreach ($user_training->track_records as $track_record)
+            {
+                if ($track_record->module_id == $user_training_module->module_id)
+                {
+                    $track_record = AppController::save_track_record($track_record);
+                }
+            }
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else 
+        {
+            $this->not_found();
+        }
     }
 }
