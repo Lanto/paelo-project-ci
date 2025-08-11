@@ -29,20 +29,22 @@
                 <i class="icon ti ti-moon fs-7 me-2"></i>Dark
             </label>
         </div>
+        <span style="display:none">
+            <h6 style="display:none" class="mt-5 fw-semibold fs-4 mb-2">Theme Direction</h6>
+            <div style="display:none" class="d-flex flex-row gap-3 customizer-box" role="group">
+                <input type="radio" class="btn-check" name="direction-l" id="ltr-layout" autocomplete="off" />
+                <label class="btn p-9 btn-outline-primary rounded-2" for="ltr-layout">
+                    <i class="icon ti ti-text-direction-ltr fs-7 me-2"></i>LTR
+                </label>
 
-        <!--    <h6 class="mt-5 fw-semibold fs-4 mb-2">Theme Direction</h6>
-        <div class="d-flex flex-row gap-3 customizer-box" role="group">
-            <input type="radio" class="btn-check" name="direction-l" id="ltr-layout" autocomplete="off" />
-            <label class="btn p-9 btn-outline-primary rounded-2" for="ltr-layout">
-                <i class="icon ti ti-text-direction-ltr fs-7 me-2"></i>LTR
-            </label>
+                <input type="radio" class="btn-check" name="direction-l" id="rtl-layout" autocomplete="off" />
+                <label class="btn p-9 btn-outline-primary rounded-2" for="rtl-layout">
+                    <i class="icon ti ti-text-direction-rtl fs-7 me-2"></i>RTL
+                </label>
+            </div>
+        </span>
 
-            <input type="radio" class="btn-check" name="direction-l" id="rtl-layout" autocomplete="off" />
-            <label class="btn p-9 btn-outline-primary rounded-2" for="rtl-layout">
-                <i class="icon ti ti-text-direction-rtl fs-7 me-2"></i>RTL
-            </label>
-        </div>
-        -->
+
         <h6 class="mt-5 fw-semibold fs-4 mb-2">Theme Colors</h6>
 
         <div class="d-flex flex-row flex-wrap gap-3 customizer-box color-pallete" role="group">
@@ -134,20 +136,23 @@
                 </label>
             </div>
         </div>
-<!--
-        <h6 class="mt-5 fw-semibold fs-4 mb-2">Card With</h6>
+        <span style="display:none">
+            <h6 style="display:none" class="mt-5 fw-semibold fs-4 mb-2">Card With</h6>
 
-        <div class="d-flex flex-row gap-3 customizer-box" role="group">
-            <input type="radio" class="btn-check" name="card-layout" id="card-with-border" autocomplete="off" />
-            <label class="btn p-9 btn-outline-primary rounded-2" for="card-with-border">
-                <i class="icon ti ti-border-outer fs-7 me-2"></i>Border
-            </label>
+            <div style="display:none" class="d-flex flex-row gap-3 customizer-box" role="group">
+                <input type="radio" class="btn-check" name="card-layout" id="card-with-border" autocomplete="off" />
+                <label class="btn p-9 btn-outline-primary rounded-2" for="card-with-border">
+                    <i class="icon ti ti-border-outer fs-7 me-2"></i>Border
+                </label>
 
-            <input type="radio" class="btn-check" name="card-layout" id="card-without-border" autocomplete="off" />
-            <label class="btn p-9 btn-outline-primary rounded-2" for="card-without-border">
-                <i class="icon ti ti-border-none fs-7 me-2"></i>Shadow
-            </label>
-        </div>
-    !-->
+                <input type="radio" class="btn-check" name="card-layout" id="card-without-border" autocomplete="off" />
+                <label class="btn p-9 btn-outline-primary rounded-2" for="card-without-border">
+                    <i class="icon ti ti-border-none fs-7 me-2"></i>Shadow
+                </label>
+            </div>
+
+        </span>
+
+
     </div>
 </div>

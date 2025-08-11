@@ -662,4 +662,11 @@ class User extends Authenticatable
     {
         return trim($this->fname . ' ' . $this->lname);
     }
+    public function getLangCodeAttribute()
+{
+    if (is_numeric($this->lang)) {
+        return \App\Models\Langs::where('id', $this->lang)->value('code') ?? 'fr';
+    }
+    return \App\Models\Langs::where('code', $this->lang)->value('code') ?? 'fr';
+}
 }

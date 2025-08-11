@@ -385,5 +385,7 @@ return [
     "about_txt3" => "If you have any questions regarding this application please contact us.",
     "click_guides" => "Click here to access our guides",
     "motivation"=>"Your continued support inspires us daily.",
-    "thanks"=>"Thank you"
+    "thanks"=>"Thank you",
+    "formation_assignier"=>"Assign Trainings"
+
 ];

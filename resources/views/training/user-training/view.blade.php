@@ -263,11 +263,13 @@
                                 @endif
                                 <td>{{ count($module->tasks) }}</td>
                                 @if ($category_id == 1)
-                                <td class="table-actions">
-                                    <a href="#" class="text-primary view">
-                                        <i class="ti ti-star fs-5"></i>
-                                    </a>
-                                </td>
+                                    @if (!$user_training_module->completion_date)
+                                    <td class="table-actions">
+                                        <a href="#" class="text-primary attestation-module" data-id="{{ $user_training_module->id }}" data-name="{{ $module->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-attestation-module" title="{{ __('app.attestation') }}">
+                                            <i class="ti ti-star fs-5"></i>
+                                        </a>
+                                    </td>
+                                    @endif
                                 @endif
                             </tr>
                             <tr class="accordion-collapse collapse" id="collapse-{{ $module->id }}">
@@ -653,6 +655,43 @@
     </div>
 </form>
 
+<!-- Modal attestation module -->
+<form action="{{ route('user-training.attestation-module', [$locale]) }}" method="POST" id="modal-dialog-attestation-module-form">
+    @csrf
+    <input type="hidden" name="user_training_id" value="{{ $user_training->id }}" />
+    <input type="hidden" name="user_training_module_id" id="user_training_module_id" value="" />
+    <div id="modal-dialog-attestation-module" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-attestation-module-label" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header modal-colored-header bg-warning text-white">
+                    <h4 class="modal-title text-white" id="modal-dialog-module-label">
+                        {{ __('message.confirmation') }} : {{ $user_training->training->name }}
+                    </h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h5>{{ __('message.assign_attestation_for_module') }} <b id="user_training_module_name"></b> ?</h5>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                        <i class="ti ti-circle-x fs-4"></i>
+                        {{ __('app.cancel') }}
+                    </button>
+                    <button type="submit" class="btn bg-primary-subtle text-primary">
+                        <i class="ti ti-check fs-4"></i>
+                        {{ __('app.ok') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
 <!-- Javascript -->
 <script type="text/javascript">
     $(function() {
@@ -680,6 +719,15 @@
                     $(this).collapse('show');
                 }
             });
+        });
+
+        $("a.attestation-module").click(function() {
+            $("#user_training_module_id").val("");
+            $("#user_training_module_name").html("");
+            var id = $(this).data("id");
+            var name = $(this).data("name");
+            $("#user_training_module_id").val(id);
+            $("#user_training_module_name").html('"' + name + '"');
         });
     });
 </script>

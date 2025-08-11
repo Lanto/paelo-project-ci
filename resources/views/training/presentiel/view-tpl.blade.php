@@ -580,7 +580,7 @@
                 $("#followup").prop("checked", false);
             }
             $("#comments").html("{{ $presentiel->comments }}");
-            $("#max_attendancy").val("{{ $presentiel->training_id }}");
+            $("#max_attendancy").val("{{ $presentiel->training->max_attendancy }}");
         });
     });
 </script>

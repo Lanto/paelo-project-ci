@@ -70,10 +70,9 @@ class AuthenticatedSessionController extends Controller
     public function store(LoginRequest $request): RedirectResponse
     {
         $request->authenticate();
-
         $user = $request->user();
 
-        // Vérification du premier login
+        // Vérification du premier login (désactivé par défaut)
         if ($user->first_login == 1 && 0) {
             $user->password_reset_token = Str::random(60);
             $user->save();
@@ -81,6 +80,7 @@ class AuthenticatedSessionController extends Controller
             try {
                 Mail::to($user->email)->send(new PasswordResetMail($user));
             } catch (Exception $e) {
+                // Log erreur si besoin
             }
 
             /*
@@ -95,37 +95,55 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        // Mise à jour dernière connexion
         $user->update([
-            'last_login_at' => Carbon::now()->toDateTimeString(),
-            'last_login_ip' => $request->getClientIp()
+            'last_login_at' => now()->toDateTimeString(),
+            'last_login_ip' => $request->getClientIp(),
         ]);
 
-        // Mapping des langues (code ou ID)
-        $langMap = [
-            '1' => 'fr',
-            '2' => 'en',
-            '3' => 'pt',
-            '4' => 'es',
-            'fr' => 'fr',
-            'en' => 'en',
-            'pt' => 'pt',
-            'es' => 'es',
-        ];
+        // Fonction pour convertir lang (id ou code) en code (fr, en, pt...)
+        $resolveLangCode = function ($lang) {
+            if (is_numeric($lang)) {
+                return \App\Models\Langs::where('id', $lang)->value('code') ?? 'fr';
+            }
+            return \App\Models\Langs::where('code', $lang)->value('code') ?? 'fr';
+        };
 
-        // Appliquer la langue de l'utilisateur
-        $locale = $langMap[$user->lang] ?? 'fr'; // Valeur par défaut : fr
+        // Récupérer la langue choisie (input ou segment URL)
+        $selectedLang = $request->input('lang') ?? $request->route('locale');
+
+        if ($selectedLang && \App\Models\Langs::where('code', $selectedLang)->exists()) {
+            $locale = $selectedLang;
+
+            // Mettre à jour dans BDD si différent
+            $currentLangCode = $resolveLangCode($user->lang);
+            if ($currentLangCode !== $locale) {
+                // On peut enregistrer soit l'id soit le code, ici on enregistre le code directement
+                $user->lang = $locale;
+                $user->save();
+            }
+        } elseif (!empty($user->lang)) {
+            $locale = $resolveLangCode($user->lang);
+        } else {
+            $locale = 'fr';
+            $user->lang = $locale;
+            $user->save();
+        }
+
+        // Appliquer la langue dans l’app
         App::setLocale($locale);
 
         // Logger la connexion
         LogService::logLogin($user);
 
-        // Rediriger en fonction du rôle
-        if ($user->supervisor == 'Administrator') {
-            return redirect(route('admin.dashboard', ['locale' => $user->lang]));
+        // Redirection selon rôle
+        if ($user->supervisor === 'Administrator') {
+            return redirect(route('admin.dashboard', ['locale' => $locale]));
         }
 
         return redirect()->intended(route('admin.dashboard', ['locale' => $locale], absolute: false));
     }
+
 
 
     /**
@@ -140,7 +158,7 @@ class AuthenticatedSessionController extends Controller
             $request->session()->forget('original_user_id');
             return redirect()->route('admin.dashboard', ['locale' => App::currentLocale()]);
         }
-        
+
         // Logger la déconnexion de l'utilisateur
         if (Auth::check()) {
             $user = Auth::user();
@@ -148,7 +166,7 @@ class AuthenticatedSessionController extends Controller
                 LogService::logLogout($user);
             }
         }
-        
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();

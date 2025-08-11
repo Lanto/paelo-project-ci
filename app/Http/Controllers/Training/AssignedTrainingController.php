@@ -71,9 +71,7 @@ class AssignedTrainingController extends Controller
 
                 foreach ($user_training->track_records as $track_record)
                 {
-                    $track_record->answer_points = $track_record->id;
-                    $track_record->trainee_date = date('Y-m-d');
-                    $track_record->save();
+                    $track_record = AppController::save_track_record($track_record);
                 }
             }
         }
