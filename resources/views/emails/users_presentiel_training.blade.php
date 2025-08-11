@@ -4,7 +4,7 @@
 {{-- Version française --}}
 <div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     <div class="header">
-        <h1>{{__("mail_training.new_training_demand_title", [], 'fr')}} <br> {{__("mail_training.new_training_demand_title", [], 'en')}}</h1>
+        <h1>Nouvelle formation présentielle <br> New presential training</h1>
     </div>
 
     <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("mail_training.bonjour", [], 'fr')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
