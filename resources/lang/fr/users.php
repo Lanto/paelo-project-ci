@@ -342,5 +342,5 @@ return [
     "click_guides" => "Cliquez ici pour voir le guide",
     "motivation" => "Votre soutien nous motive chaque jour",
     "thanks" => "Merci",
-    "formation_assignier" => "Asignier des Formations"
+    "formation_assignier" => "Assignier des Formations"
 ];
