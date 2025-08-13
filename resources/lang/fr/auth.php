@@ -71,4 +71,7 @@ return [
     'username_required' => 'Veuillez entrer un nom d\'utilisateur.',
     'verify_code' => 'Vérifier le code',
     'welcome_paelo' => 'Bienvenue à PAÉLO !',
+    'login_code' => 'Code de connexion',
+    'invalid_credentials' => "Identifiants de connexion invalides",
+    'other_issue' => 'Autre problème',
 ];

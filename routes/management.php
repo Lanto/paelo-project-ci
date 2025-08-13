@@ -12,6 +12,7 @@ use App\Http\Controllers\Clasify_Organise\TeamController;
 use App\Http\Controllers\Clasify_Organise\EmployeCategoryController;
 use App\Http\Controllers\Clasify_Organise\PlaceOfBirthController;
 use App\Http\Controllers\Clasify_Organise\PortOfRegistryController;
+use App\Http\Controllers\Clasify_Organise\WorkStatusController;
 use App\Http\Controllers\CompetencyCards\CompetencyCardsController;
 use App\Http\Controllers\CompetencyCards\CompetencyUserController;
 use App\Http\Controllers\CompetencyCards\CompetencyServiceController;
@@ -257,5 +258,15 @@ Route::middleware('auth', 'access')->group(function () {
         // Routes pour le changement de mot de passe
         Route::get('/users/change-password/{id}', [UserController::class, 'changePassword'])->name('users.changePassword');
         Route::post('/users/update-password/{id}', [UserController::class, 'updatePassword'])->name('users.updatePassword');
+    });
+
+    // Work Status
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/work-status', [WorkStatusController::class, 'index'])->name('work-status.index');
+        Route::get('/management/clasify_and_organise/work-status/create', [WorkStatusController::class, 'create'])->name('work-status.create');
+        Route::post('/management/clasify_and_organise/work-status', [WorkStatusController::class, 'store'])->name('work-status.store');
+        Route::get('/management/clasify_and_organise/work-status/{id}/edit', [WorkStatusController::class, 'edit'])->name('work-status.edit');
+        Route::put('/management/clasify_and_organise/work-status/{id}', [WorkStatusController::class, 'update'])->name('work-status.update');
+        Route::delete('/management/clasify_and_organise/work-status/{id}', [WorkStatusController::class, 'destroy'])->name('work-status.destroy');
     });
 });

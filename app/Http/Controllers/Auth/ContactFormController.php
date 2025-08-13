@@ -23,6 +23,8 @@ class ContactFormController extends Controller
 
     public function store(Request $request)
     {
+        $this->setCompanyByCode($request);
+        
         // Validate the request data
         $validated = $request->validate([
             'company' => 'required|exists:companies,id',
@@ -51,6 +53,16 @@ class ContactFormController extends Controller
     private function sendContactForm($email, $data)
     {
         Mail::to($email)->send(new ContactFormMail($email, $data));
+    }
+
+    /**
+     * setCompanyByCode
+     */
+    protected function setCompanyByCode($request)
+    {
+        $company = Company::where('login_code', $request->input('login_code'))->first();
+        $company_id = $company ? $company->id : false;
+        $request->merge(['company' => $company_id]);
     }
 }
 

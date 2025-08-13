@@ -1,5 +1,5 @@
 @php
-    use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\DB;
 @endphp
 
 <div class="col-md-12 col-lg-12 d-flex align-items-stretch">
@@ -12,10 +12,10 @@
             <br />
             <section class="section">
                 <form action="{{ $isEdit ? route('users.update', [$locale, 'id' => $user->id]) : route('users.store', [$locale, 'id' => $company->id]) }}" method="post" enctype="multipart/form-data">
-                    
+
                     @csrf
                     @if($isEdit)
-                        @method('PUT')
+                    @method('PUT')
                     @endif
                     <input type="hidden" name="company_id" value="{{ $company->id }}">
                     <div class="row">
@@ -24,7 +24,7 @@
                                 <label class="control-label" for="id_field">{{ __('users.id_matricule_num') }}</label>
                                 <input type="text" id="id_field" class="form-control input-lg @error('uid') is-invalid @enderror" name="uid" maxlength="64" aria-required="true" aria-invalid="true" readonly='' value="{{ old('uid', $isEdit ? $user->uid : '') }}">
                                 @error('uid')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                             <div class="form-group field-already-has-matricule">
@@ -45,7 +45,7 @@
                                 <label class="control-label" for="username_field">{{ __('users.username') }}</label>
                                 <input type="text" id="username_field" class="form-control input-lg @error('username') is-invalid @enderror" name="username" maxlength="64" aria-required="true" aria-invalid="false" value="{{ old('username', $isEdit ? $user->username : '') }}" {{ $isEdit ? 'readonly' : '' }} required>
                                 @error('username')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -54,7 +54,7 @@
                                 <label class="control-label" for="personID_field">{{ __('users.person_id') }}</label>
                                 <input type="text" id="personID_field" class="form-control input-lg @error('person_id') is-invalid @enderror" name="person_id" maxlength="64" value="{{ old('person_id', $isEdit ? $user->person_id : '') }}" {{ $isEdit ? 'readonly' : '' }}>
                                 @error('person_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -65,7 +65,7 @@
                                 <label class="control-label" for="fname_field">{{ __('users.first_name') }}</label>
                                 <input type="text" id="fname_field" class="form-control input-lg @error('fname') is-invalid @enderror" name="fname" maxlength="60" aria-invalid="false" value="{{ old('fname', $isEdit ? $user->fname : '') }}" {{ $isEdit ? 'readonly' : '' }}>
                                 @error('fname')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -74,7 +74,7 @@
                                 <label class="control-label" for="lname_field">{{ __('users.last_name') }}</label>
                                 <input type="text" id="lname_field" class="form-control input-lg @error('lname') is-invalid @enderror" name="lname" maxlength="60" aria-required="true" aria-invalid="false" value="{{ old('lname', $isEdit ? $user->lname : '') }}" {{ $isEdit ? 'readonly' : '' }}>
                                 @error('lname')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -87,7 +87,7 @@
                                     <option value="1" {{ old('sex', $isEdit ? $user->sex : '') == '1' ? 'selected' : '' }}>{{ __('users.female') }}</option>
                                 </select>
                                 @error('sex')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -99,7 +99,7 @@
                                 <label class="control-label" for="dateofbirth_field">{{ __('users.date_of_birth') }}</label>
                                 <input type="date" id="dateofbirth_field" class="form-control input-lg @error('dateofbirth') is-invalid @enderror" name="dateofbirth" value="{{ old('dateofbirth', $isEdit ? $user->dateofbirth : '') }}">
                                 @error('dateofbirth')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -113,7 +113,7 @@
                                     @endforeach
                                 </select>
                                 @error('place_of_birth_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -122,7 +122,7 @@
                                 <label class="control-label" for="users-nas">NAP</label>
                                 <input type="text" id="users-nas" class="form-control input-lg @error('nas') is-invalid @enderror" name="nas" value="{{ old('nas', $isEdit ? $user->nas : '') }}">
                                 @error('nas')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -137,7 +137,7 @@
                                 <label class="control-label" for="users-email">{{ __('users.corporate_e_mail') }}</label>
                                 <input type="text" id="users-email" class="form-control input-lg @error('email') is-invalid @enderror" name="email" maxlength="50" value="{{ old('email', $isEdit ? $user->email : '') }}">
                                 @error('email')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -146,7 +146,7 @@
                                 <label class="control-label" for="users-email2">{{ __('users.personal_e_mail') }}</label>
                                 <input type="text" id="users-email2" class="form-control input-lg @error('email2') is-invalid @enderror" name="email2" maxlength="50" value="{{ old('email2', $isEdit ? $user->email2 : '') }}">
                                 @error('email2')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -159,7 +159,7 @@
                                     <option value="1" {{ old('minority', $isEdit ? $user->minority : '') == '1' ? 'selected' : '' }}>{{ __('users.yes') }}</option>
                                 </select>
                                 @error('minority')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -175,7 +175,7 @@
                                     @endforeach
                                 </select>
                                 @error('lang')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -184,7 +184,7 @@
                                 <label class="control-label" for="users-datestart">{{ __('users.start_date') }}</label>
                                 <input type="date" id="users-datestart" class="form-control input-lg @error('datestart') is-invalid @enderror" name="datestart" value="{{ old('datestart', $isEdit ? $user->datestart : '') }}">
                                 @error('datestart')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -193,7 +193,7 @@
                                 <label class="control-label" for="users-datestop">{{ __('users.stop_date') }}</label>
                                 <input type="date" id="users-datestop" class="form-control input-lg @error('datestop') is-invalid @enderror" name="datestop" value="{{ old('datestop', $isEdit ? $user->datestop : '') }}">
                                 @error('datestop')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -210,7 +210,7 @@
                                     @endforeach
                                 </select>
                                 @error('port_attach_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -219,7 +219,7 @@
                                 <label class="control-label" for="users-adress">{{ __('users.adress') }}</label>
                                 <input type="text" id="users-adress" class="form-control input-lg @error('adress') is-invalid @enderror" name="adress" maxlength="255" value="{{ old('adress', $isEdit ? $user->adress : '') }}">
                                 @error('adress')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -228,7 +228,7 @@
                                 <label class="control-label" for="txtPhoneNo">{{ __('users.phone_number') }}</label>
                                 <input type="text" id="txtPhoneNo" class="form-control input-lg @error('phone_number') is-invalid @enderror" name="phone_number" maxlength="12" value="{{ old('phone_number', $isEdit ? $user->phone_number : '') }}">
                                 @error('phone_number')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -240,7 +240,7 @@
                                 <label class="control-label" for="users-emergencycontact">{{ __('users.emergency_contact') }}</label>
                                 <input type="text" id="users-emergencycontact" class="form-control @error('emergency_contact') is-invalid @enderror" name="emergency_contact" maxlength="255" value="{{ old('emergency_contact', $isEdit ? $user->emergency_contact : '') }}">
                                 @error('emergency_contact')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -249,7 +249,7 @@
                                 <label class="control-label" for="txtPhoneNoEmer">{{ __('users.emergency_phone_number') }}</label>
                                 <input type="text" id="txtPhoneNoEmer" class="form-control @error('emergency_phone_number') is-invalid @enderror" name="emergency_phone_number" maxlength="12" value="{{ old('emergency_phone_number', $isEdit ? $user->emergency_phone_number : '') }}">
                                 @error('emergency_phone_number')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -271,7 +271,7 @@
                                     @endforeach
                                 </select>
                                 @error('department_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -285,7 +285,7 @@
                                     @endforeach
                                 </select>
                                 @error('subdepartment_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -299,7 +299,7 @@
                                     @endforeach
                                 </select>
                                 @error('location_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -311,13 +311,15 @@
                                 <label class="control-label" for="users-job_status">{{ __('users.job_status') }}</label>
                                 <select id="users-job_status" class="form-control input-lg @error('job_status') is-invalid @enderror" name="job_status">
                                     <option value="">Select ...</option>
-                                    <option value="1" {{ old('job_status', $isEdit ? $user->job_status : '') == '1' ? 'selected' : '' }}>{{ __('users.permanent') }}</option>
-                                    <option value="2" {{ old('job_status', $isEdit ? $user->job_status : '') == '2' ? 'selected' : '' }}>{{ __('users.permanent_part_time') }}</option>
-                                    <option value="3" {{ old('job_status', $isEdit ? $user->job_status : '') == '3' ? 'selected' : '' }}>{{ __('users.temporary_full_time') }}</option>
-                                    <option value="4" {{ old('job_status', $isEdit ? $user->job_status : '') == '4' ? 'selected' : '' }}>{{ __('users.temporary_part_time') }}</option>
+                                    @foreach ($job_status as $status)
+                                    <option value="{{ $status->id }}"
+                                        {{ old('job_status_id', isset($user) ? $user->job_status_id : '') == $status->id ? 'selected' : '' }}>
+                                        {{ $status->company_id == 1 ? __('users.' . $status->name) : $status->name }}
+                                    </option>
+                                    @endforeach
                                 </select>
                                 @error('job_status')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -331,7 +333,7 @@
                                     @endforeach
                                 </select>
                                 @error('employer_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -345,7 +347,7 @@
                                     @endforeach
                                 </select>
                                 @error('section_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -362,7 +364,7 @@
                                     @endforeach
                                 </select>
                                 @error('team_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -376,7 +378,7 @@
                                     @endforeach
                                 </select>
                                 @error('employe_category_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -390,7 +392,7 @@
                                     @endforeach
                                 </select>
                                 @error('work_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -407,7 +409,7 @@
                                     <option value="1" {{ old('status', $isEdit ? $user->status : (isset($user) ? $user->status : 1)) == '1' ? 'selected' : '' }}>{{ __('users.active') }}</option>
                                 </select>
                                 @error('status')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -421,20 +423,21 @@
                                     @endforeach
                                 </select>
                                 @error('role_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
                         <div class="col-lg-4">
                             <div class="form-group field-users-companyid">
                                 <label class="control-label" for="users-companyid">{{ __('users.company') }}</label>
-                                 <select id="users-company"  class="form-control input-lg @error('company_id') is-invalid @enderror" name="company_id" onchange="test();" aria-required="true"  disabled>                                                                                    
-                                    <option value="{{ $company->id }}" >{{ $company->name }}</option>                                        
-                                </select> 
+                                <select id="users-company" class="form-control input-lg @error('company_id') is-invalid @enderror" name="company_id" onchange="test();" aria-required="true" disabled>
+                                    <option value="{{ $company->id }}">{{ $company->name }}</option>
+                                </select>
                                 @error('company_id')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
-                               <?php //<input type="text" id="users-company" class="form-control input-lg readonly" value="{{ $company->name }}" readonly> ?>
+                                <?php //<input type="text" id="users-company" class="form-control input-lg readonly" value="{{ $company->name }}" readonly> 
+                                ?>
 
                                 <p class="help-block help-block-error"></p>
                             </div>
@@ -450,48 +453,48 @@
                             <div class="form-group field-users-password required has-success">
                                 <label class="control-label" for="users-password">{{ __('users.password') }}</label>
                                 @php
-                                    // Si en mode édition, essayer de récupérer le mot de passe directement de la DB au cas où
-                                    $password_value = '';
-                                    $password_source = 'Non disponible';
-                                    
-                                    if ($isEdit && isset($user->id)) {
-                                        // Essayer d'abord la propriété de l'objet
-                                        if ($user->password_plain) {
-                                            $password_value = $user->password_plain;
-                                            $password_source = "De l'objet user (password_plain)";
-                                        }
-                                        
-                                        // Si toujours vide, récupérer directement de la DB
-                                        if (empty($password_value)) {
-                                            $pwd = DB::table('users')->where('id', $user->id)->value('password_plain');
-                                            if ($pwd) {
-                                                $password_value = $pwd;
-                                                $password_source = "De la DB (requête directe)";
-                                            }
-                                        }
-                                        
-                                        // Information de débogage
-                                        echo "<!-- DEBUG: User ID: " . $user->id . " -->";
-                                        echo "<!-- DEBUG: password_plain source: " . $password_source . " -->";
-                                        if ($password_value) {
-                                            echo "<!-- DEBUG: password_plain valeur: Disponible (" . strlen($password_value) . " caractères) -->";
-                                        } else {
-                                            echo "<!-- DEBUG: password_plain valeur: Non disponible -->";
-                                        }
-                                    }
+                                // Si en mode édition, essayer de récupérer le mot de passe directement de la DB au cas où
+                                $password_value = '';
+                                $password_source = 'Non disponible';
+
+                                if ($isEdit && isset($user->id)) {
+                                // Essayer d'abord la propriété de l'objet
+                                if ($user->password_plain) {
+                                $password_value = $user->password_plain;
+                                $password_source = "De l'objet user (password_plain)";
+                                }
+
+                                // Si toujours vide, récupérer directement de la DB
+                                if (empty($password_value)) {
+                                $pwd = DB::table('users')->where('id', $user->id)->value('password_plain');
+                                if ($pwd) {
+                                $password_value = $pwd;
+                                $password_source = "De la DB (requête directe)";
+                                }
+                                }
+
+                                // Information de débogage
+                                echo "<!-- DEBUG: User ID: " . $user->id . " -->";
+                                echo "<!-- DEBUG: password_plain source: " . $password_source . " -->";
+                                if ($password_value) {
+                                echo "<!-- DEBUG: password_plain valeur: Disponible (" . strlen($password_value) . " caractères) -->";
+                                } else {
+                                echo "<!-- DEBUG: password_plain valeur: Non disponible -->";
+                                }
+                                }
                                 @endphp
-                                
+
                                 <!-- Information visible uniquement pour l'administrateur -->
                                 @if($isEdit && empty($password_value))
                                 <div class="alert alert-warning">
                                     <strong>Attention:</strong> Le mot de passe en texte clair n'est pas disponible pour cet utilisateur.
                                 </div>
                                 @endif
-                                
+
                                 <!-- Champ de mot de passe -->
                                 <input type="text" id="users-password" class="form-control input-lg @error('password') is-invalid @enderror" name="password" maxlength="64" autocomplete="new-password" aria-required="true" aria-invalid="false" value="{{ $password_value }}" {{ $isEdit ? 'readonly' : '' }}>
                                 @error('password')
-                                    <div class="help-block help-block-error">{{ $message }}</div>
+                                <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                                 <div class="mt-2">
                                     <input type="checkbox" id="reveal-password"> <label for="reveal-password">{{ __('users.show_password') }}</label>
@@ -532,21 +535,21 @@
 
                                 </div>
                             </div>
-                            
+
                         </div>
                     </div>
 
-                  
+
 
                     <div class="row">
                         <div class="form-group mb-4" style="display: flex; align-items: center; justify-content: center;">
-                            @if($isEdit)                            
-                                <button type="button" id="btn-finish" class="btn btn-danger" style="margin: 5px" name="btnaction" value="finish" onclick="enableFields()">
-                                    {{ __('users.enable_fields') }}
-                                </button>                         
+                            @if($isEdit)
+                            <button type="button" id="btn-finish" class="btn btn-danger" style="margin: 5px" name="btnaction" value="finish" onclick="enableFields()">
+                                {{ __('users.enable_fields') }}
+                            </button>
                             @endif
                             <a href="{{ route('users.index', [$locale, $is_temporary]) }}" class="btn btn-info">
-                                <span class="glyphicon glyphicon-circle-arrow-left"></span>  {{ __('users.back') }}
+                                <span class="glyphicon glyphicon-circle-arrow-left"></span> {{ __('users.back') }}
                             </a>
                             &nbsp;
                             <button type="submit" class="btn btn-success"> {{ __('app.save') }}</button>

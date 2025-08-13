@@ -10,4 +10,5 @@ return [
     'groups' => 'Groups',
     'update_company' => 'Update company',
     'update_group' => 'Update Group',
+    'detail_company' => 'Company Details',
 ];

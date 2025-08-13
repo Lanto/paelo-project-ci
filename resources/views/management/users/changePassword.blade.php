@@ -94,7 +94,7 @@
 
                                         <option value="">{{ __('auth.select_security_question') }}</option>
                                         @foreach(App\Models\User::SECURITY_QUESTIONS as $key => $question)
-                                            <option value="{{ $key }}">{{ $question }}</option>
+                                            <option value="{{ $key }}">{{ __('users.' . $question) }}</option>
                                         @endforeach
                                     </select>
                                     @error('security_question')

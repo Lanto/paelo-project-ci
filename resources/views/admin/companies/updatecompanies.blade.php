@@ -1,25 +1,20 @@
 <!--Danger theme Modal -->
 <div class="modal fade text-left" id="danger{{$company->id }}" tabindex="-1" role="dialog" aria-labelledby="myModalLabel120" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
         <div class="modal-content">
-            <div class="modal-header bg-danger">
-                <h5 class="modal-title white" id="myModalLabel120">{{__("company.update_company")}}</h5>
+            <div class="modal-header modal-colored-header bg-primary text-white">
+                <h5 class="modal-title text-white" id="myModalLabel120">{{__("company.update_company")}} : {{ $company->name }}</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close">
                 </button>
             </div>
             <div class="modal-body">
                 <div class="container" style="margin-top:20px;">
                     <div class="company-create">
-
-
-
                         <div class="company-form">
-
                             <form id="editForm{{ $company->id }}" action="{{ route('companies.update',['locale' => app()->getLocale(), 'id' => $company->id]) }}" method="post" enctype="multipart/form-data">
-
                                 @csrf
                                 @method('PUT')
-                                <div class="row">
+                                <div class="row mt-3">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-companyname required">
                                             <label class="control-label" for="company-companyname">{{__("company.company_name")}}</label>
@@ -30,8 +25,29 @@
                                             @enderror
                                         </div>
                                     </div>
-
                                     <div class="col-md-6">
+                                        <div class="form-group login_code required">
+                                            <label class="control-label" for="login_code">{{__("auth.login_code")}}</label>
+                                            <input type="text" id="login_code" class="form-control" name="login_code" maxlength="20" value="{{ $company->login_code }}" required aria-required="true">
+                                            <div class="help-block"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <div class="form-group field-licenceSelect">
+                                            <label class="control-label" for="licenceSelect">{{__("users.licence_type")}}</label>
+                                            <select class="form-control" id="license_type" name="license_type" required>
+                                                <option value="0" {{ $company->license_type == 0 ? 'selected' : '' }}>LMS</option>
+                                                <option value="1" {{ $company->license_type == 1 ? 'selected' : '' }}>TMDB</option>
+                                            </select>
+                                            @error('license_type')
+                                            <div class="text-danger">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
+                                     <div class="col-md-6">
                                         <div class="form-group field-company-groupid">
                                             <label class="control-label" for="company-groupid">{{__("menus.groups")}}</label>
                                             <select class="form-control" id="group_company_id" name="group_company_id">
@@ -49,33 +65,7 @@
                                     </div>
                                 </div>
 
-                                <div class="row">
-                                    <div class="col-md-6">
-                                        <div class="form-group field-licenceSelect">
-                                            <label class="control-label" for="licenceSelect">{{__("users.licence_type")}}</label>
-                                            <select class="form-control" id="license_type" name="license_type" required>
-                                                <option value="0" {{ $company->license_type == 0 ? 'selected' : '' }}>LMS</option>
-                                                <option value="1" {{ $company->license_type == 1 ? 'selected' : '' }}>TMDB</option>
-                                            </select>
-                                            @error('license_type')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-
-                                    <div class="col-md-6">
-                                        <div class="form-group field-company-max_users">
-                                            <label class="control-label" for="company-max_users">{{__("users.max_user_number")}}</label>
-                                            <input type="number" class="form-control" id="max_users" name="max_users" value="{{ $company->max_users }}" required>
-
-                                            @error('max_users')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="row">
+                                <div class="row mt-3">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-stripe_customer_id">
                                             <label class="control-label" for="company-stripe_customer_id">{{__("users.stripe_customer_id")}}</label>
@@ -86,7 +76,16 @@
                                             @enderror
                                         </div>
                                     </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group field-company-max_users">
+                                            <label class="control-label" for="company-max_users">{{__("users.max_user_number")}}</label>
+                                            <input type="number" class="form-control" id="max_users" name="max_users" value="{{ $company->max_users }}" required>
 
+                                            @error('max_users')
+                                            <div class="text-danger">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                    </div>
                                 </div>
 
                                 <div class="row mt-3">
@@ -103,6 +102,10 @@
                                         </div>
                                     </div>
 
+                                    
+                                </div>
+
+                                <div class="row mt-3">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-logo">
                                             <label class="control-label" for="company-logo">{{__("users.upload_main_logo")}}</label>
@@ -112,9 +115,6 @@
                                             @enderror
                                         </div>
                                     </div>
-                                </div>
-
-                                <div class="row">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-logo2">
                                             <label class="control-label" for="company-logo2">{{__("users.upload_secondary_logo")}}</label>
@@ -125,22 +125,18 @@
                                         </div>
                                     </div>
                                 </div>
-
-
-
+                            </div>
                         </div>
-
                     </div>
                 </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light-secondary" data-bs-dismiss="modal">
-                    <i class="bx bx-x d-block d-sm-none"></i>
-                    <span class="d-none d-sm-block">{{__("app.close")}}</span>
-                </button>
-                <div class="form-group"><button type="submit" class="btn btn-success">{{__("app.save")}}</button>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                        <i class="bx bx-x d-block d-sm-none"></i>
+                        <span class="d-none d-sm-block">{{__("app.close")}}</span>
+                    </button>
+                    <div class="form-group"><button type="submit" class="btn btn-success">{{__("app.save")}}</button>
+                    </div>
                 </div>
-            </div>
             </form>
         </div>
     </div>

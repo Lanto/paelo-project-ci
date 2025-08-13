@@ -35,7 +35,8 @@ class Company extends Model
         'secret',
         'temporary_profil',
         'disabled',
-        'approbation_process'
+        'approbation_process',
+        'login_code'
     ];
 
      /**

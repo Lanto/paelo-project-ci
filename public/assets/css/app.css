@@ -1507,3 +1507,10 @@ li.submenu-level2 {
 .bg-gray-700 {
   background-color: #4a5568 !important;
 }
+
+.text-blink {
+      animation: blink 5s step-start infinite;
+  }
+  @keyframes blink {
+      10% { opacity: 0; }
+  }

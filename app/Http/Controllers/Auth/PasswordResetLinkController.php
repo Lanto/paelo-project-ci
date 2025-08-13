@@ -33,11 +33,13 @@ class PasswordResetLinkController extends Controller
      */
     public function store(Request $request): RedirectResponse
     {
+        $this->setCompanyByCode($request);
+
         $request->validate([
             'company' => ['required', 'exists:companies,id'],
             'username' => ['required', 'string'],
         ]);
-
+        
         $user = User::where('username', $request->username)
                    ->where('company_id', $request->company)
                    ->first();
@@ -63,4 +65,13 @@ class PasswordResetLinkController extends Controller
         Mail::to($user->email)->send(new PasswordResetMail($user));
     }
     
+    /**
+     * setCompanyByCode
+     */
+    protected function setCompanyByCode($request)
+    {
+        $company = Company::where('login_code', $request->input('login_code'))->first();
+        $company_id = $company ? $company->id : false;
+        $request->merge(['company' => $company_id]);
+    }
 }

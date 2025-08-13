@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Auth;
 
+use App\Models\Company;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Support\Facades\Auth;
@@ -43,6 +44,8 @@ class LoginRequest extends FormRequest
 
     public function rules(): array
     {
+        $this->setCompanyByCode();
+
         return [
             'company_id' => ['required', 'exists:companies,id'],
             'email' => [
@@ -72,6 +75,7 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+        $this->setCompanyByCode();
 
         // Vérifier si l'utilisateur existe avec le bon company_id
         $user = User::where($this->inputType, $this->input($this->inputType))
@@ -190,5 +194,15 @@ class LoginRequest extends FormRequest
     {
         $this->inputType = filter_var($this->input('input_type'), FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
         $this->merge([$this->inputType => $this->input('input_type')]);
+    }
+
+    /**
+     * setCompanyByCode
+     */
+    protected function setCompanyByCode()
+    {
+        $company = Company::where('login_code', $this->input('input_code'))->first();
+        $company_id = $company ? $company->id : false;
+        $this->merge(['company_id' => $company_id]);
     }
 }

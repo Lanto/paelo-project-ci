@@ -17,6 +17,7 @@ use App\Models\Company;
 use App\Models\Trainer;
 use App\Models\Department;
 use App\Models\Location;
+use App\Models\WorkStatus;
 use App\Models\Subdepartment;
 use App\Models\Employer;
 use App\Models\Section;
@@ -231,9 +232,9 @@ class UserController extends Controller
             $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_pr);
             $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
         }
-        
+
         // Ajout : Récupération des formations présentielles de l'utilisateur via trainees
-        $user_presentiel_trainings = \App\Models\Presentiel::where(function($query) use ($user) {
+        $user_presentiel_trainings = \App\Models\Presentiel::where(function ($query) use ($user) {
             $all = \App\Models\Presentiel::all();
             $ids = [];
             foreach ($all as $presentiel) {
@@ -244,7 +245,7 @@ class UserController extends Controller
             }
             $query->whereIn('id', $ids);
         })->with(['trainer', 'training_location', 'training'])->get();
-        
+
         $data['user_forms_7'] = [];
         $data['user_forms_9'] = [];
         foreach ($user->user_forms as $user_form) {
@@ -298,6 +299,7 @@ class UserController extends Controller
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $UserRole = UsersRoles::all();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
+        //$job_status = WorkStatus::where('company_id', $this->company->id)->get();
         $departments = Department::where('company_id', $this->company->id)->get();
         $employers = Employer::where('company_id', $this->company->id)->get();
         $sections = Section::where('company_id', $this->company->id)->get();
@@ -313,8 +315,19 @@ class UserController extends Controller
         }
 
         $langues = Langs::all();
-        $is_temporary = $request->session()->get('management.users.list.is_temporary');
+        //$is_temporary = $request->session()->get('management.users.list.is_temporary');
+        $is_temporary = $request->session()->get('management.users.list.is_temporary', 0); // Valeur par défaut 0
+
         $company = Company::find(auth()->user()->company_id);
+
+        // Récupération des statuts avec la logique corrigée
+        $job_status_collection = WorkStatus::where('company_id', $this->company->id)->get();
+        if ($job_status_collection->isEmpty()) {
+            // Charger tous les statuts de l'entreprise par défaut (company_id = 1)
+            $job_status = WorkStatus::where('company_id', 1)->get();
+        } else {
+            $job_status = $job_status_collection;
+        }
 
 
         return view('management.users.create', compact(
@@ -332,6 +345,7 @@ class UserController extends Controller
             'sections',
             'jobs',
             'is_temporary',
+            'job_status',
             'company'
         ));
     }
@@ -479,7 +493,7 @@ class UserController extends Controller
         // Logger l'action
         LogService::logUserCreation($user, Auth::id());
 
-        return redirect()->route('users.list', $locale)->with('success', 'User created successfully.');
+        return redirect()->route('users.list', ['locale' => $locale, 'id' => 0])->with('success', 'User created successfully.');
     }
 
     /**
@@ -495,6 +509,7 @@ class UserController extends Controller
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $UserRole = UsersRoles::all();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
+        $job_status = WorkStatus::where('company_id', $this->company->id)->get();
         $departments = Department::where('company_id', $this->company->id)->get();
         $employers = Employer::where('company_id', $this->company->id)->get();
         $sections = Section::where('company_id', $this->company->id)->get();
@@ -622,12 +637,12 @@ class UserController extends Controller
             $user->update($validatedData);
 
             // check user has been actived
-            if($user->status != $validatedData['status'] && $validatedData['status'] == 1){
+            if ($user->status != $validatedData['status'] && $validatedData['status'] == 1) {
                 LogService::logUserActivation($user, Auth::id());
             }
 
             // check user has been deactivated
-            if($user->status != $validatedData['status'] && $validatedData['status'] == 0){
+            if ($user->status != $validatedData['status'] && $validatedData['status'] == 0) {
                 LogService::logUserDeactivation($user, Auth::id());
             }
 
@@ -686,6 +701,7 @@ class UserController extends Controller
         $data['training_levels'] = TrainingLevel::where('company_id', $this->company->id)->get();
         $data['departments'] = Department::where('company_id', $this->company->id)->get();
         $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->get();
+        $data['job_status'] = WorkStatus::where('company_id', $this->company->id)->get();
         $data['locations'] = Location::where('company_id', $this->company->id)->get();
         $data['equipements'] = Equipement::where('company_id', $this->company->id)->get();
         $data['forms'] = Form::where('company_id', $this->company->id)->get();

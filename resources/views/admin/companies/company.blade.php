@@ -24,10 +24,11 @@
                             <th>{{ __('users.firstlogo') }}</th>
                             <th>{{ __('users.secondelogo') }}</th>
                             <th>{{ __('users.max_user_number') }}</th>
+                            <th>{{ __('auth.login_code') }}</th>
                             <th>{{ __('users.licence_type') }}</th>
                             <th>{{ __('users.display') }}</th>
                             <!-- <th>Stripe customer id</th>-->
-                            <th>Action</th>
+                            <th>{{ __('app.actions') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -36,9 +37,18 @@
                             <td>{{ $company->id }}</td>
                             <td>{{ $company->name }}</td>
                             <td>{{ $company->GroupsCompany->name ?? 'N/A' }}</td>
-                            <td><img src="{{ asset('storage/' . $company->logo) }}" alt="Logo" width="50" height="50"></td>
-                            <td><img src="{{ asset('storage/' . $company->logo2) }}" alt="Logo" width="50" height="50"></td>
+                            <td>
+                                @if ($company->logo)
+                                <img src="{{ asset('storage/' . $company->logo) }}" alt="Logo" width="50" height="50">
+                                @endif
+                            </td>
+                            <td>
+                                @if ($company->logo2)
+                                <img src="{{ asset('storage/' . $company->logo2) }}" alt="Logo" width="50" height="50">
+                                @endif
+                            </td>
                             <td>{{ $company->max_users }}</td>
+                            <td>{{ $company->login_code }}</td>
                             <td>
                                 @if ($company->license_type )
                                 TMDB
@@ -92,11 +102,11 @@
 @foreach($companies as $company)
 <!-- View Modal -->
 <div class="modal fade" id="viewCompanyModal{{ $company->id }}" tabindex="-1" role="dialog" aria-labelledby="viewCompanyModalLabel{{ $company->id }}" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg" role="document">
         <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="viewCompanyModalLabel{{ $company->id }}">View Company Details - {{ $company->name }}</h5>
-                <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
+            <div class="modal-header modal-colored-header bg-primary text-white">
+                <h5 class="modal-title text-white" id="viewCompanyModalLabel{{ $company->id }}">{{ __('company.detail_company') }} : {{ $company->name }}</h5>
+                <button type="button" class="btn-close btn-close-white text-white" data-bs-dismiss="modal" aria-label="Close">
                 </button>
             </div>
             <table class="table table-bordered">
@@ -129,8 +139,12 @@
                     </td>
                 </tr>
                 <tr>
-                    <th>{{ __('users.max_user_number') }}<th>
+                    <th>{{ __('users.max_user_number') }}</th>
                     <td>{{ $company->max_users }}</td>
+                </tr>
+                <tr>
+                    <th>{{ __('auth.login_code') }}</th>
+                    <td>{{ $company->login_code }}</td>
                 </tr>
                 <tr>
                     <th>{{ __('users.licence_type') }}</th>
@@ -146,11 +160,16 @@
                         Yes
                         @else
                         NO
-                        @endif</td>
+                        @endif
+                    </td>
                 </tr>
-
             </table>
-
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                    <i class="bx bx-x d-block d-sm-none"></i>
+                    <span class="d-none d-sm-block" >{{__("app.close")}}</span>
+                </button>
+            </div>
         </div>
     </div>
 </div>
@@ -162,4 +181,3 @@
 
 @endforeach
 @endsection
-

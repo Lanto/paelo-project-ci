@@ -121,40 +121,38 @@
     <form method="POST" action="{{ route('login', ['locale' => app()->getLocale()]) }}">
         @csrf
 
-        <!-- Company -->
+        <!-- Company code -->
         <div class="form-group position-relative has-icon-left">
             <div class="position-relative">
-                <x-input-label for="company_id" :value="__('auth.company_type_filter_list')" />
-                {{-- Pour le dropdown des compagnies, utilisez $selectedCompany --}}
-                <select id="company_id" name="company_id" class="block mt-1 w-full form-control">
-                    @foreach($Companies as $company)
-                    <option value="{{ $company->id }}" {{ (old('company_id', $selectedCompany) == $company->id) ? 'selected' : '' }}>
-                        {{ $company->name }}
-                    </option>
-                    @endforeach
-                </select>
-                <x-input-error :messages="$errors->get('id')" class="mt-2 form-control" />
+                <div class="form-control-icon">
+                    <i data-feather="key"></i>
+                </div>
+                <x-input-label for="input_code" :value="__('auth.login_code')" />
+                <x-text-input id="input_code" class="block mt-1 w-full form-control" type="text" name="input_code" :value="old('input_code')" required autofocus autocomplete="off" />
+                <x-input-error :messages="$errors->get('code')" class="mt-2 form-control" />
+
             </div>
+            <!-- <x-input-error :messages="$errors->get('company_id')" class="mt-2 form-control text-danger" /> -->
         </div>
 
         <!-- Email or Username -->
         <div class="form-group position-relative has-icon-left">
             <div class="position-relative">
                 <div class="form-control-icon">
-                    <i data-feather="key"></i>
+                    <i data-feather="user"></i>
                 </div>
                 <x-input-label for="input_type" :value="__('auth.email_or_username')" />
                 <x-text-input id="input_type" class="block mt-1 w-full form-control" type="text" name="input_type" :value="old('input_type')" required autofocus autocomplete="username" />
                 <x-input-error :messages="$errors->get('email')" class="mt-2 form-control" />
 
             </div>
-            <x-input-error :messages="$errors->get('username')" class="mt-2 form-control text-danger" />
+            <!-- <x-input-error :messages="$errors->get('username')" class="mt-2 form-control text-danger" /> -->
         </div>
 
         <!-- Password -->
         <div class="form-group position-relative has-icon-left">
             <div class="position-relative">
-                <div class="form-control-icon">
+                <div class="form-control-icon" style="z-index: 4;">
                     <i data-feather="lock"></i>
                 </div>
                 <x-input-label for="password" :value="__('auth.password')" />
@@ -169,9 +167,16 @@
                         </button>
                     </div>
                 </div>
-                <x-input-error :messages="$errors->get('password')" class="mt-2 form-control" />
+                <!-- <x-input-error :messages="$errors->get('password')" class="mt-2 form-control" /> -->
             </div>
         </div>
+
+        <!-- Invalid credentials -->
+        @if($errors->has('company_id') || $errors->has('username') || $errors->has('password'))
+        <div class="border border-danger p-2 text-center text-danger mt-3 mb-3 fw-bold font-weight-bold text-blink">
+            {{ __('auth.invalid_credentials') }}
+        </div>
+        @endif
 
         <!-- Account Locked Error Message avec le bouton "Je suis bloqué" -->
         @if($errors->has('password') && (strpos($errors->first('password'), 'account has been locked') !== false || strpos($errors->first('password'), 'compte a été verrouillé') !== false))

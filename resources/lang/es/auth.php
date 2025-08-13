@@ -71,4 +71,7 @@ return [
     'username_required' => 'Por favor, ingrese un nombre de usuario.',
     'verify_code' => 'Verificar Código',
     'welcome_paelo' => '¡Bienvenido a PAÉLO!',
+    'login_code' => 'Código de inicio de sesión',
+    'invalid_credentials' => "Credenciales de inicio de sesión no válidas",
+    'other_issue' => 'Otro problema',
 ];

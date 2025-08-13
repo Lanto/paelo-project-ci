@@ -44,7 +44,7 @@
     </div>
     @endif
     
-    @if($errors->any())
+    @if($errors->any() && !$errors->has('company_id'))
     <div class="alert alert-danger text-center mb-4">
         <ul class="list-unstyled mb-0">
             @foreach($errors->all() as $error)
@@ -78,20 +78,17 @@
     <form method="POST" action="{{ route('users.unblockAccount.request', ['locale' => app()->getLocale()]) }}">
         @csrf
 
-        <!-- Company -->
-        <div class="form-group position-relative has-icon-left mb-4">
+        <!-- Company code -->
+        <div class="form-group position-relative has-icon-left">
             <div class="position-relative">
                 <div class="form-control-icon">
-                    <i data-feather="briefcase"></i>
+                    <i data-feather="key"></i>
                 </div>
-                <x-input-label for="company_id" :value="__('auth.company')" />
-                <select id="company_id" name="company_id" class="block mt-1 w-full form-control" required>
-                    <option value="">{{ __('auth.select_company') }}</option>
-                    @foreach($companies as $company)
-                    <option value="{{ $company->id }}" {{ old('company_id') == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
-                    @endforeach
-                </select>
+                <x-input-label for="login_code" :value="__('auth.login_code')" />
+                <x-text-input id="login_code" class="block mt-1 w-full form-control" type="text" name="login_code" :value="old('login_code')" required autofocus autocomplete="off" />
+                <x-input-error :messages="$errors->get('login_code')" class="mt-2 form-control" />
             </div>
+            <!-- <x-input-error :messages="$errors->get('company_id')" class="mt-2 form-control text-danger" /> -->
         </div>
 
         <!-- Username -->
@@ -104,6 +101,13 @@
                 <x-text-input id="username" class="block mt-1 w-full form-control" type="text" name="username" :value="old('username')" required autofocus />
             </div>
         </div>
+
+        <!-- Invalid credentials -->
+        @if(count($errors))
+        <div class="border border-danger p-2 text-center text-danger mt-3 mb-3 fw-bold font-weight-bold text-blink">
+            {{ __('auth.invalid_credentials') }}
+        </div>
+        @endif
 
         <div class="form-group">
             <button type="submit" class="btn btn-primary btn-block shadow-lg mt-3">

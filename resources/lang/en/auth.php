@@ -71,4 +71,7 @@ return [
     'username_required' => 'Please enter a username.',
     'verify_code' => 'Verify Code',
     'welcome_paelo' => 'Welcome to PAELO!',
+    'login_code' => 'Login code',
+    'invalid_credentials' => "Invalid login credentials",
+    'other_issue' => 'Other issue',
 ];

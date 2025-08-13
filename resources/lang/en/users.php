@@ -146,7 +146,7 @@ return [
     "file_too_large" => "The course may not be greater than 2 MB",
     "file_upload_failed" => "Failed to Upload File",
     "first_name" => "First Name",
-    "first_logo" => "First Logo",
+    "firstlogo" => "First Logo",
     "fname" => "First Name",
     "friendly_reminder" => "Friendly reminder",
     "full_time" => "Full-time",
@@ -235,7 +235,7 @@ return [
     "reset_filters" => "Reset Filters",
     "role" => "Role",
     "save" => "Save",
-    "second_logo" => "Second Logo",
+    "secondelogo" => "Second Logo",
     "section" => "Section",
     "section_id" => "Section",
     "select" => "Select...",
@@ -346,4 +346,6 @@ return [
         "full_time" => "Full-time",
         "part_time" => "Part-time",
     ],
+
+     "work_status" => "Status de travail",
 ];

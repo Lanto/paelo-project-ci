@@ -14,6 +14,7 @@
     <p>{{__("other.voici_vos_informations", [], 'fr')}} :</p>
     <ul>
         <li>{{__("other.company_name", [], 'fr')}} : {{ $user->company->name }}</li>
+        <li>{{__("auth.login_code", [], 'fr')}} : {{ $user->company->login_code }}</li>
         <li>{{__("other.login", [], 'fr')}} : {{ $user->username }}</li>
         <li>{{__("other.mot_de_passe", [], 'fr')}} : {{ $password }}</li>
     </ul>
@@ -41,6 +42,7 @@
     <p>{{__("other.voici_vos_informations", [], 'en')}} :</p>   
     <ul>
         <li>{{__("other.company_name", [], 'en')}} : {{ $user->company->name }}</li>
+        <li>{{__("auth.login_code", [], 'fr')}} : {{ $user->company->login_code }}</li>
         <li>{{__("other.login", [], 'en')}} : {{ $user->username }}</li>
         <li>{{__("other.mot_de_passe", [], 'en')}} : {{ $password }}</li>
     </ul>

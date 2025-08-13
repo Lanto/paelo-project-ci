@@ -16,58 +16,60 @@
             <label class="control-label" for="subject">{{ __('auth.reason_for_contact') }}<span style="color:red"><b> *</b></span></label>
             <select id="subject" class="form-control" name="subject" required>
                 <option value="">{{ __('Select...') }}</option>
-                <option value="{{ __('auth.login_issue') }}">{{ __('auth.login_issue') }}</option>
-                <option value="{{ __('auth.other_issue') }}">{{ __('auth.other_issue') }}</option>
+                <option value="{{ __('auth.login_issue') }}" {{ old('subject') == __('auth.login_issue') ? 'selected' : ''}}>{{ __('auth.login_issue') }}</option>
+                <option value="{{ __('auth.other_issue') }}" {{ old('subject') == __('auth.other_issue') ? 'selected' : ''}}>{{ __('auth.other_issue') }}</option>
             </select>
             <x-input-error :messages="$errors->get('subject')" class="mt-2" />
         </div>
 
-        <!-- Company -->
-        <div class="form-group position-relative">
-            <label class="control-label" for="company">{{ __('auth.company') }}<span style="color:red"><b> *</b></span></label>
-            <select id="company" class="form-control" name="company" required>
-                <option value="">{{ __('Select...') }}</option>
-                @foreach ($companies as $company)
-                    <option value="{{ $company->id }}">{{ $company->name }}</option>
-                @endforeach
-            </select>
-            <x-input-error :messages="$errors->get('company')" class="mt-2" />
+        <!-- Login code -->
+        <div class="form-group">
+            <label class="control-label" for="login_code">{{ __('auth.login_code') }}<span style="color:red"><b> *</b></span></label>
+            <x-text-input id="login_code" class="form-control" type="text" name="login_code" :value="old('login_code')" required autocomplete="off" />
+            <x-input-error :messages="$errors->get('login_code')" class="mt-2" />
         </div>
 
         <!-- Last Name -->
         <div class="form-group position-relative">
             <label class="control-label" for="lname">{{ __('auth.last_name') }}<span style="color:red"><b> *</b></span></label>
-            <input type="text" id="lname" class="form-control" name="lname" required autofocus>
+            <input type="text" id="lname" class="form-control" name="lname" value="{{ old('lname') }}" required autofocus>
             <x-input-error :messages="$errors->get('lname')" class="mt-2" />
         </div>
 
         <!-- First Name -->
         <div class="form-group position-relative">
             <label class="control-label" for="fname">{{ __('auth.first_name') }}<span style="color:red"><b> *</b></span></label>
-            <input type="text" id="fname" class="form-control" name="fname" required>
+            <input type="text" id="fname" class="form-control" name="fname" value="{{ old('fname') }}" required>
             <x-input-error :messages="$errors->get('fname')" class="mt-2" />
         </div>
 
         <!-- Email -->
         <div class="form-group position-relative">
             <label class="control-label" for="email">{{ __('auth.email') }}<span style="color:red"><b> *</b></span></label>
-            <input type="email" id="email" class="form-control" name="email" required>
+            <input type="email" id="email" class="form-control" name="email" value="{{ old('email') }}" required>
             <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
 
         <!-- Username -->
         <div class="form-group position-relative">
-            <label class="control-label" for="username">{{ __('auth.username') }}</label>
-            <input type="text" id="username" class="form-control" name="username" required>
+            <label class="control-label" for="username">{{ __('auth.username') }}<span style="color:red"><b> *</b></span></label>
+            <input type="text" id="username" class="form-control" name="username" value="{{ old('username') }}" required>
             <x-input-error :messages="$errors->get('username')" class="mt-2" />
         </div>
 
         <!-- Message -->
         <div class="form-group position-relative">
             <label class="control-label" for="message">{{ __('auth.message') }}<span style="color:red"><b> *</b></span></label>
-            <textarea id="message" class="form-control" name="message" rows="6" required></textarea>
+            <textarea id="message" class="form-control" name="message" rows="6" required>{{ old('message') }}</textarea>
             <x-input-error :messages="$errors->get('message')" class="mt-2" />
         </div>
+
+        <!-- Invalid credentials -->
+        @if(count($errors))
+        <div class="border border-danger p-2 text-center text-danger mt-3 mb-3 fw-bold font-weight-bold text-blink">
+            {{ __('auth.invalid_credentials') }}
+        </div>
+        @endif
 
         <!-- Submit Button -->
         <div class="flex items-center justify-end mt-4">

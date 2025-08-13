@@ -10,4 +10,6 @@ return [
     'groups' => 'Groupes',
     'update_company' => 'Mettre à jour l\'entreprise',
     'update_group' => 'Mettre à jour le groupe',
+    'detail_company' => 'Détails de l\'entreprise',
+
 ];

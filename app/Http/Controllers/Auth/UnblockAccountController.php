@@ -40,6 +40,8 @@ class UnblockAccountController extends Controller
      */
     public function requestUnblockCode(Request $request, $locale)
     {
+        $this->setCompanyByCode($request);
+        
         $validated = $request->validate([
             'company_id' => 'required|exists:companies,id',
             'username' => 'required|string',
@@ -157,5 +159,15 @@ class UnblockAccountController extends Controller
     private function sendReinitializePasswordEmail(User $user, $tempPassword)
     {
         Mail::to($user->email)->send(new \App\Mail\ReinitializePasswordMail($user, $tempPassword));
+    }
+
+    /**
+     * setCompanyByCode
+     */
+    protected function setCompanyByCode($request)
+    {
+        $company = Company::where('login_code', $request->input('login_code'))->first();
+        $company_id = $company ? $company->id : false;
+        $request->merge(['company_id' => $company_id]);
     }
 } 
