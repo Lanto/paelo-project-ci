@@ -140,5 +140,6 @@ return [
     "white_list_ips" => "White list IPs",
     "work_card" => "Work Card",
     "import" => "Import",
-    "formation_assignier" => "Assign Trainings"
+    "formation_assignier" => "Assign Trainings",
+	"works_status" => "Job status",
 ];

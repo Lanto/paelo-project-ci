@@ -144,5 +144,6 @@ return [
 	"competency_name"=>"Nom de la compétence",
 	"competency_update"=>"Mise à jour de la compétence",
     "formation_assignier" => "Assigner des formations",
+    "works_status" => "Statut de travail",
 
 ];

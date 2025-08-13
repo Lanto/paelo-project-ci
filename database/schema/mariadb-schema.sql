@@ -37,3 +37,30 @@ UPDATE `roles` SET `id`=4, `name`='trainee', `status`=1, `created_at`='2024-07-1
 UPDATE `roles` SET `id`=5, `name`='trainer', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:28' WHERE `id`=5;
 UPDATE `roles` SET `id`=6, `name`='contractor_responsible', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:36' WHERE `id`=6;
 UPDATE `roles` SET `id`=7, `name`='Administrator', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2024-07-11 03:43:15' WHERE `id`=7;
+
+
+CREATE TABLE `work_statuses` (
+	`id` BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+	`name` VARCHAR(191) NOT NULL COLLATE 'utf8mb4_unicode_ci',
+	`company_id` BIGINT(20) UNSIGNED NOT NULL,
+	`created_at` TIMESTAMP NULL DEFAULT NULL,
+	`updated_at` TIMESTAMP NULL DEFAULT NULL,
+	PRIMARY KEY (`id`) USING BTREE
+)
+COLLATE='utf8mb4_unicode_ci'
+ENGINE=InnoDB
+AUTO_INCREMENT=7
+;
+--
+ALTER TABLE `companies` ADD `code` VARCHAR(20) NULL DEFAULT NULL AFTER `approbation_process`;
+ALTER TABLE `companies` CHANGE `code` `login_code` VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL;
+
+INSERT INTO `work_statuses` (`id`, `name`, `company_id`, `created_at`, `updated_at`) VALUES (1, 'permanent', 1, '2025-08-13 18:12:41', '2025-08-13 18:25:23');
+INSERT INTO `work_statuses` (`id`, `name`, `company_id`, `created_at`, `updated_at`) VALUES (2, 'permanent_part_time', 1, '2025-08-13 18:12:58', '2025-08-13 18:25:42');
+INSERT INTO `work_statuses` (`id`, `name`, `company_id`, `created_at`, `updated_at`) VALUES (3, 'temporary_full_time', 1, '2025-08-13 18:25:57', '2025-08-13 18:25:57');
+INSERT INTO `work_statuses` (`id`, `name`, `company_id`, `created_at`, `updated_at`) VALUES (4, 'temporary_part_time', 1, '2025-08-13 18:26:18', '2025-08-13 18:26:18');
+
+
+INSERT INTO `menus` (`id`, `menu_level1`, `menu_level2`, `menu_level3`, `position`, `number`, `icon`, `link`, `status`, `created_at`, `updated_at`) VALUES (10000003, 'management', 'clasify_and_organise', 'works_status', 'LEFT', 32, 'eos-icons:cluster-management-outlined', '/{locale}/management/clasify_and_organise/employers', 1, '2024-07-11 03:44:00', '2024-11-05 13:56:55');
+INSERT INTO `menus_access` (`id`, `super_trainer`, `trainer`, `supervisor`, `contractor_responsible`, `instructor`, `trainee`) VALUES (10000003, 'OUI', '', '', 'OUI', '', '');
+INSERT INTO `roles_menus` (`id`, `role_id`, `menu_id`, `created_at`, `updated_at`) VALUES (10000003, 1, 10000003, '2025-06-10 10:11:24', '2025-06-10 10:11:24');
