@@ -61,18 +61,7 @@ class TrainingDemandController extends Controller
         $data['users_level3'] = [];
         foreach ($training_demand_levels as $training_demand_level)
         {
-            if ($training_demand_level->req_step1_notification)
-            {
-                $data['users_level1'][$training_demand_level->user_id] = $training_demand_level->user;
-            }
-            if ($training_demand_level->req_step2_notification)
-            {
-                $data['users_level2'][$training_demand_level->user_id] = $training_demand_level->user;
-            }
-            if ($training_demand_level->req_step3_notification)
-            {
-                $data['users_level3'][$training_demand_level->user_id] = $training_demand_level->user;
-            }
+            $data['users_level' . $training_demand_level->level][$training_demand_level->user_id] = $training_demand_level->user;
         }
         $data['training_locations'] = TrainingLocation::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
@@ -121,7 +110,7 @@ class TrainingDemandController extends Controller
         $data['training_demand_level1'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 1)->first();
         $data['training_demand_level2'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 2)->first();
         $data['training_demand_level3'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
-
+        
         return view('training.demand.index', $data);
     }
 

@@ -22,6 +22,8 @@ class TrainingDemandLevelController extends Controller
         $data['training_demand_levels'] = $training_demand_levels;
         $data['levels'] = [1 => __('app.supervisor'), 2 => __('app.general_foreman'), 3 => __('app.training_department')];
         $data['training_demand_level1'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 1)->first();
+        $data['training_demand_level2'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 2)->first();
+        $data['training_demand_level3'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
         
         return view('training.demand.level-list', $data);
     }
@@ -75,7 +77,7 @@ class TrainingDemandLevelController extends Controller
     {
         $data = $request->all();
         $level = $data['level'];
-        $action = $data['action'] ?? [];
+        $action = $data['action'] ?? '';
         $available_users = $data['available_users'] ?? [];
         $users_in_group = $data['users_in_group'] ?? [];
 

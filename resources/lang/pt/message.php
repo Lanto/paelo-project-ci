@@ -101,4 +101,7 @@ return [
     'you_have_scored_in_this_exam' => 'Obteve :score_module neste exame.',
     'you_must_set_1_answer_correct' => 'Deve colocar uma resposta correta.',
     'your_browser_does_not_support_the_video_tag' => 'O seu navegador não suporta a tag de vídeo.',
+    
+    "assign_attestation_for_module" => "Atribuir atestado ao módulo",
+    "message_processing" => "Processando ...",
 ];

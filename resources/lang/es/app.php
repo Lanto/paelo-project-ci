@@ -976,4 +976,8 @@ return [
     'confirm_job_itinerary_assignment' => '¿Está seguro de que desea asignar este itinerario de trabajo a los usuarios seleccionados?',
  
     'assign_to_group' => 'Asignar al grupo',
+
+    "submit_level2" => "Enviar nivel 2",
+    "submit_level3" => "Enviar nivel 3",
+
 ];

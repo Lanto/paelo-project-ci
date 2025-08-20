@@ -42,28 +42,7 @@ class PresentielController extends Controller
         if (count($search))
         {
             $new_search = $search;
-            foreach ($new_search as $key => $val)
-            {
-                if (!$val)
-                {
-                    if ($val !== "0")
-                    {
-                        unset($new_search[$key]);
-                    }
-                }
-                else if (strpos($key, '_date') !== false)
-                {
-                    $format = "d/m/Y";
-                    list($date_start, $date_end) = explode(' - ', $val, 2);
-                    $date_start = DateTime::createFromFormat($format, $date_start);
-                    $date_start = $date_start->format('Y-m-d');
-                    $date_end = DateTime::createFromFormat($format, $date_end);
-                    $date_end = $date_end->format('Y-m-d');
-                    $new_search[$key] = ['start' => $date_start, 'end' => $date_end];
-                }
-            }
-            $this->request_data = $new_search;
-            Session::put('request_data_csv', $this->request_data);
+            $request_data = $this->set_request_data($new_search);
         }
         $qb_presentiels = $this->get_qb('training', $is_archive);
         $presentiels = $qb_presentiels->paginate($this->setting->paginate);
@@ -252,7 +231,7 @@ class PresentielController extends Controller
 
             $validation = [
                 'start_date' => 'required',
-                'end_date' => 'required',
+                'end_date' => 'required'
             ];
             $request->validate($validation);
 

@@ -21,7 +21,7 @@ return [
 	"assign_training" => "Assigner une formation LMS",
 	"assign_trainings" => "Formation assignées",
 	"training_management" => "Gestion de formation",
-	"result_and_training_follow_up" => "Suivi des foramtions et résultats",
+	"result_and_training_follow_up" => "Suivi des formations et résultats",
 	"training_purchase" => "Achat de formation",
 	"clasify_and_organise" => "Classer et organiser",
 	"users" => "Utilisateurs",

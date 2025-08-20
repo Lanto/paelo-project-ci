@@ -81,7 +81,7 @@ class UserController extends Controller
      */
     public function list()
     {
-        $users = User::where('company_id', auth()->user()->company_id)->get();
+        $users = User::where('company_id', $this->user->company_id)->get();
         return view('management.users.list', compact('users'));
     }
 
@@ -90,17 +90,20 @@ class UserController extends Controller
      */
     public function index(Request $request, $locale, $is_temporary = 0)
     {
+        return $this->get_list($request, $locale, $is_temporary);
+
+        
         $request->session()->put('management.users.list.is_temporary', $is_temporary);
 
         $query = User::with(['department', 'subdepartment', 'location', 'employee_category', 'employer'])
             ->where('is_deleted', 0)
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->whereNotIn('status', [-2, -1]);
 
         if ($is_temporary == 1) {
             $query = User::with(['department', 'subdepartment', 'location', 'employee_category', 'employer'])
                 ->where('is_deleted', 0)
-                ->where('company_id', auth()->user()->company_id)
+                ->where('company_id', $this->user->company_id)
                 ->whereIn('status', [-2, -1]);
         }
         // // Apply status filter if provided
@@ -109,7 +112,7 @@ class UserController extends Controller
         // }
 
         $users = $query->get();
-        $job_training_groups = JobTrainingGroup::where('company_id', auth()->user()->company_id)->get();
+        $job_training_groups = JobTrainingGroup::where('company_id', $this->user->company_id)->get();
         $data['job_training_groups'] = $job_training_groups;
 
         $categories = Category::where('id', '<=', 6)->get();
@@ -125,18 +128,120 @@ class UserController extends Controller
 
         $query = User::with(['department', 'subdepartment', 'location', 'employee_category', 'employer'])
             ->where('is_deleted', 0)
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->whereIn('status', [-2, -1]);
 
 
         $users = $query->get();
-        $job_training_groups = JobTrainingGroup::where('company_id', auth()->user()->company_id)->get();
+        $job_training_groups = JobTrainingGroup::where('company_id', $this->user->company_id)->get();
         $data['job_training_groups'] = $job_training_groups;
 
         $categories = Category::where('id', '<=', 6)->get();
         $data['categories'] = $categories;
 
         return view('management.users.list-temporary', compact('users'));
+    }
+
+    /**
+     * get_list
+     */
+    public function get_list(Request $request, $locale, $is_temporary = 0)
+    {
+        $data = $this->set_data();
+        
+        $request_data = $request->all();
+        $parameters = $request_data;
+        $parameters['locale'] = $locale;
+
+        $request->session()->put('management.users.list.is_temporary', $is_temporary);
+        $data['is_temporary'] = $is_temporary;
+
+        $request_data['is_temporary'] = $is_temporary;
+        $request_data = $this->set_request_data($request_data);
+        
+        $users = $this->get_qb($is_temporary)->paginate($this->setting->paginate);
+        $data['users'] = $users;
+
+        $data['parameters'] = $parameters;
+
+        return view('management.users.index', $data);
+    }
+
+    /**
+     * get_qb
+     */
+    public function get_qb($is_temporary)
+    {
+        $users_qb = User::select('users.*');
+        $users_qb = $users_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id');
+        $users_qb = $users_qb->where('users.is_deleted', 0);
+        $users_qb = $users_qb->where('users.company_id', $this->company->id);
+        if ($is_temporary == 1)
+        {
+            $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
+        }
+        else
+        {
+            $users_qb = $users_qb->whereNotIn('users.status', [-2, -1]);
+        }
+
+        $this->set_qb('matricule_id', 'users.uid', 'like', $users_qb);
+        $this->set_qb('fname', 'users.fname', 'like', $users_qb);
+        $this->set_qb('lname', 'users.lname', 'like', $users_qb);
+        $this->set_qb('username', 'users.username', 'like', $users_qb);
+        $this->set_qb('place_of_birth_id', 'users.place_of_birth_id', '=', $users_qb);
+        $this->set_qb('role_id', 'users_roles.role_id', '=', $users_qb);
+        $this->set_qb('work_id', 'users.work_id', '=', $users_qb);
+        $this->set_qb('email', 'users.email', 'like', $users_qb);
+        $this->set_qb('email2', 'users.email2', 'like', $users_qb);
+        $this->set_qb('lang', 'users.lang', '=', $users_qb);
+        $this->set_qb('sex', 'users.sex', '=', $users_qb);
+        $this->set_qb('datestart', 'users.datestart', 'between', $users_qb);
+        $this->set_qb('datestop', 'users.datestop', 'between', $users_qb);
+        $this->set_qb('department_id', 'users.department_id', '=', $users_qb);
+        $this->set_qb('subdepartment_id', 'users.subdepartment_id', '=', $users_qb);
+        $this->set_qb('location_id', 'users.location_id', '=', $users_qb);
+        $this->set_qb('employe_category_id', 'users.employe_category_id', '=', $users_qb);
+        $this->set_qb('employer_id', 'users.employer_id', '=', $users_qb);
+        $this->set_qb('lockout', 'users.is_lockout_resp', '=', $users_qb);
+        $this->set_qb('procedure', 'users.is_procedure_resp', '=', $users_qb);
+        $this->set_qb('minority', 'users.minority', '=', $users_qb);
+        $this->set_qb('job_status', 'users.job_status', '=', $users_qb);
+        $this->set_qb('status', 'users.status', '=', $users_qb);
+        $this->set_qb('date_last_login', 'users.last_login_at', 'between', $users_qb);
+        
+        return $users_qb;
+    }
+
+    /**
+     * set_data
+     */
+    public function set_data()
+    {
+        $data = [];
+
+        $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['roles'] = Role::where('status', 1)->get();
+        $data['langs'] = Langs::all();
+        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['departments'] = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['locations'] = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['employers'] = Employer::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['lockouts'] = [0 => __('app.no'), 1 => __('app.yes')];
+        $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
+        $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
+        $data['status'] = [0 => __('users.inactive'), 1 => __('users.active')];
+        $data['sexes'] = [-1 => __('app.not_specified'), 0 => __('users.male'), 1 => __('users.female')];
+        $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $job_status = WorkStatus::where('company_id', $this->company->id)->get();
+        if ($job_status->isEmpty())
+        {
+            $job_status = WorkStatus::where('company_id', 1)->get();
+        }
+        $data['job_status'] = $job_status;
+
+        return $data;
     }
 
     /**
@@ -184,6 +289,8 @@ class UserController extends Controller
             $trainer_ids[] = $trainer->id;
         }
         $data['trainers'] = $trainers;
+
+
 
 
         $trainer_users = User::where('company_id', $this->company->id)->whereNotIn('id', $trainer_ids)->get();
@@ -259,6 +366,16 @@ class UserController extends Controller
         $data['user_reports'] = $user->user_reports;
         $data['is_assign'] = false;
 
+
+        // Récupération des statuts avec la logique corrigée
+        $job_status_collection = WorkStatus::where('company_id', $this->company->id)->get();
+        if ($job_status_collection->isEmpty()) {
+            // Charger tous les statuts de l'entreprise par défaut (company_id = 1)
+            $job_status = WorkStatus::where('company_id', 1)->get();
+        } else {
+            $job_status = $job_status_collection;
+        }
+
         return view('management.users.view', $data, compact(
             'user',
             'langues',
@@ -284,6 +401,7 @@ class UserController extends Controller
             'users',
             'job_training_groups',
             'documents',
+            'job_status',
             'user_presentiel_trainings' // Ajout de la variable à la vue
         ));
     }
@@ -318,7 +436,7 @@ class UserController extends Controller
         //$is_temporary = $request->session()->get('management.users.list.is_temporary');
         $is_temporary = $request->session()->get('management.users.list.is_temporary', 0); // Valeur par défaut 0
 
-        $company = Company::find(auth()->user()->company_id);
+        $company = Company::find($this->user->company_id);
 
         // Récupération des statuts avec la logique corrigée
         $job_status_collection = WorkStatus::where('company_id', $this->company->id)->get();
@@ -509,7 +627,24 @@ class UserController extends Controller
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $UserRole = UsersRoles::all();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
-        $job_status = WorkStatus::where('company_id', $this->company->id)->get();
+        
+        // Récupération des statuts avec la logique corrigée
+        $job_status_collection = WorkStatus::where('company_id', $this->company->id)->get();
+
+        if ($job_status_collection->isEmpty()) {
+            // Charger tous les statuts de l'entreprise par défaut (company_id = 1)
+            $job_status = WorkStatus::where('company_id', 1)->get();
+
+            // Toujours inclure le statut actuel de l'utilisateur s'il existe
+            if ($user->job_status) {
+                $current_status = WorkStatus::find($user->job_status);
+                if ($current_status && !$job_status->contains('id', $user->job_status)) {
+                    $job_status->push($current_status);
+                }
+            }
+        } else {
+            $job_status = $job_status_collection;
+        }
         $departments = Department::where('company_id', $this->company->id)->get();
         $employers = Employer::where('company_id', $this->company->id)->get();
         $sections = Section::where('company_id', $this->company->id)->get();
@@ -525,7 +660,7 @@ class UserController extends Controller
         }
         $langues = Langs::all();
         $is_temporary = 0;
-        $company = Company::find(auth()->user()->company_id);
+        $company = Company::find($this->user->company_id);
 
         // Get the user's current role
         $currentRole = UsersRoles::where('user_id', $user->id)->first();
@@ -558,6 +693,7 @@ class UserController extends Controller
             'employers',
             'sections',
             'jobs',
+            'job_status',
             'is_temporary',
             'company'
         ));
@@ -566,6 +702,8 @@ class UserController extends Controller
     /**
      * Update the specified user in the database.
      */
+
+    /*
     public function update(Request $request, $locale, $id)
     {
         $validatedData = $request->validate([
@@ -669,7 +807,120 @@ class UserController extends Controller
             return redirect()->back()->with('error', 'Error updating user: ' . $e->getMessage());
         }
     }
+*/
 
+ public function update(Request $request, $locale, $id)
+    {
+        $validatedData = $request->validate([
+            'uid' => 'nullable|string|max:64',
+            'fname' => 'nullable|string|max:60',
+            'lname' => 'nullable|string|max:60',
+            'username' => 'nullable|string|max:64',
+            'password' => 'nullable|string|max:64',
+            'name' => 'nullable|string|max:255',
+            'person_id' => 'nullable|string|max:255',
+            'remember_token' => 'nullable|string|max:100',
+            'ref' => 'nullable|string|max:64',
+            'lang' => 'nullable|string|max:2',
+            'email' => 'nullable|string|max:64',
+            'email2' => 'nullable|string|max:64',
+            'company_id' => 'nullable|string|max:64',
+            'department_id' => 'nullable|string|max:64',
+            'datestart' => 'nullable|string|max:64',
+            'datestop' => 'nullable|string|max:64',
+            'work_id' => 'nullable|string|max:64',
+            'nas' => 'nullable|string|max:64',
+            'sex' => 'nullable|string|max:64',
+            'minority' => 'nullable|string|max:64',
+            'subdepartment_id' => 'nullable|string|max:64',
+            'employer_id' => 'nullable|string|max:64',
+            'status' => 'nullable|string|max:64',
+            'location_id' => 'nullable|string|max:64',
+            'job_status' => 'nullable|string|max:64', // Ce champ existe dans ta table
+            'section_id' => 'nullable|string|max:64',
+            'dateofbirth' => 'nullable|string|max:64',
+            'employe_category_id' => 'nullable|string|max:64',
+            'place_of_birth_id' => 'nullable|string|max:64',
+            'port_attach_id' => 'nullable|string|max:64',
+            'adress' => 'nullable|string|max:64',
+            'phone_number' => 'nullable|string|max:64',
+            'emergency_contact' => 'nullable|string|max:64',
+            'emergency_phone_number' => 'nullable|string|max:64',
+            'iscontractor' => 'nullable|boolean',
+            'cross_id' => 'nullable|integer',
+            'is_deleted' => 'nullable|boolean',
+            'failed_logins' => 'nullable|integer',
+            'security_answer' => 'nullable|string|max:255',
+            'is_lockout_resp' => 'nullable|string|max:255',
+            'is_adminreq' => 'nullable|string|max:255',
+            'is_procedure_resp' => 'nullable|string|max:255',
+            'team_id' => 'nullable|string|max:255',
+            'role_id' => 'nullable|exists:roles,id',
+        ]);
+
+        $user = User::findOrFail($id);
+
+        // Vérifier que le job_status existe dans work_statuses
+        if (isset($validatedData['job_status']) && !empty($validatedData['job_status'])) {
+            $workStatus = WorkStatus::find($validatedData['job_status']);
+            if (!$workStatus) {
+                return redirect()->back()->with('error', 'Invalid job status selected.');
+            }
+            // Le job_status est valide
+        }
+
+        // Sauvegarde du mot de passe en clair s'il est modifié
+        if (isset($validatedData['password']) && !empty($validatedData['password'])) {
+            $validatedData['password_plain'] = $validatedData['password'];
+
+            if ($user->password_plain !== $validatedData['password_plain']) {
+                LogService::logAccountReinitializedPassword($user);
+            }
+        }
+
+        // Remove role_id from user data as it's handled separately
+        $role_id = $validatedData['role_id'] ?? null;
+        unset($validatedData['role_id']);
+
+        DB::beginTransaction();
+        try {
+            // Update user data
+            $user->update($validatedData);
+
+            // check user has been actived
+            if (isset($validatedData['status']) && $user->status != $validatedData['status'] && $validatedData['status'] == 1) {
+                LogService::logUserActivation($user, Auth::id());
+            }
+
+            // check user has been deactivated
+            if (isset($validatedData['status']) && $user->status != $validatedData['status'] && $validatedData['status'] == 0) {
+                LogService::logUserDeactivation($user, Auth::id());
+            }
+
+            // Handle role update if role_id is provided
+            if ($role_id && $role_id != $user->role_id) {
+                // Delete existing role
+                UsersRoles::where('user_id', $user->id)->delete();
+
+                // Create new role
+                UsersRoles::create([
+                    'user_id' => $user->id,
+                    'role_id' => $role_id
+                ]);
+
+                LogService::logUserRoleModification($user, Auth::id());
+            }
+
+            DB::commit();
+            // Logger l'action
+            LogService::logUserModification($user, Auth::id());
+            return redirect()->route('users.index', [$locale, 0])->with('success', 'User updated successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('Error updating user: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Error updating user: ' . $e->getMessage());
+        }
+    }
     /**
      * Remove the specified user from the database.
      */
@@ -721,7 +972,7 @@ class UserController extends Controller
 
         // Fetch all users with the specified roles
         $modelAll = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
-            //->where('users.company_id', auth()->user()->company_id)
+            //->where('users.company_id', $this->user->company_id)
             ->whereIn('users_roles.role_id', $roles)
             ->select('users.id', 'users.fname', 'users.lname')
             ->get();
@@ -793,7 +1044,7 @@ class UserController extends Controller
 
         // Fetch all users with the specified roles
         $modelAll = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
-            //->where('users.company_id', auth()->user()->company_id)
+            //->where('users.company_id', $this->user->company_id)
             ->whereIn('users_roles.role_id', $roles)
             ->select('users.id', 'users.fname', 'users.lname')
             ->get();
@@ -827,7 +1078,7 @@ class UserController extends Controller
 
 
         //$connected user
-        $connected_user = auth()->user();
+        $connected_user = $this->user;
 
         //check role
         $isSupervisor = false;
@@ -862,20 +1113,20 @@ class UserController extends Controller
         if ($isSupervisor) {
             $trainees = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
-                ->where('supervisors.user_id', auth()->user()->id)
+                ->where('supervisors.user_id', $this->user->id)
                 ->select('users.id', 'users.fname', 'users.lname')  // Specify exactly which columns you want
                 ->groupBy('users.id', 'users.fname', 'users.lname') // Include all non-aggregated columns
                 ->get();
         } else if ($isInstructor) {
             $trainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
-                ->where('instructors.user_id', auth()->user()->id)
+                ->where('instructors.user_id', $this->user->id)
                 ->select('users.id', 'users.fname', 'users.lname')  // Specify exactly which columns you want
                 ->groupBy('users.id', 'users.fname', 'users.lname') // Include all non-aggregated columns
                 ->get();
         } else {
             $trainees = User::select('id', 'fname', 'lname')
-                ->where('company_id', auth()->user()->company_id)
+                ->where('company_id', $this->user->company_id)
                 ->orderBy('lname')
                 ->get();
         }
@@ -1010,7 +1261,7 @@ class UserController extends Controller
         }
 
 
-        $connected_user = auth()->user();
+        $connected_user = $this->user;
         $role_id = optional(optional($connected_user->role_user)->role)->id;
 
         $isTrainee = false;
@@ -1099,7 +1350,7 @@ class UserController extends Controller
     public function loginAs(Request $request, $locale, $user_id)
     {
         // Store original user id in session
-        session(['original_user_id' => auth()->id()]);
+        session(['original_user_id' => $this->user->id]);
 
         // Login as the requested user
         Auth::loginUsingId($user_id);
@@ -1155,7 +1406,9 @@ class UserController extends Controller
         $sheet->setCellValue('AC' . $row, __('users.status'));
 
         // Get users data
-        $users = User::with(['company', 'department', 'work'])->get();
+        $this->request_data = Session::get('request_data_csv', []);
+        $users = $this->get_qb($this->request_data['is_temporary'])->get();
+        // $users = User::with(['company', 'department', 'work'])->get();
 
         $row = 2;
         foreach ($users as $user) {
@@ -1455,7 +1708,7 @@ class UserController extends Controller
     {
         // Get all active users
         $users = User::where('is_deleted', 0)
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->orderBy('lname')
             ->orderBy('fname')
             ->get();
@@ -1518,7 +1771,7 @@ class UserController extends Controller
     public function enableAllUsers($locale)
     {
         $updated = User::where('is_deleted', 0)
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->where('status', User::STATUS_INACTIVE)
             ->update(['status' => User::STATUS_ACTIVE]);
 
@@ -1538,8 +1791,8 @@ class UserController extends Controller
     {
         // Don't disable the current user
         $updated = User::where('is_deleted', 0)
-            ->where('company_id', auth()->user()->company_id)
-            ->where('id', '!=', auth()->user()->id)
+            ->where('company_id', $this->user->company_id)
+            ->where('id', '!=', $this->user->id)
             ->where('status', User::STATUS_ACTIVE)
             ->update(['status' => User::STATUS_INACTIVE]);
 
@@ -1552,7 +1805,7 @@ class UserController extends Controller
     public function bulkEditSelect($locale)
     {
         $users = User::where('is_deleted', 0)
-            ->where('company_id', auth()->user()->company_id)
+            ->where('company_id', $this->user->company_id)
             ->orderBy('lname')
             ->orderBy('fname')
             ->get();
@@ -1575,14 +1828,14 @@ class UserController extends Controller
         }
 
         // Get all necessary data for bulk editing
-        $departments = Department::where('company_id', auth()->user()->company_id)->get();
-        $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
-        $locations = Location::where('company_id', auth()->user()->company_id)->get();
-        $teams = Team::where('company_id', auth()->user()->company_id)->get();
+        $departments = Department::where('company_id', $this->user->company_id)->get();
+        $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
+        $locations = Location::where('company_id', $this->user->company_id)->get();
+        $teams = Team::where('company_id', $this->user->company_id)->get();
         $employeeCategories = EmployeCategory::all();
         $jobs = Work::all();
         $sections = Section::all();
-        $employers = Employer::where('company_id', auth()->user()->company_id)->get();
+        $employers = Employer::where('company_id', $this->user->company_id)->get();
         $roles = Role::all();
 
         // Stocker les IDs sélectionnés en session
@@ -1636,7 +1889,7 @@ class UserController extends Controller
             // Update users if there are any changes
             if (!empty($updateData)) {
                 $updated = User::whereIn('id', $validated['user_ids'])
-                    ->where('company_id', auth()->user()->company_id)
+                    ->where('company_id', $this->user->company_id)
                     ->update($updateData);
                 Log::info('Updated users:', ['count' => $updated]);
             }
@@ -1701,7 +1954,7 @@ class UserController extends Controller
         $matricules = array_map('trim', explode(',', $validated['matricules']));
 
         // Find all users with the given matricules in the current company
-        $users = User::where('company_id', auth()->user()->company_id)
+        $users = User::where('company_id', $this->user->company_id)
             ->whereIn('uid', $matricules)
             ->get();
 
@@ -1881,8 +2134,8 @@ class UserController extends Controller
 
     public function employeeList($locale)
     {
-        $employees = User::where('company_id', auth()->user()->company_id)
-            ->where('employer_id', auth()->user()->employer_id)
+        $employees = User::where('company_id', $this->user->company_id)
+            ->where('employer_id', $this->user->employer_id)
             ->where('is_deleted', 0)
             ->where('status', '!=', User::STATUS_TEMPORARY)
             ->get();
@@ -1902,18 +2155,18 @@ class UserController extends Controller
         // Get necessary data for the form
         $companies = Company::all();
         $placeofbirths = PlaceOfBirth::all();
-        $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
-        $departments = Department::where('company_id', auth()->user()->company_id)->get();
-        $employers = Employer::where('company_id', auth()->user()->company_id)->get();
+        $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
+        $departments = Department::where('company_id', $this->user->company_id)->get();
+        $employers = Employer::where('company_id', $this->user->company_id)->get();
         $sections = Section::all();
         $portofregistrys = PortOfRegistry::all();
-        $locations = Location::where('company_id', auth()->user()->company_id)->get();
-        $teams = Team::where('company_id', auth()->user()->company_id)->get();
+        $locations = Location::where('company_id', $this->user->company_id)->get();
+        $teams = Team::where('company_id', $this->user->company_id)->get();
         $employeeCategories = EmployeCategory::all();
         $jobs = Work::all();
         $rols = Role::all();
         $langues = Langs::all();
-        $company = Company::find(auth()->user()->company_id);
+        $company = Company::find($this->user->company_id);
 
         if ($request->isMethod('post')) {
             $validatedData = $request->validate([
@@ -1949,7 +2202,7 @@ class UserController extends Controller
                 'fname' => $validatedData['fname'],
                 'lname' => $validatedData['lname'],
                 'dateofbirth' => $validatedData['dateofbirth'],
-                'company_id' => auth()->user()->company_id
+                'company_id' => $this->user->company_id
             ])->first();
 
             if ($exists && !$request->has('exists')) {
@@ -1988,10 +2241,10 @@ class UserController extends Controller
                 }
 
                 // Generate matricule
-                $matricule = Matricule::where('company_id', auth()->user()->company_id)->first();
+                $matricule = Matricule::where('company_id', $this->user->company_id)->first();
                 if (!$matricule) {
                     $matricule = new Matricule();
-                    $matricule->company_id = auth()->user()->company_id;
+                    $matricule->company_id = $this->user->company_id;
                     $matricule->counter = 1;
                 }
 
@@ -2003,8 +2256,8 @@ class UserController extends Controller
                 $user = new User($validatedData);
                 $user->username = $username;
                 $user->uid = $uid;
-                $user->company_id = auth()->user()->company_id;
-                $user->employer_id = auth()->user()->employer_id;
+                $user->company_id = $this->user->company_id;
+                $user->employer_id = $this->user->employer_id;
                 $user->temporary_log = 1;
                 $user->ref = hash('sha256', $username . '-' . $user->company_id); // Add this line to generate ref
 
@@ -2022,7 +2275,7 @@ class UserController extends Controller
                 $user->password = Hash::make($tempPassword);
                 $user->password_plain = $tempPassword;
 
-                $user->creator_id = auth()->user()->id;
+                $user->creator_id = $this->user->id;
 
                 $user->save();
 
@@ -2108,19 +2361,19 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
         $modelAuth = UsersRoles::where('user_id', $id)->first();
-        $locations = Location::where('company_id', auth()->user()->company_id)->get();
-        $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
-        $departments = Department::where('company_id', auth()->user()->company_id)->get();
+        $locations = Location::where('company_id', $this->user->company_id)->get();
+        $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
+        $departments = Department::where('company_id', $this->user->company_id)->get();
         $employers = Employer::all();
         $sections = Section::all();
         $portofregistrys = PortOfRegistry::all();
-        $teams = Team::where('company_id', auth()->user()->company_id)->get();
+        $teams = Team::where('company_id', $this->user->company_id)->get();
         $works = Work::all();
         $companies = Company::all();
 
 
         $approvers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
-            ->where('users.company_id', auth()->user()->company_id)
+            ->where('users.company_id', $this->user->company_id)
             ->where(function ($query) {
                 $query->where('users_roles.role_id', 1) // Super Trainer
                     ->orWhere('users_roles.role_id', 5); // Trainer
@@ -2150,16 +2403,16 @@ class UserController extends Controller
     public function contractorEdit($locale, $id)
     {
         $user = User::findOrFail($id);
-        $locations = Location::where('company_id', auth()->user()->company_id)->get();
-        $subdepartments = Subdepartment::where('company_id', auth()->user()->company_id)->get();
-        $departments = Department::where('company_id', auth()->user()->company_id)->get();
+        $locations = Location::where('company_id', $this->user->company_id)->get();
+        $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
+        $departments = Department::where('company_id', $this->user->company_id)->get();
         $employers = Employer::all();
         $sections = Section::all();
         $works = Work::all();
         $roles = Role::all();
         $companies = Company::all();
         $approvers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
-            ->where('users.company_id', auth()->user()->company_id)
+            ->where('users.company_id', $this->user->company_id)
             ->where(function ($query) {
                 $query->where('users_roles.role_id', 1) // Super Trainer
                     ->orWhere('users_roles.role_id', 5); // Trainer
@@ -2223,7 +2476,7 @@ class UserController extends Controller
             $user->update($validatedData);
 
             if ($user->save()) {
-                $company = Company::find(auth()->user()->company_id);
+                $company = Company::find($this->user->company_id);
                 if ($company->temporary_profil == 1) {
                     if ($user->authorizer) {
                         $approver = User::find($user->authorizer);
@@ -2266,7 +2519,7 @@ class UserController extends Controller
         try {
             // Update user status and validation info
             $user->status = User::STATUS_PASSWORDCHANGE;
-            $user->validator_id = auth()->id();
+            $user->validator_id = $this->user->id;
             $user->validate_date = now()->format('Y-m-d');
             $user->save();
 
@@ -2347,14 +2600,14 @@ class UserController extends Controller
             ->where('users_roles.role_id', '!=', 'Administrator')
             ->where('users.temporary_log', 1);
 
-        $isAdmin  = auth()->user()->role_user->role_id == 7 ? true : false;
-        $isContractor = auth()->user()->role_user->role_id == 6 ? true : false;
+        $isAdmin  = $this->user->role_user->role_id == 7 ? true : false;
+        $isContractor = $this->user->role_user->role_id == 6 ? true : false;
         if (!$isAdmin) {
-            $query->where('company_id', auth()->user()->company_id);
+            $query->where('company_id', $this->user->company_id);
         }
 
         if ($isContractor) {
-            $query->where('employer_id', auth()->user()->employer_id);
+            $query->where('employer_id', $this->user->employer_id);
         }
 
         $users = $query->orderBy('authorize_date', 'DESC')->get();

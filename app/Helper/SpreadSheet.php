@@ -24,7 +24,7 @@ class SpreadSheet
     {
         $highestColumn = $sheet->getHighestColumn();
         $highestColumnIndex = Coordinate::columnIndexFromString($highestColumn);
-        for ($col = 1; $col <= $highestColumnIndex; $col++) 
+        for ($col = 1; $col <= $highestColumnIndex; $col++)
         {
             $columnLetter = Coordinate::stringFromColumnIndex($col);
             $sheet->getColumnDimension($columnLetter)->setAutoSize(true);

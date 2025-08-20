@@ -1,0 +1,476 @@
+@extends('layouts.app-bo')
+@section('title', __("menus.user_profiles"))
+@section('content')
+<div class="main-content container-fluid">
+    <section class="section">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-md-flex align-items-center justify-content-between">
+                    <div class="mb-4 mb-md-0">
+                        <h4 class="card-title">
+                            <iconify-icon icon="majesticons:users-line"></iconify-icon>
+                            {{ __('users.users') }}
+                        </h4>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between gap-6">
+                        @if(auth()->user()->role_user->role_id != 2)
+                        <div class="d-flex align-items-center justify-content-between gap-6">
+                            <!-- Bulk Actions Dropdown -->
+                            <div class="dropdown">
+                                <select id="action" class="form-select" onchange="handleBulkAction()">
+                                    <option value="">{{ __('users.bulk_actions') }}</option>
+                                    <option value="reset">{{ __('users.reset_filters') }}</option>
+                                    <option value="bulkstatus">{{ __('users.bulk_status_change') }}</option>
+                                    <option value="bulkeditselect">{{ __('users.bulk_edit') }}</option>
+                                    <option value="enable">{{ __('users.enable_all_users') }}</option>
+                                    <option value="disable">{{ __('users.disable_all_users') }}</option>
+                                    <option value="exportqr">{{ __('users.export_qr_codes') }}</option>
+                                    <option value="blocked">{{ __('users.blocked_users_list') }}</option>
+                                </select>
+                            </div>
+
+                            <a href="{{ route('users.export', $locale) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-file-export fs-4"></i>
+                                {{ __('app.export') }}
+                            </a>
+                            <a href="{{ route('users.create', $locale) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-plus fs-4"></i>
+                                {{ __('users.create_users') }}
+                            </a>
+                        </div>
+                        @endif
+                    </div>
+                </div>
+                <form action="{{ route('users.index', [$locale, $is_temporary]) }}" method="GET" id="form-search">
+                    <div class="mt-3 ms-2 me-2">
+                        {{ $users->appends(request()->query())->links() }}
+                    </div>
+                    <div class="{{ $setting->table_div_class }}">
+                        <table class="{{ $setting->table_class }}" id="table-users">
+                            <thead class="{{ $setting->table_thead_class }}">
+                                <tr>
+                                    <th class="sticky-search-button table-actions">{{ __('users.actions') }}</th>
+                                    <th class="sticky-search-button">{{ __('users.id_matricule_num') }}</th>
+                                    <th class="sticky-search-button">{{ __('users.first_name') }}</th>
+                                    <th class="sticky-search-button">{{ __('users.last_name') }}</th>
+                                    <th>{{ __('users.username') }}</th>
+                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    <th>{{ __('users.date_of_birth') }}</th>
+                                    <th>{{ __('users.place_of_birth') }}</th>
+                                    @endif
+                                    <th>{{ __('users.person_id') }}</th>
+                                    <th>{{ __('users.role') }}</th>
+                                    <th>{{ __('users.job') }}</th>
+                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    <th>{{ __('users.corporate_e_mail') }}</th>
+                                    <th>{{ __('users.personal_e_mail') }}</th>
+                                    @endif
+                                    <th>{{ __('users.language') }}</th>
+                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    <th>{{ __('users.sex') }}</th>
+                                    @endif
+                                    <th>{{ __('users.start_date') }}</th>
+                                    <th>{{ __('users.stop_date') }}</th>
+                                    <th>{{ __('users.department') }}</th>
+                                    <th>{{ __('users.sub_department') }}</th>
+                                    <th>{{ __('users.location_division') }}</th>
+                                    <th>{{ __('users.employee_categories') }}</th>
+                                    <th>{{ __('users.employer') }}</th>
+                                    <th>{{ __('users.is_responsible_lockout') }}</th>
+                                    <th>{{ __('users.is_responsible_procedure') }}</th>
+                                    <th>{{ __('users.requisition_s_adminnistrator') }}</th>
+                                    <th>{{ __('users.visible_minority') }}</th>
+                                    <th>{{ __('users.job_status') }}</th>
+                                    <th>{{ __('users.status') }}</th>
+                                    <th>{{ __('users.last_login') }}</th>
+                                </tr>
+                            </thead>
+                            <thead class="thead-light">
+                                <tr>
+                                    <th class="text-center">
+                                        <a class="btn bg-danger-subtle text-danger" href="{{ route('users.index', [$locale, $is_temporary]) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                            <i class="ti ti-filter-off fs-4"></i>
+                                        </a>
+                                        <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                            <i class="ti ti-search fs-4"></i>
+                                        </button>
+                                    </th>
+                                    <th><input type="text" class="form-control" id="matricule_id" name="matricule_id" /></th>
+                                    <th><input type="text" class="form-control" id="fname" name="fname" /></th>
+                                    <th><input type="text" class="form-control" id="lname" name="lname" /></th>
+                                    <th><input type="text" class="form-control" id="username" name="username" /></th>
+                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    <th></th>
+                                    <th>
+                                        <select class="form-select select2" id="place_of_birth_id" name="place_of_birth_id" aria-label="{{ __('users.place_of_birth_id') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($place_of_births as $place_of_birth)
+                                            <option value="{{ $place_of_birth->id }}">{{ $place_of_birth->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @endif
+                                    <th></th>
+                                    <th>
+                                        <select class="form-select select2" id="role_id" name="role_id" aria-label="{{ __('users.role') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($roles as $role)
+                                            <option value="{{ $role->id }}">{{ $role->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th>
+                                        <select class="form-select select2" id="work_id" name="work_id" aria-label="{{ __('users.work') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($works as $work)
+                                            <option value="{{ $work->id }}">{{ $work->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    <th><input type="text" class="form-control" id="email" name="email" /></th>
+                                    <th><input type="text" class="form-control" id="email2" name="email2" /></th>
+                                    @endif
+                                    <th>
+                                        <select class="form-select" id="lang" name="lang" aria-label="{{ __('users.language') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($langs as $lang)
+                                            <option value="{{ $lang->code }}">{{ $lang->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    <th>
+                                        <select class="form-select" id="sex" name="sex" aria-label="{{ __('users.sex') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($sexes as $key => $val)
+                                            <option value="{{ $key }}">{{ $val }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @endif
+                                    <th>
+                                        <input type="text" class="form-control daterange" id="datestart" name="datestart" />
+                                    </th>
+                                    <th>
+                                        <input type="text" class="form-control daterange" id="datestop" name="datestop" />
+                                    </th>
+                                    <th>
+                                        <select class="form-select select2" id="department_id" name="department_id" aria-label="{{ __('app.department') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($departments as $department)
+                                            <option value="{{ $department->id }}">{{ $department->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th>
+                                        <select class="form-select select2" id="subdepartment_id" name="subdepartment_id" aria-label="{{ __('app.sub_department') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($subdepartments as $subdepartment)
+                                            <option value="{{ $subdepartment->id }}">{{ $subdepartment->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th>
+                                        <select class="form-select select2" id="location_id" name="location_id" aria-label="{{ __('users.location_division') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($locations as $location)
+                                            <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th>
+                                        <select class="form-select select2" id="employe_category_id" name="employe_category_id" aria-label="{{ __('app.employe_category') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($employe_categories as $employe_category)
+                                            <option value="{{ $employe_category->id }}">{{ $employe_category->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th>
+                                        <select class="form-select select2" id="employer_id" name="employer_id" aria-label="{{ __('app.employer') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($employers as $employer)
+                                            <option value="{{ $employer->id }}">{{ $employer->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th>
+                                        <select class="form-select" id="lockout" name="lockout" aria-label="{{ __('app.is_responsible_lockout') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($lockouts as $key => $val)
+                                            <option value="{{ $key }}">{{ $val }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th>
+                                        <select class="form-select" id="procedure" name="procedure" aria-label="{{ __('app.is_responsible_procedure') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($procedures as $key => $val)
+                                            <option value="{{ $key }}">{{ $val }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th></th>
+                                    <th>
+                                        <select class="form-select" id="minority" name="minority" aria-label="{{ __('app.minority') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($minorities as $key => $val)
+                                            <option value="{{ $key }}">{{ $val }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th>
+                                        <select class="form-select" id="job_status" name="job_status" aria-label="{{ __('app.job_status') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($job_status as $job_st)
+                                            <option value="{{ $job_st->id }}">{{ __('users.' . $job_st->name) }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th>
+                                        <select class="form-select" id="status" name="status" aria-label="{{ __('app.status') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($status as $key => $val)
+                                            <option value="{{ $key }}">{{ $val }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th>
+                                        <input type="text" class="form-control daterange" id="date_last_login" name="date_last_login" />
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody class="{{ $setting->table_tbody_class }}">
+                                @foreach ($users as $user)
+                                <tr>
+                                    <td class="sticky-search-button">
+                                        <a href="{{ route('users.view', [$locale, $user->id]) }}" class="btn icon btn-info" title="{{ __('app.view') }}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
+                                                <path d="M12 4c-4.9 0-8.8 5.1-8.8 6s3.9 6 8.8 6 8.8-5.1 8.8-6-3.9-6-8.8-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z" />
+                                            </svg>
+                                        </a>
+                                        @if (in_array(Auth::user()->role_user->role->id, array(1, 4)))
+                                            <a href="{{ route('users.edit', [$locale, $user->id]) }}" class="btn icon btn-warning" title="{{ __('app.edit') }}">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
+                                                    <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
+                                                </svg>
+                                            </a>
+                                            <a href="{{ route('users.loginAs', [$locale, $user->id]) }}" class="btn icon btn-success" title="{{ __('users.login_as') }}">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                                                    <path fill="currentColor" d="M10 11V8l5 4l-5 4v-3H1v-2zm-7.542 4h2.124A8.003 8.003 0 0 0 20 12A8 8 0 0 0 4.582 9H2.458C3.732 4.943 7.522 2 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10c-4.478 0-8.268-2.943-9.542-7" />
+                                                </svg>
+                                            </a>
+                                            @if($user->status == -10)
+                                                <a href="{{ route('users.unlockAccount', [$locale, $user->id]) }}" class="btn icon btn-success" title="{{ __('users.unlock_account') }}">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                                                        <path fill="currentColor" d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h2c0-1.66 1.34-3 3-3s3 1.34 3 3v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/>
+                                                    </svg>
+                                                </a>
+                                            @endif
+                                            @if($user->status == 2 || $user->status == 3)
+                                                <a href="{{ route('users.reinitializePassword', [$locale, $user->id]) }}" 
+                                                class="btn icon btn-secondary" 
+                                                title="{{ __('menus.change_password') }}"
+                                                onclick="return confirm('{{ __('auth.confirm_reset_password') }}');">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                                                        <path fill="currentColor" d="M12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8s8-3.58 8-8h-2c0 3.31-2.69 6-6 6s-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35C16.17 4.78 14.2 4 12 4z"/>
+                                                    </svg>
+                                                </a>
+                                            @endif
+                                            <a href="{{ route('users.destroy', [$locale, $user->id]) }}" 
+                                            class="btn icon btn-danger" 
+                                            title="{{ __('app.delete') }}"
+                                            onclick="return confirm('{{ __('app.are_you_sure_delete_user') }}');">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                                                    <path fill="currentColor" d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41z"/>
+                                                </svg>
+                                            </a>
+                                            @if ($user->email || $user->email)
+                                            <a href="{{ route('users.sendNotification', [$locale, $user]) }}" class="btn icon btn-primary" title="{{ __('app.send_email') }}">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-mail">
+                                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                                </svg>
+
+                                            </a>
+                                            @endif
+                                        @endif
+                                    </td>
+                                    <td class="sticky-search-button"><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->uid }}</a></td>
+                                    <td class="sticky-search-button">{{ $user->fname }}</td>
+                                    <td class="sticky-search-button">{{ $user->lname }}</td>
+                                    <td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->username }}</a></td>
+                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    <td>{{ $user->dateofbirth }}</td>
+                                    <td>{{ optional($user->place_of_birth)->name }}</td>
+                                    @endif
+                                    <td>{{ $user->person_id }}</td>
+                                    <td>{{ optional(optional($user->role_user)->role)->name }}</td>
+                                    <td>{{ optional($user->work)->name }}</td>
+                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    <td>{{ $user->email }}</td>
+                                    <td>{{ $user->email2 }}</td>
+                                    @endif
+                                    <td>
+                                    @foreach ($langs as $ln)
+                                        @if ($ln->code == $user->lang)
+                                            {{ $ln->name }}
+                                        @endif
+                                    @endforeach
+                                    </td>
+                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    <td>{{ $sexes[$user->sex] ?? '' }}</td>
+                                    @endif
+                                    <td>{{ $user->datestart }}</td>
+                                    <td>{{ $user->datestop }}</td>
+                                    <td>{{ optional(($user->department))->name }}</td>
+                                    <td>{{ optional(($user->subdepartment))->name }}</td>
+                                    <td>{{ optional(($user->location))->name }}</td>
+                                    <td>{{ optional(($user->employee_category))->name }}</td>
+                                    <td>{{ optional(($user->employer))->name }}</td>
+                                    <td><span class="badge {{ $user->is_lockout_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_lockout_resp == 1 ? __('app.Yes') : __('app.No') }}</span></td>
+                                    <td><span class="badge {{ $user->is_lockout_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_lockout_resp == 1 ? __('app.Yes') : __('app.No') }}</span></td>
+                                    <td><span class="badge {{ $user->is_adminreq == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_adminreq == 1 ? __('app.Yes') : __('app.No') }}</span></td>
+                                    <td><span class="badge {{ $user->minority == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->minority == 1 ? __('app.Yes') : __('app.No') }}</span></td>
+                                    <td>
+                                    @foreach ($job_status as $job_st)
+                                        @if ($job_st->id == $user->job_status)
+                                            {{ __('users.' . $job_st->name) }}
+                                        @endif
+                                    @endforeach
+                                    </td>
+                                    {{-- <td><span class="badge {{ in_array($user->status, [1,2,3]) ? 'bg-success' : ($user->status == -10 ? 'bg-danger' : 'bg-warning') }}">{{ in_array($user->status, [1,2,3]) ? __('app.Active') : ($user->status == -10 ? __('app.Blocked') : __('app.Inactive')) }}</span></td> --}}
+                                    <td><span class="badge {{ in_array($user->status, [1,2,3]) ? 'bg-success' : 'bg-danger' }}">{{ in_array($user->status, [1, 3]) ? __('app.Yes') : __('app.No') }}</span></td>
+                                    <td>{{ $user->last_login_at }}</td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Modal de confirmation -->
+<div class="modal fade" id="modal-dialog-confirm" tabindex="-1" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title" id="modal-title">{{ __('app.confirm') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modal-body">
+                {{ __('app.are_you_sure') }}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('app.cancel') }}</button>
+                <button type="button" class="btn btn-primary" id="modal-confirm-button" onclick="performAction(document.getElementById('action').value)">{{ __('app.confirm') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
+
+@section('scripts')
+<script>
+    $(document).ready(function() {
+        $(".daterange").val('');
+
+        $('.daterange').on('cancel.daterangepicker', function(ev, picker) {
+            $(this).val('');
+        });
+
+        <?php foreach ($parameters as $key => $val) { ?>
+            $("#<?= $key ?>").val("<?= $val ?>").trigger("change");
+            $("select#<?= $key ?>").change(function() {
+                $("form#form-search").submit();
+            });
+        <?php } ?>
+
+        set_sticky_cols(document.querySelector("table#table-users"), [1, 2, 3, 4]);
+    });
+
+    // Configuration des routes pour les actions en masse
+    const routes = {
+        reset: "{{ route('users.index', ['locale' => $locale, 'is_temporary' => 0]) }}",
+        bulkstatus: "{{ route('users.bulk-edit-status', ['locale' => $locale]) }}",
+        bulkeditselect: "{{ route('users.bulkEditSelect', ['locale' => $locale]) }}",
+        enable: "{{ route('users.enableAllUsers', ['locale' => $locale]) }}",
+        disable: "{{ route('users.disableAllUsers', ['locale' => $locale]) }}",
+        exportqr: "{{ route('users.exportQrCodeUsers', ['locale' => $locale]) }}",
+        blocked: "{{ route('users.showBlockedUsers', ['locale' => $locale]) }}"
+    };
+
+    function handleBulkAction() {
+        var action = document.getElementById('action').value;
+
+        switch (action) {
+            case 'bulkstatus':
+                window.location.href = routes.bulkstatus;
+                break;
+            case 'bulkeditselect':
+                window.location.href = routes.bulkeditselect;
+                break;
+            case 'enable':
+                if (confirm("{{ __('users.confirm_enable_all') }}")) {
+                    window.location.href = routes.enable;
+                }
+                break;
+            case 'disable':
+                if (confirm("{{ __('users.confirm_disable_all') }}")) {
+                    window.location.href = routes.disable;
+                }
+                break;
+            case 'exportqr':
+                window.location.href = routes.exportqr;
+                break;
+            case 'blocked':
+                window.location.href = routes.blocked;
+                break;
+            case 'reset':
+                window.location.reload();
+                break;
+        }
+
+        // Reset the select to default option
+        document.getElementById('action').value = '';
+    }
+
+    function performAction(val) {
+        let action = document.getElementById('action');
+        if (routes[val]) {
+            window.location.replace(routes[val]);
+        }
+
+        if (action.value == 'enable' || action.value == 'disable' || action.value == 'exportqr') {
+            $('#modal-dialog-confirm').modal('hide');
+            if (routes[action.value]) {
+                window.location.replace(routes[action.value]);
+            }
+            action.value = "";
+        }
+    }
+
+    // set_sticky_cols
+    function set_sticky_cols(table, cols) {
+        cols.forEach(colIndex => {
+            let offset = 0;
+            for (let j = 1; j < colIndex; j++) {
+                const cell = table.querySelector(`tr:first-child td:nth-child(${j}), tr:first-child th:nth-child(${j})`);
+                if (cell) {
+                    offset += cell.offsetWidth;
+                }
+            }
+
+            table.querySelectorAll(`td:nth-child(${colIndex}), th:nth-child(${colIndex})`).forEach(cell => {
+                cell.style.position = "sticky";
+                cell.style.left = offset + "px";
+                cell.style.zIndex = 8;
+            });
+        });
+    }
+</script>
+@endsection

@@ -100,5 +100,8 @@ return [
     "you_have_not_answered_all_questions" => "You have not answered all questions.",
     "you_have_scored_in_this_exam" => "You have scored :score_module in this exam.",
     "you_must_set_1_answer_correct" => "You must set 1 answer correct.",
-    "your_browser_does_not_support_the_video_tag" => "Your browser does not support the video tag."
+    "your_browser_does_not_support_the_video_tag" => "Your browser does not support the video tag.",
+    
+    "assign_attestation_for_module" => "Assign attestation for module",
+    "message_processing" => "Processing ...",
 ];

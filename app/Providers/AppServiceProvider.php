@@ -75,7 +75,7 @@ class AppServiceProvider extends ServiceProvider
                 $menus_by_training_requests = DB::table('training_demand_levels')
                             ->leftJoin('menus', 'menus.menu_level1', '=', DB::raw("'training_requests'"))
                             ->where('training_demand_levels.user_id', $user_id)
-                            ->where('training_demand_levels.level', 1)
+                            ->whereIn('training_demand_levels.level', [1, 2])
                             ->select('menus.*');
                 $menus = $menus_by_role
                             ->union($menus_by_training_requests)

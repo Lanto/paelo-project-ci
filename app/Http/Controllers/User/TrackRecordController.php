@@ -942,8 +942,6 @@ class TrackRecordController extends Controller
         }
         else 
         {
-            // return redirect()->route('track-record.view', [$locale, $user_training_id]);
-            
             $user_training = UserTraining::find($user_training_id);
             $module = Module::find($module_id);
 

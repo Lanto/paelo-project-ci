@@ -17,6 +17,7 @@
                             <h4 class="card-title">
                                 {{ __('app.user_filters') }}
                             </h4>
+                           
                         </div>
                         <div class="d-flex align-items-center justify-content-between gap-6">
                             <i class="ti ti-user fs-7"></i>

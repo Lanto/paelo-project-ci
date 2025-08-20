@@ -1102,4 +1102,7 @@ return [
     'create_from_existing_group' => 'Create Training group from existing group',
 
     "Presentation" => "Presentation",
+    
+    "submit_level2" => "Submit level 2",
+    "submit_level3" => "Submit level 3",
 ];

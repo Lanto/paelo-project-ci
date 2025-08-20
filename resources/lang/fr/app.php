@@ -1123,8 +1123,12 @@ return [
     "logs_management" => "Gestion des journaux",
     'trainings_queued_message_info' => "La/les formation(s) a/ont été mise(s) en file d'attente pour être attribuée(s), et elle(s) apparaîtra/ont dans le profil de l'utilisateur après 8p.m.",
     'trainings_queued_message' => ":assigned formation(s) assignée(s) et :skipped ignorée(s) pour le groupe :group",
+    "retake_exam" => "Refaire l'examen",
     'create_groupe_formation' => 'Créer un groupe de formation',
     "create_from_existing_group" => "Créer un groupe de formation à partir d'un groupe existant",
 
     "Presentation" => "Presentation",
+
+    "submit_level2" => "Soumettre niveau 2",
+    "submit_level3" => "Soumettre niveau 3",
 ];

@@ -7,6 +7,7 @@ use App\Models\Setting;
 use App\Models\UserSetting;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
+use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
@@ -400,5 +401,37 @@ abstract class Controller
         }
 
         return $query_builder;
+    }
+
+    /**
+     * set_request_data
+     */
+    protected function set_request_data($request_data)
+    {
+        foreach ($request_data as $key => $val)
+        {
+            if (!$val)
+            {
+                if ($val !== "0")
+                {
+                    unset($request_data[$key]);
+                }
+            }
+            else if (strpos($key, '_date') !== false || strpos($key, 'date_') !== false)
+            {
+                $format = "d/m/Y";
+                list($date_start, $date_end) = explode(' - ', $val, 2);
+                $date_start = DateTime::createFromFormat($format, $date_start);
+                $date_start = $date_start->format('Y-m-d');
+                $date_end = DateTime::createFromFormat($format, $date_end);
+                $date_end = $date_end->format('Y-m-d');
+                $request_data[$key] = ['start' => $date_start, 'end' => $date_end];
+            }
+        }
+
+        $this->request_data = $request_data;
+        Session::put('request_data_csv', $request_data);
+
+        return $request_data;
     }
 }

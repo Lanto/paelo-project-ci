@@ -86,7 +86,7 @@
                                     <i class="ti ti-circle-x text-danger fs-4"></i>
                                     @endif
                                 </td>
-                                @if (!$training_demand_level1)
+                                @if ($training_demand_level3)
                                 <td class="table-actions sticky-search-button">
                                     <a href="javascript:void(0)" class="text-primary delete" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
                                         <i class="ti ti-trash fs-5"></i>

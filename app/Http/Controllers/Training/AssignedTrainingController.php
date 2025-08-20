@@ -51,41 +51,32 @@ class AssignedTrainingController extends Controller
         $trainer_id = $request->input('trainer_id');
 
         $assigned_training = AssignedTraining::find($id);
-        if ($assigned_training)
-        {
+        if ($assigned_training) {
             $this->check_company($assigned_training);
 
             $assigned_training->trainer_id = $trainer_id;
             $user_training = $assigned_training->user_training;
 
-            foreach ($assigned_training->activities as $activity)
-            {
+            foreach ($assigned_training->activities as $activity) {
                 $activity->status = 'Completed';
                 $activity->duration = $activity->activity_presentiel->duration;
                 $activity->save();
             }
 
-            if ($user_training)
-            {
+            if ($user_training) {
                 AppController::save_training($user_training, $assigned_training, $this->user->id, $attest_date);
 
-                foreach ($user_training->track_records as $track_record)
-                {
+                foreach ($user_training->track_records as $track_record) {
                     $track_record = AppController::save_track_record($track_record);
                 }
             }
-        }
-        else
-        {
+        } else {
             $this->not_found();
         }
 
-        if ($presentiel_id)
-        {
+        if ($presentiel_id) {
             return redirect()->route('presentiel.view', [$locale, $presentiel_id])->with('success', __('message.successfully_registered'));
-        }
-        else 
-        {
+        } else {
             $parameters = Session::get('assigned_training_filter', []);
             $parameters['locale'] = $locale;
 
@@ -102,15 +93,12 @@ class AssignedTrainingController extends Controller
         $assigned_training_id = $request->assigned_training_id;
 
         $assigned_training = AssignedTraining::find($assigned_training_id);
-        if ($assigned_training)
-        {
+        if ($assigned_training) {
             $this->check_company($assigned_training);
-            
+
             $assigned_training->attest_date = null;
             $assigned_training->save();
-        }
-        else
-        {
+        } else {
             $this->not_found();
         }
         return redirect()->route('presentiel.view', [$locale, $presentiel_id])->with('success', __('message.successfully_registered'));
@@ -119,21 +107,21 @@ class AssignedTrainingController extends Controller
     /**
      * filter
      */
+
     public function filter(Request $request, $locale)
-    {   
+    {
+        // Nettoyer la session
+        Session::forget(['ref_data', 'assigned_training_filter']);
+
+        // Recharger les données
         $data = $this->set_data();
-        
-        $request_data = $request->all();
+
+        // S'assurer que les paramètres sont vides pour un filtre neuf
         $parameters = [];
-        if (count($request_data))
-        {
-            $parameters = Session::get('assigned_training_filter', []);
-        }
         $data['parameters'] = $parameters;
 
         return view('training.assigned.filter', $data);
     }
-
     /**
      * result
      */
@@ -145,49 +133,26 @@ class AssignedTrainingController extends Controller
         $parameters = $request_data;
         $parameters['locale'] = $locale;
 
-        foreach ($request_data as $key => $val)
-        {
-            if (!$val)
-            {
-                if ($val !== "0")
-                {
-                    unset($request_data[$key]);
-                }
-            }
-            else if (strpos($key, '_date') !== false)
-            {
-                $format = "d/m/Y";
-                list($date_start, $date_end) = explode(' - ', $val, 2);
-                $date_start = DateTime::createFromFormat($format, $date_start);
-                $date_start = $date_start->format('Y-m-d');
-                $date_end = DateTime::createFromFormat($format, $date_end);
-                $date_end = $date_end->format('Y-m-d');
-                $request_data[$key] = ['start' => $date_start, 'end' => $date_end];
-            }
-        }
-        $this->request_data = $request_data;
-        Session::put('request_data_csv', $request_data);
+        $request_data = $this->set_request_data($request_data);
         
         $data = $this->set_data();
-        
+
         $data['parameters'] = $parameters;
         $data['parameters_all_data'] = $parameters;
-        if (isset($data['parameters_all_data']['page']))
-        {
+        if (isset($data['parameters_all_data']['page'])) {
             unset($data['parameters_all_data']['page']);
         }
-        
+
         $assigned_trainings_qb = $this->get_qb();
-        
+
         $paginate = $this->setting->paginate;
-        if (isset($request_data['all']) && $request_data['all']) 
-        {
+        if (isset($request_data['all']) && $request_data['all']) {
             $paginate = 1000;
         }
         $assigned_trainings = count($request_data) ? $assigned_trainings_qb->distinct('assigned_training.id')->paginate($paginate) : $assigned_trainings_qb->where('assigned_training.id', 0)->paginate($paginate);
 
         $data['assigned_trainings'] = $assigned_trainings;
-        
+
         $mapping = $this->get_mapping($request);
         $maps = $mapping['maps'];
         $data['maps'] = $maps;
@@ -252,19 +217,19 @@ class AssignedTrainingController extends Controller
     /**
      * set_data
      */
-    private function set_data() 
+    private function set_data()
     {
         $data = [];
 
         $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 2, 3])->select('id', 'lname', 'fname', 'ref', 'uid')->get();
         $data['roles'] = Role::where('status', 1)->get();
-        $data['departments'] = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['employers'] = Employer::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['locations'] = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['departments'] = Department::where('company_id', $this->company->id)->get();
+        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->get();
+        $data['employers'] = Employer::where('company_id', $this->company->id)->get();
+        $data['locations'] = Location::where('company_id', $this->company->id)->get();
+        $data['teams'] = Team::where('company_id', $this->company->id)->get();
+        $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->get();
+        $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['sexes'] = [-1 => __('app.not_specified'), 0 => __('users.male'), 1 => __('users.female')];
         $data['jobs_status'] = [1 => __('users.permanent'), 2 => __('users.permanent_part_time'), 3 => __('users.temporary_full_time'), 4 => __('users.temporary_part_time')];
@@ -273,12 +238,12 @@ class AssignedTrainingController extends Controller
         $data['langs'] = Langs::all();
         $data['user_status'] = [0 => __('users.inactive'), 1 => __('users.active')];
         $data['training_valid'] = [0 => __('app.no'), 1 => __('app.yes')];
-        
+
         $data['platforms'] = Platform::whereIn("id", [1, 2, 4])->get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
         $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
         $data['training_status'] = ['In Progress' => __('app.in_progress'), 'Need for Practice' => __('app.need_for_practice'), 'Completed' => __('app.completed')];
-        $data['trainers'] = Trainer::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
 
         $data['format']  = ['csv' => __('app.CSV'), 'html' => __('app.HTML'), 'txt' => __('app.Text'), 'pdf' => __('app.PDF'), 'xls' => __('app.Excel_95'), 'xlsx' => __('app.Excel_2007')];
 
@@ -298,22 +263,18 @@ class AssignedTrainingController extends Controller
         $parameters = Session::get('assigned_training_filter', []);
         $parameters['locale'] = $locale;
 
-        if ($assigned_training) 
-        {
+        if ($assigned_training) {
             $this->check_company($assigned_training);
 
             $documents = $this->unserialize($assigned_training->documents);
-            if ($documents)
-            {
+            if ($documents) {
                 $this->delete_paths($documents);
             }
 
             UserTrainingController::destroy_related($assigned_training->user_training, $assigned_training);
 
             return redirect()->route('assigned-training.result', $parameters)->with('success', __('message.successfully_deleted'));
-        } 
-        else 
-        {
+        } else {
             return redirect()->route('assigned-training.result', $parameters)->with('error', __('message.error_deleting'));
         }
     }
@@ -323,18 +284,16 @@ class AssignedTrainingController extends Controller
      */
     public function get(Request $request, $locale)
     {
-        $id = $request->id ? : 0;
+        $id = $request->id ?: 0;
 
         $assigned_training = AssignedTraining::find($id);
 
-        if ($assigned_training) 
-        {
+        if ($assigned_training) {
             $this->check_company($assigned_training);
             $documents = $this->unserialize($assigned_training->documents);
             Session::put('downloads', $documents);
             $documents_html = '';
-            foreach ($documents as $document_name => $document_path)
-            {
+            foreach ($documents as $document_name => $document_path) {
                 $link_path = route('other.download', [$locale, $document_name]);
                 $documents_html .= '
                     <div class="mt-2">
@@ -344,8 +303,7 @@ class AssignedTrainingController extends Controller
                     </div>
                 ';
             }
-            if (!$documents_html)
-            {
+            if (!$documents_html) {
                 $documents_html = '<h5>' . __("app.nothing_uploaded_yet") . '</h5>';
             }
             $assigned_training->documents_html = $documents_html;
@@ -372,40 +330,33 @@ class AssignedTrainingController extends Controller
         $parameters = Session::get('assigned_training_filter', []);
         $parameters['locale'] = $locale;
 
-        if ($assigned_training) 
-        {
+        if ($assigned_training) {
             $this->check_company($assigned_training);
 
             $user_training = $assigned_training->user_training;
 
             $assigned_training->trainer_id = $trainer_id;
-            if ($assigned_training->training->result == 2)
-            {
+            if ($assigned_training->training->result == 2) {
                 $assigned_training->cert_date = $cert_date;
                 $user_training->cert_date = $cert_date;
-                if ($cert_date)
-                {
+                if ($cert_date) {
                     $assigned_training->status = "Completed";
                     $assigned_training->completed = 1;
                 }
             }
-            if ($assigned_training->training->result == 1)
-            {
+            if ($assigned_training->training->result == 1) {
                 $assigned_training->attest_date = $attest_date;
                 $user_training->attest_date = $attest_date;
-                if ($attest_date)
-                {
+                if ($attest_date) {
                     $assigned_training->status = "Completed";
                     $assigned_training->completed = 1;
                 }
             }
-            if ($comments)
-            {
+            if ($comments) {
                 $assigned_training->comments = $comments;
             }
 
-            if ($assigned_training->training->platform->id != 2) 
-            {
+            if ($assigned_training->training->platform->id != 2) {
                 $assigned_training->due_date = $due_date;
                 $assigned_training->start_date = $start_date;
                 $user_training->due_date = $due_date;
@@ -413,10 +364,10 @@ class AssignedTrainingController extends Controller
                 $user_training->activate_on = $start_date;
             }
 
-            if($start_date && old('start_date') !== $start_date){
+            if ($start_date && old('start_date') !== $start_date) {
                 LogService::logAssignmentDateModification($assigned_training->training->name, $start_date, Auth::id());
             }
-            if($due_date && old('due_date') !== $due_date){
+            if ($due_date && old('due_date') !== $due_date) {
                 LogService::logDueDateModification($assigned_training->training->name, $due_date, Auth::id());
             }
 
@@ -424,9 +375,7 @@ class AssignedTrainingController extends Controller
             $user_training->save();
 
             return redirect()->route('assigned-training.result', $parameters)->with('success', __('message.successfully_registered'));
-        } 
-        else 
-        {
+        } else {
             return redirect()->route('assigned-training.result', $parameters)->with('error', __('message.not_found'));
         }
     }
@@ -435,15 +384,14 @@ class AssignedTrainingController extends Controller
      * upload
      */
     public function upload(Request $request, $locale)
-    {  
+    {
         $data = [];
 
         $id = $request->id;
 
         $assigned_training = AssignedTraining::find($id);
 
-        if (!$assigned_training) 
-        {
+        if (!$assigned_training) {
             $this->not_found();
         }
 
@@ -464,10 +412,8 @@ class AssignedTrainingController extends Controller
         $assigned_training_id = $request->input('assigned_training_id');
         $assigned_training = AssignedTraining::find($assigned_training_id);
 
-        if ($assigned_training)
-        {
-            if ($request->hasFile('documents')) 
-            {
+        if ($assigned_training) {
+            if ($request->hasFile('documents')) {
                 $file_paths = $this->store_files($request->file('documents'), 'documents');
                 $assigned_training->documents = serialize($file_paths);
                 $assigned_training->save();
@@ -477,9 +423,7 @@ class AssignedTrainingController extends Controller
             $parameters['locale'] = $locale;
 
             return redirect()->route('assigned-training.result', $parameters)->with('success', __('message.successfully_registered'));
-        }
-        else
-        {
+        } else {
             $this->not_found();
         }
     }
@@ -489,38 +433,31 @@ class AssignedTrainingController extends Controller
      */
     public static function complete($assigned_training_id)
     {
-        if (!$assigned_training_id)
-        {
+        if (!$assigned_training_id) {
             return false;
         }
         $assigned_training = AssignedTraining::find($assigned_training_id);
-        if (!$assigned_training)
-        {
+        if (!$assigned_training) {
             return false;
         }
 
         $is_completed = true;
-        foreach ($assigned_training->activities as $activity)
-        {
-            if ($activity->status != 'Completed')
-            {
+        foreach ($assigned_training->activities as $activity) {
+            if ($activity->status != 'Completed') {
                 $is_completed = false;
             }
         }
 
-        if ($is_completed && $assigned_training->status != 'Completed' && $assigned_training->completed != 1)
-        {
+        if ($is_completed && $assigned_training->status != 'Completed' && $assigned_training->completed != 1) {
             $assigned_training->status = 'Completed';
             $assigned_training->completed = 1;
-        }
-        else
-        {
+        } else {
             $assigned_training->status = 'In Progress';
             $assigned_training->completed = 0;
 
             $assigned_training->save();
         }
-        
+
         return $assigned_training;
     }
 
@@ -535,11 +472,11 @@ class AssignedTrainingController extends Controller
 
         $data = [
             [
-                __("app.matricule_id"), 
+                __("app.matricule_id"),
                 __("app.full_name"),
                 __("users.username"),
-                auth()->user()->role_user->role->id == 1 ? __('users.corporate_e_mail') : '',
-                auth()->user()->role_user->role->id == 1 ? __('users.personal_e_mail') : '',
+                $this->user->role_user->role->id == 1 ? __('users.corporate_e_mail') : '',
+                $this->user->role_user->role->id == 1 ? __('users.personal_e_mail') : '',
                 __("users.role"),
                 __('app.user_department'),
                 __('app.user_subdepartment'),
@@ -549,10 +486,10 @@ class AssignedTrainingController extends Controller
                 __('app.employee_category'),
                 __('users.job_status'),
                 __('users.language'),
-                auth()->user()->role_user->role->id == 1 ? __('users.place_of_birth') : '',
-                auth()->user()->role_user->role->id == 1 ? __('users.date_of_birth') : '',
+                $this->user->role_user->role->id == 1 ? __('users.place_of_birth') : '',
+                $this->user->role_user->role->id == 1 ? __('users.date_of_birth') : '',
                 __('app.visible_minority'),
-                auth()->user()->role_user->role->id == 1 ? __('users.sex') : '',
+                $this->user->role_user->role->id == 1 ? __('users.sex') : '',
                 __('users.start_date'),
                 __('users.stop_date'),
                 __('app.lockout_responsible'),
@@ -577,14 +514,13 @@ class AssignedTrainingController extends Controller
                 __('app.training_valid')
             ]
         ];
-        foreach ($assigned_trainings as $assigned_training)
-        {
+        foreach ($assigned_trainings as $assigned_training) {
             $data[$assigned_training->id] = [
                 $assigned_training->user->uid,
-                $assigned_training->user->lname . ', ' .$assigned_training->user->fname,
+                $assigned_training->user->lname . ', ' . $assigned_training->user->fname,
                 $assigned_training->user->username,
-                auth()->user()->role_user->role->id == 1 ? $assigned_training->user->email : '',
-                auth()->user()->role_user->role->id == 1 ? $assigned_training->user->email2 : '',
+                $this->user->role_user->role->id == 1 ? $assigned_training->user->email : '',
+                $this->user->role_user->role->id == 1 ? $assigned_training->user->email2 : '',
                 $assigned_training->user->role_user->role->name,
                 $assigned_training->user->department->name,
                 $assigned_training->user->subdepartment->name,
@@ -594,10 +530,10 @@ class AssignedTrainingController extends Controller
                 $assigned_training->user->employee_category->name ?? '',
                 $ref_data["jobs_status"][$assigned_training->user->job_status] ?? '',
                 $assigned_training->user->lang,
-                auth()->user()->role_user->role->id == 1 ? $assigned_training->user->place_of_birth->name : '',
-                auth()->user()->role_user->role->id == 1 ? $assigned_training->user->dateofbirth : '',
+                $this->user->role_user->role->id == 1 ? $assigned_training->user->place_of_birth->name : '',
+                $this->user->role_user->role->id == 1 ? $assigned_training->user->dateofbirth : '',
                 $ref_data["minorities"][$assigned_training->user->minority] ?? '',
-                auth()->user()->role_user->role->id == 1 ? $ref_data['sexes'][$assigned_training->user->sex] : '',
+                $this->user->role_user->role->id == 1 ? $ref_data['sexes'][$assigned_training->user->sex] : '',
                 $assigned_training->user->datestart ?? '',
                 $assigned_training->user->datestop ?? '',
                 $ref_data['lockouts'][$assigned_training->user->is_lockout_resp] ?? '',
@@ -626,8 +562,7 @@ class AssignedTrainingController extends Controller
         $filename = "export_assigned_training_" . date('Ymd_His') . ".csv";
 
         $handle = fopen($filename, 'w+');
-        foreach ($data as $row) 
-        {
+        foreach ($data as $row) {
             fputcsv($handle, $row);
         }
         fclose($handle);
@@ -641,7 +576,7 @@ class AssignedTrainingController extends Controller
     public function export_activity(Request $request, $locale)
     {
         $format = $request->input('format');
-        
+
         $this->request_data = Session::get('request_data_csv', []);
         $assigned_trainings = $this->get_qb()->distinct('assigned_training.id')->get();
 
@@ -656,20 +591,15 @@ class AssignedTrainingController extends Controller
 
         $total_duration_th = 0;
         $total_duration_pr = 0;
-        foreach ($assigned_trainings as $assigned_training)
-        {
-            foreach ($assigned_training->activities as $activity)
-            {
-                if ($activity->type == 'Theory')
-                {
+        foreach ($assigned_trainings as $assigned_training) {
+            foreach ($assigned_training->activities as $activity) {
+                if ($activity->type == 'Theory') {
                     $total_duration_th += $activity->duration;
                 }
-                if ($activity->type == 'Practice')
-                {
+                if ($activity->type == 'Practice') {
                     $total_duration_pr += $activity->duration;
                 }
-                foreach ($mapping_vals as $i => $val)
-                {
+                foreach ($mapping_vals as $i => $val) {
                     $str = '$val = ' . $val . ';';
                     eval($str);
                     $data[$activity->id][$i] = $val;
@@ -681,23 +611,19 @@ class AssignedTrainingController extends Controller
 
         $filename = "export_activities_" . date('Ymd_His') . "." . $format;
 
-        if ($format != 'pdf')
-        {
+        if ($format != 'pdf') {
             $handle = fopen($filename, 'w+');
         }
 
-        if ($format == 'csv')
-        {
-            foreach ($data as $row) 
-            {
+        if ($format == 'csv') {
+            foreach ($data as $row) {
                 fputcsv($handle, $row);
             }
         }
-        if ($format == 'html' || $format == 'pdf')
-        {
+        if ($format == 'html' || $format == 'pdf') {
             $html = '
                 <!DOCTYPE html>
-                <html lang="'.$locale.'">
+                <html lang="' . $locale . '">
                 <head>
                     <meta charset="UTF-8">
                     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -715,21 +641,17 @@ class AssignedTrainingController extends Controller
             $html .= "<p>" . $data['pr'][0] . "</p>";
             $html .= "<table border='1' cellspacing='0' width='100%'>";
             $html .= "<thead><tr>";
-            foreach ($mapping_keys as $key)
-            {
+            foreach ($mapping_keys as $key) {
                 $html .= "<th>" . htmlspecialchars($key) . "</th>";
             }
             $html .= "</tr></thead>";
             $html .= "<tbody>";
-            foreach ($data as $k => $row) 
-            {
-                if (in_array($k, array('th', 'pr', 'head')))
-                {
+            foreach ($data as $k => $row) {
+                if (in_array($k, array('th', 'pr', 'head'))) {
                     continue;
                 }
                 $html .= "<tr>";
-                foreach ($row as $cell) 
-                {
+                foreach ($row as $cell) {
                     $html .= "<td>" . htmlspecialchars($cell) . "</td>";
                 }
                 $html .= "</tr>";
@@ -737,41 +659,32 @@ class AssignedTrainingController extends Controller
             $html .= "</tbody>";
             $html .= "</table>";
             $html .= "</body></html>";
-            if ($format == 'html')
-            {
+            if ($format == 'html') {
                 fwrite($handle, $html);
             }
         }
-        if ($format == 'txt')
-        {
-            foreach ($data as $row) 
-            {
+        if ($format == 'txt') {
+            foreach ($data as $row) {
                 fputcsv($handle, $row, "\t");
             }
         }
-        if ($format == 'pdf')
-        {
+        if ($format == 'pdf') {
             $pdf = Pdf::loadHTML($html);
             $pdf->setPaper('A4', 'landscape');
             return $pdf->download($filename);
         }
-        if ($format == 'xls')
-        {
-            foreach ($data as $row) 
-            {
+        if ($format == 'xls') {
+            foreach ($data as $row) {
                 fputcsv($handle, $row, "\t");
             }
         }
-        if ($format == 'xlsx')
-        {
-            foreach ($data as $row) 
-            {
+        if ($format == 'xlsx') {
+            foreach ($data as $row) {
                 fputcsv($handle, $row, "\t");
             }
         }
 
-        if ($format != 'pdf')
-        {
+        if ($format != 'pdf') {
             fclose($handle);
         }
 
@@ -818,23 +731,19 @@ class AssignedTrainingController extends Controller
         unset($request_data['_token']);
         unset($request_data['format']);
         $alls_new = [];
-        if (count($request_data) && $format)
-        {
-            foreach ($alls as $key => $val)
-            {
-                if (in_array($key, $request_data))
-                {
+        if (count($request_data) && $format) {
+            foreach ($alls as $key => $val) {
+                if (in_array($key, $request_data)) {
                     $alls_new[$key] = $val;
                 }
             }
             $alls = $alls_new;
         }
-        
+
         $keys = [];
         $vals = [];
         $maps = [];
-        foreach ($alls as $key => $val)
-        {
+        foreach ($alls as $key => $val) {
             $keys[] = __($key);
             $vals[] = $val;
             $maps[$key] = __($key);
@@ -847,4 +756,3 @@ class AssignedTrainingController extends Controller
         ];
     }
 }
-

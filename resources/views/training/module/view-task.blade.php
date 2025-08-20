@@ -30,7 +30,7 @@
                             <video id="task-video"
                                 src="{{ $data_path }}"
                                 title="{{ $data_path_name }}"
-                                {{ $company->task_video_restrict_fstforward || $track_record->user_training->training->task_video_restrict_fstforward ? '' : 'controls' }}
+                                {{ $company->task_video_restrict_fstforward ? '' : 'controls' }}
                                 autoplay=""
                                 controlslist="nodownload" style="width:75%;height:auto;margin:auto;display:block;">
                                 {{ __('message.your_browser_does_not_support_the_video_tag') }}

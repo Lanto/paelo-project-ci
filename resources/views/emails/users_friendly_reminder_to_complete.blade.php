@@ -18,6 +18,7 @@
 
     <p>Voici vos informations :</p>
     <ul>
+        <li>{{__("other.company_name", [], 'en')}} : {{ $user->company->name }}</li>
         <li>Nom de l'entreprise : {{ $user->company->name }}</li>
         <li>Login : {{ $user->username }}</li>
     </ul>

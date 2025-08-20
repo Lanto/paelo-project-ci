@@ -24,7 +24,7 @@ class TrainingDemand extends Model
         'not_completed_date',
         'company_id',
         'start_date',
-        'location',
+        'training_location_id',
         'level2',
         'level3',
         'refusal_raison_level2',
@@ -113,5 +113,15 @@ class TrainingDemand extends Model
     public function training_demand_users()
     {
         return $this->hasMany(TrainingDemandUser::class, 'training_demand_id', 'id')->orderBy('user_id');
+    }
+
+    /**
+     * Get the training_location
+     * 
+     * @return TrainingLocation Object
+     */
+    public function training_location(): HasOne
+    {
+        return $this->hasOne(TrainingLocation::class, 'id', 'training_location_id')->withDefault();
     }
 }
