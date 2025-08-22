@@ -159,12 +159,19 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-floating mb-3">
-                                <select class="form-select" id="job_status" name="job_status" aria-label="{{ __('users.job_status') }}">
-                                    <option value="">{{ __('app.select') }} ...</option>
-                                    @foreach ($jobs_status as $key => $val)
-                                    <option value="{{ $key }}">{{ $val }}</option>
+                                
+                              <select id="users-job_status" class="form-control input-lg @error('job_status') is-invalid @enderror" name="job_status">
+                                    <option value="">Select ...</option>
+                                    @foreach ($jobs_status as $status)
+                                    <option value="{{ $status->id }}"
+                                        {{ old('job_status_id', isset($user) ? $user->job_status_id : '') == $status->id ? 'selected' : '' }}>
+                                        {{ $status->company_id == 1 ? __('users.' . $status->name) : $status->name }}
+                                    </option>
                                     @endforeach
                                 </select>
+                                @error('job_status')
+                                <div class="help-block help-block-error">{{ $message }}</div>
+                                @enderror
                                 <label for="job_status">{{ __('users.job_status') }}</label>
                             </div>
                         </div>

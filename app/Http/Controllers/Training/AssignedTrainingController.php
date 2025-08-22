@@ -18,6 +18,7 @@ use App\Models\Subdepartment;
 use App\Models\Team;
 use App\Models\Trainer;
 use App\Models\Training;
+use App\Models\WorkStatus;
 use App\Models\User;
 use App\Models\UserTraining;
 use App\Services\LogService;
@@ -232,7 +233,7 @@ class AssignedTrainingController extends Controller
         $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['sexes'] = [-1 => __('app.not_specified'), 0 => __('users.male'), 1 => __('users.female')];
-        $data['jobs_status'] = [1 => __('users.permanent'), 2 => __('users.permanent_part_time'), 3 => __('users.temporary_full_time'), 4 => __('users.temporary_part_time')];
+        $data['jobs_status'] = WorkStatus::where('name', 1)->get(); $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['lockouts'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['langs'] = Langs::all();
@@ -528,7 +529,7 @@ class AssignedTrainingController extends Controller
                 $assigned_training->user->location->name,
                 $assigned_training->user->team->name,
                 $assigned_training->user->employee_category->name ?? '',
-                $ref_data["jobs_status"][$assigned_training->user->job_status] ?? '',
+                $assigned_training->user->workStatus ? $assigned_training->user->workStatus->name : '',
                 $assigned_training->user->lang,
                 $this->user->role_user->role->id == 1 ? $assigned_training->user->place_of_birth->name : '',
                 $this->user->role_user->role->id == 1 ? $assigned_training->user->dateofbirth : '',
