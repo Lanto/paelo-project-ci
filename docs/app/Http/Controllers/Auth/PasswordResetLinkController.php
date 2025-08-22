@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Http\Controllers\Auth;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Password;
+use Illuminate\View\View;
+use App\Models\Company;
+use App\Models\User;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\PasswordResetMail;
+use App\Services\LogService;
+use Illuminate\Support\Str;
+
+
+class PasswordResetLinkController extends Controller
+{
+    /**
+     * Display the password reset link request view.
+     */
+    public function create(): View
+    {
+        $companies = Company::orderBy('name')->get();
+        return view('auth.forgot-password', compact('companies'));
+    }
+
+    /**
+     * Handle an incoming password reset link request.
+     *
+     * @throws \Illuminate\Validation\ValidationException
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $this->setCompanyByCode($request);
+
+        $request->validate([
+            'company' => ['required', 'exists:companies,id'],
+            'username' => ['required', 'string'],
+        ]);
+        
+        $user = User::where('username', $request->username)
+                   ->where('company_id', $request->company)
+                   ->first();
+
+        if (!$user) {
+            return back()->withInput()
+                ->withErrors(['username' => __('auth.user_not_found')]);
+        }
+
+        $user->password_reset_token = Str::random(60);
+        $user->save();
+
+        LogService::logAccountReinitializedPassword($user);
+
+        $this->sendPasswordResetLink($user);
+
+        return back()->with('status', __('WE HAVE SENT AN ACCOUNT RECOVERY LINK TO THE EMAIL ADDRESS ASSOCIATED WITH YOUR ACCOUNT. WE INVITE YOU TO CHECK YOUR INBOX AND ALSO YOUR JUNK MAIL IF NECESSARY.'));
+                    
+    }
+
+    private function sendPasswordResetLink(User $user)
+    {
+        Mail::to($user->email)->send(new PasswordResetMail($user));
+    }
+    
+    /**
+     * setCompanyByCode
+     */
+    protected function setCompanyByCode($request)
+    {
+        $company = Company::where('login_code', $request->input('login_code'))->first();
+        $company_id = $company ? $company->id : false;
+        $request->merge(['company' => $company_id]);
+    }
+}

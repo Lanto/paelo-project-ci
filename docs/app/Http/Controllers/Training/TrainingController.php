@@ -1,0 +1,1417 @@
+<?php
+
+namespace App\Http\Controllers\Training;
+
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\User\TrackRecordController;
+use App\Models\Category;
+use App\Models\Company;
+use App\Models\Department;
+use App\Models\Equipement;
+use App\Models\Form;
+use App\Models\Group;
+use App\Models\Location;
+use App\Models\Module;
+use App\Models\Platform;
+use App\Models\Report;
+use App\Models\RList;
+use App\Models\Signer;
+use App\Models\Subdepartment;
+use App\Models\TrackRecord;
+use App\Models\TrackRecordAnswer;
+use App\Models\Training;
+use App\Models\TrainingLevel;
+use App\Models\TrainingResult;
+use App\Models\UserTraining;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
+use App\Models\LiveReading;
+use App\Models\User;
+use App\Models\Groups;
+use App\Models\TrainingLog;
+use App\Models\TrainingSigner;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
+use PhpParser\Node\Expr\Cast\Double;
+
+class TrainingController extends Controller
+{
+    protected $data;
+
+    /**
+     * contruct
+     */
+    public function __construct(Request $request)
+    {
+        parent::__construct($request);
+
+        $data = array();
+        
+        $data['category'] = Category::find($request->category_id);
+        $data['platforms'] = $request->category_id == 1 ? Platform::get() : Platform::where("id", 1)->get();
+        $data['training_result'] = TrainingResult::get();
+        $data['training_levels'] = TrainingLevel::where('company_id', $this->company->id)->get();
+        $data['departments'] = Department::where('company_id', $this->company->id)->get();
+        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->get();
+        $data['locations'] = Location::where('company_id', $this->company->id)->get();
+        $data['equipements'] = Equipement::where('company_id', $this->company->id)->get();
+        $data['forms'] = Form::where('company_id', $this->company->id)->get();
+        $data['surveys'] = Training::where('company_id', $this->company->id)->where('category_id', 5)->get();
+        $data['signers'] = /*Signer*/TrainingSigner::where('company_id', $this->company->id)->get();
+        $data['yes_or_no_lists'] = RList::where('type', 'yes_or_no')->get();
+        $data['following_trainings'] = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1)->get();
+        $data['procedure'] = $request->procedure;
+
+        $this->data = $data;
+    }
+
+    /**
+     * index
+     */
+    public function index(Request $request, $locale)
+    {
+        $preview_training_id = session()->get('preview_training_id', false);
+        $preview_module_id = session()->get('preview_module_id', false);
+        $preview_task_id = session()->get('preview_task_id', false);
+        session()->forget(['preview_training_id', 'track_records', 'preview_module_id', 'preview_task_id']);
+
+        if ($preview_training_id && $preview_module_id)
+        {
+            if (!$preview_task_id)
+            {
+                return redirect()->route('training.view', [$locale, $preview_training_id]);
+            }
+            else 
+            {
+                return redirect()->route('module.view', [$locale, $preview_module_id, $preview_training_id]);
+            }
+        }
+
+        $data = array();
+
+        $is_archived = $request->is_archived ?? 0;
+        $data['is_archived'] = $is_archived;
+
+        $group_company_id = $request->group_company_id ?? 0;
+        $data['group_company_id'] = $group_company_id;
+
+        $categories = Category::where('id', '<=', 6)->get();    
+        foreach ($categories as $category)
+        {
+            $data['training_' . $category->id] = array();
+        }
+
+        $count_all_training = 0;
+        $count_disable_training = 0;
+        $count_paid_training = 0;
+        $count_immutable_training = 0;
+        $company_ids = [$this->company->id];
+        if ($group_company_id)
+        {
+            $companies = Company::where('group_company_id', $group_company_id)->get();
+            $company_ids = [];
+            foreach ($companies as $company)
+            {
+                if ($company->id != $this->company->id)
+                {
+                    $company_ids[$company->id] = $company->id;
+                }
+            }
+        }
+        $trainings = Training::whereIn('company_id', $company_ids)->where('is_archived', $is_archived)->get();
+        foreach ($trainings as $i => $training)
+        {
+            $training->duration_th = $this->minute_to_time($training->duration_th); // #conversion-time (sec_to_time)
+            $training->duration_pr = $this->minute_to_time($training->duration_pr); // #conversion-time (sec_to_time)
+            $data['training_' . $training->category_id][$i] = $training;
+            $count_all_training++;
+            if ($training->active == 0) $count_disable_training++;
+            if ($training->paid) $count_paid_training++;
+            if ($training->is_immutable) $count_immutable_training++;
+        }
+
+        $data['count_all_training'] = $count_all_training;
+        $data['count_disable_training'] = $count_disable_training;
+        $data['count_paid_training'] = $count_paid_training;
+        $data['count_immutable_training'] = $count_immutable_training;
+
+        $data['forms_7'] = Form::whereIn('company_id', $company_ids)->where('category_id', 7)->where('is_archived', $is_archived)->get();
+
+        $data['forms_9'] = Form::whereIn('company_id', $company_ids)->where('category_id', 9)->where('is_archived', $is_archived)->get();
+
+        $data['reports'] = Report::whereIn('company_id', $company_ids)->where('is_archived', $is_archived)->get();
+        
+        return view('training.index', $data);
+    }
+
+    /**
+     * create
+     */
+    public function create(Request $request)
+    {
+        $data = $this->data;
+        $category_id = $request->category_id;
+        $data['procedure'] = $request->procedure;
+        if ($category_id == 1)
+        {
+            return view('training.edit', $data);
+        }
+        else
+        {
+            return view('training.edit-simple', $data);
+        }
+    }
+
+    /**
+     * edit
+     */
+    public function edit(Request $request)
+    {
+        $data = $this->data;
+        $data['platforms'] = Platform::get();
+        $training = Training::find($request->id);
+        $data['training'] = $training;
+        if ($training) 
+        {
+            $this->check_company($training);
+            
+            $data['category'] = $training->category;
+            $category_id = $training->category_id;
+        }
+        else
+        {
+            $this->not_found();
+        }
+
+        if ($category_id == 1)
+        {
+            return view('training.edit', $data);
+        }
+        else
+        {
+            return view('training.edit-simple', $data);
+        }
+    }
+
+    /**
+     * view
+     */
+    public function view(Request $request)
+    {
+        session()->forget(['preview_training_id', 'track_records', 'preview_module_id', 'preview_task_id']);
+
+        $data = $this->data;
+
+        $training = Training::find($request->id);
+        $data['training'] = $training;
+        if ($training) 
+        {
+            $this->check_company($training);
+            
+            $data['category'] = $training->category;
+
+            $data['modules'] = $training->modules;
+
+            $documents = $this->unserialize($training->documents);
+            $data['documents'] = $documents;
+            Session::put('downloads', $documents);
+        }
+        else
+        {
+            $this->not_found();
+        }
+        $data['all_modules'] = Module::where('company_id', $this->company->id)
+                                    ->where('category_id', $training->category_id)
+                                    ->get();
+
+        return view('training.view', $data);
+    }
+
+    /**
+     * store
+     */
+    public function store(Request $request, $locale)
+    {
+        $id = $request->input('id');
+        $training = Training::find($id);
+        $procedure = $request->input('procedure');
+
+        $validation = [
+            'platform_id' => 'required',
+            'name' => 'required',
+            'prefix' => 'required',
+            'result' => 'required'
+        ];
+        if ($training)
+        {
+            unset($validation['platform_id']);
+        }
+        if ($procedure)
+        {
+            unset($validation['platform_id']);
+            unset($validation['result']);
+        }
+
+        $validated = $request->validate($validation);
+
+        $data = $request->all();
+        unset($data['_token']);
+        unset($data['id']);
+
+        if (!$training)
+        {
+            $data['creator_id'] = $this->user->id;
+            $data['company_id'] = $this->company->id;
+        }
+        if ($procedure)
+        {
+            $data['platform_id'] = 1;
+            $data['result'] = 1;
+        }
+
+        if ($request->hasFile('image')) 
+        {
+            $file_paths = $this->store_files($request->file('image'), 'images');
+            $data['image'] = serialize($file_paths);
+        }
+        if ($request->hasFile('file')) 
+        {
+            $file_paths = $this->store_files($request->file('file'), 'documents');
+            $data['image'] = serialize($file_paths);
+        }
+        if ($request->hasFile('documents')) 
+        {
+            $file_paths = $this->store_files($request->file('documents'), 'documents');
+            $data['documents'] = serialize($file_paths);
+        }
+        
+        $data = $this->get_not_null($data);
+        $rev = $data['rev'] ?? false;
+        if ($rev)
+        {
+            $training_log = new TrainingLog();
+            $training_log->category_id = $training ? $training->category_id : $data['category_id'];
+            $training_log->training_id = $id ?? 0;
+            $training_log->user_id = $this->user->id;
+            $training_log->comment = $rev;
+        }
+        if ($training) 
+        {
+            $this->check_company($training);
+
+            if ($rev && $training->rev != $rev)
+            {
+                $training_log->save();
+            }
+            
+            $data['randomize'] = intval($data['randomize'] ?? '0');
+            $data['disable'] = intval($data['disable'] ?? '0');
+            $data['paid'] = intval($data['paid'] ?? '0');
+            $data['self_assign'] = intval($data['self_assign'] ?? '0');
+            $data['contractor_assign'] = intval($data['contractor_assign'] ?? '0');
+            $data['is_immutable'] = intval($data['is_immutable'] ?? '0');
+            $data['notification'] = intval($data['notification'] ?? '0');
+            if ($data['disable'] != $training->disable)
+            {
+                /*
+                foreach ($training->user_trainings as $user_training)
+                {
+                    if ($user_training->progress == 100)
+                    {
+                        $user_training->active = $data['disable'];
+                        $user_training->save();
+                    }
+                }
+                */
+            }
+            $training->update($data);
+            
+            // Mettre à jour tous les modules associés à ce training si is_immutable a changé
+            if (array_key_exists('is_immutable', $data)) {
+                $modules = Module::whereIn('id', function($query) use ($training) {
+                    $query->select('module_id')
+                          ->from('training_modules')
+                          ->where('training_id', $training->id);
+                })->get();
+                
+                foreach($modules as $module) {
+                    $module->is_immutable = $training->is_immutable;
+                    $module->save();
+                }
+            }
+        }
+        else
+        {
+            // Traitement des champs checkbox pour la création
+            $data['randomize'] = intval($data['randomize'] ?? '0');
+            $data['disable'] = intval($data['disable'] ?? '0');
+            $data['paid'] = intval($data['paid'] ?? '0');
+            $data['self_assign'] = intval($data['self_assign'] ?? '0');
+            $data['contractor_assign'] = intval($data['contractor_assign'] ?? '0');
+            $data['is_immutable'] = intval($data['is_immutable'] ?? '0');
+            
+            $training = Training::create($data);
+            $category_id = $request->category_id;
+            if ($category_id == 2 && $training)
+            {
+                $data = [
+                    "name" => $training->name,
+                    "type" => "Field does not apply",
+                    "company_id" => $this->company->id,
+                    "category_id" => $category_id,
+                    "is_immutable" => $training->is_immutable
+                ];
+                $module = Module::create($data);
+                $module->trainings()->attach([$training->id]);
+            }
+            else
+            {
+                // Mettre à jour tous les modules existants associés à ce training
+                $modules = Module::whereIn('id', function($query) use ($training) {
+                    $query->select('module_id')
+                          ->from('training_modules')
+                          ->where('training_id', $training->id);
+                })->get();
+                
+                foreach($modules as $module) {
+                    $module->is_immutable = $training->is_immutable;
+                    $module->save();
+                }
+            }
+
+            if ($rev)
+            {
+                $training_log->save();
+            }
+        }
+        
+        return redirect()->route('training.index', $locale)->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * destroy
+     */
+    public function destroy(Request $request, $locale)
+    {
+        $id = $request->id;
+        $training = Training::find($id);
+
+        if ($training) 
+        {
+            $this->check_company($training);
+
+            if ($training->image) 
+            {
+                Storage::delete('public/' . $training->image);
+            }
+            if ($training->documents) 
+            {
+                Storage::delete('public/' . $training->documents);
+            }
+
+            foreach ($training->modules as $module)
+            {
+                $module->trainings()->detach();
+                
+                foreach ($module->tasks as $task)
+                {
+                    $task->delete();
+                }
+                $module->delete();
+
+                foreach ($module->track_records as $track_record)
+                {
+                    foreach ($track_record->track_record_answers as $track_record_answer)
+                    {
+                        $track_record_answer->delete();
+                    }
+                    $track_record->delete();
+                }
+            }
+
+            foreach ($training->forms as $form)
+            {
+                $form->delete();
+            }
+            
+            foreach ($training->user_trainings as $user_training)
+            {
+                UserTrainingController::destroy_related($user_training, false);
+                // $user_training->delete();
+            }
+
+            foreach ($training->assigned_trainings as $assigned_training)
+            {
+                $assigned_training->delete();
+            }
+
+            foreach ($training->training_logs as $training_log)
+            {
+                $training_log->delete();
+            }
+
+            $training->delete();
+
+            return redirect()->route('training.index', $locale)->with('success', __('message.successfully_deleted'));
+        } 
+        else 
+        {
+            return redirect()->route('training.index', $locale)->with('error', __('message.error_deleting'));
+        }
+    }
+
+    /**
+     * module_select
+     */
+    public function module_select(Request $request, $locale)
+    {
+        $module_ids = $request->module_id;
+        $training_id = $request->training_id;
+        $training = Training::find($training_id);
+        if ($training) 
+        {
+            $this->check_company($training);
+
+            $training->modules()->sync($module_ids);
+
+            return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            return redirect()->route('training.index', $locale)->with('error', __('message.error_training_not_found'));
+        }
+    }
+
+    /**
+     * module_duplicate
+     */
+    public function module_duplicate(Request $request, $locale)
+    {
+        $module_ids = $request->module_id;
+        $training_id = $request->training_id;
+        $training = Training::find($training_id);
+        if ($training) 
+        {
+            $this->check_company($training);
+
+            if ($module_ids)
+            {
+                $modules = Module::whereIn('id', $module_ids)->get();
+                $new_module_ids = [];
+                foreach ($modules as $module)
+                {
+                    $new_module = $module->replicate();
+                    $new_module->is_immutable = $module->is_immutable; // S'assurer que is_immutable est copié
+                    $new_module->save();
+                    $new_module_id = $new_module->id;
+                    $new_module_ids[] = $new_module_id;
+                    foreach ($module->tasks as $task)
+                    {
+                        $new_task = $task->replicate();
+                        $new_task->module_id = $new_module_id;
+                        if (in_array($task->data_type, array('image', 'video')))
+                        {
+                            $new_task->data_path = serialize([]);
+                            $data_path = $this->unserialize($task->data_path);
+                            if (count($data_path))
+                            {
+                                $new_data_path = [];
+                                foreach ($data_path as $key_dp => $val_dp)
+                                {
+                                    $file_info = pathinfo($val_dp);
+                                    $new_path = $file_info['dirname'] . '/' . $file_info['filename'] . '_' . $new_module_id . '.' . $file_info['extension'];
+                                    Storage::copy($val_dp, $new_path);
+                                    $new_data_path[$key_dp] = $new_path;
+                                }
+                                $new_task->data_path = serialize($new_data_path);
+                            }
+                        }
+                        $documents = $this->unserialize($task->documents);
+                        $new_task->documents = serialize([]);
+                        if (count($documents))
+                        {
+                            $new_documents = [];
+                            foreach ($documents as $key_doc => $val_doc)
+                            {
+                                $file_info = pathinfo($val_doc);
+                                $new_path = $file_info['dirname'] . '/' . $file_info['filename'] . '_' . $new_module_id . '.' . $file_info['extension'];
+                                Storage::copy($val_doc, $new_path);
+                                $new_documents[$key_doc] = $new_path;
+                            }
+                            $new_task->documents = serialize($new_documents);
+                        }
+                        $new_task->save();
+
+                        foreach ($task->answers as $answer)
+                        {
+                            $new_answer = $answer->replicate();
+                            $new_answer->task_id = $new_task->id;
+                            $new_answer->save();
+                        }
+                    }
+                    $new_module->trainings()->attach([$training_id]);
+                }
+
+                return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_registered'));
+            }
+            else
+            {
+                return redirect()->route('training.view', [$locale, $training_id])->with('warning', __('message.no_module_selected'));
+            }
+        }
+        else
+        {
+            return redirect()->route('training.index', $locale)->with('error', __('message.error_training_not_found'));
+        }
+    }
+
+    /**
+     * delete_file
+     */
+    public function delete_file(Request $request, $locale, $filename)
+    {
+        $training_id = $request->id;
+        $training = Training::find($training_id);
+
+        if ($training) 
+        {
+            $this->check_company($training);
+
+            $documents = $this->unserialize($training->documents);
+            
+            if (array_key_exists($filename, $documents))
+            {
+                if (Storage::exists($documents[$filename]))
+                {
+                    Storage::delete($documents[$filename]);
+                }
+                unset($documents[$filename]);
+                $training->update(["documents" => serialize($documents)]);
+                
+                return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_deleted'));
+            }
+            return redirect()->route('training.view', [$locale, $training_id])->with('warning', __('message.not_found'));
+        } 
+        else 
+        {
+            return redirect()->route('training.index', $locale)->with('error', __('message.error_deleting'));
+        }
+    }
+
+    /**
+     * disable
+     */
+    public function disable(Request $request, $locale)
+    {
+        $training_id = $request->input('training_id');
+        $training = Training::find($training_id);
+        
+        if ($training)
+        {
+            $training->active = 0;
+            $training->save();
+
+            foreach ($training->user_trainings as $user_training)
+            {
+                if ($user_training->progress != 100)
+                {
+                    $user_training->active = 0;
+                    $user_training->save();
+                }
+            }
+
+            return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * enable
+     */
+    public function enable(Request $request, $locale)
+    {
+        $training_id = $request->input('training_id') ?? $request->training_id;
+        $training = Training::find($training_id);
+        
+        if ($training)
+        {
+            $training->active = 1;
+            $training->save();
+
+            $tasks = [];
+            foreach ($training->modules as $module)
+            {
+                foreach ($module->tasks as $task)
+                {
+                    $tasks[$task->id] = ['task' => $task, 'module' => $module];
+                }
+            }
+
+            $tasks_new = $tasks;
+            $user_trainings = UserTraining::where('training_id', $training->id)->get();
+            foreach ($user_trainings as $user_training)
+            {
+                foreach ($user_training->track_records as $track_record)
+                {
+                    $task_id = $track_record->task->id;
+                    unset($tasks_new[$task_id]);
+                }
+
+                foreach ($tasks_new as $task_id => $task)
+                {
+                    $module = $task['module'];
+                    $task = $task['task'];
+                    
+                    TrackRecordController::create_track_record($user_training, $module, $task);
+                }
+
+                if ($user_training->progress != 100)
+                {
+                    $user_training->active = 1;
+                    $user_training->save();
+                }
+            }
+            
+            return redirect()->route('training.index', [$locale])->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * archive
+     */
+    public function archive(Request $request, $locale)
+    {
+        $training_id = $request->input('training_id') ?? $request->training_id;
+        $training = Training::find($training_id);
+        
+        if ($training)
+        {
+            $training->is_archived = 1;
+            $training->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * unarchive
+     */
+    public function unarchive(Request $request, $locale)
+    {
+        $training_id = $request->input('training_id') ?? $request->training_id;
+        $training = Training::find($training_id);
+        
+        if ($training)
+        {
+            $training->is_archived = 0;
+            $training->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    public function live_reading($locale)
+    {
+        $data = [];
+        $request = request();
+        $data['category'] = Category::whereIn('id', [1, 2])->get();
+
+        if($request->isMethod('post')) {
+            $category_id = $request->input('category_id');
+            $training_id = $request->input('training_id');
+            return redirect()->route('trainings.select-trainee', [
+                'locale' => $locale,
+                'category_id' => $category_id,
+                'training_id' => $training_id
+            ]);
+        }
+        return view('training.live_reading', compact('data'));
+    }
+
+    public function get_by_category($locale, $category_id)
+    {
+        $trainings = Training::select('id', 'name')
+            ->where('category_id', $category_id)
+            ->where('company_id', $this->user->company_id)
+            ->where('platform_id', 1)
+            ->orderBy('name')
+            ->get();
+        return response()->json($trainings);
+    }
+
+    public function select_trainee($locale, $category_id, $training_id)
+    {
+        $request = request();
+        $search = null;
+        $depId = null;
+        $subdepId = null;
+        $locId = null;
+        $liveMembers = [];
+
+        if ($request->isMethod('post')) {
+            $search = $request->input('search');
+            $depId = $request->input('departments');
+            $subdepId = $request->input('subdepartments'); 
+            $locId = $request->input('locations');
+            $liveMembers = $request->input('live_members', []);
+            if (is_string($liveMembers)) {
+                $liveMembers = explode(',', $liveMembers);
+            }
+            $liveMembers = array_filter($liveMembers); // Remove empty values
+            
+            if (!empty($liveMembers)) {
+                // $history = new LiveReading();
+                // $history->training_id = $training_id;
+                // $history->user_id = auth()->id();
+                // $history->start_time = now();
+                // $history->status = 'in_progress';
+                // $history->save();
+
+                foreach ($liveMembers as $member_id) {
+                    $participant = new Livereading();
+                    $participant->trainingID = $training_id;
+                    $participant->companyID = $this->user->company_id;
+                    $participant->trainees = $member_id;
+                    $participant->date = now();
+                    $participant->completed = false;
+                    $participant->trainerID = $this->user->id;
+                    $participant->duration = 0;
+                    $participant->updated_at = now();
+                    $participant->save();
+                }
+
+                return redirect()->route('trainings.live-reading', [
+                    'locale' => $locale,
+                    'training_id' => $training_id,
+                    'members' => implode(',', $liveMembers)
+                ]);
+            }
+        }
+
+        $users = User::where('company_id', $this->company->id)
+            ->where('username', '!=', 'admin')
+            ->where('status', '>', 0)
+            ->whereNotIn('id', $liveMembers);
+
+        if ($search) {
+            $users->where(function($query) use ($search) {
+                $query->where('lname', 'like', "%$search%")
+                    ->orWhere('fname', 'like', "%$search%")
+                    ->orWhere('id', $search);
+            });
+        }
+
+        if ($depId) {
+            $users->where('department_id', $depId);
+        }
+        if ($subdepId) {
+            $users->where('subdepartment_id', $subdepId);
+        }
+        if ($locId) {
+            $users->where('location_id', $locId);
+        }
+
+        $availUsers = $users->orderBy('lname')
+            ->orderBy('fname')
+            ->get()
+            ->mapWithKeys(function($user) {
+                $name = $user->lname . ' ' . $user->fname . ' (' . $user->id . ')';
+                if ($user->employee_id) {
+                    $name .= ' [' . str_pad($user->employee_id, 3, "0", STR_PAD_LEFT) . ']';
+                }
+                return [$user->id => $name];
+            })->toArray();
+
+        $members = User::whereIn('id', isset($model->live_members) ? $model->live_members : [])
+            ->where('company_id', $this->company->id)
+            ->get()
+            ->mapWithKeys(function($user) {
+                $name = $user->lname . ' ' . $user->fname . ' (' . $user->id . ')';
+                if ($user->employee_id) {
+                    $name .= ' [' . $user->employee_id . ']';
+                }
+                return [$user->id => $name];
+            })->toArray();
+
+        $userGroups = Group::where('company_id', $this->company->id)
+            ->get()
+            ->mapWithKeys(function($group) {
+                return [$group->id => $group->name];
+            })->toArray();
+
+        $departments = Department::where('company_id', $this->company->id)
+            ->orderBy('name')
+            ->get();
+            
+        $subdepartments = Subdepartment::where('company_id', $this->company->id)
+            ->orderBy('name')
+            ->get();
+
+        $locations = Location::where('company_id', $this->company->id)
+            ->orderBy('name')
+            ->get();
+
+        return view('training.select_trainee', [
+            'availUsers' => $availUsers,
+            'userGroups' => $userGroups,
+            'members' => $members,
+            'departments' => $departments,
+            'subdepartments' => $subdepartments,
+            'locations' => $locations,
+            'search' => $search,
+            'category_id' => $category_id,
+            'training_id' => $training_id,
+            'members' => $members
+        ]);
+    }
+
+    /**
+     * log
+     */
+    public function log(Request $request)
+    {
+        $data = array();
+
+        $training_id = $request->training_id;
+        $training = Training::find($training_id);
+        if ($training)
+        {
+            $this->check_company($training);
+
+            $data['training'] = $training;
+            $data['training_logs'] = $training->training_logs;
+
+            return view('lib.training-log-list', $data);
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * preview
+     */
+    public function preview(Request $request, $locale)
+    {
+        $id = $request->id;
+        $training = Training::find($id);
+        $module_id = $request->module_id ?? false;
+        $task_id = $request->task_id ?? false;
+        if ($training)
+        {
+            $this->check_company($training);
+            
+            session()->put('preview_training_id', $training->id);
+
+            $track_records = [];
+            foreach ($training->modules as $module)
+            {
+                if ($module_id)
+                {
+                    if ($module_id != $module->id)
+                    {
+                        continue;
+                    }
+                    session()->put('preview_module_id', $module->id);
+                }
+                
+                foreach ($module->tasks as $task)
+                {
+                    if ($task_id)
+                    {
+                        if ($task_id != $task->id)
+                        {
+                            continue;
+                        }
+                        session()->put('preview_task_id', $task->id);
+                    }
+
+                    $track_record = $this->create_track_record_preview($training, $module, $task);
+                    $track_records[$track_record->id] = $track_record;
+                }
+            }
+            session()->put('track_records', $track_records);
+            
+            $track_record = reset($track_records);
+            if ($track_record)
+            {
+                if ($training->category_id == 2)
+                {
+                    return redirect()->route('track-record.read', ['locale' => $locale, 'track_record_id' => $track_record->id]);
+                }
+                else
+                {
+                    return redirect()->route('track-record.exam', ['locale' => $locale, 'track_record_id' => $track_record->id]);
+                }
+            }
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * create_track_record
+     */
+    protected function create_track_record_preview($training, $module, $task)
+    {
+        $user_training = new UserTraining();
+        $user_training->id = $training->id;
+        $user_training->training = $training;
+
+        $track_record = new TrackRecord();
+        $track_record->user_training_id = $user_training->id;
+        $track_record->module_id = $module->id;
+        $track_record->module_order = $module->pivot->order;
+        $track_record->module_name = $module->name;
+        $track_record->task_id = $task->id;
+        $track_record->task_order = $task->order;
+        $track_record->task_title = $task->title;
+        $track_record->task_data_path = $task->data_path;
+        $track_record->data_type = $task->data_type;
+        $track_record->trainee = 0;
+        $track_record->instructor = 0;
+        $track_record->supervisor = 0;
+        $track_record->question = $task->question;
+        $track_record->answer_type = $task->answer_type;
+        $track_record->answer_points = -1;
+        $track_record->task_duration = $task->duration;
+        $track_record->module = $module;
+        $track_record->task = $task;
+        $track_record->user_training = $user_training;
+        $track_record->id = ($training->id . $module->id . $task->id) * -1;
+
+        $track_record_answers = [];
+        foreach ($task->answers as $answer)
+        {
+            $track_record_answer = new TrackRecordAnswer();
+            $track_record_answer->track_record_id = $track_record->id;
+            $track_record_answer->answer = $answer->answer;
+            $track_record_answer->correct = $answer->correct;
+            $track_record_answer->feedback = $answer->feedback;
+            $track_record_answer->filename = $answer->filename;
+            $track_record_answer->filepath = $answer->filepath;
+            $track_record_answer->id = $track_record->id . $answer->id;
+            $track_record_answers[] = $track_record_answer;
+        }
+        $track_record->answers = $track_record_answers;
+
+        return $track_record;
+    }
+
+
+    public function import(): View{
+        return view('training.import');
+    }
+
+
+    public function importHandle($locale, Request $request): RedirectResponse{
+        $inserted = 0;
+        $failure = 0;
+        $updated = 0;
+        
+        if($request->hasFile('trainings_file')){
+            
+            $input = $request->input();
+            
+            $model = [];
+            $match = [];
+
+            $duration_metric = $input['duration_metric'];
+            $platform = $input['platform'];
+            
+            foreach($input as $field => $value){
+                if(substr($field, -7, 7) === "_exists"){
+                    if($input[substr($field, 0, -7)] !== null){
+                        $model[substr($field, 0, -7)] = strtolower($input[substr($field, 0, -7)]);
+                    }
+                }
+                if(substr($field, 0, 6) === "match_"){
+                    $match[substr($field, 6)] = substr($field, 6);
+                }
+            }
+
+            $data = $this->convertToNamedArray($this->handleFileUpload($request), $model);
+            
+            [$inserted, $failure, $updated] = $this->handleTrainingsArray($data, $model, $match, $duration_metric, $platform);
+            
+        }
+        
+        return redirect()->route('training.import', $locale)->with('success', 
+        'Import completed. '.$inserted.' successfully imported. '.$updated.' successfully updated. '.$failure.' were not imported due to erros');
+    }
+
+
+    private function handleTrainingsArray(Array $data, Array $model, Array $match, int $duration_metric, int $platform): Array {
+        $inserted = 0;
+        $failure = 0;
+        $updated = 0;
+
+        foreach($data as $d){
+            $training_exists = false;
+            
+            $training_data = [];
+            
+            foreach($model as $field => $field_name){
+                if(array_key_exists($field, $d)){
+                    $training_data[$field] = trim($d[$field]);
+                }
+            }
+            
+            $training = null;
+            
+            foreach($match as $m){
+                if(null === $training){
+                    $training = Training::where($m, trim($d[$m]));
+                } else {
+                    $training = $training->where($m, trim($d[$m]));
+                }
+            }
+            
+            if(null !== $training){
+                $training = $training->first();
+            }
+            
+            $training_exists = (null !== $training);
+            // dd($model);
+            if(!$training_exists){
+                if($this->addTraining($training_data, $duration_metric, $platform)) {
+                    $inserted++;
+                } else{
+                    $failure++;
+                }
+            } else {
+                if($this->updateTraining($training, $training_data, $duration_metric, $platform)) {
+                    $updated++;
+                } else{
+                    $failure++;
+                }
+            }
+        }
+        return [$inserted, $failure, $updated];
+    }
+
+
+    private function addTraining(Array $training_data, int $duration_metric, int $platform): bool {
+        
+        $training = new Training();
+
+        $training->is_archived = 0;
+        $training->interforce_training_id = 0;
+        $training->interforce_procedure_id = 0;
+        $training->signer_id = 0;
+        // $training->documents = [];
+        $training->documents = serialize([]);
+        $training->creator_id = Auth::user()->id;
+
+        $training->company_id = Auth::user()->company_id;
+
+        $training->name = trim($training_data['name']);
+        $training->prefix = trim($training_data['prefix']);
+        $training->setPlatformCategory($platform);
+
+        if ($training->platform_id == 1 && ($training->category_id == 1 || $training->category_id == 2)) {
+            $training->setTheory(1);
+            $training->setPractice(0);
+        } else {
+            if(array_key_exists('requires_theory', $training_data)){
+                $training->setTheory($training_data['requires_theory']);
+            }
+            
+            if(array_key_exists('requires_practice', $training_data)){
+                $training->setPractice($training_data['requires_practice']);
+            }
+        }
+
+        $training->details = trim(str_replace(array("\n","\r"), '', $training_data['details']));
+
+        if(array_key_exists('needs_exam_th', $training_data)){
+            $training->setTheoryExam($training_data['needs_exam_th']);
+        }
+
+        if(array_key_exists('needs_exam_pr', $training_data)){
+            $training->setPracticeExam($training_data['needs_exam_pr']);
+        }
+
+        if(array_key_exists('result', $training_data)){
+            $training->setResult($training_data['result']);
+        } else {
+            $training->setResult(1);
+        }
+
+        if(array_key_exists('duration_th', $training_data)){
+            $training->setTheoryDuration($training_data['duration_th'], $duration_metric);
+        }
+
+        if(array_key_exists('duration_pr', $training_data)){
+            $training->setPracticeDuration($training_data['duration_pr'], $duration_metric);
+        }
+
+        if(array_key_exists('task_video_restrict_fstforward', $training_data)){
+            $training->setRestrictFF($training_data['task_video_restrict_fstforward']);
+        }
+
+        if(array_key_exists('randomize', $training_data)){
+            $training->setRandomize($training_data['randomize']);
+        }
+
+        if(array_key_exists('disable', $training_data)){
+            $training->setDisable($training_data['disable']);
+        }
+
+        if(array_key_exists('self_assign', $training_data)){
+            $training->setSelfAssign($training_data['self_assign']);
+        }
+
+        if(array_key_exists('contractor_assign', $training_data)){
+            $training->setContractorAssign($training_data['contractor_assign']);
+        }
+
+        if(array_key_exists('is_immutable', $training_data)){
+            $training->is_immutable = intval($training_data['is_immutable']);
+        }
+
+        if(array_key_exists('form_id', $training_data)){
+            $training->setForm($training_data['form_id']);
+        }
+
+        if(array_key_exists('survey_id', $training_data)){
+            $training->setSurvey($training_data['survey_id']);
+        }
+
+        if(array_key_exists('cost', $training_data)){
+            $training->cost = floatval($training_data['cost']);
+        }
+
+        if(array_key_exists('max_attendancy', $training_data)){
+            $training->max_attendancy = $training_data['max_attendancy'];
+        }
+
+        if(array_key_exists('refresh', $training_data)){
+            $training->refresh = $training_data['refresh'];
+        }
+
+        if(array_key_exists('threshold', $training_data)){
+            $training->threshold = intval($training_data['threshold']);
+        } else {
+            $training->threshold = 80;
+        }
+
+        if(array_key_exists('department_id', $training_data)){
+            $training->setField(Department::class, 'department_id', $training_data['department_id']);
+        }
+
+        if(array_key_exists('subdepartment_id', $training_data)){
+            $training->setField(Subdepartment::class, 'subdepartment_id', $training_data['subdepartment_id']);
+        }
+
+        if(array_key_exists('location_id', $training_data)){
+            $training->setField(Location::class, 'location_id', $training_data['location_id']);
+        }
+
+        if(array_key_exists('equipement_id', $training_data)){
+            $training->setField(Equipement::class, 'equipement_id', $training_data['equipement_id']);
+        }
+
+
+        if(array_key_exists('training_level_id', $training_data)){
+            $training->setField(TrainingLevel::class, 'training_level_id', $training_data['training_level_id']);
+        }
+
+        
+        if(!$training->save()) return false;
+        
+        return true;
+    }
+
+    private function updateTraining(Training $training, Array $training_data, int $duration_metric, int $platform): bool {
+        
+
+        $training->name = $training_data['name'];
+        $training->prefix = $training_data['prefix'];
+
+
+        $training->details = trim(str_replace(array("\n","\r"), '', $training_data['details']));
+
+        if(array_key_exists('needs_exam_th', $training_data)){
+            $training->setTheoryExam($training_data['needs_exam_th']);
+        }
+
+        if(array_key_exists('needs_exam_pr', $training_data)){
+            $training->setPracticeExam($training_data['needs_exam_pr']);
+        }
+
+        if(array_key_exists('result', $training_data)){
+            $training->setResult($training_data['result']);
+        } else {
+            $training->setResult(1);
+        }
+
+        if(array_key_exists('duration_th', $training_data)){
+            $training->setTheoryDuration($training_data['duration_th'], $duration_metric);
+        }
+
+        if(array_key_exists('duration_pr', $training_data)){
+            $training->setPracticeDuration($training_data['duration_pr'], $duration_metric);
+        }
+
+        if(array_key_exists('task_video_restrict_fstforward', $training_data)){
+            $training->setRestrictFF($training_data['task_video_restrict_fstforward']);
+        }
+
+        if(array_key_exists('randomize', $training_data)){
+            $training->setRandomize($training_data['randomize']);
+        }
+
+        if(array_key_exists('disable', $training_data)){
+            $training->setDisable($training_data['disable']);
+        }
+
+        if(array_key_exists('self_assign', $training_data)){
+            $training->setSelfAssign($training_data['self_assign']);
+        }
+
+        if(array_key_exists('contractor_assign', $training_data)){
+            $training->setContractorAssign($training_data['contractor_assign']);
+        }
+
+        if(array_key_exists('is_immutable', $training_data)){
+            $training->is_immutable = intval($training_data['is_immutable']);
+        }
+
+        if(array_key_exists('form_id', $training_data)){
+            $training->setForm($training_data['form_id']);
+        }
+
+        if(array_key_exists('survey_id', $training_data)){
+            $training->setSurvey($training_data['survey_id']);
+        }
+
+        if(array_key_exists('following_training_id', $training_data)){
+            $training->setFollowingTraining($training_data['following_training_id']);
+        }
+
+        if(array_key_exists('cost', $training_data)){
+            $training->cost = floatval($training_data['cost']);
+        }
+
+        if(array_key_exists('max_attendancy', $training_data)){
+            $training->max_attendancy = $training_data['max_attendancy'];
+        }
+
+        if(array_key_exists('refresh', $training_data)){
+            $training->refresh = $training_data['refresh'];
+        }
+
+        if(array_key_exists('threshold', $training_data)){
+            $training->threshold = intval($training_data['threshold']);
+        }
+
+        if(array_key_exists('department_id', $training_data)){
+            $training->setField(Department::class, 'department_id', $training_data['department_id']);
+        }
+
+        if(array_key_exists('subdepartment_id', $training_data)){
+            $training->setField(Subdepartment::class, 'subdepartment_id', $training_data['subdepartment_id']);
+        }
+
+        if(array_key_exists('location_id', $training_data)){
+            $training->setField(Location::class, 'location_id', $training_data['location_id']);
+        }
+
+        if(array_key_exists('equipement_id', $training_data)){
+            $training->setField(Equipement::class, 'equipement_id', $training_data['equipement_id']);
+        }
+
+        if(array_key_exists('training_level_id', $training_data)){
+            $training->setField(TrainingLevel::class, 'training_level_id', $training_data['training_level_id']);
+        }
+
+        if(!$training->save()) return false;
+        
+        // Mettre à jour tous les modules associés à ce training si is_immutable a changé
+        if(array_key_exists('is_immutable', $training_data)){
+            $modules = Module::whereIn('id', function($query) use ($training) {
+                $query->select('module_id')
+                      ->from('training_modules')
+                      ->where('training_id', $training->id);
+            })->get();
+            
+            foreach($modules as $module) {
+                $module->is_immutable = $training->is_immutable;
+                $module->save();
+            }
+        }
+        
+        return true;
+    }
+
+
+
+    private function handleFileUpload(Request $request) : Array{
+        $sheet_name = $request->input('worksheet');
+        $extension =  $request->file('trainings_file')->clientExtension();
+        $path = $request->file('trainings_file')->store('documents', 'public');
+        $filePath = Storage::path("public/" . $path);
+
+        if($extension == 'xlsx'){
+            $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xlsx();
+        } elseif($extension == 'xls'){
+            $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xls();
+        }
+
+        $reader->setReadDataOnly(true);
+        $reader->setLoadSheetsOnly([$sheet_name]);
+        $datasheet = $reader->load($filePath);
+        $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
+        $data = $sheet->toArray();
+
+        Storage::delete("public/" . $path);
+
+        return $data;
+    }
+
+
+    private function convertToNamedArray(Array $data, $model): Array {
+        $index = null;
+        $keys = array_shift($data);
+        $keys = array_map('strtolower', $keys);
+
+        $new_keys = [];
+        foreach($keys as $k){
+            // if($k === "") continue;
+            $new_keys[] = array_search($k, $model);
+        }
+        
+        //to declare new set of array
+        $named = [];
+        // to loop the remaining array 
+        foreach($data as $ln => $vals) {
+            $vals = array_map('trim', $vals);
+            $key = !is_null($index) ? $vals[$index] : $ln;
+            $named[strtolower($key)] = array_combine($new_keys, $vals);
+        }
+                
+        return $named;
+    }
+
+}

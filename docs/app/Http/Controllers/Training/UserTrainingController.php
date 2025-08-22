@@ -1,0 +1,3813 @@
+<?php
+
+namespace App\Http\Controllers\Training;
+
+use App\Http\Controllers\AppController;
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\User\TrackRecordController;
+use App\Jobs\FriendlyReminderEmailJob;
+use App\Jobs\FriendlyReminderToCompleteMailJob;
+use App\Jobs\GroupTrainingEmailJob;
+use App\Jobs\SendEmailJob;
+use App\Jobs\TrainingEmailJob;
+use App\Mail\AssignTrainingEmail;
+use App\Mail\FriendlyReminderMail;
+use App\Mail\ReAssignTrainingEmail;
+use App\Models\Activity;
+use App\Models\AssignedTraining;
+use App\Models\Category;
+use App\Models\Department;
+use App\Models\EmployeCategory;
+use App\Models\Employer;
+use App\Models\JobTrainingGroup;
+use App\Models\TrackRecord;
+use App\Models\TrackRecordAnswer;
+use App\Models\Trainer;
+use App\Models\Training;
+use App\Models\TrainingGroup;
+use App\Models\User;
+use App\Models\UserTraining;
+use App\Models\UserTrainingModule;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use App\Models\Instructor;
+use App\Models\Supervisor;
+use App\Models\LiveReading;
+use App\Models\Location;
+use App\Models\Section;
+use App\Models\Subdepartment;
+use App\Models\Team;
+use App\Models\TrainingCategory;
+use App\Models\TrainingModule;
+use App\Models\Work;
+use App\Models\PlaceOfBirth;
+use App\Models\Langs;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Session;
+use Symfony\Component\Mailer\Test\Constraint\EmailIsQueued;
+use App\Models\Group;
+use App\Services\LogService;
+use Illuminate\Support\Facades\Auth;
+use App\Models\UserTrainingQueue;
+
+class UserTrainingController extends Controller
+{
+    /**
+     * create
+     */
+    public function create(Request $request)
+    {
+        $data = array();
+
+        $user_id = $request->user_id;
+        $category_id = $request->category_id;
+        $platform_id = $request->platform_id;
+        $platform_id = $platform_id ?? ($category_id == 1 ? 1: false);
+        $user = User::find($user_id);
+        $category = Category::find($category_id);
+        if ($user && $category)
+        {
+            $contractor_assign = [0, 1];
+            if ($this->user->role_user->role->id == 6)
+            {
+                $contractor_assign = [1];
+            }
+            $this->check_company($user);
+            $data["user"] = $user;
+            $data["category"] = $category;
+            $trainings = Training::select('training.*')
+                            ->leftJoin('user_training', function ($join) use ($user_id) {
+                                $join->on('user_training.training_id', '=', 'training.id')
+                                     ->where('user_training.user_id', '=', $user_id);
+                            })
+                            ->whereNull('user_training.id')
+                            ->where('training.category_id', $category->id)
+                            ->where('training.company_id', $this->company->id)
+                            ->where('training.active', 1)
+                            ->where('training.paid', 0)
+                            // ->where('training.disable', 0)
+                            ->where('training.platform_id', ($platform_id ? '=' : '!='), ($platform_id ? : -1))
+                            ->whereIn('training.contractor_assign', $contractor_assign)
+                            ->orderBy('training.name', 'ASC')
+                            ->get();
+            $data["trainings"] = $trainings;
+        }
+        else
+        {
+            $this->not_found();
+        }
+        return view('training.user-training.create', $data);
+    }
+
+    /**
+     * create_group
+     */
+    public function create_group(Request $request)
+    {
+        $data = array();
+
+        $user_id = $request->user_id;
+        $category_id = $request->category_id;
+
+        $user = User::find($user_id);
+        $category = Category::find($category_id);
+        if ($user && $category)
+        {
+            $this->check_company($user);
+            $data["user"] = $user;
+            $data["category"] = $category;
+            $training_groups = TrainingGroup::where('company_id', $this->company->id)
+                            ->orderBy('name', 'ASC')
+                            ->get();
+            $data["type_list"] = $training_groups;
+            $data["create_title"] = "assign_training_group_to_user";
+            $data["create_add_title"] = "add_training_group";
+            $data["create_select_title"] = "training_group";
+            $data["type"] = "training_group";
+        }
+        else
+        {
+            $this->not_found();
+        }
+        return view('training.user-training.create-other', $data);
+    }
+
+    /**
+     * create_job_itinerary
+     */
+    public function create_job_itinerary(Request $request)
+    {
+        $data = array();
+
+        $user_id = $request->user_id;
+        $category_id = $request->category_id;
+
+        $user = User::find($user_id);
+        $category = Category::find($category_id);
+        if ($user && $category)
+        {
+            $this->check_company($user);
+            $data["user"] = $user;
+            $data["category"] = $category;
+            $job_itineraries = JobTrainingGroup::where('company_id', $this->company->id)
+                            ->orderBy('name', 'ASC')
+                            ->get();
+            $data["type_list"] = $job_itineraries;
+            $data["create_title"] = "assign_job_itinerary_to_user";
+            $data["create_add_title"] = "add_job_itinerary";
+            $data["create_select_title"] = "job_itinerary";
+            $data["type"] = "job_itinerary";
+        }
+        else
+        {
+            $this->not_found();
+        }
+        return view('training.user-training.create-other', $data);
+    }
+
+    /**
+     * create_department
+     */
+    public function create_department(Request $request)
+    {
+        $data = array();
+
+        $user_id = $request->user_id;
+        $category_id = $request->category_id;
+
+        $user = User::find($user_id);
+        $category = Category::find($category_id);
+        if ($user && $category)
+        {
+            $this->check_company($user);
+            $data["user"] = $user;
+            $data["category"] = $category;
+            $departments = Department::where('company_id', $this->company->id)
+                            ->orderBy('name', 'ASC')
+                            ->get();
+            $data["type_list"] = $departments;
+            $data["create_title"] = "assign_department_trainings_to_user";
+            $data["create_add_title"] = "add_department_trainings";
+            $data["create_select_title"] = "department";
+            $data["type"] = "department";
+        }
+        else
+        {
+            $this->not_found();
+        }
+        return view('training.user-training.create-other', $data);
+    }
+
+    /**
+     * create_department_group - Assigner des formations en groupe aux utilisateurs d'un département
+     */
+    public function create_department_group(Request $request)
+    {
+        $data = array();
+
+        $department_id = $request->department_id;
+        $category_id = $request->category_id;
+
+        $department = Department::find($department_id);
+        $category = Category::find($category_id);
+
+        if ($department && $category)
+        {
+            // Vérifier que le département appartient à la compagnie
+            if ($department->company_id && $department->company_id != $this->company->id) {
+                $this->not_found();
+            }
+
+            // Récupérer tous les utilisateurs du département
+            $users = User::where('company_id', $this->company->id)
+                ->where('department_id', $department_id)
+                ->whereIn('status', [1, 2, 3])
+                ->orderBy('fname', 'ASC')
+                ->orderBy('lname', 'ASC')
+                ->get();
+
+            // Récupérer les formations disponibles pour cette catégorie
+            $trainings = Training::select('training.*')
+                ->where('training.category_id', $category->id)
+                ->where('training.company_id', $this->company->id)
+                ->where('training.active', 1)
+                ->where('training.paid', 0)
+                // ->where('training.disable', 0)
+                ->orderBy('training.name', 'ASC')
+                ->get();
+
+            $data["department"] = $department;
+            $data["category"] = $category;
+            $data["users"] = $users;
+            $data["trainings"] = $trainings;
+            $data["user_count"] = $users->count();
+        }
+        else
+        {
+            $this->not_found();
+        }
+        return view('training.user-training.create-department-group', $data);
+    }
+
+    /**
+     * store
+     */
+    public function store(Request $request, $locale)
+    {
+
+        $validation = [
+            'start_date' => 'required'
+        ];
+        $request->validate($validation);
+
+        $user_id = $request->user_id;
+        $training_id = $request->training_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+
+        $user = User::find($user_id);
+        if ($user)
+        {
+            $this->check_company($user);
+
+            $trainings = Training::whereIn('id', $training_id)->get();
+
+            $trainer = Trainer::where('company_id', $this->company->id)
+                            ->where('user_id', $user->id)
+                            ->first();
+            $survey = Training::where('company_id', $this->company->id)
+                            ->where('category_id', 5)
+                            ->where('active', 1)
+                            ->first();
+
+            $user_training_ids = [];
+            foreach ($trainings as $training)
+            {
+                list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer);
+
+                if ($survey)
+                {
+                    /*
+                    list($user_survey, $assigned_survey) = $this->store_template($survey, $user, $start_date, $end_date, $trainer);
+                    $user_training->survey_id = $user_survey->id;
+                    $user_training->save();
+                    $assigned_training->survey_id = $user_survey->id;
+                    $assigned_training->save();
+                    */
+                }
+                $user_training_ids[] = $user_training->id;
+
+                LogService::logTrainingAssignment($user, $training);
+
+                // send email to user for new training assignation on queue
+                dispatch(new TrainingEmailJob('new_training', $user, $training, null));
+            }
+        }
+        else
+        {
+            $this->not_found();
+        }
+        if($trainings[0]->category_id == 3){
+            return redirect()->route('user-training.trainee', [$locale, $user_training_ids[0]])->with('success', __('message.successfully_registered'));
+        }
+        return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * store_other
+     */
+    public function store_other(Request $request, $locale)
+    {
+        $validation = [
+            'start_date' => 'required'
+        ];
+        $request->validate($validation);
+
+        $type = $request->type;
+        $user_id = $request->user_id;
+        $line_id = $request->line_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+
+        $user = User::find($user_id);
+        if ($user)
+        {
+            $this->check_company($user);
+
+            $trainings = [];
+            $data_user_training = [];
+            if ($type == 'training_group')
+            {
+                $training_group = TrainingGroup::find($line_id);
+                $trainings = $training_group->trainings;
+                $data_user_training['training_group_id'] = $training_group->id;
+
+            }
+            if ($type == 'job_itinerary')
+            {
+                $job_itinerary = JobTrainingGroup::find($line_id);
+                $trainings = $job_itinerary->trainings;
+                $data_user_training['job_training_group_id'] = $job_itinerary->id;
+            }
+            if ($type == 'department')
+            {
+                $department = Department::find($line_id);
+                $trainings = $department->trainings;
+            }
+
+            $trainer = Trainer::where('company_id', $this->company->id)
+                            ->where('user_id', $user->id)
+                            ->first();
+
+            $contractor_assign = [0, 1];
+            if ($this->user->role_user->role->id == 6)
+            {
+                $contractor_assign = [1];
+            }
+            $survey = Training::where('company_id', $this->company->id)
+                            ->where('category_id', 5)
+                            ->where('active', 1)
+                            ->whereIn('contractor_assign', $contractor_assign)
+                            ->first();
+            foreach ($trainings as $training)
+            {
+                list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training);
+                if ($survey)
+                {
+                    list($user_survey, $assigned_survey) = $this->store_template($survey, $user, $start_date, $end_date, $trainer);
+                    $user_training->survey_id = $user_survey->id;
+                    $user_training->save();
+                    $assigned_training->survey_id = $user_survey->id;
+                    $assigned_training->save();
+                }
+            }
+
+            LogService::logTrainingAssignmentGroup($user, $trainings);
+
+            dispatch(new GroupTrainingEmailJob('new_training', $user, $type));
+        }
+        else
+        {
+            $this->not_found();
+        }
+        return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * store_department_group - Assigner des formations en groupe aux utilisateurs d'un département
+     */
+    public function store_department_group(Request $request, $locale)
+    {
+        $validation = [
+            'start_date' => 'required',
+            'department_id' => 'required',
+            'category_id' => 'required',
+            'training_id' => 'required|array'
+        ];
+        $request->validate($validation);
+
+        $department_id = $request->department_id;
+        $category_id = $request->category_id;
+        $training_ids = $request->training_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+
+        $department = Department::find($department_id);
+        $category = Category::find($category_id);
+
+        if (!$department || !$category) {
+            return redirect()->back()->with('error', __('app.invalid_department_or_category'));
+        }
+
+        // Vérifier que le département appartient à la compagnie
+        if ($department->company_id && $department->company_id != $this->company->id) {
+            return redirect()->back()->with('error', __('app.unauthorized_department'));
+        }
+
+        // Récupérer tous les utilisateurs du département
+        $users = User::where('company_id', $this->company->id)
+            ->where('department_id', $department_id)
+            ->whereIn('status', [1, 2, 3])
+            ->get();
+
+        if ($users->isEmpty()) {
+            return redirect()->back()->with('error', __('app.no_users_in_department'));
+        }
+
+        // Récupérer les formations sélectionnées
+        $trainings = Training::whereIn('id', $training_ids)
+            ->where('category_id', $category_id)
+            ->where('company_id', $this->company->id)
+            ->where('active', 1)
+            // ->where('disable', 0)
+            ->get();
+
+        if ($trainings->isEmpty()) {
+            return redirect()->back()->with('error', __('app.no_valid_trainings'));
+        }
+
+        // Récupérer le survey si nécessaire
+        $survey = Training::where('company_id', $this->company->id)
+            ->where('category_id', 5)
+            ->where('active', 1)
+            ->first();
+
+        $assigned_count = 0;
+        $skipped_count = 0;
+
+        foreach ($users as $user) {
+            foreach ($trainings as $training) {
+                // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
+                $existing_assignment = UserTraining::where('user_id', $user->id)
+                    ->where('training_id', $training->id)
+                    ->where('attestation', '!=', 1)
+                    ->where('certification', '!=', 1)
+                    ->first();
+
+                if (!$existing_assignment) {
+                    // Récupérer le trainer pour cet utilisateur
+                    $trainer = Trainer::where('company_id', $this->company->id)
+                        ->where('user_id', $user->id)
+                        ->first();
+
+                    // Assigner la formation
+                    list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer);
+
+                    // Assigner le survey si nécessaire
+                    if ($survey) {
+                        list($user_survey, $assigned_survey) = $this->store_template($survey, $user, $start_date, $end_date, $trainer);
+                        $user_training->survey_id = $user_survey->id;
+                        $user_training->save();
+                        $assigned_training->survey_id = $user_survey->id;
+                        $assigned_training->save();
+                    }
+
+                    $assigned_count++;
+
+                    // Envoyer l'email de notification
+                    dispatch(new TrainingEmailJob('new_training', $user, $training, null));
+                } else {
+                    $skipped_count++;
+                }
+            }
+        }
+
+        // Envoyer l'email de groupe
+        dispatch(new GroupTrainingEmailJob('new_training', $users->first(), 'department'));
+
+        $message = __('app.trainings_assigned_to_department', [
+            'assigned' => $assigned_count,
+            'skipped' => $skipped_count,
+            'department' => $department->name
+        ]);
+
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
+    }
+
+    /**
+     * store_template
+     */
+    public function store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training = [], $user_training = false)
+    {
+        $company_id = isset($this->company->id) ? $this->company->id : $training->company_id;
+        if (!$trainer)
+        {
+            $trainer = Trainer::where('company_id', $company_id)
+                            ->where('lname', $training->platform->type)
+                            ->first();
+        }
+        $trainer_id = $trainer ? $trainer->id : 0;
+
+        try
+        {
+            DB::beginTransaction();
+
+            if (!$user_training)
+            {
+                $user_training = new UserTraining();
+                $user_training->cat_name = $training->category->cat_name;
+                $user_training->cat_num = $training->category->cat_num;
+                $user_training->category_id = $training->category->id;
+                $user_training->training_id = $training->id;
+                $user_training->name = $training->name;
+                $user_training->user_id = $user->id;
+                $user_training->fname = $user->fname;
+                $user_training->lname = $user->lname;
+                $user_training->platform_id = $training->platform->id;
+                $user_training->activate_on = $start_date;
+                if ($end_date) $user_training->due_date = $end_date;
+                $user_training->company_id = $company_id;
+                $user_training->survey_id = 0;
+                if (isset($data_user_training['training_group_id'])) {
+                    $user_training->training_group_id = $data_user_training['training_group_id'];
+                }
+                if (isset($data_user_training['job_training_group_id'])) {
+                    $user_training->job_training_group_id = $data_user_training['job_training_group_id'];
+                }
+                $user_training->save();
+
+                foreach ($training->modules as $module)
+                {
+                    $user_training_module = new UserTrainingModule();
+                    $user_training_module->user_training_id = $user_training->id;
+                    $user_training_module->module_id = $module->id;
+                    $user_training_module->type = $module->type;
+                    $user_training_module->score = -1;
+                    $user_training_module->save();
+
+                    foreach ($module->tasks as $task)
+                    {
+                        TrackRecordController::create_track_record($user_training, $module, $task);
+                    }
+                }
+            }
+
+            $assigned_training = new AssignedTraining();
+            $assigned_training->platform_id = $training->platform->id;
+            $assigned_training->category_id = $training->category->id;
+            $assigned_training->training_id = $training->id;
+            $assigned_training->user_id = $user->id;
+            $assigned_training->trainer_id = $trainer_id;
+            $assigned_training->start_date = $start_date;
+            if ($end_date) $assigned_training->due_date = $end_date;
+            $assigned_training->status = 'In Progress';
+            $assigned_training->training_passed = 0;
+            $assigned_training->user_training_id = $user_training->id;
+            if (isset($data_user_training['training_group_id'])) {
+                $assigned_training->training_group_id = $data_user_training['training_group_id'];
+            }
+            if (isset($data_user_training['job_training_group_id'])) {
+                $assigned_training->job_training_group_id = $data_user_training['job_training_group_id'];
+            }
+            $assigned_training->company_id = $company_id;
+            $assigned_training->survey_id = 0;
+            $assigned_training->comments = '';
+            $assigned_training->save();
+
+            $activity = new Activity();
+            $activity->assigned_training_id = $assigned_training->id;
+            $activity->date = $start_date;
+            $activity->type = 'Theory';
+            $activity->trainer_id = $assigned_training->trainer_id;
+            $activity->duration = 0;
+            $activity->status = 'Not Completed';
+            $activity->save();
+
+            DB::commit();
+        }
+        catch (\Exception $e)
+        {
+            DB::rollBack();
+            throw $e;
+        }
+
+        return [$user_training, $assigned_training];
+    }
+
+    /**
+     * view
+     */
+    public function view(Request $request, $locale)
+    {
+        $data = [];
+
+        $id = $request->id;
+        $user_training = UserTraining::find($id);
+
+        if ($user_training)
+        {
+            $this->check_company($user_training);
+
+            $data['user_training'] = $user_training;
+
+            $supervisors = User::select('users.id', 'users.fname', 'users.lname')
+                            ->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id')
+                            ->where('users_roles.role_id', 2)
+                            ->where('users.company_id', $this->company->id)
+                            ->where('users.status', 1)
+                            ->get();
+            $instructors = User::select('users.id', 'users.fname', 'users.lname')
+                            ->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id')
+                            ->where('users_roles.role_id', 3)
+                            ->where('users.company_id', $this->company->id)
+                            ->where('users.status', 1)
+                            ->get();
+            $data['supervisors'] = $supervisors;
+            $data['instructors'] = $instructors;
+
+            $completed_info = AppController::completed_info($user_training);
+            $data['completed_training'] = $completed_info['completed'];
+
+            $track_record_modules = [];
+            foreach ($user_training->track_records as $track_record)
+            {
+                $type_modules[$track_record->module->type][$track_record->module->id] = $track_record->module;
+                $tasks[$track_record->module->id][] = $track_record->task;
+                $track_record_modules[$track_record->module->id][] = $track_record;
+            }
+            $status_modules = [];
+            $completed_tasks = 0;
+            $completed_tasks_list = [];
+            $completed_tasks_list_all = [];
+            $completed_tasks_list_a_i_s = [];
+            $chart_modules_label = [];
+            foreach ($track_record_modules as $module_id => $list_task)
+            {
+                $completed_tasks_list_a_i_s[$module_id]["i"] = 0;
+                $completed_tasks_list_a_i_s[$module_id]["s"] = 0;
+                $completed_tasks_list_a_i_s[$module_id]["a"] = 0;
+
+                $completed_tasks_list[$module_id] = 0;
+                $completed = true;
+                foreach ($list_task as $i => $track_record)
+                {
+                    $chart_modules_label[$module_id] = $track_record->module->name;
+                    if ($i == 0)
+                    {
+                        $timestamp = $track_record->last_stop;
+                    }
+                    if ($user_training->training->category->id == 2)
+                    {
+                        if ($track_record->trainee == 0)
+                        {
+                            $completed = false;
+                            $completed_tasks_list_all[$module_id][$track_record->task_id] = false;
+                        }
+                        else
+                        {
+                            $completed_tasks++;
+                            $completed_tasks_list[$module_id]++;
+                            $completed_tasks_list_all[$module_id][$track_record->task_id] = $track_record->last_stop ? date("Y-m-d", $track_record->last_stop) : false;
+                        }
+                    }
+                    else
+                    {
+                        if ($track_record->answer_points == -1)
+                        {
+                            $completed = false;
+                            $completed_tasks_list_all[$module_id][$track_record->task_id] = false;
+                        }
+                        else
+                        {
+                            $completed_tasks++;
+                            $completed_tasks_list[$module_id]++;
+                            $completed_tasks_list_all[$module_id][$track_record->task_id] = $track_record->last_stop ? date("Y-m-d", $track_record->last_stop) : false;
+                        }
+                    }
+                    if ($completed_tasks_list_all[$module_id][$track_record->task_id])
+                    {
+                        if ($track_record->instructor)
+                        {
+                            $completed_tasks_list_a_i_s[$module_id]["i"]++;
+                        }
+                        else if ($track_record->supervisor)
+                        {
+                            $completed_tasks_list_a_i_s[$module_id]["s"]++;
+                        }
+                        else
+                        {
+                            $completed_tasks_list_a_i_s[$module_id]["a"]++;
+                        }
+                    }
+                }
+                $status_modules[$module_id]['completed'] = $completed;
+                $status_modules[$module_id]['date'] = $completed && $timestamp ? date("Y-m-d", $timestamp) : null;
+            }
+            $data['status_modules'] = $status_modules;
+            $data['track_record_modules'] = $track_record_modules;
+            $data['completed_tasks_list'] = $completed_tasks_list;
+            $data['completed_tasks_list_a_i_s'] = $completed_tasks_list_a_i_s;
+            $data['completed_tasks_list_all'] = $completed_tasks_list_all;
+            $tasks_total = count($user_training->track_records);
+            $tasks_status = [$tasks_total, $completed_tasks, $tasks_total - $completed_tasks];
+            $data['tasks_status'] = $tasks_status;
+            $data['chart_modules_label'] = $chart_modules_label;
+            $chart_modules_data = [
+                ["type" => "column", "name" => __('app.trainee_read'), "data" => []],
+                ["type" => "column", "name" => __('app.trainee_in_progress'), "data" => []],
+                ["type" => "column", "name" => __('app.trainee_mastered'), "data" => []],
+                ["type" => "column", "name" => __('app.instructor'), "data" => []],
+                ["type" => "column", "name" => __('app.supervisor'), "data" => []]
+            ];
+
+            $i = 0;
+            foreach ($chart_modules_label as $module_id => $module_label)
+            {
+                $a_i_s = $completed_tasks_list_a_i_s[$module_id] ?? [];
+                $chart_modules_data[0]['data'][$i] = $a_i_s["a"] ?? 0;
+                $chart_modules_data[1]['data'][$i] = $a_i_s["a"] ?? 0;
+                $chart_modules_data[2]['data'][$i] = $a_i_s["a"] ?? 0;
+                $chart_modules_data[3]['data'][$i] = $a_i_s["i"] ?? 0;
+                $chart_modules_data[4]['data'][$i] = $a_i_s["s"] ?? 0;
+
+                $total = 0;
+                for ($j = 0;$j < 5; $j++)
+                {
+                    $total += $chart_modules_data[$j]['data'][$i];
+                }
+
+                if ($total > 0)
+                {
+                    for ($j = 0;$j < 5; $j++)
+                    {
+                        $chart_modules_data[$j]['data'][$i] = round($chart_modules_data[$j]['data'][$i] / $total ,0);
+                    }
+                }
+                $i++;
+            }
+
+            $chart_modules_data = json_encode($chart_modules_data);
+            $chart_modules_data = str_replace('"type"', 'type', $chart_modules_data);
+            $chart_modules_data = str_replace('"name"', 'name', $chart_modules_data);
+            $chart_modules_data = str_replace('"data"', 'data', $chart_modules_data);
+            $chart_modules_data = str_replace('"step"', 'step', $chart_modules_data);
+            $data['chart_modules_data'] = $chart_modules_data;
+
+            $documents = [];
+
+            $training_documents = $this->unserialize($user_training->training->documents);
+            $data['training_documents'] = $training_documents;
+            $documents = array_merge($documents, $training_documents);
+
+            $user_training_documents = $this->unserialize($user_training->documents);
+            $data['user_training_documents'] = $user_training_documents;
+            $documents = array_merge($documents, $user_training_documents);
+
+            $documents_to_download = [];
+            if ($user_training->attestation && $user_training->attest_date)
+            {
+                $name = '<i class="ti ti-certificate fs-5"></i> ' . __('app.attestation');
+                $documents_to_download[$name] = route('user-training.view-attestation', [$locale, $user_training->id]);
+            }
+            if ($user_training->certification && $user_training->cert_date)
+            {
+                $name = '<i class="ti ti-certificate fs-5"></i> ' . __('app.certification');
+                $documents_to_download[$name] = route('user-training.view-certification', [$locale, $user_training->id]);
+            }
+            if (($user_training->attestation && $user_training->attest_date) || ($user_training->certification && $user_training->cert_date))
+            {
+                $name = '<i class="ti ti-list fs-5"></i> ' . __('app.exam_sheet');
+                $documents_to_download[$name] = route('user-training.view-exam-sheet', [$locale, $user_training->id]);
+            }
+            $data['documents_to_download'] = $documents_to_download;
+            $documents = array_merge($documents, $documents_to_download);
+
+            $documents_added_by_trainer = [];
+            $assigned_trainings = $user_training->assigned_trainings;
+            foreach ($assigned_trainings as $assigned_training)
+            {
+                $assigned_training_documents = $this->unserialize($assigned_training->documents);
+                $documents_added_by_trainer = array_merge($documents_added_by_trainer, $assigned_training_documents);
+            }
+            $data['documents_added_by_trainer'] = $documents_added_by_trainer;
+            $documents = array_merge($documents, $documents_added_by_trainer);
+
+            $activity_documents_added_by_trainer = [];
+            $data['activity_documents_added_by_trainer'] = $activity_documents_added_by_trainer;
+            $documents = array_merge($documents, $activity_documents_added_by_trainer);
+
+            Session::put('downloads', $documents);
+
+            return view('training.user-training.view', $data);
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * destroy
+     */
+    public function destroy(Request $request, $locale)
+    {
+        $id = $request->id;
+        $user_training = UserTraining::find($id);
+
+        if ($user_training)
+        {
+            $this->check_company($user_training);
+
+            $user_id = $user_training->user_id;
+
+            $user_training->delete();
+
+            return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    public function trainee($locale, $id){
+        $model = UserTraining::find($id);
+
+        $trackRecords = TrackRecord::select(['track_record.id','module_id', 'module_name', 'user_training_id', 'task_id', 'task_title', 'trainee', 'trainee_date', 'instructor', 'instructor_date', 'supervisor', 'supervisor_date', 'instructor_id', 'supervisor_id', 'comments', 'comments2', 'comments3', 'user_training.user_id'])
+            ->join('user_training', 'track_record.user_training_id', '=', 'user_training.id')
+            ->where('user_training_id', '=', $id)
+            ->orderBy('module_order', 'ASC')
+            ->orderBy('task_order', 'ASC')
+            ->distinct()
+            ->get();
+
+          // Données pour le graphique général
+          $chartData = [
+            'totalTasks' => $trackRecords->count(),
+            'traineeRead' => $trackRecords->where('trainee', 1)->count(),
+            'traineeInProgress' => $trackRecords->where('trainee', 2)->count(),
+            'traineeMastered' => $trackRecords->where('trainee', 3)->count(),
+            'instructorApproved' => $trackRecords->where('instructor', 1)->count(),
+            'supervisorApproved' => $trackRecords->where('supervisor', 1)->count(),
+        ];
+
+        // Données pour le graphique par module
+        $modules = $trackRecords->groupBy('module_name');
+        $moduleChartData = [];
+        foreach ($modules as $moduleName => $tasks) {
+            $total = $tasks->count() ?: 1;
+            $moduleChartData[] = [
+                'module' => $moduleName,
+                'traineeRead' => round($tasks->where('trainee', 1)->count() / $total * 100, 1),
+                'traineeInProgress' => round($tasks->where('trainee', 2)->count() / $total * 100, 1),
+                'traineeMastered' => round($tasks->where('trainee', 3)->count() / $total * 100, 1),
+                'instructorApproved' => round($tasks->where('instructor', 1)->count() / $total * 100, 1),
+                'supervisorApproved' => round($tasks->where('supervisor', 1)->count() / $total * 100, 1),
+            ];
+        }
+
+        $supervisorList = Supervisor::where('user_training_id', $id)->get();
+        $instructorsList = Instructor::where('user_training_id', $id)->get();
+
+        $isTrainee = false;
+        $isInstructor = false;
+        $isSupervisor = false;
+        foreach($trackRecords as $trackRecord){
+            if($trackRecord->user_id == $this->user->id){
+                $isTrainee = true;
+            }
+
+             // Check if current user is an instructor for this training
+            $instructors = Instructor::where('user_training_id', $trackRecord->user_training_id)
+                ->where('user_id', $this->user->id)
+                ->get();
+
+            $isInstructor = $instructors->contains('user_id', $this->user->id);
+
+            // Check if current user is a supervisor for this training
+            $supervisors = Supervisor::where('user_training_id', $trackRecord->user_training_id)
+                ->where('user_id', $this->user->id)
+                ->get();
+
+            $isSupervisor = $supervisors->contains('user_id', $this->user->id);
+        }
+
+        // //check role
+        $connected_user = $this->user;
+        $isSuper_trainer = false;
+        $isTrainer = false;
+
+        if($connected_user->role_user->role_id == 1){
+            $isSuper_trainer = true;
+        }
+
+
+        if($connected_user->role_user->role_id == 5){
+            $isTrainer = true;
+        }
+
+        if ($model !== null) {
+            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisorList, 'id' => $id, 'instructors' => $instructorsList, 'isSupervisor' => $isSupervisor, 'isInstructor' => $isInstructor, 'isSuper_trainer' => $isSuper_trainer, 'isTrainee' => $isTrainee, 'isTrainer' => $isTrainer, 'chartData' => $chartData, 'moduleChartData' => $moduleChartData]);
+        }
+
+    }
+
+    public function manageTrainee($locale, $id){
+        $model = UserTraining::find($id);
+
+        $trackRecords = TrackRecord::select(['id','module_id', 'module_name', 'user_training_id', 'task_id', 'task_title', 'trainee', 'trainee_date', 'instructor', 'instructor_date', 'supervisor', 'supervisor_date', 'instructor_id', 'supervisor_id', 'comments', 'comments2', 'comments3'])
+            ->where('user_training_id', '=', $id)
+            ->orderBy('module_order', 'ASC')
+            ->orderBy('task_order', 'ASC')
+            ->distinct()
+            ->get();
+
+        $supervisorList = Supervisor::where('user_training_id', $id)->get();
+        $instructorsList = Instructor::where('user_training_id', $id)->get();
+
+         // Données pour le graphique général
+         $chartData = [
+            'totalTasks' => $trackRecords->count(),
+            'traineeRead' => $trackRecords->where('trainee', 1)->count(),
+            'traineeInProgress' => $trackRecords->where('trainee', 2)->count(),
+            'traineeMastered' => $trackRecords->where('trainee', 3)->count(),
+            'instructorApproved' => $trackRecords->where('instructor', 1)->count(),
+            'supervisorApproved' => $trackRecords->where('supervisor', 1)->count(),
+        ];
+
+        // Données pour le graphique par module
+        $modules = $trackRecords->groupBy('module_name');
+        $moduleChartData = [];
+        foreach ($modules as $moduleName => $tasks) {
+            $total = $tasks->count() ?: 1;
+            $moduleChartData[] = [
+                'module' => $moduleName,
+                'traineeRead' => round($tasks->where('trainee', 1)->count() / $total * 100, 1),
+                'traineeInProgress' => round($tasks->where('trainee', 2)->count() / $total * 100, 1),
+                'traineeMastered' => round($tasks->where('trainee', 3)->count() / $total * 100, 1),
+                'instructorApproved' => round($tasks->where('instructor', 1)->count() / $total * 100, 1),
+                'supervisorApproved' => round($tasks->where('supervisor', 1)->count() / $total * 100, 1),
+            ];
+        }
+
+
+        $isTrainee = false;
+        $isInstructor = false;
+        $isSupervisor = false;
+        foreach($trackRecords as $trackRecord){
+            if($trackRecord->user_id == $this->user->id){
+                $isTrainee = true;
+            }
+
+             // Check if current user is an instructor for this training
+            $instructors = Instructor::where('user_training_id', $trackRecord->user_training_id)
+                ->where('user_id', $this->user->id)
+                ->get();
+
+            $isInstructor = $instructors->contains('user_id', $this->user->id);
+
+            // Check if current user is a supervisor for this training
+            $supervisors = Supervisor::where('user_training_id', $trackRecord->user_training_id)
+                ->where('user_id', $this->user->id)
+                ->get();
+
+            $isSupervisor = $supervisors->contains('user_id', $this->user->id);
+        }
+
+        // //check role
+        $connected_user = $this->user;
+        $isSuper_trainer = false;
+        $isTrainer = false;
+
+        if($connected_user->role_user->role_id == 1){
+            $isSuper_trainer = true;
+        }
+
+
+        if($connected_user->role_user->role_id == 5){
+            $isTrainer = true;
+        }
+
+        if ($model !== null) {
+            return view('training.user-training.trainee', [
+                'model' => $model,
+                'trackRecords' => $trackRecords,
+                'supervisors' => $supervisorList,
+                'id' => $id,
+                'instructors' => $instructorsList,
+                'isSupervisor' => $isSupervisor,
+                'isInstructor' => $isInstructor,
+                'isSuper_trainer' => $isSuper_trainer,
+                'isTrainee' => $isTrainee,
+                'isTrainer' => $isTrainer,
+                'chartData' => $chartData,
+                'moduleChartData' => $moduleChartData
+            ]);
+        }
+
+    }
+
+
+    public function liveReading($locale, $training_id, $members)
+    {
+        // Get training and members
+        $training = Training::findOrFail($training_id);
+        $memberIds = explode(',', $members);
+
+
+        // Create user training records for each member
+        $userTrainings = [];
+        foreach ($memberIds as $memberId) {
+            $userTraining = UserTraining::where([
+                'user_id' => $memberId,
+                'training_id' => $training_id
+            ])->first();
+
+            dd($userTraining);
+
+            if ($userTraining) {
+                $userTrainings[] = $userTraining->id;
+            }
+        }
+
+        // Get first module and create track record
+        $firstModule = TrainingModule::where('training_id', $training_id)
+            ->orderBy('order', 'asc')
+            ->first();
+
+        if (!$firstModule) {
+            return redirect()->back()->with('error', 'No modules found for this training');
+        }
+
+        dd($userTrainings);
+
+        $trackRecord = TrackRecord::where([
+            'user_training_id' => $userTrainings[0],
+            'module_id' => $firstModule->id,
+            'task_order' => 1
+        ])->first();
+
+        if (!$trackRecord) {
+            return redirect()->back()->with('error', 'No track records found');
+        }
+
+        // Create live reading history
+        $history = LiveReading::create([
+            'user_training_ids' => json_encode($userTrainings),
+            'started_at' => now(),
+            'completed' => false,
+            'duration' => 0
+        ]);
+
+        // Start timer for first task
+        $trackRecord->last_start = time();
+        $trackRecord->save();
+
+        // Get total tasks for first module
+        $totalTasks = TrackRecord::where([
+            'user_training_id' => $userTrainings[0],
+            'module_id' => $firstModule->id
+        ])->count();
+
+        return view('training.live-reading', [
+            'userTraining' => UserTraining::find($userTrainings[0]),
+            'training' => $training,
+            'trackRecord' => $trackRecord,
+            'totalTasks' => $totalTasks
+        ]);
+    }
+
+    /**
+     * destroy_supervisor
+     */
+    public function destroy_supervisor(Request $request)
+    {
+        $id = $request->id;
+        $supervisor = Supervisor::find($id);
+
+        if ($supervisor)
+        {
+            $supervisor->delete();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * destroy_insructor
+     */
+    public function destroy_instructor(Request $request)
+    {
+        $id = $request->id;
+        $instructor = Instructor::find($id);
+
+        if ($instructor)
+        {
+            $instructor->delete();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * store_supervisor
+     */
+    public function store_supervisor(Request $request)
+    {
+        $user_training_id = $request->input('user_training_id');
+        $supervisor_id = $request->input('supervisor_id');
+        $user_training = UserTraining::find($user_training_id);
+
+        if ($user_training)
+        {
+            $this->check_company($user_training);
+
+            $supervisors = User::whereIn('id', $supervisor_id)->get();
+            foreach ($supervisors as $user)
+            {
+                $supervisor = Supervisor::where('user_training_id', $user_training_id)
+                                        ->where('user_id', $user->id)
+                                        ->first();
+                if (!$supervisor)
+                {
+                    $supervisor = new Supervisor();
+                    $supervisor->user_training_id = $user_training_id;
+                    $supervisor->user_id = $user->id;
+                    $supervisor->prime = 0;
+                    $supervisor->fname = $user->fname;
+                    $supervisor->lname = $user->lname;
+                }
+                else
+                {
+                    $supervisor->fname = $user->fname;
+                    $supervisor->lname = $user->lname;
+                }
+                $supervisor->save();
+            }
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * store_instructor
+     */
+    public function store_instructor(Request $request)
+    {
+        $user_training_id = $request->input('user_training_id');
+        $instructor_id = $request->input('instructor_id');
+        $user_training = UserTraining::find($user_training_id);
+
+        if ($user_training)
+        {
+            $this->check_company($user_training);
+
+            $instructors = User::whereIn('id', $instructor_id)->get();
+            foreach ($instructors as $user)
+            {
+                $instructor = Instructor::where('user_training_id', $user_training_id)
+                                        ->where('user_id', $user->id)
+                                        ->first();
+                if (!$instructor)
+                {
+                    $instructor = new Instructor();
+                    $instructor->user_training_id = $user_training_id;
+                    $instructor->user_id = $user->id;
+                    $instructor->prime = 0;
+                    $instructor->fname = $user->fname;
+                    $instructor->lname = $user->lname;
+                }
+                else
+                {
+                    $instructor->fname = $user->fname;
+                    $instructor->lname = $user->lname;
+                }
+                $instructor->save();
+            }
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * destroy_related
+     */
+    public static function destroy_related($user_training, $assigned_training)
+    {
+        if ($user_training)
+        {
+            foreach ($user_training->user_training_modules as $user_training_module)
+            {
+                $user_training_module->delete();
+            }
+
+            foreach ($user_training->track_records as $track_record)
+            {
+                foreach ($track_record->track_record_answers as $track_record_answer)
+                {
+                    $track_record_answer->delete();
+                }
+                $track_record->delete();
+            }
+
+            foreach ($user_training->supervisors as $supervisor)
+            {
+                $supervisor->delete();
+            }
+
+            foreach ($user_training->instructors as $instructor)
+            {
+                $instructor->delete();
+            }
+
+            if ($assigned_training)
+            {
+                $assigned_training->delete();
+            }
+            else
+            {
+                foreach ($user_training->assigned_trainings as $assigned_training)
+                {
+                    if ($assigned_training)
+                    {
+                        $assigned_training->delete();
+                    }
+                }
+            }
+            $user_training->delete();
+
+            LogService::logUserTrainingDeletion($user_training, Auth::id());
+
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * get
+     */
+    public function get(Request $request)
+    {
+        $id = $request->id ? : 0;
+
+        $user_training = UserTraining::find($id);
+
+        if ($user_training)
+        {
+            $user_training->training = $user_training->training;
+        }
+
+        return $user_training;
+    }
+
+    /**
+     * assign
+     */
+    public function assign(Request $request)
+    {
+        $id = $request->input('id');
+        $assigned_date = $request->input('assigned_date');
+        $due_date = $request->input('due_date');
+
+        $user_training = UserTraining::find($id);
+
+        if ($user_training)
+        {
+            $user_training->assigned_date = $assigned_date;
+            $user_training->due_date = $due_date;
+            $user_training->save();
+        }
+
+        return redirect()->back()->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * reassign
+     */
+    public function reassign(Request $request)
+    {
+        $id = $request->input('id');
+        $assigned_date = $request->input('assigned_date');
+        $due_date = $request->input('due_date');
+
+        $user_training = UserTraining::find($id);
+
+        if ($user_training)
+        {
+            $training = $user_training->training;
+            $user = $user_training->user;
+            $start_date = $assigned_date;
+            $end_date = $due_date;
+            $trainer = Trainer::where('company_id', $this->company->id)->where('user_id', $this->user->id)->first();
+            $data_user_training = [];
+            list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training);
+
+            $user_training->reassigned = 1;
+            $user_training->save();
+
+            dispatch(new TrainingEmailJob('renewal_training', $user_training->user,  $user_training, null));
+        }
+
+        return redirect()->back()->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * enable
+     */
+    public function enable(Request $request)
+    {
+        $id = $request->user_training_id;
+        $user_training = UserTraining::find($id);
+
+        if ($user_training)
+        {
+            $this->check_company($user_training);
+
+            $user_training->active = 1;
+            $user_training->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * disable
+     */
+    public function disable(Request $request)
+    {
+        $id = $request->user_training_id;
+        $user_training = UserTraining::find($id);
+
+        if ($user_training)
+        {
+            $this->check_company($user_training);
+
+            $user_training->active = 0;
+            $user_training->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * add_result
+     */
+    public function add_result(Request $request)
+    {
+        $id = $request->input('id');
+        $date = $request->input('date');
+        $user_training = UserTraining::find($id);
+
+        if ($user_training)
+        {
+            $this->check_company($user_training);
+
+            AppController::save_training($user_training, $user_training->assigned_trainings, $this->user->id, $date);
+            foreach($user_training->track_records as $track_record)
+            {
+                $track_record->answer_points = $track_record->task->id;
+                $track_record->save();
+            }
+
+            foreach ($user_training->user_training_modules as $user_training_module)
+            {
+                $user_training_module->completion_date = date('Y-m-d');
+                $user_training_module->score = 100;
+                $user_training_module->save();
+            }
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * remove_result
+     */
+    public function remove_result(Request $request)
+    {
+        $id = $request->input('id');
+        $user_training = UserTraining::find($id);
+
+        if ($user_training)
+        {
+            $this->check_company($user_training);
+
+            $user_training->attestation = 0;
+            $user_training->attest_date = null;
+            $user_training->certification = 0;
+            $user_training->cert_date = null;
+            $user_training->save();
+
+            if ($user_training->training->result == 1)
+            {
+                LogService::logUserTrainingAttestationDeletion($user_training, Auth::id());
+            }
+            if ($user_training->training->result == 2)
+            {
+                LogService::logUserTrainingCertificationDeletion($user_training, Auth::id());
+            }
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    public function create_reminder()
+    {
+        $trainingCategories = Category::where('code', '!=', 'lockout_sheets')->select('id', 'cat_name', 'new_name')->get();
+
+        
+        $departments = Department::select('id', 'name')
+            ->where('company_id', $this->user->company_id)
+            ->orderBy('name')
+            ->get();
+
+        $subdepartments = Subdepartment::select('id', 'name')
+            ->where('company_id', $this->user->company_id)
+            ->orderBy('name')
+            ->get();
+
+        $employers = Employer::select('id', 'name')
+            ->where('company_id', $this->user->company_id)
+            ->orderBy('name')
+            ->get();
+
+        $jobs = Work::select('id', 'name')
+            ->where('company_id', $this->user->company_id)
+            ->orderBy('name')
+            ->get();
+
+        $locations = Location::select('id', 'name')
+            ->where('company_id', $this->user->company_id)
+            ->orderBy('name')
+            ->get();
+
+        $sections = Section::select('id', 'name')
+            ->where('company_id', $this->user->company_id)
+            ->orderBy('name')
+            ->get();
+
+        $teams = Team::select('id', 'name')
+            ->where('company_id', $this->user->company_id)
+            ->orderBy('name')
+            ->get();
+
+        $employeCategories = EmployeCategory::select('id', 'name')
+            ->where('company_id', $this->user->company_id)
+            ->orderBy('name')
+            ->get();
+
+        return view('training.reminder.create', compact('trainingCategories', 'departments', 'subdepartments', 'jobs', 'locations', 'sections', 'teams', 'employeCategories'));
+    }
+
+    public function store_reminder(Request $request)
+    {
+        $query = $this->getFilteredUsersQuery($request);
+
+        $data = $query->select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.email2')->get();
+
+        foreach($data as $user) {
+            dispatch(new FriendlyReminderToCompleteMailJob($user->id));
+        }
+
+        return redirect()->back()->with('success', __('message.successfully_registered'));
+    }
+
+    public function getFilteredUsers(Request $request)
+    {
+        $query = $this->getFilteredUsersQuery($request);
+
+        $query
+        ->where('attestation', 0)
+        ->orWhere('attestation', null)
+        ->where('certification', 0)
+        ->orWhere('certification', null);
+
+        $count = $query->clone()->count();
+
+        $count_email = $query->clone()
+            ->where(function($q) {
+                $q->where('users.email', '!=', null)
+                  ->where('users.email', '<>', '');
+            })
+            ->orWhere(function($q) {
+                $q->where('users.email2', '!=', null)
+                  ->where('users.email2', '<>', '');
+            })
+            ->count();
+
+        $count_no_email_perso = $query->clone()
+            ->where('users.email',  null)
+            ->where('users.email', '')
+            ->count();
+
+        $count_no_email_pro = $query->clone()
+            ->where('users.email2', null)
+            ->where('users.email2', '')
+            ->count();
+
+        return response()->json([
+            'count' => $count,
+            'count_email' => $count_email,
+            'count_no_email_perso' => $count_no_email_perso,
+            'count_no_email_pro' => $count_no_email_pro
+        ]);
+    }
+
+    private function getFilteredUsersQuery(Request $request)
+    {
+        $query = UserTraining::query()
+            ->join('users', 'user_training.user_id', '=', 'users.id');
+
+        if ($request->training_category_id) {
+            $query->where('category_id', $request->training_category_id);
+        }
+
+        if ($request->training_id) {
+            $query->where('training_id', $request->training_id);
+        }
+
+        if ($request->department_id) {
+            $query->where('users.department_id', $request->department_id);
+        }
+
+        if ($request->subdepartment_id) {
+            $query->where('users.subdepartment_id', $request->subdepartment_id);
+        }
+
+        if ($request->employer_id) {
+            $query->where('users.employer_id', $request->employer_id);
+        }
+
+        if ($request->job_id) {
+            $query->where('job_id', $request->job_id);
+        }
+
+        if ($request->location_id) {
+            $query->where('users.location_id', $request->location_id);
+        }
+
+        if ($request->section_id) {
+            $query->where('users.section_id', $request->section_id);
+        }
+
+        if ($request->employe_category_id) {
+            $query->where('users.employe_category_id', $request->employe_category_id);
+        }
+
+        if ($request->team_id) {
+            $query->where('users.team_id', $request->team_id);
+        }
+
+        return $query;
+    }
+
+    /**
+     * create_user_group - Assigner des formations en groupe aux utilisateurs d'un groupe
+     */
+    public function create_user_group(Request $request)
+    {
+        $data = array();
+
+        $group_id = $request->group_id;
+        $category_id = $request->category_id;
+
+        $group = Group::find($group_id);
+        $category = Category::find($category_id);
+
+        if ($group && $category)
+        {
+            // Vérifier que le groupe appartient à la compagnie
+            if ($group->company_id && $group->company_id != $this->company->id) {
+                $this->not_found();
+            }
+
+            // Récupérer tous les utilisateurs du groupe
+            $users = $group->users()
+                ->where('company_id', $this->company->id)
+                ->whereIn('status', [1, 2, 3])
+                ->orderBy('fname', 'ASC')
+                ->orderBy('lname', 'ASC')
+                ->get();
+
+            // Récupérer les formations disponibles pour cette catégorie
+            $trainings = Training::select('training.*')
+                ->where('training.category_id', $category->id)
+                ->where('training.company_id', $this->company->id)
+                ->where('training.active', 1)
+                ->where('training.paid', 0)
+                // ->where('training.disable', 0)
+                ->orderBy('training.name', 'ASC')
+                ->get();
+
+            $data["group"] = $group;
+            $data["category"] = $category;
+            $data["users"] = $users;
+            $data["trainings"] = $trainings;
+            $data["user_count"] = $users->count();
+        }
+        else
+        {
+            $this->not_found();
+        }
+        return view('training.user-training.create-user-group', $data);
+    }
+
+    /**
+     * solo training for user_group , ok
+     */
+    public function store_user_group(Request $request, $locale)
+    {
+        $validation = [
+            'start_date' => 'required',
+            'group_id' => 'required',
+            'category_id' => 'required',
+            'training_id' => 'required|array'
+        ];
+        $request->validate($validation);
+
+        $group_id = $request->group_id;
+        $category_id = $request->category_id;
+        $training_ids = $request->training_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+
+        $group = Group::find($group_id);
+        $category = Category::find($category_id);
+
+        if (!$group || !$category) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.invalid_group_or_category'));
+        }
+
+        // Vérifier que le groupe appartient à la compagnie
+        if ($group->company_id && $group->company_id != $this->company->id) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.unauthorized_access'));
+        }
+
+        // Récupérer tous les utilisateurs du groupe
+        $users = $group->users()
+            ->where('company_id', $this->company->id)
+            ->whereIn('status', [1, 2, 3])
+            ->get();
+
+        if ($users->isEmpty()) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_users_in_group'));
+        }
+
+        // Récupérer les formations sélectionnées
+        $trainings = Training::whereIn('id', $training_ids)
+            ->where('category_id', $category->id)
+            ->where('company_id', $this->company->id)
+            ->where('active', 1)
+            // ->where('disable', 0)
+            ->get();
+
+        if ($trainings->isEmpty()) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_valid_trainings_selected'));
+        }
+
+        $success_count = 0;
+        $error_count = 0;
+
+        foreach ($users as $user) {
+            foreach ($trainings as $training) {
+                // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
+                $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
+                    ->where('training_id', $training->id)
+                    ->where('priority', 2)
+                    ->where('completed', 0)
+                    ->first();
+
+                if ($existing_assignment) {
+                    $error_count++;
+                    continue;
+                }
+
+                $queue = new UserTrainingQueue();
+                $queue->user_id = $user->id;
+                $queue->category_id = $training->category_id;
+                $queue->training_id = $training->id;
+                $queue->date_start = $start_date;
+                $queue->date_due = $end_date;
+                $queue->training_group_id = 0;
+                $queue->job_training_group_id = 0;
+                $queue->company_id = $this->company->id;
+                $queue->priority = 2;
+                $queue->completed = 0;
+                $queue->save();
+
+                $success_count++;
+            }
+        }
+
+        // Logger l'affectation de formations au groupe
+        if ($success_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+        }
+
+        $message = __('app.trainings_queued_message_info', [
+            'assigned' => $success_count,
+            'skipped' => $error_count,
+            'group' => $group->name
+        ]);
+
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
+    }
+
+    /**
+     * create_employer_group - Assigner des formations en groupe aux utilisateurs d'un employeur
+     */
+    public function create_employer_group(Request $request)
+    {
+        $data = array();
+
+        $employer_id = $request->employer_id;
+        $category_id = $request->category_id;
+
+        $employer = Employer::find($employer_id);
+        $category = Category::find($category_id);
+
+        if ($employer && $category)
+        {
+            // Vérifier que l'employeur appartient à la compagnie
+            if ($employer->company_id && $employer->company_id != $this->company->id) {
+                $this->not_found();
+            }
+
+            // Récupérer tous les utilisateurs de l'employeur
+            $users = User::where('company_id', $this->company->id)
+                ->where('employer_id', $employer_id)
+                ->whereIn('status', [1, 2, 3])
+                ->orderBy('fname', 'ASC')
+                ->orderBy('lname', 'ASC')
+                ->get();
+
+            // Récupérer les formations disponibles pour cette catégorie
+            $trainings = Training::select('training.*')
+                ->where('training.category_id', $category->id)
+                ->where('training.company_id', $this->company->id)
+                ->where('training.active', 1)
+                ->where('training.paid', 0)
+                // ->where('training.disable', 0)
+                ->orderBy('training.name', 'ASC')
+                ->get();
+
+            $data["employer"] = $employer;
+            $data["category"] = $category;
+            $data["users"] = $users;
+            $data["trainings"] = $trainings;
+            $data["user_count"] = $users->count();
+        }
+        else
+        {
+            $this->not_found();
+        }
+        return view('training.user-training.create-employer-group', $data);
+    }
+
+    /**
+     * store_employer_group - Assigner des formations en groupe aux utilisateurs d'un employeur
+     */
+    public function store_employer_group(Request $request, $locale)
+    {
+        $validation = [
+            'start_date' => 'required',
+            'employer_id' => 'required',
+            'category_id' => 'required',
+            'training_id' => 'required|array'
+        ];
+        $request->validate($validation);
+
+        $employer_id = $request->employer_id;
+        $category_id = $request->category_id;
+        $training_ids = $request->training_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+
+        $employer = Employer::find($employer_id);
+        $category = Category::find($category_id);
+
+        if (!$employer || !$category) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.invalid_employer_or_category'));
+        }
+
+        // Vérifier que l'employeur appartient à la compagnie
+        if ($employer->company_id && $employer->company_id != $this->company->id) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.unauthorized_access'));
+        }
+
+        // Récupérer tous les utilisateurs de l'employeur
+        $users = User::where('company_id', $this->company->id)
+            ->where('employer_id', $employer_id)
+            ->whereIn('status', [1, 2, 3])
+            ->get();
+
+        if ($users->isEmpty()) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_users_for_employer'));
+        }
+
+        // Récupérer les formations sélectionnées
+        $trainings = Training::whereIn('id', $training_ids)
+            ->where('category_id', $category->id)
+            ->where('company_id', $this->company->id)
+            ->where('active', 1)
+            // ->where('disable', 0)
+            ->get();
+
+        if ($trainings->isEmpty()) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_valid_trainings_selected'));
+        }
+
+        $assigned_count = 0;
+        $skipped_count = 0;
+
+        foreach ($users as $user) {
+            foreach ($trainings as $training) {
+                // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
+                $existing_assignment = AssignedTraining::where('user_id', $user->id)
+                    ->where('training_id', $training->id)
+                    ->where('status', '!=', 'Completed')
+                    ->first();
+
+                if ($existing_assignment) {
+                    $skipped_count++;
+                    continue;
+                }
+
+                try {
+                    // Récupérer le formateur par défaut
+                    $trainer = Trainer::where('company_id', $this->company->id)
+                        ->where('lname', $training->platform->type)
+                        ->first();
+
+                    // Créer l'assignation
+                    list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer);
+
+                    $assigned_count++;
+
+                    // Envoyer un email de notification si configuré
+                    if (config('app.send_training_emails', true)) {
+                        dispatch(new GroupTrainingEmailJob('new_training', $user, 'employer'));
+                    }
+
+                } catch (\Exception $e) {
+                    $skipped_count++;
+                    \Log::error('Erreur lors de l\'assignation de formation par employeur: ' . $e->getMessage());
+                }
+            }
+        }
+
+        $message = __('app.trainings_assigned_to_employer', [
+            'assigned' => $assigned_count,
+            'skipped' => $skipped_count,
+            'employer' => $employer->name
+        ]);
+
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
+    }
+
+    /**
+     * create_filters_group - Assigner des formations en groupe aux utilisateurs selon des filtres avancés
+     */
+    public function create_filters_group($locale, $category_id, Request $request)
+    {
+        \Log::info('=== DÉBUT create_filters_group ===');
+        \Log::info('URL complète:', ['url' => $request->fullUrl()]);
+        \Log::info('Paramètres de route:', ['category_id' => $category_id]);
+        \Log::info('Paramètres de requête:', ['query_params' => $request->query()]);
+
+        $data = array();
+
+        $category_id = $request->category_id;
+        $department_id = $request->department_id;
+        $subdepartment_id = $request->subdepartment_id;
+        $location_id = $request->location_id;
+        $employer_id = $request->employer_id;
+// Récupérer tous les paramètres de filtres
+        $department_id = $request->query('department_id');
+        $subdepartment_id = $request->query('subdepartment_id');
+        $employer_id = $request->query('employer_id');
+        $position_id = $request->query('position_id');
+
+        $location_id = $request->query('location_id');
+        $section_id = $request->query('section_id');
+        $team_id = $request->query('team_id');
+        $employee_category_id = $request->query('employee_category_id');
+        $birth_place_id = $request->query('birth_place_id');
+        $minority_id = $request->query('minority_id');
+        $gender = $request->query('gender');
+        $language_id = $request->query('language_id');
+        $work_status = $request->query('work_status');
+
+        \Log::info('create_filters_group appelée', [
+            'category_id' => $category_id,
+            'department_id' => $department_id,
+            'subdepartment_id' => $subdepartment_id,
+            'employer_id' => $employer_id,
+            'position_id' => $position_id,
+
+            'location_id' => $location_id,
+            'section_id' => $section_id,
+            'team_id' => $team_id,
+            'employee_category_id' => $employee_category_id,
+            'birth_place_id' => $birth_place_id,
+            'minority_id' => $minority_id,
+            'gender' => $gender,
+            'language_id' => $language_id,
+            'work_status' => $work_status,
+            'all_query_params' => $request->query(),
+            'user_id' => auth()->id(),
+            'company_id' => $this->company->id ?? 'non défini'
+        ]);
+
+        $category = Category::find($category_id);
+
+        \Log::info('Catégorie recherchée', [
+            'category_id' => $category_id,
+            'category_found' => $category ? 'oui' : 'non',
+            'category_name' => $category ? $category->name : 'non trouvée'
+        ]);
+
+        if ($category)
+        {
+            // Construire la requête pour récupérer les utilisateurs selon les filtres
+            $usersQuery = User::where('company_id', $this->company->id)
+                ->whereIn('status', [1, 2, 3]);
+
+            // Appliquer tous les filtres
+            if ($department_id) {
+                $usersQuery->where('department_id', $department_id);
+            }
+            if ($subdepartment_id) {
+                $usersQuery->where('subdepartment_id', $subdepartment_id);
+            }
+            if ($employer_id) {
+                $usersQuery->where('employer_id', $employer_id);
+            }
+            if ($position_id) {
+                $usersQuery->where('work_id', $position_id);
+            }
+            if ($location_id) {
+                $usersQuery->where('location_id', $location_id);
+            }
+            if ($employer_id) {
+                $usersQuery->where('employer_id', $employer_id);
+            }
+            if ($section_id) {
+                $usersQuery->where('section_id', $section_id);
+            }
+            if ($team_id) {
+                $usersQuery->where('team_id', $team_id);
+            }
+            if ($employee_category_id) {
+                $usersQuery->where('employe_category_id', $employee_category_id);
+            }
+            if ($birth_place_id) {
+                $usersQuery->where('birth_place_id', $birth_place_id);
+            }
+            if ($minority_id) {
+                $usersQuery->where('minority', $minority_id);
+            }
+            if ($gender) {
+                $usersQuery->where('sex', $gender);
+            }
+            if ($language_id) {
+                $usersQuery->where('lang', $language_id);
+            }
+            if ($work_status !== null && $work_status !== '') {
+                $usersQuery->where('job_status', $work_status);
+            }
+
+            $users = $usersQuery->orderBy('fname', 'ASC')
+                ->orderBy('lname', 'ASC')
+                ->get();
+
+            // Récupérer les formations disponibles pour cette catégorie
+            $trainings = Training::select('training.*')
+                ->where('training.category_id', $category->id)
+                ->where('training.company_id', $this->company->id)
+                ->where('training.active', 1)
+                ->where('training.paid', 0)
+                // ->where('training.disable', 0)
+                ->orderBy('training.name', 'ASC')
+                ->get();
+
+            // Récupérer les informations des filtres pour l'affichage
+            $filters_info = [];
+            if ($department_id) {
+                $department = Department::find($department_id);
+                $filters_info[] = __('app.department') . ': ' . ($department ? $department->name : 'N/A');
+           }
+            if ($subdepartment_id) {
+                $subdepartment = Subdepartment::find($subdepartment_id);
+                 $filters_info[] = __('app.subdepartment') . ': ' . ($subdepartment ? $subdepartment->name : 'N/A');
+            }
+                if ($employer_id) {
+                $employer = Employer::find($employer_id);
+                $filters_info[] = __('app.employer') . ': ' . ($employer ? $employer->name : 'N/A');
+            }
+            if ($position_id) {
+                $position = Work::find($position_id);
+                $filters_info[] = __('app.position') . ': ' . ($position ? $position->name : 'N/A');
+            }
+
+            if ($location_id) {
+                $location = Location::find($location_id);
+                $filters_info[] = __('app.location') . ': ' . ($location ? $location->name : 'N/A');
+            }
+            if ($section_id) {
+                $section = Section::find($section_id);
+                $filters_info[] = __('app.section') . ': ' . ($section ? $section->name : 'N/A');
+            }
+            if ($team_id) {
+                $team = Team::find($team_id);
+                $filters_info[] = __('app.team') . ': ' . ($team ? $team->name : 'N/A');
+            }
+            if ($employee_category_id) {
+                $employeeCategory = EmployeCategory::find($employee_category_id);
+                $filters_info[] = __('app.employee_category') . ': ' . ($employeeCategory ? $employeeCategory->name : 'N/A');
+            }
+            if ($birth_place_id) {
+                $birthPlace = PlaceOfBirth::find($birth_place_id);
+                $filters_info[] = __('app.birth_place') . ': ' . ($birthPlace ? $birthPlace->name : 'N/A');
+            }
+            if ($minority_id) {
+                $minorityText = $minority_id == 1 ? __('app.yes') : __('app.no');
+                $filters_info[] = __('app.minority') . ': ' . $minorityText;
+            }
+            if ($gender) {
+                $genderText = $gender === 'M' ? __('app.male') : ($gender === 'F' ? __('app.female') : __('app.other'));
+                $filters_info[] = __('app.gender') . ': ' . $genderText;
+            }
+            if ($language_id) {
+                $languageNames = [
+                    'fr' => 'Français',
+                    'en' => 'English',
+                    'pt' => 'Português',
+                    'es' => 'Español'
+                ];
+                $languageName = $languageNames[$language_id] ?? $language_id;
+                $filters_info[] = __('app.language') . ': ' . $languageName;
+            }
+            if ($work_status !== null && $work_status !== '') {
+                $workStatusText = match($work_status) {
+                    '1' => __('app.permanent'),
+                    '2' => __('app.permanent_part_time'),
+                    '3' => __('app.temporary_full_time'),
+                    '4' => __('app.temporary_part_time'),
+                    default => $work_status
+                };
+                $filters_info[] = __('app.work_status') . ': ' . $workStatusText;
+            }
+
+            $data["category"] = $category;
+            $data["users"] = $users;
+            $data["trainings"] = $trainings;
+            $data["user_count"] = $users->count();
+            $data["filters_info"] = $filters_info;
+            $data["department_id"] = $department_id;
+            $data["subdepartment_id"] = $subdepartment_id;
+            $data["employer_id"] = $employer_id;
+            $data["position_id"] = $position_id;
+
+            $data["location_id"] = $location_id;
+            $data["section_id"] = $section_id;
+            $data["team_id"] = $team_id;
+            $data["employee_category_id"] = $employee_category_id;
+            $data["birth_place_id"] = $birth_place_id;
+            $data["minority_id"] = $minority_id;
+            $data["gender"] = $gender;
+            $data["language_id"] = $language_id;
+            $data["work_status"] = $work_status;
+        }
+        else
+        {
+            \Log::error('=== ERREUR create_filters_group - Catégorie non trouvée ===', ['category_id' => $category_id]);
+
+            $this->not_found();
+        }
+        \Log::info('=== FIN create_filters_group - Retour de la vue ===');
+
+        return view('training.user-training.create-filters-group', $data);
+    }
+
+    /**
+     * create_job_itinerary_group - Assigner des itinéraires de travail en groupe aux utilisateurs
+     */
+    public function create_job_itinerary_group(Request $request, $group_id, $category_id)
+    {
+        $data = array();
+
+        $group = Group::find($group_id);
+        $category = Category::find($category_id);
+
+        if (!$group || !$category) {
+            $this->not_found();
+        }
+
+        // Récupérer les utilisateurs du groupe
+        $users = User::where('company_id', $this->company->id)
+            ->whereIn('status', [1, 2, 3])
+            ->whereHas('user_groups', function($query) use ($group_id) {
+                $query->where('group_id', $group_id);
+            })
+            ->get();
+
+        // Récupérer tous les itinéraires de travail disponibles
+        $jobItineraries = JobTrainingGroup::where('company_id', $this->company->id)
+            ->orWhereNull('company_id')
+            ->orderBy('name', 'ASC')
+            ->get();
+
+        $data["group"] = $group;
+        $data["category"] = $category;
+        $data["users"] = $users;
+        $data["job_itineraries"] = $jobItineraries;
+        $data["user_count"] = $users->count();
+        $data["create_title"] = "assign_job_itinerary_to_user";
+        $data["create_add_title"] = "add_job_itinerary";
+        $data["create_select_title"] = "job_itinerary";
+        $data["type"] = "job_itinerary";
+
+        return view('training.user-training.create-job-itinerary-group', $data);
+    }
+
+    /**
+     * store_job_itinerary_group - Sauvegarder l'assignation d'itinéraires de travail en groupe
+     */
+    public function store_job_itinerary_group(Request $request, $locale)
+    {
+        $validation = [
+            'start_date' => 'required',
+            'category_id' => 'required',
+            'job_itinerary_id' => 'required|array|min:1'
+        ];
+        $request->validate($validation);
+
+        $category_id = $request->category_id;
+        $job_itinerary_ids = $request->job_itinerary_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+        $group_id = $request->group_id;
+
+        $category = Category::find($category_id);
+        $group = Group::find($group_id);
+
+        if (!$category || !$group) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.invalid_data'));
+        }
+
+        // Récupérer les utilisateurs du groupe
+        $users = User::where('company_id', $this->company->id)
+            ->whereIn('status', [1, 2, 3])
+            ->whereHas('user_groups', function($query) use ($group_id) {
+                $query->where('group_id', $group_id);
+            })
+            ->get();
+
+        $success_count = 0;
+        $error_count = 0;
+
+        foreach ($job_itinerary_ids as $job_itinerary_id) {
+            $jobItinerary = JobTrainingGroup::find($job_itinerary_id);
+
+            if (!$jobItinerary) {
+                continue;
+            }
+
+            $trainings = $jobItinerary->trainings;
+
+            foreach ($users as $user) {
+                foreach ($trainings as $training) {
+                    // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
+                    $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
+                        ->where('training_id', $training->id)
+                        ->where('priority', 2)
+                        ->where('completed', 0)
+                        ->first();
+
+                    if ($existing_assignment) {
+                        $error_count++;
+                        continue;
+                    }
+
+                    $queue = new UserTrainingQueue();
+
+                    $queue->user_id = $user->id;
+                    $queue->category_id = $training->category_id;
+                    $queue->training_id = $training->id;
+                    $queue->date_start = $start_date;
+                    $queue->date_due = $end_date;
+                    $queue->training_group_id = $group_id;
+                    $queue->job_training_group_id = $jobItinerary->id;
+                    $queue->company_id = $this->company->id;
+                    $queue->priority = 2;
+                    $queue->completed = 0;
+                    $queue->save();
+
+                    $success_count++;
+                }
+            }
+        }
+
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.trainings_assigned_to_group', [
+            'assigned' => $assigned_count,
+            'skipped' => $skipped_count,
+            'group' => $group->name,
+            'message' => __('app.trainings_queued_message_info')
+        ]));
+    }
+
+    /**
+     * create_job_itinerary_filters - Assigner des itinéraires de travail aux utilisateurs selon des filtres avancés
+     */
+    public function create_job_itinerary_filters(Request $request, $category_id)
+    {
+        $data = array();
+
+        $category = Category::find($category_id);
+
+        if ($category) {
+            // Récupérer tous les paramètres de filtres
+            $department_id = $request->query('department_id');
+            $subdepartment_id = $request->query('subdepartment_id');
+            $employer_id = $request->query('employer_id');
+            $position_id = $request->query('position_id');
+            $location_id = $request->query('location_id');
+            $section_id = $request->query('section_id');
+            $team_id = $request->query('team_id');
+            $employee_category_id = $request->query('employee_category_id');
+            $birth_place_id = $request->query('birth_place_id');
+            $minority_id = $request->query('minority_id');
+            $gender = $request->query('gender');
+            $language_id = $request->query('language_id');
+            $work_status = $request->query('work_status');
+
+            \Log::info('create_job_itinerary_filters appelée', [
+                'category_id' => $category_id,
+                'department_id' => $department_id,
+                'subdepartment_id' => $subdepartment_id,
+                'employer_id' => $employer_id,
+                'position_id' => $position_id,
+                'location_id' => $location_id,
+                'section_id' => $section_id,
+                'team_id' => $team_id,
+                'employee_category_id' => $employee_category_id,
+                'birth_place_id' => $birth_place_id,
+                'minority_id' => $minority_id,
+                'gender' => $gender,
+                'language_id' => $language_id,
+                'work_status' => $work_status
+            ]);
+
+            // Construire la requête pour récupérer les utilisateurs selon les filtres
+            $usersQuery = User::where('company_id', $this->company->id)
+                ->whereIn('status', [1, 2, 3]);
+
+            // Appliquer tous les filtres
+            if ($department_id) {
+                $usersQuery->where('department_id', $department_id);
+            }
+            if ($subdepartment_id) {
+                $usersQuery->where('subdepartment_id', $subdepartment_id);
+            }
+            if ($employer_id) {
+                $usersQuery->where('employer_id', $employer_id);
+            }
+            if ($position_id) {
+                $usersQuery->where('work_id', $position_id);
+            }
+            if ($location_id) {
+                $usersQuery->where('location_id', $location_id);
+            }
+            if ($section_id) {
+                $usersQuery->where('section_id', $section_id);
+            }
+            if ($team_id) {
+                $usersQuery->where('team_id', $team_id);
+            }
+            if ($employee_category_id) {
+                $usersQuery->where('employe_category_id', $employee_category_id);
+            }
+            if ($birth_place_id) {
+                $usersQuery->where('place_of_birth_id', $birth_place_id);
+            }
+            if ($minority_id) {
+                $usersQuery->where('minority', $minority_id);
+            }
+            if ($gender) {
+                $usersQuery->where('sex', $gender);
+            }
+            if ($language_id) {
+                $usersQuery->where('lang', $language_id);
+            }
+            if ($work_status !== null && $work_status !== '') {
+                $usersQuery->where('job_status', $work_status);
+            }
+
+            $users = $usersQuery->get();
+
+            // Récupérer tous les itinéraires de travail disponibles
+            $jobItineraries = JobTrainingGroup::where('company_id', $this->company->id)
+                ->orWhereNull('company_id')
+                ->orderBy('name', 'ASC')
+                ->get();
+
+            // Récupérer les informations des filtres pour l'affichage
+            $filters_info = [];
+            if ($department_id) {
+                $department = Department::find($department_id);
+                $filters_info[] = __('app.department') . ': ' . ($department ? $department->name : 'N/A');
+            }
+            if ($subdepartment_id) {
+                $subdepartment = Subdepartment::find($subdepartment_id);
+                $filters_info[] = __('app.subdepartment') . ': ' . ($subdepartment ? $subdepartment->name : 'N/A');
+            }
+            if ($employer_id) {
+                $employer = Employer::find($employer_id);
+                $filters_info[] = __('app.employer') . ': ' . ($employer ? $employer->name : 'N/A');
+            }
+            if ($position_id) {
+                $position = Work::find($position_id);
+                $filters_info[] = __('app.position') . ': ' . ($position ? $position->name : 'N/A');
+            }
+            if ($location_id) {
+                $location = Location::find($location_id);
+                $filters_info[] = __('app.location') . ': ' . ($location ? $location->name : 'N/A');
+            }
+            if ($section_id) {
+                $section = Section::find($section_id);
+                $filters_info[] = __('app.section') . ': ' . ($section ? $section->name : 'N/A');
+            }
+            if ($team_id) {
+                $team = Team::find($team_id);
+                $filters_info[] = __('app.team') . ': ' . ($team ? $team->name : 'N/A');
+            }
+            if ($employee_category_id) {
+                $employeeCategory = EmployeCategory::find($employee_category_id);
+                $filters_info[] = __('app.employee_category') . ': ' . ($employeeCategory ? $employeeCategory->name : 'N/A');
+            }
+            if ($birth_place_id) {
+                $birthPlace = PlaceOfBirth::find($birth_place_id);
+                $filters_info[] = __('app.birth_place') . ': ' . ($birthPlace ? $birthPlace->name : 'N/A');
+            }
+            if ($minority_id) {
+                $minorityText = $minority_id == 1 ? __('app.yes') : __('app.no');
+                $filters_info[] = __('app.minority') . ': ' . $minorityText;
+            }
+            if ($gender) {
+                $genderText = $gender === 'M' ? __('app.male') : ($gender === 'F' ? __('app.female') : __('app.other'));
+                $filters_info[] = __('app.gender') . ': ' . $genderText;
+            }
+            if ($language_id) {
+                $languageNames = [
+                    'fr' => 'Français',
+                    'en' => 'English',
+                    'pt' => 'Português',
+                    'es' => 'Español'
+                ];
+                $languageName = $languageNames[$language_id] ?? $language_id;
+                $filters_info[] = __('app.language') . ': ' . $languageName;
+            }
+            if ($work_status !== null && $work_status !== '') {
+                $workStatusText = match($work_status) {
+                    '1' => __('app.permanent'),
+                    '2' => __('app.permanent_part_time'),
+                    '3' => __('app.temporary_full_time'),
+                    '4' => __('app.temporary_part_time'),
+                    default => $work_status
+                };
+                $filters_info[] = __('app.work_status') . ': ' . $workStatusText;
+            }
+
+            $data["category"] = $category;
+            $data["users"] = $users;
+            $data["job_itineraries"] = $jobItineraries;
+            $data["user_count"] = $users->count();
+            $data["filters_info"] = $filters_info;
+            $data["department_id"] = $department_id;
+            $data["subdepartment_id"] = $subdepartment_id;
+            $data["employer_id"] = $employer_id;
+            $data["position_id"] = $position_id;
+            $data["location_id"] = $location_id;
+            $data["section_id"] = $section_id;
+            $data["team_id"] = $team_id;
+            $data["employee_category_id"] = $employee_category_id;
+            $data["birth_place_id"] = $birth_place_id;
+            $data["minority_id"] = $minority_id;
+            $data["gender"] = $gender;
+            $data["language_id"] = $language_id;
+            $data["work_status"] = $work_status;
+            $data["create_title"] = "assign_job_itinerary_to_user";
+            $data["create_add_title"] = "add_job_itinerary";
+            $data["create_select_title"] = "job_itinerary";
+            $data["type"] = "job_itinerary";
+        }
+        else
+        {
+            \Log::error('=== ERREUR create_job_itinerary_filters - Catégorie non trouvée ===', ['category_id' => $category_id]);
+            $this->not_found();
+        }
+
+        return view('training.user-training.create-job-itinerary-filters', $data);
+    }
+
+    /**
+     * store_job_itinerary_filters - Sauvegarder l'assignation d'itinéraires de travail par filtres
+     */
+    public function store_job_itinerary_filters(Request $request, $locale)
+    {
+        $validation = [
+            'start_date' => 'required',
+            'category_id' => 'required',
+            'job_itinerary_id' => 'required|array|min:1'
+        ];
+        $request->validate($validation);
+
+        $category_id = $request->category_id;
+        $job_itinerary_ids = $request->job_itinerary_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+        $department_id = $request->department_id;
+        $subdepartment_id = $request->subdepartment_id;
+        $employer_id = $request->employer_id;
+        $position_id = $request->position_id;
+        $location_id = $request->location_id;
+        $section_id = $request->section_id;
+        $team_id = $request->team_id;
+        $employee_category_id = $request->employee_category_id;
+        $birth_place_id = $request->birth_place_id;
+        $minority_id = $request->minority_id;
+        $gender = $request->gender;
+        $language_id = $request->language_id;
+        $work_status = $request->work_status;
+
+        $category = Category::find($category_id);
+
+        if (!$category) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.invalid_data'));
+        }
+
+        // Construire la requête pour récupérer les utilisateurs selon les filtres
+        $usersQuery = User::where('company_id', $this->company->id)
+            ->whereIn('status', [1, 2, 3]);
+
+        // Appliquer tous les filtres
+        if ($department_id) {
+            $usersQuery->where('department_id', $department_id);
+        }
+        if ($subdepartment_id) {
+            $usersQuery->where('subdepartment_id', $subdepartment_id);
+        }
+        if ($employer_id) {
+            $usersQuery->where('employer_id', $employer_id);
+        }
+        if ($position_id) {
+            $usersQuery->where('work_id', $position_id);
+        }
+        if ($location_id) {
+            $usersQuery->where('location_id', $location_id);
+        }
+        if ($section_id) {
+            $usersQuery->where('section_id', $section_id);
+        }
+        if ($team_id) {
+            $usersQuery->where('team_id', $team_id);
+        }
+        if ($employee_category_id) {
+            $usersQuery->where('employe_category_id', $employee_category_id);
+        }
+        if ($birth_place_id) {
+            $usersQuery->where('place_of_birth_id', $birth_place_id);
+        }
+        if ($minority_id) {
+            $usersQuery->where('minority', $minority_id);
+        }
+        if ($gender) {
+            $usersQuery->where('sex', $gender);
+        }
+        if ($language_id) {
+            $usersQuery->where('lang', $language_id);
+        }
+        if ($work_status !== null && $work_status !== '') {
+            $usersQuery->where('job_status', $work_status);
+        }
+
+        $users = $usersQuery->get();
+        $success_count = 0;
+        $error_count = 0;
+
+        foreach ($job_itinerary_ids as $job_itinerary_id) {
+            $jobItinerary = JobTrainingGroup::find($job_itinerary_id);
+
+            if (!$jobItinerary) {
+                continue;
+            }
+
+            $trainings = $jobItinerary->trainings;
+
+            foreach ($users as $user) {
+                foreach ($trainings as $training) {
+                    try {
+                        $data_user_training = [
+                            'user_id' => $user->id,
+                            'training_id' => $training->id,
+                            'start_date' => $start_date,
+                            'end_date' => $end_date,
+                            'job_training_group_id' => $jobItinerary->id,
+                            'company_id' => $this->company->id,
+                            'status' => 1
+                        ];
+
+                        $this->store_template($training, $user, $start_date, $end_date, null, $data_user_training);
+                        $success_count++;
+                    } catch (\Exception $e) {
+                        \Log::error('Erreur lors de l\'assignation d\'itinéraire de travail par filtres', [
+                            'user_id' => $user->id,
+                            'training_id' => $training->id,
+                            'error' => $e->getMessage()
+                        ]);
+                        $error_count++;
+                    }
+                }
+            }
+        }
+
+        $message = __('app.job_itinerary_assigned_successfully', ['count' => $success_count]);
+        if ($error_count > 0) {
+            $message .= ' ' . __('app.errors_occurred', ['count' => $error_count]);
+        }
+
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
+    }
+
+    /**
+     * test_filters_group - Méthode de test pour vérifier l'accès à la route
+     */
+    public function test_filters_group(Request $request, $category_id)
+    {
+        \Log::info('=== TEST create_filters_group ===');
+        \Log::info('Category ID:', ['category_id' => $category_id]);
+        \Log::info('User ID:', ['user_id' => auth()->id()]);
+        \Log::info('Company ID:', ['company_id' => $this->company->id ?? 'non défini']);
+
+        $category = Category::find($category_id);
+        \Log::info('Category found:', ['found' => $category ? 'yes' : 'no']);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Route accessible',
+            'category_id' => $category_id,
+            'category_found' => $category ? 'yes' : 'no',
+            'user_id' => auth()->id(),
+            'company_id' => $this->company->id ?? 'non défini'
+        ]);
+    }
+
+    /**
+     * solo training  by filters, ok
+     */
+    public function store_filters_group(Request $request, $locale)
+    {
+        $validation = [
+            'start_date' => 'required',
+            'category_id' => 'required',
+            'training_id' => 'required|array'
+        ];
+        $request->validate($validation);
+
+        $category_id = $request->category_id;
+        $training_ids = $request->training_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+        $department_id = $request->department_id;
+        $subdepartment_id = $request->subdepartment_id;
+        $employer_id = $request->employer_id;
+        $position_id = $request->position_id;
+
+        $location_id = $request->location_id;
+        $section_id = $request->section_id;
+        $team_id = $request->team_id;
+        $employee_category_id = $request->employee_category_id;
+        $birth_place_id = $request->birth_place_id;
+        $minority_id = $request->minority_id;
+        $gender = $request->gender;
+        $language_id = $request->language_id;
+        $work_status = $request->work_status;
+
+        $category = Category::find($category_id);
+
+        if (!$category) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.invalid_category'));
+        }
+
+        // Construire la requête pour récupérer les utilisateurs selon les filtres
+        $usersQuery = User::where('company_id', $this->company->id)
+            ->whereIn('status', [1, 2, 3]);
+
+        // Appliquer tous les filtres
+        if ($department_id) {
+            $usersQuery->where('department_id', $department_id);
+        }
+        if ($subdepartment_id) {
+            $usersQuery->where('subdepartment_id', $subdepartment_id);
+        }
+        if ($employer_id) {
+            $usersQuery->where('employer_id', $employer_id);
+        }
+        if ($position_id) {
+            $usersQuery->where('work_id', $position_id);
+        }
+
+        if ($location_id) {
+            $usersQuery->where('location_id', $location_id);
+        }
+        if ($section_id) {
+            $usersQuery->where('section_id', $section_id);
+        }
+        if ($team_id) {
+            $usersQuery->where('team_id', $team_id);
+        }
+        if ($employee_category_id) {
+            $usersQuery->where('employe_category_id', $employee_category_id);
+        }
+        if ($birth_place_id) {
+            $usersQuery->where('birth_place_id', $birth_place_id);
+        }
+        if ($minority_id) {
+            $usersQuery->where('minority', $minority_id);
+        }
+        if ($gender) {
+            $usersQuery->where('sex', $gender);
+        }
+        if ($language_id) {
+            $usersQuery->where('lang', $language_id);
+        }
+        if ($work_status !== null && $work_status !== '') {
+            $usersQuery->where('job_status', $work_status);
+        }
+
+        $users = $usersQuery->get();
+
+        if ($users->isEmpty()) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_users_match_filters'));
+        }
+
+        // Récupérer les formations sélectionnées
+        $trainings = Training::whereIn('id', $training_ids)
+            ->where('category_id', $category->id)
+            ->where('company_id', $this->company->id)
+            ->where('active', 1)
+            // ->where('disable', 0)
+            ->get();
+
+        if ($trainings->isEmpty()) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_valid_trainings_selected'));
+        }
+
+        $assigned_count = 0;
+        $skipped_count = 0;
+
+        \Log::info('Début assignation par filtres', [
+            'users_count' => $users->count(),
+            'trainings_count' => $trainings->count(),
+            'start_date' => $start_date,
+            'end_date' => $end_date,
+            'training_ids' => $training_ids
+        ]);
+
+        foreach ($users as $user) {
+            \Log::info('Traitement utilisateur', ['user_id' => $user->id, 'user_name' => $user->fname . ' ' . $user->lname]);
+            foreach ($trainings as $training) {
+                 \Log::info('Traitement formation', ['training_id' => $training->id, 'training_name' => $training->name]);
+                // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
+                $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
+                    ->where('training_id', $training->id)
+                    ->where('priority', 2)
+                    ->where('completed', 0)
+                    ->first();
+
+                if ($existing_assignment) {
+                    \Log::info('Formation déjà assignée, ignorée', [
+                        'user_id' => $user->id,
+                        'training_id' => $training->id,
+                        'existing_assignment_id' => $existing_assignment->id
+                    ]);
+                    $skipped_count++;
+                    continue;
+                }
+
+                try {
+                    // Récupérer le formateur par défaut
+                    $trainer = Trainer::where('company_id', $this->company->id)
+                        ->where('lname', $training->platform->type)
+                        ->first();
+
+                        \Log::info('Formateur trouvé', [
+                        'trainer_id' => $trainer ? $trainer->id : null,
+                        'trainer_name' => $trainer ? $trainer->fname . ' ' . $trainer->lname : 'Non trouvé',
+                        'platform_type' => $training->platform->type ?? 'Non défini'
+                    ]);
+
+                    // Créer l'assignation
+                    $queue = new UserTrainingQueue();
+                    $queue->user_id = $user->id;
+                    $queue->category_id = $training->category_id;
+                    $queue->training_id = $training->id;
+                    $queue->date_start = $start_date;
+                    $queue->date_due = $end_date;
+                    $queue->training_group_id = 0;
+                    $queue->job_training_group_id = 0;
+                    $queue->company_id = $this->company->id;
+                    $queue->priority = 2;
+                    $queue->completed = 0;
+                    $queue->save();
+
+                    $assigned_count++;
+
+                    // Envoyer un email de notification si configuré
+                    if (config('app.send_training_emails', true)) {
+                        dispatch(new GroupTrainingEmailJob('new_training', $user, 'filters'));
+                    }
+
+                } catch (\Exception $e) {
+                    $skipped_count++;
+                    \Log::error('Erreur lors de l\'assignation de formation par filtres: ' . $e->getMessage());
+                }
+            }
+        }
+        if ($assigned_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+        }
+
+        \Log::info('Fin assignation par filtres', [
+            'assigned_count' => $assigned_count,
+            'skipped_count' => $skipped_count
+        ]);
+
+        // Construire le message avec les filtres appliqués
+        $filters_text = [];
+        if ($department_id) {
+            $department = Department::find($department_id);
+            $filters_text[] = 'Département: ' . ($department ? $department->name : 'N/A');
+        }
+        if ($subdepartment_id) {
+            $subdepartment = Subdepartment::find($subdepartment_id);
+            $filters_text[] = 'Sous-département: ' . ($subdepartment ? $subdepartment->name : 'N/A');
+        }
+        if ($location_id) {
+            $location = Location::find($location_id);
+            $filters_text[] = 'Emplacement: ' . ($location ? $location->name : 'N/A');
+        }
+        if ($employer_id) {
+            $employer = Employer::find($employer_id);
+            $filters_text[] = 'Employeur: ' . ($employer ? $employer->name : 'N/A');
+        }
+
+        $filters_summary = implode(', ', $filters_text);
+
+        $message = __('app.trainings_queued_message_info', [
+            'assigned' => $assigned_count,
+            'skipped' => $skipped_count,
+            'filters' => $filters_summary
+        ]);
+
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
+    }
+
+    /**
+     * retake_exam
+     */
+    public function retake_exam(Request $request)
+    {
+        $id = $request->id;
+        $user_training = UserTraining::find($id);
+
+        if ($user_training)
+        {
+            $this->check_company($user_training);
+
+            $count_total = 0;
+            $count_exam = 0;
+            foreach ($user_training->track_records as $track_record)
+            {
+                if ($track_record->module->type == 'Exam')
+                {
+                    $track_record->answer_points = -1;
+                    $track_record->duration = 0;
+                    $track_record->save();
+
+                    $count_exam++;
+                }
+                $count_total++;
+            }
+
+            if ($count_exam)
+            {
+                foreach ($user_training->user_training_modules as $user_training_module)
+                {
+                    if ($user_training_module->type == 'Exam')
+                    {
+                        $user_training_module->completion_date = null;
+                        $user_training_module->save();
+                    }
+                }
+
+                $user_training->progress = $user_training->progress - 1;
+                $user_training->save();
+            }
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * create_user_training_group - Assigner un groupe de formations à un groupe d'utilisateurs
+     */
+    public function create_user_training_group(Request $request)
+    {
+        $data = array();
+
+        $user_group_id = $request->user_group_id;
+        $training_group_id = $request->training_group_id;
+
+        $userGroup = Group::find($user_group_id);
+        $trainingGroup = TrainingGroup::find($training_group_id);
+
+        if ($userGroup && $trainingGroup)
+        {
+            // Vérifier que le groupe d'utilisateurs appartient à la compagnie
+            if ($userGroup->company_id && $userGroup->company_id != $this->company->id) {
+                $this->not_found();
+            }
+
+            // Vérifier que le groupe de formations appartient à la compagnie
+            if ($trainingGroup->company_id && $trainingGroup->company_id != $this->company->id) {
+                $this->not_found();
+            }
+
+            // Récupérer tous les utilisateurs du groupe
+            $users = $userGroup->users()
+                ->where('company_id', $this->company->id)
+                ->whereIn('status', [1, 2, 3])
+                ->orderBy('fname', 'ASC')
+                ->orderBy('lname', 'ASC')
+                ->get();
+
+            // Récupérer toutes les formations du groupe de formations via la relation
+            $trainings = $trainingGroup->trainings()
+                ->where('company_id', $this->company->id)
+                ->where('active', 1)
+                ->where('disable', 0)
+                ->orderBy('name', 'ASC')
+                ->get();
+
+            $data["userGroup"] = $userGroup;
+            $data["trainingGroup"] = $trainingGroup;
+            $data["users"] = $users;
+            $data["trainings"] = $trainings;
+            $data["user_count"] = $users->count();
+            $data["training_count"] = $trainings->count();
+        }
+        else
+        {
+            $this->not_found();
+        }
+        return view('training.user-training.create-user-training-group', $data);
+    }
+
+    /**
+     * store_user_training_group - Assigner un groupe de formations à un groupe d'utilisateurs
+     */
+    public function store_user_training_group(Request $request, $locale)
+    {
+        $validation = [
+            'start_date' => 'required',
+            'user_group_id' => 'required',
+            'training_group_id' => 'required'
+        ];
+        $request->validate($validation);
+
+        $user_group_id = $request->user_group_id;
+        $training_group_id = $request->training_group_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+
+        $userGroup = Group::find($user_group_id);
+        $trainingGroup = TrainingGroup::find($training_group_id);
+
+        if (!$userGroup || !$trainingGroup) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.invalid_group'));
+        }
+
+        // Vérifier que le groupe d'utilisateurs appartient à la compagnie
+        if ($userGroup->company_id && $userGroup->company_id != $this->company->id) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.unauthorized_access'));
+        }
+
+        // Vérifier que le groupe de formations appartient à la compagnie
+        if ($trainingGroup->company_id && $trainingGroup->company_id != $this->company->id) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.unauthorized_access'));
+        }
+
+        // Récupérer tous les utilisateurs du groupe
+        $users = $userGroup->users()
+            ->where('company_id', $this->company->id)
+            ->whereIn('status', [1, 2, 3])
+            ->get();
+
+        if ($users->isEmpty()) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_users_in_group'));
+        }
+
+        // Récupérer toutes les formations du groupe de formations via la relation
+        $trainings = $trainingGroup->trainings()
+            ->where('company_id', $this->company->id)
+            ->where('active', 1)
+            ->where('disable', 0)
+            ->get();
+
+        if ($trainings->isEmpty()) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_trainings_in_group'));
+        }
+
+        $assigned_count = 0;
+        $skipped_count = 0;
+
+        // Log pour diagnostic
+        \Log::info('Début assignation groupe de formations', [
+            'user_group_id' => $user_group_id,
+            'training_group_id' => $training_group_id,
+            'users_count' => $users->count(),
+            'trainings_count' => $trainings->count(),
+            'start_date' => $start_date,
+            'end_date' => $end_date
+        ]);
+
+        DB::beginTransaction();
+        try {
+            foreach ($users as $user) {
+                \Log::info('Traitement utilisateur', ['user_id' => $user->id, 'user_name' => $user->fname . ' ' . $user->lname]);
+
+                foreach ($trainings as $training) {
+                    \Log::info('Traitement formation', ['training_id' => $training->id, 'training_name' => $training->name]);
+
+                    // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
+                    $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
+                        ->where('training_id', $training->id)
+                        ->where('priority', 2)
+                        ->where('completed', 0)
+                        ->first();
+
+                    if ($existing_assignment) {
+                        \Log::info('Formation déjà assignée, ignorée', [
+                            'user_id' => $user->id,
+                            'training_id' => $training->id,
+                            'existing_assignment_id' => $existing_assignment->id
+                        ]);
+                        $skipped_count++;
+                        continue;
+                    }
+
+                    // Récupérer le formateur par défaut
+                    $trainer = Trainer::where('company_id', $this->company->id)
+                        ->where('lname', $training->platform->type)
+                        ->first();
+
+                    \Log::info('Formateur trouvé', [
+                        'trainer_id' => $trainer ? $trainer->id : null,
+                        'trainer_name' => $trainer ? $trainer->fname . ' ' . $trainer->lname : 'Non trouvé',
+                        'platform_type' => $training->platform->type ?? 'Non défini'
+                    ]);
+
+                    // Créer l'assignation
+                    list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer);
+
+                    \Log::info('Assignation créée avec succès', [
+                        'user_training_id' => $user_training->id,
+                        'assigned_training_id' => $assigned_training->id
+                    ]);
+
+                    $assigned_count++;
+
+                    // Envoyer un email de notification si configuré
+                    if (config('app.send_training_emails', true)) {
+                        dispatch(new GroupTrainingEmailJob('new_training', $user, 'group'));
+                    }
+                }
+            }
+
+            \Log::info('Fin assignation groupe de formations', [
+                'assigned_count' => $assigned_count,
+                'skipped_count' => $skipped_count
+            ]);
+
+            DB::commit();
+
+            $message = __('app.training_group_assigned_to_user_group', [
+                'assigned' => $assigned_count,
+                'skipped' => $skipped_count,
+                'user_group' => $userGroup->name,
+                'training_group' => $trainingGroup->name
+            ]);
+
+            return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            \Log::error('Erreur lors de l\'assignation de groupe de formations: ' . $e->getMessage());
+
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.assignment_error'));
+        }
+    }
+
+    /**
+     * select_training_group - Page de sélection des groupes de formations pour un groupe d'utilisateurs
+     */
+    public function select_training_group(Request $request)
+    {
+        $data = array();
+
+        $user_group_id = $request->user_group_id;
+
+        $userGroup = Group::find($user_group_id);
+
+        if ($userGroup)
+        {
+            // Vérifier que le groupe d'utilisateurs appartient à la compagnie
+            if ($userGroup->company_id && $userGroup->company_id != $this->company->id) {
+                $this->not_found();
+            }
+
+            // Récupérer tous les utilisateurs du groupe
+            $users = $userGroup->users()
+                ->where('company_id', $this->company->id)
+                ->whereIn('status', [1, 2, 3])
+                ->orderBy('fname', 'ASC')
+                ->orderBy('lname', 'ASC')
+                ->get();
+
+            // Récupérer tous les groupes de formations disponibles
+            $trainingGroups = TrainingGroup::where('company_id', $this->company->id)
+                ->orderBy('name', 'ASC')
+                ->get()
+                ->map(function($trainingGroup) {
+                    // Compter le nombre de formations dans ce groupe via la relation
+                    $trainingCount = $trainingGroup->trainings()
+                        ->where('company_id', $this->company->id)
+                        ->where('active', 1)
+                        ->where('disable', 0)
+                        ->count();
+                    $trainingGroup->training_count = $trainingCount;
+                    return $trainingGroup;
+                });
+
+            $data["userGroup"] = $userGroup;
+            $data["users"] = $users;
+            $data["trainingGroups"] = $trainingGroups;
+            $data["user_count"] = $users->count();
+        }
+        else
+        {
+            $this->not_found();
+        }
+        return view('training.user-training.select-training-group', $data);
+    }
+
+    /**
+     * group training for user group, ok
+     */
+    public function storeUserTrainingGroup(Request $request, $locale)
+    {
+        $validation = [
+            'start_date' => 'required|date',
+            'user_group_id' => 'required|exists:groups,id',
+            'training_group_id' => 'required|exists:training_group,id'
+        ];
+
+        $request->validate($validation);
+
+        $user_group_id = $request->user_group_id;
+        $training_group_id = $request->training_group_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+
+        $userGroup = Group::find($user_group_id);
+        $trainingGroup = TrainingGroup::find($training_group_id);
+
+        if (!$userGroup || !$trainingGroup) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.invalid_group'));
+        }
+
+        // Vérifier que le groupe d'utilisateurs appartient à la compagnie
+        if ($userGroup->company_id && $userGroup->company_id != $this->company->id) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.unauthorized_access'));
+        }
+
+        // Vérifier que le groupe de formations appartient à la compagnie
+        if ($trainingGroup->company_id && $trainingGroup->company_id != $this->company->id) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.unauthorized_access'));
+        }
+
+        // Récupérer tous les utilisateurs du groupe
+        $users = $userGroup->users()
+            ->where('company_id', $this->company->id)
+            ->whereIn('status', [1, 2, 3])
+            ->get();
+
+        if ($users->isEmpty()) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_users_in_group'));
+        }
+
+        // Récupérer toutes les formations du groupe de formations via la relation
+        $trainings = $trainingGroup->trainings()
+            ->where('company_id', $this->company->id)
+            ->where('active', 1)
+            ->where('disable', 0)
+            ->get();
+
+        if ($trainings->isEmpty()) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_trainings_in_group'));
+        }
+
+        $assigned_count = 0;
+        $skipped_count = 0;
+
+        DB::beginTransaction();
+        try {
+            foreach ($users as $user) {
+                foreach ($trainings as $training) {
+                    // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
+                    $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
+                        ->where('training_id', $training->id)
+                        ->where('priority', 2)
+                        ->where('completed', 0)
+                        ->first();
+
+                    if ($existing_assignment) {
+                        $skipped_count++;
+                        continue;
+                    }
+
+                    // Récupérer le formateur par défaut
+                    $trainer = Trainer::where('company_id', $this->company->id)
+                        ->where('lname', $training->platform->type)
+                        ->first();
+
+                    // Créer l'assignation
+                    $queue = new UserTrainingQueue();
+                    $queue->user_id = $user->id;
+                    $queue->category_id = $training->category_id;
+                    $queue->training_id = $training->id;
+                    $queue->date_start = $start_date;
+                    $queue->date_due = $end_date;
+                    $queue->training_group_id = $training_group_id;
+                    $queue->job_training_group_id = 0;
+                    $queue->company_id = $this->company->id;
+                    $queue->priority = 2;
+                    $queue->completed = 0;
+                    $queue->save();
+
+                    $assigned_count++;
+
+
+                }
+            }
+
+            DB::commit();
+            if ($assigned_count > 0) {
+                LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+            }
+
+            $message = __('app.trainings_queued_message', [
+                'assigned' => $assigned_count,
+                'skipped' => $skipped_count,
+                'user_group' => $userGroup->name,
+                'training_group' => $trainingGroup->name
+            ]);
+
+            return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
+
+        } catch (\Exception $e) {
+            DB::rollback();
+            \Log::error('Erreur lors de l\'assignation de groupe de formations: ' . $e->getMessage());
+
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.assignment_error'));
+        }
+    }
+
+    /**
+     * Affiche la sélection de groupe de formations par filtres multiples
+     */
+    public function select_training_group_filters(Request $request, $locale)
+    {
+        $department_id = $request->query('department_id');
+        $subdepartment_id = $request->query('subdepartment_id');
+        $location_id = $request->query('location_id');
+        $employer_id = $request->query('employer_id');
+
+        $trainingGroups = \App\Models\TrainingGroup::where('company_id', $this->company->id)
+            ->withCount('trainings')
+            ->get();
+
+        return view('training.user-training.select-training-group-filters', [
+            'trainingGroups' => $trainingGroups,
+            'department_id' => $department_id,
+            'subdepartment_id' => $subdepartment_id,
+            'location_id' => $location_id,
+            'employer_id' => $employer_id,
+        ]);
+    }
+
+    /**
+     * group training for user group by filters, ok
+     */
+    public function store_training_group_filters(Request $request, $locale)
+    {
+        $validation = [
+            'start_date' => 'required',
+            'training_group_id' => 'required|exists:training_group,id'
+        ];
+        $request->validate($validation);
+
+        $training_group_id = $request->training_group_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+        $department_id = $request->department_id;
+        $subdepartment_id = $request->subdepartment_id;
+        $location_id = $request->location_id;
+        $employer_id = $request->employer_id;
+
+        $trainingGroup = \App\Models\TrainingGroup::find($training_group_id);
+
+        if (!$trainingGroup) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.invalid_training_group'));
+        }
+
+        // Construire la requête pour récupérer les utilisateurs selon les filtres
+        $usersQuery = User::where('company_id', $this->company->id)
+            ->whereIn('status', [1, 2, 3]);
+
+        // Appliquer les filtres
+        if ($department_id) {
+            $usersQuery->where('department_id', $department_id);
+        }
+        if ($subdepartment_id) {
+            $usersQuery->where('subdepartment_id', $subdepartment_id);
+        }
+        if ($location_id) {
+            $usersQuery->where('location_id', $location_id);
+        }
+        if ($employer_id) {
+            $usersQuery->where('employer_id', $employer_id);
+        }
+
+        $users = $usersQuery->get();
+
+        if ($users->isEmpty()) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_users_match_filters'));
+        }
+
+        // Récupérer les formations du groupe sélectionné
+        $trainings = $trainingGroup->trainings()
+            ->where('company_id', $this->company->id)
+            ->where('active', 1)
+            ->where('disable', 0)
+            ->get();
+
+        if ($trainings->isEmpty()) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_trainings_in_group'));
+        }
+
+        $assigned_count = 0;
+        $skipped_count = 0;
+
+        \Log::info('Début assignation de groupe de formations par filtres', [
+            'training_group_id' => $training_group_id,
+            'training_group_name' => $trainingGroup->name,
+            'users_count' => $users->count(),
+            'trainings_count' => $trainings->count(),
+            'start_date' => $start_date,
+            'end_date' => $end_date
+        ]);
+
+        foreach ($users as $user) {
+            \Log::info('Traitement utilisateur', ['user_id' => $user->id, 'user_name' => $user->fname . ' ' . $user->lname]);
+            foreach ($trainings as $training) {
+                \Log::info('Traitement formation', ['training_id' => $training->id, 'training_name' => $training->name]);
+                // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
+                $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
+                    ->where('training_id', $training->id)
+                    ->where('priority', 2)
+                    ->where('completed', 0)
+                    ->first();
+
+                if ($existing_assignment) {
+                    \Log::info('Formation déjà assignée, ignorée', [
+                        'user_id' => $user->id,
+                        'training_id' => $training->id,
+                        'existing_assignment_id' => $existing_assignment->id
+                    ]);
+                    $skipped_count++;
+                    continue;
+                }
+
+                try {
+                    // Récupérer le formateur par défaut
+                    $trainer = Trainer::where('company_id', $this->company->id)
+                        ->where('lname', $training->platform->type)
+                        ->first();
+
+                    \Log::info('Formateur trouvé', [
+                        'trainer_id' => $trainer ? $trainer->id : null,
+                        'trainer_name' => $trainer ? $trainer->fname . ' ' . $trainer->lname : 'Non trouvé',
+                        'platform_type' => $training->platform->type ?? 'Non défini'
+                    ]);
+
+                    // Créer l'assignation
+                    $queue = new UserTrainingQueue();
+                    $queue->user_id = $user->id;
+                    $queue->category_id = $training->category_id;
+                    $queue->training_id = $training->id;
+                    $queue->date_start = $start_date;
+                    $queue->date_due = $end_date;
+                    $queue->training_group_id = $training_group_id;
+                    $queue->job_training_group_id = 0;
+                    $queue->company_id = $this->company->id;
+                    $queue->priority = 2;
+                    $queue->completed = 0;
+                    $queue->save();
+
+
+
+                    $assigned_count++;
+
+
+
+                } catch (\Exception $e) {
+                    $skipped_count++;
+                    \Log::error('Erreur lors de l\'assignation de groupe de formations par filtres: ' . $e->getMessage());
+                }
+            }
+        }
+
+        \Log::info('Fin assignation de groupe de formations par filtres', [
+            'assigned_count' => $assigned_count,
+            'skipped_count' => $skipped_count
+        ]);
+
+        // Construire le message avec les filtres appliqués
+        $filters_text = [];
+        if ($department_id) {
+            $department = Department::find($department_id);
+            $filters_text[] = 'Département: ' . ($department ? $department->name : 'N/A');
+        }
+        if ($subdepartment_id) {
+            $subdepartment = Subdepartment::find($subdepartment_id);
+            $filters_text[] = 'Sous-département: ' . ($subdepartment ? $subdepartment->name : 'N/A');
+        }
+        if ($location_id) {
+            $location = Location::find($location_id);
+            $filters_text[] = 'Emplacement: ' . ($location ? $location->name : 'N/A');
+        }
+        if ($employer_id) {
+            $employer = Employer::find($employer_id);
+            $filters_text[] = 'Employeur: ' . ($employer ? $employer->name : 'N/A');
+        }
+
+        $filters_summary = implode(', ', $filters_text);
+
+        if ($assigned_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+        }
+
+        $message = __('app.trainings_queued_message', [
+            'assigned' => $assigned_count,
+            'skipped' => $skipped_count,
+            'group_name' => $trainingGroup->name,
+            'filters' => $filters_summary
+        ]);
+
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
+    }
+
+    /**
+     * select_job_itinerary - Page de sélection d'itinéraire de travail pour un groupe d'utilisateurs
+     */
+    public function select_job_itinerary(Request $request, $locale, $user_group_id)
+    {
+        $userGroup = Group::find($user_group_id);
+
+        if (!$userGroup) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.group_not_found'));
+        }
+
+        // Récupérer les utilisateurs du groupe
+        $users = User::where('company_id', $this->company->id)
+            ->whereIn('status', [1, 2, 3])
+            ->whereHas('user_groups', function($query) use ($user_group_id) {
+                $query->where('group_id', $user_group_id);
+            })
+            ->get();
+
+        // Récupérer tous les itinéraires de travail disponibles
+        $jobItineraries = JobTrainingGroup::where('company_id', $this->company->id)
+            ->orWhereNull('company_id')
+            ->orderBy('name', 'ASC')
+            ->get()
+            ->map(function($itinerary) {
+                $itinerary->training_count = $itinerary->trainings->count();
+                return $itinerary;
+            });
+
+        return view('training.user-training.select-job-itinerary', [
+            'userGroup' => $userGroup,
+            'users' => $users,
+            'user_count' => $users->count(),
+            'jobItineraries' => $jobItineraries
+        ]);
+    }
+
+    /**
+     * select_job_itinerary_filters - Page de sélection d'itinéraire de travail pour des filtres
+     */
+    public function select_job_itinerary_filters(Request $request, $locale)
+    {
+        // Récupérer tous les paramètres de filtres
+        $department_id = $request->query('department_id');
+        $subdepartment_id = $request->query('subdepartment_id');
+        $employer_id = $request->query('employer_id');
+        $position_id = $request->query('position_id');
+        $location_id = $request->query('location_id');
+        $section_id = $request->query('section_id');
+        $team_id = $request->query('team_id');
+        $employee_category_id = $request->query('employee_category_id');
+        $birth_place_id = $request->query('birth_place_id');
+        $minority_id = $request->query('minority_id');
+        $gender = $request->query('gender');
+        $language_id = $request->query('language_id');
+        $work_status = $request->query('work_status');
+
+        // Construire la requête pour récupérer les utilisateurs selon les filtres
+        $usersQuery = User::where('company_id', $this->company->id)
+            ->whereIn('status', [1, 2, 3]);
+
+        // Appliquer tous les filtres
+        if ($department_id) {
+            $usersQuery->where('department_id', $department_id);
+        }
+        if ($subdepartment_id) {
+            $usersQuery->where('subdepartment_id', $subdepartment_id);
+        }
+        if ($employer_id) {
+            $usersQuery->where('employer_id', $employer_id);
+        }
+        if ($position_id) {
+            $usersQuery->where('work_id', $position_id);
+        }
+        if ($location_id) {
+            $usersQuery->where('location_id', $location_id);
+        }
+        if ($section_id) {
+            $usersQuery->where('section_id', $section_id);
+        }
+        if ($team_id) {
+            $usersQuery->where('team_id', $team_id);
+        }
+        if ($employee_category_id) {
+            $usersQuery->where('employe_category_id', $employee_category_id);
+        }
+        if ($birth_place_id) {
+            $usersQuery->where('place_of_birth_id', $birth_place_id);
+        }
+        if ($minority_id) {
+            $usersQuery->where('minority', $minority_id);
+        }
+        if ($gender) {
+            $usersQuery->where('sex', $gender);
+        }
+        if ($language_id) {
+            $usersQuery->where('lang', $language_id);
+        }
+        if ($work_status !== null && $work_status !== '') {
+            $usersQuery->where('job_status', $work_status);
+        }
+
+        $users = $usersQuery->get();
+
+        // Récupérer tous les itinéraires de travail disponibles
+        $jobItineraries = JobTrainingGroup::where('company_id', $this->company->id)
+            ->orWhereNull('company_id')
+            ->orderBy('name', 'ASC')
+            ->get()
+            ->map(function($itinerary) {
+                $itinerary->training_count = $itinerary->trainings->count();
+                return $itinerary;
+            });
+
+        return view('training.user-training.select-job-itinerary-filters', [
+            'users' => $users,
+            'user_count' => $users->count(),
+            'jobItineraries' => $jobItineraries,
+            'department_id' => $department_id,
+            'subdepartment_id' => $subdepartment_id,
+            'employer_id' => $employer_id,
+            'position_id' => $position_id,
+            'location_id' => $location_id,
+            'section_id' => $section_id,
+            'team_id' => $team_id,
+            'employee_category_id' => $employee_category_id,
+            'birth_place_id' => $birth_place_id,
+            'minority_id' => $minority_id,
+            'gender' => $gender,
+            'language_id' => $language_id,
+            'work_status' => $work_status
+        ]);
+    }
+
+    /**
+     * job itinerary direct for user group, ok
+     */
+    public function store_user_job_itinerary_direct(Request $request, $locale)
+    {
+        $validation = [
+            'user_group_id' => 'required',
+            'job_itinerary_id' => 'required',
+            'start_date' => 'required'
+        ];
+        $request->validate($validation);
+
+        $user_group_id = $request->user_group_id;
+        $job_itinerary_id = $request->job_itinerary_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+
+        $userGroup = Group::find($user_group_id);
+        $jobItinerary = JobTrainingGroup::find($job_itinerary_id);
+
+        if (!$userGroup || !$jobItinerary) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.invalid_data'));
+        }
+
+        // Récupérer les utilisateurs du groupe
+        $users = User::where('company_id', $this->company->id)
+            ->whereIn('status', [1, 2, 3])
+            ->whereHas('user_groups', function($query) use ($user_group_id) {
+                $query->where('group_id', $user_group_id);
+            })
+            ->get();
+
+        $trainings = $jobItinerary->trainings;
+        $success_count = 0;
+        $error_count = 0;
+
+        foreach ($users as $user) {
+            foreach ($trainings as $training) {
+                // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
+                $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
+                    ->where('training_id', $training->id)
+                    ->where('priority', 2)
+                    ->where('completed', 0)
+                    ->first();
+
+                if ($existing_assignment) {
+                    $error_count++;
+                    continue;
+                }
+
+                $queue = new UserTrainingQueue();
+                $queue->user_id = $user->id;
+                $queue->category_id = $training->category_id;
+                $queue->training_id = $training->id;
+                $queue->date_start = $start_date;
+                $queue->date_due = $end_date;
+                $queue->training_group_id = 0;
+                $queue->job_training_group_id = $jobItinerary->id;
+                $queue->company_id = $this->company->id;
+                $queue->priority = 2;
+                $queue->completed = 0;
+                $queue->save();
+
+                $success_count++;
+            }
+        }
+        if ($success_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+        }
+
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.queued_message', [
+            'assigned' => $success_count,
+            'skipped' => $error_count,
+            'group' => $userGroup->name,
+            'message' => __('app.trainings_queued_message_info')
+        ]));
+    }
+
+    /**
+     * filters for job itinerary direct for user group, ok
+     */
+    public function store_user_job_itinerary_filters_direct(Request $request, $locale)
+    {
+        $validation = [
+            'job_itinerary_id' => 'required',
+            'start_date' => 'required'
+        ];
+        $request->validate($validation);
+
+        $job_itinerary_id = $request->job_itinerary_id;
+        $start_date = $request->start_date;
+        $end_date = $request->end_date;
+        $department_id = $request->department_id;
+        $subdepartment_id = $request->subdepartment_id;
+        $employer_id = $request->employer_id;
+        $position_id = $request->position_id;
+        $location_id = $request->location_id;
+        $section_id = $request->section_id;
+        $team_id = $request->team_id;
+        $employee_category_id = $request->employee_category_id;
+        $birth_place_id = $request->birth_place_id;
+        $minority_id = $request->minority_id;
+        $gender = $request->gender;
+        $language_id = $request->language_id;
+        $work_status = $request->work_status;
+
+        $jobItinerary = JobTrainingGroup::find($job_itinerary_id);
+
+        if (!$jobItinerary) {
+            return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.invalid_data'));
+        }
+
+        // Construire la requête pour récupérer les utilisateurs selon les filtres
+        $usersQuery = User::where('company_id', $this->company->id)
+            ->whereIn('status', [1, 2, 3]);
+
+        // Appliquer tous les filtres
+        if ($department_id) {
+            $usersQuery->where('department_id', $department_id);
+        }
+        if ($subdepartment_id) {
+            $usersQuery->where('subdepartment_id', $subdepartment_id);
+        }
+        if ($employer_id) {
+            $usersQuery->where('employer_id', $employer_id);
+        }
+        if ($position_id) {
+            $usersQuery->where('work_id', $position_id);
+        }
+        if ($location_id) {
+            $usersQuery->where('location_id', $location_id);
+        }
+        if ($section_id) {
+            $usersQuery->where('section_id', $section_id);
+        }
+        if ($team_id) {
+            $usersQuery->where('team_id', $team_id);
+        }
+        if ($employee_category_id) {
+            $usersQuery->where('employe_category_id', $employee_category_id);
+        }
+        if ($birth_place_id) {
+            $usersQuery->where('place_of_birth_id', $birth_place_id);
+        }
+        if ($minority_id) {
+            $usersQuery->where('minority', $minority_id);
+        }
+        if ($gender) {
+            $usersQuery->where('sex', $gender);
+        }
+        if ($language_id) {
+            $usersQuery->where('lang', $language_id);
+        }
+        if ($work_status !== null && $work_status !== '') {
+            $usersQuery->where('job_status', $work_status);
+        }
+
+        $users = $usersQuery->get();
+        $trainings = $jobItinerary->trainings;
+        $success_count = 0;
+        $error_count = 0;
+
+        foreach ($users as $user) {
+            foreach ($trainings as $training) {
+                // Vérifier si la formation n'est pas déjà assignée à cet utilisateur
+                $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
+                    ->where('training_id', $training->id)
+                    ->where('priority', 2)
+                    ->where('completed', 0)
+                    ->first();
+
+                if ($existing_assignment) {
+                    $error_count++;
+                    continue;
+                }
+
+                $queue = new UserTrainingQueue();
+                $queue->user_id = $user->id;
+                $queue->category_id = $training->category_id;
+                $queue->training_id = $training->id;
+                $queue->date_start = $start_date;
+                $queue->date_due = $end_date;
+                $queue->training_group_id = 0;
+                $queue->job_training_group_id = $job_itinerary_id;
+                $queue->company_id = $this->company->id;
+                $queue->priority = 2;
+                $queue->completed = 0;
+
+                if($queue->save()){
+                    $success_count++;
+                }else{
+                    $error_count++;
+                }
+            }
+        }
+
+        if ($success_count > 0) {
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+        }
+
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.queued_message', [
+            'assigned' => $success_count,
+            'skipped' => $error_count,
+            'message' => __('app.trainings_queued_message_info')
+        ]));
+    }
+
+    /**
+     * atestation_module
+     */
+    public function atestation_module(Request $request)
+    {
+        $user_training_id = $request->user_training_id;
+        $user_training_module_id = $request->user_training_module_id;
+
+        $user_training = UserTraining::find($user_training_id);
+        $user_training_module = UserTrainingModule::find($user_training_module_id);
+        if ($user_training && $user_training_module)
+        {
+            $this->check_company($user_training);
+
+            $user_training_module->completion_date = date('Y-m-d');
+            $user_training_module->score = 80;
+            $user_training_module->save();
+            
+            foreach ($user_training->track_records as $track_record)
+            {
+                if ($track_record->module_id == $user_training_module->module_id)
+                {
+                    $track_record = AppController::save_track_record($track_record);
+                }
+            }
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else 
+        {
+            $this->not_found();
+        }
+    }
+}

@@ -347,5 +347,11 @@ return [
         "part_time" => "Part-time",
     ],
 
-     "work_status" => "Status de travail",
+    "work_status" => "Work Status",
+    "corporate_e_mail" => "Corporate Email",
+    "personal_e_mail" => "Personal Email",
+    "requisition_s_adminnistrator" => "Requisition Administrator",
+    "portofregistry" => "Port of Registry",
+    "adress" => "Address",
+
 ];

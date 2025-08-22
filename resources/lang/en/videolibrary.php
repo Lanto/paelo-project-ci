@@ -70,11 +70,4 @@ return [
     'voici_vos_informations' => 'Here is your login information',
     'votre_compte_a_ete_cree_avec_succes' => 'Your account has been successfully created',
     'watch_video' => 'Watch Video',
-    'video_name'  => 'Video Name',
-    'video_description' => 'Video Description',
-    'video_category' => 'Video Category',   
-    'video_library' => 'Video Library',
-    'video_library_description' => 'Video Library Description',
-    'video_library_title' => 'Video Library Title',
-    'videohistory' => 'video history',
 ];

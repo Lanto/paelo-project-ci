@@ -1,0 +1,259 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Training\UserFormController;
+use App\Models\UserForm;
+use App\Models\UserTraining;
+use App\Models\Company;
+use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Imagick;
+use mikehaertl\pdftk\Pdf as Pdftk;
+
+class PDFController extends Controller
+{
+    /*
+     * user_training_attestation
+     
+    public function user_training_attestation(Request $request)
+    {
+        $data = [];
+
+        $id = $request->id;
+        $user_training = UserTraining::find($id);
+        $department_training = Department::find($id);
+
+
+        if ($user_training) 
+        {
+            $this->check_company($user_training);
+
+            $title = $this->user->fname . " " . $this->user->lname . " - " . $user_training->training->name;
+            $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
+
+            $data['user_training'] = $user_training;
+            $data['training'] = $user_training->training;
+            $data['title'] = $title;
+            $data['name']=$department_training;
+
+            $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
+            $pdf->setPaper('letter', 'landscape');
+            
+            return $pdf->stream("$title.pdf");
+        } 
+        else 
+        {
+            $this->not_found();
+        }
+    }
+*/
+    public function user_training_attestation(Request $request)
+    {
+        $id = $request->id;
+        $user_training = UserTraining::find($id);
+
+        if (!$user_training) {
+            return $this->not_found();
+        }
+
+        // Sécurité : s'assurer que l'utilisateur a accès à cette formation
+        $this->check_company($user_training);
+
+        // Récupération des relations
+        $training = $user_training->training;
+        $department = $training->department;
+
+        $company = Company::select('logo')->find($this->company->id);
+
+        if ($company && $company->logo && Storage::exists('public/' . $company->logo)) {
+            $logo_path = storage_path('app/public/' . $company->logo);
+        } else {
+            $logo_path = public_path('assets/images/logos/dark-logo.png'); // .png uniquement !
+        }
+        
+        // ✅ Titre propre pour le nom du PDF
+        $title = $this->user->fname . " " . $this->user->lname . " - " . $training->name;
+        $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
+
+        // ✅ Données passées à la vue
+        $data = [
+            'user_training' => $user_training,
+            'training' => $training,
+            'title' => $title,
+            'department' => $department,
+            'logo_path' => $logo_path,
+            'user' => $this->user,
+        ];
+
+        // Vérifier si le préfixe de la formation est "APSM-FI-25"
+        if ($training->prefix === 'APSM-FI-25') {
+            // Encoder l'image de fond en base64
+            $background_image_path = public_path('images/APSM_TMD_Competency_Card.jpg');
+            if (file_exists($background_image_path)) {
+                $background_image_base64 = base64_encode(file_get_contents($background_image_path));
+                $data['background_image_base64'] = $background_image_base64;
+            }
+            
+            // Utiliser une vue spéciale pour ce préfixe
+            $pdf = Pdf::loadView('pdf.user-training-attestation-apsm', $data);
+        } else {
+            // Utiliser la vue normale
+            $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
+        }
+        
+        $pdf->setPaper('letter', 'landscape');
+
+        return $pdf->stream("$title.pdf");
+    }
+
+
+    /**
+     * user_training_certification
+     */
+    public function user_training_certification(Request $request)
+    {
+        $data = [];
+
+        $id = $request->id;
+        $user_training = UserTraining::find($id);
+    
+        $company = Company::select('logo')->find($this->company->id);
+
+        if ($company && $company->logo && Storage::exists('public/' . $company->logo)) {
+            $logo_path = storage_path('app/public/' . $company->logo);
+        } else {
+            $logo_path = public_path('assets/images/logos/dark-logo.png'); // .png uniquement !
+        }
+        
+        if ($user_training) {
+            $this->check_company($user_training);
+
+            $title = $this->user->fname . " " . $this->user->lname . " - " . $user_training->training->name;
+            $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
+
+            $data['user_training'] = $user_training;
+            $data['training'] = $user_training->training;
+            $data['title'] = $title;
+            $data['logo_path'] = $logo_path;
+
+            $pdf = Pdf::loadView('pdf.user-training-certification', $data);
+            $pdf->setPaper('letter', 'landscape');
+
+            return $pdf->stream("$title.pdf");
+        } else {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * user_training_exam_sheet
+     */
+    public function user_training_exam_sheet(Request $request)
+    {
+        $data = [];
+
+        $id = $request->id;
+        $user_training = UserTraining::find($id);
+
+        if ($user_training) {
+            $this->check_company($user_training);
+
+            $title = $this->user->fname . " " . $this->user->lname . " - " . $user_training->training->name;
+            $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
+
+            $data['user_training'] = $user_training;
+            $data['training'] = $user_training->training;
+            $data['title'] = $title;
+
+            $pdf = Pdf::loadView('pdf.user-training-exam-sheet', $data);
+            $pdf->setPaper('letter', 'landscape');
+
+            return $pdf->stream("$title.pdf");
+        } else {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * user_form_print
+     */
+    public function user_form_print(Request $request)
+    {
+        $id = $request->user_form_id;
+        $user_form = UserForm::find($id);
+
+        if ($user_form) {
+            $this->check_company($user_form);
+
+            $userFormController = new UserFormController($request);
+            $data = $userFormController->data($request, true);
+
+            $title = $this->user->fname . " " . $this->user->lname . " - " . $user_form->form->name;
+            $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
+            $data['title'] = $title;
+
+            $pdf = Pdf::loadView('pdf.user-form-print', $data);
+
+            return $pdf->stream("$title.pdf");
+        } else {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * pdf_to_images
+     */
+    public static function pdf_to_images($pdf_path, $files_path)
+    {
+        $pdf_file = Storage::path($pdf_path);
+
+        $imagick = new Imagick();
+
+        // Définir une haute résolution avant de charger le fichier PDF
+        $imagick->setResolution(150, 150);
+        $imagick->readImage($pdf_file);
+        $pageCount = $imagick->getNumberImages();
+        $images = [];
+        foreach ($imagick as $i => $page) {
+            // Définir le format et la qualité de l'image sans redimensionner
+            $page->setImageFormat('jpg');
+            $page->setImageCompression(Imagick::COMPRESSION_JPEG);
+            $page->setImageCompressionQuality(100);
+
+            $imageName = str_pad(($i + 1), 2, "0", STR_PAD_LEFT) . '.jpg';
+            $imagePath = $files_path . $imageName;
+
+            // Sauvegarder l'image dans le chemin spécifié
+            $page->writeImage(Storage::path($imagePath));
+            // Ajouter le chemin de l'image au tableau
+            $images[$imageName] = $imagePath;
+
+            // Définir les permissions du fichier créé (note : le chemin doit être absolu)
+            chmod(Storage::path($imagePath), 0775);
+        }
+
+        $imagick->clear();
+        $imagick->destroy();
+
+        return $images;
+    }
+
+    /**
+     * fill_pdf
+     */
+    public static function fill_pdf($pdf_file)
+    {
+        $pdf_file = Storage::path($pdf_file);
+
+        $pdftk = new Pdftk($pdf_file);
+
+        $result = $pdftk->fillForm([])->flatten()->saveAs($pdf_file);
+        if (!$result) {
+            dd($pdftk->getError());
+        }
+
+        return $pdf_file;
+    }
+}

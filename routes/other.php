@@ -24,4 +24,7 @@ Route::middleware('auth', 'access')->group(function ()
     
     Route::get('/{locale}/download/{filename}', [OtherController::class, 'download'])
         ->name('other.download');
+
+    Route::post('/{locale}/apply_setting', [OtherController::class, 'apply_setting'])
+        ->name('other.apply-setting');
 });
