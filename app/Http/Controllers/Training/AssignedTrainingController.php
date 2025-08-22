@@ -135,7 +135,7 @@ class AssignedTrainingController extends Controller
         $parameters['locale'] = $locale;
 
         $request_data = $this->set_request_data($request_data);
-        
+
         $data = $this->set_data();
 
         $data['parameters'] = $parameters;
@@ -233,7 +233,13 @@ class AssignedTrainingController extends Controller
         $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['sexes'] = [-1 => __('app.not_specified'), 0 => __('users.male'), 1 => __('users.female')];
-        $data['jobs_status'] = WorkStatus::where('name', 1)->get(); $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
+        $company_work_statuses = WorkStatus::where('company_id', $this->company->id)->get();
+
+        if ($company_work_statuses->count() > 0) {
+            $data['jobs_status'] = $company_work_statuses;
+        } else {
+            $data['jobs_status'] = WorkStatus::where('company_id', 1)->get();
+        }
         $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['lockouts'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['langs'] = Langs::all();

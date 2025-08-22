@@ -17,7 +17,7 @@
                             <h4 class="card-title">
                                 {{ __('app.user_filters') }}
                             </h4>
-                           
+
                         </div>
                         <div class="d-flex align-items-center justify-content-between gap-6">
                             <i class="ti ti-user fs-7"></i>
@@ -157,24 +157,22 @@
                                 <label for="sex">{{ __('users.sex') }}</label>
                             </div>
                         </div>
+
                         <div class="col-md-4">
                             <div class="form-floating mb-3">
-                                
-                              <select id="users-job_status" class="form-control input-lg @error('job_status') is-invalid @enderror" name="job_status">
-                                    <option value="">Select ...</option>
+                                <select class="form-select" id="job_status" name="job_status" aria-label="{{ __('users.job_status') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($jobs_status as $status)
                                     <option value="{{ $status->id }}"
-                                        {{ old('job_status_id', isset($user) ? $user->job_status_id : '') == $status->id ? 'selected' : '' }}>
-                                        {{ $status->company_id == 1 ? __('users.' . $status->name) : $status->name }}
+                                        {{ old('job_status', isset($user) && $user->job_status ? $user->job_status : '') == $status->id ? 'selected' : '' }}>
+                                        {{ $status->company_id == 1 ? '' : '' }}{{ $status->company_id == 1 ? __('users.' . $status->name) : $status->name }}
                                     </option>
                                     @endforeach
                                 </select>
-                                @error('job_status')
-                                <div class="help-block help-block-error">{{ $message }}</div>
-                                @enderror
                                 <label for="job_status">{{ __('users.job_status') }}</label>
                             </div>
                         </div>
+
                         <div class="col-md-4">
                             <div class="form-floating mb-3">
                                 <select class="form-select" id="procedure" name="procedure" aria-label="{{ __('app.is_responsible_procedure') }}">
@@ -408,7 +406,7 @@
         });
 
         <?php foreach ($parameters as $key => $val) { ?>
-        $("#<?=$key?>").val("<?=$val?>").trigger("change");
+            $("#<?= $key ?>").val("<?= $val ?>").trigger("change");
         <?php } ?>
     });
 </script>
