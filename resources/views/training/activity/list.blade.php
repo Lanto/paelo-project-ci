@@ -28,7 +28,7 @@
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="table-reference" style="display: none;">#</th>
                                 <th>{{ __("app.trainer") }}</th>
                                 <th>{{ __("app.type") }}</th>
                                 <th>{{ __("app.date") }}</th>
@@ -48,7 +48,7 @@
                             $message_warning = '';
                             @endphp
                             <tr data-id="{{ $activity->id }}">
-                                <td class="table-reference">{{ $activity->id }}</td>
+                                <td class="table-reference" style="display: none;">{{ $activity->id }}</td>
                                 <td>{{ $activity->trainer->lname }} {{ $activity->trainer->fname }}</td>
                                 <td class="bg-{{ $activity->type == 'Theory' ? 'primary' : 'info' }}">{{ __('app.' . ($activity->type ? : 'none')) }}</td>
                                 <td>{{ $activity->date }}</td>

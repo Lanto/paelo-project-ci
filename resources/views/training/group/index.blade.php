@@ -35,7 +35,7 @@
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="table-reference" style="display: none;">#</th>
                                 <th>{{ __("app.prefix") }}</th>
                                 <th>{{ __("app.title") }}</th>
                                 <th>{{ __("app.description") }}</th>
@@ -53,7 +53,7 @@
                             $message_warning = '';
                             @endphp
                             <tr>
-                                <td class="table-reference">{{ $training_group->id }}</td>
+                                <td class="table-reference" style="display: none;">{{ $training_group->id }}</td>
                                 <td>{{ $training_group->prefix }}</td>
                                 <td>{{ $training_group->name }}</td>
                                 <td>{{ $training_group->description }}</td>

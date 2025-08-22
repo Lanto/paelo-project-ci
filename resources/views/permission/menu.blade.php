@@ -5,7 +5,7 @@
                 <table class="{{ $setting->table_class }}">
                     <thead class="{{ $setting->table_thead_class }}">
                         <tr>
-                            <th>#</th>
+                            <th style="display: none;">#</th>
                             <th>{{ __("permission.position") }}</th>
                             <th>{{ __("permission.number") }}</th>
                             <th>{{ __("permission.level1") }}</th>
@@ -18,7 +18,7 @@
                     <tbody class="{{ $setting->table_tbody_class }}">
                         @foreach ($menus as $menu)
                         <tr>
-                            <td>{{ $menu->id }}</td>
+                            <td style="display: none;">{{ $menu->id }}</td>
                             <td>{{ $menu->position }}</td>
                             <td>{{ $menu->number }}</td>
                             <td>{{ $menu->menu_level1 }}</td>

@@ -20,7 +20,7 @@
                 <thead class="{{ $setting->table_thead_class }}">
                     <tr>
                         <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
-                        <th class="table-reference">#</th>
+                        <th class="table-reference" >#</th>
                         <th>{{ __("app.name") }}</th>
                         <th class="table-reference">#</th>
                     </tr>

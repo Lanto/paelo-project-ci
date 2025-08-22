@@ -5,7 +5,7 @@
                 <table class="{{ $setting->table_class }}">
                     <thead class="{{ $setting->table_thead_class }}">
                         <tr>
-                            <th>#</th>
+                            <th style="display: none;">#</th>
                             <th>{{ __("permission.name") }}</th>
                             <th>{{ __("permission.method") }}</th>
                             <th>{{ __("permission.uri") }}</th>
@@ -15,7 +15,7 @@
                     <tbody class="{{ $setting->table_tbody_class }}">
                         @foreach ($routes as $route)
                         <tr>
-                            <td>{{ $route->id }}</td>
+                            <td style="display: none;">{{ $route->id }}</td>
                             <td>{{ $route->name }}</td>
                             <td>{{ $route->method }}</td>
                             <td>{{ $route->uri }}</td>

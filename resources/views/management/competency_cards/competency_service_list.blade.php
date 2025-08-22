@@ -40,7 +40,7 @@
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
                     <thead>
                         <tr>
-                            <th>#</th>
+                            <th style="display: none;">#</th>
                             <th>{{ __('users.service_name') }}</th>
                             <th>{{ __('users.competency') }}</th>
                             <th>{{ __('other.action') }}</th>
@@ -49,7 +49,7 @@
                     <tbody>
                         @foreach($services as $location)
                         <tr>
-                            <td>{{ $location->id }}</td>
+                            <td style="display: none;">{{ $location->id }}</td>
                             <td>{{ $location->name }}</td>
                             <td>{{ $location->competencies ? $location->competencies->name : 'No Competency' }}</td>
                             <td>

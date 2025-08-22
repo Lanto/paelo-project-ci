@@ -39,7 +39,7 @@
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="table-reference" style="display: none;">#</th>
                                 <th>{{ __("app.name") }}</th>
                                 <th>{{ __("app.start_date") }}</th>
                                 <th>{{ __("app.end_date_period") }}</th>
@@ -58,7 +58,7 @@
                             $message_warning = '';
                             @endphp
                             <tr>
-                                <td class="table-reference">{{ $training_report->id }}</td>
+                                <td class="table-reference" style="display: none;">{{ $training_report->id }}</td>
                                 <td>{{ $training_report->name }}</td>
                                 <td>{{ $training_report->start_date }}</td>
                                 <td>

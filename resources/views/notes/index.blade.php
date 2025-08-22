@@ -26,7 +26,7 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="table-reference" style="display: none;">#</th>
                                 <th>{{ __("notes.table.id") }}</th>
                                 <th>{{ __("notes.table.label") }}</th>
                                 <th>{{ __("notes.table.image") }}</th>
@@ -37,7 +37,7 @@
                             <tbody class="{{ $setting->table_tbody_class }}">
                             @foreach ($notes as $key => $note)
                                 <tr style="vertical-align: middle">
-                                    <td>{{ $key+1 }}</td>
+                                    <td style="display: none;">{{ $key+1 }}</td>
                                     <td>{{ $note->id }}</td>
                                     <td>{!! $note->labelFull !!}</td>
                                     <td>

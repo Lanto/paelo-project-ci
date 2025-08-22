@@ -47,7 +47,7 @@
                         <table class="{{ $setting->table_class }}" id="training-module-list">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
-                                    <th class="table-reference">#</th>
+                                    <th class="table-reference" style="display: none;">#</th>
                                     <th>{{ __("app.answer") }}</th>
                                     <th>{{ __("app.correct") }}</th>
                                     <th>{{ __("app.feedback") }}</th>
@@ -65,7 +65,7 @@
                                 $message_warning = "";
                                 @endphp
                                 <tr data-id="{{ $answer->id }}">
-                                    <td class="table-reference">{{ $answer->id }}</td>
+                                    <td class="table-reference" style="display: none;">{{ $answer->id }}</td>
                                     <td>{{ $answer->answer }}</td>
                                     <td><i class="ti ti-{{ $answer->correct ? 'square-check' : 'square' }} fs-5"></i></td>
                                     <td>{{ $answer->feedback }}</td>

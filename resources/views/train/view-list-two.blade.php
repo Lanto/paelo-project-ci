@@ -10,7 +10,7 @@
     <table class="table mb-0 text-nowrap">
         <thead class="{{ $setting->table_thead_class }}">
             <tr>
-                <th class="table-reference">#</th>
+                <th class="table-reference" style="display: none;">#</th>
                 <th>{{ __("app.attestation") }}</th>
                 <th>{{ __("app.title") }}</th>
                 <th class="text-center">{{ __("app.checked") }}</th>
@@ -26,7 +26,7 @@
             $completed_date = $status_modules[$module_id]['date'];
             @endphp
             <tr>
-                <td>{{ $track_record->task->id }}</td>
+                <td style="display: none;">{{ $track_record->task->id }}</td>
                 <td>
                     @if ($is_completed)
                     {{ $completed_date }}

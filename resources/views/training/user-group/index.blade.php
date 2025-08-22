@@ -31,7 +31,7 @@
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="table-reference" style="display: none;">#</th>
                                 <th>{{ __("app.name") }}</th>
                                 <th>{{ __("app.description") }}</th>
                                 <th>{{ __("app.members") }}</th>
@@ -48,7 +48,7 @@
                             $message_warning = '';
                             @endphp
                             <tr>
-                                <td class="table-reference">{{ $group->id }}</td>
+                                <td class="table-reference" style="display: none;">{{ $group->id }}</td>
                                 <td>{{ $group->name }}</td>
                                 <td>{{ $group->description }}</td>
                                 <td nowrap>

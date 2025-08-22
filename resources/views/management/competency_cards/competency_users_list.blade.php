@@ -45,7 +45,7 @@
                 <table class="table table-striped table-bordered text-nowrap">
                     <thead>
                         <tr>
-                            <th class="col-1">#</th>
+                            <th class="col-1" style="display: none;">#</th>
                             <th class="col-2">{{ __('users.users') }}</th>
                             <th class="col-2">{{ __('users.service_name') }}</th>
                             <th class="col-2">{{ __('users.competency') }}</th>
@@ -72,7 +72,7 @@
                         @endif
 
                         <tr>
-                            <td>{{ $index + 1 }}</td>
+                            <td style="display: none;">{{ $index + 1 }}</td>
 
                             {{-- Affichage du rowspan uniquement pour le premier utilisateur trouvé --}}
                             @if($lastUserId != $location->user->id)

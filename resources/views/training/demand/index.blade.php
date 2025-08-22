@@ -125,7 +125,7 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
-                                    <th class="table-reference">#</th>
+                                    <th class="table-reference" >#</th>
                                     <th>{{ __("app.applicant_1st_level") }}</th>
                                     <th>{{ __("app.2nd_level_treatment") }}</th>
                                     <th>{{ __("app.3rd_level_treatment") }}</th>

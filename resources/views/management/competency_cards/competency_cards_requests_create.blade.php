@@ -23,7 +23,7 @@
                     <table id="pending_cards" class="table table-striped table-bordered display text-nowrap">
                         <thead>
                             <tr>
-                                <th>#</th>
+                                <th style="display: none;">#</th>
                                 <th>{{ __('users.training_service') }}</th>
                                 <th>{{ __('users.competency') }}</th>
                                 <th>{{ __('users.approuved') }}</th>
@@ -34,7 +34,7 @@
                             @foreach($pending_competency_cards as $competency)
                                 @if(!$competency->approved)
                                 <tr>
-                                    <td>{{ $competency->id }}</td>
+                                    <td style="display: none;">{{ $competency->id }}</td>
                                     <td>{{ $competency->training_service }}</td>
                                     <td>{{ $competency->competency_name }}</td>
                                     <td>

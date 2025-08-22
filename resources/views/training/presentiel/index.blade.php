@@ -48,7 +48,7 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
-                                    <th class="table-reference">#</th>
+                                    <th class="table-reference" style="display: none;">#</th>
                                     <th>{{ __("app.prefix") }}</th>
                                     <th>{{ __("app.training") }}</th>
                                     <th class="text-center">{{ __("app.assignment_date") }}</th>
@@ -62,7 +62,7 @@
                                 </tr>
                             </thead>
                             <thead class="thead-light">
-                                <th class="table-reference"></th>
+                                <th class="table-reference" style="display: none;"></th>
                                 <th>
                                     <input type="text" class="form-control" id="prefix" name="search[prefix]"/>
                                 </th>
@@ -122,7 +122,7 @@
                                 $message_warning = __('message.confirmation_delete_item_training');
                                 @endphp
                                 <tr>
-                                    <td>{{ $i + 1 }}</td>
+                                    <td style="display: none;">{{ $i + 1 }}</td>
                                     <td>{{ $presentiel->training->prefix }}</td>
                                     <td>{{ $presentiel->training->name }}</td>
                                     <td class="text-center">{{ $presentiel->start_date }}</td>

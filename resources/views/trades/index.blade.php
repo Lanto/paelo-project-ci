@@ -26,7 +26,7 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="table-reference" style="display: none;">#</th>
                                 <th>{{ __("trades.table.id") }}</th>
                                 <th>{{ __("trades.table.name") }}</th>
                                 <th>{{ __("trades.table.details") }}</th>
@@ -37,7 +37,7 @@
                             <tbody class="{{ $setting->table_tbody_class }}">
                             @foreach ($trades as $key => $trade)
                                 <tr style="vertical-align: middle">
-                                    <td>{{ $key+1 }}</td>
+                                    <td style="display: none;">{{ $key+1 }}</td>
                                     <td>{{ $trade->id }}</td>
                                     <td>{{ $trade->name }}</td>
                                     <td>{{ $trade->details }}</td>

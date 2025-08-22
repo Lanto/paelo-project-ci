@@ -30,7 +30,7 @@
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
                     <thead>
                         <tr>
-                            <th>#</th>
+                            <th style="display: none;">#</th>
                             <th>{{ __('users.competency') }}</th>
                             <th>{{ __('users.prefix') }}</th>
                             <th>{{ __('users.actions') }}</th>
@@ -39,7 +39,7 @@
                     <tbody>
                         @foreach($competencys as $location)
                         <tr>
-                            <td>{{ $location->id }}</td>
+                            <td style="display: none;">{{ $location->id }}</td>
                             <td>{{ $location->name }}</td>
                             <td>{{ $location->prefix}}</td>
                             

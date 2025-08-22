@@ -16,7 +16,7 @@
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th>#</th>
+                                <th style="display: none;">#</th>
                                 <th>{{ __("other.number") }}</th>
                                 <th>{{ __("other.description") }}</th>
                                 <th>{{ __("other.concerned_role") }}</th>
@@ -27,7 +27,7 @@
                         <tbody class="{{ $setting->table_tbody_class }}">
                             @foreach ($update_installed as $update)
                             <tr>
-                                <td>{{ $update->id }}</td>
+                                <td style="display: none;">{{ $update->id }}</td>
                                 <td>{{ $update->number }}</td>
                                 <td>{{ $update->description }}</td>
                                 <td>@foreach ($update->roles as $role) {{ $role->role->name }} <br/> @endforeach</td>

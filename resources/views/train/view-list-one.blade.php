@@ -10,7 +10,7 @@
     <table class="table mb-0 text-nowrap">
         <thead class="{{ $setting->table_thead_class }}">
             <tr>
-                <th class="table-reference">#</th>
+                <th class="table-reference" style="display: none;">#</th>
                 <th>{{ __("app.module") }}</th>
                 <th>{{ __("app.title") }}</th>
                 <th>{{ __("app.time_taken") }}</th>
@@ -35,7 +35,7 @@
             $score = $user_training_module ? ($user_training_module->score < 0 ? 0 : $user_training_module->score) : 0;
             @endphp
             <tr>
-                <td>{{ $task->id }}</td>
+                <td style="display: none;">{{ $task->id }}</td>
                 @if ($i == 0)
                 <td rowspan="{{ count($tasks[$module->id]) }}">
                     {{ $module->name }}

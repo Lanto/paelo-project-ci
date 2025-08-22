@@ -260,7 +260,7 @@
         <table class="{{ $setting->table_class }}" id="training-module-list">
             <thead class="{{ $setting->table_thead_class }}">
                 <tr>
-                    <th class="table-reference">#</th>
+                    <th class="table-reference" style="display: none;">#</th>
                     <th>{{ __("app.trainer") }}</th>
                     <th>{{ __("app.type") }}</th>
                     <th>{{ __("app.date") }}</th>
@@ -276,7 +276,7 @@
             <tbody class="{{ $setting->table_tbody_class }}">
                 @foreach ($activities_presentiel as $activity_presentiel)
                 <tr data-id="{{ $activity_presentiel->id }}">
-                    <td class="table-reference">{{ $activity_presentiel->id }}</td>
+                    <td class="table-reference" style="display: none;">{{ $activity_presentiel->id }}</td>
                     <td>{{ $activity_presentiel->trainer->lname }} {{ $activity_presentiel->trainer->fname }}</td>
                     <td class="bg-{{ $activity_presentiel->type == 'Theory' ? 'primary' : 'info' }}">{{ __('app.' . ($activity_presentiel->type ? : 'none')) }}</td>
                     <td>{{ $activity_presentiel->date }}</td>

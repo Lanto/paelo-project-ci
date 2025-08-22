@@ -2,7 +2,7 @@
     <table class="{{ $setting->table_class }}" id="training-module-list">
         <thead class="{{ $setting->table_thead_class }}">
             <tr>
-                <th class="table-reference">#</th>
+                <th class="table-reference" style="display: none;">#</th>
                 <th>{{ __("app.type") }}</th>
                 <th>{{ __("app.amount") }}</th>
                 <th>{{ __("app.date") }}</th>
@@ -20,7 +20,7 @@
             $message_warning = '';
             @endphp
             <tr data-id="{{ $training_cost->id }}">
-                <td class="table-reference">{{ $training_cost->id }}</td>
+                <td class="table-reference" style="display: none;">{{ $training_cost->id }}</td>
                 <td>{{ $training_cost->cost_type->name }}</td>
                 <td>{{ $training_cost->cost }}</td>
                 <td>{{ $training_cost->date }}</td>

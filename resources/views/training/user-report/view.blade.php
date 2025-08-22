@@ -57,7 +57,7 @@
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="table-reference" style="display: none;">#</th>
                                 <th>{{ __("app.task") }}</th>
                                 <th>{{ __("app.reference") }}</th>
                                 <th>{{ __("app.conform") }}</th>
@@ -73,7 +73,7 @@
                             </tr>
                             @foreach ($report_tasks as $user_report_task)
                             <tr>
-                                <td>{{ $user_report_task->id }}</td>
+                                <td style="display: none;">{{ $user_report_task->id }}</td>
                                 <td>{{ $user_report_task->task }}</td>
                                 <td>{{ $user_report_task->reference }}</td>
                                 <td>

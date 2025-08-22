@@ -59,7 +59,7 @@
                     <table class="table mb-0 text-nowrap">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="table-reference" style="display: none;">#</th>
                                 <th>{{ __("app.title") }}</th>
                                 <th>{{ __("app.question") }}</th>
                                 <th class="text-center">{{ __("app.completed") }}</th>
@@ -68,7 +68,7 @@
                         <tbody class="{{ $setting->table_tbody_class }}">
                             @foreach ($track_records as $track_record)
                             <tr>
-                                <td>{{ $track_record->task->id }}</td>
+                                <td style="display: none;">{{ $track_record->task->id }}</td>
                                 <td>{{ $track_record->task->title }}</td>
                                 <td>{{ $track_record->task->question }}</td>
                                 <td class="text-center">
