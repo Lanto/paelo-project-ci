@@ -54,3 +54,13 @@ ALTER TABLE `companies` CHANGE `code` `login_code` VARCHAR(20) CHARACTER SET utf
 --
 CREATE TRIGGER `users_before_update` BEFORE UPDATE ON `users` FOR EACH ROW SET NEW.last_login = DATE(NEW.last_login_at);
 
+
+--
+-- Alter Table companies
+--
+ALTER TABLE `companies` ADD `custom_theme_colors` VARCHAR(20) NULL DEFAULT NULL AFTER `login_code`;
+
+--
+-- Alter Table users_settings
+--
+ALTER TABLE `users_settings` CHANGE `color_theme` `color_theme` ENUM('Blue_Theme','Aqua_Theme','Purple_Theme','Green_Theme','Cyan_Theme','Orange_Theme','Custom_Theme') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'Blue_Theme';

@@ -45,6 +45,9 @@
     <link rel="stylesheet" href="https://code.jquery.com/ui/1.13.3/themes/base/jquery-ui.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/intro.js/5.0.0/introjs.min.css">
 
+    <!-- Color picker -->
+    <link rel="stylesheet" href="{{ url ('assets/libs/@claviska/jquery-minicolors/jquery.minicolors.css') }}">
+
     <!-- Jquery -->
     <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
    
@@ -149,6 +152,12 @@
 
     <!-- jQuery UI -->
     <script src="https://code.jquery.com/ui/1.13.3/jquery-ui.js"></script>
+
+    <!-- Color picker -->
+    <script src="{{ url('assets/libs/jquery-asColor/dist/jquery-asColor.min.js') }}"></script>
+    <script src="{{ url('assets/libs/jquery-asGradient/dist/jquery-asGradient.min.js') }}"></script>
+    <script src="{{ url('assets/libs/jquery-asColorPicker/dist/jquery-asColorPicker.min.js') }}"></script>
+    <script src="{{ url('assets/libs/@claviska/jquery-minicolors/jquery.minicolors.min.js') }}"></script>
 
     <!-- Custom -->
     <script>

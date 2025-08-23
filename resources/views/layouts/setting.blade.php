@@ -1,9 +1,56 @@
 <style>
     .index {
         z-index: 1001;
-
+    }
+    .label-color-picker {
+        width: 160px;
+    }
+    .color-picker {
+        width: 123px;
     }
 </style>
+
+@if (auth()->user()->company->custom_theme_colors)
+@php 
+$custom_theme_colors = auth()->user()->company->custom_theme_colors;
+list($bs_primary, $bs_primary_rgb) = explode(',', $custom_theme_colors);
+$bs_secondary = darkenHexColor($bs_primary);
+$bs_secondary_rgb = hexToRgb($bs_secondary);
+@endphp
+<style>
+    [data-bs-theme=light][data-color-theme=Custom_Theme]:root,
+    [data-bs-theme=dark][data-color-theme=Custom_Theme]:root {
+        --bs-primary: {{ $bs_primary }};
+        --bs-primary-rgb: {{ $bs_primary_rgb }};
+        --bs-light-primary: rgba({{ $bs_primary_rgb }}, 0.1);
+        --bs-primary-bg-subtle: rgba({{ $bs_primary_rgb }}, 0.1);
+        --bs-secondary: {{ $bs_secondary }};
+        --bs-secondary-rgb: {{ $bs_secondary_rgb }};
+        --bs-light-secondary: rgba({{ $bs_secondary_rgb }}, 0.1);
+        --bs-secondary-bg-subtle: rgba({{ $bs_secondary_rgb }}, 0.1);
+    }
+
+    [data-bs-theme=light][data-color-theme=Custom_Theme]:root .btn-primary,
+    [data-bs-theme=dark][data-color-theme=Custom_Theme]:root .btn-primary {
+        --bs-btn-bg: {{ $bs_primary }};
+        --bs-btn-border-color: {{ $bs_primary }};
+        --bs-btn-hover-bg: {{ $bs_primary }};
+        --bs-btn-hover-border-color: {{ $bs_primary }};
+    }
+
+    [data-bs-theme=light][data-color-theme=Custom_Theme]:root .btn-secondary,
+    [data-bs-theme=dark][data-color-theme=Custom_Theme]:root .btn-secondary {
+        --bs-btn-bg: {{ $bs_secondary }};
+        --bs-btn-border-color: {{ $bs_secondary }};
+        --bs-btn-hover-bg: {{ $bs_secondary }};
+        --bs-btn-hover-border-color: {{ $bs_secondary }};
+    }
+
+    .customizer-box.color-pallete label .color-box.skin-7 {
+        background-color: {{ $bs_primary }};
+    }
+</style>
+@endif
 
 @if (in_array(auth()->user()->role_user->role_id, [1, 7]))
 <button id="themesetup" class="btn btn-primary p-3 rounded-circle d-flex align-items-center justify-content-center customizer-btn index" type="button" data-bs-toggle="offcanvas" data-bs-target="#offcanvasExample" aria-controls="offcanvasExample">
@@ -94,7 +141,34 @@
                     <i class="ti ti-check text-white d-flex icon fs-5"></i>
                 </div>
             </label>
+
+            @if (auth()->user()->company->custom_theme_colors)
+            <input type="radio" class="btn-check" name="color-theme-layout" id="Custom_Theme" autocomplete="off" />
+            <label class="btn p-9 btn-outline-primary rounded-2 d-flex align-items-center justify-content-center" onclick="handleColorTheme('Custom_Theme')" for="Custom_Theme" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ __('setting.CUSTOM_THEME') }}">
+                <div class="color-box rounded-circle d-flex align-items-center justify-content-center skin-7" id="skin-7">
+                    <i class="ti ti-check text-white d-flex icon fs-5"></i>
+                </div>
+            </label>
+            @endif
         </div>
+
+        <form method="POST" action="{{ route('other.save-custom-color', $locale) }}" class="mt-3">
+            @csrf
+            <div class="input-group mb-2">
+                <span class="input-group-text label-color-picker">{{ __('setting.primary_color') }}</span>
+                <input type="text" class="form-control color-picker" value="{{ $bs_primary ?? '#5d87ff' }}" id="color-picker-primary" name="color-picker-primary" title="{{ __('setting.choose_color') }}" data-bs-toggle="tooltip" data-position="right top"/>
+            </div>
+            <div class="input-group mb-2">
+                <span class="input-group-text label-color-picker">{{ __('setting.secondary_color') }}</span>
+                <input type="text" class="form-control color-picker" value="{{ $bs_secondary ?? '#49beff' }}" id="color-picker-secondary" name="color-picker-secondary" title="{{ __('setting.choose_color') }}" data-bs-toggle="tooltip" data-position="right bottom"/>
+            </div>
+            <div class="text-center mt-3">
+                <button type="submit" class="btn btn-info">
+                    <i class="ti ti-check fs-5"></i>
+                    {{ __('setting.save_and_apply') }}
+                </button>
+            </div>
+        </form>
 
         <h6 class="mt-5 fw-semibold fs-4 mb-2">{{ __('setting.layout_type') }}</h6>
         <div class="d-flex flex-row gap-3 customizer-box" role="group">
@@ -208,4 +282,71 @@
             }
         });
     }
+
+    $(function() {
+        $(".color-picker").each(function() {
+            $(this).minicolors({
+                control: $(this).attr("data-control") || "hue",
+                defaultValue: $(this).attr("data-defaultValue") || "",
+                format: $(this).attr("data-format") || "hex",
+                keywords: $(this).attr("data-keywords") || "",
+                inline: $(this).attr("data-inline") === "true",
+                letterCase: $(this).attr("data-letterCase") || "lowercase",
+                opacity: $(this).attr("data-opacity"),
+                position: $(this).attr("data-position") || "bottom left",
+                swatches: $(this).attr("data-swatches") ? $(this).attr("data-swatches").split("|") : [],
+                change: function(value, opacity) {
+                    if (!value) return;
+                    if (opacity) value += ", " + opacity;
+                    if (typeof console === "object") {
+                        console.log(value);
+                    }
+                },
+                theme: "bootstrap",
+            });
+        });
+
+        $("#color-picker-primary").change(function() {
+            var color_picker_primary = $(this).val();
+            $("#skin-7").css("background-color", color_picker_primary);
+            handleColorTheme('Custom_Theme');
+        });
+    });
 </script>
+
+@php 
+function hexToRgb($hex) 
+{
+    $hex = ltrim($hex, '#');
+
+    if (strlen($hex) == 3) 
+    {
+        $hex = $hex[0].$hex[0] . $hex[1].$hex[1] . $hex[2].$hex[2];
+    }
+    $r = hexdec(substr($hex, 0, 2));
+    $g = hexdec(substr($hex, 2, 2));
+    $b = hexdec(substr($hex, 4, 2));
+
+    return "$r, $g, $b";
+}
+
+function darkenHexColor($hex, $percent = 30) 
+{
+    $hex = ltrim($hex, '#');
+
+    if (strlen($hex) == 3) 
+    {
+        $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
+    }
+
+    $r = hexdec(substr($hex, 0, 2));
+    $g = hexdec(substr($hex, 2, 2));
+    $b = hexdec(substr($hex, 4, 2));
+
+    $r = max(0, min(255, $r - ($r * $percent / 100)));
+    $g = max(0, min(255, $g - ($g * $percent / 100)));
+    $b = max(0, min(255, $b - ($b * $percent / 100)));
+
+    return sprintf("#%02x%02x%02x", $r, $g, $b);
+}
+@endphp

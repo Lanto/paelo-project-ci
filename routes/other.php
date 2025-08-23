@@ -27,4 +27,7 @@ Route::middleware('auth', 'access')->group(function ()
 
     Route::post('/{locale}/apply_setting', [OtherController::class, 'apply_setting'])
         ->name('other.apply-setting');
+
+    Route::post('/{locale}/save_custom_color', [OtherController::class, 'save_custom_color'])
+        ->name('other.save-custom-color');
 });
