@@ -76,7 +76,12 @@
 
     <!-- Preloader -->
     <div class="preloader">
-        <img src="{{ url('assets/images/logos/favicon.png') }}" alt="loader" class="lds-ripple img-fluid" />
+        <img src="{{ url('assets/images/logos/favicon.png') }}" alt="loader" class="lds-ripple img-fluid" style="width: auto;"/>
+        <div style="display: flex; justify-content: center; align-items: center;position: absolute;top: calc(35% - 3.5px);right: 0;left: 0;">
+            <div class="spinner-border text-primary" style="width: 5rem; height: 5rem;border-width: 0.5em;" role="status" aria-hidden="true">
+
+            </div>
+        </div>
     </div>
 
     <div id="main-wrapper">

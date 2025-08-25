@@ -13,9 +13,9 @@
 @if (auth()->user()->company->custom_theme_colors)
 @php 
 $custom_theme_colors = auth()->user()->company->custom_theme_colors;
-list($bs_primary, $bs_primary_rgb) = explode(',', $custom_theme_colors);
-$bs_secondary = darkenHexColor($bs_primary);
-$bs_secondary_rgb = hexToRgb($bs_secondary);
+list($bs_primary, $bs_secondary) = explode(',', $custom_theme_colors);
+$bs_primary_rgb = hex_to_rgb($bs_primary);
+$bs_secondary_rgb = hex_to_rgb($bs_secondary);
 @endphp
 <style>
     [data-bs-theme=light][data-color-theme=Custom_Theme]:root,
@@ -155,16 +155,16 @@ $bs_secondary_rgb = hexToRgb($bs_secondary);
         <form method="POST" action="{{ route('other.save-custom-color', $locale) }}" class="mt-3">
             @csrf
             <div class="input-group mb-2">
-                <span class="input-group-text label-color-picker">{{ __('setting.primary_color') }}</span>
+                <span class="input-group-text label-color-picker text-primary">{{ __('setting.primary_color') }}</span>
                 <input type="text" class="form-control color-picker" value="{{ $bs_primary ?? '#5d87ff' }}" id="color-picker-primary" name="color-picker-primary" title="{{ __('setting.choose_color') }}" data-bs-toggle="tooltip" data-position="right top"/>
             </div>
             <div class="input-group mb-2">
-                <span class="input-group-text label-color-picker">{{ __('setting.secondary_color') }}</span>
+                <span class="input-group-text label-color-picker text-secondary">{{ __('setting.secondary_color') }}</span>
                 <input type="text" class="form-control color-picker" value="{{ $bs_secondary ?? '#49beff' }}" id="color-picker-secondary" name="color-picker-secondary" title="{{ __('setting.choose_color') }}" data-bs-toggle="tooltip" data-position="right bottom"/>
             </div>
             <div class="text-center mt-3">
-                <button type="submit" class="btn btn-info">
-                    <i class="ti ti-check fs-5"></i>
+                <button type="submit" class="btn btn-secondary">
+                    <i class="ti ti-device-floppy fs-3"></i>
                     {{ __('setting.save_and_apply') }}
                 </button>
             </div>
@@ -315,7 +315,7 @@ $bs_secondary_rgb = hexToRgb($bs_secondary);
 </script>
 
 @php 
-function hexToRgb($hex) 
+function hex_to_rgb($hex) 
 {
     $hex = ltrim($hex, '#');
 
@@ -328,25 +328,5 @@ function hexToRgb($hex)
     $b = hexdec(substr($hex, 4, 2));
 
     return "$r, $g, $b";
-}
-
-function darkenHexColor($hex, $percent = 30) 
-{
-    $hex = ltrim($hex, '#');
-
-    if (strlen($hex) == 3) 
-    {
-        $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
-    }
-
-    $r = hexdec(substr($hex, 0, 2));
-    $g = hexdec(substr($hex, 2, 2));
-    $b = hexdec(substr($hex, 4, 2));
-
-    $r = max(0, min(255, $r - ($r * $percent / 100)));
-    $g = max(0, min(255, $g - ($g * $percent / 100)));
-    $b = max(0, min(255, $b - ($b * $percent / 100)));
-
-    return sprintf("#%02x%02x%02x", $r, $g, $b);
 }
 @endphp
