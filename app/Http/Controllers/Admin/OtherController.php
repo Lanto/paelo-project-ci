@@ -70,15 +70,15 @@ class OtherController extends Controller
                 {
                     $user_setting->delete();
                 }
-                OtherController::create_setting($user);
+                OtherController::create_user_setting($user);
             }
         }
     }
 
     /**
-     * create_setting
+     * create_user_setting
      */
-    public static function create_setting($user)
+    public static function create_user_setting($user)
     {
         $user_id = $user->id;
         $company_id = $user->company->id;
