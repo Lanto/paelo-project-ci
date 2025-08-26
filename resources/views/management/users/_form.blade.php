@@ -406,7 +406,7 @@ use Illuminate\Support\Facades\DB;
                                     <option value="">Select ...</option>
                                     <option value="-1" {{ old('status', $isEdit ? $user->status : '') == '-1' ? 'selected' : '' }}>{{ __('users.temporary') }}</option>
                                     <option value="0" {{ old('status', $isEdit ? $user->status : '') == '0' ? 'selected' : '' }}>{{ __('users.inactive') }}</option>
-                                    <option value="1" {{ old('status', $isEdit ? $user->status : (isset($user) ? $user->status : 1)) == '1' ? 'selected' : '' }}>{{ __('users.active') }}</option>
+                                    <option value="1" {{ old('status', $isEdit ? (in_array($user->status, [1, 2, 3]) ? 1 : $user->status) : (isset($user) ? $user->status : 1)) == '1' ? 'selected' : '' }}>{{ __('users.active') }}</option>
                                 </select>
                                 @error('status')
                                 <div class="help-block help-block-error">{{ $message }}</div>

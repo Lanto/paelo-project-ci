@@ -291,7 +291,7 @@
                                     <option value="">Select ...</option>
                                     <option value="-1" {{ old('status', $user->status) == '-1' ? 'selected' : '' }}>{{ __('users.temporary') }}</option>
                                     <option value="0" {{ old('status', $user->status) == '0' ? 'selected' : '' }}>{{ __('users.inactive') }}</option>
-                                    <option value="1" {{ old('status', $user->status) == '1' ? 'selected' : '' }}>{{ __('users.active') }}</option>
+                                    <option value="1" {{ old('status', in_array($user->status, [1, 2, 3]) ? 1 : $user->status) == '1' ? 'selected' : '' }}>{{ __('users.active') }}</option>
                                 </select>
                                 @error('status')
                                 <div class="help-block help-block-error">{{ $message }}</div>

@@ -882,6 +882,15 @@ class UserController extends Controller
         $role_id = $validatedData['role_id'] ?? null;
         unset($validatedData['role_id']);
 
+        // Gérer la logique des statuts actifs (1, 2, 3)
+        if (isset($validatedData['status'])) {
+            // Si l'utilisateur avait un statut 2 ou 3 et qu'on sélectionne "actif" (1), 
+            // on préserve le statut original
+            if ($validatedData['status'] == 1 && in_array($user->status, [2, 3])) {
+                $validatedData['status'] = $user->status; // Préserver le statut original
+            }
+        }
+
         DB::beginTransaction();
         try {
             // Update user data
