@@ -1,14 +1,92 @@
 @extends('layouts.app-bo')
 @section('title', __('app.my_training'))
 @section('content')
-
 <style>
     .text-overlay {
         position: absolute;
-        top: 50%;
+        top: 75%;
         left: 25%;
         font-weight: bold;
         text-shadow: 2px 2px 5px rgba(0, 255, 0, 0.7);
+    }
+
+    .training-card-info-bottom-left {
+        position: absolute;
+        bottom: 150px;
+        left: 0px;
+        padding: 12px 16px;
+        margin: 0px;
+        min-height: 3.5rem;
+        border-top-right-radius: 8px;
+        border-top: 2px solid;
+        border-right: 2px solid;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        z-index: 2;
+        backdrop-filter: blur(10px);
+        transition: all 0.3s ease;
+        width: auto;
+        min-width: 200px;
+    }
+
+    .certificate-badge {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 248, 255, 0.95) 100%);
+        border-color: #198754;
+        color: #198754;
+    }
+
+    .score-badge {
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 240, 240, 0.95) 100%);
+        border-color: #dc3545;
+        color: #dc3545;
+    }
+
+    .training-card-info-bottom-left:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .star-symbol,
+    .info-symbol {
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    .badge-text {
+        font-weight: 600;
+        font-size: 0.9rem;
+        letter-spacing: 0.5px;
+    }
+
+    .score-text {
+        font-weight: 700;
+        font-size: 0.95rem;
+    }
+
+    .date-text {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 500;
+        margin-top: 2px;
+        opacity: 0.8;
+    }
+
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+
+        50% {
+            transform: scale(1.2);
+        }
+
+        100% {
+            transform: scale(1);
+        }
+    }
+
+    .star-symbol {
+        animation: pulse 2s infinite;
+        text-shadow: 0 0 8px rgba(255, 193, 7, 0.5);
     }
 </style>
 <div class="main-content container-fluid">
@@ -49,43 +127,43 @@
                     }
                     @endphp
                     @php
-                        $traineeCompletedCount = \App\Models\TrackRecord::where('trainee', 3)
-                            ->where('user_training_id', $user_training->id)
-                            ->count();
+                    $traineeCompletedCount = \App\Models\TrackRecord::where('trainee', 3)
+                    ->where('user_training_id', $user_training->id)
+                    ->count();
 
-                        $instructorCompletedCount = \App\Models\TrackRecord::where('instructor', 1)
-                            ->where('user_training_id', $user_training->id)
-                            ->count();
+                    $instructorCompletedCount = \App\Models\TrackRecord::where('instructor', 1)
+                    ->where('user_training_id', $user_training->id)
+                    ->count();
 
-                        $supervisorCompletedCount = \App\Models\TrackRecord::where('supervisor', 1)
-                            ->where('user_training_id', $user_training->id)
-                            ->count();
-                            
-                        $totalTrackRecords = \App\Models\TrackRecord::where('user_training_id', $user_training->id)
-                            ->count();
-                            
-                        $isTraineeCompleted = ($traineeCompletedCount > 0 && $traineeCompletedCount == $totalTrackRecords);
-                        $isInstructorCompleted = ($instructorCompletedCount > 0 && $instructorCompletedCount == $totalTrackRecords);
-                        $isSupervisorCompleted = ($supervisorCompletedCount > 0 && $supervisorCompletedCount == $totalTrackRecords);
+                    $supervisorCompletedCount = \App\Models\TrackRecord::where('supervisor', 1)
+                    ->where('user_training_id', $user_training->id)
+                    ->count();
+
+                    $totalTrackRecords = \App\Models\TrackRecord::where('user_training_id', $user_training->id)
+                    ->count();
+
+                    $isTraineeCompleted = ($traineeCompletedCount > 0 && $traineeCompletedCount == $totalTrackRecords);
+                    $isInstructorCompleted = ($instructorCompletedCount > 0 && $instructorCompletedCount == $totalTrackRecords);
+                    $isSupervisorCompleted = ($supervisorCompletedCount > 0 && $supervisorCompletedCount == $totalTrackRecords);
                     @endphp
-                
-               
+
+
                     <div class="col-lg-4 col-md-6 card-hover">
                         <div class="card" style="cursor: pointer;">
                             @if($isTraineeCompleted)
-                                <div class="text-overlay text-dark" style="background-color: turquoise; position: absolute; top: 60px; left: 0; padding: 5px 10px; border-radius: 0 0 0 5px;">
-                                    {{ __('app.completed_by_trainee') }}
-                                </div>
+                            <div class="text-overlay text-dark" style="background-color: turquoise; position: absolute; top: 60px; left: 0; padding: 5px 10px; border-radius: 0 0 0 5px;">
+                                {{ __('app.completed_by_trainee') }}
+                            </div>
                             @endif
                             @if($isInstructorCompleted)
-                                <div class="text-overlay text-dark" style="background-color: turquoise; position: absolute; top: 100px; left: 0; padding: 5px 10px; border-radius: 0 0 0 5px;">
-                                    {{ __('app.completed_by_instructor') }}
-                                </div>
+                            <div class="text-overlay text-dark" style="background-color: turquoise; position: absolute; top: 100px; left: 0; padding: 5px 10px; border-radius: 0 0 0 5px;">
+                                {{ __('app.completed_by_instructor') }}
+                            </div>
                             @endif
                             @if($isSupervisorCompleted)
-                                <div class="text-overlay text-dark" style="background-color: turquoise; position: absolute; top: 140px; left: 0; padding: 5px 10px; border-radius: 0 0 0 5px;">
-                                    {{ __('app.completed_by_supervisor') }}
-                                </div>
+                            <div class="text-overlay text-dark" style="background-color: turquoise; position: absolute; top: 140px; left: 0; padding: 5px 10px; border-radius: 0 0 0 5px;">
+                                {{ __('app.completed_by_supervisor') }}
+                            </div>
                             @endif
                             <div class="card-header text-bg-{{ $user_training->is_completed ? 'success' : ($user_training->track_record_duration_second ? 'warning' : 'danger') }}">
                                 <h4 class="mb-0 text-white card-title">{{ $user_training->training->name }}</h4>
@@ -100,15 +178,27 @@
                             </div>
                             @endif
                             @if ($user_training->is_completed && $user_training->date)
-                                @if ($user_training->score >= 80)
-                                    <div class="text-overlay text-primary">
-                                        {{ __('app.attestation') }} {{ $user_training->date }}
+                            @if ($user_training->score >= 80)
+                            <div class="training-card-info-bottom-left certificate-badge">
+                                <div class="d-flex align-items-center">
+                                    <span class="star-symbol text-warning me-2">★</span>
+                                    <div>
+                                        <span class="badge-text">{{ __('app.attestation') }}</span>
+                                        <span class="date-text">{{ $user_training->date }}</span>
                                     </div>
-                                @else
-                                    <div class="text-overlay text-danger">
-                                        ({{ $user_training->score }}%) {{ $user_training->date }}
+                                </div>
+                            </div>
+                            @else
+                            <div class="training-card-info-bottom-left score-badge">
+                                <div class="d-flex align-items-center">
+                                    <span class="info-symbol text-info me-2">ⓘ</span>
+                                    <div>
+                                        <span class="score-text">({{ $user_training->score }}%)</span>
+                                        <span class="date-text">{{ $user_training->date }}</span>
                                     </div>
-                                @endif
+                                </div>
+                            </div>
+                            @endif
                             @endif
                             <div class="card-body">
                                 <div class="row">
@@ -239,7 +329,7 @@
                                             @foreach ($supervisor_forms as $form)
                                             <tr>
                                                 <td class="text-center">
-                                                    
+
                                                 </td>
                                                 <td>{{ $form->name }}</td>
                                                 <td class="table-actions">
@@ -285,7 +375,7 @@
                                     </table>
                                 </div>
                             </fieldset>
-                            <br/><br/>
+                            <br /><br />
                             <fieldset>
                                 <legend class="fs-4">{{ __('app.user_s_form_not_submitted_yet') }}</legend>
                                 <div class="{{ $setting->table_div_class }}">

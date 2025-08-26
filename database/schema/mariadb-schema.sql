@@ -64,3 +64,10 @@ ALTER TABLE `companies` ADD `custom_theme_colors` VARCHAR(20) NULL DEFAULT NULL 
 -- Alter Table users_settings
 --
 ALTER TABLE `users_settings` CHANGE `color_theme` `color_theme` ENUM('Blue_Theme','Aqua_Theme','Purple_Theme','Green_Theme','Cyan_Theme','Orange_Theme','Custom_Theme') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'Blue_Theme';
+
+
+INSERT INTO `work_statuses` (`id`, `name`, `company_id`, `created_at`, `updated_at`) VALUES (1, 'permanent', 1, '2025-08-13 18:12:41', '2025-08-13 18:25:23');
+INSERT INTO `work_statuses` (`id`, `name`, `company_id`, `created_at`, `updated_at`) VALUES (2, 'permanent_part_time', 1, '2025-08-13 18:12:58', '2025-08-13 18:25:42');
+INSERT INTO `work_statuses` (`id`, `name`, `company_id`, `created_at`, `updated_at`) VALUES (3, 'temporary_full_time', 1, '2025-08-13 18:25:57', '2025-08-13 18:25:57');
+INSERT INTO `work_statuses` (`id`, `name`, `company_id`, `created_at`, `updated_at`) VALUES (4, 'temporary_part_time', 1, '2025-08-13 18:26:18', '2025-08-13 18:26:18');
+

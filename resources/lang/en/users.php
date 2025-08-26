@@ -353,5 +353,6 @@ return [
     "requisition_s_adminnistrator" => "Requisition Administrator",
     "portofregistry" => "Port of Registry",
     "adress" => "Address",
+    "sub_posts" => "Sub posts",
 
 ];
