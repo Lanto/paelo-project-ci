@@ -85,29 +85,87 @@ class PDFController extends Controller
             'department' => $department,
             'logo_path' => $logo_path,
             'user' => $this->user,
+            'company' => $this->company,
         ];
 
         // Vérifier si le préfixe de la formation est "APSM-FI-25"
-        if ($training->prefix === 'APSM-FI-25') {
-            // Encoder l'image de fond en base64
-            $background_image_path = public_path('images/APSM_TMD_Competency_Card.jpg');
-            if (file_exists($background_image_path)) {
-                $background_image_base64 = base64_encode(file_get_contents($background_image_path));
-                $data['background_image_base64'] = $background_image_base64;
-            }
-            
-            // Utiliser une vue spéciale pour ce préfixe
-            $pdf = Pdf::loadView('pdf.user-training-attestation-apsm', $data);
-        } else {
-            // Utiliser la vue normale
-            $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
+     $prefix_parts = explode("I-", $training->prefix);
+     if ($training->company_id == 54) {
+         $pdf = Pdf::loadView('pdf.user-training-attestation-endeavour', $data);
+     } elseif ($training->company_id == 65) {
+         $pdf = Pdf::loadView('pdf.user-training-attestation-windfall', $data);
+     } elseif ($prefix_parts[0] == "APSM-F") {
+        $background_image_path = public_path('images/APSM_TMD_Attestation_3 (1).jpg');
+        if (file_exists($background_image_path)) {
+            $background_image_base64 = base64_encode(file_get_contents($background_image_path));
+            $data['background_image_base64'] = $background_image_base64;
         }
+         $pdf = Pdf::loadView('pdf.user-training-attestation-apsm', $data);
+     } else {
+         $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
+     }
         
         $pdf->setPaper('letter', 'landscape');
 
         return $pdf->stream("$title.pdf");
     }
 
+
+    /**
+     * user_training_attestation_apsm - Génère une attestation spéciale pour les formations APSM-FI-25
+     */
+    public function user_training_attestation_apsm(Request $request)
+    {
+        $id = $request->id;
+        $user_training = UserTraining::find($id);
+
+        if (!$user_training) {
+            return $this->not_found();
+        }
+
+        // Sécurité : s'assurer que l'utilisateur a accès à cette formation
+        $this->check_company($user_training);
+
+        // Récupération des relations
+        $training = $user_training->training;
+        $department = $training->department;
+
+        $company = Company::select('logo')->find($this->company->id);
+
+        if ($company && $company->logo && Storage::exists('public/' . $company->logo)) {
+            $logo_path = storage_path('app/public/' . $company->logo);
+        } else {
+            $logo_path = public_path('assets/images/logos/dark-logo.png');
+        }
+        
+        // Titre propre pour le nom du PDF
+        $title = $this->user->fname . " " . $this->user->lname . " - " . $training->name;
+        $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
+
+        // Données passées à la vue
+        $data = [
+            'user_training' => $user_training,
+            'training' => $training,
+            'title' => $title,
+            'department' => $department,
+            'logo_path' => $logo_path,
+            'user' => $this->user,
+            'company' => $this->company,
+        ];
+
+        // Encoder l'image de fond en base64
+        $background_image_path = public_path('images/APSM_TMD_Competency_Card.jpg');
+        if (file_exists($background_image_path)) {
+            $background_image_base64 = base64_encode(file_get_contents($background_image_path));
+            $data['background_image_base64'] = $background_image_base64;
+        }
+        
+        // Utiliser une vue spéciale pour ce préfixe
+        $pdf = Pdf::loadView('pdf.user-training-attestation-apsm-tmd', $data);
+        $pdf->setPaper('letter', 'landscape');
+
+        return $pdf->stream("$title.pdf");
+    }
 
     /**
      * user_training_certification

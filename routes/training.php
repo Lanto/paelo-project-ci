@@ -196,6 +196,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.destroy');
         Route::get('/view-attestation/{id}', [PDFController::class, 'user_training_attestation'])
             ->name('user-training.view-attestation');
+        Route::get('/view-attestation-apsm/{id}', [PDFController::class, 'user_training_attestation_apsm'])
+            ->name('user-training.view-attestation-apsm');
         Route::get('/view-certification/{id}', [PDFController::class, 'user_training_certification'])
             ->name('user-training.view-certification');
         Route::get('/view-exam-sheet/{id}', [PDFController::class, 'user_training_exam_sheet'])

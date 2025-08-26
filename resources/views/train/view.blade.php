@@ -29,9 +29,15 @@
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         @if ($completed_training)
-                        <a href="{{ route('user-training.view-attestation', [$locale, $user_training->id]) }}" target="_blank" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                            {{ __("app.attestation") }}
-                        </a>
+                            @if ($user_training->training->prefix == 'APSM-FI-25')
+                            <a href="{{ route('user-training.view-attestation-apsm', [$locale, $user_training->id]) }}" target="_blank" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                {{ __("app.attestation") }}
+                            </a>
+                            @else
+                            <a href="{{ route('user-training.view-attestation', [$locale, $user_training->id]) }}" target="_blank" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                {{ __("app.attestation") }}
+                            </a>
+                            @endif
                         @endif
                         <a href="{{ route('train-user.index', [$locale, $user_training->training->category->id]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __("app.back") }}
