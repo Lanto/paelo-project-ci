@@ -72,7 +72,7 @@
                 <div class="container" style="margin-top:20px;">
                     <div class="company-create">
                         <div class="company-form">
-                            <form id="create-location-form" action="{{ route('subdepartment.store', ['locale' => app()->getLocale()]) }}" method="post">
+                            <form id="create-location-form" action="{{ route('subjobs.store', ['locale' => app()->getLocale()]) }}" method="post">
                                 @csrf
                                 <div class="row">
                                     <div class="col-md-12">
@@ -129,7 +129,7 @@
                 <div class="container" style="margin-top:20px;">
                     <div class="company-edit">
                         <div class="company-form">
-                            <form id="edit-location-form-{{ $location->id }}" action="{{ route('subdepartment.update', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="post">
+                            <form id="edit-location-form-{{ $location->id }}" action="{{ route('subjobs.update', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="post">
                                 @csrf
                                 @method('PUT')
                                 <div class="row">
