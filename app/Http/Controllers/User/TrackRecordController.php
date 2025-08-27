@@ -941,13 +941,13 @@ class TrackRecordController extends Controller
             $data['score_module'] = '<span class="fs-9 ' . $style_score_module . '">' . $score_module . '%</span>';
             $data['passing_grade'] = '<span class="fs-8 ' . $style_passing_grade . '">' . $passing_grade . '%</span>';
 
-            // Section pour envoyer un email si la formation est réussie (seulement pour APSM-F)
+            // Section pour envoyer un email si la formation est réussie (seulement pour APSM-F et APSM-FI-25)
             if ($module_exam_ok && $track_record->user_training->training && $track_record->user_training->training->prefix) {
                 
                 $training_prefix = $track_record->user_training->training->prefix;
                 
-                // Vérifier si le préfixe commence par "APSM-F"
-                if (str_starts_with($training_prefix, 'APSM-F')) {
+                // Vérifier si le préfixe commence par "APSM-F" OU est exactement "APSM-FI-25"
+                if ($training_prefix === 'APSM-FI-25' || str_starts_with($training_prefix, 'APSM-F')) {
                     try {
                         // Récupérer l'utilisateur
                         $user = $track_record->user_training->user;

@@ -40,7 +40,14 @@ class ApsmTrainingEmail extends Mailable
      */
     public function envelope(): Envelope
     {
-        $subject = 'PAELO - Formation APSM-F réussie / APSM-F Training Completed';  
+        // Déterminer le sujet selon le préfixe de la formation
+        if ($this->training->prefix === 'APSM-FI-25') {
+            $subject = 'PAELO - Formation TMD Malala réussie / TMD Malala Training Completed';
+        } elseif (str_starts_with($this->training->prefix, 'APSM-F')) {
+            $subject = 'PAELO - Formation APSM-F réussie / APSM-F Training Completed';
+        } else {
+            $subject = 'PAELO - Formation réussie / Training Completed';
+        }
 
         return new Envelope(
             subject: $subject,
@@ -53,8 +60,17 @@ class ApsmTrainingEmail extends Mailable
      */
     public function content(): Content
     {
+        // Déterminer quelle vue utiliser selon le préfixe de la formation
+        if ($this->training->prefix === 'APSM-FI-25') {
+            $view = 'emails.apsm_tmd_training';
+        } elseif (str_starts_with($this->training->prefix, 'APSM-F')) {
+            $view = 'emails.apsm_training';
+        } else {
+            $view = 'emails.apsm_training'; // Vue par défaut
+        }
+
         return new Content(
-            view: 'emails.apsm_training',
+            view: $view,
             with: [
                 'user' => $this->user,
                 'training' => $this->training,
@@ -114,8 +130,10 @@ class ApsmTrainingEmail extends Mailable
             // Déterminer quelle vue utiliser selon le préfixe de la formation
             $view_name = 'pdf.user-training-attestation';
             
-            if (str_starts_with($this->training->prefix, 'APSM-F')) {
-                $view_name = 'pdf.user-training-attestation-apsm';
+            if ($this->training->prefix === 'APSM-FI-25') {
+                $view_name = 'pdf.user-training-attestation-apsm-tmd'; // Vue spéciale pour TMD Malala
+            } elseif (str_starts_with($this->training->prefix, 'APSM-F')) {
+                $view_name = 'pdf.user-training-attestation-apsm'; // Vue pour autres formations APSM-F
             }
             
             // Générer le PDF
@@ -137,7 +155,11 @@ class ApsmTrainingEmail extends Mailable
     {
         try {
             // Utiliser une image APSM existante comme image de fond
-            $imagePath = public_path('images/APSM_TMD_Attestation_3 (1).jpg');
+            if ($this->training->prefix === 'APSM-FI-25') {
+                $imagePath = public_path('images/APSM_TMD_Competency_Card.jpg');
+            } else {
+                $imagePath = public_path('images/APSM_TMD_Attestation_3 (1).jpg');
+            }
             
             if (file_exists($imagePath)) {
                 $imageData = file_get_contents($imagePath);
