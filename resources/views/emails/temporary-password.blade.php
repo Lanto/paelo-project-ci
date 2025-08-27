@@ -9,7 +9,7 @@
     <h2>Bonjour {{ $user->fname }},</h2>
 
     <p>Un mot de passe temporaire a été généré pour votre compte PAELO.</p>
-    
+     <p>{{__("auth.login_code", [], 'fr')}} : {{ $user->company->login_code }}</p>
     <p>Voici votre mot de passe temporaire :</p>
     
     <div style="background-color: #f4f4f4; padding: 15px; border-radius: 5px; text-align: center; margin: 20px 0; font-size: 18px; font-weight: bold;">
@@ -31,7 +31,7 @@
     <h2>Hello {{ $user->fname }},</h2>
 
     <p>A temporary password has been generated for your PAELO account.</p>
-    
+     <p>{{__("auth.login_code", [], 'fr')}} : {{ $user->company->login_code }}</p>
     <p>Here is your temporary password:</p>
     
     <div style="background-color: #f4f4f4; padding: 15px; border-radius: 5px; text-align: center; margin: 20px 0; font-size: 18px; font-weight: bold;">

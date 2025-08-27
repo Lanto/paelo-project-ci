@@ -14,6 +14,7 @@
 
     <ul>
         <li>Email : {{ $email }}</li>
+        <li>{{__("auth.login_code", [], 'fr')}} : {{ $user->company->login_code }}</li>
         <li>Nouveau mot de passe : {{ $password }}</li>
     </ul>
 
@@ -35,6 +36,7 @@
 
     <ul>
         <li>Email : {{ $email }}</li>
+        <li>{{__("auth.login_code", [], 'fr')}} : {{ $user->company->login_code }}</li>
         <li>New password : {{ $password }}</li>
     </ul>
 
