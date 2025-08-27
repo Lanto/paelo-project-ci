@@ -1,5 +1,5 @@
 @extends('layouts.app-pdf')
-@section('title', $title)
+@section('title', $title ?? 'Attestation de formation')
 @section('content')
 
 @php

@@ -20,6 +20,9 @@ use App\Models\Supervisor;
 use App\Models\UserTrainingModule;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\ApsmTrainingEmail;
+use App\Jobs\SendApsmTrainingEmailJob;
 
 class TrackRecordController extends Controller
 {
@@ -937,6 +940,42 @@ class TrackRecordController extends Controller
             $data['module'] = $track_record->module;
             $data['score_module'] = '<span class="fs-9 ' . $style_score_module . '">' . $score_module . '%</span>';
             $data['passing_grade'] = '<span class="fs-8 ' . $style_passing_grade . '">' . $passing_grade . '%</span>';
+
+            // Section pour envoyer un email si la formation est réussie (seulement pour APSM-F)
+            if ($module_exam_ok && $track_record->user_training->training && $track_record->user_training->training->prefix) {
+                
+                $training_prefix = $track_record->user_training->training->prefix;
+                
+                // Vérifier si le préfixe commence par "APSM-F"
+                if (str_starts_with($training_prefix, 'APSM-F')) {
+                    try {
+                        // Récupérer l'utilisateur
+                        $user = $track_record->user_training->user;
+                      
+                        // Test : Envoyer l'email directement au lieu d'utiliser les queues
+                        try {
+                            Mail::to($user->email)->send(new ApsmTrainingEmail(
+                                $user, 
+                                $track_record->user_training->training, 
+                                $score_module,
+                                $track_record->user_training
+                            ));
+                            
+                            // Log de l'envoi d'email réussi
+                            \Log::info('Email de réussite APSM-F envoyé directement à ' . $user->email . ' - Formation: ' . $track_record->user_training->training->name);
+                            
+                        } catch (\Exception $e) {
+                            // Log de l'erreur d'envoi d'email
+                            \Log::error('Erreur lors de l\'envoi de l\'email de réussite APSM-F: ' . $e->getMessage());
+                        }
+                        
+                    } catch (\Exception $e) {
+                        // Log de l'erreur d'envoi d'email
+                        
+                        \Log::error('Erreur lors de l\'envoi de l\'email de réussite APSM-F: ' . $e->getMessage());
+                    }
+                }
+            }
 
             return view('train.review', $data);
         }
