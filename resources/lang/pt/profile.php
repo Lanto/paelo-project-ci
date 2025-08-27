@@ -21,4 +21,6 @@ return [
     'update_password' => 'Atualizar senha',
     'update_your_account_s_profile_information_and_email_address' => 'Atualizar as informações do perfil da sua conta e endereço de e-mail.',
     'your_email_address_is_unverified' => 'Seu endereço de e-mail não foi verificado.',
+    'or_select_a_default_avatar_company' => 'Ou selecione um avatar padrão da minha empresa:',
+    'image_dimensions' => 'Largura e altura: 500px (±10px)',
 ];

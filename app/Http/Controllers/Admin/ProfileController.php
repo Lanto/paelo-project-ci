@@ -31,35 +31,65 @@ class ProfileController extends Controller
         return view('profile.edit', [
             'user' => $request->user(),
             'defaultAvatars' => $this->getDefaultAvatars(),
+            'defaultAvatarsCompany' => $this->getDefaultAvatarsCompany(),
         ]);
     }
 
     /**
      * Update the user's profile information.
      */
-    public function update($locale, Request $request): RedirectResponse
-    {
-        $request->validate([
-            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
-           
-        ]);
+    public function update($locale, Request $request)
+    {   
+        $avatar_validate = [
+            'image',
+            'mimes:jpg,jpeg,png,gif,svg',
+            'max:2048',
+            'dimensions:min_width=490,max_width=510,min_height=490,max_height=510'
+        ];
+        if ($request->has('save'))
+        {
+            $avatar_validate[] = 'nullable';
+            $request->validate(['avatar' => $avatar_validate]);
 
-        $user = $request->user();
-        $user->fill($request->except('avatar'));
+            $user = $request->user();
+            $user->fill($request->except('avatar'));
+            
+            if ($request->has('avatar_default') && !empty($request->avatar_default)) 
+            {
+                $this->setDefaultAvatar($request, $user);
+            }
+            elseif ($request->has('avatar_default_company') && !empty($request->avatar_default_company)) 
+            {
+                $this->setDefaultAvatarCompany($request, $user);
+            }
+            elseif ($request->hasFile('avatar')) 
+            {
+                $this->updateAvatar($request, $user);
+            }
 
-        if ($request->has('avatar_default') && !empty($request->avatar_default)) {
-            $this->setDefaultAvatar($request, $user);
-        } elseif ($request->hasFile('avatar')) {
-            $this->updateAvatar($request, $user);
+            if ($user->isDirty('email')) {
+                $user->email_verified_at = null;
+            }
+
+            $user->save();
+
+            return Redirect::route('profile.edit', $locale)->with('status', 'profile-updated');
         }
-
-        if ($user->isDirty('email')) {
-            $user->email_verified_at = null;
+        else if ($request->has('avatar_default_company_delete'))
+        {
+            $avatar_default_company_delete = 'avatars/' . $this->get_path_company() . '/' . $request->input('avatar_default_company_delete');
+            Storage::disk('public')->delete($avatar_default_company_delete);
+            return redirect()->back()->with('success', __('message.successfully_deleted'));
         }
+        else if ($request->hasFile('default_avatar_company'))
+        {
+            $avatar_validate[] = 'required';
+            $request->validate(['default_avatar_company' => $avatar_validate]);
 
-        $user->save();
-
-        return Redirect::route('profile.edit', $locale)->with('status', 'profile-updated');
+            $this->store_files($request->file('default_avatar_company'), 'avatars');
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        return redirect()->back();
     }
 
     /**
@@ -68,10 +98,26 @@ class ProfileController extends Controller
     protected function setDefaultAvatar(Request $request, $user)
     {
         if ($user->avatar && !str_starts_with($user->avatar, 'avatars/default/')) {
-            Storage::disk('public')->delete($user->avatar);
-            Log::info('Old custom avatar deleted');
+            if (strpos($user->avatar, $this->get_path_company()) === false) {
+                Storage::disk('public')->delete($user->avatar);
+                Log::info('Old custom avatar deleted');
+            }
         }
         $user->avatar = 'avatars/default/' . $request->avatar_default;
+    }
+
+    /**
+     * Set the user's avatar to a default avatar company.
+     */
+    protected function setDefaultAvatarCompany(Request $request, $user)
+    {
+        if ($user->avatar && !str_starts_with($user->avatar, 'avatars/default/')) {
+            if (strpos($user->avatar, $this->get_path_company()) === false) {
+                Storage::disk('public')->delete($user->avatar);
+                Log::info('Old custom avatar deleted');
+            }
+        }
+        $user->avatar = 'avatars/' . $this->get_path_company() . '/' . $request->avatar_default_company;    
     }
 
     /**
@@ -113,6 +159,21 @@ class ProfileController extends Controller
             asset('assets/images/profile/user-11.jpg'),
             asset('assets/images/profile/user-12.jpg'),
         ];
+    }
+
+    /**
+     * Get the list of default avatars company.
+     */
+    protected function getDefaultAvatarsCompany()
+    {
+        $path_avatar_company = $this->get_path('avatars');
+        $allFiles = Storage::allFiles($path_avatar_company);
+        $path_avatar_company = [];
+        foreach ($allFiles as $file)
+        {
+            $path_avatar_company[] = asset(Storage::url($file));
+        }
+        return $path_avatar_company;
     }
 
     /**

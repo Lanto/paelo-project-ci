@@ -6,19 +6,37 @@ use Illuminate\Support\Facades\DB;
     <!-- start Input Text Bold -->
     <div class="card w-100">
         <div class="card-body">
-            <div class="text-center">
-                <button type="button" id="btn-generate" class="btn btn-success" name="" value="" style="margin: 5px" onclick="generate()">{{ __("users.generate_username_password_matricule") }}</button>
-            </div>
-            <br />
             <section class="section">
                 <form action="{{ $isEdit ? route('users.update', [$locale, 'id' => $user->id]) : route('users.store', [$locale, 'id' => $company->id]) }}" method="post" enctype="multipart/form-data">
-
                     @csrf
                     @if($isEdit)
                     @method('PUT')
                     @endif
                     <input type="hidden" name="company_id" value="{{ $company->id }}">
-                    <div class="row">
+                    <div class="row mb-3">
+                        <div class="col-lg-6">
+                            <div class="form-group field-fname_field has-success">
+                                <label class="control-label" for="fname_field">{{ __('users.first_name') }}</label>
+                                <input type="text" id="fname_field" class="form-control input-lg @error('fname') is-invalid @enderror" name="fname" maxlength="60" aria-invalid="false" value="{{ old('fname', $isEdit ? $user->fname : '') }}" {{ $isEdit ? 'readonly' : '' }}>
+                                @error('fname')
+                                <div class="help-block help-block-error">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="form-group field-lname_field required has-success">
+                                <label class="control-label" for="lname_field">{{ __('users.last_name') }}</label>
+                                <input type="text" id="lname_field" class="form-control input-lg @error('lname') is-invalid @enderror" name="lname" maxlength="60" aria-required="true" aria-invalid="false" value="{{ old('lname', $isEdit ? $user->lname : '') }}" {{ $isEdit ? 'readonly' : '' }}>
+                                @error('lname')
+                                <div class="help-block help-block-error">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+                    <div class="text-center mb-3">
+                        <button type="button" id="btn-generate" class="btn btn-success" name="" value="" style="margin: 5px" onclick="generate()">{{ __("users.generate_username_password_matricule") }}</button>
+                    </div>
+                    <div class="row mb-3">
                         <div class="col-lg-4">
                             <div class="form-group field-id_field required has-error">
                                 <label class="control-label" for="id_field">{{ __('users.id_matricule_num') }}</label>
@@ -59,41 +77,8 @@ use Illuminate\Support\Facades\DB;
                             </div>
                         </div>
                     </div>
-                    <div class="row">
-                        <div class="col-lg-4">
-                            <div class="form-group field-fname_field has-success">
-                                <label class="control-label" for="fname_field">{{ __('users.first_name') }}</label>
-                                <input type="text" id="fname_field" class="form-control input-lg @error('fname') is-invalid @enderror" name="fname" maxlength="60" aria-invalid="false" value="{{ old('fname', $isEdit ? $user->fname : '') }}" {{ $isEdit ? 'readonly' : '' }}>
-                                @error('fname')
-                                <div class="help-block help-block-error">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group field-lname_field required has-success">
-                                <label class="control-label" for="lname_field">{{ __('users.last_name') }}</label>
-                                <input type="text" id="lname_field" class="form-control input-lg @error('lname') is-invalid @enderror" name="lname" maxlength="60" aria-required="true" aria-invalid="false" value="{{ old('lname', $isEdit ? $user->lname : '') }}" {{ $isEdit ? 'readonly' : '' }}>
-                                @error('lname')
-                                <div class="help-block help-block-error">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group field-users-sex">
-                                <label class="control-label" for="users-sex">{{ __('users.sex') }}</label>
-                                <select id="users-sex" class="form-control input-lg @error('sex') is-invalid @enderror" name="sex">
-                                    <option value="">Select ...</option>
-                                    <option value="0" {{ old('sex', $isEdit ? $user->sex : '') == '0' ? 'selected' : '' }}>{{ __('users.male') }}</option>
-                                    <option value="1" {{ old('sex', $isEdit ? $user->sex : '') == '1' ? 'selected' : '' }}>{{ __('users.female') }}</option>
-                                </select>
-                                @error('sex')
-                                <div class="help-block help-block-error">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-
-                    </div>
-                    <div class="row">
+                    
+                    <div class="row mb-3">
                         <div class="col-lg-4">
                             <div class="form-group field-dateofbirth_field">
                                 <label class="control-label" for="dateofbirth_field">{{ __('users.date_of_birth') }}</label>
@@ -118,20 +103,21 @@ use Illuminate\Support\Facades\DB;
                             </div>
                         </div>
                         <div class="col-lg-4">
-                            <div class="form-group field-users-nas">
-                                <label class="control-label" for="users-nas">NAP</label>
-                                <input type="text" id="users-nas" class="form-control input-lg @error('nas') is-invalid @enderror" name="nas" value="{{ old('nas', $isEdit ? $user->nas : '') }}">
-                                @error('nas')
+                            <div class="form-group field-users-sex">
+                                <label class="control-label" for="users-sex">{{ __('users.sex') }}</label>
+                                <select id="users-sex" class="form-control input-lg @error('sex') is-invalid @enderror" name="sex">
+                                    <option value="">Select ...</option>
+                                    <option value="0" {{ old('sex', $isEdit ? $user->sex : '') == '0' ? 'selected' : '' }}>{{ __('users.male') }}</option>
+                                    <option value="1" {{ old('sex', $isEdit ? $user->sex : '') == '1' ? 'selected' : '' }}>{{ __('users.female') }}</option>
+                                </select>
+                                @error('sex')
                                 <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
-
                     </div>
 
-
-                    <div class="row">
-
+                    <div class="row mb-3">
                         <div class="col-lg-4">
                             <div class="form-group field-users-email">
                                 <label class="control-label" for="users-email">{{ __('users.corporate_e_mail') }}</label>
@@ -151,21 +137,17 @@ use Illuminate\Support\Facades\DB;
                             </div>
                         </div>
                         <div class="col-lg-4">
-                            <div class="form-group field-users-minority">
-                                <label class="control-label" for="users-minority">{{ __('users.visible_minority') }}</label>
-                                <select id="users-minority" class="form-control input-lg @error('minority') is-invalid @enderror" name="minority">
-                                    <option value="">Select ...</option>
-                                    <option value="0" {{ old('minority', $isEdit ? $user->minority : '') == '0' ? 'selected' : '' }}>{{ __('users.no') }}</option>
-                                    <option value="1" {{ old('minority', $isEdit ? $user->minority : '') == '1' ? 'selected' : '' }}>{{ __('users.yes') }}</option>
-                                </select>
-                                @error('minority')
+                            <div class="form-group field-users-nas">
+                                <label class="control-label" for="users-nas">NAP</label>
+                                <input type="text" id="users-nas" class="form-control input-lg @error('nas') is-invalid @enderror" name="nas" value="{{ old('nas', $isEdit ? $user->nas : '') }}">
+                                @error('nas')
                                 <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
                     </div>
 
-                    <div class="row">
+                    <div class="row mb-3">
                         <div class="col-lg-4">
                             <div class="form-group field-users-lang">
                                 <label class="control-label" for="users-lang">{{ __('users.language') }}</label>
@@ -199,7 +181,7 @@ use Illuminate\Support\Facades\DB;
                         </div>
                     </div>
 
-                    <div class="row">
+                    <div class="row mb-3">
                         <div class="col-lg-4">
                             <div class="form-group field-users-port_attach_id">
                                 <label class="control-label" for="users-port_attach_id">{{ __('users.portofregistry') }}</label>
@@ -224,6 +206,21 @@ use Illuminate\Support\Facades\DB;
                             </div>
                         </div>
                         <div class="col-lg-4">
+                            <div class="form-group field-users-minority">
+                                <label class="control-label" for="users-minority">{{ __('users.visible_minority') }}</label>
+                                <select id="users-minority" class="form-control input-lg @error('minority') is-invalid @enderror" name="minority">
+                                    <option value="">Select ...</option>
+                                    <option value="0" {{ old('minority', $isEdit ? $user->minority : '') == '0' ? 'selected' : '' }}>{{ __('users.no') }}</option>
+                                    <option value="1" {{ old('minority', $isEdit ? $user->minority : '') == '1' ? 'selected' : '' }}>{{ __('users.yes') }}</option>
+                                </select>
+                                @error('minority')
+                                <div class="help-block help-block-error">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-lg-4">
                             <div class="form-group field-txtPhoneNo">
                                 <label class="control-label" for="txtPhoneNo">{{ __('users.phone_number') }}</label>
                                 <input type="text" id="txtPhoneNo" class="form-control input-lg @error('phone_number') is-invalid @enderror" name="phone_number" maxlength="12" value="{{ old('phone_number', $isEdit ? $user->phone_number : '') }}">
@@ -232,9 +229,6 @@ use Illuminate\Support\Facades\DB;
                                 @enderror
                             </div>
                         </div>
-
-                    </div>
-                    <div class="row">
                         <div class="col-lg-4">
                             <div class="form-group field-users-emergencycontact">
                                 <label class="control-label" for="users-emergencycontact">{{ __('users.emergency_contact') }}</label>
@@ -256,10 +250,9 @@ use Illuminate\Support\Facades\DB;
 
                     </div>
 
-                    <br>
                     <hr>
-                    <br>
-                    <div class="row">
+                    
+                    <div class="row mb-3">
 
                         <div class="col-lg-4">
                             <div class="form-group field-users-department">
@@ -305,7 +298,7 @@ use Illuminate\Support\Facades\DB;
                         </div>
                     </div>
 
-                    <div class="row">
+                    <div class="row mb-3">
                         <div class="col-lg-4">
                             <div class="form-group field-users-job_status">
                                 <label class="control-label" for="users-job_status">{{ __('users.job_status') }}</label>
@@ -351,9 +344,8 @@ use Illuminate\Support\Facades\DB;
                                 @enderror
                             </div>
                         </div>
-
                     </div>
-                    <div class="row">
+                    <div class="row mb-3">
                         <div class="col-lg-4">
                             <div class="form-group field-users-teamid">
                                 <label class="control-label" for="users-teamid">{{ __('users.team') }}</label>
@@ -398,7 +390,7 @@ use Illuminate\Support\Facades\DB;
                         </div>
                     </div>
 
-                    <div class="row">
+                    <div class="row mb-3">
                         <div class="col-lg-4">
                             <div class="form-group field-users-status required">
                                 <label class="control-label" for="users-status">{{ __('users.status') }}</label>
@@ -448,7 +440,7 @@ use Illuminate\Support\Facades\DB;
                         </div>
                     </div>
 
-                    <div class="row">
+                    <div class="row mb-3">
                         <div class="col-lg-4">
                             <div class="form-group field-users-password required has-success">
                                 <label class="control-label" for="users-password">{{ __('users.password') }}</label>
@@ -541,7 +533,7 @@ use Illuminate\Support\Facades\DB;
 
 
 
-                    <div class="row">
+                    <div class="row mb-3">
                         <div class="form-group mb-4" style="display: flex; align-items: center; justify-content: center;">
                             @if($isEdit)
                             <button type="button" id="btn-finish" class="btn btn-danger" style="margin: 5px" name="btnaction" value="finish" onclick="enableFields()">

@@ -9,7 +9,7 @@
                     <div class="mb-4 mb-md-0">
                         <h4 class="card-title">
                             <iconify-icon icon="majesticons:users-line"></iconify-icon>
-                            {{ __('users.users') }}
+                            {{ __('menus.user_profiles') }}
                         </h4>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
