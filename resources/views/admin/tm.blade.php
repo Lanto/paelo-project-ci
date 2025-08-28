@@ -26,24 +26,26 @@
                 <div id="widgest-chart-1"></div>
             </div>
         </div>
-        <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
-            <div class="card w-100 position-relative overflow-hidden">
-                <div class="card-body p-4">
-                    <div class="d-flex align-items-end justify-content-between mb-3">
-                        <div>
-                            <h4 class="card-title">{{ $users_trainings }}</h4>
-                            <p class="card-subtitle"><a href="{{ route('assign-users.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                    {{ __('menus.assign_training') }}
+        @if(auth()->user()->role_user->role_id != 3)
+            <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
+                <div class="card w-100 position-relative overflow-hidden">
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-end justify-content-between mb-3">
+                            <div>
+                                <h4 class="card-title">{{ $users_trainings }}</h4>
+                                <p class="card-subtitle"><a href="{{ route('assign-users.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                        {{ __('menus.assign_training') }}
 
-                                </a></p>
+                                    </a></p>
+                            </div>
+                            <span class="text-danger fw-normal">{{ ($users_trainings*1)/100 }} %</span>
                         </div>
-                        <span class="text-danger fw-normal">{{ ($users_trainings*1)/100 }} %</span>
+                        <div id="widgest-chart-2" class="ms-n2"></div>
                     </div>
-                    <div id="widgest-chart-2" class="ms-n2"></div>
                 </div>
             </div>
-        </div>
-        @if(auth()->user()->role_user->role->id != 6)
+        @endif
+        @if(auth()->user()->role_user->role->id != 6 && auth()->user()->role_user->role_id != 3)
             <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
                 <div class="card w-100 position-relative overflow-hidden">
                     <div class="card-body">
@@ -62,6 +64,8 @@
                     <div id="widgest-chart-3"></div>
                 </div>
             </div>
+        @endif
+        @if(auth()->user()->role_user->role_id != 6)
             <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
                 <div class="card w-100 position-relative overflow-hidden">
                     <div class="card-body p-4">
@@ -78,6 +82,7 @@
                 </div>
             </div>
         @endif
+        @if(auth()->user()->role_user->role_id != 3)
         <div class="col-12">
             <div class="card">
                 <div class="card-body p-4">
@@ -144,7 +149,7 @@
             </div>
         </div>
     </div>
-
+    @endif
 </div>
 <script>
 // =====================================
