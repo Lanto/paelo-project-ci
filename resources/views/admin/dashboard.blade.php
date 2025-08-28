@@ -152,7 +152,7 @@ $randomBackground = session('background_image');
 
     <div class="row">
         <div class="col-lg-7">
-            <div class="card uncover-exciting-enhancements notAllowed">
+            <div class="card uncover-exciting-enhancements notAllowed" style="min-height: 400px;">
                 <div class="card-body position-relative z-1 row p-3">
                     <div class="col-xl-7 col-xxl-10">
                         <!-- <h2 class="mb-2 lh-sm pb-1">{{ __('menus.assign_trainings') }}</h2> -->
@@ -175,34 +175,36 @@ $randomBackground = session('background_image');
                                     <span class="badge ms-auto text-bg-warning">{{ $timespent }}</span>
                                 </button>
                             </div>
-                        </div>
-                        <h2 class="mb-6 mt-5 lh-sm pb-1">{{ __('menus.desactive_trainings') }}</h2>
-                        <div class="row gap-2">
-                            <div class="col-md-7">
-                                <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                    {{ __('menus.online_training_and_evaluation') }}
-                                    <span class="badge ms-auto text-bg-primary">{{ $online_training_and_evaluation }}</span>
-                                </button>
+                        </div> 
+                        @if(auth()->user()->role_user->role_id == 1)
+                            <h2 class="mb-6 mt-5 lh-sm pb-1">{{ __('menus.desactive_trainings') }}</h2>
+                            <div class="row gap-2">
+                                <div class="col-md-7">
+                                    <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                        {{ __('menus.online_training_and_evaluation') }}
+                                        <span class="badge ms-auto text-bg-primary">{{ $online_training_and_evaluation }}</span>
+                                    </button>
+                                </div>
+                                <div class="col-md-7">
+                                    <button type="button" class="btn d-flex bg-info-subtle w-100 d-block text-info ">
+                                        {{ __('menus.external_presentiel') }}
+                                        <span class="badge ms-auto text-bg-info">{{ $external_presentiel }}</span>
+                                    </button>
+                                </div>
+                                <div class="col-md-7">
+                                    <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning ">
+                                        {{ __('menus.online_reading_procedures') }}
+                                        <span class="badge ms-auto text-bg-warning">{{ $online_reading_procedures }}</span>
+                                    </button>
+                                </div>
+                                <div class="col-md-7">
+                                    <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger ">
+                                        {{ __('menus.interactive_apprentice_booklet') }}
+                                        <span class="badge ms-auto text-bg-danger">{{ $interactive_apprentice_booklet }}</span>
+                                    </button>
+                                </div>
                             </div>
-                            <div class="col-md-7">
-                                <button type="button" class="btn d-flex bg-info-subtle w-100 d-block text-info ">
-                                    {{ __('menus.external_presentiel') }}
-                                    <span class="badge ms-auto text-bg-info">{{ $external_presentiel }}</span>
-                                </button>
-                            </div>
-                            <div class="col-md-7">
-                                <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning ">
-                                    {{ __('menus.online_reading_procedures') }}
-                                    <span class="badge ms-auto text-bg-warning">{{ $online_reading_procedures }}</span>
-                                </button>
-                            </div>
-                            <div class="col-md-7">
-                                <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger ">
-                                    {{ __('menus.interactive_apprentice_booklet') }}
-                                    <span class="badge ms-auto text-bg-danger">{{ $interactive_apprentice_booklet }}</span>
-                                </button>
-                            </div>
-                        </div>
+                        @endif
                     </div>
                 </div>
             </div>
