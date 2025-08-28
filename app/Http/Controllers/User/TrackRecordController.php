@@ -942,7 +942,10 @@ class TrackRecordController extends Controller
             $data['passing_grade'] = '<span class="fs-8 ' . $style_passing_grade . '">' . $passing_grade . '%</span>';
 
             // Section pour envoyer un email si la formation est réussie (seulement pour APSM-F et APSM-FI-25)
-            if ($module_exam_ok && $track_record->user_training->training && $track_record->user_training->training->prefix) {
+            // Vérifier que c'est un MODULE D'EXAMEN qui est réussi à plus de 80%
+            $is_exam_module = $track_record->module->type === 'Exam';
+            
+            if ($is_exam_module && $module_exam_ok && $track_record->user_training->training && $track_record->user_training->training->prefix) {
                 
                 $training_prefix = $track_record->user_training->training->prefix;
                 
@@ -992,6 +995,8 @@ class TrackRecordController extends Controller
             return view('train.review', $data);
         }
     }
+
+
 
     /**
      * store_documents
