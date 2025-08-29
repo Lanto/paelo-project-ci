@@ -81,9 +81,11 @@
                                 <i class="ti ti-eye fs-5"></i>
                             </a>
                             @if ($is_assign)
-                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete" title="{{ __('app.delete') }}">
-                                    <i class="ti ti-trash fs-5"></i>
-                                </a>
+                                @if(auth()->user()->role_user->role_id != 5)
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete" title="{{ __('app.delete') }}">
+                                        <i class="ti ti-trash fs-5"></i>
+                                    </a>
+                                @endif
                                 @if ($user_training->active)
                                 <a href="{{ route('user-training.disable', [$locale, $user_training->id]) }}" class="text-primary edit" title="{{ __('app.disable') }}">
                                     <i class="ti ti-player-pause fs-5"></i>
