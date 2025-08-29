@@ -212,6 +212,11 @@ class AssignedTrainingController extends Controller
         $this->set_qb('comments', 'assigned_training.comments', '=', $assigned_trainings_qb);
         $this->set_qb('result', 'training.result', '=', $assigned_trainings_qb);
 
+        // Filtrer automatiquement par employeur pour le contracteur responsable (role_id = 6)
+        if (auth()->check() && auth()->user()->role_user && auth()->user()->role_user->role_id == 6) {
+            $assigned_trainings_qb->where('users.employer_id', auth()->user()->employer_id);
+        }
+
         return $assigned_trainings_qb;
     }
 
@@ -222,11 +227,26 @@ class AssignedTrainingController extends Controller
     {
         $data = [];
 
-        $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 2, 3])->select('id', 'lname', 'fname', 'ref', 'uid')->get();
+        // Filtrer les données selon le rôle de l'utilisateur
+        if (auth()->check() && auth()->user()->role_user && auth()->user()->role_user->role_id == 6) {
+            // Pour le contracteur responsable, filtrer par son employeur
+            $data['users'] = User::where('company_id', $this->company->id)
+                ->whereIn('status', [1, 2, 3])
+                ->where('employer_id', auth()->user()->employer_id)
+                ->select('id', 'lname', 'fname', 'ref', 'uid')
+                ->get();
+            $data['employers'] = Employer::where('company_id', $this->company->id)
+                ->where('id', auth()->user()->employer_id)
+                ->get();
+        } else {
+            // Pour les autres rôles, afficher toutes les données
+            $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 2, 3])->select('id', 'lname', 'fname', 'ref', 'uid')->get();
+            $data['employers'] = Employer::where('company_id', $this->company->id)->get();
+        }
+        
         $data['roles'] = Role::where('status', 1)->get();
         $data['departments'] = Department::where('company_id', $this->company->id)->get();
         $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->get();
-        $data['employers'] = Employer::where('company_id', $this->company->id)->get();
         $data['locations'] = Location::where('company_id', $this->company->id)->get();
         $data['teams'] = Team::where('company_id', $this->company->id)->get();
         $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->get();
