@@ -340,18 +340,20 @@ class UserController extends Controller
             $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
         }
 
-        // Ajout : Récupération des formations présentielles de l'utilisateur via trainees
-        $user_presentiel_trainings = \App\Models\Presentiel::where(function ($query) use ($user) {
-            $all = \App\Models\Presentiel::all();
-            $ids = [];
-            foreach ($all as $presentiel) {
-                $trainees = @unserialize($presentiel->trainees);
-                if (is_array($trainees) && in_array($user->id, $trainees)) {
-                    $ids[] = $presentiel->id;
-                }
-            }
-            $query->whereIn('id', $ids);
-        })->with(['trainer', 'training_location', 'training'])->get();
+        // Récupération des formations présentielles (platform_id = 2) depuis la même table
+        $user_presentiel_trainings = $user->user_trainings()
+            ->whereHas('training', function($query) {
+                $query->where('platform_id', 2);
+            })
+            ->with(['training'])
+            ->get();
+
+    
+            
+        // Calcul de la durée pour les formations présentielles
+        foreach ($user_presentiel_trainings as $user_training) {
+            $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_th);
+        }
 
         $data['user_forms_7'] = [];
         $data['user_forms_9'] = [];
