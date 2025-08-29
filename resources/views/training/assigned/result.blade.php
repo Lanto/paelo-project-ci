@@ -373,12 +373,14 @@
                                                             {{ __('app.view_and_update') }}
                                                         </a>
                                                     </li>
-                                                    <li>
-                                                        <a href="javascript:void(0)" class="dropdown-item" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
-                                                            <i class="ti ti-trash fs-5"></i>
-                                                            {{ __('app.delete') }}
-                                                        </a>
-                                                    </li>
+                                                    @if(auth()->user()->role_user->role_id != 5)
+                                                        <li>
+                                                            <a href="javascript:void(0)" class="dropdown-item" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
+                                                                <i class="ti ti-trash fs-5"></i>
+                                                                {{ __('app.delete') }}
+                                                            </a>
+                                                        </li>
+                                                    @endif
                                                     @if ($assigned_training->status != 'Completed' && $assigned_training->completed != 1)
                                                     <li>
                                                         <a href="javascript:void(0)" class="dropdown-item assigned-training-attestation" data-id="{{ $assigned_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assigned-training-attestation">
