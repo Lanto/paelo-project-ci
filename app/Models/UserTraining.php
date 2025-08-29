@@ -48,7 +48,8 @@ class UserTraining extends Model
         'company_id',
         'survey_id',
         'form_id',
-        'reassigned'
+        'reassigned',
+        'signature'
     ];
 
     /**

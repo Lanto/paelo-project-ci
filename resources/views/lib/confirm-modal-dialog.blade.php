@@ -41,6 +41,24 @@
     </div>
 </div>
 
+<!-- Modal info -->
+<div class="modal fade" id="infoModal" tabindex="-1" aria-labelledby="infoModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header modal-colored-header bg-success text-white">
+                <h5 class="modal-title text-white" id="infoModalLabel">{{ __('message.info') }}</h5>
+                <button type="button" class="btn-close text-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="infoModalMessage" style="font-size:20px;">
+                {{ __('message.successfully_registered') }}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">{{ __('app.close') }}</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <!-- Loading Modal JavaScript -->
 <script>
     $(function() {

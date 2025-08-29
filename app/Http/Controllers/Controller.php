@@ -43,9 +43,12 @@ abstract class Controller
     {
         // locale
         $locale = $request->segment(1);
-        if (in_array($locale, config('languages'))) {
+        if (in_array($locale, config('languages'))) 
+        {
             App::setLocale($locale);
-        } else {
+        } 
+        else 
+        {
             $locale = env('APP_LOCALE', 'en');
             App::setLocale($locale);
         }
@@ -58,45 +61,48 @@ abstract class Controller
         View::share('setting', $setting);
 
         // user_setting
-        $users_id = [0];
-        if (Auth::check()) {
+        $user_id = 0;
+        if (Auth::check()) 
+        {
             $user = Auth::user();
             $this->user = $user;
-            $users_id[] = $user->id;
+            $user_id = $user->id;
             View::share('user', $user);
             $company = Company::where('id', '=', $user->company_id)->first();
             $this->company = $company;
             View::share('company', $company);
         }
         
-        $user_setting = UserSetting::whereIn('user_id', $users_id)->orderBy('user_id', 'DESC')->first();
+        $user_setting = UserSetting::where('user_id', $user_id)->first();
 
-        if (!$user_setting && Auth::check()) {
+        if (!$user_setting && Auth::check()) 
+        {
             $user_id = Auth::user()->id;
             $user_setting = new UserSetting([
                 'id' => $user_id,
                 'user_id' => $user_id,
                 'layout' => 'vertical',
                 'sidebar_type' => 'full',
-                'boxed_layout' => false,
+                'boxed_layout' => 'false',
                 'direction' => 'ltr',
                 'theme' => 'light',
                 'color_theme' => 'Blue_Theme',
-                'card_border' => false,
+                'card_border' => 'false',
             ]);
             $user_setting->save();
         }
 
         // ✅ Toujours une instance, même si vide
-        if (!$user_setting) {
+        if (!$user_setting) 
+        {
             $user_setting = new UserSetting([
                 'layout' => 'vertical',
                 'sidebar_type' => 'full',
-                'boxed_layout' => false,
+                'boxed_layout' => 'false',
                 'direction' => 'ltr',
                 'theme' => 'light',
                 'color_theme' => 'Blue_Theme',
-                'card_border' => false,
+                'card_border' => 'false',
             ]);
         }
         View::share('user_setting', $user_setting);

@@ -29,6 +29,11 @@
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         @if ($completed_training)
+                        @if ($user_training->training->signature_required)
+                        <a href="#signature_required" class="btn btn-success">
+                            {{ __("app.signature") }}
+                        </a>
+                        @endif
                         <a href="{{ route('user-training.view-attestation', [$locale, $user_training->id]) }}" target="_blank" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __("app.attestation") }}
                         </a>
@@ -153,6 +158,61 @@
                 <div id="chart-status-two"></div>
             </div>
         </div>
+        @endif
+        @if ($user_training->training->signature_required)
+        <div class="card" id="signature_required">
+            <div class="card-body">
+                <div class="text-start">
+                    <h4 class="card-title">
+                        {{ __('app.signature') }} 
+                    </h4>
+                </div>
+                <div class="text-center mb-4">
+                    <div class="mb-3 card-subtitle text-success"><b>{{ __('app.successfully_completed_training') }}</b></div>
+                    <canvas id="signature" width="600px" height="250px" style="border: solid 1px #dddddd; touch-action: auto;"></canvas>
+                    <br/><br/>
+                    <button type="button" class="btn btn-secondary" onclick="save_signature();" style="margin-right:15px;">
+                        <i class="ti ti-device-floppy fs-4"></i>
+                        {{ __('app.save_signature') }}
+                    </button>
+                    <button type="button" class="btn btn-light" onclick="clear_signature();" style="margin-right:15px;">
+                        <i class="ti ti-wash-dryclean-off fs-4"></i>
+                        {{ __('app.clear_signature') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+        <script>
+            var penColor = "rgb(66, 133, 244)";
+            var backgroundcolor = "rgb(255,255,255,0)";
+            const canvas_signature = document.querySelector("canvas#signature");
+            const signaturePadSignature = new SignaturePad(canvas_signature);
+            signaturePadSignature.penColor = penColor;
+            signaturePadSignature.backgroundcolor = backgroundcolor;
+            signaturePadSignature.fromDataURL('{{ $user_training->signature }}');
+            function clear_signature()
+            {
+                signaturePadSignature.clear();
+            }
+            function save_signature()
+            {
+                var dataURL = signaturePadSignature.toDataURL();
+                $.ajax({
+                    type: 'POST',
+                    url: "{{ route('user-training.save-signature', $locale) }}",
+                    data: { 
+                        _token: '{{ csrf_token() }}',
+                        user_training_id: '{{ $user_training->id }}',
+                        signature: dataURL 
+                    },
+                    success: function(data) {
+                        var infoModal = new bootstrap.Modal(document.getElementById('infoModal'));
+                        infoModal.show();
+                        setTimeout(function(){infoModal.hide()}, 2000);
+                    }
+                });
+            }
+        </script>
         @endif
     </section>
 </div>

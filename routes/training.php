@@ -277,6 +277,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.retake-exam');
         Route::post('/attestation-module', [UserTrainingController::class, 'atestation_module'])
             ->name('user-training.attestation-module');
+        Route::post('/save-signature', [UserTrainingController::class, 'save_signature'])
+            ->name('user-training.save-signature');
     });
 
     Route::prefix('user-form')->group(function ()

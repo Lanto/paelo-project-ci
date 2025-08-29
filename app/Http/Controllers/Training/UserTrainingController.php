@@ -3810,4 +3810,20 @@ class UserTrainingController extends Controller
             $this->not_found();
         }
     }
+
+    /**
+     * save_signature
+     */
+    public function save_signature(Request $request)
+    {
+        $user_training_id = $request->user_training_id;
+        $signature = $request->signature;
+
+        $user_training = UserTraining::find($user_training_id);
+        if ($user_training)
+        {
+            $user_training->signature = $signature;
+            $user_training->save();
+        }
+    }
 }

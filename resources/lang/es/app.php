@@ -979,5 +979,8 @@ return [
 
     "submit_level2" => "Enviar nivel 2",
     "submit_level3" => "Enviar nivel 3",
-
+    'signature_required' => 'Se requiere firma',
+    "successfully_completed_training" => "He completado la formación con éxito",
+    'signature' => 'Firma',
+    'save_signature' => 'Guardar firma',
 ];

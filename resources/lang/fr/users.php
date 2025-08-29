@@ -343,8 +343,7 @@ return [
     "motivation" => "Votre soutien nous motive chaque jour",
     "thanks" => "Merci",
     "formation_assignier" => "Assignier des Formations",
-    "work_status" => "Status de travail",
-    "sub_posts" => "Sous postes",
+    "work_status" => "Status de travail"
     
     
 ];
