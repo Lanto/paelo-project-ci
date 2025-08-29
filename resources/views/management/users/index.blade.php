@@ -16,27 +16,38 @@
                         @if(auth()->user()->role_user->role_id != 2)
                         <div class="d-flex align-items-center justify-content-between gap-6">
                             <!-- Bulk Actions Dropdown -->
-                            <div class="dropdown">
-                                <select id="action" class="form-select" onchange="handleBulkAction()">
-                                    <option value="">{{ __('users.bulk_actions') }}</option>
-                                    <option value="reset">{{ __('users.reset_filters') }}</option>
-                                    <option value="bulkstatus">{{ __('users.bulk_status_change') }}</option>
-                                    <option value="bulkeditselect">{{ __('users.bulk_edit') }}</option>
-                                    <option value="enable">{{ __('users.enable_all_users') }}</option>
-                                    <option value="disable">{{ __('users.disable_all_users') }}</option>
-                                    <option value="exportqr">{{ __('users.export_qr_codes') }}</option>
-                                    <option value="blocked">{{ __('users.blocked_users_list') }}</option>
-                                </select>
-                            </div>
-
-                            <a href="{{ route('users.export', $locale) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                                <i class="ti ti-file-export fs-4"></i>
-                                {{ __('app.export') }}
-                            </a>
-                            <a href="{{ route('users.create', $locale) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                                <i class="ti ti-plus fs-4"></i>
-                                {{ __('users.create_users') }}
-                            </a>
+                            @if(auth()->user()->role_user->role_id != 5)
+                                <div class="dropdown">
+                                    <select id="action" class="form-select" onchange="handleBulkAction()">
+                                        <option value="">{{ __('users.bulk_actions') }}</option>
+                                        <option value="reset">{{ __('users.reset_filters') }}</option>
+                                        <option value="bulkstatus">{{ __('users.bulk_status_change') }}</option>
+                                        <option value="bulkeditselect">{{ __('users.bulk_edit') }}</option>
+                                        <option value="enable">{{ __('users.enable_all_users') }}</option>
+                                        <option value="disable">{{ __('users.disable_all_users') }}</option>
+                                        <option value="exportqr">{{ __('users.export_qr_codes') }}</option>
+                                        <option value="blocked">{{ __('users.blocked_users_list') }}</option>
+                                    </select>
+                                </div>
+                            @else
+                                <!-- RÔLE FORMATEUR - SEULEMENT RÉINITIALISER FILTRE -->
+                                <div class="dropdown">
+                                    <select id="action" class="form-select" onchange="handleBulkAction()">
+                                        <option value="">{{ __('users.bulk_actions') }}</option>
+                                        <option value="reset">{{ __('users.reset_filters') }}</option>
+                                    </select>
+                                </div>
+                            @endif
+                            
+                                <a href="{{ route('users.export', $locale) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                    <i class="ti ti-file-export fs-4"></i>
+                                    {{ __('app.export') }}
+                                </a>
+                                <a href="{{ route('users.create', $locale) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                    <i class="ti ti-plus fs-4"></i>
+                                    {{ __('users.create_users') }}
+                                </a>
+                            
                         </div>
                         @endif
                     </div>
@@ -406,29 +417,49 @@
 
     function handleBulkAction() {
         var action = document.getElementById('action').value;
+        var userRoleId = {{ auth()->user()->role_user->role_id }};
+        
+        // Pour le rôle formateur (5), seulement permettre reset
+        if (userRoleId === 5 && action !== 'reset') {
+            alert("{{ __('users.action_not_allowed_for_role') }}");
+            document.getElementById('action').value = '';
+            return;
+        }
 
         switch (action) {
             case 'bulkstatus':
-                window.location.href = routes.bulkstatus;
+                if (userRoleId !== 5) {
+                    window.location.href = routes.bulkstatus;
+                }
                 break;
             case 'bulkeditselect':
-                window.location.href = routes.bulkeditselect;
+                if (userRoleId !== 5) {
+                    window.location.href = routes.bulkeditselect;
+                }
                 break;
             case 'enable':
-                if (confirm("{{ __('users.confirm_enable_all') }}")) {
-                    window.location.href = routes.enable;
+                if (userRoleId !== 5) {
+                    if (confirm("{{ __('users.confirm_enable_all') }}")) {
+                        window.location.href = routes.enable;
+                    }
                 }
                 break;
             case 'disable':
-                if (confirm("{{ __('users.confirm_disable_all') }}")) {
-                    window.location.href = routes.disable;
+                if (userRoleId !== 5) {
+                    if (confirm("{{ __('users.confirm_disable_all') }}")) {
+                        window.location.href = routes.disable;
+                    }
                 }
                 break;
             case 'exportqr':
-                window.location.href = routes.exportqr;
+                if (userRoleId !== 5) {
+                    window.location.href = routes.exportqr;
+                }
                 break;
             case 'blocked':
-                window.location.href = routes.blocked;
+                if (userRoleId !== 5) {
+                    window.location.href = routes.blocked;
+                }
                 break;
             case 'reset':
                 window.location.reload();
