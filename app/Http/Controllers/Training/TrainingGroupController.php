@@ -19,8 +19,7 @@ class TrainingGroupController extends Controller
     {
         $data = array();
         
-        $qb_training_groups = TrainingGroup::where('company_id', $this->company->id)
-                                ->orWhereNull('company_id');
+        $qb_training_groups = TrainingGroup::where('company_id', $this->company->id)->orWhereNull('company_id');
 
         $training_groups = $qb_training_groups->paginate($this->setting->paginate);
 
@@ -122,6 +121,10 @@ class TrainingGroupController extends Controller
             $this->check_company($training_group);
             foreach ($training_group->trainings as $training)
             {
+                if ($training->category_id == 1 && $training->platform_id == 2)
+                {
+                    continue;
+                }
                 $training_categories[$training->category_id.'-'.$training->platform_id][] = $training;
             }
         }
@@ -144,23 +147,16 @@ class TrainingGroupController extends Controller
         $data['trainings'] = $trainings;
 
         $categories = Category::where('id', '<=', 6)->get();
-        $category_1_2 = clone $categories[0];
-        $category_1_2->code = 'external_presentiel';
-        $categories[] = $category_1_2;
         $data['categories'] = $categories;
 
         $new_trainings_tmp = Training::where('company_id', $this->company->id)
                                 ->whereNotIn('id', $training_ids)
                                 ->where('category_id', '<=', 6)
-                                ->where('platform_id', '<=', 2)
+                                ->where('platform_id', '<=', 1)
                                 ->get();
         $new_trainings = [];
         foreach ($new_trainings_tmp as $training)
         {
-            if ($training->category_id == 1 && $training->platform_id == 2)
-            {
-                $training->category->code = 'external_presentiel';
-            }
             $new_trainings[] = $training;
         }
         $data['new_trainings'] = $new_trainings;

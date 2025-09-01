@@ -48,66 +48,66 @@
                         </thead>
                         <tbody class="{{ $setting->table_tbody_class }}">
                             @foreach ($categories as $category)
-                            @php
-                            $key_tr = $category->id.'-'.($category->code == 'external_presentiel' ? 2 : 1);
-                            $trainings = array_key_exists($key_tr, $training_categories) ? $training_categories[$key_tr] : [];
-                            @endphp
-                            @if (count($trainings))
-                            @foreach ($trainings as $i => $training)
-                            @php
-                            $action = route('training-group.training.detach', [$locale, $training_group->id]);
-                            $id = $training->id;
-                            $title = $training->name;
-                            $message_question = __('message.confirmation_delete_training_group');
-                            $message_warning = "";
-                            @endphp
-                            <tr data-id="{{ $training->id }}">
-                                @if ($i == 0)
-                                <td rowspan="{{ count($trainings) }}" valign="middle">
-                                    <div class="row">
-                                        <div class="col-md-10">
-                                            {{ __('menus.' . $category->code) }}
+                                @php
+                                $key_tr = $category->id.'-'.($category->code == 'external_presentiel' ? 2 : 1);
+                                $trainings = array_key_exists($key_tr, $training_categories) ? $training_categories[$key_tr] : [];
+                                @endphp
+                                @if (count($trainings))
+                                    @foreach ($trainings as $i => $training)
+                                        @php
+                                        $action = route('training-group.training.detach', [$locale, $training_group->id]);
+                                        $id = $training->id;
+                                        $title = $training->name;
+                                        $message_question = __('message.confirmation_delete_training_group');
+                                        $message_warning = "";
+                                        @endphp
+                                        <tr data-id="{{ $training->id }}">
+                                            @if ($i == 0)
+                                            <td rowspan="{{ count($trainings) }}" valign="middle">
+                                                <div class="row">
+                                                    <div class="col-md-10">
+                                                        {{ __('menus.' . $category->code) }}
+                                                    </div>
+                                                    <div class="col-md-2" data-bs-toggle="tooltip" title="{{ __('app.add_new_training') }} ({{ __('menus.' . $category->code) }})">
+                                                        <a href="#" class="text-primary select-training-from-list" data-code="{{ $category->code }}" data-name="{{ __('menus.' . $category->code) }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-select-training">
+                                                            <i class="ti ti-circle-plus fs-7"></i>
+                                                        </a>
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            @endif
+                                            <td>{{ $training->prefix }}</td>
+                                            <td>{{ $training->rev }}</td>
+                                            <td>{{ $training->name }}</td>
+                                            <td class="table-actions sticky-search-button">
+                                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $title }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
+                                                    <i class="ti ti-xbox-x fs-5"></i>
+                                                </a>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                @else
+                                <tr>
+                                    <td>
+                                        <div class="row">
+                                            <div class="col-md-10">
+                                                {{ __('menus.' . $category->code) }}
+                                            </div>
+                                            <div class="col-md-2" data-bs-toggle="tooltip" title="{{ __('app.add_new_training') }} ({{ __('menus.' . $category->code) }})">
+                                                <a href="#" class="text-primary select-training-from-list" data-code="{{ $category->code }}" data-name="{{ __('menus.' . $category->code) }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-select-training">
+                                                    <i class="ti ti-circle-plus fs-7"></i>
+                                                </a>
+                                            </div>
                                         </div>
-                                        <div class="col-md-2" data-bs-toggle="tooltip" title="{{ __('app.add_new_training') }} ({{ __('menus.' . $category->code) }})">
-                                            <a href="#" class="text-primary select-training-from-list" data-code="{{ $category->code }}" data-name="{{ __('menus.' . $category->code) }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-select-training">
-                                                <i class="ti ti-circle-plus fs-7"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </td>
-                                @endif
-                                <td>{{ $training->prefix }}</td>
-                                <td>{{ $training->rev }}</td>
-                                <td>{{ $training->name }}</td>
-                                <td class="table-actions sticky-search-button">
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $title }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
-                                        <i class="ti ti-xbox-x fs-5"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                            @endforeach
-                            @else
-                            <tr>
-                                <td>
-                                    <div class="row">
-                                        <div class="col-md-10">
-                                            {{ __('menus.' . $category->code) }}
-                                        </div>
-                                        <div class="col-md-2" data-bs-toggle="tooltip" title="{{ __('app.add_new_training') }} ({{ __('menus.' . $category->code) }})">
-                                            <a href="#" class="text-primary select-training-from-list" data-code="{{ $category->code }}" data-name="{{ __('menus.' . $category->code) }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-select-training">
-                                                <i class="ti ti-circle-plus fs-7"></i>
-                                            </a>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td class="table-actions sticky-search-button">
+                                    </td>
+                                    <td></td>
+                                    <td></td>
+                                    <td></td>
+                                    <td class="table-actions sticky-search-button">
 
-                                </td>
-                            </tr>
-                            @endif
+                                    </td>
+                                </tr>
+                                @endif
                             @endforeach
                         </tbody>
                     </table>

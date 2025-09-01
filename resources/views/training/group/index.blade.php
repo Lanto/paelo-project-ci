@@ -73,19 +73,6 @@
                                     </ul>
                                     @endif
                                     @endforeach
-                                    <p><b>{{ __('app.external_presentiel') }}</b></p>
-                                    @if ($training_group->trainings)
-                                    <ul>
-                                        @foreach ($training_group->trainings as $training)
-                                        @if ($training->category->id == 1 && $training->platform_id == 2)
-                                        <li>
-                                            <i class="ti ti-box fs-4 me-2"></i>
-                                            {{ $training->prefix }} {{ ' Rev.' . $training->rev }} {{ $training->name }}
-                                        </li>
-                                        @endif
-                                        @endforeach
-                                    </ul>
-                                    @endif
                                 </td>
                                 <td class="table-actions sticky-search-button">
                                     <a href="{{ route('training-group.view', [$locale, $training_group->id]) }}" class="text-primary edit form-edit-edit">

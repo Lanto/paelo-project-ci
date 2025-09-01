@@ -320,8 +320,8 @@ class StatisticController extends Controller
         $user_training_qb = $user_training_qb->where('user_training.company_id', $this->company->id);
         $user_training_qb = $user_training_qb->where('training.category_id', $category->id);
         $user_training_qb = $user_training_qb->whereBetween('user_training.assigned_date', [$start, $end]);
-        $user_trainings = $user_training_qb->get();
-
+        $user_trainings = $user_training_qb->paginate($this->setting->pagination);
+        
         $data['start_date'] = $start_date;
         $data['end_date'] = $end_date;
         $data['type'] = $type;

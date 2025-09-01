@@ -37,6 +37,9 @@
                 </div>
             </div>
         </div>
+        <div class="mt-3">
+            {{ $user_trainings->appends(request()->query())->links() }}
+        </div>
         <div class="card">
             <div class="card-body">
                 <div class="{{ $setting->table_div_class }}">

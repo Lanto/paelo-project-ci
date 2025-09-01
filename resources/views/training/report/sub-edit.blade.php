@@ -124,7 +124,7 @@
                                 <label class="ms-3 mb-1" for="multiple_filters">{{ __('app.report_filtering_select_up_to_2_filters_in_the_order_you_want') }}</label>
                                 <select class="form-select" id="multiple_filters" name="multiple_filters[]" aria-label="{{ __('app.report_filtering_select_up_to_2_filters_in_the_order_you_want') }}" multiple required>
                                     @foreach ($multiple_filters as $key => $val)
-                                    <option value="{{ $key }}" {{ in_array($key, $training_subreport->multiple_filters) ? 'selected' : '' }}>{{ $val }}</option>
+                                    <option value="{{ $key }}" {{ in_array($key, $training_subreport->multiple_filters ?? []) ? 'selected' : '' }}>{{ $val }}</option>
                                     @endforeach
                                 </select>
                             </div>

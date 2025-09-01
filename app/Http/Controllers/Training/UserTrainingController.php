@@ -535,6 +535,7 @@ class UserTrainingController extends Controller
                 $user_training->lname = $user->lname;
                 $user_training->platform_id = $training->platform->id;
                 $user_training->activate_on = $start_date;
+                $user_training->assigned_date = $start_date;
                 if ($end_date) $user_training->due_date = $end_date;
                 $user_training->company_id = $company_id;
                 $user_training->survey_id = 0;

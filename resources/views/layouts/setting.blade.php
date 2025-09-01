@@ -163,7 +163,7 @@ $bs_secondary_rgb = hex_to_rgb($bs_secondary);
                 <input type="text" class="form-control color-picker" value="{{ $bs_secondary ?? '#49beff' }}" id="color-picker-secondary" name="color-picker-secondary" title="{{ __('setting.choose_color') }}" data-bs-toggle="tooltip" data-position="right bottom"/>
             </div>
             <div class="text-center mt-3">
-                <button type="submit" class="btn btn-secondary save_and_apply disabled" style="cursor: not-allowed;" disabled>
+                <button type="submit" class="btn btn-secondary save_and_apply" style="cursor: not-allowed;" disabled>
                     <i class="ti ti-device-floppy fs-3"></i>
                     {{ __('setting.save_and_apply') }}
                 </button>
@@ -318,6 +318,7 @@ $bs_secondary_rgb = hex_to_rgb($bs_secondary);
 
         $("input.color-picker").change(function() {
             $(".save_and_apply").removeAttr("disabled");
+            $(".save_and_apply").css("cursor", "");
         });
     });
 </script>
