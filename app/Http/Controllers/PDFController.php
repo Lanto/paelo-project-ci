@@ -9,6 +9,7 @@ use App\Models\Company;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use App\Jobs\ConvertPdfPage;
 use Imagick;
 use mikehaertl\pdftk\Pdf as Pdftk;
 
@@ -72,7 +73,7 @@ class PDFController extends Controller
         } else {
             $logo_path = public_path('assets/images/logos/dark-logo.png'); // .png uniquement !
         }
-        
+
         // ✅ Titre propre pour le nom du PDF
         $title = $this->user->fname . " " . $this->user->lname . " - " . $training->name;
         $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
@@ -95,14 +96,14 @@ class PDFController extends Controller
                 $background_image_base64 = base64_encode(file_get_contents($background_image_path));
                 $data['background_image_base64'] = $background_image_base64;
             }
-            
+
             // Utiliser une vue spéciale pour ce préfixe
             $pdf = Pdf::loadView('pdf.user-training-attestation-apsm', $data);
         } else {
             // Utiliser la vue normale
             $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
         }
-        
+
         $pdf->setPaper('letter', 'landscape');
 
         return $pdf->stream("$title.pdf");
@@ -118,7 +119,7 @@ class PDFController extends Controller
 
         $id = $request->id;
         $user_training = UserTraining::find($id);
-    
+
         $company = Company::select('logo')->find($this->company->id);
 
         if ($company && $company->logo && Storage::exists('public/' . $company->logo)) {
@@ -126,7 +127,7 @@ class PDFController extends Controller
         } else {
             $logo_path = public_path('assets/images/logos/dark-logo.png'); // .png uniquement !
         }
-        
+
         if ($user_training) {
             $this->check_company($user_training);
 
@@ -205,7 +206,7 @@ class PDFController extends Controller
     /**
      * pdf_to_images
      */
-    public static function pdf_to_images($pdf_path, $files_path)
+    /*public static function pdf_to_images($pdf_path, $files_path)
     {
         $pdf_file = Storage::path($pdf_path);
 
@@ -238,7 +239,46 @@ class PDFController extends Controller
         $imagick->destroy();
 
         return $images;
+    }*/
+
+    public static function pdf_to_images(string $pdf_path, string $files_path)
+    {
+        // Chemin absolu du dossier cible
+        $absoluteFolderPath = Storage::path($files_path);
+
+        // Créer le dossier si inexistant et appliquer les permissions
+        if (!file_exists($absoluteFolderPath)) {
+            mkdir($absoluteFolderPath, 0775, true);
+        } else {
+            chmod($absoluteFolderPath, 0775);
+        }
+
+        $pdf_file = Storage::path($pdf_path);
+        $imagick = new Imagick();
+        $imagick->setResolution(150, 150);
+        $imagick->readImage($pdf_file);
+        $pageCount = $imagick->getNumberImages();
+        $imagick->clear();
+        $imagick->destroy();
+
+        $images = [];
+
+        for ($i = 0; $i < $pageCount; $i++) {
+            $imageName = str_pad(($i + 1), 2, "0", STR_PAD_LEFT) . '.jpg';
+            $imagePath = $files_path . $imageName;                    // chemin relatif
+            $absoluteImagePath = $absoluteFolderPath . $imageName;   // chemin absolu
+
+            // Dispatch du job pour chaque page
+            ConvertPdfPage::dispatch($pdf_file, $absoluteImagePath, $i);
+
+            // Ajouter le chemin relatif pour référence
+            $images[$imageName] = $imagePath;
+        }
+
+        return $images;
     }
+
+
 
     /**
      * fill_pdf

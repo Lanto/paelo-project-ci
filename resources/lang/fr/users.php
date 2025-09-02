@@ -156,7 +156,7 @@ return [
     "fname" => "Prénom",
     "friendly_reminder" => "Rappel amical",
     "full_time" => "Temps plein",
-    "generate_username_password_matricule" => "Générer le nom d'utilisateur, le mot de passe et le module",
+    "generate_username_password_matricule" => "Générer le nom d'utilisateur, le mot de passe et le matricule",
     "hello" => "Bonjour",
     "id_matricule_num" => "ID (numéro de matricule)",
     "import_field_exists" => "Existe dans le fichier Excel",
