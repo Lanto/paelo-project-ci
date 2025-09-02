@@ -25,4 +25,15 @@ class UsersRoles extends Model
     {
         return $this->hasOne(Role::class, 'id', 'role_id')->withDefault();
     }
+
+        /**
+     * Get the user
+     * 
+     * @return User Object
+     */
+    public function user(): HasOne
+    {
+        return $this->hasOne(User::class, 'id', 'user_id')->withDefault();
+    }
+
 }

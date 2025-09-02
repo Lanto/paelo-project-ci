@@ -255,6 +255,16 @@ class User extends Authenticatable
         return $this->hasOne(UsersRoles::class, 'user_id', 'id')->withDefault();
     }
 
+        /**
+     * Get the roles
+     * 
+     * @return Role Object
+     */
+    public function roles()
+    {
+        return $this->belongsToMany(Role::class, 'users_roles', 'user_id', 'role_id');
+    }
+
     /**
      * Get the team
      * 
