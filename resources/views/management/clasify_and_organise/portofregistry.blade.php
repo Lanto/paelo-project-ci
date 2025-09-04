@@ -12,7 +12,7 @@
     <section class="section">
         <div class="card">
             <div class="card-header">
-                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createLocationModal">{{ __('other.create') }} {{ __('users.portofregistry') }}</a>
+                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createLocationModal">{{ __('users.create_home_port') }}</a>
             </div>
             <div class="card-body table-responsive">
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
@@ -63,7 +63,7 @@
         <div class="modal-content">
             <div class="modal-header bg-info">
                 <h5 class="modal-title white" id="createLocationModalLabel">
-                {{ __('other.create') }} {{ __('users.portofregistry') }}
+                {{ __('users.name_home_port') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -77,10 +77,10 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="form-group field-location_company required">
-                                            <label class="control-label" for="name">{{ __('users.portofregistry') }} {{ __('other.name') }}</label>
+                                            <label class="control-label" for="name">{{ __('other.name') }}</label>
                                             <input type="text" id="port_name" class="form-control" name="port_name" maxlength="255" aria-required="true">
                                             <div class="help-block"></div>
-                                            @error('name')
+                                            @error('port_name')
                                             <div class="text-danger">{{ $message }}</div>
                                             @enderror
                                         </div>
@@ -120,7 +120,7 @@
         <div class="modal-content">
             <div class="modal-header bg-warning">
                 <h5 class="modal-title white" id="editLocationModalLabel-{{ $location->id }}">
-                {{ __('other.update') }} {{ __('users.portofregistry') }}
+                {{ __('users.update_home_port') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -135,7 +135,7 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="form-group field-location_company required">
-                                            <label class="control-label" for="edit-location-name-{{ $location->id }}">{{ __('users.portofregistry') }} {{ __('other.name') }}</label>
+                                            <label class="control-label" for="edit-location-name-{{ $location->id }}">{{ __('other.name') }}</label>
                                             <input type="text" id="edit-location-name-{{ $location->id }}" value="{{ old('port_name', $location->port_name) }}" class="form-control" name="port_name" maxlength="255" aria-required="true">
                                             <div class="help-block"></div>
                                             @error('port_name')

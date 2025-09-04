@@ -12,7 +12,7 @@
     <section class="section">
         <div class="card">
             <div class="card-header">
-                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createWorkStatusModal">{{ __('other.create') }} {{ __('users.work_status') }}</a>
+                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createWorkStatusModal">{{ __('users.create_work_status') }}</a>
             </div>
             <div class="card-body table-responsive">
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
@@ -63,7 +63,7 @@
         <div class="modal-content">
             <div class="modal-header bg-info">
                 <h5 class="modal-title white" id="createWorkStatusModalLabel">
-                {{ __('other.create') }} {{ __('users.work_status') }}
+                {{ __('users.create_work_status') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -77,7 +77,7 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="form-group field-workstatus_company required">
-                                            <label class="control-label" for="name">{{ __('users.work_status') }} {{ __('other.name') }}</label>
+                                            <label class="control-label" for="name">{{ __('users.name_work_status') }}</label>
                                             <input type="text" id="name" class="form-control" name="name" maxlength="255" aria-required="true" required>
                                             <div class="help-block"></div>
                                             @error('name')
@@ -119,7 +119,7 @@
         <div class="modal-content">
             <div class="modal-header bg-warning">
                 <h5 class="modal-title white" id="editWorkStatusModalLabel-{{ $workStatus->id }}">
-                {{ __('other.update') }} {{ __('users.work_status') }}
+                {{ __('users.update_work_status') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -134,7 +134,7 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="form-group field-workstatus_company required">
-                                            <label class="control-label" for="edit-workstatus-name-{{ $workStatus->id }}">{{ __('users.work_status') }} {{ __('other.name') }}</label>
+                                            <label class="control-label" for="edit-workstatus-name-{{ $workStatus->id }}">{{ __('users.name_work_status') }}</label>
                                             <input type="text" id="edit-workstatus-name-{{ $workStatus->id }}" value="{{ old('name', $workStatus->name) }}" class="form-control" name="name" maxlength="255" aria-required="true" required>
                                             <div class="help-block"></div>
                                             @error('name')

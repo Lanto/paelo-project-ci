@@ -49,7 +49,7 @@
 
     <div style="background-color: #e3f2fd; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #1976d2; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
         <p style="font-size: 18px; color: #1976d2; font-weight: bold; margin: 0;">Login Information:</p>
-        <p style="margin: 5px 0;"><strong>{{__("auth.login_code", [], 'fr')}}</strong> : {{ $user->company->login_code }}</p>
+        <p style="margin: 5px 0;"><strong>{{__("auth.login_code", [], 'en')}}</strong> : {{ $user->company->login_code }}</p>
         <p style="font-size: 16px; margin: 10px 0 0 0; color: #333;"><strong>Company:</strong> {{ $user->company->name }}</p>
         <p style="font-size: 16px; margin: 5px 0 0 0; color: #333;"><strong>Username:</strong> {{ $user->username }}</p>
         <p style="font-size: 16px; margin: 5px 0 0 0; color: #333;"><strong>Temporary password:</strong> {{ $tempPassword }}</p>

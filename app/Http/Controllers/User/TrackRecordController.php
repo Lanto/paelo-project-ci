@@ -174,15 +174,17 @@ class TrackRecordController extends Controller
             
             $completed_info = AppController::completed_info($user_training);
             $score = $completed_info['score'];
+            $completed = $completed_info['completed'];
 
             $data['type_modules'] = $type_modules;
             $data['tasks'] = $tasks;
             $data['track_records'] = $track_records;
             $data['status_modules'] = $status_modules;
-            $data['completed_training'] = $score >= 80 && $completed_training;
+            $data['completed_training'] = $score >= 80 && $completed;
             $data['theory_completed'] = $theory_completed;
             $data['blink_exam_module_id'] = $blink_exam_module_id;
             $data['user_training_modules'] = $user_training_modules;
+            $data['ct'] = $request->ct ?? false;
             
             $documents_training = $this->unserialize($user_training->training->documents);
             $documents_user_training = $this->unserialize($user_training->documents);
@@ -928,8 +930,12 @@ class TrackRecordController extends Controller
             $module_exam_ok = $score_module >= $passing_grade;
             $style_score_module = $module_exam_ok ? 'text-success' : 'text-danger';
             $style_passing_grade = 'text-success';
-
             $track_record = $track_records[0];
+            $completed_info = AppController::completed_info($track_record->user_training);
+            $score = $completed_info['score'];
+            $completed = $completed_info['completed'];
+
+            $data['completed_training'] = $score >= 80 && $completed;
             $data['module_question_ok'] = $module_question_ok;
             $data['module_exam_ok'] = $module_exam_ok;
             $data['track_records'] = $track_records;
@@ -944,7 +950,11 @@ class TrackRecordController extends Controller
         {
             $user_training = UserTraining::find($user_training_id);
             $module = Module::find($module_id);
+            $completed_info = AppController::completed_info($user_training);
+            $score = $completed_info['score'];
+            $completed = $completed_info['completed'];
 
+            $data['completed_training'] = $score >= 80 && $completed;
             $data['module_question_ok'] = true;
             $data['user_training'] = $user_training;
             $data['module'] = $module;

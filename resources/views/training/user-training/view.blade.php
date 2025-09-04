@@ -15,6 +15,7 @@
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         <a href="{{ route('assign-users.view', [$locale, $user_training->user_id]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
                         </a>
                     </div>
@@ -457,8 +458,8 @@
                 </div>
                 <div class="row">
                     <div class="col-md-6 mb-5">
-                        <h4 class="mb-3 card-title">{{ __('app.documents_to_download') }} ({{ count($documents_to_download) }})</h4>
-                        @if (!count($documents_to_download))
+                        <h4 class="mb-3 card-title">{{ __('app.documents_to_download') }} ({{ count($documents_to_download) + $user_training->training->signature_required }})</h4>
+                        @if (!(count($documents_to_download) + $user_training->training->signature_required))
                         <div class="m-0">
                             <span>{{ __('app.no_attached_documents') }}</span>
                         </div>
@@ -468,6 +469,12 @@
                                 {!! $document_name !!}
                             </a>
                         @endforeach
+                        @if ($user_training->training->signature_required)
+                        <a href="{{ $user_training->signature }}" download="{{ __('app.signature') }}-{{ auth()->user()->uid }}.png" class="btn btn-info">
+                            <i class="ti ti-writing-sign fs-4"></i>
+                            {{ __('app.signature') }}
+                        </a>
+                        @endif
                     </div>
                     <div class="col-md-6 mb-5">
                         <h4 class="mb-3 card-title">{{ __('app.documents_added_by_trainer') }} ({{ count($documents_added_by_trainer) }})</h4>

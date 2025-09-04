@@ -1109,4 +1109,5 @@ return [
     "successfully_completed_training" => "I have successfully completed the training",
     'signature' => 'Signature',
     'save_signature' => 'Save signature',
+    'download_signature' => 'Download signature',
 ];

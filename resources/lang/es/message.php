@@ -104,4 +104,5 @@ return [
     
     "assign_attestation_for_module" => "Asignar atestación para módulo",
     "message_processing" => "Procesando ...",
+    "create_a_procedure" => "Crear un procedimiento",
 ];

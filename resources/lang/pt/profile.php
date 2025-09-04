@@ -23,4 +23,5 @@ return [
     'your_email_address_is_unverified' => 'Seu endereço de e-mail não foi verificado.',
     'or_select_a_default_avatar_company' => 'Ou selecione um avatar padrão da minha empresa:',
     'image_dimensions' => 'Largura e altura: 500px (±10px)',
+    'or_upload_new_avatar' => 'Ou enviar um novo avatar:',
 ];

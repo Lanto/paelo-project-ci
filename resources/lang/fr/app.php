@@ -1135,4 +1135,5 @@ return [
     "successfully_completed_training" => "J'ai bien effectué la formation",
     'signature' => 'Signature',
     'save_signature' => 'Enregistrer la signature',
+    'download_signature' => 'Télécharger la signature',
 ];

@@ -38,6 +38,12 @@
             background: rgba(0,0,0,0.65);
             color: #fff;
         }
+        .scroll-x {
+            overflow-x: auto;
+            overflow-y: hidden;
+            white-space: nowrap;
+        }
+
     </style>
 </head>
 <div class="main-content container-fluid">
@@ -55,7 +61,7 @@
                             <p class="card-subtitle">{{ auth()->user()->company->name }}</p>
                         </div>
                     </div>
-                    <div class="text-center">
+                    <div class="text-center" style="margin-top: -50px;">
                         <img src="{{ $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}" alt="Profile Image" class="img-fluid rounded-circle" width="120" height="120">
                         <hr>
                         <form method="post" action="{{ route('profile.update', $locale) }}" enctype="multipart/form-data" id="profile-update">
@@ -63,13 +69,15 @@
                             @method('PATCH')
                             <div class="form-group mt-4 mb-4">
                                 <div class="avatar-selection">
-                                    <h4 class="text-secondary">{{ __('profile.or_select_a_default_avatar') }}</h4>
-                                    @foreach ($defaultAvatars as $avatar)
-                                    <label>
-                                        <input type="radio" name="avatar_default" value="{{ basename($avatar) }}">
-                                        <img src="{{ $avatar }}" alt="Default Avatar">
-                                    </label>
-                                    @endforeach
+                                    <h4 class="text-primary">{{ __('profile.or_select_a_default_avatar') }}</h4>
+                                    <div class="scroll-x">
+                                        @foreach ($defaultAvatars as $avatar)
+                                        <label>
+                                            <input type="radio" name="avatar_default" value="{{ basename($avatar) }}">
+                                            <img src="{{ $avatar }}" alt="Default Avatar">
+                                        </label>
+                                        @endforeach
+                                    </div>
                                 </div>
                             </div>
                             <hr>
@@ -83,22 +91,25 @@
                                         @error('default_avatar_company')<div class="alert alert-danger m-2">{{ $message }}</div>@enderror
                                     </div>
                                     @endif
-                                    @foreach ($defaultAvatarsCompany as $avatar)
-                                    <label class="img-box">
-                                        <input type="radio" name="avatar_default_company" value="{{ basename($avatar) }}">
-                                        <img src="{{ $avatar }}" alt="Default Avatar Company">
-                                        @if (in_array(auth()->user()->role_user->role_id, [1, 7]))
-                                        <a href="javascript:void(0)" class="img-delete" title="{{ __('app.delete') }}" data-bs-toggle="tooltip" 
-                                            onclick="appendDeleteAndSubmit('profile-update', 'avatar_default_company_delete', '{{ basename($avatar) }}')">
-                                            <i class="ti ti-trash fs-5 text-danger"></i>
-                                        </a>
-                                        @endif
-                                    </label>
-                                    @endforeach
+                                    <div class="scroll-x">
+                                        @foreach ($defaultAvatarsCompany as $avatar)
+                                        <label class="img-box">
+                                            <input type="radio" name="avatar_default_company" value="{{ basename($avatar) }}">
+                                            <img src="{{ $avatar }}" alt="Default Avatar Company">
+                                            @if (in_array(auth()->user()->role_user->role_id, [1, 7]))
+                                            <a href="javascript:void(0)" class="img-delete" title="{{ __('app.delete') }}" data-bs-toggle="tooltip" 
+                                                onclick="appendDeleteAndSubmit('profile-update', 'avatar_default_company_delete', '{{ basename($avatar) }}')">
+                                                <i class="ti ti-trash fs-5 text-danger"></i>
+                                            </a>
+                                            @endif
+                                        </label>
+                                        @endforeach
+                                    </div>
                                 </div>
                             </div>
                             <hr>
                             <div class="mt-4 mb-4">
+                                <h4 class="text-primary">{{ __('profile.or_upload_new_avatar') }}</h4>
                                 <input type="file" name="avatar" class="form-control-file">
                                 <i class="ms-4">{{ __('profile.allowed_jpg_gif_or_png_max_size_of_2mb') }}. {{ __('profile.image_dimensions') }}</i>
                                 @error('avatar')<div class="alert alert-danger m-2">{{ $message }}</div>@enderror

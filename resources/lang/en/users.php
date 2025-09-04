@@ -347,7 +347,73 @@ return [
         "part_time" => "Part-time",
     ],
 
-    "work_status" => "Work Status",
+    "work_status" => "Status job",
+    "name_work_status"   => "Work Status Name",
+    "create_work_status" => "Create a Work Status",
+    "update_work_status" => "Update the Work Status",
+
+    "name_employee_categories"   => "Employee Category Name",
+    "create_employee_categories" => "Create an Employee Category",
+    "update_employee_categories" => "Update the Employee Category",
+
+    // Employer
+    "name_employer"   => "Employer Name",
+    "create_employer" => "Create an Employer",
+    "update_employer" => "Update the Employer",
+
+    // Division Location
+    "name_division_location"   => "Division Location Name",
+    "create_division_location" => "Create a Division Location",
+    "update_division_location" => "Update the Division Location",
+
+    // Training Room
+    "training_room"   => "Training Location",
+    "name_training_room"   => "Training Room Name",
+    "create_training_room" => "Create a Training Room",
+    "update_training_room" => "Update the Training Room",
+
+    // Department
+    "name_department"   => "Department Name",
+    "create_department" => "Create a Department",
+    "update_department" => "Update the Department",
+
+    // Sub-department
+    "name_sub_department"   => "Sub-department Name",
+    "create_sub_department" => "Create a Sub-department",
+    "update_sub_department" => "Update the Sub-department",
+
+    // Sub-position
+    "name_sub_position"   => "Sub-position Name",
+    "create_sub_position" => "Create a Sub-position",
+    "update_sub_position" => "Update the Sub-position",
+
+    // Position
+    "name_position"   => "Position Name",
+    "create_position" => "Create a Position",
+    "update_position" => "Update the Position",
+
+    // Section
+    "name_section"   => "Section Name",
+    "create_section" => "Create a Section",
+    "update_section" => "Update the Section",
+
+    // Team
+    "name_team"   => "Team Name",
+    "create_team" => "Create a Team",
+    "update_team" => "Update the Team",
+
+    // Birth Place
+    "name_birth_place"   => "Birth Place Name",
+    "create_birth_place" => "Create a Birth Place",
+    "update_birth_place" => "Update the Birth Place",
+
+    // Home Port
+    "name_home_port"   => "Home Port Name",
+    "create_home_port" => "Create a Home Port",
+    "update_home_port" => "Update the Home Port",
+
+
+
     "corporate_e_mail" => "Corporate Email",
     "personal_e_mail" => "Personal Email",
     "requisition_s_adminnistrator" => "Requisition Administrator",

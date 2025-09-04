@@ -12,14 +12,14 @@
     <section class="section">
         <div class="card">
             <div class="card-header">
-                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createLocationModal">{{ __('other.create') }} {{ __('users.employee_categories') }}</a>
+                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createLocationModal">{{ __('users.create_employee_categories') }}</a>
             </div>
             <div class="card-body table-responsive">
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
                     <thead>
                         <tr>
                             <th style="display: none;">#</th>
-                            <th>{{ __('users.employee_categories') }} {{ __('other.name') }}</th>
+                            <th>{{ __('users.employee_categories') }}</th>
                             <th style="display: none;">{{ __('users.company') }}</th>
                             <th>{{ __('other.action') }}</th>
                         </tr>
@@ -63,7 +63,7 @@
         <div class="modal-content">
             <div class="modal-header bg-info">
                 <h5 class="modal-title white" id="createLocationModalLabel">
-                {{ __('other.create') }} {{ __('users.employee_categories') }}
+                {{ __('users.create_employee_categories') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -77,7 +77,7 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="form-group field-location_company required">
-                                            <label class="control-label" for="name">{{ __('users.employee_categories') }} {{ __('other.name') }}</label>
+                                            <label class="control-label" for="name">{{ __('users.name_employee_categories') }}</label>
                                             <input type="text" id="name" class="form-control" name="name" maxlength="255" aria-required="true">
                                             <div class="help-block"></div>
                                             @error('name')
@@ -120,7 +120,7 @@
         <div class="modal-content">
             <div class="modal-header bg-warning">
                 <h5 class="modal-title white" id="editLocationModalLabel-{{ $location->id }}">
-                {{ __('other.update') }} {{ __('users.employee_categories') }}
+                {{ __('users.update_employee_categories') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -135,7 +135,7 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="form-group field-location_company required">
-                                            <label class="control-label" for="edit-location-name-{{ $location->id }}">{{ __('users.employee_categories') }} {{ __('other.name') }}</label>
+                                            <label class="control-label" for="edit-location-name-{{ $location->id }}">{{ __('users.name_employee_categories') }}</label>
                                             <input type="text" id="edit-location-name-{{ $location->id }}" value="{{ old('name', $location->name) }}" class="form-control" name="name" maxlength="255" aria-required="true">
                                             <div class="help-block"></div>
                                             @error('name')

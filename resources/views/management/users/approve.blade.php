@@ -113,6 +113,7 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                                 <label for="sex">{{ __('users.sex') }}</label>
                                 <select class="form-control" id="sex" name="sex" disabled>
                                     <option value="">{{ __('app.select') }}</option>
+                                    <option value="-1" {{ $user->sex == -1 ? 'selected' : '' }}>{{ __('app.not_specified') }}</option>
                                     <option value="0" {{ $user->sex == 0 ? 'selected' : '' }}>{{ __('users.male') }}</option>
                                     <option value="1" {{ $user->sex == 1 ? 'selected' : '' }}>{{ __('users.female') }}</option>
                                 </select>

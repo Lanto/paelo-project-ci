@@ -983,4 +983,5 @@ return [
     "successfully_completed_training" => "He completado la formación con éxito",
     'signature' => 'Firma',
     'save_signature' => 'Guardar firma',
+    'download_signature' => 'Descargar firma',
 ];

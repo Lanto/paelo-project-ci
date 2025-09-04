@@ -16,7 +16,7 @@
     <p>{{ __('Nom') }} : {{ $user->lname }}</p>
     
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ route('login', ['locale' => $locale]) }}" class="button">{{ __('Cliquez ici pour vous connecter') }}</a>
+        <a href="{{ route('login', ['locale' => 'fr']) }}" class="button">{{ __('Cliquez ici pour vous connecter') }}</a>
     </p>
 
     <p>{{ __('Merci.') }}</p>
@@ -31,7 +31,7 @@
     <p>{{ __('Lastname') }} : {{ $user->lname }}</p>
     
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ route('login', ['locale' => $locale]) }}" class="button">{{ __('Click here to login') }}</a>
+        <a href="{{ route('login', ['locale' =>'en']) }}" class="button">{{ __('Click here to login') }}</a>
     </p>
 
     <p>{{ __('Thank you') }}</p>

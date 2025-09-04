@@ -21,7 +21,7 @@
     <p>Pour des raisons de sécurité, nous vous recommandons fortement de changer ce mot de passe dès votre première connexion.</p>
 
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ url('/login') }}" class="button">Se connecter maintenant</a>
+        <a href="{{ url('/fr/login') }}" class="button">Se connecter maintenant</a>
     </p>
 
     <p>Si vous n'avez pas demandé cette réinitialisation, veuillez contacter immédiatement notre support.</p>
@@ -36,14 +36,14 @@
 
     <ul>
         <li>Email : {{ $email }}</li>
-        <li>{{__("auth.login_code", [], 'fr')}} : {{ $user->company->login_code }}</li>
+        <li>{{__("auth.login_code", [], 'en')}} : {{ $user->company->login_code }}</li>
         <li>Temporary password : {{ $password }}</li>
     </ul>
 
     <p>We recommend that you change your password as soon as you log in.</p>
 
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ url('/login') }}" class="button">Login now</a>
+        <a href="{{ url('/en/login') }}" class="button">Login now</a>
     </p>
 
     <p>If you did not initiate this action or have any questions, please contact our support immediately.</p>

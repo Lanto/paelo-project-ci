@@ -20,7 +20,7 @@
     </ul>
 
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ url('/login') }}" class="button">{{__("other.se_connecter_maintenant", [], 'fr')}}</a>
+        <a href="{{ url('/fr/login') }}" class="button">{{__("other.se_connecter_maintenant", [], 'fr')}}</a>
     </p>
 
     <div style="background-color: #fff3e0; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #f57c00;">
@@ -42,13 +42,13 @@
     <p>{{__("other.voici_vos_informations", [], 'en')}} :</p>   
     <ul>
         <li>{{__("other.company_name", [], 'en')}} : {{ $user->company->name }}</li>
-        <li>{{__("auth.login_code", [], 'fr')}} : {{ $user->company->login_code }}</li>
+        <li>{{__("auth.login_code", [], 'en')}} : {{ $user->company->login_code }}</li>
         <li>{{__("other.login", [], 'en')}} : {{ $user->username }}</li>
         <li>{{__("other.mot_de_passe", [], 'en')}} : {{ $password }}</li>
     </ul>
 
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ url('/login') }}" class="button">{{__("other.se_connecter_maintenant", [], 'en')}}</a>
+        <a href="{{ url('/en/login') }}" class="button">{{__("other.se_connecter_maintenant", [], 'en')}}</a>
     </p>
 
     <div style="background-color: #fff3e0; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #f57c00;">

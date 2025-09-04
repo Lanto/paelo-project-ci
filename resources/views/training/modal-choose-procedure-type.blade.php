@@ -4,7 +4,7 @@
         <div class="modal-content">
             <div class="modal-header modal-colored-header bg-primary text-white">
                 <h4 class="modal-title text-white" id="modal-dialog-choose-procedure-type-label">
-                    {{ __('message.competency_cards') }}
+                    {{ __('message.create_a_procedure') }}
                 </h4>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
