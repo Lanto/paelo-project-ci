@@ -237,7 +237,7 @@ class UserController extends Controller
         $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['status'] = [0 => __('users.inactive'), 1 => __('users.active')];
-        $data['sexes'] = [-1 => __('app.not_specified'), 0 => __('users.male'), 1 => __('users.female')];
+        $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
         $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
         if ($job_status->isEmpty())

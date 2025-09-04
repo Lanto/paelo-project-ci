@@ -400,7 +400,7 @@
                                 @endswitch
                             </td>
                             @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
-                                <td>{{ $user->sex == 0 ? __('users.male') : ($user->sex == 1 ? __('users.female') : __('app.not_specified')) }}</td>
+                                <td>{{ $user->sex == 0 ? __('users.male') : ($user->sex == 1 ? __('users.female') : __('app.other')) }}</td>
                             @endif
                             <td>{{ $user->datestart }}</td>
                             <td>{{ $user->datestop }}</td>

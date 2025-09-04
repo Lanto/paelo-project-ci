@@ -59,7 +59,7 @@
                                                     </tr>
                                                     <tr>
                                                         <td class="fw-bold text-muted">Sexe</td>
-                                                        <td class="border-end">{{ $user->sex == 0 ? __('users.male') : ($user->sex == 1 ? __('users.female') : __('app.not_specified')) }}</td>
+                                                        <td class="border-end">{{ $user->sex == 0 ? __('users.male') : ($user->sex == 1 ? __('users.female') : __('app.other')) }}</td>
                                                         <td class="fw-bold text-muted">{{ __('users.date_of_birth') }}</td>
                                                         <td>{{ $user->dateofbirth }}</td>
                                                     </tr>
