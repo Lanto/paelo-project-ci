@@ -222,7 +222,7 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
         </li>
         <li class="nav-item d-none d-xl-flex align-items-center">
           <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap nav-link">
-            <img src="{{ url('assets/images/logos/light-logo.svg') }}" alt="Logo" height="50px" style="padding-right: 30px;" />
+            <img src="{{ url('assets/images/logos/logo_white.png') }}" alt="Logo" height="50px" style="padding-right: 30px;" />
             <!--
             <img
               src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
