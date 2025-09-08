@@ -347,17 +347,23 @@ class UserController extends Controller
 
         // Récupération des formations présentielles (platform_id = 2) depuis la même table
         $user_presentiel_trainings = $user->user_trainings()
-            ->whereHas('training', function($query) {
-                $query->where('platform_id', 2);
-            })
-            ->with(['training'])
+            ->where('platform_id', 2)
             ->get();
-
-    
             
-        // Calcul de la durée pour les formations présentielles
+        // Pour les formations présentielles, nous devons récupérer les informations de formation différemment
+        // car training_id pointe vers l'ID de la session présentiel, pas vers l'ID de la formation originale
         foreach ($user_presentiel_trainings as $user_training) {
-            $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_th);
+            // Récupérer la session présentiel
+            $presentiel = \App\Models\Presentiel::find($user_training->training_id);
+            if ($presentiel) {
+                // Récupérer la formation originale
+                $original_training = \App\Models\Training::find($presentiel->training_id);
+                if ($original_training) {
+                    // Créer un objet training factice avec les bonnes informations
+                    $user_training->training = $original_training;
+                    $user_training->training->duration = $this->sec_to_time($original_training->duration_pr + $original_training->duration_th);
+                }
+            }
         }
 
         $data['user_forms_7'] = [];

@@ -604,6 +604,7 @@ return [
     'practice_by_trainer' => 'Prática pelo formador',
     'prefix' => 'Prefixo',
     'presentiel_trainings' => 'Formações presenciais',
+    'presentiel_view' => 'Ver Sessão',
     'press_save_again' => 'Prima Guardar novamente para confirmar.',
     'previous' => 'Anterior',
     'primary' => 'Primário',

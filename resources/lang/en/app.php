@@ -259,6 +259,7 @@ return [
     "date_of_training" => "Date of Training",
     "training_location" => "Training Location",
     "presentiel_trainings" => "In-person Training",
+    "presentiel_view" => "View Session",
     "schedule_a_presentiel_training" => "Schedule an In-Person Training",
     "archived_completed_presentiel_trainings" => "Archived/Completed In-Person Trainings",
     "assignment_date" => "Assignment Date",

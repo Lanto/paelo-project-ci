@@ -106,6 +106,7 @@ return [
 	"interactive_survey" => "Sondage interactif",
 	"personal_survey" => "Sondage personnel",
 	"external_presentiel" => "Externe/Présentiel",
+	"presentiel_trainings" => "Formations en présentiel",
 	"welcome"=>"Bienvenue dans l'application PAÉLO",
 	"for"=>"Pour commencer le tutoriel",
 	"hide_side_menu"=>"Masquer le menu latéral",

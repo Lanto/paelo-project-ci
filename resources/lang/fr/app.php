@@ -259,6 +259,7 @@ return [
     "date_of_training" => "Date de la formation",
     "training_location" => "Lieu de formation",
     "presentiel_trainings" => "Formation en présentiel",
+    "presentiel_view" => "Voir la session",
     "schedule_a_presentiel_training" => "Planifier une formation en présentiel",
     "archived_completed_presentiel_trainings" => "Formations en présentiel archivées/complétées",
     "assignment_date" => "Date d'assignation",

@@ -38,6 +38,7 @@ return [
     "evaluation_forms" => "Evaluation Forms",
     "expired_trainings" => "Expired Trainings",
     "external_presentiel" => "External/Presentiel",
+    "presentiel_trainings" => "Presentiel Trainings",
     "for" => ".for starting tutoring Guide",
     "form" => "Form",
     "gestion_lockouts" => "Management Lockouts",

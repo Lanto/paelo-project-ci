@@ -38,6 +38,7 @@ return [
     'evaluation_forms' => 'Formulários de Avaliação',
     'expired_trainings' => 'Formações Expiradas',
     'external_presentiel' => 'Externo/Presencial',
+    'presentiel_trainings' => 'Formações Presenciais',
     'for' => 'Para começar o tutorial',
     'form' => 'Formulário',
     'gestion_lockouts' => 'Gestão de fichas de bloqueio',
