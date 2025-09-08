@@ -2206,7 +2206,6 @@ class UserTrainingController extends Controller
 
         // Récupérer tous les itinéraires de travail disponibles
         $jobItineraries = JobTrainingGroup::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
             ->orderBy('name', 'ASC')
             ->get();
 

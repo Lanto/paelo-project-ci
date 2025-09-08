@@ -67,7 +67,7 @@ class UserAssignController extends Controller
 
         $data['users'] = $users;
         $data['user_status'] = [0 => __('users.inactive'), 1 => __('users.active')];
-        $data['departments'] = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['departments'] = Department::where('company_id', $this->company->id)->get();
         $data['parameters'] = $parameters;
 
 
@@ -143,7 +143,6 @@ class UserAssignController extends Controller
 
         // Récupérer tous les départements avec le nombre d'utilisateurs
         $departments = Department::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
             ->orderBy('name', 'ASC')
             ->get()
             ->map(function($department) {
@@ -157,7 +156,6 @@ class UserAssignController extends Controller
 
         // Récupérer tous les groupes d'utilisateurs avec le nombre d'utilisateurs
         $groups = Group::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
             ->orderBy('name', 'ASC')
             ->get()
             ->map(function($group) {
@@ -171,7 +169,6 @@ class UserAssignController extends Controller
 
         // Récupérer tous les employeurs avec le nombre d'utilisateurs
         $employers = Employer::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
             ->orderBy('name', 'ASC')
             ->get()
             ->map(function($employer) {
@@ -185,19 +182,16 @@ class UserAssignController extends Controller
 
         // Récupérer tous les sous-départements
         $subdepartments = Subdepartment::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
             ->orderBy('name', 'ASC')
             ->get();
 
         // Récupérer tous les jobs (postes)
         $jobs = Work::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
             ->orderBy('name', 'ASC')
             ->get();
 
         // Récupérer toutes les localisations
         $locations = Location::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
             ->orderBy('name', 'ASC')
             ->get();
 
@@ -205,25 +199,21 @@ class UserAssignController extends Controller
 
         // Récupérer toutes les sections
         $sections = Section::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
             ->orderBy('name', 'ASC')
             ->get();
 
         // Récupérer toutes les équipes
         $teams = Team::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
             ->orderBy('name', 'ASC')
             ->get();
 
         // Récupérer toutes les catégories d'employés
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
             ->orderBy('name', 'ASC')
             ->get();
 
         // Récupérer tous les lieux de naissance
         $birthPlaces = PlaceOfBirth::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
             ->orderBy('name', 'ASC')
             ->get();
 

@@ -857,6 +857,7 @@ return [
     'confirm_training_group_assignment' => 'Êtes-vous sûr de vouloir assigner toutes les formations de ce groupe à tous les utilisateurs ?',
     'please_select_start_date' => 'Veuillez sélectionner une date de début',
     'assign' => 'Assigner',
+    'training_assignment_note' => 'Veuillez noter que toute formation à assigner à partir de cette page est programmée pour être attribuée à partir de 20h00.',
     'assignments' => 'assignations',
     'users_count' => 'Nombre d\'utilisateurs',
     'trainings_count' => 'Nombre de formations',

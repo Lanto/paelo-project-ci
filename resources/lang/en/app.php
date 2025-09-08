@@ -1115,4 +1115,5 @@ return [
     'in_progress_training' => 'In progress Trainings',
     'not_started_training' => 'Not started Trainings',
     'feature_under_development' => 'Feature under development',
+    'training_assignment_note' => 'Please note that any training to be assigned from this page is scheduled to be assigned from 8:00 PM.',
 ];
