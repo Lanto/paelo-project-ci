@@ -510,7 +510,7 @@ use Illuminate\Support\Facades\DB;
                             <div class="form-group field-users-islockoutresp has-success">
                                 <div class="checkbox">
                                     <label class="checkbox-label" for="users-islockoutresp">
-                                        <input type="hidden" name="is_lockout_resp" value="0"><input type="checkbox" id="users-islockoutresp" name="isLockoutResp" value="1" aria-invalid="false" {{ old('isLockoutResp', $isEdit ? $user->is_lockout_resp : '') == 1 ? 'checked' : '' }}>
+                                        <input type="checkbox" id="users-islockoutresp" name="is_lockout_resp" value="1" aria-invalid="false" {{ old('is_lockout_resp', $isEdit ? $user->is_lockout_resp : '') == 1 ? 'checked' : '' }}>
                                         {{ __('users.is_responsible_lockout') }}
                                     </label>
                                     <p class="help-block help-block-error"></p>

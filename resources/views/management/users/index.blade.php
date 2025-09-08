@@ -327,7 +327,7 @@
                                     @endif
                                     <td>
                                     @foreach ($langs as $ln)
-                                        @if ($ln->code == $user->lang)
+                                        @if ($ln->code == $user->lang || $ln->id == $user->lang)
                                             {{ $ln->name }}
                                         @endif
                                     @endforeach

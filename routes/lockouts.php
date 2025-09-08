@@ -137,6 +137,10 @@ Route::middleware('auth', 'access')->group(function () {
             Route::post('/store', [DevicesController::class, 'store'])->name('devices.store');
             Route::delete('/destroy/{device}', [DevicesController::class, 'destroy'])->name('devices.destroy');
         });
+
+        Route::prefix('/lockout_verifications')->group(function () {
+            Route::delete('/destroy/{lockout}/{verification}', [LockoutsController::class, 'destroyVerification'])->name('lockout_verifications.destroy');
+        });
     });
 });
 

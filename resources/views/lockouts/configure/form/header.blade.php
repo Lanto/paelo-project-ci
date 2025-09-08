@@ -1,6 +1,55 @@
 <form action="{{ route('lockouts.update.header', [$locale, 'lockout' => $lockout]) }}" method="POST" enctype="multipart/form-data">
     @csrf
     @method('PUT')
+
+    @if ($lockout->status == 'writed' or $lockout->status == 'verified')
+        <div class="row border py-3 mb-3">
+            <div class="col-12 mb-2">
+                <h5 class="fw-bold">{{ __('lockouts.form.label.verified_section_title') ?? 'Vérification de la fiche' }}</h5>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label for="verified_by" class="form-label">{{ __('lockouts.form.label.verified_by') }}</label>
+                    <select name="verified_by" id="verified_by" class="form-control">
+                        @foreach ($user_verifiers as $user_verifier)
+                            <option value="{{ $user_verifier->id }}">{{ $user_verifier->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label for="verified_at" class="form-label">{{ __('lockouts.form.label.verified_at') }}</label>
+                    <input type="date" class="form-control" id="verified_at" name="verified_at" value="{{ $lockout->verified_at }}">
+                </div>
+            </div>
+        </div>
+    @endif
+
+    @if ($lockout->status == 'verified')
+        <div class="row border py-3 mb-3">
+            <div class="col-12 mb-2">
+                <h5 class="fw-bold">{{ __('lockouts.form.label.approved_section_title') ?? 'Approbation de la fiche' }}</h5>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label for="approved_by" class="form-label">{{ __('lockouts.form.label.approved_by') }}</label>
+                    <select name="approved_by" id="approved_by" class="form-control">
+                        @foreach ($user_verifiers as $user_verifier)
+                            <option value="{{ $user_verifier->id }}">{{ $user_verifier->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label for="approved_at" class="form-label">{{ __('lockouts.form.label.approved_at') }}</label>
+                    <input type="date" class="form-control" id="approved_at" name="approved_at" value="{{ $lockout->approved_at }}">
+                </div>
+            </div>
+        </div>
+    @endif
+
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
@@ -54,39 +103,18 @@
         {{-- form input for status --}}
         <div class="col-md-6">
             <div class="form-group mb-3">
-                <label for="status" class="form-label">{{ __('lockouts.table.status') }}</label>
-                <select class="form-control" id="status" name="status" required>
-                    @if ($lockout->status == 'draft')
+                @if ($lockout->status == 'draft')
+                    <label for="status" class="form-label">{{ __('lockouts.table.status') }}</label>
+                    <select class="form-control" id="status" name="status" required>
                         <option value="draft" selected>{{ __('lockouts.status.draft') }}</option>
                         <option value="writed">{{ __('lockouts.status.writed') }}</option>
-                    @elseif ($lockout->status == 'writed')
-                        <option value="writed" selected>{{ __('lockouts.status.writed') }}</option>
-                        <option value="in_verification">{{ __('lockouts.status.in_verification') }}</option>
-                    @endif
-                </select>
+                    </select>
+                @endif
             </div>
         </div>
     </div>
 
-    @if ($lockout->status == 'writed')
-        <div class="row">
-            <div class="col-md-6">
-                <div class="form-group mb-3">
-                    <label for="verified_by" class="form-label">{{ __('lockouts.form.label.verified_by') }}</label>
-                    <select name="verified_by" id="verified_by" class="form-control">
-                        <option value="1">Admin</option>
-                        <option value="2">Technicien</option>
-                    </select>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="form-group mb-3">
-                    <label for="verified_at" class="form-label">{{ __('lockouts.form.label.verified_at') }}</label>
-                    <input type="date" class="form-control" id="verified_at" name="verified_at" value="{{ $lockout->verified_at }}">
-                </div>
-            </div>
-        </div>
-    @endif
+    
     
     <div class="row">
         <div class="col-md-6">

@@ -851,7 +851,7 @@ class UserController extends Controller
             'is_deleted' => 'nullable|boolean',
             'failed_logins' => 'nullable|integer',
             'security_answer' => 'nullable|string|max:255',
-            'is_lockout_resp' => 'nullable|string|max:255',
+            'isLockoutResp' => 'nullable|boolean',
             'is_adminreq' => 'nullable|string|max:255',
             'is_procedure_resp' => 'nullable|string|max:255',
             'team_id' => 'nullable|string|max:255',

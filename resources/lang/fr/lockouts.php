@@ -4,6 +4,11 @@ return [
     'create_duplicate' => 'Créer une copie',
     'create_lockout' => 'Créer un cadenassage',
     'edit_lockout' => 'Modifier le cadenassage',
+    'verification' => [
+        'list_verifiers' => 'Liste vérificateurs',
+        'user' => 'Utilisateur',
+        'date_verified' => 'Date de vérification',
+    ],
     'form' => [
         'label' => [
             'code' => 'Code',
@@ -20,17 +25,28 @@ return [
             'sub_department' => 'Sous-département',
             'title' => 'Titre',
             'version' => 'Version',
+            'verified_by' => 'Vérifié par',
+            'verified_at' => 'Vérifié le',
+            'verified_section_title' => 'Verifier par',
+            'approved_by' => 'Approbé par',
+            'approved_at' => 'Approbé le',
+            'approved_section_title' => 'Approbation de la fiche',
         ],
         'select' => [
             'linked_lockout' => 'Cadenassage lié',
         ],
     ],
-    'form_edit' => 'Modifier le formulaire',
+    'form_edit' => 'Formulaire de modification de la fiche',
     'label' => [
+        'comment_delete' => 'Commentaire',
         'printed_at' => 'Imprimé le',
         'redacted_at' => 'Créé le',
         'redacted_by' => 'Créé par',
         'version' => 'Version',
+        'approved_by' => 'Approuvé par',
+        'approved_at' => 'Approuvé le',
+        'verified_by' => 'Vérifié par',
+        'verified_at' => 'Vérifié le',
     ],
     'links' => [
         'blank_lockout_sheet' => 'Feuille de cadenassage vierge',
@@ -47,6 +63,16 @@ return [
     'message' => [
         'merge_lockout_error' => 'Erreur de fusion des cadenassage',
         'merge_lockout_success' => 'Fusion cadenassage réussie avec succès',
+        'update_lockout_success' => 'Cadenassage mis à jour avec succès',
+        'create_lockout_success' => 'Cadenassage créé avec succès',
+        'delete_lockout_success' => 'Cadenassage supprimé avec succès',
+        'add_note_success' => 'Note ajoutée avec succès',
+        'delete_note_success' => 'Note supprimée avec succès',
+        'add_trade_success' => 'Métier ajouté avec succès',
+        'delete_trade_success' => 'Métier supprimé avec succès',
+        'delete_verification_success' => 'Vérification supprimée avec succès',
+        'verification_not_found' => 'Vérification non trouvée',
+        'confirm_delete_verification' => 'Êtes-vous sûr de vouloir supprimer cette vérification ?',
     ],
     'sections' => [
         'business' => 'Métiers',
@@ -65,10 +91,15 @@ return [
     'select_user' => 'Sélectionner l\'utilisateur',
     'status' => [
         'approved' => 'Approuvé',
-        'draft' => 'Projet',
+        'draft' => 'Brouillon',
         'in_verification' => 'En cours de vérification',
         'verified' => 'Vérifié',
-        'writed' => 'Sous la rubrique Rédaction',
+        'writed' => 'Rédigé',
+        'title_writed' => 'En rédaction / In writing',
+        'title_draft' => 'Brouillon',
+        'title_in_verification' => 'En cours de vérification',
+        'title_verified' => 'Vérifié',
+        'title_approved' => 'Approuvé',
     ],
     'table' => [
         'code' => 'Code',
@@ -87,5 +118,8 @@ return [
         'sub_department' => 'Sous-département',
         'title' => 'Titre',
         'version' => 'Version',
+    ],
+    'title' => [
+        'delete_verification' => 'Supprimer la vérification',
     ],
 ];

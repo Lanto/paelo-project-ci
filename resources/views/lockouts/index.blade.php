@@ -7,6 +7,14 @@
     .bg-writed {
         background-color: #ff9f89;
     }
+    .bg-verified {
+        background-color: #f0ec26;
+        color: #000000 !important;
+    }
+    .bg-approved {
+        background-color: #23c260;
+    }
+    .bg-in_verification {
 </style>
 @section('content')
 

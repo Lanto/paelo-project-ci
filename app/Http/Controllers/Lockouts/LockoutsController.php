@@ -9,9 +9,11 @@ use App\Models\Devices;
 use App\Models\Location;
 use App\Models\LockoutItems;
 use App\Models\Lockouts;
+use App\Models\LockoutVerification;
 use App\Models\Notes;
 use App\Models\Subdepartment;
 use App\Models\Trades;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
@@ -154,31 +156,38 @@ class LockoutsController extends Controller
 
     public function updateHeader(Request $request, $locale, Lockouts $lockout)
     {
-        $validated = $request->validate([
-            'equipment_id' => 'required|string|max:255',
-            'equipment_description' => 'required|string|max:255',
-            'equipment_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'equipment_location' => 'required|string|max:255',
-            'code' => 'required|string|max:255',
-            'version' => 'required|string|max:255',
-            'title' => 'required|string|max:255',
-            'department_id' => 'required|exists:departments,id',
-            'sub_department_id' => 'required|exists:subdepartments,id',
-            'location_id' => 'required|exists:locations,id',
-            'status' => 'required|string|max:255',
-        ]);
+        // dd($request->all());
+        // Pour déboguer la validation du formulaire et voir ce qui cloche,
+        // on peut utiliser un bloc try/catch pour capturer les erreurs de validation
+        // et les afficher ou les logger.
 
-        
+        try {
+            $validated = $request->validate([
+                'equipment_id' => 'required|string|max:255',
+                'equipment_description' => 'required|string|max:255',
+                'equipment_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+                'equipment_location' => 'required|string|max:255',
+                'code' => 'required|string|max:255',
+                'version' => 'required|string|max:255',
+                'title' => 'required|string|max:255',
+                'department_id' => 'required|exists:departments,id',
+                'sub_department_id' => 'required|exists:subdepartments,id',
+                'location_id' => 'required|exists:locations,id'
+            ]);
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            // Affiche les erreurs de validation dans le navigateur
+            dd($e->errors());
+        }
 
         if($validated) {
             if ($request->hasFile('equipment_image')) {
                 $equipment_image = $request->file('equipment_image');
-
+                
                 if ($equipment_image->isValid()) {
                     if ($lockout->equipment_image && $lockout->equipment_image !== Lockouts::DEFAULT_IMAGE) {
                         Storage::delete(Lockouts::STORAGE . '/' . $lockout->equipment_image);
                     }
-
+                    
                     $imageName = time() . '_' . $equipment_image->getClientOriginalName();
                     $equipment_image->storeAs(Lockouts::STORAGE, $imageName);
                     $lockout->equipment_image = $imageName;
@@ -187,8 +196,60 @@ class LockoutsController extends Controller
                 }
             }
 
-            if($lockout->status == 'draft' && $validated['status'] == 'writed') {
-                $lockout->status = 'writed';
+            if($request->filled('status') && $request->get('status') == 'writed') {
+                $validatedStatus = $request->validate([
+                    'status' => 'required|string|in:draft,writed'
+                ]);
+
+                if($lockout->status == 'draft' && $validatedStatus['status'] == 'writed') {
+                    $lockout->status = 'writed';
+                }
+            }
+
+            if($request->filled('verified_by') && $request->filled('verified_at')) {
+                $validatedStatus = $request->validate([                 
+                    'verified_by' => 'required|exists:users,id',
+                    'verified_at' => 'required|date',
+                ]);
+
+                $lockout->status = 'verified';
+
+                $lockoutVerification = LockoutVerification::where([
+                    'user_id' => $validatedStatus['verified_by'],
+                    'lockout_id' => $lockout->id
+                ])->first();
+
+                if (is_null($lockoutVerification)) {
+                    $lockoutVerification = new LockoutVerification();
+                    $lockoutVerification->user_id = $validatedStatus['verified_by'];
+                    $lockoutVerification->lockout_id = $lockout->id;
+                }
+
+                $lockoutVerification->date_verified = $validatedStatus['verified_at'];
+                $lockoutVerification->is_deleted = false;
+                $lockoutVerification->save();
+
+                // Mettre à jour le statut du lockout si besoin
+                if ($lockout->status === 'writed') {
+                    $lockout->status = $validatedStatus['status'];
+                    $lockout->save();
+
+                    // Historique : à adapter selon votre logique Laravel
+                    // Par exemple, si vous avez un modèle History :
+                    
+                    
+                }
+            }
+
+            if($request->filled('approved_by') && $request->filled('approved_at')) {
+                $validatedStatus = $request->validate([
+                    'approved_by' => 'required|exists:users,id',
+                    'approved_at' => 'required|date',
+                ]);
+                $lockout->status = 'approved';
+                $lockout->approved_by = $validatedStatus['approved_by'];
+                $lockout->approved_at = $validatedStatus['approved_at'];
+                $lockout->save();
             }
 
             $lockout->update($validated);
@@ -250,7 +311,9 @@ class LockoutsController extends Controller
             $extension = pathinfo($lockout->equipment_image, PATHINFO_EXTENSION);
             $newImageName = time().'.'.$extension;
             // Copy image file from parent lockout to new image
-            copy($lockout->equipment_image_filepath, Lockouts::PUBLIC_STORAGE . '/' . $newImageName);
+            if (file_exists($lockout->equipment_image_filepath)) {
+                copy($lockout->equipment_image_filepath, Lockouts::PUBLIC_STORAGE . '/' . $newImageName);
+            }
             
             $validated['equipment_image'] = $newImageName;
         }
@@ -408,11 +471,15 @@ class LockoutsController extends Controller
             $query->where('lockout_items.lockout_id', $lockout->id);
         })->get();
 
+        $user_verifiers = User::where('company_id', auth()->user()->company_id)
+        ->where('is_lockout_resp', '=', 1)->get();
+
+        $lockout_verifications = LockoutVerification::withTrashed()->where('lockout_id', $lockout->id)->get();
         $mode = 'configure';
         $statuses = Lockouts::STATUSES;
         $data = $this->getDependencies();
 
-        return view('lockouts.configure', $data + compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'device_notes', 'mode', 'statuses'));
+        return view('lockouts.configure', $data + compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'device_notes', 'mode', 'statuses', 'user_verifiers', 'lockout_verifications'));
     }
 
     public function storeNotesDeconsignation($locale, Lockouts $lockout, Request $request)
@@ -869,5 +936,43 @@ class LockoutsController extends Controller
         if (!empty($itemsToInsert)) {
             DB::table('lockout_items')->insert($itemsToInsert);
         }
+    }
+
+    public function destroyVerification($locale, Lockouts $lockout, LockoutVerification $verification, Request $request)
+    {
+        $validated = $request->validate([
+            'comment_delete' => 'required|string|max:1000',
+        ], [
+            'comment_delete.required' => trans('lockouts.validation.comment_delete_required'),
+            'comment_delete.max' => trans('lockouts.validation.comment_delete_max'),
+        ]);
+    
+        // Vérifier que la vérification appartient bien à ce lockout
+        if ($verification->lockout_id !== $lockout->id) {
+            return redirect()->back()->with('error', trans('lockouts.message.verification_not_found'));
+        }
+    
+        // Mettre à jour le commentaire avant suppression
+        $verification->comment_delete = $validated['comment_delete'];
+        $verification->save();
+    
+        // Supprimer la vérification (soft delete)
+        $verification->delete();
+    
+        // Si c'était la dernière vérification, remettre le statut à 'writed'
+        if($lockout->status == 'verified') {
+            $remainingVerifications = LockoutVerification::where('lockout_id', $lockout->id)
+                ->where('is_deleted', false)
+                ->count();
+                
+            if($remainingVerifications == 0) {
+                $lockout->status = 'writed';
+                $lockout->save();
+            }
+        }
+    
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.delete_verification_success'))
+            ->withFragment('header');
     }
 }
