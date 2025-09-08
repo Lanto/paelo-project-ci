@@ -119,7 +119,7 @@
                         <div class="row mt-4">
                             <div class="col-7">
                                 @php 
-                                    $path = $track_record->task->data_type =='url' ? $track_record->task->data_path : unserialize($track_record->task->data_path);                                         
+                                    $path = $track_record->task->data_type =='url' ? [$track_record->task->data_path] : unserialize($track_record->task->data_path);                                         
                                     $src = reset($path);
                                     $src = Storage::url($src);
                                 @endphp
