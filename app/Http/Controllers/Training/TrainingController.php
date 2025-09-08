@@ -313,6 +313,7 @@ class TrainingController extends Controller
             $data['contractor_assign'] = intval($data['contractor_assign'] ?? '0');
             $data['is_immutable'] = intval($data['is_immutable'] ?? '0');
             $data['notification'] = intval($data['notification'] ?? '0');
+            $data['signature_required'] = intval($data['signature_required'] ?? '0');
             if ($data['disable'] != $training->disable)
             {
                 /*

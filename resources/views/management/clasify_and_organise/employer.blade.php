@@ -12,7 +12,7 @@
     <section class="section">
         <div class="card">
             <div class="card-header">
-                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#info">{{ __('other.create') }} {{ __('users.employer') }}</a>
+                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#info"> {{ __('users.create_employer') }}</a>
             </div>
             <div class="card-body table-responsive">
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
@@ -65,7 +65,7 @@
         <div class="modal-content">
             <div class="modal-header bg-warning">
                 <h5 class="modal-title white" id="editemployerModalLabel">
-                    <h2>{{ __('other.update') }} {{ __('users.employer') }}</h2>
+                    {{ __('users.update_employer') }}</h2>
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -125,7 +125,7 @@
         <div class="modal-content">
             <div class="modal-header bg-info">
                 <h5 class="modal-title white" id="myModalLabel120">
-                    <h2>{{ __('other.create') }} {{ __('users.employer') }}</h2>
+                    <h2>{{ __('users.create_employer') }}</h2>
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -134,7 +134,7 @@
                 <form id="create-employer-form" action="{{ route('employer.store', ['locale' => app()->getLocale()]) }}" method="post">
                     @csrf
                     <div class="form-group field-employer_company required">
-                        <label for="name">{{ __('other.name') }}</label>
+                        <label for="name">{{ __('users.name_employer') }}</label>
                         <input type="text" id="name" class="form-control" name="name" maxlength="255" value="{{ old('name') }}">
                         @error('name')
                             <div class="text-danger">{{ $message }}</div>

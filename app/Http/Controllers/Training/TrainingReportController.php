@@ -238,10 +238,10 @@ class TrainingReportController extends Controller
         $date = $request->input('date');
         $description = $request->input('description');
         $scheduled = $request->input('scheduled');
-        $recipients = $request->input('recipients');
+        $recipients = $request->input('recipients') ?? [];
         $filter_by = $request->input('filter_by');
-        $trainings = $request->input('trainings');
-        $results = $request->input('results');
+        $trainings = $request->input('trainings') ?? [];
+        $results = $request->input('results') ?? [];
         if (array_search('select_all', $recipients))
         {
             unset($recipients[array_search('select_all', $recipients)]);
@@ -250,7 +250,7 @@ class TrainingReportController extends Controller
         {
             unset($trainings[array_search('select_all', $trainings)]);
         }
-        if (array_search('select_all', $recipients))
+        if (array_search('select_all', $results))
         {
             unset($results[array_search('select_all', $results)]);
         }

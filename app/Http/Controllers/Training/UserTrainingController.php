@@ -535,6 +535,7 @@ class UserTrainingController extends Controller
                 $user_training->lname = $user->lname;
                 $user_training->platform_id = $training->platform->id;
                 $user_training->activate_on = $start_date;
+                $user_training->assigned_date = $start_date;
                 if ($end_date) $user_training->due_date = $end_date;
                 $user_training->company_id = $company_id;
                 $user_training->survey_id = 0;
@@ -1336,6 +1337,54 @@ class UserTrainingController extends Controller
         }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));
+    }
+
+        /**
+     * add_result_module
+     */
+    public function add_result_module(Request $request)
+    {
+        $id = $request->id;
+        $date = date('Y-m-d');
+        $user_training_module = UserTrainingModule::find($id);
+        
+        if ($user_training_module)
+        {
+            $user_training = $user_training_module->user_training;
+
+            foreach($user_training->track_records as $track_record)
+            {
+                if ($track_record->module_id == $user_training_module->module_id)
+                {
+                    $track_record->answer_points = $track_record->task->id;
+                    $track_record->save();
+                }
+            }
+
+            $user_training_module->completion_date = $date;
+            $user_training_module->score = 100;
+            $user_training_module->save();
+
+            $user_training = UserTraining::find($user_training->id);
+            $user_training_module_is_completed = true;
+            foreach ($user_training->user_training_modules as $user_training_module)
+            {
+                if (!$user_training_module->completion_date || $user_training_module->score < 80)
+                {
+                    $user_training_module_is_completed = false;
+                }
+            }
+            if ($user_training_module_is_completed)
+            {
+                AppController::save_training($user_training, $user_training->assigned_trainings, $this->user->id, $date);
+            }
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else
+        {
+            $this->not_found();
+        }
     }
 
     /**
@@ -3808,6 +3857,22 @@ class UserTrainingController extends Controller
         else 
         {
             $this->not_found();
+        }
+    }
+
+    /**
+     * save_signature
+     */
+    public function save_signature(Request $request)
+    {
+        $user_training_id = $request->user_training_id;
+        $signature = $request->signature;
+
+        $user_training = UserTraining::find($user_training_id);
+        if ($user_training)
+        {
+            $user_training->signature = $signature;
+            $user_training->save();
         }
     }
 }

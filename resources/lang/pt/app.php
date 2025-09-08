@@ -979,4 +979,9 @@ return [
 
     "submit_level2" => "Enviar nível 2",
     "submit_level3" => "Enviar nível 3",
+    'signature_required' => 'Assinatura obrigatória',
+    "successfully_completed_training" => "Completei o treinamento com sucesso",
+    'signature' => 'Assinatura',
+    'save_signature' => 'Salvar assinatura',
+    'download_signature' => 'Baixar assinatura',
 ];

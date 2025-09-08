@@ -76,6 +76,7 @@ use App\Models\Logs;
 class UserController extends Controller
 {
     protected $data;
+
     /**
      * Display the dashboard view.
      */
@@ -91,55 +92,18 @@ class UserController extends Controller
     public function index(Request $request, $locale, $is_temporary = 0)
     {
         return $this->get_list($request, $locale, $is_temporary);
-
-        
-        $request->session()->put('management.users.list.is_temporary', $is_temporary);
-
-        $query = User::with(['department', 'subdepartment', 'location', 'employee_category', 'employer'])
-            ->where('is_deleted', 0)
-            ->where('company_id', $this->user->company_id)
-            ->whereNotIn('status', [-2, -1]);
-
-        if ($is_temporary == 1) {
-            $query = User::with(['department', 'subdepartment', 'location', 'employee_category', 'employer'])
-                ->where('is_deleted', 0)
-                ->where('company_id', $this->user->company_id)
-                ->whereIn('status', [-2, -1]);
-        }
-        // // Apply status filter if provided
-        // if ($request->has('status') && $request->status !== '') {
-        //     $query->where('status', $request->status);
-        // }
-
-        $users = $query->get();
-        $job_training_groups = JobTrainingGroup::where('company_id', $this->user->company_id)->get();
-        $data['job_training_groups'] = $job_training_groups;
-
-        $categories = Category::where('id', '<=', 6)->get();
-        $data['categories'] = $categories;
-
-        return view('management.users.list', compact('users'));
     }
 
+    /**
+     * List all users temporary.
+     */
     public function index_temporary(Request $request, $locale)
     {
+        $is_temporary = 1;
+
+        return $this->get_list($request, $locale, $is_temporary);
+
         $request->session()->put('management.users.list.is_temporary');
-
-
-        $query = User::with(['department', 'subdepartment', 'location', 'employee_category', 'employer'])
-            ->where('is_deleted', 0)
-            ->where('company_id', $this->user->company_id)
-            ->whereIn('status', [-2, -1]);
-
-
-        $users = $query->get();
-        $job_training_groups = JobTrainingGroup::where('company_id', $this->user->company_id)->get();
-        $data['job_training_groups'] = $job_training_groups;
-
-        $categories = Category::where('id', '<=', 6)->get();
-        $data['categories'] = $categories;
-
-        return view('management.users.list-temporary', compact('users'));
     }
 
     /**
@@ -150,7 +114,7 @@ class UserController extends Controller
         $data = $this->set_data();
         
         $request_data = $request->all();
-        $parameters = $request_data;
+        $parameters = $this->set_parameter($request_data);
         $parameters['locale'] = $locale;
 
         $request->session()->put('management.users.list.is_temporary', $is_temporary);
@@ -164,7 +128,15 @@ class UserController extends Controller
 
         $data['parameters'] = $parameters;
 
-        return view('management.users.index', $data);
+        if ($is_temporary == 1)
+        {
+            $data['status'] = [-2 => __('users.pending'), -1 => __('users.authorized')];
+            return view('management.users.list-temporary', $data);
+        }
+        else
+        {
+            return view('management.users.index', $data);
+        }
     }
 
     /**
@@ -214,6 +186,39 @@ class UserController extends Controller
     }
 
     /**
+     * set_parameter
+     */
+    public function set_parameter($parameters)
+    {
+        if (!array_key_exists('matricule_id', $parameters)) $parameters['matricule_id'] = '';
+        if (!array_key_exists('fname', $parameters)) $parameters['fname'] = '';
+        if (!array_key_exists('lname', $parameters)) $parameters['lname'] = '';
+        if (!array_key_exists('username', $parameters)) $parameters['username'] = '';
+        if (!array_key_exists('place_of_birth_id', $parameters)) $parameters['place_of_birth_id'] = '';
+        if (!array_key_exists('role_id', $parameters)) $parameters['role_id'] = '';
+        if (!array_key_exists('work_id', $parameters)) $parameters['work_id'] = '';
+        if (!array_key_exists('email', $parameters)) $parameters['email'] = '';
+        if (!array_key_exists('email2', $parameters)) $parameters['email2'] = '';
+        if (!array_key_exists('lang', $parameters)) $parameters['lang'] = '';
+        if (!array_key_exists('sex', $parameters)) $parameters['sex'] = '';
+        if (!array_key_exists('datestart', $parameters)) $parameters['datestart'] = '';
+        if (!array_key_exists('datestop', $parameters)) $parameters['datestop'] = '';
+        if (!array_key_exists('department_id', $parameters)) $parameters['department_id'] = '';
+        if (!array_key_exists('subdepartment_id', $parameters)) $parameters['subdepartment_id'] = '';
+        if (!array_key_exists('location_id', $parameters)) $parameters['location_id'] = '';
+        if (!array_key_exists('employe_category_id', $parameters)) $parameters['employe_category_id'] = '';
+        if (!array_key_exists('employer_id', $parameters)) $parameters['employer_id'] = '';
+        if (!array_key_exists('lockout', $parameters)) $parameters['lockout'] = '';
+        if (!array_key_exists('procedure', $parameters)) $parameters['procedure'] = '';
+        if (!array_key_exists('minority', $parameters)) $parameters['minority'] = '';
+        if (!array_key_exists('job_status', $parameters)) $parameters['job_status'] = '';
+        if (!array_key_exists('status', $parameters)) $parameters['status'] = '';
+        if (!array_key_exists('date_last_login', $parameters)) $parameters['date_last_login'] = '';
+        
+        return $parameters;
+    }
+
+    /**
      * set_data
      */
     public function set_data()
@@ -232,7 +237,7 @@ class UserController extends Controller
         $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['status'] = [0 => __('users.inactive'), 1 => __('users.active')];
-        $data['sexes'] = [-1 => __('app.not_specified'), 0 => __('users.male'), 1 => __('users.female')];
+        $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
         $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
         if ($job_status->isEmpty())

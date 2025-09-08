@@ -104,12 +104,13 @@
                         </div>
                     </div>
                     <div class="col-lg-4">
-                        <div class="form-group">
+                        <div class="form-group">$user->sex
                             <label for="sex">{{ __('users.sex') }}</label>
                             <select class="form-control" id="sex" name="sex" disabled>
                                 <option value="">{{ __('app.select') }}</option>
                                 <option value="0" {{ $user->sex == 0 ? 'selected' : '' }}>{{ __('users.male') }}</option>
                                 <option value="1" {{ $user->sex == 1 ? 'selected' : '' }}>{{ __('users.female') }}</option>
+                                <option value="-1" {{ $user->sex == -1 ? 'selected' : '' }}>{{ __('app.other') }}</option>
                             </select>
                         </div>
                     </div>

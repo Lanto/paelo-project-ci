@@ -5,21 +5,21 @@
     <div class="page-title">
         <div class="row">
             <div class="col-12 col-md-6 order-md-1 order-last">
-                <h3>{{ __('other.training') }} {{ __('other.location') }}</h3>
+                <h3>{{ __('users.training_room') }}</h3>
             </div>
         </div>
     </div>
     <section class="section">
         <div class="card">
             <div class="card-header">
-                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createLocationModal">{{ __('other.create') }} {{ __('other.location') }}</a>
+                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createLocationModal">{{ __('users.create_training_room') }}</a>
             </div>
             <div class="card-body table-responsive">
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
                     <thead>
                         <tr>
                             <th style="display: none;">#</th>
-                            <th>{{ __('other.location') }} {{ __('other.name') }}</th>
+                            <th>{{ __('other.name') }}</th>
                             <th style="display: none;">{{ __('other.company_id') }}</th>
                             <th>{{ __('other.action') }}</th>
                         </tr>
@@ -63,7 +63,7 @@
         <div class="modal-content">
             <div class="modal-header bg-info">
                 <h5 class="modal-title white" id="createLocationModalLabel">
-                {{ __('other.create') }} {{ __('other.location') }}
+                {{ __('users.create_training_room') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -77,7 +77,7 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="form-group field-location_company required">
-                                            <label class="control-label" for="name">{{ __('other.name') }} {{ __('other.location') }}</label>
+                                            <label class="control-label" for="name">{{ __('other.name') }} </label>
                                             <input type="text" id="name" class="form-control" name="name" maxlength="255" aria-required="true">
                                             <div class="help-block"></div>
                                             @error('name')
@@ -120,7 +120,7 @@
         <div class="modal-content">
             <div class="modal-header bg-warning">
                 <h5 class="modal-title white" id="editLocationModalLabel-{{ $location->id }}">
-                {{ __('other.update') }} {{ __('other.location') }}
+                {{ __('users.update_training_room') }}
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>

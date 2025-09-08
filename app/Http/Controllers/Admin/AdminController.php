@@ -10,6 +10,7 @@ use App\Models\Company;
 use App\Models\Training;
 use App\Models\UserForm;
 use App\Models\UserReport;
+use App\Models\UserTraining;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -34,7 +35,7 @@ class AdminController extends Controller
             ->first(); // Utilisez first() au lieu de get() car vous attendez un seul résultat
 
 
-        $assigned_trainings = AssignedTraining::where('user_id', $this->user->id)->get();
+        $user_trainings = UserTraining::where('user_id', $this->user->id)->where('active', 1)->get();
 
         $online_training_and_evaluation = 0;
         $external_presentiel = 0;
@@ -44,9 +45,11 @@ class AdminController extends Controller
         $training_catalogs = [];
         $training_ids = [];
         $i = 0;
-        foreach ($trainings as $training) {
+        foreach ($trainings as $training) 
+        {
             $training_ids[$training->id] = $training->id;
-            if ($training->category->id == 1) {
+            if ($training->category->id == 1) 
+            {
                 $j = $i % 3;
                 $image = $this->unserialize($training->image);
                 $training->image = $image;
@@ -54,8 +57,10 @@ class AdminController extends Controller
                 $i++;
             }
 
-            if ($training->active == 0) {
-                switch ($training->category->id) {
+            if ($training->active == 0) 
+            {
+                switch ($training->category->id) 
+                {
                     case 1:
                         $online_training_and_evaluation++;
                         break;
@@ -66,13 +71,14 @@ class AdminController extends Controller
                         $interactive_apprentice_booklet++;
                         break;
                 }
-                if ($training->platform->id == 2) {
+                if ($training->platform->id == 2) 
+                {
                     $external_presentiel++;
                 }
             }
         }
 
-        $assign_trainings = $assigned_trainings->count();
+        $assign_trainings = $user_trainings->count();
         $completed_trainings = 0;
         $timespent = 0;
 
@@ -85,34 +91,44 @@ class AdminController extends Controller
                 "all" => 0
             ];
         }
-        foreach ($assigned_trainings as $assign_training) {
-            $training = $assign_training->training;
-            $user_training = $assign_training->user_training;
+        foreach ($user_trainings as $user_training) 
+        {
+            $training = $user_training->training;
             $completed_info = AppController::completed_info($user_training);
-            if ($completed_info['completed']) {
-                // $completed_trainings++;
-            }
             $timespent += $completed_info['duration'];
-            if (!$completed_info['duration']) {
-                if ($assign_training->training->category->id) {
-                    $categories_stats[$assign_training->training->category->id]['not_started'] += 1;
+            if (!$completed_info['duration']) 
+            {
+                if ($training->category->id) 
+                {
+                    $categories_stats[$training->category->id]['not_started'] += 1;
                 }
             }
         }
         $timespent = $this->sec_to_time_full($timespent);
 
-        foreach ($assigned_trainings as $assigned_training) {
-            if ($assigned_training->training->category->id) {
-                $categories_stats[$assigned_training->training->category->id]['all'] += 1;
+        foreach ($user_trainings as $user_training) 
+        {
+            $training = $user_training->training;
+            $completed_info = AppController::completed_info($user_training);
+            $completed = $completed_info['completed'];
+            $duration = $completed_info['duration'];
+            if ($training->category->id) 
+            {
+                $categories_stats[$training->category->id]['all'] += 1;
             }
-            if ($assigned_training->status == 'Completed') {
+            if ($completed) 
+            {
                 $completed_trainings++;
-                if ($assigned_training->training->category->id) {
-                    $categories_stats[$assigned_training->training->category->id]['completed'] += 1;
+                if ($training->category->id) 
+                {
+                    $categories_stats[$training->category->id]['completed'] += 1;
                 }
-            } else if ($assigned_training->status == 'In Progress') {
-                if ($assigned_training->training->category->id) {
-                    $categories_stats[$assigned_training->training->category->id]['in_progress'] += 1;
+            } 
+            else if ($duration) 
+            {
+                if ($training->category->id) 
+                {
+                    $categories_stats[$training->category->id]['in_progress'] += 1;
                 }
             }
         }
@@ -153,38 +169,47 @@ class AdminController extends Controller
                 $categories_stats[$user_report->report->category_id]['in_progress'] += 1;
             }
         }
-
+        
         $categories_stats_new = [];
         foreach ($categories_stats as $category_id => $categories_stat) {
             $all = $categories_stat['all'];
             $not_started = $categories_stat['not_started'];
             $in_progress = $categories_stat['in_progress'];
             $completed = $categories_stat['completed'];
-            if ($all == 0) {
+            if ($all == 0) 
+            {
                 $categories_stats_new[$category_id] = [
                     'legend' => 'primary',
                     'icon' => 'circle-check',
                     'value' => $all
                 ];
-            } else if ($all == $not_started) {
+            } 
+            else if ($all == $not_started) 
+            {
                 $categories_stats_new[$category_id] = [
                     'legend' => 'danger',
                     'icon' => 'circle-minus',
                     'value' => $not_started
                 ];
-            } else if ($all == $completed) {
+            } 
+            else if ($all == $completed) 
+            {
                 $categories_stats_new[$category_id] = [
                     'legend' => 'success',
                     'icon' => 'circle-check',
                     'value' => $completed
                 ];
-            } else if ($in_progress != 0) {
+            } 
+            else if ($in_progress != 0) 
+            {
                 $categories_stats_new[$category_id] = [
                     'legend' => 'warning',
                     'icon' => 'alert-circle',
                     'value' => $in_progress
                 ];
-            } else {
+            } 
+            else 
+            {
                 $categories_stats_new[$category_id] = [
                     'legend' => 'primary',
                     'icon' => 'circle-check',

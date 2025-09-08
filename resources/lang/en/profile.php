@@ -21,4 +21,7 @@ return [
     'update_password' => 'Update Password',
     'update_your_account_s_profile_information_and_email_address' => 'Update your account\'s profile information and email address.',
     'your_email_address_is_unverified' => 'Your email address has not been verified.',
+    'or_select_a_default_avatar_company' => 'Or select a default avatar of my company:',
+    'image_dimensions' => 'Width and height: 500px (±10px)',
+    'or_upload_new_avatar' => 'Or upload a new avatar:',
 ];

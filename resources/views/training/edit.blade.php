@@ -218,7 +218,12 @@
                                 <label class="form-check-label" for="contractor_assign">{{ __('app.can_be_assigned_by_a_contractor') }}</label>
                             </div>
                         </div>
-                      
+                        <div class="col-md-4">
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="signature_required" name="signature_required" value="1" placeholder="{{ __('app.signature_required') }}" {{ old('signature_required') ? 'checked' : (isset($training) && $training->signature_required ? 'checked' : '') }}>
+                                <label class="form-check-label" for="signature_required">{{ __('app.signature_required') }}</label>
+                            </div>
+                        </div>
                     </div>
                     <hr>
                     <div class="row">

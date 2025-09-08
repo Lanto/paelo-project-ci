@@ -156,7 +156,7 @@ return [
     "fname" => "Prénom",
     "friendly_reminder" => "Rappel amical",
     "full_time" => "Temps plein",
-    "generate_username_password_matricule" => "Générer le nom d'utilisateur, le mot de passe et le module",
+    "generate_username_password_matricule" => "Générer le nom d'utilisateur, le mot de passe et le matricule",
     "hello" => "Bonjour",
     "id_matricule_num" => "ID (numéro de matricule)",
     "import_field_exists" => "Existe dans le fichier Excel",
@@ -343,7 +343,72 @@ return [
     "motivation" => "Votre soutien nous motive chaque jour",
     "thanks" => "Merci",
     "formation_assignier" => "Assignier des Formations",
-    "work_status" => "Status de travail"
-    
-    
+    "work_status" => "Statut de travail",
+    "name_work_status"   => "Nom du statut de travail",
+    "create_work_status" => "Créer un statut de travail",
+    "update_work_status" => "Mettre à jour le statut de travail",
+    "name_employee_categories"   => "Nom de la catégorie d’employé",
+    "create_employee_categories" => "Créer une catégorie d’employé",
+    "update_employee_categories" => "Mettre à jour la catégorie d’employé",
+
+    // Employeur
+    "name_employer"   => "Nom de l’employeur",
+    "create_employer" => "Créer un employeur",
+    "update_employer" => "Mettre à jour l’employeur",
+
+    // Lieu de division
+    "name_division_location"   => "Nom du lieu de division",
+    "create_division_location" => "Créer un lieu de division",
+    "update_division_location" => "Mettre à jour le lieu de division",
+
+    // Salle de formation
+    "training_room"   => "salle de formation",
+    "name_training_room"   => "Nom de la salle de formation",
+    "create_training_room" => "Créer une salle de formation",
+    "update_training_room" => "Mettre à jour la salle de formation",
+
+    // Département
+    "name_department"   => "Nom du département",
+    "create_department" => "Créer un département",
+    "update_department" => "Mettre à jour le département",
+
+    // Sous-département
+    "name_sub_department"   => "Nom du sous-département",
+    "create_sub_department" => "Créer un sous-département",
+    "update_sub_department" => "Mettre à jour le sous-département",
+
+    // Sous-poste
+    "name_sub_position"   => "Nom du sous-poste",
+    "create_sub_position" => "Créer un sous-poste",
+    "update_sub_position" => "Mettre à jour le sous-poste",
+
+    // Poste
+    "name_position"   => "Nom du poste",
+    "create_position" => "Créer un poste",
+    "update_position" => "Mettre à jour le poste",
+
+    // Section
+    "name_section"   => "Nom de la section",
+    "create_section" => "Créer une section",
+    "update_section" => "Mettre à jour la section",
+
+    // Équipe
+    "name_team"   => "Nom de l’équipe",
+    "create_team" => "Créer une équipe",
+    "update_team" => "Mettre à jour l’équipe",
+
+    // Lieu de naissance
+    "name_birth_place"   => "Nom du lieu de naissance",
+    "create_birth_place" => "Créer un lieu de naissance",
+    "update_birth_place" => "Mettre à jour le lieu de naissance",
+
+    // Port d’attache
+    "name_home_port"   => "Nom du port d’attache",
+    "create_home_port" => "Créer un port d’attache",
+    "update_home_port" => "Mettre à jour le port d’attache",
+
+
+    "sub_posts" => "Sous postes",
+
+
 ];

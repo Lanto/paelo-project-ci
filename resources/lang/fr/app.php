@@ -1131,4 +1131,9 @@ return [
 
     "submit_level2" => "Soumettre niveau 2",
     "submit_level3" => "Soumettre niveau 3",
+    'signature_required' => 'Signature requise',
+    "successfully_completed_training" => "J'ai bien effectué la formation",
+    'signature' => 'Signature',
+    'save_signature' => 'Enregistrer la signature',
+    'download_signature' => 'Télécharger la signature',
 ];

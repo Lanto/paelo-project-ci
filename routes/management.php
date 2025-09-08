@@ -18,6 +18,7 @@ use App\Http\Controllers\CompetencyCards\CompetencyUserController;
 use App\Http\Controllers\CompetencyCards\CompetencyServiceController;
 use App\Http\Controllers\CompetencyCards\CompetencyCardsRequestController;
 use App\Http\Controllers\CompetencyCards\CompetencyUserViewController;
+use App\Http\Controllers\Clasify_Organise\SubjobController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -138,6 +139,15 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/clasify_and_organise/jobs/{id}/edit', [WorkController::class, 'edit'])->name('work.edit');
         Route::put('/management/clasify_and_organise/jobs/{id}', [WorkController::class, 'update'])->name('work.update');
         Route::delete('/management/clasify_and_organise/jobs/{id}', [WorkController::class, 'destroy'])->name('work.destroy');
+    });
+
+        //Jobs/Subjobs
+    // Subjobs
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/subjobs', [SubjobController::class, 'index'])->name('subjobs.index');
+        Route::post('/management/clasify_and_organise/subjobs', [SubjobController::class, 'store'])->name('subjobs.store');
+        Route::put('/management/clasify_and_organise/subjobs/{id}', [SubjobController::class, 'update'])->name('subjobs.update');
+        Route::delete('/management/clasify_and_organise/subjobs/{id}', [SubjobController::class, 'destroy'])->name('subjobs.destroy');
     });
     // Sections
     Route::prefix('{locale}')->group(function () {

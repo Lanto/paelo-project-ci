@@ -21,4 +21,7 @@ return [
     'update_password' => 'Actualizar contraseña',
     'update_your_account_s_profile_information_and_email_address' => 'Actualizar la información del perfil de su cuenta y la dirección de correo electrónico.',
     'your_email_address_is_unverified' => 'Su dirección de correo electrónico no ha sido verificada.',
+    'or_select_a_default_avatar_company' => 'O selecciona un avatar predeterminado de mi empresa:',
+    'image_dimensions' => 'Ancho y alto: 500px (±10px)',
+    'or_upload_new_avatar' => 'O subir un nuevo avatar:',
 ];

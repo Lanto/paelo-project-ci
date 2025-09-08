@@ -28,6 +28,12 @@
                         <div class="mb-3 card-subtitle"><b> {{ __('app.trainee') }} : </b> {{ $user->fname }} {{ $user->lname }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
+                        @if ($user_training->training->signature_required)
+                        <a href="javascript:void()" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9" onclick="open_signature();">
+                            <i class="ti ti-writing-sign fs-4"></i>
+                            {{ __("app.signature") }}
+                        </a>
+                        @endif
                         @if ($completed_training)
                             @if ($user_training->training->prefix == 'APSM-FI-25')
                             <a href="{{ route('user-training.view-attestation-apsm', [$locale, $user_training->id]) }}" target="_blank" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
@@ -35,11 +41,13 @@
                             </a>
                             @else
                             <a href="{{ route('user-training.view-attestation', [$locale, $user_training->id]) }}" target="_blank" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                                {{ __("app.attestation") }}
+                                <i class="ti ti-certificate fs-4"></i>
+                            {{ __("app.attestation") }}
                             </a>
                             @endif
                         @endif
                         <a href="{{ route('train-user.index', [$locale, $user_training->training->category->id]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
                         </a>
                     </div>
@@ -162,6 +170,106 @@
         @endif
     </section>
 </div>
+
+@if ($user_training->training->signature_required)
+<!-- Modal dialog signature -->
+<div id="modal-dialog-signature" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-signature-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header modal-colored-header bg-info text-white">
+                <h4 class="modal-title text-white" id="modal-dialog-signature-label">
+                    {{ __('app.signature') }}  : {{ $user_training->training->name }}
+                </h4>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center">
+                    <h4 class="mb-3 text-success">
+                        <i class="ti ti-checks fs-6"></i>
+                        <b>{{ __('app.successfully_completed_training') }}</b>
+                    </h4>
+                    <canvas id="signature" width="600px" height="250px" style="border: solid 1px #dddddd; touch-action: auto;"></canvas>
+                </div>
+            </div>
+            <hr />
+            <div class="modal-footer text-center mb-3" style="display: block!important;">
+                <button type="button" class="btn btn-success" onclick="download_signature();" style="margin-right:15px;">
+                    <i class="ti ti-download fs-4"></i>
+                    {{ __('app.download_signature') }}
+                </button>
+                <button type="button" class="btn btn-secondary" onclick="save_signature();" style="margin-right:15px;">
+                    <i class="ti ti-device-floppy fs-4"></i>
+                    {{ __('app.save_signature') }}
+                </button>
+                <button type="button" class="btn btn-danger" onclick="clear_signature();" style="margin-right:15px;">
+                    <i class="ti ti-wash-dryclean-off fs-4"></i>
+                    {{ __('app.clear_signature') }}
+                </button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                    <i class="ti ti-circle-x fs-4"></i>
+                    {{ __('app.close') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Javascript -->
+<script>
+    var penColor = "rgb(66, 133, 244)";
+    var backgroundcolor = "rgb(255,255,255,0)";
+    const canvas_signature = document.querySelector("canvas#signature");
+    const signaturePadSignature = new SignaturePad(canvas_signature);
+    signaturePadSignature.penColor = penColor;
+    signaturePadSignature.backgroundcolor = backgroundcolor;
+    const signature = '{{ $user_training->signature }}';
+    if (signature) {
+        signaturePadSignature.fromDataURL(signature);
+    }
+    function clear_signature()
+    {
+        signaturePadSignature.clear();
+    }
+    function save_signature()
+    {
+        var dataURL = signaturePadSignature.toDataURL();
+        $.ajax({
+            type: 'POST',
+            url: "{{ route('user-training.save-signature', $locale) }}",
+            data: { 
+                _token: '{{ csrf_token() }}',
+                user_training_id: '{{ $user_training->id }}',
+                signature: dataURL 
+            },
+            success: function(data) {
+                var infoModal = new bootstrap.Modal(document.getElementById('infoModal'));
+                infoModal.show();
+                setTimeout(function(){infoModal.hide()}, 2000);open_signature
+                $("#modal-dialog-signature").modal("hide");
+            }
+        });
+    }
+    function download_signature()
+    {
+        const dataURL = canvas_signature.toDataURL("image/png");
+        const link = document.createElement("a");
+        link.href = dataURL;
+        link.download = "{{ __('app.signature') }}-{{ auth()->user()->uid }}.png";
+        link.click();
+    }
+    function open_signature()
+    {
+        $('#modal-dialog-signature').modal('show');
+    }
+</script>
+@if ($ct)
+<script type="text/javascript">
+    $(function() {
+        $("#modal-dialog-signature").modal("show");
+    });
+</script>
+@endif
+@endif
 
 @if ($user_training->training->category->id == 2)
 <script type="text/javascript">

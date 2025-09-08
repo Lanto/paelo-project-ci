@@ -15,6 +15,7 @@
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         <a href="{{ route('assign-users.view', [$locale, $user_training->user_id]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
                         </a>
                     </div>
@@ -224,18 +225,25 @@
                             <tr>
                                 @if ($category_id == 1)
                                 <td>
-                                    @if ($score >= 80)
-                                        <div class="text-primary">
-                                            {{ __('app.completed') }}
-                                        </div>
-                                        <div class="text-primary">
-                                            @if ($module->type == 'Exam') ({{ $score }}%) @endif {{ $completion_date }}
-                                        </div>
-                                    @else
-                                        <div class="text-danger">
-                                            @if ($module->type == 'Exam') ({{ $score }}%) @endif {{ $completion_date }}
-                                        </div>
-                                    @endif
+                                    @if ($user_training_module->completion_date)
+                                        @if ($user_training_module->score >= 80)
+                                            <i class="ti ti-star fs-5 text-primary"></i> 
+                                            <span class="text-primary">
+                                            @if ($module->type == 'Exam')
+                                                ({{ $user_training_module->score }}) 
+                                            @endif
+                                            {{ $user_training_module->completion_date }}
+                                            </span>
+                                        @else
+                                            <i class="ti ti-x fs-5 text-danger"></i>
+                                            <span class="text-danger">
+                                            @if ($module->type == 'Exam')
+                                                ({{ $user_training_module->score }}) 
+                                            @endif
+                                            {{ $user_training_module->completion_date }}
+                                            </span>
+                                         @endif
+                                     @endif
                                 </td>
                                 @endif
                                 <td>
@@ -265,9 +273,11 @@
                                 @if ($category_id == 1)
                                     @if (!$user_training_module->completion_date)
                                     <td class="table-actions">
-                                        <a href="#" class="text-primary attestation-module" data-id="{{ $user_training_module->id }}" data-name="{{ $module->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-attestation-module" title="{{ __('app.attestation') }}">
-                                            <i class="ti ti-star fs-5"></i>
-                                        </a>
+                                        @if (!$user_training_module->completion_date || $user_training_module->score < 80)
+    +                                        <a href="{{ route('user-training.add-result-module', [$locale, $user_training_module->id]) }}" class="text-primary view">
+    +                                            <i class="ti ti-star fs-5"></i>
+    +                                        </a>
+    +                                    @endif
                                     </td>
                                     @endif
                                 @endif
@@ -448,8 +458,8 @@
                 </div>
                 <div class="row">
                     <div class="col-md-6 mb-5">
-                        <h4 class="mb-3 card-title">{{ __('app.documents_to_download') }} ({{ count($documents_to_download) }})</h4>
-                        @if (!count($documents_to_download))
+                        <h4 class="mb-3 card-title">{{ __('app.documents_to_download') }} ({{ count($documents_to_download) + $user_training->training->signature_required }})</h4>
+                        @if (!(count($documents_to_download) + $user_training->training->signature_required))
                         <div class="m-0">
                             <span>{{ __('app.no_attached_documents') }}</span>
                         </div>
@@ -459,6 +469,12 @@
                                 {!! $document_name !!}
                             </a>
                         @endforeach
+                        @if ($user_training->training->signature_required)
+                        <a href="{{ $user_training->signature }}" download="{{ __('app.signature') }}-{{ auth()->user()->uid }}.png" class="btn btn-info">
+                            <i class="ti ti-writing-sign fs-4"></i>
+                            {{ __('app.signature') }}
+                        </a>
+                        @endif
                     </div>
                     <div class="col-md-6 mb-5">
                         <h4 class="mb-3 card-title">{{ __('app.documents_added_by_trainer') }} ({{ count($documents_added_by_trainer) }})</h4>

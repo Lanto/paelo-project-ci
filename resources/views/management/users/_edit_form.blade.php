@@ -74,9 +74,10 @@
                             <div class="form-group field-users-sex">
                                 <label class="control-label" for="users-sex">{{ __('users.sex') }}</label>
                                 <select id="users-sex" class="form-control input-lg @error('sex') is-invalid @enderror" name="sex">
-                                    <option value="">Select ...</option>
+                                    <option value="">{{ __('app.select') }} ...</option>
                                     <option value="0" {{ old('sex', $user->sex) == '0' ? 'selected' : '' }}>{{ __('users.male') }}</option>
                                     <option value="1" {{ old('sex', $user->sex) == '1' ? 'selected' : '' }}>{{ __('users.female') }}</option>
+                                    <option value="-1" {{ old('sex', $user->sex) == '-1' ? 'selected' : '' }}>{{ __('app.other') }}</option>
                                 </select>
                                 @error('sex')
                                 <div class="help-block help-block-error">{{ $message }}</div>

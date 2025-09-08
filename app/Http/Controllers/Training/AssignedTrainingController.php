@@ -252,7 +252,7 @@ class AssignedTrainingController extends Controller
         $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->get();
         $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
-        $data['sexes'] = [-1 => __('app.not_specified'), 0 => __('users.male'), 1 => __('users.female')];
+        $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
         $company_work_statuses = WorkStatus::where('company_id', $this->company->id)->get();
 
         if ($company_work_statuses->count() > 0) {

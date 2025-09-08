@@ -1105,4 +1105,9 @@ return [
     
     "submit_level2" => "Submit level 2",
     "submit_level3" => "Submit level 3",
+    'signature_required' => 'Signature required',
+    "successfully_completed_training" => "I have successfully completed the training",
+    'signature' => 'Signature',
+    'save_signature' => 'Save signature',
+    'download_signature' => 'Download signature',
 ];

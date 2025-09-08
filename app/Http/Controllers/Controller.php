@@ -32,6 +32,7 @@ abstract class Controller
     protected $path_videos;
     protected $path_directories;
     protected $path_scorms;
+    protected $path_avatars;
 
     protected $request_data;
 
@@ -42,9 +43,12 @@ abstract class Controller
     {
         // locale
         $locale = $request->segment(1);
-        if (in_array($locale, config('languages'))) {
+        if (in_array($locale, config('languages'))) 
+        {
             App::setLocale($locale);
-        } else {
+        } 
+        else 
+        {
             $locale = env('APP_LOCALE', 'en');
             App::setLocale($locale);
         }
@@ -57,45 +61,48 @@ abstract class Controller
         View::share('setting', $setting);
 
         // user_setting
-        $users_id = [0];
-        if (Auth::check()) {
+        $user_id = 0;
+        if (Auth::check()) 
+        {
             $user = Auth::user();
             $this->user = $user;
-            $users_id[] = $user->id;
+            $user_id = $user->id;
             View::share('user', $user);
             $company = Company::where('id', '=', $user->company_id)->first();
             $this->company = $company;
             View::share('company', $company);
         }
         
-        $user_setting = UserSetting::whereIn('user_id', $users_id)->orderBy('user_id', 'DESC')->first();
+        $user_setting = UserSetting::where('user_id', $user_id)->first();
 
-        if (!$user_setting && Auth::check()) {
+        if (!$user_setting && Auth::check()) 
+        {
             $user_id = Auth::user()->id;
             $user_setting = new UserSetting([
                 'id' => $user_id,
                 'user_id' => $user_id,
                 'layout' => 'vertical',
                 'sidebar_type' => 'full',
-                'boxed_layout' => false,
+                'boxed_layout' => 'false',
                 'direction' => 'ltr',
                 'theme' => 'light',
                 'color_theme' => 'Blue_Theme',
-                'card_border' => false,
+                'card_border' => 'false',
             ]);
             $user_setting->save();
         }
 
         // ✅ Toujours une instance, même si vide
-        if (!$user_setting) {
+        if (!$user_setting) 
+        {
             $user_setting = new UserSetting([
                 'layout' => 'vertical',
                 'sidebar_type' => 'full',
-                'boxed_layout' => false,
+                'boxed_layout' => 'false',
                 'direction' => 'ltr',
                 'theme' => 'light',
                 'color_theme' => 'Blue_Theme',
-                'card_border' => false,
+                'card_border' => 'false',
             ]);
         }
         View::share('user_setting', $user_setting);
@@ -210,31 +217,32 @@ abstract class Controller
     public function set_path()
     {
         $path_public = "public";
-        $path_company = md5("PAELO*" . "0" . "-Company/2024");
-        if (isset($this->company) && $this->company->id) {
-            $path_company = md5("PAELO*" . $this->company->id . "-Company/2024");
-        }
+        $path_company = $this->get_path_company();
         $path_documents = "$path_public/documents/$path_company/";
         $path_images = "$path_public/images/$path_company/";
         $path_videos = "$path_public/videos/$path_company/";
         $path_directories = "$path_public/directories/$path_company/";
         $path_scorms = "$path_public/scorms/$path_company/";
+        $path_avatars = "$path_public/avatars/$path_company/";
         if (!Storage::directoryExists($path_documents)) Storage::makeDirectory($path_documents);
         if (!Storage::directoryExists($path_images)) Storage::makeDirectory($path_images);
         if (!Storage::directoryExists($path_videos)) Storage::makeDirectory($path_videos);
         if (!Storage::directoryExists($path_directories)) Storage::makeDirectory($path_directories);
         if (!Storage::directoryExists($path_scorms)) Storage::makeDirectory($path_scorms);
+        if (!Storage::directoryExists($path_avatars)) Storage::makeDirectory($path_avatars);
         $this->path_documents = $path_documents;
         $this->path_images = $path_images;
         $this->path_videos = $path_videos;
         $this->path_directories = $path_directories;
         $this->path_scorms = $path_scorms;
+        $this->path_avatars = $path_avatars;
         return [
             "documents" => $path_documents,
             "images" => $path_images,
             "videos" => $path_videos,
             "directories" => $path_directories,
             "scorms" => $path_scorms,
+            "avatars" => $path_avatars,
         ];
     }
 
@@ -268,6 +276,9 @@ abstract class Controller
                 break;
             case 'scorms':
                 $path = $this->path_scorms;
+                break;
+            case 'avatars':
+                $path = $this->path_avatars;
                 break;
             default:
                 $path = $this->path_documents;
@@ -424,5 +435,17 @@ abstract class Controller
         Session::put('request_data_csv', $request_data);
 
         return $request_data;
+    }
+
+    /**
+     * get_path_company
+     */
+    public function get_path_company()
+    {
+        $path_company = md5("PAELO*" . "0" . "-Company/2024");
+        if (isset($this->company) && $this->company->id) {
+            $path_company = md5("PAELO*" . $this->company->id . "-Company/2024");
+        }
+        return $path_company;
     }
 }

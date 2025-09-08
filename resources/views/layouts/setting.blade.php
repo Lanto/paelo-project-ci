@@ -163,7 +163,7 @@ $bs_secondary_rgb = hex_to_rgb($bs_secondary);
                 <input type="text" class="form-control color-picker" value="{{ $bs_secondary ?? '#49beff' }}" id="color-picker-secondary" name="color-picker-secondary" title="{{ __('setting.choose_color') }}" data-bs-toggle="tooltip" data-position="right bottom"/>
             </div>
             <div class="text-center mt-3">
-                <button type="submit" class="btn btn-secondary">
+                <button type="submit" class="btn btn-secondary save_and_apply" style="cursor: not-allowed;" disabled>
                     <i class="ti ti-device-floppy fs-3"></i>
                     {{ __('setting.save_and_apply') }}
                 </button>
@@ -274,6 +274,10 @@ $bs_secondary_rgb = hex_to_rgb($bs_secondary);
                     $('#themesetup_apply_btn').show();
                     $('#themesetup_apply_success').hide();
                 }, 2500);
+                var infoModal = new bootstrap.Modal(document.getElementById('infoModal'));
+                document.getElementById('infoModalMessage').innerText = "{{ __('setting.apply_to_all_users_success') }}";
+                infoModal.show();
+                setTimeout(function(){infoModal.hide()}, 2500);
             },
             error: function(xhr, status, error) {
                 $('#themesetup_apply_btn').show();
@@ -310,6 +314,11 @@ $bs_secondary_rgb = hex_to_rgb($bs_secondary);
             var color_picker_primary = $(this).val();
             $("#skin-7").css("background-color", color_picker_primary);
             handleColorTheme('Custom_Theme');
+        });
+
+        $("input.color-picker").change(function() {
+            $(".save_and_apply").removeAttr("disabled");
+            $(".save_and_apply").css("cursor", "");
         });
     });
 </script>

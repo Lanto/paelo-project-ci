@@ -15,7 +15,7 @@
     <p>Nous vous invitons à cliquer sur le lien qui suit, afin de pouvoir regénérer votre mot de passe</p>
     
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ route('password.reset', ['locale' => $locale, 'token' => $token]) }}" class="button">Lien de réinitialisation du mot de passe</a>
+        <a href="{{ route('password.reset', ['locale' => 'fr', 'token' => $token]) }}" class="button">Lien de réinitialisation du mot de passe</a>
     </p>
 
     <p>Merci</p>
@@ -27,7 +27,7 @@
     <p>We invite you to click on the following link, in order to regenerate your password</p>
     
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ route('password.reset', ['locale' => $locale, 'token' => $token]) }}" class="button">Password Reset Link</a>
+        <a href="{{ route('password.reset', ['locale' => 'en', 'token' => $token]) }}" class="button">Password Reset Link</a>
     </p>
 
     <p>Thank you</p>

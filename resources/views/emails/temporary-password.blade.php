@@ -19,7 +19,7 @@
     <p>Veuillez utiliser ce mot de passe temporaire pour vous connecter à votre compte. Vous serez invité à le modifier lors de votre première connexion.</p>
     
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ route('login', ['locale' => $locale]) }}" class="button">Se connecter à PAELO</a>
+        <a href="{{ route('login', ['locale' => 'fr']) }}" class="button">Se connecter à PAELO</a>
     </p>
 
     <p>Si vous n'avez pas demandé de réinitialisation de mot de passe, veuillez contacter votre administrateur immédiatement.</p>
@@ -41,7 +41,7 @@
     <p>Please use this temporary password to log in to your account. You will be prompted to change it upon your first login.</p>
     
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ route('login', ['locale' => $locale]) }}" class="button">Login to PAELO</a>
+        <a href="{{ route('login', ['locale' => 'en']) }}" class="button">Login to PAELO</a>
     </p>
 
     <p>If you didn't request a password reset, please contact your administrator immediately.</p>

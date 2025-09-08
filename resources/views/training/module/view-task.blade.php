@@ -30,11 +30,27 @@
                             <video id="task-video"
                                 src="{{ $data_path }}"
                                 title="{{ $data_path_name }}"
-                                {{ $company->task_video_restrict_fstforward ? '' : 'controls' }}
-                                autoplay=""
-                                controlslist="nodownload" style="width:75%;height:auto;margin:auto;display:block;">
+                                autoplay controls disablePictureInPicture
+                                controlslist="nodownload {{ $company->task_video_restrict_fstforward || $training->task_video_restrict_fstforward ? 'noplaybackrate' : '' }}"
+                                style="width:75%;height:auto;margin:auto;display:block;">
                                 {{ __('message.your_browser_does_not_support_the_video_tag') }}
                             </video>
+                            <script>
+                                document.addEventListener("DOMContentLoaded", function() {
+                                    const task_video = document.getElementById("task-video");
+                                    
+                                    <?php if ($company->task_video_restrict_fstforward || $training->task_video_restrict_fstforward) { ?>
+                                    let lastTime = 0;
+                                    task_video.addEventListener("timeupdate", () => {
+                                        if (task_video.currentTime > lastTime + 1) {
+                                            video.currentTime = lastTime;
+                                        } else {
+                                            lastTime = task_video.currentTime;
+                                        }
+                                    });
+                                    <?php } ?>
+                                });
+                            </script>
                         </div>
                         @endif
                         @if ($task->data_type == 'url' && $data_path)

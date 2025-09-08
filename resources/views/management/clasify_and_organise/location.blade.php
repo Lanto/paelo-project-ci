@@ -12,14 +12,14 @@
     <section class="section">
         <div class="card">
             <div class="card-header">
-                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#info">{{ __('other.create') }} {{ __('other.location') }}</a>
+                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#info">{{ __('users.name_division_location') }}</a>
             </div>
             <div class="card-body table-responsive">
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
                     <thead>
                         <tr>
                             <th style="display: none;">#</th>
-                            <th>{{ __('other.name') }} {{ __('users.location_division') }}</th>
+                            <th>{{ __('other.name') }}</th>
                             <th>{{ __('other.code') }}</th>
                             <th>{{ __('users.actions') }}</th>
                         </tr>
@@ -65,7 +65,7 @@
         <div class="modal-content">
             <div class="modal-header bg-warning">
                 <h5 class="modal-title white" id="editlocationModalLabel">
-                    <h2>{{ __('other.update') }} {{ __('other.location') }}</h2>
+                    <h2>{{ __('users.update_division_location') }}</h2>
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close">
                 </button>
@@ -81,7 +81,7 @@
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="form-group field-location_company required">
-                                            <label class="control-label" for="edit-location-name-{{ $location->id }}">{{ __('other.name') }} {{ __('other.location') }}</label>
+                                            <label class="control-label" for="edit-location-name-{{ $location->id }}">{{ __('users.name_division_location') }}</label>
                                             <input type="text" id="edit-location-name-{{ $location->id }}" value="{{ old('name', $location->name) }}" class="form-control" name="name" maxlength="255" aria-required="true">
                                             <label class="control-label" for="edit-location-name-{{ $location->id }}">Code</label>
                                             <input type="text" id="edit-location-name-{{ $location->id }}" value="{{ old('code', $location->code) }}" class="form-control" name="code" maxlength="255" aria-required="false">
@@ -128,7 +128,7 @@
         <div class="modal-content">
             <div class="modal-header bg-info">
                 <h5 class="modal-title white" id="myModalLabel120">
-                    <h2>{{ __('other.create') }} {{ __('other.location') }}</h2>
+                    <h2>{{ __('users.create_division_location') }}</h2>
                 </h5>
                 <button type="button" class="btn-close btn-close-red" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -143,7 +143,7 @@
                                     <div class="col-md-12">
                                         <div class="form-group field-location_company required">
                                             <label for="location_name" class="control-label">
-                                                {{ __('other.name') }} {{ __('other.location') }}
+                                                {{ __('users.name_division_location') }}
                                             </label>
                                             <input type="text" id="location_name" class="form-control" name="name" maxlength="255" aria-required="true" value="{{ old('name') }}">
                                             

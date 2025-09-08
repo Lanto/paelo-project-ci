@@ -32,13 +32,13 @@ class PortOfRegistryController extends Controller
     public function store($locale, Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
+            'port_name' => 'required|string|max:255',
             'company_id' => 'nullable|integer',
 
         ]);
 
         $portofregistry = new PortOfRegistry();
-        $portofregistry->name = $request->input('name');
+        $portofregistry->port_name = $request->input('port_name');
         $portofregistry->company_id = auth()->user()->company_id;
         $portofregistry->save();
 
@@ -74,12 +74,12 @@ class PortOfRegistryController extends Controller
     public function update($locale, Request $request, string $id)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
+            'port_name' => 'required|string|max:255',
             'company_id' => 'nullable|integer',
         ]);
 
         $portofregistry = PortOfRegistry::findOrFail($id);
-        $portofregistry->name = $request->input('name');
+        $portofregistry->name = $request->input('port_name');
         $portofregistry->save();
 
         if ($request->ajax()) {
