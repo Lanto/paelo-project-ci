@@ -220,7 +220,7 @@
 
         <!-- Remember Me -->
         <div class='form-check clearfix my-4'>
-            <div class="block mt-1 checkbox float-left">
+            <div class="block mt-1 checkbox float-left" style="display: none;">
                 <label for="remember" class="inline-flex items-center">
                     <input id="remember" type="checkbox" name="remember" class="rounded bg-gray-900 border-gray-300 border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500  focus:ring-indigo-600   focus:ring-offset-gray-800">
                     <span class="ms-2 text-sm text-gray-600 text-gray-400">{{ __('auth.remember_me') }}</span>

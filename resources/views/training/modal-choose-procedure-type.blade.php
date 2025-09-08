@@ -46,9 +46,11 @@
                                         <br/><br/><br/>
                                     </p>
                                 </div>
-                                <a href="{{ route('training.create.procedure', [$locale, $category_id, 1]) }}" class="btn btn-primary text-primary mb-3 w-100">
-                                    <h2>{{ __("app.enter") }}</h2>
-                                </a>
+                                <div title="{{ __('app.feature_under_development') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                    <a href="{{ route('training.create.procedure', [$locale, $category_id, 1]) }}" class="disabled btn btn-primary text-primary mb-3 w-100">
+                                        <h2>{{ __("app.enter") }}</h2>
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>

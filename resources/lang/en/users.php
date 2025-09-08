@@ -273,7 +273,7 @@ return [
     "temporary_full_time" => "Temporary Full-time",
     "temporary_part_time" => "Temporary Part-time",
     "temporary_users" => "Temporary Users",
-    "time_spent" => "Time Spent",
+    "timespent" => "Time Spent",
     "trainee" => "Trainee",
     "trainer" => "Trainer",
     "training_creation" => "Training creation",

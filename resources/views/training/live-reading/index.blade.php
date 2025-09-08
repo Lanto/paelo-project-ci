@@ -87,7 +87,6 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
-                                    <th class="table-reference">#</th>
                                     <th>{{ __('app.category') }}</th>
                                     <th>{{ __('app.training') }}</th>
                                     <th>{{ __('app.trainer') }}</th>
@@ -107,7 +106,6 @@
                                 $completed = $search['completed'] ?? '-';
                                 @endphp
                                 <tr>
-                                    <th class="table-reference"></th>
                                     <th>
                                         <select class="form-select" name="search[category_id]" aria-label="{{ __('app.category') }}" onchange="this.form.submit()">
                                             <option value="">{{ __('app.select') }} ...</option>
@@ -173,7 +171,6 @@
                                 $message_warning = __('message.live_readin_delete_training_users_profils');
                                 @endphp
                                 <tr>
-                                    <td class="table-reference">{{ $live_reading->id }}</td>
                                     <td>{{ __('menus.' . $live_reading->training->category->code) }}</td>
                                     <td>{{ $live_reading->training->name }} [{{ $live_reading->training->prefix }}]</td>
                                     <td>{{ $live_reading->trainer->lname }} {{ $live_reading->trainer->fname }}</td>
@@ -209,7 +206,7 @@
                                 @endforeach
                                 @if (!count($live_readings))
                                 <tr>
-                                    <td colspan="9">
+                                    <td colspan="8">
                                         {{ __('app.no_results_found') }}
                                     </td>
                                 </tr>

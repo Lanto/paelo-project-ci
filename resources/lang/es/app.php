@@ -984,4 +984,8 @@ return [
     'signature' => 'Firma',
     'save_signature' => 'Guardar firma',
     'download_signature' => 'Descargar firma',
+
+    'in_progress_training' => 'Capacitaciones en curso',
+    'not_started_training' => 'Capacitaciones no iniciadas',
+    'feature_under_development' => 'Funcionalidad en desarrollo',
 ];

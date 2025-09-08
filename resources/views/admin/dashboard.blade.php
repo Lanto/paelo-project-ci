@@ -152,10 +152,16 @@ $randomBackground = session('background_image');
 
     <div class="row">
         <div class="col-lg-7">
-            <div class="card uncover-exciting-enhancements notAllowed" style="min-height: 400px;">
+            <div class="card uncover-exciting-enhancements notAllowed-xxx" style="height: 100%;">
                 <div class="card-body position-relative z-1 row p-3">
                     <div class="col-xl-7 col-xxl-10">
-                        <!-- <h2 class="mb-2 lh-sm pb-1">{{ __('menus.assign_trainings') }}</h2> -->
+                        <div class="row gap-2">
+                            <div class="col-md-10">
+                                <div class="ms-n3" id="training-chart-area-spline"></div>
+                            </div>
+                        </div>
+                        <!-- 
+                        <h2 class="mb-2 lh-sm pb-1">{{ __('menus.assign_trainings') }}</h2>
                         <div class="row gap-2">
                             <div class="col-md-7">
                                 <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
@@ -175,36 +181,37 @@ $randomBackground = session('background_image');
                                     <span class="badge ms-auto text-bg-warning">{{ $timespent }}</span>
                                 </button>
                             </div>
-                        </div> 
-                        @if(auth()->user()->role_user->role_id == 1)
-                            <h2 class="mb-6 mt-5 lh-sm pb-1">{{ __('menus.desactive_trainings') }}</h2>
-                            <div class="row gap-2">
-                                <div class="col-md-7">
-                                    <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                        {{ __('menus.online_training_and_evaluation') }}
-                                        <span class="badge ms-auto text-bg-primary">{{ $online_training_and_evaluation }}</span>
-                                    </button>
-                                </div>
-                                <div class="col-md-7">
-                                    <button type="button" class="btn d-flex bg-info-subtle w-100 d-block text-info ">
-                                        {{ __('menus.external_presentiel') }}
-                                        <span class="badge ms-auto text-bg-info">{{ $external_presentiel }}</span>
-                                    </button>
-                                </div>
-                                <div class="col-md-7">
-                                    <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning ">
-                                        {{ __('menus.online_reading_procedures') }}
-                                        <span class="badge ms-auto text-bg-warning">{{ $online_reading_procedures }}</span>
-                                    </button>
-                                </div>
-                                <div class="col-md-7">
-                                    <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger ">
-                                        {{ __('menus.interactive_apprentice_booklet') }}
-                                        <span class="badge ms-auto text-bg-danger">{{ $interactive_apprentice_booklet }}</span>
-                                    </button>
-                                </div>
+                        </div>
+                        -->
+                        <!--
+                        <h2 class="mb-6 mt-5 lh-sm pb-1">{{ __('menus.desactive_trainings') }}</h2>
+                        <div class="row gap-2">
+                            <div class="col-md-7">
+                                <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                    {{ __('menus.online_training_and_evaluation') }}
+                                    <span class="badge ms-auto text-bg-primary">{{ $online_training_and_evaluation }}</span>
+                                </button>
                             </div>
-                        @endif
+                            <div class="col-md-7">
+                                <button type="button" class="btn d-flex bg-info-subtle w-100 d-block text-info ">
+                                    {{ __('menus.external_presentiel') }}
+                                    <span class="badge ms-auto text-bg-info">{{ $external_presentiel }}</span>
+                                </button>
+                            </div>
+                            <div class="col-md-7">
+                                <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning ">
+                                    {{ __('menus.online_reading_procedures') }}
+                                    <span class="badge ms-auto text-bg-warning">{{ $online_reading_procedures }}</span>
+                                </button>
+                            </div>
+                            <div class="col-md-7">
+                                <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger ">
+                                    {{ __('menus.interactive_apprentice_booklet') }}
+                                    <span class="badge ms-auto text-bg-danger">{{ $interactive_apprentice_booklet }}</span>
+                                </button>
+                            </div>
+                        </div>
+                        -->
                     </div>
                 </div>
             </div>
@@ -392,6 +399,7 @@ $randomBackground = session('background_image');
                         $category_legend = $categories_stats[$category->id]['legend'];
                         $category_icon = $categories_stats[$category->id]['icon'];
                         $category_value = $categories_stats[$category->id]['value'];
+                        $category_pending = $categories_stats_brute[$category->id]['in_progress'] + $categories_stats_brute[$category->id]['not_started'];
                         @endphp
                         <a href="javascript:void(0)" class="text-bg-{{ $category_legend }} rounded-5 p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3">
                             <i class="ti ti-{{ $category_icon }} fs-4" style="padding-top: 3px;"></i>&nbsp;{{ $category_value }}
@@ -399,16 +407,67 @@ $randomBackground = session('background_image');
                     </div>
                     <div class="card-body pt-3 p-4">
                         <h6 class="fw-semibold fs-4">{{ __("menus.$category->code") }}</h6>
-                        <div class="d-flex align-items-center justify-content-between">
-                            <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
-                            <!--  <ul class="list-unstyled d-flex align-items-center mb-0">
-                <li><i class="ti ti-star text-warning"></i></li>
-                <li><i class="ti ti-star text-warning"></i></li>
-                <li><i class="ti ti-star text-warning"></i></li>
-                <li><i class="ti ti-star text-warning"></i></li>
-                <li><i class="ti ti-star text-warning"></i></li>
-              </ul>-->
-                        </div>
+                        @if ($category->id == 11)
+                        <a href="{{ route('training-library_video.index', [$locale, $category->id]) }}" class="hover-img d-block overflow-hidden">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
+                                <!--  
+                                <ul class="list-unstyled d-flex align-items-center mb-0">
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                </ul>
+                                -->
+                                @if ($category_pending)
+                                <span class="text-warning">
+                                    {{ __('app.pending') }} : {{ $category_pending }}
+                                </span>
+                                @endif
+                            </div>
+                        </a>
+                        @elseif ($category->id == 8)
+                        <a href="{{ route('admin.report', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
+                                <!--  
+                                <ul class="list-unstyled d-flex align-items-center mb-0">
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                </ul>
+                                -->
+                                @if ($category_pending)
+                                <span class="text-warning">
+                                    {{ __('app.pending') }} : {{ $category_pending }}
+                                </span>
+                                @endif
+                            </div>
+                        </a>
+                        @else
+                        <a href="{{ url(app()->getLocale() . '/users/dashboard/' . $category->id) }}" class="hover-img d-block overflow-hidden">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
+                                <!--  
+                                <ul class="list-unstyled d-flex align-items-center mb-0">
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                    <li><i class="ti ti-star text-warning"></i></li>
+                                </ul>
+                                -->
+                                @if ($category_pending)
+                                <span class="text-warning">
+                                    {{ __('app.pending') }} : {{ $category_pending }}
+                                </span>
+                                @endif
+                            </div>
+                        </a>
+                        @endif
                     </div>
                 </div>
             </div>
@@ -551,6 +610,101 @@ $randomBackground = session('background_image');
             video.pause();
             video.currentTime = 0;
         }).click();
+
+        training_chart_area_spline();
     });
+
+    // training_chart_area_spline
+    function training_chart_area_spline() {
+        const bsPrimary = getComputedStyle(document.documentElement).getPropertyValue('--bs-primary').trim();
+        const bsInfo = getComputedStyle(document.documentElement).getPropertyValue('--bs-info').trim();
+        const bsWarning = getComputedStyle(document.documentElement).getPropertyValue('--bs-warning').trim();
+        const bsDanger = getComputedStyle(document.documentElement).getPropertyValue('--bs-danger').trim();
+        const bsSuccess = getComputedStyle(document.documentElement).getPropertyValue('--bs-success').trim();
+        const dates = <?= json_encode($training_stats_graph['date']) ?>;
+        const durations = <?= json_encode($training_stats_graph['duration']) ?>;
+        var options_spline = {
+            series: [{
+                    name: "{{ __('menus.assign_trainings') }}",
+                    data: <?= json_encode($training_stats_graph['assigned']) ?>,
+                },
+                {
+                    name: "{{ __('users.completed_trainings') }}",
+                    data: <?= json_encode($training_stats_graph['completed']) ?>,
+                },
+                {
+                    name: "{{ __('app.in_progress_training') }}",
+                    data: <?= json_encode($training_stats_graph['in_progress']) ?>,
+                },
+                {
+                    name: "{{ __('app.not_started_training') }}",
+                    data: <?= json_encode($training_stats_graph['not_started']) ?>,
+                },
+            ],
+            chart: {
+                fontFamily: "inherit",
+                height: 350,
+                type: "area",
+                toolbar: {
+                    show: false,
+                },
+            },
+            grid: {
+                show: true,
+            },
+            colors: [bsInfo, bsSuccess, bsWarning, bsDanger],
+            dataLabels: {
+                enabled: true,
+            },
+            stroke: {
+                curve: "smooth",
+            },
+            xaxis: {
+                categories: <?= json_encode($training_stats_graph['date']) ?>,
+                labels: {
+                    style: {
+                        colors: bsPrimary,
+                    },
+                },
+            },
+            yaxis: {
+                labels: {
+                    style: {
+                        colors: bsPrimary,
+                    },
+                },
+            },
+            tooltip: {
+                x: {
+                    formatter: function(val) {
+                        val = val - 1;
+                        return dates[val] + ", {{ __('users.timespent') }}: " + secondsToTime(durations[val]) + "";
+                    }
+                },
+                theme: "dark",
+            },
+            legend: {
+                labels: {
+                    colors: [bsPrimary],
+                },
+            },
+        };
+
+        var chart_area_spline = new ApexCharts(document.querySelector("#training-chart-area-spline"), options_spline);
+        chart_area_spline.render();
+    }
+
+    // secondsToTime
+    function secondsToTime(sec) {
+        let hours = Math.floor(sec / 3600);
+        let minutes = Math.floor((sec % 3600) / 60);
+        let seconds = sec % 60;
+
+        return [
+            hours.toString().padStart(2, '0'),
+            minutes.toString().padStart(2, '0'),
+            seconds.toString().padStart(2, '0')
+        ].join(':');
+    }
 </script>
 @endsection

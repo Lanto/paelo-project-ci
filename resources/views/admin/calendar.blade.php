@@ -319,7 +319,7 @@
             eventMouseEnter: calendarMouseOver,
             eventMouseLeave: calendarMouseOut,
             buttonText: {
-                today: '{{ __("calendar.today") }}',
+                today: "{!! __('calendar.today') !!}",
                 month: '{{ __("calendar.month") }}',
                 week: '{{ __("calendar.week") }}',
                 day: '{{ __("calendar.day") }}',

@@ -1110,4 +1110,8 @@ return [
     'signature' => 'Signature',
     'save_signature' => 'Save signature',
     'download_signature' => 'Download signature',
+
+    'in_progress_training' => 'In progress Trainings',
+    'not_started_training' => 'Not started Trainings',
+    'feature_under_development' => 'Feature under development',
 ];
