@@ -89,35 +89,29 @@ class PDFController extends Controller
             'company' => $this->company,
         ];
 
-        // Vérifier si le préfixe de la formation est "APSM-FI-25"
-     $prefix_parts = explode("I-", $training->prefix);
-     if ($training->company_id == 54) {
-         $pdf = Pdf::loadView('pdf.user-training-attestation-endeavour', $data);
-     } elseif ($training->company_id == 65) {
-         $pdf = Pdf::loadView('pdf.user-training-attestation-windfall', $data);
-     } elseif ($prefix_parts[0] == "APSM-F") {
-        $background_image_path = public_path('images/APSM_TMD_Attestation_3 (1).jpg');
-        if (file_exists($background_image_path)) {
-            $background_image_base64 = base64_encode(file_get_contents($background_image_path));
-            $data['background_image_base64'] = $background_image_base64;
-        }
-         $pdf = Pdf::loadView('pdf.user-training-attestation-apsm', $data);
-     } else {
-         $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
-     }
-        
+        // Vérifier si c'est APSM-FI-25 qui nécessite la fonction spéciale
         if ($training->prefix === 'APSM-FI-25') {
-            // Encoder l'image de fond en base64
-            $background_image_path = public_path('images/APSM_TMD_Competency_Card.jpg');
+            // Rediriger vers la fonction spéciale APSM UNIQUEMENT pour APSM-FI-25
+            return $this->user_training_attestation_apsm($request);
+        }
+        
+        // Logique pour toutes les autres formations
+        $prefix_parts = explode("I-", $training->prefix);
+        
+        if ($training->company_id == 54) {
+            $pdf = Pdf::loadView('pdf.user-training-attestation-endeavour', $data);
+        } elseif ($training->company_id == 65) {
+            $pdf = Pdf::loadView('pdf.user-training-attestation-windfall', $data);
+        } elseif ($prefix_parts[0] == "APSM-F") {
+            // Encoder l'image de fond en base64 pour autres formations APSM-F
+            $background_image_path = public_path('images/APSM_TMD_Attestation_3 (1).jpg');
             if (file_exists($background_image_path)) {
                 $background_image_base64 = base64_encode(file_get_contents($background_image_path));
                 $data['background_image_base64'] = $background_image_base64;
             }
-
-            // Utiliser une vue spéciale pour ce préfixe
             $pdf = Pdf::loadView('pdf.user-training-attestation-apsm', $data);
         } else {
-            // Utiliser la vue normale
+            // Utiliser la vue normale pour toutes les autres formations
             $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
         }
 
