@@ -8,8 +8,8 @@
             <div class="card">
                 <div class="card-body">
                     <h4 class="mb-4 card-title">{{ __('app.jump_to') }}</h4>
-                    <div class="row gap-2">
-                        <div class="col-md-4">
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
                             <a href="#online_training_and_evaluation" class="btn d-flex bg-success-subtle w-100 d-block text-success ">
                                 {{ __('menus.online_training_and_evaluation') }}
                                 <span class="badge ms-auto text-bg-success">{{ count($training_1) }}</span>
@@ -21,13 +21,13 @@
                                 <span class="badge ms-auto text-bg-primary">{{ count($training_6) }}</span>
                             </a>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-4">
                             <a href="#form" class="btn d-flex bg-secondary-subtle w-100 d-block text-secondary ">
                                 {{ __('menus.form') }}
                                 <span class="badge ms-auto text-bg-secondary">{{ count($forms_7) }}</span>
                             </a>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-4 mb-3">
                             <a href="#online_reading_procedures" class="btn d-flex bg-info-subtle w-100 d-block text-info ">
                                 {{ __('menus.online_reading_procedures') }}
                                 <span class="badge ms-auto text-bg-info">{{ count($training_2) }}</span>
@@ -39,13 +39,13 @@
                                 <span class="badge ms-auto text-bg-danger">{{ count($training_4) }}</span>
                             </a>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-4">
                             <a href="#reports" class="btn d-flex bg-info-subtle w-100 d-block text-info ">
                                 {{ __('menus.reports') }}
                                 <span class="badge ms-auto text-bg-info">{{ count($reports) }}</span>
                             </a>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-4 mb-3">
                             <a href="#interactive_apprentice_booklet" class="btn d-flex bg-warning-subtle w-100 d-block text-warning ">
                                 {{ __('menus.interactive_apprentice_booklet') }}
                                 <span class="badge ms-auto text-bg-warning">{{ count($training_3) }}</span>
@@ -57,7 +57,7 @@
                                 <span class="badge ms-auto text-bg-primary">{{ count($training_5) }}</span>
                             </a>
                         </div>
-                        <div class="col-md-3">
+                        <div class="col-md-4">
                             <a href="#work_card" class="btn d-flex bg-success-subtle w-100 d-block text-success ">
                                 {{ __('menus.work_card') }}
                                 <span class="badge ms-auto text-bg-success">{{ count($forms_9) }}</span>
@@ -70,33 +70,6 @@
         <div class="mb-4 mb-md-0">
             <h4 class="fs-6 mb-0">&nbsp;&nbsp;&nbsp;</h4>
         </div>
-        <div class="mb-4 mb-md-0">
-            <div class="card">
-                <div class="card-body">
-                    <h4 class="mb-4 card-title">{{ __('app.legend') }}</h4>
-                    <div class="row gap-2">
-                        <div class="col-md-12">
-                            <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger ">
-                                {{ __('app.disable_training') }}
-                                <span class="badge ms-auto text-bg-danger">{{ $count_disable_training }}</span>
-                            </button>
-                        </div>
-                        <div class="col-md-12">
-                            <button type="button" class="btn d-flex btn-outline-light w-100 d-block text-dark ">
-                                {{ __('app.paid_training') }}
-                                <span class="badge ms-auto text-bg-dark">{{ $count_paid_training }}</span>
-                            </button>
-                        </div>
-                        <div class="col-md-12">
-                            <button type="button" class="btn d-flex bg-success-subtle w-100 d-block text-success ">
-                                {{ __('app.immutable_training') }}
-                                <span class="badge ms-auto text-bg-success">{{ $count_immutable_training }}</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
     </div>
     <div class="card">
         <div class="card-body">
@@ -104,9 +77,12 @@
                 <div class="col-md-4 text-start">
                     @if ($is_archived)
                     <h4 class="card-title">{{ __('app.archived_trainings') }}</h4>
-                    @endif
-                    @if ($group_company_id)
-                    <h4 class="card-title">{{ __('app.trainings_in_my_group') }}</h4>
+                    @else
+                        @if ($group_company_id)
+                        <h4 class="card-title">{{ __('app.trainings_in_my_group') }}</h4>
+                        @else
+                        <h4 class="card-title">{{ ucfirst(__('app.trainings')) }}</h4>
+                        @endif
                     @endif
                 </div>
                 <div class="col-md-8 text-end">
@@ -132,10 +108,41 @@
             </div>
         </div>
     </div>
+    <div class="card">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 text-start">
+                    <h4 class="mb-4 card-title">{{ __('app.legend') }}</h4>
+                </div>
+                <div class="col-md-9 text-end"> 
+                    <div class="row">
+                        <div class="col-md-4">
+                            <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger">
+                                {{ __('app.disable_training') }}
+                                <span class="badge ms-auto text-bg-danger">{{ $count_disable_training }}</span>
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning">
+                                {{ __('app.paid_training') }}
+                                <span class="badge ms-auto text-bg-warning">{{ $count_paid_training }}</span>
+                            </button>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="button" class="btn d-flex bg-success-subtle w-100 d-block text-success ">
+                                {{ __('app.immutable_training') }}
+                                <span class="badge ms-auto text-bg-success">{{ $count_immutable_training }}</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
     @php
-    $color_disable_training = "--bs-table-bg: pink;";
-    $color_paid_training = "";
-    $color_immutable_training = "--bs-table-bg: #c5fcc8;";
+    $class_disable_training = "table-danger";
+    $class_paid_training = "table-warning";
+    $class_immutable_training = "table-success";
     @endphp
     <section class="section">
         <!-- online_training_and_evaluation -->

@@ -11,6 +11,7 @@ use App\Models\Training;
 use App\Models\UserForm;
 use App\Models\UserReport;
 use App\Models\UserTraining;
+use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -35,7 +36,71 @@ class AdminController extends Controller
             ->first(); // Utilisez first() au lieu de get() car vous attendez un seul résultat
 
 
-        $user_trainings = UserTraining::where('user_id', $this->user->id)->where('active', 1)->get();
+        $user_trainings = UserTraining::where('user_id', $this->user->id)->where('company_id', $this->company->id)->where('active', 1)->get();
+        $user_trainings_graph = $user_trainings;
+        if (in_array($this->user->role_user->role_id, [1]))
+        {
+            $user_trainings_graph = UserTraining::where('company_id', $this->company->id)->where('active', 1)->get();
+        }
+        
+        $training_stats_graph = [];
+        foreach ($user_trainings_graph as $user_training)
+        {
+            $assigned_date = $user_training->assigned_date;
+            $completed_info = AppController::completed_info($user_training);
+            $completed = $completed_info['completed'];
+            $duration = $completed_info['duration'];
+            $assigned_date = new DateTime($assigned_date);
+            $assigned_year  = $assigned_date->format("Y");
+            $assigned_month  = __('calendar.' . $assigned_date->format("M"));
+            $assigned_date = $assigned_month . " " . $assigned_year;
+            if (!isset($training_stats_graph['date']))
+            {
+                $training_stats_graph['date'] = [];
+            }
+            if (!isset($training_stats_graph['assigned'][$assigned_date]))
+            {
+                $training_stats_graph['assigned'][$assigned_date] = 0;
+            }
+            if (!isset($training_stats_graph['not_started'][$assigned_date]))
+            {
+                $training_stats_graph['not_started'][$assigned_date] = 0;
+            }
+            if (!isset($training_stats_graph['in_progress'][$assigned_date]))
+            {
+                $training_stats_graph['in_progress'][$assigned_date] = 0;
+            }
+            if (!isset($training_stats_graph['completed'][$assigned_date]))
+            {
+                $training_stats_graph['completed'][$assigned_date] = 0;
+            }
+            if (!isset($training_stats_graph['duration'][$assigned_date]))
+            {
+                $training_stats_graph['duration'][$assigned_date] = 0;
+            }
+
+            $training_stats_graph['date'][$assigned_date] = $assigned_date;
+            $training_stats_graph['assigned'][$assigned_date] += 1;
+            if ($completed)
+            {
+                $training_stats_graph['completed'][$assigned_date] += 1;
+            }
+            else if ($duration)
+            {
+                $training_stats_graph['in_progress'][$assigned_date] += 1;
+            }
+            else 
+            {
+                $training_stats_graph['not_started'][$assigned_date] += 1;
+            }
+            $training_stats_graph['duration'][$assigned_date] += $duration;
+        }
+        $training_stats_graph['date'] = array_values($training_stats_graph['date']);
+        $training_stats_graph['assigned'] = array_values($training_stats_graph['assigned']);
+        $training_stats_graph['not_started'] = array_values($training_stats_graph['not_started']);
+        $training_stats_graph['in_progress'] = array_values($training_stats_graph['in_progress']);
+        $training_stats_graph['completed'] = array_values($training_stats_graph['completed']);
+        $training_stats_graph['duration'] = array_values($training_stats_graph['duration']);
 
         $online_training_and_evaluation = 0;
         $external_presentiel = 0;
@@ -217,6 +282,7 @@ class AdminController extends Controller
                 ];
             }
         }
+        $categories_stats_brute = $categories_stats;
         $categories_stats = $categories_stats_new;
 
         $nothing_assigned_category = 0;
@@ -253,6 +319,7 @@ class AdminController extends Controller
         $data = compact(
             'categories',
             'categories_stats',
+            'categories_stats_brute',
             'tutorial_video',
             'nothing_assigned_category',
             'nothing_assigned_training',
@@ -274,7 +341,8 @@ class AdminController extends Controller
             'mdp',
             'mdp2',
             'qrCode',
-            'company'
+            'company',
+            'training_stats_graph'
         );
         return view('admin.dashboard', $data);
     }

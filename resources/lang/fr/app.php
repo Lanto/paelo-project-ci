@@ -798,7 +798,7 @@ return [
     "security_answer_required" => "La réponse à la question de sécurité est requise",
     "security_answer_min" => "La réponse à la question de sécurité doit comporter au moins 3 caractères",
     "security_answer_min_message" => "La réponse à la question de sécurité doit comporter au moins 3 caractères.",
-    "dont_show_to_calendar" => "Ne pas afficher dans le calendrier't show to calendar",
+    "dont_show_to_calendar" => "Ne pas afficher dans le calendrier",
     "text_show_in_recurring_calendar" => "La sélection par défaut créera la formation une seule fois, à la date choisie.",
     "interval" => "Intervalle",
     "every_month" => "Tous les mois",
@@ -1136,4 +1136,8 @@ return [
     'signature' => 'Signature',
     'save_signature' => 'Enregistrer la signature',
     'download_signature' => 'Télécharger la signature',
+
+    'in_progress_training' => 'Formations en cours',
+    'not_started_training' => 'Formations non commencées',
+    'feature_under_development' => 'Fonctionnalité en cours de développement',
 ];

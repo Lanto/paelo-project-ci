@@ -50,12 +50,11 @@
                     $name = $training->name;
                     $message_question = __('message.confirmation_delete_item');
                     $message_warning = __('message.confirmation_delete_item_training');
-                    $tr_color = $training->active == 0 ? $color_disable_training : ($training->is_immutable ? $color_immutable_training : $color_paid_training);
-                    $style_color = 'style="'.$tr_color.'"';
+                    $class_training = $training->active == 0 ? $class_disable_training : ($training->is_immutable ? $class_immutable_training : ($training->paid ? $class_paid_training : ''));
                     $count_task = 0;
                     foreach ($training->modules as $module) $count_task += count($module->tasks);
                     @endphp
-                    <tr {!! $style_color !!}>
+                    <tr class="{{ $class_training }}"> 
                         <td class="table-actions sticky-search-button">
                             @if (!$training->is_archived)
                             @if (count($training->training_logs))

@@ -22,9 +22,7 @@ use Illuminate\Support\Facades\DB;
 
 class LiveReadingController extends Controller
 {
-    /**
-     
-     
+    /*
     public function index(Request $request)
     {
         $data = [];
@@ -143,7 +141,8 @@ class LiveReadingController extends Controller
         
         return view('training.live-reading.index', $data);
     }
-     */
+    */
+
     public function index(Request $request)
     {
         $data = [];

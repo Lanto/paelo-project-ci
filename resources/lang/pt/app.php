@@ -984,4 +984,8 @@ return [
     'signature' => 'Assinatura',
     'save_signature' => 'Salvar assinatura',
     'download_signature' => 'Baixar assinatura',
+
+    'in_progress_training' => 'Treinamentos em andamento',
+    'not_started_training' => 'Treinamentos não iniciados',
+    'feature_under_development' => 'Funcionalidade em desenvolvimento',
 ];
