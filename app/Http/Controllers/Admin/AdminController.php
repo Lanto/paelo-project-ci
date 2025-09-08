@@ -44,6 +44,12 @@ class AdminController extends Controller
         }
         
         $training_stats_graph = [];
+        if (!isset($training_stats_graph['date'])) $training_stats_graph['date'] = [];
+        if (!isset($training_stats_graph['assigned'])) $training_stats_graph['assigned'] = [];
+        if (!isset($training_stats_graph['not_started'])) $training_stats_graph['not_started'] = [];
+        if (!isset($training_stats_graph['in_progress'])) $training_stats_graph['in_progress'] = [];
+        if (!isset($training_stats_graph['completed'])) $training_stats_graph['completed'] = [];
+        if (!isset($training_stats_graph['duration'])) $training_stats_graph['duration'] = [];
         foreach ($user_trainings_graph as $user_training)
         {
             $assigned_date = $user_training->assigned_date;
