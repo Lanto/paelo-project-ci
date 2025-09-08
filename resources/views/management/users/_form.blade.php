@@ -351,7 +351,7 @@ use Illuminate\Support\Facades\DB;
                                     @foreach ($job_status as $status)
                                     <option value="{{ $status->id }}"
                                         {{ old('job_status_id', isset($user) ? $user->job_status_id : '') == $status->id ? 'selected' : '' }}>
-                                        {{ $status->company_id == 1 ? __('users.' . $status->name) : $status->name }}
+                                        {{ $status->company_id == 1 ? __($status->name) : $status->name }}
                                     </option>
                                     @endforeach
                                 </select>
