@@ -685,7 +685,7 @@ $randomBackground = session('background_image');
             },
             legend: {
                 labels: {
-                    colors: [bsPrimary],
+                    colors: [bsInfo, bsSuccess, bsWarning, bsDanger],
                 },
             },
         };
