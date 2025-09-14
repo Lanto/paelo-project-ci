@@ -83,14 +83,13 @@
                 <div>{{ $verification->user->fullname }}</div>
             </div>
             <div class="col-6 py-0 d-flex align-items-center gap-2">
-                <label class="form-label mb-0">{{ __('lockouts.label.verified_by') }} :</label>
+                <label class="form-label mb-0">{{ __('lockouts.label.verified_at') }} :</label>
                 <div>{{ $verification->date_verified->format('d/m/Y') }}</div>
             </div>
         @endforeach
     </div>
 @endif
-
-@if($lockout->status == 'approved' && $lockout->approvedBy)
+@if($lockout->status == 'approved' && $lockout->approvedBy && $lockout->approved_at)
     <div class="row border py-3">
         <div class="col-6 py-0 d-flex align-items-center gap-2">
             <label class="form-label mb-0">{{ __('lockouts.label.approved_by') }} :</label>

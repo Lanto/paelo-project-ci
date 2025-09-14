@@ -8,6 +8,7 @@ use App\Models\Department;
 use App\Models\Devices;
 use App\Models\Location;
 use App\Models\LockoutItems;
+use App\Models\LockoutNoteVerification;
 use App\Models\Lockouts;
 use App\Models\LockoutVerification;
 use App\Models\Notes;
@@ -474,12 +475,15 @@ class LockoutsController extends Controller
         $user_verifiers = User::where('company_id', auth()->user()->company_id)
         ->where('is_lockout_resp', '=', 1)->get();
 
-        $lockout_verifications = LockoutVerification::withTrashed()->where('lockout_id', $lockout->id)->get();
+        $lockout_verifications = LockoutVerification::where('lockout_id', $lockout->id)->get();
+
+        $lockout_note_verifications = LockoutNoteVerification::where('lockout_id', $lockout->id)->get();
+        
         $mode = 'configure';
         $statuses = Lockouts::STATUSES;
         $data = $this->getDependencies();
 
-        return view('lockouts.configure', $data + compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'device_notes', 'mode', 'statuses', 'user_verifiers', 'lockout_verifications'));
+        return view('lockouts.configure', $data + compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'device_notes', 'mode', 'statuses', 'user_verifiers', 'lockout_verifications', 'lockout_note_verifications'));
     }
 
     public function storeNotesDeconsignation($locale, Lockouts $lockout, Request $request)
@@ -974,5 +978,34 @@ class LockoutsController extends Controller
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans('lockouts.message.delete_verification_success'))
             ->withFragment('header');
+    }
+
+    public function deleteApprover($locale, Lockouts $lockout)
+    {
+        $lockout->status = 'verified';
+        $lockout->approved_by = null;
+        $lockout->approved_at = null;
+        $lockout->save();
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.delete_approver_success'));
+    }
+
+    public function storeNoteVerification($locale, Lockouts $lockout, Request $request)
+    {
+        $validated = $request->validate([
+            'note' => 'required|string|max:1000',
+            'user' => 'required|string|max:255',
+        ]);
+        
+        $lockoutNoteVerification = new LockoutNoteVerification();
+        $lockoutNoteVerification->note = $validated['note'];
+        $lockoutNoteVerification->user = $validated['user'];
+        $lockoutNoteVerification->date = now();
+        $lockoutNoteVerification->state = 0;
+        $lockoutNoteVerification->lockout_id = $lockout->id;
+        $lockoutNoteVerification->save();
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.store_note_verification_success'));
     }
 }

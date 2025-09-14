@@ -73,6 +73,10 @@
                 return;
             }
 
+            if (form.onsubmit) {
+                return;
+            }
+
             let action = form.action;
             let list = ['export'];
             if (list.every(text => !action.includes(text))) {

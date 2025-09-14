@@ -58,6 +58,9 @@
                                             </button>
                                         </form>
                                     @endif
+                                    <a href="#" class="btn btn-link p-0 me-3" title="{{ __('app.button.title.edit') }}">
+                                        <i class="ti ti-edit fs-5 text-warning"></i>
+                                    </a>
                                     <form action="{{ route('lockouts.configure.items.destroy', [$locale, $lockout, $item]) }}" method="post">
                                         @csrf
                                         @method('DELETE')
@@ -119,7 +122,7 @@
     </div>
 </div>
 
-@if (isset($mode) && $mode == 'configure')
+@if (isset($mode) && $mode == 'configure' && ($lockout->status != 'approved' || $lockout->status != 'verified'))
 <div class="row py-3">
     <div class="col-12">
         <!-- create form to add devices to the lockout-->

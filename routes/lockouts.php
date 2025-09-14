@@ -141,6 +141,13 @@ Route::middleware('auth', 'access')->group(function () {
         Route::prefix('/lockout_verifications')->group(function () {
             Route::delete('/destroy/{lockout}/{verification}', [LockoutsController::class, 'destroyVerification'])->name('lockout_verifications.destroy');
         });
+
+        Route::delete('/delete_approver/{lockout}', [LockoutsController::class, 'deleteApprover'])->name('lockouts.configure.delete_approver');
+
+        Route::prefix('/lockout_note_verifications')->group(function () {
+            Route::delete('/destroy/{lockout}/{note}', [LockoutsController::class, 'destroyNoteVerification'])->name('lockout_note_verifications.destroy');
+            Route::post('/store/{lockout}', [LockoutsController::class, 'storeNoteVerification'])->name('lockout_note_verifications.store');
+        });
     });
 });
 
