@@ -478,7 +478,10 @@ class LockoutsController extends Controller
         })->get();
 
         $user_verifiers = User::where('company_id', auth()->user()->company_id)
-        ->where('is_lockout_resp', '=', 1)->get();
+        ->where('lockout_role', '=', User::LOCKOUT_ROLE_CHECKER)->get();
+
+        $user_approvers = User::where('company_id', auth()->user()->company_id)
+        ->where('lockout_role', '=', User::LOCKOUT_ROLE_APPROVER)->get();
 
         $lockout_verifications = LockoutVerification::where('lockout_id', $lockout->id)->get();
 
@@ -488,7 +491,7 @@ class LockoutsController extends Controller
         $statuses = Lockouts::STATUSES;
         $data = $this->getDependencies();
 
-        return view('lockouts.configure', $data + compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'device_notes', 'mode', 'statuses', 'user_verifiers', 'lockout_verifications', 'lockout_note_verifications'));
+        return view('lockouts.configure', $data + compact('lockout', 'trades', 'notesPreparation', 'notesDeconsignation', 'devices', 'device_notes', 'mode', 'statuses', 'user_verifiers', 'lockout_verifications', 'lockout_note_verifications', 'user_approvers'));
     }
 
     public function storeNotesDeconsignation($locale, Lockouts $lockout, Request $request)
@@ -1064,5 +1067,11 @@ class LockoutsController extends Controller
         $company = \App\Models\Company::find($companyId);
         
         return view('lockouts.statistics', compact('statistics', 'chartData', 'company'));
+    }
+
+    public function users($locale)
+    {
+        $users = User::where('company_id', Auth::user()->company_id)->get();
+        return view('lockouts.users', compact('users'));
     }
 }

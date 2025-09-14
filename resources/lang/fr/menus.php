@@ -146,5 +146,6 @@ return [
 	"competency_update"=>"Mise à jour de la compétence",
     "formation_assignier" => "Assigner des formations",
     "works_status" => "Statut de travail",
+	"statistics" => "Statistiques",
 
 ];

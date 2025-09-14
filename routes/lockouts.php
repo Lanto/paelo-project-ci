@@ -57,6 +57,8 @@ Route::middleware('auth', 'access')->group(function () {
             Route::delete('/destroy/{lockout}', [LockoutsController::class, 'destroy'])->name('lockouts.destroy');
 
             Route::get('/statistics', [LockoutsController::class, 'statistics'])->name('lockouts.statistics');
+            Route::get('/users', [LockoutsController::class, 'users'])->name('lockouts.users');
+
         });
 
 

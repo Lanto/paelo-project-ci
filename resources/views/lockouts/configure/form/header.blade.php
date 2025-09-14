@@ -35,7 +35,7 @@
                 <div class="form-group mb-3">
                     <label for="approved_by" class="form-label">{{ __('lockouts.form.label.approved_by') }}</label>
                     <select name="approved_by" id="approved_by" class="form-control">
-                        @foreach ($user_verifiers as $user_verifier)
+                        @foreach ($user_approvers as $user_verifier)
                             <option value="{{ $user_verifier->id }}">{{ $user_verifier->name }}</option>
                         @endforeach
                     </select>
