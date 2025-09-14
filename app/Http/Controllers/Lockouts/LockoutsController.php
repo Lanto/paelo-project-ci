@@ -6,17 +6,22 @@ use App;
 use App\Http\Controllers\Controller;
 use App\Models\Department;
 use App\Models\Devices;
+use App\Models\Energies;
+use App\Models\Instructions;
 use App\Models\Location;
 use App\Models\LockoutItems;
 use App\Models\LockoutNoteVerification;
 use App\Models\Lockouts;
 use App\Models\LockoutVerification;
+use App\Models\Mechanisms;
 use App\Models\Notes;
+use App\Models\Positions;
 use App\Models\Subdepartment;
 use App\Models\Trades;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\MockObject\Generator\DuplicateMethodException;
 use Storage;
@@ -1007,5 +1012,57 @@ class LockoutsController extends Controller
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans('lockouts.message.store_note_verification_success'));
+    }
+
+    public function statistics($locale)
+    {
+        // Récupérer la compagnie de l'utilisateur connecté
+        $companyId = Auth::user()->company_id ?? 1; // Fallback si pas de company_id
+        
+        // Statistiques pour la compagnie actuelle
+        $statistics = [
+            'lockouts_count' => Lockouts::where('company_id', $companyId)->count(),
+            'devices_count' => Devices::where('company_id', $companyId)->count(),
+            'notes_count' => Notes::where('company_id', $companyId)->count(),
+            'mechanisms_count' => Mechanisms::where('company_id', $companyId)->count(),
+            'energies_count' => Energies::where('company_id', $companyId)->count(),
+            'trades_count' => Trades::where('company_id', $companyId)->count(),
+            'positions_count' => Positions::where('company_id', $companyId)->count(),
+            'instructions_count' => Instructions::where('company_id', $companyId)->count(),
+        ];
+        
+        // Données pour le graphique en secteurs des statuts
+        $statusData = Lockouts::where('company_id', $companyId)
+            ->selectRaw('status, COUNT(*) as count')
+            ->groupBy('status')
+            ->get()
+            ->pluck('count', 'status')
+            ->toArray();
+        
+        // Préparer les données pour Chart.js
+        $chartData = [
+            'labels' => [],
+            'data' => [],
+            'colors' => []
+        ];
+        
+        $statusColors = [
+            'draft' => '#d5cea9',
+            'writed' => '#0074ba', 
+            'verified' => '#f0ec26',
+            'approved' => '#23c260',
+            'in_verification' => '#ff6b6b'
+        ];
+        
+        foreach ($statusData as $status => $count) {
+            $chartData['labels'][] = __('lockouts.status.' . $status);
+            $chartData['data'][] = $count;
+            $chartData['colors'][] = $statusColors[$status] ?? '#6c757d';
+        }
+        
+        // Récupérer les informations de la compagnie
+        $company = \App\Models\Company::find($companyId);
+        
+        return view('lockouts.statistics', compact('statistics', 'chartData', 'company'));
     }
 }

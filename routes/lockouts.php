@@ -55,6 +55,8 @@ Route::middleware('auth', 'access')->group(function () {
             Route::post('/configure/items/move/down/{lockout}/{item}', [LockoutsController::class, 'moveDownItems'])->name('lockouts.configure.items.move.down');
 
             Route::delete('/destroy/{lockout}', [LockoutsController::class, 'destroy'])->name('lockouts.destroy');
+
+            Route::get('/statistics', [LockoutsController::class, 'statistics'])->name('lockouts.statistics');
         });
 
 
