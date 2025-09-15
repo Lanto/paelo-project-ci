@@ -18,7 +18,7 @@ return [
     "confirmation_archive_training" => "Are you sure you want to archive this training  By confirming, the training will be archived and will no longer be available for use.",
     "confirmation_close_demand" => "Are you sure you want to close this demand ?",
     "confirmation_create_activity_for_result_attestation" => "Creating a new activity for this user will result in losing his/her attestation. You then will need to assign it manually.",
-    "confirmation_delete_item" => "Are you sure you want to delete this item?",
+    "confirmation_delete_item" => "Are you sure you want to delete this item",
     "confirmation_delete_item_training" => "All assignments of this training that has been assigned to users will be deleted.",
     "confirmation_delete_job_training_group" => "Are you sure you want to remove the training from the group",
     "confirmation_delete_training_group" => "Are you sure you want to remove the training from the group",

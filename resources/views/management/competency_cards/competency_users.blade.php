@@ -7,7 +7,7 @@
     <div class="page-title mb-4">
         <div class="row align-items-center">
             <div class="col-12 col-md-6">
-                <h3>{{ __('other.create') }} {{ __('users.competency') }} {{ __('users.users') }}</h3>
+                <h3>{{ __('users.create_competency_one_user') }} </h3>
             </div>
         </div>
     </div>

@@ -144,7 +144,10 @@ class User extends Authenticatable
         'authorize_date',
         'validator_id',
         'validate_date',
-        'first_login'
+        'first_login',
+        'stripe_customer_id',
+        'stripe_session_id',
+        'stripe_session_users'
     ];
 
     /**

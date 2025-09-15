@@ -407,7 +407,7 @@ return [
     "create_home_port" => "Créer un port d’attache",
     "update_home_port" => "Mettre à jour le port d’attache",
 
-
+    "competency_user"=>"Compétences des utilisateurs",
     "sub_posts" => "Sous postes",
 
 

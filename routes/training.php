@@ -27,6 +27,7 @@ use App\Http\Controllers\Training\TrainingLevelController;
 use App\Http\Controllers\Training\TrainingDemandController;
 use App\Http\Controllers\Training\TrainingDemandLevelController;
 use App\Http\Controllers\Training\TrainingGroupController;
+use App\Http\Controllers\Training\TrainingPurchaseController;
 use App\Http\Controllers\Training\TrainingReportController;
 use App\Http\Controllers\Training\TrainingSubReportController;
 use App\Http\Controllers\Training\UserFormController;
@@ -196,8 +197,6 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.destroy');
         Route::get('/view-attestation/{id}', [PDFController::class, 'user_training_attestation'])
             ->name('user-training.view-attestation');
-        Route::get('/view-attestation-apsm/{id}', [PDFController::class, 'user_training_attestation_apsm'])
-            ->name('user-training.view-attestation-apsm');
         Route::get('/view-certification/{id}', [PDFController::class, 'user_training_certification'])
             ->name('user-training.view-certification');
         Route::get('/view-exam-sheet/{id}', [PDFController::class, 'user_training_exam_sheet'])
@@ -785,5 +784,29 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-reminder.store');
         Route::get('/get-filtered-users', [UserTrainingController::class, 'getFilteredUsers'])
             ->name('training-reminder.get-filtered-users');
+    });
+
+    Route::prefix('training-purchase')->group(function ()
+    {
+        Route::get('/', [TrainingPurchaseController::class, 'index'])
+            ->name('training-purchase.index');
+        Route::delete('/', [TrainingPurchaseController::class, 'destroy'])
+            ->name('training-purchase.destroy');
+        Route::get('/history-adding-credit', [TrainingPurchaseController::class, 'history_adding_credits'])
+            ->name('training-purchase.history-adding-credit');
+        Route::post('/request-quote-credits', [TrainingPurchaseController::class, 'request_quote_credits'])
+            ->name('training-purchase.request-quote-credits');
+        Route::post('/credi-purchase', [TrainingPurchaseController::class, 'store_credit_purchase'])
+            ->name('training-purchase.store');
+        Route::post('/add-credits', [TrainingPurchaseController::class, 'add_credits'])
+            ->name('training-purchase.add-credits');
+        Route::post('/confirm-payment', [TrainingPurchaseController::class, 'confirm_payment'])
+            ->name('training-purchase.confirm-payment');
+        Route::delete('/destroy-payment', [TrainingPurchaseController::class, 'destroy_payment'])
+            ->name('training-purchase.destroy-payment');
+        Route::get('/select-trainees', [TrainingPurchaseController::class, 'select_trainees'])
+            ->name('training-purchase.select-trainees');
+        Route::post('/select-trainees', [TrainingPurchaseController::class, 'store_trainees'])
+            ->name('training-purchase.select-trainees.store');
     });
 });

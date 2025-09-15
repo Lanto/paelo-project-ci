@@ -16,7 +16,7 @@
                 <div class="row">
                     @if(in_array(auth()->user()->role_user->role_id, [1, 5]))
                         <div class="col-md-6 text-start">
-                            <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createLocationModal">{{ __('other.create') }} {{ __('users.competency') }}</a>
+                            <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#createLocationModal">{{ __('menus.create_competency') }}</a>
                         </div>
                     @endif
                     <div class="col-md-6 text-start">

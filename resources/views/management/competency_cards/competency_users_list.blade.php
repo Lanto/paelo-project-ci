@@ -7,7 +7,7 @@
     <div class="page-title">
         <div class="row">
             <div class="col-12 col-md-6 order-md-1 order-last">
-                <h3>{{ __('users.competency') }} {{ __('users.users')}}</h3>
+                <h3>{{ __('users.competency_user') }}</h3>
             </div>
         </div>
     </div>

@@ -1,187 +1,105 @@
 
 --
--- Insertion Menu Training Demande
---
-
-INSERT INTO `menus` (`id`, `menu_level1`, `menu_level2`, `menu_level3`, `position`, `number`, `icon`, `link`, `status`, `created_at`, `updated_at`) 
-VALUES (113, 'training_requests', NULL, NULL, 'LEFT', 4, 'solar:book-bookmark-minimalistic-outline', '/{locale}/training-demand', 1, '2025-07-25 07:02:39', '2025-07-25 04:02:57');
-
-
---
--- Alter Table Training Demande
---
-ALTER TABLE `training_demand` CHANGE `location` `location_id` INT NULL DEFAULT NULL;
-ALTER TABLE `training_demand` CHANGE `location_id` `training_location_id` INT NULL DEFAULT NULL;
-
-
-/*
-
-UPDATE `menus` SET `id`=18, `menu_level1`='trainings', `menu_level2`='training_management', `menu_level3`='group_trainings', `position`='LEFT', `number`=11, `icon`='solar:book-bookmark-minimalistic-outline', `link`='/{locale}/training-group', `status`=1, `created_at`='2024-07-11 03:44:00', `updated_at`='2025-08-01 17:37:49' WHERE `id`=18;
-UPDATE `menus` SET `id`=106, `menu_level1`='management', `menu_level2`='notification', `menu_level3`='training_reminder', `position`='LEFT', `number`=4, `icon`='streamline:send-email', `link`='/{locale}/trainings/reminder/create', `status`=1, `created_at`='2024-07-11 03:44:00', `updated_at`='2025-08-01 16:54:46' WHERE `id`=106;
-UPDATE `menus` SET `id`=110, `menu_level1`='trainings', `menu_level2`='training_management', `menu_level3`='import_from_excel_training', `position`='LEFT', `number`=30, `icon`='stash:file-import-light', `link`='/{locale}/training/import', `status`=1, `created_at`='2025-06-03 11:10:13', `updated_at`='2025-08-01 17:04:13' WHERE `id`=110;
-UPDATE `menus` SET `id`=96, `menu_level1`='management', `menu_level2`='gestion_lockouts', `menu_level3`='lockouts', `position`='LEFT', `number`=58, `icon`='material-symbols-light:flowsheet-outline', `link`='/{locale}/lockouts', `status`=1, `created_at`='2024-07-11 03:44:00', `updated_at`='2025-08-01 18:02:36' WHERE `id`=96;
-UPDATE `menus` SET `id`=97, `menu_level1`='management', `menu_level2`='gestion_lockouts', `menu_level3`='mechanisms', `position`='LEFT', `number`=58, `icon`='mdi:settings-transfer', `link`='/{locale}/mechanisms', `status`=1, `created_at`='2024-10-07 23:00:44', `updated_at`='2025-08-01 18:03:38' WHERE `id`=97;
-UPDATE `menus` SET `id`=98, `menu_level1`='management', `menu_level2`='gestion_lockouts', `menu_level3`='devices', `position`='LEFT', `number`=58, `icon`='material-symbols-light:device-hub-rounded', `link`='/{locale}/devices', `status`=1, `created_at`='2024-10-07 23:00:44', `updated_at`='2025-08-01 18:03:39' WHERE `id`=98;
-UPDATE `menus` SET `id`=99, `menu_level1`='management', `menu_level2`='gestion_lockouts', `menu_level3`='notes', `position`='LEFT', `number`=58, `icon`='fluent-mdl2:edit-note', `link`='/{locale}/notes', `status`=1, `created_at`='2024-10-07 23:00:44', `updated_at`='2025-08-01 18:03:40' WHERE `id`=99;
-UPDATE `menus` SET `id`=100, `menu_level1`='management', `menu_level2`='gestion_lockouts', `menu_level3`='trades', `position`='LEFT', `number`=58, `icon`='mdi:worker-outline', `link`='/{locale}/trades', `status`=1, `created_at`='2024-10-07 23:00:44', `updated_at`='2025-08-01 18:03:40' WHERE `id`=100;
-UPDATE `menus` SET `id`=101, `menu_level1`='management', `menu_level2`='gestion_lockouts', `menu_level3`='energies', `position`='LEFT', `number`=58, `icon`='icon-park-outline:energy-socket', `link`='/{locale}/energies', `status`=1, `created_at`='2024-10-07 23:00:44', `updated_at`='2025-08-01 18:03:41' WHERE `id`=101;
-UPDATE `menus` SET `id`=102, `menu_level1`='management', `menu_level2`='gestion_lockouts', `menu_level3`='positions', `position`='LEFT', `number`=58, `icon`='solar:target-line-duotone', `link`='/{locale}/positions', `status`=1, `created_at`='2024-10-07 23:00:44', `updated_at`='2025-08-01 18:03:41' WHERE `id`=102;
-UPDATE `menus` SET `id`=103, `menu_level1`='management', `menu_level2`='gestion_lockouts', `menu_level3`='device_icons', `position`='LEFT', `number`=58, `icon`='arcticons:minimal-o-icon-pack', `link`='/{locale}/device_icons', `status`=1, `created_at`='2024-10-07 23:00:44', `updated_at`='2025-08-01 18:03:42' WHERE `id`=103;
-UPDATE `menus` SET `id`=104, `menu_level1`='management', `menu_level2`='gestion_lockouts', `menu_level3`='instructions', `position`='LEFT', `number`=58, `icon`='fluent:lightbulb-checkmark-20-regular', `link`='/{locale}/instructions', `status`=1, `created_at`='2024-10-07 23:00:44', `updated_at`='2025-08-01 18:03:43' WHERE `id`=104;
-
-
-
-
-UPDATE `roles` SET `id`=1, `name`='super_Trainer', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:12' WHERE `id`=1;
-UPDATE `roles` SET `id`=2, `name`='supervisor', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:16' WHERE `id`=2;
-UPDATE `roles` SET `id`=3, `name`='instructor', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:20' WHERE `id`=3;
-UPDATE `roles` SET `id`=4, `name`='trainee', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:24' WHERE `id`=4;
-UPDATE `roles` SET `id`=5, `name`='trainer', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:28' WHERE `id`=5;
-UPDATE `roles` SET `id`=6, `name`='contractor_responsible', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2025-08-05 14:29:36' WHERE `id`=6;
-UPDATE `roles` SET `id`=7, `name`='Administrator', `status`=1, `created_at`='2024-07-11 03:43:15', `updated_at`='2024-07-11 03:43:15' WHERE `id`=7;
-
-*/
-
---
 -- Alter Table companies
 --
-ALTER TABLE `companies` ADD `code` VARCHAR(20) NULL DEFAULT NULL AFTER `approbation_process`;
-ALTER TABLE `companies` CHANGE `code` `login_code` VARCHAR(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL;
+ALTER TABLE `companies` ADD `is_admin_paid_training` TINYINT NOT NULL DEFAULT '0' AFTER `custom_theme_colors`;
 
 
 --
--- Trigger before update
+-- Insert Company
 --
-CREATE TRIGGER `users_before_update` BEFORE UPDATE ON `users` FOR EACH ROW SET NEW.last_login = DATE(NEW.last_login_at);
+INSERT INTO `companies` (`id`, `name`, `logo`, `logo2`, `license_type`, `max_users`, `interforce_api`, `isovision_api`, `api`, `interforce_org_no`, `task_video_restrict_fstforward`, `task_video_reminder`, `api_url`, `display`, `stripe_customer_id`, `demand_require_team`, `demand_require_division`, `group_company_id`, `apsm_code`, `secret`, `temporary_profil`, `disabled`, `approbation_process`, `login_code`, `custom_theme_colors`, `is_admin_paid_training`, `created_at`, `updated_at`) VALUES
+(2, 'FORMATION PAYANTE PAELO', NULL, NULL, 0, 5, 0, 0, 0, 0, 0, 0, NULL, 1, '2', 0, 0, NULL, 0, NULL, 0, 0, 0, 'FPDEMO', NULL, 1, '2025-09-10 02:04:57', '2025-09-10 02:48:06');
 
 
 --
--- Alter Table companies
+-- Insert User
 --
-ALTER TABLE `companies` ADD `custom_theme_colors` VARCHAR(20) NULL DEFAULT NULL AFTER `login_code`;
-
---
--- Alter Table users_settings
---
-ALTER TABLE `users_settings` CHANGE `color_theme` `color_theme` ENUM('Blue_Theme','Aqua_Theme','Purple_Theme','Green_Theme','Cyan_Theme','Orange_Theme','Custom_Theme') CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT 'Blue_Theme';
+INSERT INTO `users` (`uid`, `fname`, `lname`, `username`, `password`, `password_ref`, `name`, `email_verified_at`, `remember_token`, `authkey`, `authkey_expiry`, `password_reset_token`, `status`, `email`, `email2`, `ref`, `lang`, `company_id`, `department_id`, `work_id`, `sex`, `datestart`, `datestop`, `division`, `subdepartment_id`, `employer_id`, `location_id`, `section_id`, `minority`, `job_status`, `avatar`, `dateofbirth`, `person_id`, `password_plain`, `logins`, `cat1`, `cat2`, `cat3`, `cat4`, `cat5`, `cat6`, `cat7`, `cat8`, `cat9`, `iscontractor`, `nas`, `cross_id`, `use_automatic_matricule`, `stripe_session_id`, `stripe_session_users`, `team_id`, `is_procedure_resp`, `is_lockout_resp`, `access_demande_courriel`, `access_contact_courriel`, `access_traininggroup`, `access_traininggroup_done`, `access_traininggroup_date`, `stripe_customer_id`, `employe_category_id`, `place_of_birth_id`, `is_deleted`, `failed_logins`, `goal_resp_level`, `capterra_review`, `capterra_review_date`, `security_question_id`, `security_answer`, `last_login`, `is_adminreq`, `port_attach_id`, `adress`, `phone_number`, `position`, `emergency_contact`, `emergency_phone_number`, `supervisor`, `last_login_at`, `last_login_ip`, `created_at`, `updated_at`) VALUES 
+('strainer1@formationpayantepaelo', 'Account', 'Strainer1', 'strainer1', '$2y$12$gPrvP5U.Qidk.8rjZmJzSus7NZFt.OkfuRiAbyO0nsWsYOBDbjO6.', 'test@123', 'FORMATION PAYANTE PAELO', NULL, '', NULL, 0, NULL, 1, 'admin@formationpayantepaelo.com', NULL, 'qafOV0bHPAME', 'en', 2, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, NULL, 0, NULL, NULL, NULL, NULL, 0, 0, NULL, NULL, NULL, 0, NULL, NULL, NULL, NULL, 0, 0, NULL, 0, NULL, 0, '\'\'', '2025-09-10', 0, NULL, NULL, NULL, NULL, NULL, NULL, NULL, '2025-09-10 02:31:02', '172.20.0.1', '2025-09-10 02:04:58', '2025-09-10 02:31:02');
 
 
 --
--- Alter Table training
+-- Insert Matricule
 --
-ALTER TABLE `training` ADD `signature_required` TINYINT NOT NULL DEFAULT '0' AFTER `is_archived`;
-
---
--- Alter Table user_training
---
-ALTER TABLE `user_training` ADD `signature` TEXT NULL DEFAULT NULL AFTER `reassigned`;
+INSERT INTO `matricule` (`company_id`, `counter`, `created_at`, `updated_at`) VALUES 
+(2, 1, '2025-09-10 02:04:57', '2025-09-10 02:05:12');
 
 
 --
--- Maj pour la table `routes`
+-- Menu training purchase
 --
-ALTER TABLE `routes` CHANGE `method` `method` VARCHAR(30) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL;
-ALTER TABLE `routes` CHANGE `name` `name` VARCHAR(150) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL;
-ALTER TABLE `routes` ADD UNIQUE(`name`);
+UPDATE `paelo`.`menus` SET `link`='/{locale}/training-purchase', `status`=1 WHERE  `id`=23;
 
--- --------------------------------------------------------
 
 --
--- Structure de la table `permissions`
+-- Table training_credit_usage
 --
-
-CREATE TABLE `permissions` (
-  `id` int(11) NOT NULL,
-  `name` varchar(50) NOT NULL,
-  `description` varchar(100) NOT NULL,
-  `status` tinyint(4) NOT NULL DEFAULT 1,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Déchargement des données de la table `permissions`
---
-
-INSERT INTO `permissions` (`id`, `name`, `description`, `status`, `created_at`, `updated_at`) VALUES
-(1, 'act_as_super_trainer', 'Action as Super Trainer', 1, '2025-06-21 03:43:15', '2025-06-21 03:43:15'),
-(2, 'act_as_supervisor', 'Action as Supervisor', 1, '2025-06-21 03:43:15', '2025-06-21 03:43:15'),
-(3, 'act_as_instructor', 'Action as Instructor', 1, '2025-06-21 03:43:15', '2025-06-21 03:43:15'),
-(4, 'act_as_trainee', 'Action as Trainee', 1, '2025-06-21 03:43:15', '2025-06-21 03:43:15'),
-(5, 'act_as_trainer', 'Action as Trainer', 1, '2025-06-21 03:43:15', '2025-06-21 03:43:15'),
-(6, 'act_as_contractor', 'Action as Contractor responsible', 1, '2025-06-21 03:43:15', '2025-06-21 03:43:15'),
-(7, 'act_as_admin', 'Action as Administrator', 1, '2025-06-21 03:43:15', '2025-06-21 03:43:15'),
-(8, 'remote_access', 'Remote access', 1, '2025-06-21 03:43:15', '2025-06-21 03:43:15');
-
--- --------------------------------------------------------
+CREATE TABLE `training_credit_usage` (
+	`id` INT(11) NOT NULL AUTO_INCREMENT,
+	`company_id` INT(11) NOT NULL,
+	`user_id` INT(11) NOT NULL,
+	`training_id` INT(11) NOT NULL,
+	`trainees` TEXT NOT NULL COLLATE 'utf8mb4_general_ci',
+	`date` DATE NOT NULL,
+	`credit` DECIMAL(10, 2) NOT NULL DEFAULT '0',
+	`queue` INT(11) NOT NULL DEFAULT '0',
+	`created_at` DATETIME NOT NULL DEFAULT current_timestamp(),
+	`updated_at` DATETIME NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+	PRIMARY KEY (`id`) USING BTREE,
+	INDEX `fk_credit_usage_companies_company_id` (`company_id`) USING BTREE,
+	INDEX `fk_credit_usage_users_user_id` (`user_id`) USING BTREE,
+	INDEX `fk_credit_usage_trainings_training_id` (`training_id`) USING BTREE,
+	CONSTRAINT `fk_credit_usage_companies_company_id` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON UPDATE CASCADE ON DELETE RESTRICT,
+	CONSTRAINT `fk_credit_usage_trainings_training_id` FOREIGN KEY (`training_id`) REFERENCES `training` (`id`) ON UPDATE CASCADE ON DELETE RESTRICT,
+	CONSTRAINT `fk_credit_usage_users_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE ON DELETE RESTRICT
+)
+COLLATE='utf8mb4_general_ci'
+ENGINE=InnoDB;
 
 --
--- Structure de la table `roles_permissions`
+-- Table training_credit_exchange_rate
 --
+CREATE TABLE `training_credit_exchange_rate` (
+	`id` INT(11) NOT NULL AUTO_INCREMENT,
+	`credit` DECIMAL(10,2) NOT NULL DEFAULT '0.00',
+	`dollar` DECIMAL(10,2) NOT NULL DEFAULT '0.00',
+	`email` VARCHAR(255) NULL DEFAULT '' COLLATE 'utf8mb4_general_ci',
+	`active` TINYINT(4) NOT NULL DEFAULT '1',
+	`created_at` DATETIME NOT NULL DEFAULT current_timestamp(),
+	`updated_at` DATETIME NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+	PRIMARY KEY (`id`) USING BTREE,
+	INDEX `active` (`active`) USING BTRE
+)
+COLLATE='utf8mb4_general_ci'
+ENGINE=InnoDB;
 
-CREATE TABLE `roles_permissions` (
-  `id` int(11) NOT NULL,
-  `role_id` int(11) NOT NULL,
-  `permission_id` int(11) NOT NULL,
-  `created_at` datetime NOT NULL DEFAULT current_timestamp(),
-  `updated_at` datetime NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Déchargement des données de la table `roles_permissions`
---
-
-INSERT INTO `roles_permissions` (`id`, `role_id`, `permission_id`, `created_at`, `updated_at`) VALUES
-(1, 1, 1, '2024-06-11 16:44:03', '2024-06-11 16:44:03'),
-(2, 2, 2, '2024-06-11 16:44:03', '2024-06-11 16:44:03'),
-(3, 3, 3, '2024-06-11 16:44:03', '2024-06-11 16:44:03'),
-(4, 4, 4, '2024-06-11 16:44:03', '2024-06-11 16:44:03'),
-(5, 5, 5, '2024-06-11 16:44:03', '2024-06-11 16:44:03'),
-(6, 6, 6, '2024-06-11 16:44:03', '2024-06-11 16:44:03'),
-(7, 7, 7, '2024-06-11 16:44:03', '2024-06-11 16:44:03');
+-- Data training_credit_exchange_rate
+INSERT INTO `training_credit_exchange_rate` (`credit`, `dollar`, `email`, `active`, `created_at`, `updated_at`) VALUES 
+(5.00, 20.00, 'sbrouillete@paelo.ca', 1, '2025-09-11 16:48:02', '2025-09-12 02:53:52');
 
 --
--- Index pour les tables déchargées
+-- Table training_credit_purchase
 --
-
---
--- Index pour la table `permissions`
---
-ALTER TABLE `permissions`
-  ADD PRIMARY KEY (`id`);
-
---
--- Index pour la table `roles_permissions`
---
-ALTER TABLE `roles_permissions`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `role_id_2` (`role_id`,`permission_id`),
-  ADD KEY `permission_id` (`permission_id`),
-  ADD KEY `role_id` (`role_id`);
-
---
--- AUTO_INCREMENT pour les tables déchargées
---
-
---
--- AUTO_INCREMENT pour la table `permissions`
---
-ALTER TABLE `permissions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
-
---
--- AUTO_INCREMENT pour la table `roles_permissions`
---
-ALTER TABLE `roles_permissions`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=8;
-
---
--- Contraintes pour les tables déchargées
---
-
---
--- Contraintes pour la table `roles_permissions`
---
-ALTER TABLE `roles_permissions`
-  ADD CONSTRAINT `roles_permissions_ibfk_1` FOREIGN KEY (`permission_id`) REFERENCES `permissions` (`id`),
-  ADD CONSTRAINT `roles_permissions_ibfk_2` FOREIGN KEY (`role_id`) REFERENCES `roles` (`id`);
+CREATE TABLE `training_credit_purchase` (
+	`id` INT(11) NOT NULL AUTO_INCREMENT,
+	`company_id` INT(11) NOT NULL,
+	`user_id` INT(11) NOT NULL,
+	`credit` DECIMAL(10,2) NOT NULL DEFAULT '0.00',
+	`amount` DECIMAL(10,2) NOT NULL DEFAULT '0.00',
+	`date` DATE NOT NULL,
+	`invoice_id` VARCHAR(64) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+	`invoice_number` VARCHAR(64) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+	`paid` TINYINT(4) NOT NULL DEFAULT '0',
+	`invoice_url` VARCHAR(255) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+	`payment_url` VARCHAR(255) NULL DEFAULT NULL COLLATE 'utf8mb4_general_ci',
+	`created_at` DATETIME NOT NULL DEFAULT current_timestamp(),
+	`updated_at` DATETIME NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp(),
+	PRIMARY KEY (`id`) USING BTREE,
+	INDEX `fk_credit_purchase_companies_company_id` (`company_id`) USING BTREE,
+	INDEX `fk_credit_purchase_users_user_id` (`user_id`) USING BTREE,
+	CONSTRAINT `fk_credit_purchase_companies_company_id` FOREIGN KEY (`company_id`) REFERENCES `companies` (`id`) ON UPDATE CASCADE ON DELETE RESTRICT,
+	CONSTRAINT `fk_credit_purchase_users_user_id` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON UPDATE CASCADE ON DELETE RESTRICT
+)
+COLLATE='utf8mb4_general_ci'
+ENGINE=InnoDB;

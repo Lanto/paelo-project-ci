@@ -1,0 +1,480 @@
+<?php
+
+namespace App\Http\Controllers\Training;
+
+use App\Http\Controllers\Controller;
+use App\Jobs\TrainingPurchaseQuoteEmail;
+use App\Mail\TrainingPurchaseQuote;
+use App\Models\Company;
+use App\Models\Department;
+use App\Models\Group;
+use App\Models\Location;
+use App\Models\Subdepartment;
+use App\Models\Training;
+use App\Models\TrainingCreditExchangeRate;
+use App\Models\TrainingCreditPurchase;
+use App\Models\TrainingCreditUsage;
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Stripe\Stripe;
+use Stripe\Customer;
+use Stripe\Exception\ApiConnectionException;
+use Stripe\Exception\ApiErrorException;
+use Stripe\InvoiceItem;
+use Stripe\Invoice;
+
+class TrainingPurchaseController extends Controller
+{
+    protected $training_credit_exchange_rate;
+    protected $data;
+
+    /**
+     * contruct
+     */
+    public function __construct(Request $request)
+    {
+        parent::__construct($request);
+
+        $data = [];
+
+        $training_credit_exchange_rate = TrainingCreditExchangeRate::where('active', 1)->orderBy('id', 'desc')->first();
+        $this->training_credit_exchange_rate = $training_credit_exchange_rate;
+        $credit = $training_credit_exchange_rate->credit;
+        $dollar = $training_credit_exchange_rate->dollar;
+        $rate = $credit ? round($dollar / $credit, 4) : 0;
+
+        $stripe_customer_id = false;
+        $stripe_type = false;
+        if ($this->user->company->stripe_customer_id)
+        {
+            $stripe_customer_id = $this->user->company->stripe_customer_id;
+            $stripe_type = 'company';
+        }
+        else if ($this->user->stripe_customer_id)
+        {
+            $stripe_customer_id = $this->user->stripe_customer_id;
+            $stripe_type = 'user';
+        }
+
+        $available_credit = TrainingCreditPurchase::where('company_id', $this->company->id)->where('paid', 1)->sum('credit');
+        $unpaid_credit = TrainingCreditPurchase::where('company_id', $this->company->id)->where('paid', 0)->sum('credit');
+        $used_credit = TrainingCreditUsage::where('company_id', $this->company->id)->sum('credit');
+
+        $data['stripe_type'] = $stripe_type;
+        $data['stripe_customer_id'] = $stripe_customer_id;
+        $data['credit'] = $credit;
+        $data['dollar'] = $dollar;
+        $data['rate'] = $rate;
+        $data['available_credit'] = $available_credit;
+        $data['unpaid_credit'] = $unpaid_credit;
+        $data['used_credit'] = $used_credit;
+        $data['rate'] = $rate;
+
+        $this->data = $data;
+    }
+
+    /**
+     * index
+     */
+    public function index(Request $request)
+    {
+        $data = $this->data;
+
+        $qb_training_credit_usages = TrainingCreditUsage::select('*');
+        if (!$this->company->is_admin_paid_training)
+        {
+            $qb_training_credit_usages->where('company_id', $this->company->id);
+        }
+        $qb_training_credit_usages = $qb_training_credit_usages->orderBy('date', 'desc')->orderBy('id', 'desc');
+        $training_credit_usages = $qb_training_credit_usages->paginate($this->setting->paginate);
+
+        $company_ids = Company::where('is_admin_paid_training', 1)->pluck('id');
+        $trainings = Training::select('id', 'name', 'prefix', 'cost')
+                            ->whereIn('company_id', $company_ids)
+                            ->where('active', 1)
+                            ->where('paid', 1)
+                            ->orderBy('name')
+                            ->orderBy('prefix')
+                            ->get();
+        $data['training_credit_usages'] = $training_credit_usages;
+        $data['trainings'] = $trainings;
+
+        return view('training.purchase.index', $data);
+    }
+
+    /**
+     * destroy
+     */
+    public function destroy(Request $request)
+    {
+        $id = $request->input('id');
+        $training_credit_usage = TrainingCreditUsage::find($id);
+        if ($training_credit_usage)
+        {
+            $this->check_company($training_credit_usage);
+
+            $training_credit_usage->delete();
+
+            return redirect()->back()->with('success', __('message.successfully_deleted'));
+        }
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * history_adding_credits
+     */
+    public function history_adding_credits(Request $request)
+    {
+        $data = $this->data;
+
+        $qb_training_credit_purchases = TrainingCreditPurchase::select('*');
+        if (!$this->company->is_admin_paid_training)
+        {
+            $qb_training_credit_purchases->where('company_id', $this->company->id);
+        }
+        $qb_training_credit_purchases = $qb_training_credit_purchases->orderBy('date', 'desc')->orderBy('id', 'desc');
+        $training_credit_purchases = $qb_training_credit_purchases->paginate($this->setting->paginate);
+
+        $data['training_credit_purchases'] = $training_credit_purchases;
+
+        return view('training.purchase.history-adding-credit', $data);
+    }
+
+    /**
+     * request_quote_credits
+     */
+    public function request_quote_credits(Request $request)
+    {
+        $email_from = $this->training_credit_exchange_rate ? $this->training_credit_exchange_rate->email : false;
+        $email_to = $this->user->email ?? $this->user->email2;
+        $name = $request->input('name');
+        $amount = $request->input('amount');
+        $message = $request->input('message');
+        if ($email_from && $email_to && $name && $amount && $message)
+        {
+            $data = [
+                'company_name' => $this->company->name,
+                'name' => $name,
+                'amount' => $amount,
+                'message' => $message,
+                'email_from' => $email_from,
+                'email_to' => $email_to
+            ];
+            dispatch(new TrainingPurchaseQuoteEmail($data));
+            return redirect()->back()->with('success', __('app.request_quote_for_adding_credits_send'));
+        }
+        else 
+        {
+            return redirect()->back()->with('error', __('app.error_sending_quote_request'));
+        }
+    }
+
+    /**
+     * store_credit_purchase
+     */
+    public function store_credit_purchase(Request $request)
+    {
+        $amount_credit = $request->input('amount_credit') ?? 0;
+        $amount_dollar = $request->input('amount_dollar') ?? 0;
+        $amount_cents = $amount_dollar * 100;
+        $description = __('app.buy_credits') . " $ $amount_dollar";
+        $email = $this->user->email ?? $this->user->email2;
+
+        Stripe::setApiKey(env('STRIPE_SECRET'));
+        
+        try 
+        {
+            if (!$this->data['stripe_customer_id'])
+            {
+                $customer = Customer::create([
+                    'email' => $email,
+                    'name' => $this->user->fname . ' ' . $this->user->lname,
+                    'metadata' => ['user_id' => $this->user->id ?? null]
+                ]);
+                $stripe_customer_id = $customer->id;
+
+                $user = User::find($this->user->id);
+                $user->stripe_customer_id = $stripe_customer_id;
+                $user->save();
+            }
+            else 
+            {
+                $stripe_customer_id = $this->data['stripe_customer_id'];
+            }
+
+            if ($amount_dollar && $stripe_customer_id)
+            {
+                $invoice_item = InvoiceItem::create([
+                    'customer' => $stripe_customer_id,
+                    'amount' => $amount_cents,
+                    'currency' => 'cad',
+                    'description' => $description,
+                ]);
+
+                $invoice = Invoice::create([
+                    'customer' => $stripe_customer_id,
+                    'auto_advance' => true,
+                    'collection_method' => 'send_invoice',
+                    'due_date' => strtotime('+1 days'),
+                    'metadata' => ['order_note' => env('APP_URL')]
+                ]);
+
+                $final_invoice = $invoice->finalizeInvoice();
+
+                $company_id = $this->company->id;
+                $user_id = $this->user->id;
+                $amount = $amount_dollar;
+                $credit = $amount_credit;
+                $date = date("Y-m-d");
+                $invoice_id = $final_invoice->id;
+                $invoice_number = $final_invoice->number;
+                $paid = $final_invoice->status == 'paid' ? 1 : 0;
+                $invoice_url = $final_invoice->invoice_url ?? $final_invoice->invoice_pdf;
+                $payment_url = $final_invoice->hosted_invoice_url;
+
+                $training_credit_purchase = new TrainingCreditPurchase();
+                $training_credit_purchase->company_id = $company_id;
+                $training_credit_purchase->user_id = $user_id;
+                $training_credit_purchase->amount = $amount;
+                $training_credit_purchase->credit = $credit;
+                $training_credit_purchase->date = $date;
+                $training_credit_purchase->invoice_id = $invoice_id;
+                $training_credit_purchase->invoice_number = $invoice_number;
+                $training_credit_purchase->paid = $paid;
+                $training_credit_purchase->invoice_url = $invoice_url;
+                $training_credit_purchase->payment_url = $payment_url;
+                $training_credit_purchase->save();
+
+                return redirect()->back()->with('success', __('message.successfully_registered'));
+            }
+        }
+        catch (ApiConnectionException $e) 
+        {
+            \Log::error('Stripe connection error: '.$e->getMessage());
+            return redirect()->back()->with('error', __('app.api_connection_exception'));
+        } 
+        catch (ApiErrorException $e) 
+        {
+            \Log::error('Stripe API error: '.$e->getMessage());
+            return redirect()->back()->with('error', __('app.api_error_exception'));
+        } 
+        catch (\Exception $e) 
+        {
+            \Log::error('Unexpected error: '.$e->getMessage());
+            return redirect()->back()->with('error', __('app.other_exception'));
+        }
+        
+        return redirect()->back()->with('error', __('app.error_registered'));
+    }
+
+    /**
+     * add_credits
+     */
+    public function add_credits(Request $request)
+    {
+        $amount_credit = $request->input('amount_credit') ?? 0;
+        $invoice_number = $request->input('invoice_number') ?? 0;
+        $amount_dollar = $this->data['rate'] ? $amount_credit * $this->data['rate'] : 0;
+        $file_path = null;
+        if ($request->hasFile('invoice_file')) 
+        {
+            $file_paths = $this->store_files($request->file('invoice_file'), 'documents');
+            $file_path = reset($file_paths);
+        }
+        
+        $company_id = $this->company->id;
+        $user_id = $this->user->id;
+        $amount = $amount_dollar;
+        $credit = $amount_credit;
+        $date = date("Y-m-d");
+        $invoice_id = null;
+        $invoice_number = $invoice_number;
+        $paid = 0;
+        $invoice_url = Storage::url($file_path);
+        $payment_url = null;
+
+        $training_credit_purchase = new TrainingCreditPurchase();
+        $training_credit_purchase->company_id = $company_id;
+        $training_credit_purchase->user_id = $user_id;
+        $training_credit_purchase->amount = $amount;
+        $training_credit_purchase->credit = $credit;
+        $training_credit_purchase->date = $date;
+        $training_credit_purchase->invoice_id = $invoice_id;
+        $training_credit_purchase->invoice_number = $invoice_number;
+        $training_credit_purchase->paid = $paid;
+        $training_credit_purchase->invoice_url = $invoice_url;
+        $training_credit_purchase->payment_url = $payment_url;
+        $training_credit_purchase->save();
+
+        return redirect()->back()->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * confirm_payment
+     */
+    public function confirm_payment(Request $request)
+    {
+        $id = $request->input('id');
+        $training_credit_purchase = TrainingCreditPurchase::find($id);
+        if ($training_credit_purchase)
+        {
+            if (!$this->company->is_admin_paid_training)
+            {
+                $this->check_company($training_credit_purchase);
+            }
+
+            $training_credit_purchase->paid = 1;
+            $training_credit_purchase->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * destroy_payment
+     */
+    public function destroy_payment(Request $request)
+    {
+        $id = $request->input('id');
+        $training_credit_purchase = TrainingCreditPurchase::find($id);
+        if ($training_credit_purchase)
+        {
+            if (!$this->company->is_admin_paid_training)
+            {
+                $this->check_company($training_credit_purchase);
+            }
+            if ($training_credit_purchase->invoice_url && !$training_credit_purchase->invoice_id)
+            {
+                $this->delete_paths($training_credit_purchase->invoice_url);
+            }
+            $training_credit_purchase->delete();
+
+            return redirect()->back()->with('success', __('message.successfully_deleted'));
+        }
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * select_trainees
+     */
+    public function select_trainees(Request $request)
+    {
+        $data = $this->data;
+
+        $training_id = $request->training_id;
+        $department_id = $request->department_id;
+        $subdepartment_id = $request->subdepartment_id;
+        $location_id = $request->location_id;
+        $training = Training::find($training_id);
+
+        if ($training) 
+        {
+            $users_in_group_id = session()->get("users_in_group_$training_id", []);
+            $users_in_group = User::select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->whereIn('id', $users_in_group_id)->get();
+
+            $qb_available_users = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid');
+            $qb_available_users = $qb_available_users->where('users.company_id', $this->company->id);
+            $qb_available_users = $qb_available_users->where('users.status', '>=', 1);
+            $qb_available_users = $qb_available_users->whereNotIn('users.id', $users_in_group_id);
+            $qb_available_users = $department_id ? $qb_available_users->where('users.department_id', $department_id) : $qb_available_users;
+            $qb_available_users = $subdepartment_id ? $qb_available_users->where('users.subdepartment_id', $subdepartment_id) : $qb_available_users;
+            $qb_available_users = $location_id ? $qb_available_users->where('users.location_id', $location_id) : $qb_available_users;
+            $available_users = $qb_available_users->get();
+
+            $departments = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            $subdepartments = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            $locations = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            $groups = Group::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+
+            $data['users_in_group'] = $users_in_group;
+            $data['available_users'] = $available_users;
+            $data['departments'] = $departments;
+            $data['subdepartments'] = $subdepartments;
+            $data['locations'] = $locations;
+            $data['groups'] = $groups;
+            $data['department_id'] = $department_id;
+            $data['subdepartment_id'] = $subdepartment_id;
+            $data['location_id'] = $location_id;
+            $data['training'] = $training;
+
+            return view('training.purchase.select-trainees', $data);
+        } 
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * store_trainees
+     */
+    public function store_trainees(Request $request, $locale)
+    {
+        $request_data = $request->all();
+        $training_id = $request_data['training_id'];
+        $action = $request_data['action'] ?? [];
+        $available_users = $request_data['available_users'] ?? [];
+        $users_in_group = $request_data['users_in_group'] ?? [];
+        $start_training_purchase = $request_data['start_training_purchase'] ?? false;
+
+        if ($training_id) 
+        {
+            $users_in_group_existing = session()->get("users_in_group_$training_id", []);
+            if ($start_training_purchase) 
+            {
+                $training = Training::find($training_id);
+                if (!$training)
+                {
+                    $this->not_found();
+                }
+
+                if ($this->data['available_credit'] < $training->cost)
+                {
+                    return redirect()->route('training-purchase.index', [$locale])->with('error', __('message.error_registered') . '. ' . __('app.no_enough_credit'));
+                }
+
+                $training_credit_usage = new TrainingCreditUsage();
+                $training_credit_usage->company_id = $this->company->id;
+                $training_credit_usage->training_id = $training_id;
+                $training_credit_usage->date = date('Y-m-d');
+                $training_credit_usage->trainees = serialize($users_in_group_existing);
+                $training_credit_usage->user_id = $this->user->id;
+                $training_credit_usage->credit = $training->cost;
+                $training_credit_usage->queue = count($users_in_group_existing);
+                $training_credit_usage->save();
+                
+                if ($training_credit_usage)
+                {
+                    session()->forget("users_in_group_$training_id");
+                }
+                return redirect()->route('training-purchase.index', [$locale])->with('success_stay', __('message.live_reading_training_queued_assignment'));
+            } 
+            else if ($action == 'remove') 
+            {
+                $users_in_group_existing = array_diff($users_in_group_existing, $users_in_group);
+            } 
+            else if ($action == 'add') 
+            {
+                $users_in_group_existing = array_merge($users_in_group_existing, $available_users);
+            }
+            session()->put("users_in_group_$training_id", $users_in_group_existing);
+
+            return redirect()->route('training-purchase.select-trainees', ['locale' => $locale, 'training_id' => $training_id])->with('success', __('message.successfully_registered'));
+        } 
+        else 
+        {
+            $this->not_found();
+        }
+    }
+}

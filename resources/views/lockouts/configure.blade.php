@@ -11,20 +11,6 @@
         .bg-color-writed h3 {
             color: #fff !important;
         }
-        .bg-color-verified {
-            background-color: #f0ec26;
-            color: #fff;
-        }
-        .bg-color-verified h3 {
-            color: #000000 !important;
-        }
-        .bg-color-approved {
-            background-color: #23c260;
-            color: #fff;
-        }
-        .bg-color-approved h3 {
-            color: #fff !important;
-        }
     </style>
 @section('content')
 

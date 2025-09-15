@@ -15,7 +15,7 @@ return [
     "confirmation_archive_training" => "Êtes-vous sûr de vouloir archiver cette formation ? En confirmant, la formation sera archivée et ne pourra plus être utilisée.",
     "confirmation_close_demand" => "Êtes-vous sûr de vouloir clore cette demande ?",
     "confirmation_create_activity_for_result_attestation" => "La création d'une nouvelle activité pour cet utilisateur entraînera la perte de son attestation. Vous devrez ensuite l'attribuer manuellement.",
-    "confirmation_delete_item" => "Êtes-vous sûr de vouloir supprimer cet élément ?",
+    "confirmation_delete_item" => "Êtes-vous sûr de vouloir supprimer cet élément",
     "confirmation_delete_item_training" => "Toutes les affectations de cette formation qui ont été attribuées à des utilisateurs seront supprimées.",
     "confirmation_delete_job_training_group" => "Êtes-vous sûr de vouloir retirer la formation du groupe ?",
     "confirmation_delete_training_group" => "Êtes-vous sûr de vouloir retirer la formation du groupe ?",
