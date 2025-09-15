@@ -72,9 +72,9 @@
                                     </td>
                                     <td class="table-actions">
                                         <div class="btn-group" role="group">
-                                            <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="tooltip" title="{{ __('lockouts.edit_user') }}">
+                                            <a href="{{ route('lockouts.users.edit', ['locale' => $locale, 'user' => $user->id]) }}" class="btn btn-sm btn-outline-warning" data-bs-toggle="tooltip" title="{{ __('lockouts.edit_user') }}">
                                                 <iconify-icon icon="material-symbols-light:edit-outline" style="font-size: 1.5rem;"></iconify-icon>
-                                            </button>
+                                            </a>
                                         </div>
                                     </td>
                                 </tr>

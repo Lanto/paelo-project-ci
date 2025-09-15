@@ -58,6 +58,8 @@ Route::middleware('auth', 'access')->group(function () {
 
             Route::get('/statistics', [LockoutsController::class, 'statistics'])->name('lockouts.statistics');
             Route::get('/users', [LockoutsController::class, 'users'])->name('lockouts.users');
+            Route::get('/users/edit/{user}', [LockoutsController::class, 'usersEdit'])->name('lockouts.users.edit');
+            Route::put('/users/update/{user}', [LockoutsController::class, 'usersUpdate'])->name('lockouts.users.update');
 
         });
 

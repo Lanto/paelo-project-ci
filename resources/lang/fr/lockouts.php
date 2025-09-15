@@ -4,6 +4,7 @@ return [
     'create_duplicate' => 'Créer une copie',
     'create_lockout' => 'Créer un cadenassage',
     'edit_lockout' => 'Modifier le cadenassage',
+    'linked_lockout' => 'Cadenassage lié',
     'verification' => [
         'list_verifiers' => 'Liste vérificateurs',
         'user' => 'Utilisateur',
@@ -73,6 +74,7 @@ return [
         'delete_verification_success' => 'Vérification supprimée avec succès',
         'verification_not_found' => 'Vérification non trouvée',
         'confirm_delete_verification' => 'Êtes-vous sûr de vouloir supprimer cette vérification ?',
+        'update_user_success' => 'Utilisateur mis à jour avec succès',
     ],
     'sections' => [
         'business' => 'Métiers',
@@ -100,6 +102,11 @@ return [
         'title_in_verification' => 'En cours de vérification',
         'title_verified' => 'Vérifié',
         'title_approved' => 'Approuvé',
+        'active' => 'Actif',
+        'inactive' => 'Inactif',
+        'locked' => 'Bloqué',
+        'temporary' => 'Temporaire',
+        'unknown' => 'Inconnu',
     ],
     'table' => [
         'code' => 'Code',
@@ -158,13 +165,6 @@ return [
         'last_login' => 'Dernière connexion',
         'is_lockout_resp' => 'Responsable cadenassage',
     ],
-    'status' => [
-        'active' => 'Actif',
-        'inactive' => 'Inactif',
-        'locked' => 'Bloqué',
-        'temporary' => 'Temporaire',
-        'unknown' => 'Inconnu',
-    ],
     'never' => 'Jamais',
     'no_role' => 'Aucun rôle',
     'role' => [
@@ -174,4 +174,8 @@ return [
     'view_details' => 'Voir les détails',
     'edit_user' => 'Modifier l\'utilisateur',
     'no_users_found' => 'Aucun utilisateur trouvé',
+    'user_information' => 'Informations utilisateur',
+    'lockout_permissions' => 'Permissions cadenassage',
+    'is_lockout_resp_description' => 'Détermine si cet utilisateur est responsable des procédures de cadenassage',
+    'lockout_role_description' => 'Rôle spécifique dans les procédures de cadenassage',
 ];

@@ -1074,4 +1074,28 @@ class LockoutsController extends Controller
         $users = User::where('company_id', Auth::user()->company_id)->get();
         return view('lockouts.users', compact('users'));
     }
+
+    public function usersEdit($locale, $user)
+    {
+        $user = User::findOrFail($user);
+        return view('lockouts.users.edit', compact('user'));
+    }
+
+    public function usersUpdate(Request $request, $locale, $user)
+    {
+        $user = User::findOrFail($user);
+        
+        $request->validate([
+            'is_lockout_resp' => 'nullable|boolean',
+            'lockout_role' => 'nullable|in:' . \App\Models\User::LOCKOUT_ROLE_CHECKER . ',' . \App\Models\User::LOCKOUT_ROLE_APPROVER,
+        ]);
+
+        $user->update([
+            'is_lockout_resp' => $request->has('is_lockout_resp') ? 1 : 0,
+            'lockout_role' => $request->input('lockout_role'),
+        ]);
+
+        return redirect()->route('lockouts.users', [app()->getLocale()])
+            ->with('success', __('lockouts.message.update_user_success'));
+    }
 }
