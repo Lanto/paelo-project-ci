@@ -60,18 +60,18 @@
 
 <div class="row border py-2 bg-color-{{$lockout->status}}">
     <div class="col-12 text-center py-0">
-        <h3 class="mb-0">{{ __('lockouts.status.title_'.$lockout->status) }}</h3>
+        <h3 class="mb-0">{{ __('lockouts.status.'.$lockout->status) }}</h3>
     </div>
 </div>
 
 <div class="row border py-3">
-    <div class="col-6 py-0 d-flex align-items-center gap-2">
+    <div class="col-6 py-0">
         <label class="form-label mb-0">{{ __('lockouts.label.redacted_by') }} :</label>
-        <div>{{ $lockout->createdBy->fullname }}</div>
+        <div>John Doe</div>
     </div>
-    <div class="col-6 py-0 d-flex align-items-center gap-2">
+    <div class="col-6 py-0">
         <label class="form-label mb-0">{{ __('lockouts.label.redacted_at') }} :</label>
-        <div>{{ $lockout->created_at->format('d/m/Y') }}</div>
+        <div>12/12/2024</div>
     </div>
 </div>
 
@@ -202,9 +202,7 @@
             <h2 class="accordion-header" id="headingOne">
                 <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
                     <h4 class="card-title">
-                        {{ __('lockouts.form_edit') }} 
-                        <br>
-                        <small class="text-muted">Cliquez ici pour modifier la fiche.</small>
+                        {{ __('lockouts.form_edit') }}
                     </h4>
                 </button>
             </h2>

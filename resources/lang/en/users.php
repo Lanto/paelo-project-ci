@@ -273,7 +273,7 @@ return [
     "temporary_full_time" => "Temporary Full-time",
     "temporary_part_time" => "Temporary Part-time",
     "temporary_users" => "Temporary Users",
-    "timespent" => "Time Spent",
+    "time_spent" => "Time Spent",
     "trainee" => "Trainee",
     "trainer" => "Trainer",
     "training_creation" => "Training creation",
@@ -419,6 +419,8 @@ return [
     "requisition_s_adminnistrator" => "Requisition Administrator",
     "portofregistry" => "Port of Registry",
     "adress" => "Address",
+
+    "competency_user"=>"Users competency",
     "sub_posts" => "Sous postes",
 
 ];

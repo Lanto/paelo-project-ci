@@ -18,7 +18,7 @@ return [
     'confirmation_archive_training' => '¿Está seguro de que desea archivar esta formación? Al confirmar, la formación será archivada y no podrá ser utilizada.',
     'confirmation_close_demand' => '¿Está seguro de que desea cerrar esta solicitud?',
     'confirmation_create_activity_for_result_attestation' => 'La creación de una nueva actividad para este usuario resultará en la pérdida de su certificación. Deberá asignarla manualmente después.',
-    'confirmation_delete_item' => '¿Está seguro de que desea eliminar este elemento?',
+    'confirmation_delete_item' => '¿Está seguro de que desea eliminar este elemento',
     'confirmation_delete_item_training' => 'Todas las asignaciones de esta formación que han sido atribuidas a usuarios serán eliminadas.',
     'confirmation_delete_job_training_group' => '¿Está seguro de que desea retirar la formación del grupo?',
     'confirmation_delete_training_group' => '¿Está seguro de que desea retirar la formación del grupo?',

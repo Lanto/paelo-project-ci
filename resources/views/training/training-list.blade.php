@@ -36,7 +36,7 @@
                         <th>{{ __("app.training_name") }}</th>
                         <th>{{ __("app.equipment") }}</th>
                         <th>{{ __("app.duration_theory_practice") }}</th>
-                        <th>{{ __("app.cost") }}</th>
+                        <th>{{ __("app.credits") }}</th>
                         <th>{{ __("app.paid_training") }}</th>
                         <th>{{ __("app.refresh") }}</th>
                         <th class="table-reference" style="display: none;">#</th>
@@ -56,48 +56,52 @@
                     @endphp
                     <tr class="{{ $class_training }}"> 
                         <td class="table-actions sticky-search-button">
-                            @if (!$training->is_archived)
-                            @if (count($training->training_logs))
-                            @if (!$training->is_immutable || $user->username == 'strainer1')
-                            <a href="javascript:void(0)" class="text-info edit training-log" data-id="{{ $training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-log">
-                                <i class="ti ti-info-circle fs-5"></i>
-                            </a>
-                            @endif
-                            @endif
-                            @if ($count_task)
-                            <a href="{{ route('training.preview', [$locale, $training->id]) }}" class="text-success edit">
-                                <i class="ti ti-player-track-next fs-5"></i>
-                            </a>
-                            @endif
-                            @if ($training->active == 0)
-                            @if (!$training->is_immutable || $user->username == 'strainer1')
-                            <a href="{{ route('training.enable.get', ['locale' => $locale, 'training_id' => $training->id]) }}" class="text-warning edit">
-                                <i class="ti ti-player-play fs-5"></i>
-                            </a>
-                            @endif
-                            @endif
-                            @if (!$training->is_immutable || $user->username == 'strainer1')
-                            <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-disable" onclick="open_dialig_disable(this)">
-                                <i class="ti ti-eye fs-5"></i>
-                            </a>
-                            <a href="{{ route('training.edit', [$locale, $training->id]) }}" class="text-primary edit">
-                                <i class="ti ti-edit fs-5"></i>
-                            </a>
-                            @if(Auth::user()->role_user->role_id != 5)                                 
-                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
-                                    <i class="ti ti-trash fs-5"></i>
-                                </a>
-                            @endif
-                            <a href="#" class="text-dark view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-archive" onclick="open_dialig_archive(this)">
-                                <i class="ti ti-file-zip fs-5"></i>
-                            </a>
-                            @endif
+                            @if (!$training->company->is_admin_paid_training || ($training->company->is_admin_paid_training && $training->company->id == $company->id))
+                                @if (!$training->is_archived)
+                                    @if (count($training->training_logs))
+                                        @if (!$training->is_immutable || $user->username == 'strainer1')
+                                        <a href="javascript:void(0)" class="text-info edit training-log" data-id="{{ $training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-log">
+                                            <i class="ti ti-info-circle fs-5"></i>
+                                        </a>
+                                        @endif
+                                    @endif
+                                    @if ($count_task)
+                                    <a href="{{ route('training.preview', [$locale, $training->id]) }}" class="text-success edit">
+                                        <i class="ti ti-player-track-next fs-5"></i>
+                                    </a>
+                                    @endif
+                                    @if ($training->active == 0)
+                                        @if (!$training->is_immutable || $user->username == 'strainer1')
+                                        <a href="{{ route('training.enable.get', ['locale' => $locale, 'training_id' => $training->id]) }}" class="text-warning edit">
+                                            <i class="ti ti-player-play fs-5"></i>
+                                        </a>
+                                        @endif
+                                    @endif
+                                    @if (!$training->is_immutable || $user->username == 'strainer1')
+                                    <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-disable" onclick="open_dialig_disable(this)">
+                                        <i class="ti ti-eye fs-5"></i>
+                                    </a>
+                                    <a href="{{ route('training.edit', [$locale, $training->id]) }}" class="text-primary edit">
+                                        <i class="ti ti-edit fs-5"></i>
+                                    </a>
+                                    @if(Auth::user()->role_user->role_id != 5)                                 
+                                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
+                                            <i class="ti ti-trash fs-5"></i>
+                                        </a>
+                                    @endif
+                                    <a href="#" class="text-dark view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-archive" onclick="open_dialig_archive(this)">
+                                        <i class="ti ti-file-zip fs-5"></i>
+                                    </a>
+                                    @endif
+                                @else
+                                    @if (!$training->is_immutable || $user->username == 'strainer1')
+                                    <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-unarchive" onclick="open_dialig_unarchive(this)">
+                                        <i class="ti ti-file-zip fs-5"></i>
+                                    </a>
+                                    @endif
+                                @endif
                             @else
-                            @if (!$training->is_immutable || $user->username == 'strainer1')
-                            <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-unarchive" onclick="open_dialig_unarchive(this)">
-                                <i class="ti ti-file-zip fs-5"></i>
-                            </a>
-                            @endif
+                            
                             @endif
                         </td>
                         <td class="table-reference" style="display: none;">{{ $training->id }}</td>
@@ -109,9 +113,15 @@
                         <td>{{ $training->name }}</td>
                         <td>{{ $training->equipement->name }}</td>
                         <td>{{ $training->duration_th }} / {{ $training->duration_pr }}</td>
-                        <td>{{ $training->cost }}</td>
-                        <td>{{ $training->paid }}</td>
-                        <td>{{ $training->refresh }}</td>
+                        <td class="text-center">{{ $training->cost }}</td>
+                        <td class="text-center">
+                            @if ($training->paid)
+                            <i class="ti ti-square-check fs-5 text-success"></i>
+                            @else
+                            <i class="ti ti-square-x fs-5 text-danger"></i>
+                            @endif
+                        </td>
+                        <td class="text-center">{{ $training->refresh }}</td>
                         <td class="table-reference" style="display: none;">{{ $training->id }}</td>
                     </tr>
                     @endforeach

@@ -149,6 +149,9 @@ class User extends Authenticatable
         'validator_id',
         'validate_date',
         'first_login',
+        'stripe_customer_id',
+        'stripe_session_id',
+        'stripe_session_users',
         'lockout_role'
     ];
 

@@ -185,7 +185,7 @@
         <div class="modal-content">
             <div class="modal-header bg-warning">
                 <h5 class="modal-title white" id="editLocationModalLabel-{{ $competency->id }}">
-                    {{ __('other.update') }} {{ __('users.competency_card') }}
+                    {{ __('users.update_competency_card') }}
                 </h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -196,11 +196,11 @@
                     <input type="hidden" name="approved" value="1">
                     <input type="hidden" name="approved_by" value="{{ auth()->id() }}">
                     <div class="mb-3">
-                        <label for="competency_name_{{ $competency->id }}" class="form-label">Competency Name</label>
+                        <label for="competency_name_{{ $competency->id }}" class="form-label">{{ __('users.competency_name') }}</label>
                         <input type="text" id="competency_name_{{ $competency->id }}" name="competency_name" class="form-control" value="{{ $competency->competency_name }}" required>
                     </div>
                     <div class="mb-3">
-                        <label for="training_service_{{ $competency->id }}" class="form-label">Training Service</label>
+                        <label for="training_service_{{ $competency->id }}" class="form-label">{{ __('users.training_service') }}</label>
                         <input type="text" id="training_service_{{ $competency->id }}" name="training_service" class="form-control" value="{{ $competency->training_service }}" required>
                     </div>
                     <div class="mb-3">                        
@@ -227,12 +227,11 @@
                         <div class="form-check">
                             <input class="form-check-input confirmation-checkbox" type="checkbox" id="confirmation_checkbox_{{ $competency->id }}" required>
                             <label class="form-check-label" for="confirmation_checkbox_{{ $competency->id }}">
-                                <span class="text-danger">*</span> Please make sure that the information you are going to submit is correct and without spelling mistakes as you cannot change it later.
-                            </label>
+                            <span class="text-danger">*</span> {{ __('users.confirmation_message') }}</label>
                         </div>
                     </div>
                     
-                    <button type="submit" class="btn btn-success update-button" id="update_button_{{ $competency->id }}" disabled>{{ __('app.approve') }}</button>
+                    <button type="submit" class="btn btn-success update-button" id="update_button_{{ $competency->id }}" disabled>{{ __('other.save') }}</button>
                 </form>
             </div>
         </div>

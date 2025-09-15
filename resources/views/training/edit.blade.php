@@ -73,7 +73,7 @@
                         <div class="col-md-6">
                             <div class="form-floating mb-3">
                                 <input type="number" step="any" class="form-control" id="cost" name="cost" value="{{ old('cost') ? : (isset($training) ? $training->cost : '') }}" placeholder="{{ __('app.cost') }}" />
-                                <label for="cost">{{ __('app.cost') }}</label>
+                                <label for="cost">{{ __('app.credits') }}</label>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -198,7 +198,7 @@
                                 <label class="form-check-label" for="self_assign">{{ __('app.can_be_self_assigned') }}</label>
                             </div>
                         </div>
-                        @if($user->username == 'strainer1')
+                        @if ($user->username == 'strainer1')
                         <div class="col-md-4">
                             <div class="form-check mb-3">
                                 <input type="checkbox" class="form-check-input" id="is_immutable" name="is_immutable" value="1" placeholder="{{ __('app.is_immutable') }}" {{ old('is_immutable') ? 'checked' : (isset($training) && $training->is_immutable ? 'checked' : '') }}>
@@ -206,12 +206,14 @@
                             </div>
                         </div>
                         @endif
+                        @if ($company->is_admin_paid_training)
                         <div class="col-md-4">
                             <div class="form-check mb-3">
-                                <input type="checkbox" class="form-check-input" id="paid" name="paid" value="1" placeholder="{{ __('app.paid_training') }}" {{ old('paid') ? 'checked' : (isset($training) && $training->paid ? 'checked' : '') }}>
+                                <input type="checkbox" class="form-check-input" id="paid" name="paid" value="1" placeholder="{{ __('app.paid_training') }}" {{ old('paid') ? 'checked' : (isset($training) && $training->paid ? 'checked' : (!isset($training) ? 'checked' : '')) }}>
                                 <label class="form-check-label" for="paid">{{ __('app.paid_training') }}</label>
                             </div>
                         </div>
+                        @endif
                         <div class="col-md-4">
                             <div class="form-check mb-3">
                                 <input type="checkbox" class="form-check-input" id="contractor_assign" name="contractor_assign" value="1" placeholder="{{ __('app.can_be_assigned_by_a_contractor') }}" {{ old('contractor_assign') ? 'checked' : (isset($training) && $training->contractor_assign ? 'checked' : '') }}>

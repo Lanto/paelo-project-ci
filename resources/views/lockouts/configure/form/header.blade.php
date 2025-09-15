@@ -103,18 +103,39 @@
         {{-- form input for status --}}
         <div class="col-md-6">
             <div class="form-group mb-3">
-                @if ($lockout->status == 'draft')
-                    <label for="status" class="form-label">{{ __('lockouts.table.status') }}</label>
-                    <select class="form-control" id="status" name="status" required>
+                <label for="status" class="form-label">{{ __('lockouts.table.status') }}</label>
+                <select class="form-control" id="status" name="status" required>
+                    @if ($lockout->status == 'draft')
                         <option value="draft" selected>{{ __('lockouts.status.draft') }}</option>
                         <option value="writed">{{ __('lockouts.status.writed') }}</option>
-                    </select>
-                @endif
+                    @elseif ($lockout->status == 'writed')
+                        <option value="writed" selected>{{ __('lockouts.status.writed') }}</option>
+                        <option value="in_verification">{{ __('lockouts.status.in_verification') }}</option>
+                    @endif
+                </select>
             </div>
         </div>
     </div>
 
-    
+    @if ($lockout->status == 'writed')
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label for="verified_by" class="form-label">{{ __('lockouts.form.label.verified_by') }}</label>
+                    <select name="verified_by" id="verified_by" class="form-control">
+                        <option value="1">Admin</option>
+                        <option value="2">Technicien</option>
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-group mb-3">
+                    <label for="verified_at" class="form-label">{{ __('lockouts.form.label.verified_at') }}</label>
+                    <input type="date" class="form-control" id="verified_at" name="verified_at" value="{{ $lockout->verified_at }}">
+                </div>
+            </div>
+        </div>
+    @endif
     
     <div class="row">
         <div class="col-md-6">

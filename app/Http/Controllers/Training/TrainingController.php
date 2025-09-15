@@ -120,6 +120,8 @@ class TrainingController extends Controller
                 }
             }
         }
+        $companies_paid_training = Company::select('id')->where('is_admin_paid_training', 1)->get();
+        foreach ($companies_paid_training as $company) $company_ids[] = $company->id;
         $trainings = Training::whereIn('company_id', $company_ids)->where('is_archived', $is_archived)->get();
         foreach ($trainings as $i => $training)
         {
