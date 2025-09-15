@@ -178,4 +178,5 @@ return [
     'lockout_permissions' => 'Permissions cadenassage',
     'is_lockout_resp_description' => 'Détermine si cet utilisateur est responsable des procédures de cadenassage',
     'lockout_role_description' => 'Rôle spécifique dans les procédures de cadenassage',
+    'status_distribution_by_department' => 'Répartition des fiches par département',
 ];

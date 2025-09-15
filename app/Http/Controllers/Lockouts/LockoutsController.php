@@ -1065,8 +1065,27 @@ class LockoutsController extends Controller
         
         // Récupérer les informations de la compagnie
         $company = \App\Models\Company::find($companyId);
+        $departments = \App\Models\Department::where('company_id', $companyId)->get();
+
+        $departmentCharts = [];
+        foreach ($departments as $department) {
+
+            $statusData = Lockouts::where('company_id', $companyId)
+                ->where('department_id', $department->id)
+                ->selectRaw('status, COUNT(*) as count')
+                ->groupBy('status')
+                ->get()
+                ->pluck('count', 'status')
+                ->toArray();
+
+            foreach ($statusData as $status => $count) {
+                $departmentCharts[$department->id]['labels'][] = __('lockouts.status.' . $status);
+                $departmentCharts[$department->id]['data'][] = $count;
+                $departmentCharts[$department->id]['colors'][] = $statusColors[$status] ?? '#6c757d';
+            }
+        }
         
-        return view('lockouts.statistics', compact('statistics', 'chartData', 'company'));
+        return view('lockouts.statistics', compact('statistics', 'chartData', 'company', 'departments', 'departmentCharts'));
     }
 
     public function users($locale)
