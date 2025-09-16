@@ -389,6 +389,9 @@ class UserController extends Controller
             $job_status = $job_status_collection;
         }
 
+        // Récupérer les parcours d'emploi de l'utilisateur
+        $jobItineraries = $this->getJobItineraries($id);
+
         return view('management.users.view', $data, compact(
             'user',
             'langues',
@@ -415,7 +418,8 @@ class UserController extends Controller
             'job_training_groups',
             'documents',
             'job_status',
-            'user_presentiel_trainings' // Ajout de la variable à la vue
+            'user_presentiel_trainings', // Ajout de la variable à la vue
+            'jobItineraries' // Ajout des parcours d'emploi
         ));
     }
 
@@ -1342,6 +1346,65 @@ class UserController extends Controller
         }
 
         return redirect()->back()->with('success', __('app.deleted_successfully'));
+    }
+
+    /**
+     * Get job itineraries for a user
+     */
+    public function getJobItineraries($user_id)
+    {
+        // Récupérer tous les parcours d'emploi assignés à l'utilisateur
+        $assignedItineraries = AssignedTraining::with(['training', 'category', 'platform', 'job_training_group'])
+            ->where('user_id', $user_id)
+            ->whereNotNull('job_training_group_id')
+            ->get()
+            ->groupBy('job_training_group_id');
+
+        return [
+            'assigned' => $assignedItineraries
+        ];
+    }
+
+    /**
+     * Calculate progress for a training
+     */
+    public function calculateTrainingProgress($userTrainingId, $platformId)
+    {
+        if ($platformId == 1) {
+            // Plateforme en ligne - utiliser TrackRecord
+            $progress = UserTraining::percentageTasksCheckedBy($userTrainingId, 'trainee');
+            return intval(100 * $progress);
+        } else {
+            // Plateforme présentiel - utiliser les activités
+            $totalActivities = \App\Models\Activity::where('assigned_training_id', $userTrainingId)->count();
+            $completedActivities = \App\Models\Activity::where('assigned_training_id', $userTrainingId)
+                ->where('status', 'Completed')
+                ->count();
+            
+            return $totalActivities > 0 ? intval((100 * $completedActivities) / $totalActivities) : 0;
+        }
+    }
+
+    /**
+     * Remove job itinerary from user
+     */
+    public function removeItinerary(Request $request, $locale, $itinerary_id, $user_id)
+    {
+        try {
+            // Supprimer les formations assignées liées à ce parcours d'emploi
+            AssignedTraining::where('user_id', $user_id)
+                ->where('job_training_group_id', $itinerary_id)
+                ->delete();
+
+            // Supprimer les formations utilisateur liées à ce parcours d'emploi
+            UserTraining::where('user_id', $user_id)
+                ->where('job_training_group_id', $itinerary_id)
+                ->delete();
+
+            return redirect()->back()->with('success', __('app.job_itinerary_removed_successfully'));
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', __('app.error_removing_job_itinerary'));
+        }
     }
 
     public function setPrime(Request $request, $locale, $role, $user_id, $user_training_id)
