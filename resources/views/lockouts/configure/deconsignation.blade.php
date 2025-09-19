@@ -54,7 +54,7 @@
     </div>
 </div>
 
-@if (isset($mode) && $mode == 'configure' && $lockout->status != 'approved')
+@if (isset($mode) && $mode == 'configure' && ($lockout->status != 'approved' && $lockout->status != 'verified'))
     <div class="row py-3">
         <div class="col-12">
         <!-- create form to add notes deconsignation to the lockout-->
