@@ -32,10 +32,12 @@
                             <i class="ti ti-file-dollar fs-4"></i>
                             {{ __("app.buy_credits_by_bank_card") }}
                         </a>
+                        @if (Auth::user()->username == 'strainer1')
                         <a href="#" class="btn btn-warning d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-credits" id="dialog-add-credits">
                             <i class="ti ti-credit-card fs-4"></i>
                             {{ __("app.add_credits") }}
                         </a>
+                        @endif
                         <a href="#" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-request-quote-credits" id="dialog-request-quote-credits">
                             <i class="ti ti-mail-dollar fs-4"></i>
                             {{ __("app.request_quote_for_adding_credits") }}

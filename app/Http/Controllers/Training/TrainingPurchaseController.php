@@ -23,6 +23,7 @@ use Stripe\Exception\ApiConnectionException;
 use Stripe\Exception\ApiErrorException;
 use Stripe\InvoiceItem;
 use Stripe\Invoice;
+use Stripe\Webhook;
 
 class TrainingPurchaseController extends Controller
 {
@@ -181,7 +182,7 @@ class TrainingPurchaseController extends Controller
         $amount_credit = $request->input('amount_credit') ?? 0;
         $amount_dollar = $request->input('amount_dollar') ?? 0;
         $amount_cents = $amount_dollar * 100;
-        $description = __('app.buy_credits') . " $ $amount_dollar";
+        $description = __('app.buy_credits') . " ($amount_credit)";
         $email = $this->user->email ?? $this->user->email2;
 
         Stripe::setApiKey(env('STRIPE_SECRET'));
@@ -208,13 +209,6 @@ class TrainingPurchaseController extends Controller
 
             if ($amount_dollar && $stripe_customer_id)
             {
-                $invoice_item = InvoiceItem::create([
-                    'customer' => $stripe_customer_id,
-                    'amount' => $amount_cents,
-                    'currency' => 'cad',
-                    'description' => $description,
-                ]);
-
                 $invoice = Invoice::create([
                     'customer' => $stripe_customer_id,
                     'auto_advance' => true,
@@ -223,7 +217,20 @@ class TrainingPurchaseController extends Controller
                     'metadata' => ['order_note' => env('APP_URL')]
                 ]);
 
+                $invoice_item = InvoiceItem::create([
+                    'customer' => $stripe_customer_id,
+                    'amount' => $amount_cents,
+                    'currency' => 'cad',
+                    'description' => $description,
+                    'invoice' => $invoice->id
+                ]);
+
                 $final_invoice = $invoice->finalizeInvoice();
+
+                if ($email)
+                {
+                    $invoice->sendInvoice();
+                }
 
                 $company_id = $this->company->id;
                 $user_id = $this->user->id;
@@ -254,17 +261,17 @@ class TrainingPurchaseController extends Controller
         }
         catch (ApiConnectionException $e) 
         {
-            \Log::error('Stripe connection error: '.$e->getMessage());
+            // \Log::error('Stripe connection error: '.$e->getMessage());
             return redirect()->back()->with('error', __('app.api_connection_exception'));
         } 
         catch (ApiErrorException $e) 
         {
-            \Log::error('Stripe API error: '.$e->getMessage());
+            // \Log::error('Stripe API error: '.$e->getMessage());
             return redirect()->back()->with('error', __('app.api_error_exception'));
         } 
         catch (\Exception $e) 
         {
-            \Log::error('Unexpected error: '.$e->getMessage());
+            // \Log::error('Unexpected error: '.$e->getMessage());
             return redirect()->back()->with('error', __('app.other_exception'));
         }
         
@@ -293,7 +300,7 @@ class TrainingPurchaseController extends Controller
         $date = date("Y-m-d");
         $invoice_id = null;
         $invoice_number = $invoice_number;
-        $paid = 0;
+        $paid = 1;
         $invoice_url = Storage::url($file_path);
         $payment_url = null;
 
@@ -476,5 +483,50 @@ class TrainingPurchaseController extends Controller
         {
             $this->not_found();
         }
+    }
+
+    /**
+     * stripe_webhook
+     */
+    public function stripe_webhook(Request $request)
+    {
+        $endpoint_secret = env('STRIPE_WEBHOOK_SECRET');
+
+        $payload = $request->getContent();
+        $sig_header = $request->header('Stripe-Signature');
+        $event = null;
+
+        try 
+        {
+            $event = Webhook::constructEvent($payload, $sig_header, $endpoint_secret);
+        } 
+        catch(\UnexpectedValueException $e) 
+        {
+            return response()->json(['error' => 'Invalid payload'], 400);
+        } 
+        catch(\Stripe\Exception\SignatureVerificationException $e) 
+        {
+            return response()->json(['error' => 'Invalid signature'], 400);
+        }
+
+        switch ($event->type) 
+        {
+            case 'invoice.payment_succeeded':
+                $invoice = $event->data->object;
+                $training_credit_purchase = TrainingCreditPurchase::where('invoice_id', $invoice->id)->first();
+                $training_credit_purchase->paid = 1;
+                $training_credit_purchase->save();
+                break;
+            case 'invoice.payment_failed':
+                $invoice = $event->data->object;
+                $training_credit_purchase = TrainingCreditPurchase::where('invoice_id', $invoice->id)->first();
+                $training_credit_purchase->paid = 0;
+                $training_credit_purchase->save();
+                break;
+            default:
+                break;
+        }
+
+        return response()->json(['status' => 'success']);
     }
 }

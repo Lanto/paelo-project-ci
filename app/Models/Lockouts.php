@@ -170,9 +170,4 @@ class Lockouts extends Model
     {
         return $this->hasMany(Lockouts::class, 'linked_lockout_id');
     }
-
-    public function lockoutNoteVerifications()
-    {
-        return $this->hasMany(LockoutNoteVerification::class, 'lockout_id');
-    }
 }

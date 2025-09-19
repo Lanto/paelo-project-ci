@@ -18,7 +18,8 @@ class TrainingCreditUsage extends Model
         'training_id',
         'trainees',
         'date',
-        'credit'
+        'credit',
+        'queue'
     ];
 
     /**

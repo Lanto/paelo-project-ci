@@ -1133,7 +1133,7 @@ return [
     "request_quote_for_adding_credits_send" => "Quote request to add credits sent",
     "error_sending_quote_request" => "Error sending quote request",
     "training_purchase_quote_subject" => "Quote request to add credits",
-    "purchase_history_or_adding_credits" => "Purchase or credits adding history",
+    "purchase_history_or_adding_credits" => "Purchase or credits adding",
     "number_of_credits_you_wish_to_purchase" => "Number of credits you wish to purchase",
     "amount_of_credit_in_canadian_dollars" => "Credit amount in Canadian dollars",
     "pay" => "Pay",

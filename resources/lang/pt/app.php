@@ -1006,7 +1006,7 @@ return [
     "request_quote_for_adding_credits_send" => "Pedido de orçamento para adicionar créditos enviado",
     "error_sending_quote_request" => "Erro ao enviar o pedido de orçamento",
     "training_purchase_quote_subject" => "Pedido de orçamento para adicionar créditos",
-    "purchase_history_or_adding_credits" => "Histórico de compra ou adição de créditos",
+    "purchase_history_or_adding_credits" => "Compra ou adição de créditos",
     "number_of_credits_you_wish_to_purchase" => "Número de créditos que deseja comprar",
     "amount_of_credit_in_canadian_dollars" => "Montante do crédito em dólares canadenses",
     "pay" => "Pagar",

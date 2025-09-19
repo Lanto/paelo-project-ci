@@ -55,12 +55,6 @@ Route::middleware('auth', 'access')->group(function () {
             Route::post('/configure/items/move/down/{lockout}/{item}', [LockoutsController::class, 'moveDownItems'])->name('lockouts.configure.items.move.down');
 
             Route::delete('/destroy/{lockout}', [LockoutsController::class, 'destroy'])->name('lockouts.destroy');
-
-            Route::get('/statistics', [LockoutsController::class, 'statistics'])->name('lockouts.statistics');
-            Route::get('/users', [LockoutsController::class, 'users'])->name('lockouts.users');
-            Route::get('/users/edit/{user}', [LockoutsController::class, 'usersEdit'])->name('lockouts.users.edit');
-            Route::put('/users/update/{user}', [LockoutsController::class, 'usersUpdate'])->name('lockouts.users.update');
-
         });
 
 
@@ -146,13 +140,6 @@ Route::middleware('auth', 'access')->group(function () {
 
         Route::prefix('/lockout_verifications')->group(function () {
             Route::delete('/destroy/{lockout}/{verification}', [LockoutsController::class, 'destroyVerification'])->name('lockout_verifications.destroy');
-        });
-
-        Route::delete('/delete_approver/{lockout}', [LockoutsController::class, 'deleteApprover'])->name('lockouts.configure.delete_approver');
-
-        Route::prefix('/lockout_note_verifications')->group(function () {
-            Route::delete('/destroy/{lockout}/{note}', [LockoutsController::class, 'destroyNoteVerification'])->name('lockout_note_verifications.destroy');
-            Route::post('/store/{lockout}', [LockoutsController::class, 'storeNoteVerification'])->name('lockout_note_verifications.store');
         });
     });
 });

@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Http\Controllers\Training\UserTrainingController;
+use App\Models\Trainer;
 use App\Models\TrainingCreditUsage;
 use App\Models\User;
 use Illuminate\Console\Command;
@@ -34,7 +35,7 @@ class TrainingPurchaseQueue extends Command
         {
             DB::beginTransaction();
 
-            $training_credit_usages = TrainingCreditUsage::select('id')->where('queue', '>', 0)->get();
+            $training_credit_usages = TrainingCreditUsage::select('*')->where('queue', '>', 0)->get();
             foreach ($training_credit_usages as $training_credit_usage)
             {
                 $request = new Request(['locale' => env('APP_LOCALE', 'en')]);
@@ -42,14 +43,23 @@ class TrainingPurchaseQueue extends Command
                 $training = $training_credit_usage->training;
                 $start_date = $training_credit_usage->date;
                 $end_date = null;
-                $trainer = null;
+                $trainer = Trainer::where('company_id', $training_credit_usage->company_id)->where('lname', $training->platform->type ?? '')->first();
                 $traineeIDs = $userTrainingController->unserialize($training_credit_usage->trainees);
                 $trainees = User::whereIn('id', $traineeIDs)->get();
+                $queue = $training_credit_usage->queue;
                 foreach ($trainees as $user)
                 {
-                    $userTrainingController->store_template($training, $user, $start_date, $end_date, $trainer);
+                    list($user_training, $assigned_training) = $userTrainingController->store_template($training, $user, $start_date, $end_date, $trainer);
+                    if($user_training && $assigned_training)
+                    {
+                        $queue = $queue - 1;
+                    }
+                    else 
+                    {
+                        file_put_contents(storage_path('logs/training-purchase-queue.log'), "KO : " . $user->id . PHP_EOL, FILE_APPEND);
+                    }
                 }
-                $training_credit_usage->queue = 0;
+                $training_credit_usage->queue = $queue;
                 $training_credit_usage->save();
             }
 
