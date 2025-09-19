@@ -1142,7 +1142,6 @@ return [
     'in_progress_training' => 'Formations en cours',
     'not_started_training' => 'Formations non commencées',
     'feature_under_development' => 'Fonctionnalité en cours de développement',
-
     "credit" => "Crédit",
     "credits" => "Crédits",
     "user_who_use_credits" => "Utilisateur qui a utilisé les crédits",
@@ -1191,5 +1190,17 @@ return [
     "no_enough_credit" => "Pas assez de crédit",
     "api_connection_exception" => "Impossible de se connecter à Stripe. Veuillez réessayer plus tard.",
     "api_error_exception" => "Un problème est survenu avec le paiement Stripe.",
-    "other_exception" => "Erreur inattendue.",
+    "other_exception" => "Erreur inattendue.",    
+    // Job Itinerary translations
+    'job_itineraries' => "Parcours d'emploi",
+    'job_itinerary_for' => "Parcours d'emploi pour",
+    'job_itinerary_name' => "Nom du parcours d'emploi",
+    'job_itinerary_description' => "Description du parcours d'emploi",
+    'progression' => "Progression",
+    'not_assigned' => "Non assigné",
+    'delete_itinerary' => "Supprimer le parcours",
+    'confirm_remove_itinerary' => "Cette action ne supprime que l'affichage de l'historique du parcours. Les formations assignées restent intactes. La suppression complète des formations nécessite une suppression manuelle depuis la page des formations de l'utilisateur.",
+    'no_job_itineraries_found' => "Aucun parcours d'emploi trouvé",
+    'job_itinerary_removed_successfully' => "Parcours d'emploi supprimé avec succès",
+    'error_removing_job_itinerary' => "Erreur lors de la suppression du parcours d'emploi",
 ];

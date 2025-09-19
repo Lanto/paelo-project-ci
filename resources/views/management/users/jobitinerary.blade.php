@@ -1,108 +1,103 @@
-<div class="tab-pane fade" id="pills-itinerary" role="tabpanel" aria-labelledby="pills-itinerary-tab" tabindex="0">
+{{-- Job Itinerary Tab Content --}}
+<div class="tab-pane fade" id="pills-itinerary" role="tabpanel" aria-labelledby="pills-itinerary-tab">
     <div class="row">
-        <div class="main-content container-fluid">
-            <section class="section">
-                <div class="card">
-                    <div class="card-body">
-                        <div class="d-md-flex align-items-center justify-content-between">
-                            <div class="mb-4 mb-md-0">
-                                <h4 class="card-title">
-                                    <iconify-icon icon="solar:book-bookmark-minimalistic-outline"></iconify-icon>
-                                    {{ __("app.job_itineraries") }}
-                                </h4>
-                            </div>
-
-                        </div>
-                        <div class="{{ $setting->table_div_class }}">
-                            <table class="{{ $setting->table_class }}">
-                                <thead class="{{ $setting->table_thead_class }}">
-                                    <tr>
-                                        <th>{{ __("app.job_itineraries") }}</th>
-                                        <th>{{ __("app.description") }}</th>
-                                        <th>{{ __("app.category") }}</th>
-                                        <th>{{ __("app.training_name") }}</th>
-                                        <th>{{ __("app.platform_name") }}</th>
-                                        <th>{{ __("app.status") }}</th>
-                                        <th>{{ __("app.trainee_progress") }}</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="{{ $setting->table_tbody_class }}">
-                                    @foreach ($job_training_groups as $job_training_group)
+        <div class="col-12">
+            <h3>{{ __('app.job_itinerary_for') }}: {{ $user->fname }} {{ $user->lname }}</h3>
+            
+            @if($jobItineraries['assigned']->count() > 0)
+                <div class="table-responsive">
+                    <table class="table table-bordered">
+                        <thead>
+                            <tr>
+                                <th>{{ __('app.job_itinerary_name') }}</th>
+                                <th>{{ __('app.job_itinerary_description') }}</th>
+                                <th>{{ __('app.category') }}</th>
+                                <th>{{ __('app.training_name') }}</th>
+                                <th>{{ __('app.platform') }}</th>
+                                <th>{{ __('app.status') }}</th>
+                                <th>{{ __('app.progression') }}</th>
+                                <th>{{ __('app.actions') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @php
+                                $prevJob = null;
+                                $itineraries = [];
+                            @endphp
+                            
+                            {{-- Parcours assignés --}}
+                            @foreach($jobItineraries['assigned'] as $jobGroupId => $trainings)
+                                @php
+                                    $jobGroup = $trainings->first()->job_training_group;
+                                    $itineraries[] = $jobGroupId;
+                                @endphp
+                                
+                                @foreach($trainings as $training)
                                     @php
-                                    // Filtrer les formations par catégorie et plateforme
-                                    $validTrainings = $job_training_group->trainings->filter(function ($training) {
-                                    return $training->platform_id == 1;
-                                    });
+                                        $newJob = ($prevJob !== $jobGroup->name);
+                                        $prevJob = $jobGroup->name;
+                                        
+                                        // Calculer la progression
+                                        $progress = 0;
+                                        if ($training->platform_id == 1) {
+                                            // Plateforme en ligne
+                                            $progress = \App\Models\UserTraining::percentageTasksCheckedBy($training->user_training_id, 'trainee');
+                                            $progress = intval(100 * $progress);
+                                        } else {
+                                            // Plateforme présentiel
+                                            $totalActivities = \App\Models\Activity::where('assigned_training_id', $training->id)->count();
+                                            $completedActivities = \App\Models\Activity::where('assigned_training_id', $training->id)
+                                                ->where('status', 'Completed')
+                                                ->count();
+                                            $progress = $totalActivities > 0 ? intval((100 * $completedActivities) / $totalActivities) : 0;
+                                        }
+                                        
+                                        // Déterminer la couleur de fond selon le statut
+                                        $bgColor = '';
+                                        if ($training->status === 'Completed') {
+                                            $bgColor = 'background-color: rgb(66, 245, 102)';
+                                        } elseif (($training->status === 'In Progress') && $progress > 0) {
+                                            $bgColor = 'background-color: rgb(230, 245, 66)';
+                                        } else {
+                                            $bgColor = 'background-color: rgb(245, 87, 66)';
+                                        }
                                     @endphp
-
-                                    <tr>
-                                        <td>{{ $job_training_group->name }}</td>
-                                        <td>{{ $job_training_group->description }}</td>
+                                    
+                                    <tr style="{{ $bgColor }}">
+                                        <td>{{ $jobGroup->name }}</td>
+                                        <td>{{ $jobGroup->description }}</td>
+                                        <td>{{ $training->category->name ?? '' }}</td>
+                                        <td>{{ $training->training->name ?? '' }}</td>
+                                        <td>{{ $training->type ?? '' }}</td>
+                                        <td>{{ $training->status ?? '' }}</td>
                                         <td>
-                                            @foreach ($categories as $category)
-                                            @php
-                                            $categoryTrainings = $validTrainings->filter(function ($training) use ($category) {
-                                            return $training->category_id == $category->id;
-                                            });
-                                            @endphp
-
-                                            @if ($categoryTrainings->isNotEmpty())
-                                            <p><b>{{ __('menus.' . $category->code) }}</b></p>
-
+                                            <label for="progress-{{ $training->id }}">{{ $progress }}%</label><br>
+                                            <progress id="progress-{{ $training->id }}" value="{{ $progress }}" max="100">{{ $progress }}</progress>
+                                        </td>
+                                        <td>
+                                            @if($newJob)
+                                                <form method="POST" action="{{ route('users.remove-itinerary', ['locale' => app()->getLocale(), 'itinerary_id' => $jobGroupId, 'user_id' => $user->id]) }}" 
+                                                      onsubmit="return confirm('{{ __('app.confirm_remove_itinerary') }}')" style="display: inline;">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-danger btn-sm" name="{{ $jobGroup->name }}">
+                                                        {{ __('app.delete_itinerary') }}
+                                                    </button>
+                                                </form>
                                             @endif
-                                            @endforeach
-                                        </td>
-                                        <td>
-                                            <ul>
-                                                @foreach ($validTrainings as $training)
-                                                <li>
-                                                    <i class="ti ti-box fs-4 me-2"></i>
-                                                    {{ $training->prefix }} {{ ' Rev.' . $training->rev }} {{ $training->name }}
-                                                </li>
-                                                @endforeach
-                                            </ul>
-                                        </td>
-                                        <td>
-                                            {{-- Exemple pour le nom de la plateforme --}}
-                                            @foreach ($validTrainings->unique('platform_id') as $training)
-                                            {{ $training->platform->type }}
-                                            @endforeach
-                                        </td>
-                                        <td>
-                                            {{-- Exemple de statut (à ajuster selon ton modèle) --}}
-                                            {{ $job_training_group->status ?? __('app.not_available') }}
-                                        </td>
-                                        <td class="table-actions">
-                                            0%
-                                            <div class="progress">
-                                                <div class="progress-bar" role="progressbar" style="width: 0%;" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
-                                            </div>
                                         </td>
                                     </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
+                                @endforeach
+                            @endforeach
+                            
+                        </tbody>
+                    </table>
                 </div>
-            </section>
+            @else
+                <div class="alert alert-info">
+                    {{ __('app.no_job_itineraries_found') }}
+                </div>
+            @endif
         </div>
     </div>
 </div>
-
-<script>
-    $(document).ready(function() {
-        let table = new DataTable('#default_order');
-
-        table.columns().every(function() {
-            var column = this;
-
-            // Gestion de la recherche dans les colonnes
-            $('input, select', this.header()).on('keyup change clear', function() {
-                if (column.search() !== this.value) {
-                    column.search(this.value).draw();
-                }
-            });
-        });
-    });
-</script>
