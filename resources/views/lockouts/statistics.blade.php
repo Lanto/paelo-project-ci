@@ -243,58 +243,6 @@
                         </div>
                     </div>
                 </div>
-                <div class="row mb-4">
-                    <div class="col-12">
-                        <div class="card">
-                            <div class="card-header">
-                                <h5 class="card-title mb-0">
-                                    <iconify-icon icon="material-symbols-light:pie-chart-outline"></iconify-icon>
-                                    {{ __('lockouts.status_distribution_by_department') }}
-                                </h5>
-                            </div>
-                            <div class="card-body">
-                                <div class="row">
-                                    @foreach($departments as $department)
-                                        <div class="col-lg-3 mb-4">
-                                            <div class="card h-100">
-                                                <div class="card-header py-2">
-                                                    <h6 class="mb-0">
-                                                        <iconify-icon icon="mdi:office-building"></iconify-icon>
-                                                        {{ $department->name }} ({{ \App\Models\Lockouts::where('department_id', $department->id)->where('company_id', $company->id)->count() }} fiches)
-                                                    </h6>
-                                                </div>
-                                                <div class="card-body">
-                                                    <div class="chart-container" style="position: relative; height: 200px; width: 100%;">
-                                                        <canvas id="statusPieChartByDepartment_{{ $department->id }}"></canvas>
-                                                    </div>
-                                                    <div class="chart-legend mt-3">
-                                                        @php
-                                                            $deptChart = $departmentCharts[$department->id] ?? ['labels'=>[], 'data'=>[], 'colors'=>[]];
-                                                        @endphp
-                                                        @if(count($deptChart['labels']) > 0)
-                                                            @foreach($deptChart['labels'] as $index => $label)
-                                                                <div class="d-flex align-items-center mb-2">
-                                                                    <div class="legend-color" style="width: 20px; height: 20px; background-color: {{ $deptChart['colors'][$index] ?? '#ccc' }}; border-radius: 3px; margin-right: 10px;"></div>
-                                                                    <span class="legend-label">{{ $label }}</span>
-                                                                    <span class="legend-count ms-auto fw-bold">{{ $deptChart['data'][$index] }}</span>
-                                                                </div>
-                                                            @endforeach
-                                                        @else
-                                                            <div class="text-muted text-center">
-                                                                <iconify-icon icon="material-symbols-light:info-outline"></iconify-icon>
-                                                                <p class="mb-0">Aucune donnée disponible</p>
-                                                            </div>
-                                                        @endif
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
             </div>
         </div>
     </section>
@@ -302,52 +250,6 @@
 
 <!-- Chart.js CDN -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-<script>
-document.addEventListener('DOMContentLoaded', function() {
-    // Configuration des charts par département
-    const departmentChartsData = @json($departmentCharts);
-    const departments = @json($departments);
-    
-    // Créer les charts de manière optimisée avec délai pour éviter les conflits de rendu
-    departments.forEach(function(department, index) {
-        setTimeout(function() {
-            const ctx = document.getElementById('statusPieChartByDepartment_' + department.id);
-            if (!ctx) return;
-            
-            const chartData = departmentChartsData[department.id];
-            if (!chartData || !chartData.labels || chartData.labels.length === 0) {
-                return;
-            }
-            
-            new Chart(ctx, {
-                type: 'pie',
-                data: {
-                    labels: chartData.labels,
-                    datasets: [{
-                        data: chartData.data,
-                        backgroundColor: chartData.colors,
-                        borderColor: '#fff',
-                        borderWidth: 2,
-                        hoverOffset: 4
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false }
-                    },
-                    animation: {
-                        duration: 800,
-                        easing: 'easeInOutQuart'
-                    }
-                }
-            });
-        }, index * 100); // Délai de 100ms entre chaque chart
-    });
-});
-</script>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {

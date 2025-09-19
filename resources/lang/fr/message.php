@@ -66,7 +66,7 @@ return [
     "order_updated" => "Ordre mis à jour",
     "please_select_a_date_range_up_to_3_months" => "Veuillez sélectionner une période allant jusqu'à 3 mois.",
     "please_select_level2_or_level3_user" => "Veuillez sélectionner un utilisateur de niveau 2 ou envoyer la demande directement à un utilisateur de niveau 3.",
-    "please_select_training_or_description" => "Veuillez sélectionner une ou plusieurs formation(s) ou décrire les exigences en matière de formation.",
+    "please_select_training_or_description" => "Veuillez sélectionner une ou plusieurs formations ou décrire les exigences en matière de formation.",
     "report_has_been_queued_for_generation" => "Le rapport a été mis en file d'attente pour être généré et sera envoyé à votre adresse électronique dès qu'il sera prêt.",
     "requires_theory_or_practice" => "Vous devez au moins choisir « oui » dans la formation théorique ou dans la formation pratique.",
     "selecting_module_affect_source" => "Veuillez noter qu'en sélectionnant un module existant, vous le copiez. Cela signifie que toute modification apportée à ce module n'affectera pas le module source.",

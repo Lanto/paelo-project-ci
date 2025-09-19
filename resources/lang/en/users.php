@@ -1,7 +1,7 @@
 <?php
 
 return [
-    "administrator" => "Administrateur",
+    "Administrator" => "Administrator",
     "company" => "Company",
     "date_of_issue" => "Date of Issue",
     "validity_in_years" => "Validity in years",
@@ -265,7 +265,7 @@ return [
     "stripe_customer_id" => "Stripe Customer ID",
     "sub_department" => "Sub-department",
     "subdepartment_id" => "Sub-department",
-    "super_trainer" => "Super Trainer",
+    "super_Trainer" => "Super Trainer",
     "supervisor" => "Supervisor",
     "team" => "Team",
     "team_id" => "Team",
@@ -396,6 +396,7 @@ return [
     "name_section"   => "Section Name",
     "create_section" => "Create a Section",
     "update_section" => "Update the Section",
+    "sectionservice" => "Services Section",
 
     // Team
     "name_team"   => "Team Name",

@@ -4,6 +4,7 @@ return [
     'create_device' => 'Crear dispositivo',
     'device_management' => 'Gestión de dispositivos',
     'edit_device' => 'Editar dispositivo',
+     'items' => 'dispositivos',
     'form' => [
         'label' => [
             'choose_energy' => 'Elegir energía',

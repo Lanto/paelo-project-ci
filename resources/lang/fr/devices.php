@@ -3,6 +3,7 @@
 return [
     'create_device' => 'Créer un dispositif',
     'device_management' => 'Gestion des dispositifs',
+    'items' => 'dispositifs',
     'edit_device' => ' Modifier le dispositif',
     'form' => [
         'label' => [

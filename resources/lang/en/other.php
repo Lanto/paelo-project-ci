@@ -69,4 +69,5 @@ return [
     'voici_vos_informations' => 'Here is your login information',
     'votre_compte_a_ete_cree_avec_succes' => 'Your account has been successfully created',
     'watch_video' => 'Watch Video',
+    "cancel" => "cancel",
 ];

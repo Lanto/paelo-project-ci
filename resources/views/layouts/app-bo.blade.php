@@ -120,10 +120,7 @@
     <script src="{{ url('assets/libs/apexcharts/dist/apexcharts.min.js') }}"></script>
     <!-- <script src="{{ url('assets/js/dashboards/dashboard.js') }}"></script> -->
 
-    <!-- Datatable -->
-    <script src="{{ url('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
-    <script src="{{ url('assets/js/datatable/datatable-basic.init.js') }}"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+
 
     <!-- Other -->
     <script src="{{ url('assets/js/vendor.min.js') }}"></script>
@@ -240,6 +237,41 @@
     <script>$(function(){task_video_reminder('{{ $company->task_video_reminder }}', '{{ __("admin.are_you_still_watching_this_video") }}')});</script>
 
     @include('lib.confirm-modal-dialog')
+
+    @php
+$datatableTranslations = [
+    'decimal' => __('datatables.decimal'),
+    'emptyTable' => __('datatables.emptyTable'),
+    'info' => __('datatables.info'),
+    'infoEmpty' => __('datatables.infoEmpty'),
+    'infoFiltered' => __('datatables.infoFiltered'),
+    'lengthMenu' => __('datatables.lengthMenu'),
+    'loadingRecords' => __('datatables.loadingRecords'),
+    'processing' => __('datatables.processing'),
+    'search' => __('datatables.search'),
+    'zeroRecords' => __('datatables.zeroRecords'),
+    'paginate' => [
+        'first' => __('datatables.paginate.first'),
+        'last' => __('datatables.paginate.last'),
+        'next' => __('datatables.paginate.next'),
+        'previous' => __('datatables.paginate.previous')
+    ],
+    'aria' => [
+        'sortAscending' => __('datatables.aria.sortAscending'),
+        'sortDescending' => __('datatables.aria.sortDescending')
+    ]
+];
+@endphp
+    <!-- Datatable -->
+     <script>
+    window.datatablesTranslations = @json($datatableTranslations);
+    
+</script>
+    <script src="{{ url('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
+    <script src="{{ url('assets/js/datatable/datatable-basic.init.js') }}"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+
+
 </body>
 
 </html>

@@ -53,10 +53,10 @@
                         <label class="form-label">&nbsp;</label>
                         <div>
                             <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-search"></i> Filtrer
+                                <i class="fas fa-search"></i> {{ __('app.filter') }}
                             </button>
                             <a href="{{ route('admin.logs.index', $locale) }}" class="btn btn-secondary">
-                                <i class="fas fa-times"></i> Réinitialiser
+                                <i class="fas fa-times"></i> {{ __('app.reset') }}
                             </a>
                         </div>
                     </div>
@@ -70,9 +70,9 @@
                         <tr>
                             <th>ID</th>
                             <th>Date/Heure</th>
-                            <th>Utilisateur</th>
-                            <th>Type d'activité</th>
-                            <th>Commentaire</th>
+                            <th>{{ __('users.user') }}</th>
+                            <th>{{ __('users.activity') }}</th>
+                            <th>{{ __('app.comments') }}</th>
                         </tr>
                     </thead>
                     <tbody>

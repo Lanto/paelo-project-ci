@@ -1116,6 +1116,7 @@ return [
     'not_started_training' => 'Not started Trainings',
     'feature_under_development' => 'Feature under development',
     'training_assignment_note' => 'Please note that any training to be assigned from this page is scheduled to be assigned from 8:00 PM.',
+
     "credit" => "Credit",
     "credits" => "Credits",
     "user_who_use_credits" => "User who used the credits",
@@ -1164,18 +1165,5 @@ return [
     "no_enough_credit" => "Not enough credit",
     "api_connection_exception" => "Unable to connect to Stripe. Please try again later.",
     "api_error_exception" => "A problem occurred with the Stripe payment.",
-    "other_exception" => "Unexpected error.",    
-    // Job Itinerary translations
-    'job_itineraries' => "Job Itineraries",
-    'job_itinerary_for' => "Job Itinerary for",
-    'job_itinerary_name' => "Job Itinerary Name",
-    'job_itinerary_description' => "Job Itinerary Description",
-    'progression' => "Progression",
-    'not_assigned' => "Not Assigned",
-    'delete_itinerary' => "Delete Itinerary",
-    'confirm_remove_itinerary' => "This action only clears the itinerary history display. The assigned trainings remain intact. Complete deletion of the trainings requires manual removal from the user's training page.",
-    'no_job_itineraries_found' => "No job itineraries found",
-    'job_itinerary_removed_successfully' => "Job itinerary removed successfully",
-    'error_removing_job_itinerary' => "Error removing job itinerary",
-
+    "other_exception" => "Unexpected error.",
 ];

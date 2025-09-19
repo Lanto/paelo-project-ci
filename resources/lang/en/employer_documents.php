@@ -75,4 +75,5 @@ return [
     'validity_help' => 'Validity date must be after the document date',
     'validity_required' => 'Validity date is required.',
     'waiting_approval' => 'Waiting for Approval',
+    'no_documents' => 'No results found',
 ];

@@ -78,6 +78,14 @@ $randomBackground = session('background_image');
         cursor: pointer;
         transition: transform 0.3s, box-shadow 0.3s;
     }
+    .cardid {
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        margin-bottom: 20px;
+        width: 100%;
+       
+       
+    }
 
     .card:hover {
         transform: scale(1.05);
@@ -219,7 +227,7 @@ $randomBackground = session('background_image');
         <div class="col-lg-5">
             <div class="row">
                 <div class="col-md-12">
-                    <div class="card logo-img" style="cursor: unset">
+                    <div class="cardid logo-img" style="cursor: unset">
                         <div class="card-body">
                             <div class="brand-logo d-flex justify-content-center text-center"><br><br><br>
 

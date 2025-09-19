@@ -27,7 +27,7 @@ return [
     'document' => 'Document',
     'document_date' => 'Date',
     'document_details' => 'Détails du document de l\'employeur',
-    'document_list' => 'Liste des documents généreaux approuvés',
+    'document_list' => 'Liste des documents généraux approuvés',
     'document_name' => 'Document',
     'document_required' => 'Un document est nécessaire.',
     'edit' => 'Modifier',
@@ -75,4 +75,5 @@ return [
     'validity_help' => 'La date de validité doit être postérieure à la date du document',
     'validity_required' => 'La date de validité est requise.',
     'waiting_approval' => 'En attente d\'approbation',
+    'no_documents' => 'Aucun document trouvé',
 ];

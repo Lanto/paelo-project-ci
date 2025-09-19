@@ -4,6 +4,7 @@ return [
     'create_device' => 'Create Device',
     'device_management' => 'Device Management',
     'edit_device' => 'Edit Device',
+     'items' => 'devis',
     'form' => [
         'label' => [
             'choose_energy' => 'Choose Energy',

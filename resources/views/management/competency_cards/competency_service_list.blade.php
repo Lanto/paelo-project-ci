@@ -107,9 +107,9 @@
                         @foreach($otherServices as $service)
                         <tr>
                             <td>{{ $service->id }}</td>
-                            <td>{{ $service->company->name }}</td>
+                            <td>{{ $service->company?->name ?? 'No Company' }}</td>
                             <td>{{ $service->name }}</td>
-                            <td>{{ $service->competencies->name }}</td>
+                            <td>{{ $service->competencies?->name ?? 'No Competency' }}</td>
                         </tr>
                         @endforeach
                     </tbody>

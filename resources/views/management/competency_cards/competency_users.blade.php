@@ -48,7 +48,7 @@
                             <div class="form-group">
                                 <label for="service_id" class="form-label">{{ __('users.service') }}</label>
                                 <select id="service_id" class="form-control" name="service_id" required>
-                                    <option value="">{{ __('users.section') }} {{ __('users.service') }} </option>
+                                    <option value="">{{ __('users.sectionservice') }}</option>
                                             @foreach($services as $service)
                                     <option value="{{ $service->id }}">{{ $service->name }}</option>
                                     @endforeach
