@@ -26,7 +26,7 @@ class VideoLibraryController extends Controller
 
         $category = Category::findOrFail($category_id);
         $departments = Department::where('company_id', $this->company->id)->get();
-        $jobs = Work::all();
+        $jobs = Work::where('company_id', $this->company->id)->get();
 
         // Récupère les formations utilisateur associées à la catégorie
         $userTrainings = UserTraining::where('user_id', $this->user->id)
@@ -107,7 +107,7 @@ class VideoLibraryController extends Controller
     public function create($locale, $category_id)
     {
         $departments = Department::where('company_id', $this->company->id)->get();
-        $jobs = Work::all();
+        $jobs = Work::where('company_id', $this->company->id)->get();
         $category = Category::findOrFail($category_id);
 
         // Calculer la prochaine valeur d'ordre disponible
@@ -123,7 +123,7 @@ class VideoLibraryController extends Controller
         ->get();
         $video = $libraryVideos->pluck('id');
         $departments = Department::where('company_id', $this->company->id)->get();
-        $works = Work::all();
+        $works = Work::where('company_id', $this->company->id)->get();
         $category = Category::findOrFail($category_id);
 
         return view('libraryvideo.liste', compact('departments', 'works', 'category', 'libraryVideos', 'video'));

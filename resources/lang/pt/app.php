@@ -272,6 +272,7 @@ return [
     'departments' => 'Departamentos',
     'description' => 'Descrição',
     'details' => 'Detalhes',
+    'no_details' => 'No Detalhes',
     'disable' => 'Desativar',
     'disable_selected_users' => 'Desativar utilizadores selecionados',
     'disable_training' => 'Desativar formação',
@@ -1039,4 +1040,5 @@ return [
     "api_connection_exception" => "Não foi possível conectar ao Stripe. Por favor, tente novamente mais tarde.",
     "api_error_exception" => "Ocorreu um problema com o pagamento no Stripe.",
     "other_exception" => "Erro inesperado.",
+    "trainee_list" => "Lista de aprendizes",
 ];

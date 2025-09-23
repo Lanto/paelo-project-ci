@@ -10,7 +10,7 @@
                         <table class="table table-hover">
                             <thead>
                             <tr>
-                                <th>{{ __('app.last_name') }}</th>
+                                <th>{{ __('app.trainee_list') }}</th>
                                 @if($isSupervisor || $isInstructor)
                                     <th>{{ __('app.progress') }}</th>
                                     <th>{{ __('app.attestations') }}</th>
@@ -23,7 +23,7 @@
                             <tbody>
                             @forelse($trainees as $trainee)
                                 <tr>
-                                    <td>{{ $trainee->lname }} {{ $trainee->fname }}</td>
+                                    <td>{{ $trainee->fname }} {{ $trainee->lname }} </td>
                                     
                                 @if($isSupervisor || $isInstructor)
                                     <td>

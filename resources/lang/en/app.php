@@ -75,6 +75,7 @@ return [
     "form" => "Form",
     "personal_survey" => "Personal Survey",
     "details" => "Details",
+    "no_details" => "No Details",
     "signer" => "Sign",
     "equipement" => "Equipment",
     "drag_drop_file_here" => "Drag & drop file here...",
@@ -1166,4 +1167,5 @@ return [
     "api_connection_exception" => "Unable to connect to Stripe. Please try again later.",
     "api_error_exception" => "A problem occurred with the Stripe payment.",
     "other_exception" => "Unexpected error.",
+    "trainee_list" => "Trainee List",
 ];
