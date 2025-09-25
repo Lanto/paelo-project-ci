@@ -399,7 +399,7 @@ $randomBackground = session('background_image');
                             <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
                         </a>
                         @else
-                        <a href="{{ url(app()->getLocale() . '/users/dashboard/' . $category->id) }}" class="hover-img d-block overflow-hidden">
+                        <a href="{{ route('content.qr-codes', [$locale]) }}" class="hover-img d-block overflow-hidden">
                             <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
                         </a>
                         @endif
@@ -456,7 +456,7 @@ $randomBackground = session('background_image');
                             </div>
                         </a>
                         @else
-                        <a href="{{ url(app()->getLocale() . '/users/dashboard/' . $category->id) }}" class="hover-img d-block overflow-hidden">
+                        <a href="{{ route('content.qr-codes', [$locale]) }}" class="hover-img d-block overflow-hidden">
                             <div class="d-flex align-items-center justify-content-between">
                                 <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
                                 <!--  
