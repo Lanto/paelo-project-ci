@@ -30,9 +30,11 @@ use App\Models\LiveReading;
 use App\Models\User;
 use App\Models\Groups;
 use App\Models\TrainingLog;
+use App\Models\TrainingModule;
 use App\Models\TrainingSigner;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use PhpParser\Node\Expr\Cast\Double;
 
@@ -110,18 +112,23 @@ class TrainingController extends Controller
         $company_ids = [$this->company->id];
         if ($group_company_id)
         {
-            $companies = Company::where('group_company_id', $group_company_id)->get();
+            $groups_companies = Company::where('group_company_id', $group_company_id)->orderBy('name', 'asc')->get();
             $company_ids = [];
-            foreach ($companies as $company)
+            foreach ($groups_companies as $company)
             {
                 if ($company->id != $this->company->id)
                 {
                     $company_ids[$company->id] = $company->id;
                 }
             }
+            $data['groups_companies'] = $groups_companies;
         }
-        $companies_paid_training = Company::select('id')->where('is_admin_paid_training', 1)->get();
-        foreach ($companies_paid_training as $company) $company_ids[] = $company->id;
+
+        if (!$group_company_id)
+        {
+            $companies_paid_training = Company::select('id')->where('is_admin_paid_training', 1)->get();
+            foreach ($companies_paid_training as $company) $company_ids[] = $company->id;
+        }
         $trainings = Training::whereIn('company_id', $company_ids)->where('is_archived', $is_archived)->get();
         foreach ($trainings as $i => $training)
         {
@@ -407,11 +414,13 @@ class TrainingController extends Controller
 
             if ($training->image) 
             {
-                Storage::delete('public/' . $training->image);
+                $image = @unserialize($training->image);
+                $this->delete_paths($image);
             }
             if ($training->documents) 
             {
-                Storage::delete('public/' . $training->documents);
+                $documents = @unserialize($training->documents);
+                $this->delete_paths($documents);
             }
 
             foreach ($training->modules as $module)
@@ -420,6 +429,17 @@ class TrainingController extends Controller
                 
                 foreach ($module->tasks as $task)
                 {
+                    foreach ($task->answers as $answer)
+                    {
+                        $this->delete_paths($answer->filepath);
+                        $answer->delete();
+                    }
+                    $data_path = $task->data_path;
+                    if ($task->data_type != 'url')
+                    {
+                        $data_path = @unserialize($task->data_path);
+                    }
+                    $this->delete_paths($data_path);
                     $task->delete();
                 }
                 $module->delete();
@@ -1021,6 +1041,78 @@ class TrainingController extends Controller
         return $track_record;
     }
 
+    /**
+     * duplicate
+     */
+    public function duplicate(Request $request)
+    {
+        $data = array();
+
+        $training_id = $request->input('training_id');
+        $destination_company_id = $request->input('destination_company_id');
+        $training = Training::find($training_id);
+        if ($training)
+        {
+            DB::beginTransaction();
+            try 
+            {
+                $image = $this->unserialize($training->image);
+                $new_image = [];
+                foreach ($image as $key => $val)
+                {
+                    $new_val = $this->duplicate_paths($val, $destination_company_id);
+                    $new_image[$key] = $new_val;
+                }
+                $new_training = $training->replicate();
+                $new_training->company_id = $destination_company_id;
+                $new_training->image = $this->get_duplicated_path($training->image, $destination_company_id);
+                $new_training->documents = $this->get_duplicated_path($training->documents, $destination_company_id);
+                $new_training->save();
+
+                foreach ($training->modules as $module)
+                {
+                    $new_module = $module->replicate();
+                    $new_module->company_id = $destination_company_id;
+                    $new_module->save();
+
+                    $training_module = new TrainingModule();
+                    $training_module->training_id = $new_training->id;
+                    $training_module->module_id = $new_module->id;
+                    $training_module->order = $module->order;
+                    $training_module->save();
+
+                    foreach ($module->tasks as $task)
+                    {
+                        $new_task = $task->replicate();
+                        $new_task->module_id = $new_module->id;
+                        if ($new_task->data_type != 'url')
+                        {
+                            $new_task->data_path = $this->get_duplicated_path($task->data_path, $destination_company_id);
+                        }
+                        $new_task->documents = $this->get_duplicated_path($task->documents, $destination_company_id);
+                        $new_task->save();
+                        
+                        foreach ($task->answers as $answer)
+                        {
+                            $new_answer = $answer->replicate();
+                            $new_answer->task_id = $new_task->id;
+                            $new_answer->filepath = $this->duplicate_paths($task->filepath, $destination_company_id);
+                            $new_answer->save();
+                        }
+                    }
+                }
+                DB::commit();
+            } 
+            catch (\Exception $e) 
+            {
+                DB::rollBack();
+                return redirect()->back()->with('error_stay', __('message.error_registered'));
+            }
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        }
+        
+        $this->not_found();
+    }
 
     public function import(): View{
         return view('training.import');
@@ -1416,5 +1508,4 @@ class TrainingController extends Controller
                 
         return $named;
     }
-
 }

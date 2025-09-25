@@ -29,6 +29,7 @@ use App\Http\Controllers\Training\TrainingDemandLevelController;
 use App\Http\Controllers\Training\TrainingGroupController;
 use App\Http\Controllers\Training\TrainingPurchaseController;
 use App\Http\Controllers\Training\TrainingReportController;
+use App\Http\Controllers\Training\TrainingStatisticController;
 use App\Http\Controllers\Training\TrainingSubReportController;
 use App\Http\Controllers\Training\UserFormController;
 use App\Http\Controllers\Training\UserGroupController;
@@ -360,7 +361,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.destroy');
         Route::post('/select', [TrainingController::class, 'module_select'])
             ->name('training.module.select');
-        Route::post('/duplicate', [TrainingController::class, 'module_duplicate'])
+        Route::post('/duplicate-module', [TrainingController::class, 'module_duplicate'])
             ->name('training.module.duplicate');
         Route::delete('/delete_file/{filename}', [TrainingController::class, 'delete_file'])
             ->name('training.file.delete');
@@ -384,6 +385,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.import-handle');
         Route::put('/{id}', [TrainingController::class, 'update'])
             ->name('training.update');
+        Route::post('/duplicate', [TrainingController::class, 'duplicate'])
+            ->name('training.duplicate');
     });
 
     Route::prefix('form')->group(function ()
@@ -808,5 +811,11 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-purchase.select-trainees');
         Route::post('/select-trainees', [TrainingPurchaseController::class, 'store_trainees'])
             ->name('training-purchase.select-trainees.store');
+    });
+
+    Route::prefix('statistics')->group(function ()
+    {
+        Route::get('/trainings', [TrainingStatisticController::class, 'index'])
+            ->name('statistic-training.index');
     });
 });
