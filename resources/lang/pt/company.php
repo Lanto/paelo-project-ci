@@ -11,4 +11,8 @@ return [
     'update_company' => 'Actualizar Empresa',
     'update_group' => 'Actualizar Grupo',
     'detail_company' => 'Detalhes da empresa',
+    'parent_company' => 'Empresa-mãe',
+    'confirmation_duplication' => 'Confirmação de duplicação',
+    'destination_company' => 'Empresa de destino',
+    'source_company' => 'Empresa de origem',
 ];

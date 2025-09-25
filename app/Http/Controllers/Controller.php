@@ -448,4 +448,96 @@ abstract class Controller
         }
         return $path_company;
     }
+
+    /**
+     * duplicate_paths
+     */
+    protected function duplicate_paths($source, $destination_company_id, $disk = '')
+    {
+        $path_type = $this->path_type($source, $disk);
+        $suffix = 'C' . $destination_company_id;
+
+        if ($path_type == 'file')
+        {
+            $pathinfo = pathinfo($source);
+            $basename = $pathinfo['basename'];
+            $filename = $pathinfo['filename'] . $suffix;
+            $extension = $pathinfo['extension'];
+            $target_basename = $filename . ($extension ? '.' . $extension : '');
+            $target = str_replace($basename, $target_basename, $source);
+
+            Storage::copy($source, $target);
+
+            return $target;
+        }
+        else if ($path_type == 'dir')
+        {
+            $source = rtrim($source, '/');
+            $target = $source . $suffix;
+
+            $allFiles = Storage::disk($disk)->allFiles($source);
+            $allDirs  = Storage::disk($disk)->allDirectories($source);
+
+            foreach ($allDirs as $dir) 
+            {
+                $newDir = str_replace($source, $target, $dir);
+                Storage::disk($disk)->makeDirectory($newDir);
+            }
+
+            foreach ($allFiles as $file)
+            {
+                $newFile = str_replace($source, $target, $file);
+                Storage::disk($disk)->copy($file, $newFile);
+            }
+
+            $target = $target . '/';
+            
+            return $target;
+        }
+        
+        return false;
+    }
+
+    /**
+     * source
+     */
+    protected function path_type($path, $disk)
+    {
+        if (!$path)
+        {
+            return false;
+        }
+
+        $storage = Storage::disk($disk);
+
+        if (!$storage->exists($path)) 
+        {
+            return false;
+        }
+
+        try 
+        {
+            $storage->size($path);
+            return 'file';
+        } 
+        catch (\Exception $e) 
+        {
+            return 'dir';
+        }
+    }
+
+    /**
+     * duplicate_path
+     */
+    protected function get_duplicated_path($path, $destination_company_id)
+    {
+        $path = $this->unserialize($path);
+        $new_path = [];
+        foreach ($path as $key => $val)
+        {
+            $new_val = $this->duplicate_paths($val, $destination_company_id);
+            $new_path[$key] = $new_val;
+        }
+        return serialize($new_path);
+    }
 }
