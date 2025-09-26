@@ -2108,9 +2108,9 @@ class UserController extends Controller
                         ]);
                     }
 
-                    // Envoyer l'email avec le mot de passe temporaire
+                    // Envoyer l'email de création de compte avec le mot de passe temporaire
                     try {
-                        Mail::to($user->email)->send(new ResetPassword($user, $temporaryPassword, $user->email));
+                        Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
                         $emailsSent++;
                     } catch (\Exception $e) {
                         Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
