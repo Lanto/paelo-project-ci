@@ -22,7 +22,7 @@ return [
             'mechanism' => 'Mécanisme',
             'need_lockpad' => 'Besoin d\'un cadenas',
             'position' => 'Position',
-            'position_decad' => 'Position décadenassage',
+            'position_decad' => 'Position de décadenassage',
         ],
     ],
     'message' => [
@@ -35,7 +35,7 @@ return [
         'description' => 'Description',
         'device_id' => 'Identifiant du dispositif',
         'emplacement' => 'Emplacement',
-        'energy' => 'énergie',
+        'energy' => 'Énergie',
         'icon' => 'Icône',
         'id' => 'ID',
         'image' => 'Image',
@@ -44,6 +44,6 @@ return [
         'need_lockpad' => 'Besoin d\'un cadenas',
         'order' => 'Ordre',
         'position' => 'Position',
-        'position_decad' => 'Position décadenassage',
+        'position_decad' => 'Position de décadenassage',
     ],
 ];

@@ -244,6 +244,59 @@
                     </div>
                 </div>
             </div>
+
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title mb-0">
+                                <iconify-icon icon="material-symbols-light:pie-chart-outline"></iconify-icon>
+                                {{ __('lockouts.status_distribution_by_department') }}
+                            </h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                @foreach($departments as $department)
+                                    <div class="col-lg-3 mb-4">
+                                        <div class="card h-100">
+                                            <div class="card-header py-2">
+                                                <h6 class="mb-0">
+                                                    <iconify-icon icon="mdi:office-building"></iconify-icon>
+                                                    {{ $department->name }} ({{ \App\Models\Lockouts::where('department_id', $department->id)->where('company_id', $company->id)->count() }} fiches)
+                                                </h6>
+                                            </div>
+                                            <div class="card-body">
+                                                <div class="chart-container" style="position: relative; height: 200px; width: 100%;">
+                                                    <canvas id="statusPieChartByDepartment_{{ $department->id }}"></canvas>
+                                                </div>
+                                                <div class="chart-legend mt-3">
+                                                    @php
+                                                        $deptChart = $departmentCharts[$department->id] ?? ['labels'=>[], 'data'=>[], 'colors'=>[]];
+                                                    @endphp
+                                                    @if(count($deptChart['labels']) > 0)
+                                                        @foreach($deptChart['labels'] as $index => $label)
+                                                            <div class="d-flex align-items-center mb-2">
+                                                                <div class="legend-color" style="width: 20px; height: 20px; background-color: {{ $deptChart['colors'][$index] ?? '#ccc' }}; border-radius: 3px; margin-right: 10px;"></div>
+                                                                <span class="legend-label">{{ $label }}</span>
+                                                                <span class="legend-count ms-auto fw-bold">{{ $deptChart['data'][$index] }}</span>
+                                                            </div>
+                                                        @endforeach
+                                                    @else
+                                                        <div class="text-muted text-center">
+                                                            <iconify-icon icon="material-symbols-light:info-outline"></iconify-icon>
+                                                            <p class="mb-0">Aucune donnée disponible</p>
+                                                        </div>
+                                                    @endif
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                @endforeach
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
     </section>
 </div>
@@ -252,67 +305,110 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const ctx = document.getElementById('statusPieChart');
-    
-    if (!ctx) {
-        console.error('Canvas element not found');
-        return;
-    }
-    
-    const chartData = {
-        labels: @json($chartData['labels']),
-        datasets: [{
-            data: @json($chartData['data']),
-            backgroundColor: @json($chartData['colors']),
-            borderColor: '#fff',
-            borderWidth: 2,
-            hoverOffset: 4
-        }]
-    };
-    
-    // Debug: afficher les données dans la console
-    console.log('Chart data:', chartData);
-    
-    // Vérifier si on a des données
-    if (chartData.labels.length === 0 || chartData.datasets[0].data.length === 0) {
-        console.warn('No data available for chart');
-        ctx.getContext('2d').fillText('Aucune donnée disponible', 10, 50);
-        return;
-    }
-    
-    const config = {
-        type: 'pie',
-        data: chartData,
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    display: false // On utilise notre légende personnalisée
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            const label = context.label || '';
-                            const value = context.parsed;
-                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                            const percentage = ((value / total) * 100).toFixed(1);
-                            return `${label}: ${value} (${percentage}%)`;
+    document.addEventListener('DOMContentLoaded', function() {
+        // Configuration des charts par département
+        const departmentChartsData = @json($departmentCharts);
+        const departments = @json($departments);
+        
+        // Créer les charts de manière optimisée avec délai pour éviter les conflits de rendu
+        departments.forEach(function(department, index) {
+            setTimeout(function() {
+                const ctx = document.getElementById('statusPieChartByDepartment_' + department.id);
+                if (!ctx) return;
+                
+                const chartData = departmentChartsData[department.id];
+                if (!chartData || !chartData.labels || chartData.labels.length === 0) {
+                    return;
+                }
+                
+                new Chart(ctx, {
+                    type: 'pie',
+                    data: {
+                        labels: chartData.labels,
+                        datasets: [{
+                            data: chartData.data,
+                            backgroundColor: chartData.colors,
+                            borderColor: '#fff',
+                            borderWidth: 2,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { display: false }
+                        },
+                        animation: {
+                            duration: 800,
+                            easing: 'easeInOutQuart'
+                        }
+                    }
+                });
+            }, index * 100); // Délai de 100ms entre chaque chart
+        });
+    });
+    document.addEventListener('DOMContentLoaded', function() {
+        const ctx = document.getElementById('statusPieChart');
+        
+        if (!ctx) {
+            console.error('Canvas element not found');
+            return;
+        }
+        
+        const chartData = {
+            labels: @json($chartData['labels']),
+            datasets: [{
+                data: @json($chartData['data']),
+                backgroundColor: @json($chartData['colors']),
+                borderColor: '#fff',
+                borderWidth: 2,
+                hoverOffset: 4
+            }]
+        };
+        
+        // Debug: afficher les données dans la console
+        console.log('Chart data:', chartData);
+        
+        // Vérifier si on a des données
+        if (chartData.labels.length === 0 || chartData.datasets[0].data.length === 0) {
+            console.warn('No data available for chart');
+            ctx.getContext('2d').fillText('Aucune donnée disponible', 10, 50);
+            return;
+        }
+        
+        const config = {
+            type: 'pie',
+            data: chartData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false // On utilise notre légende personnalisée
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.parsed;
+                                const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                const percentage = ((value / total) * 100).toFixed(1);
+                                return `${label}: ${value} (${percentage}%)`;
+                            }
                         }
                     }
                 }
             }
+        };
+        
+        try {
+            new Chart(ctx, config);
+            console.log('Chart created successfully');
+        } catch (error) {
+            console.error('Error creating chart:', error);
         }
-    };
-    
-    try {
-        new Chart(ctx, config);
-        console.log('Chart created successfully');
-    } catch (error) {
-        console.error('Error creating chart:', error);
-    }
-});
+    });
 </script>
 
 <style>

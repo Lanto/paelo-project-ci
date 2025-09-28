@@ -58,7 +58,7 @@
                                         <td>{{ $device->position_decad?->label }}</td>
                                         <td>{!! $device->need_lockpad ? '<iconify-icon icon="ph:check-bold" style="font-size: 24px; color: green;"></iconify-icon>' : '<iconify-icon icon="ph:x-bold" style="font-size: 24px; color: red;"></iconify-icon>' !!}</td>
                                         <td>
-                                            <img src="{{ $device->mechanism->icon }}" alt="{{ $device->mechanism->type }}" title="{{ $device->mechanism->title }}" class="img-fluid" style="max-width: 50px;">
+                                            <img src="{{ $device->mechanism?->icon }}" alt="{{ $device->mechanism?->type }}" title="{{ $device->mechanism?->title }}" class="img-fluid" style="max-width: 50px;">
                                         </td>
                                         <td class="sticky-search-button">
                                             <a href="{{ route('devices.show', [$locale, 'device' => $device]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">

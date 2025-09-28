@@ -13,7 +13,7 @@ return [
             'type' => 'Type de mécanisme',
         ],
     ],
-    'items' => 'Mécanismes',
+    'items' => 'mécanisme(s)',
     'mechanism_management' => 'Gestion des mécanismes',
     'message' => [
         'confirm' => [

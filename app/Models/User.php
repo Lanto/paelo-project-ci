@@ -48,7 +48,10 @@ class User extends Authenticatable
     const STATUS_PASSWORDRESET = 2;
     const STATUS_PASSWORDCHANGE = 3;
     const STATUS_ALL_ACTIVE_SEARCH = 100;
-
+    
+    // Lockout roles
+    const LOCKOUT_ROLE_CHECKER = 'checker';
+    const LOCKOUT_ROLE_APPROVER = 'approver';
     /**
      * The attributes that are mass assignable.
      *

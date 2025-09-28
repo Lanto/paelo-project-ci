@@ -46,7 +46,7 @@
                                 </th>
                                 <th>{{ __("lockouts.table.equipment_localisation") }}</th>
                                 <th>{{ __("lockouts.table.title") }}</th>
-                                <th>{{ __("lockouts.table.created_at") }}</th>
+                                <th>{{ __("lockouts.date_de_creation") }}</th>
                                 <th>{{ __("lockouts.table.lieu_division") }}</th>
                                 <th>{{ __("lockouts.table.department") }}</th>
                                 <th>{{ __("lockouts.table.sub_department") }}</th>

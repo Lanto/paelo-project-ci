@@ -777,7 +777,7 @@ return [
     "stop_date" => "Date d'arrêt",
     "section" => "Section",
     "team" => "Équipe",
-    "location_division" => "Localisation-Division",
+    "location_division" => "Lieu-Division",
     "requisition_s_adminnistrator" => "Demander un Administrateur",
     "date_create" => "Date de création",
     "date_modify" => "Date de modification",
@@ -1193,5 +1193,6 @@ return [
     "api_connection_exception" => "Impossible de se connecter à Stripe. Veuillez réessayer plus tard.",
     "api_error_exception" => "Un problème est survenu avec le paiement Stripe.",
     "other_exception" => "Erreur inattendue.",
+    'object' => 'Objets',
     "trainee_list" => "Liste des apprentis",
 ];
