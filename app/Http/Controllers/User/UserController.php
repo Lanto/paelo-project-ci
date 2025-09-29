@@ -1946,16 +1946,16 @@ class UserController extends Controller
             $selected_users = session('selected_users', []);
         }
 
-        // Get all necessary data for bulk editing
+        // Get all necessary data for bulk editing filtered by user's company
         $departments = Department::where('company_id', $this->user->company_id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
         $locations = Location::where('company_id', $this->user->company_id)->get();
         $teams = Team::where('company_id', $this->user->company_id)->get();
-        $employeeCategories = EmployeCategory::all();
-        $jobs = Work::all();
-        $sections = Section::all();
+        $employeeCategories = EmployeCategory::where('company_id', $this->user->company_id)->get();
+        $jobs = Work::where('company_id', $this->user->company_id)->get();
+        $sections = Section::where('company_id', $this->user->company_id)->get();
         $employers = Employer::where('company_id', $this->user->company_id)->get();
-        $roles = Role::all();
+        $roles = Role::all(); // Roles are global, not company-specific
 
         // Stocker les IDs sélectionnés en session
         session(['selected_users' => $selected_users]);
