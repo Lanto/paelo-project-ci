@@ -1955,7 +1955,7 @@ class UserController extends Controller
         $jobs = Work::where('company_id', $this->user->company_id)->get();
         $sections = Section::where('company_id', $this->user->company_id)->get();
         $employers = Employer::where('company_id', $this->user->company_id)->get();
-        $roles = Role::all(); // Roles are global, not company-specific
+        $roles = Role::where('name', '!=', 'Administrator')->get(); // Exclude Administrator role
 
         // Stocker les IDs sélectionnés en session
         session(['selected_users' => $selected_users]);
