@@ -398,6 +398,10 @@ $randomBackground = session('background_image');
                         <a href="{{ route('admin.report', [$locale]) }}" class="hover-img d-block overflow-hidden">
                             <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
                         </a>
+                        @elseif ($category->id == 10)
+                        <a href="{{ route('content.qr-codes', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                            <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
+                        </a>
                         @else
                         <a href="{{ url(app()->getLocale() . '/users/dashboard/' . $category->id) }}" class="hover-img d-block overflow-hidden">
                             <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
