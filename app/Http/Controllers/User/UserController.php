@@ -2005,42 +2005,116 @@ class UserController extends Controller
 
         DB::beginTransaction();
         try {
-            // Update users if there are any changes
-            if (!empty($updateData)) {
-                $updated = User::whereIn('id', $validated['user_ids'])
+            $updated = 0;
+            $emailsSent = 0;
+            
+            // Check if status is being activated (status = 1)
+            $isActivating = array_key_exists('status', $validated) && $validated['status'] == 1;
+            
+            Log::info('Debug activation:', [
+                'has_status' => array_key_exists('status', $validated),
+                'status_value' => $validated['status'] ?? 'NOT_SET',
+                'isActivating' => $isActivating
+            ]);
+            
+            if ($isActivating) {
+                // Handle activation with temporary password and notification
+                $users = User::whereIn('id', $validated['user_ids'])
                     ->where('company_id', $this->user->company_id)
-                    ->update($updateData);
-                Log::info('Updated users:', ['count' => $updated]);
+                    ->get();
+                
+                foreach ($users as $user) {
+                    // Generate temporary password
+                    $temporaryPassword = $this->generateTemporaryPassword();
+                    
+                    // Update user with status 3 and temporary password
+                    $user->update([
+                        'status' => User::STATUS_PASSWORDCHANGE, // = 3
+                        'password' => bcrypt($temporaryPassword),
+                        'password_plain' => $temporaryPassword
+                    ]);
+                    
+                    // Note: Role assignment is now handled in the role updates section below
+                    
+                    // Send account creation notification with temporary password
+                    try {
+                        Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
+                        $emailsSent++;
+                    } catch (\Exception $e) {
+                        Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
+                    }
+                    
+                    $updated++;
+                }
+            } else {
+                // Update users if there are any changes (normal update)
+                if (!empty($updateData)) {
+                    $updated = User::whereIn('id', $validated['user_ids'])
+                        ->where('company_id', $this->user->company_id)
+                        ->update($updateData);
+                    Log::info('Updated users:', ['count' => $updated]);
+                }
             }
 
-            // Handle role updates
-            if (array_key_exists('role_id', $validated)) {
-                Log::info('Processing role update. Role ID:', ['role_id' => $validated['role_id']]);
-
-                // Delete existing roles for these users
-                $deleted = UsersRoles::whereIn('user_id', $validated['user_ids'])->delete();
-                Log::info('Deleted existing roles:', ['count' => $deleted]);
-
-                // Insert new roles if a role was selected
-                if (!empty($validated['role_id'])) {
-                    $roleData = [];
-                    foreach ($validated['user_ids'] as $userId) {
+            if ($isActivating) {
+                
+                // If activating users without specifying a role, assign default role (4)
+                Log::info('Activating users without role specified, assigning default role (4)');
+                
+                $roleData = [];
+                foreach ($validated['user_ids'] as $userId) {
+                    // Check if user already has a role
+                    $hasRole = UsersRoles::where('user_id', $userId)->exists();
+                    if (!$hasRole) {
                         $roleData[] = [
                             'user_id' => $userId,
-                            'role_id' => $validated['role_id'],
+                            'role_id' => 4,
                             'created_at' => now(),
                             'updated_at' => now()
                         ];
                     }
+                }
+                
+                if (!empty($roleData)) {
                     $inserted = UsersRoles::insert($roleData);
-                    Log::info('Inserted new roles:', ['count' => count($roleData)]);
+                    Log::info('Inserted default roles for activated users:', ['count' => count($roleData)]);
                 }
             }
-
+            else {  
+                 // Handle role updates
+                if (array_key_exists('role_id', $validated)) {
+                    Log::info('Processing role update. Role ID:', ['role_id' => $validated['role_id']]);
+    
+                    // Delete existing roles for these users
+                    $deleted = UsersRoles::whereIn('user_id', $validated['user_ids'])->delete();
+                    Log::info('Deleted existing roles:', ['count' => $deleted]);
+    
+                    // Insert new roles if a role was selected
+                    if (!empty($validated['role_id'])) {
+                        $roleData = [];
+                        foreach ($validated['user_ids'] as $userId) {
+                            $roleData[] = [
+                                'user_id' => $userId,
+                                'role_id' => $validated['role_id'],
+                                'created_at' => now(),
+                                'updated_at' => now()
+                            ];
+                        }
+                        $inserted = UsersRoles::insert($roleData);
+                        Log::info('Inserted new roles:', ['count' => count($roleData)]);
+                    }
+                } 
+            }
             DB::commit();
             Log::info('Bulk edit completed successfully');
+            
+            $message = __('app.users_updated_successfully');
+            if ($isActivating && $emailsSent > 0) {
+                $message .= ' ' . __('app.emails_sent', ['count' => $emailsSent]);
+            }
+            
             return redirect()->route('users.index', [$locale, 0])
-                ->with('success', __('app.users_updated_successfully'));
+                ->with('success', $message);
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error in bulk edit:', ['error' => $e->getMessage()]);
