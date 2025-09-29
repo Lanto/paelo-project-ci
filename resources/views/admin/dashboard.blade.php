@@ -398,12 +398,8 @@ $randomBackground = session('background_image');
                         <a href="{{ route('admin.report', [$locale]) }}" class="hover-img d-block overflow-hidden">
                             <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
                         </a>
-                        @elseif ($category->id == 1 || $category->id == 2 || $category->id == 3 || $category->id == 4 || $category->id == 5 || $category->id == 6 || $category->id == 7 || $category->id == 9 || $category->id == 12)
-                        <a href="{{ route('training.index', [$locale]) }}?category_id={{ $category->id }}" class="hover-img d-block overflow-hidden">
-                            <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
-                        </a>
-                        @elseif ($category->id == 10)
-                        <a href="{{ route('content.qr-codes', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                        @else
+                        <a href="{{ url(app()->getLocale() . '/users/dashboard/' . $category->id) }}" class="hover-img d-block overflow-hidden">
                             <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
                         </a>
                         @endif
@@ -459,8 +455,8 @@ $randomBackground = session('background_image');
                                 @endif
                             </div>
                         </a>
-                        @elseif ($category->id == 1 || $category->id == 2 || $category->id == 3 || $category->id == 4 || $category->id == 5 || $category->id == 6 || $category->id == 7 || $category->id == 9 || $category->id == 12)
-                        <a href="{{ route('training.index', [$locale]) }}?category_id={{ $category->id }}" class="hover-img d-block overflow-hidden">
+                         @elseif ($category->id == 10)
+                        <a href="{{ route('content.qr-codes', [$locale]) }}" class="hover-img d-block overflow-hidden">
                             <div class="d-flex align-items-center justify-content-between">
                                 <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
                                 <!--  
@@ -479,8 +475,9 @@ $randomBackground = session('background_image');
                                 @endif
                             </div>
                         </a>
-                        @elseif ($category->id == 10)
-                        <a href="{{ route('content.qr-codes', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                        
+                         @else
+                        <a href="{{ url(app()->getLocale() . '/users/dashboard/' . $category->id) }}" class="hover-img d-block overflow-hidden">
                             <div class="d-flex align-items-center justify-content-between">
                                 <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
                                 <!--  
