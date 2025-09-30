@@ -20,7 +20,6 @@
                             <div class="dropdown">
                                 <select id="action" class="form-select" onchange="handleBulkAction()">
                                     <option value="">{{ __('users.bulk_actions') }}</option>
-                                    <option value="reset">{{ __('users.reset_filters') }}</option>
                                     <option value="bulkstatus">{{ __('users.bulk_status_change') }}</option>
                                     <option value="bulkeditselect">{{ __('users.bulk_edit') }}</option>
                                     @if(auth()->user()->username == 'strainer1')
@@ -443,11 +442,7 @@
 
     function handleBulkAction() {
         var action = document.getElementById('action').value;
-        var userRoleId = {
-            {
-                auth() - > user() - > role_user - > role_id
-            }
-        };
+        var userRoleId = {{ auth()->user()->role_user->role_id }};           
 
         // Pour le rôle formateur (5), seulement permettre reset
         if (userRoleId === 5 && action !== 'reset') {
