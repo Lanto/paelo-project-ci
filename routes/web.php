@@ -33,7 +33,7 @@ require __DIR__ . '/employer_documents.php';
 
 require __DIR__ . '/content.php';
 
-// Route publique pour accéder aux fichiers de contenu via QR code
+// Route publique pour accéder aux fichiers de contenu via QR code (avec token de sécurité)
 Route::get('{locale}/public/content/{content}/file', [App\Http\Controllers\ContentController::class, 'publicFileAccess'])->name('content.public.file');
 
 // Routes de déblocage de compte - accessibles sans authentification

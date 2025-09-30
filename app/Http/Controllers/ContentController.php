@@ -366,12 +366,28 @@ class ContentController extends Controller
     /**
      * Public access to content file (for QR code access without authentication)
      */
-    public function publicFileAccess($locale, Content $content)
+    public function publicFileAccess($locale, Content $content, Request $request)
     {
+        // Vérifier le token d'accès
+        $token = $request->query('token');
+        if (!$token || $token !== $content->access_token) {
+            abort(403, 'Access denied. Invalid or missing token.');
+        }
+
         // Vérifier que le fichier existe
         if (!$content->file_path || !Storage::disk('public')->exists($content->file_path)) {
             abort(404, 'File not found');
         }
+
+        // Log de l'accès pour statistiques
+        Log::info('Public file access via QR code', [
+            'content_id' => $content->id,
+            'content_name' => $content->name,
+            'content_type' => $content->content_type,
+            'ip_address' => $request->ip(),
+            'user_agent' => $request->userAgent(),
+            'locale' => $locale
+        ]);
 
         // Retourner le fichier directement
         return Storage::disk('public')->response($content->file_path, $content->file_name);
