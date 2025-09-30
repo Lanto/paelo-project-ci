@@ -68,7 +68,6 @@
                                  @if($content->background_image_path) 
                                      style="background-image: url('{{ Storage::url($content->background_image_path) }}'); background-size: cover; background-position: center; background-repeat: no-repeat;"
                                  @endif>
-                                 <!-- Debug: {{ $content->background_image_path ?? 'NULL' }} -->
                                 @if($content->content_type === 'pdf')
                                     @if($content->background_image_path)
                                         <!-- Avec image de fond : afficher seulement l'image de fond -->
