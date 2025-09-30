@@ -1,20 +1,21 @@
 <?php
 
 return [
-    'create_position' => 'Créer un poste',
-    'edit_position' => 'Modifier un poste',
+    'create_position' => 'Créer une position',
+    'edit_position' => 'Modifier une position',
     'form' => [
         'label' => [
-            'label' => 'Étiquette',
-            'label_en' => 'Étiquette EN',
-            'label_fr' => 'Etiquette FR',
+            'label' => 'Libellé',
+            'label_en' => 'Libellé EN',
+            'label_fr' => 'Libellé FR',
         ],
     ],
     'items' => 'éléments',
-    'position_management' => 'Gestion des postes',
-    'show_title' => 'Détails du poste',
+    'position_management' => 'Gestion des positions',
+    'show_title' => 'Détails de la position',
     'table' => [
-        'label_en' => 'Étiquette EN',
-        'label_fr' => 'Étiquette FR',
+        'label_en' => 'Libellé EN',
+        'label_fr' => 'Libellé FR',
+        'id' => 'POS',
     ],
 ];

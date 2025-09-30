@@ -26,21 +26,15 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                                 <th>{{ __("energies.table.id") }}</th>
                                 <th>{{ __("energies.table.label") }}</th>
                                 <th>{{ __("energies.table.type") }}</th>
-
-                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
                             @foreach ($energies as $key => $energy)
                                 <tr style="vertical-align: middle">
-                                    <td>{{ $key+1 }}</td>
-                                    <td>{{ $energy->id }}</td>
-                                    <td>{!! $energy->labelFull !!}</td>
-                                    <td>{{ $energy->type }}</td>
                                     <td class="sticky-search-button">
                                         <a href="{{ route('energies.show', [$locale, 'energy' => $energy]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                             <i class="ti ti-eye fs-5"></i>
@@ -56,6 +50,9 @@
                                             </button>
                                         </form>
                                     </td>
+                                    <td>{{ $energy->id }}</td>
+                                    <td>{!! $energy->labelFull !!}</td>
+                                    <td>{{ $energy->type }}</td>
                                 </tr>
                             @endforeach
                             </tbody>

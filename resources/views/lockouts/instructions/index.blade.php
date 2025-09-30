@@ -26,21 +26,15 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
-                                <th>{{ __("mechanisms.table.id") }}</th>
+                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
+                                <th>{{ __("instructions.table.id") }}</th>
                                 <th>{{ __("instructions.table.label_fr") }}</th>
                                 <th>{{ __("instructions.table.label_en") }}</th>
-
-                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
                                 @foreach ($instructions as $key => $instruction)
                                     <tr>
-                                        <td>{{ $key+1 }}</td>
-                                        <td>{{ $instruction->id }}</td>
-                                        <td>{{ $instruction->label_fr }}</td>
-                                        <td>{{ $instruction->label_en }}</td>
                                         <td class="sticky-search-button">
                                             <a href="{{ route('instructions.show', [$locale, 'instruction' => $instruction]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                                 <i class="ti ti-eye fs-5"></i>
@@ -56,6 +50,9 @@
                                                 </button>
                                             </form>
                                         </td>
+                                        <td>{{ $instruction->id }}</td>
+                                        <td>{{ $instruction->label_fr }}</td>
+                                        <td>{{ $instruction->label_en }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

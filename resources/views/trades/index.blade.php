@@ -26,21 +26,15 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference" style="display: none;">#</th>
+                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                                 <th>{{ __("trades.table.id") }}</th>
                                 <th>{{ __("trades.table.name") }}</th>
                                 <th>{{ __("trades.table.details") }}</th>
-
-                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
                             @foreach ($trades as $key => $trade)
                                 <tr style="vertical-align: middle">
-                                    <td style="display: none;">{{ $key+1 }}</td>
-                                    <td>{{ $trade->id }}</td>
-                                    <td>{{ $trade->name }}</td>
-                                    <td>{{ $trade->details }}</td>
                                     <td class="sticky-search-button">
                                         <a href="{{ route('trades.show', [$locale, 'trade' => $trade]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                             <i class="ti ti-eye fs-5"></i>
@@ -56,6 +50,9 @@
                                             </button>
                                         </form>
                                     </td>
+                                    <td>{{ $trade->id }}</td>
+                                    <td>{{ $trade->name }}</td>
+                                    <td>{{ $trade->details }}</td>
                                 </tr>
                             @endforeach
                             </tbody>

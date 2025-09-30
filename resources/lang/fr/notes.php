@@ -6,9 +6,9 @@ return [
     'form' => [
         'label' => [
             'image' => 'Image',
-            'label' => 'Étiquette',
-            'label_en' => 'Étiquette EN',
-            'label_fr' => 'Étiquette FR',
+            'label' => 'Libellé',
+            'label_en' => 'Libellé EN',
+            'label_fr' => 'Libellé FR',
         ],
     ],
     'items' => 'Notes',
@@ -20,9 +20,9 @@ return [
     'notes' => 'Notes',
     'notes_management' => 'Gestion des notes',
     'table' => [
-        'id' => 'ID',
+        'id' => 'NOT',
         'image' => 'Image',
-        'label' => 'Étiquette',
+        'label' => 'Libellé',
         'order' => 'Ordre',
     ],
 ];

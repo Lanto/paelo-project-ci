@@ -17,7 +17,7 @@ return [
     ],
     'table' => [
         'details' => 'Détails',
-        'id' => 'ID',
+        'id' => 'TRA',
         'name' => 'Nom',
         'order' => 'Ordre',
     ],

@@ -37,7 +37,7 @@ return [
         'emplacement' => 'Emplacement',
         'energy' => 'Énergie',
         'icon' => 'Icône',
-        'id' => 'ID',
+        'id' => 'DEV',
         'image' => 'Image',
         'instruction' => 'Instruction',
         'mechanism' => 'Mécanisme',

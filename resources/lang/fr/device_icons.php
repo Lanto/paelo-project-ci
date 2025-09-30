@@ -26,5 +26,6 @@ return [
         'description_en' => 'Description EN',
         'description_fr' => 'Description FR',
         'icon' => 'Icône',
+        'id' => 'DICN',
     ],
 ];
