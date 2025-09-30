@@ -2,7 +2,8 @@
 
 return [
     'assign_presentiel' => 'Atribuir formação presencial',
-    'assign_presentiel_training_to_one_or_more_users' => 'Atribuir formação presencial a um ou mais utilizadores',
+    "assign_presentiel_training_to_one_or_more_users" => "Formação presencial",
+    "lms_training_to_one_user" => "Formação LMS",
     'assign_training' => 'Atribuir formação LMS',
     'assign_trainings' => 'Atribuir formações',
     'assignment' => 'Atribuição',
@@ -77,7 +78,7 @@ return [
     'my_profile' => 'O meu perfil',
     'my_qr_code' => 'O meu Código QR',
     'my_trainees' => 'Os meus formandos',
-    'my_trainings' => 'As minhas formações',
+    "my_trainings" => "Minhas ferramentas e formações",
     'name_video' => 'Nome do vídeo',
     'non_conform_h_s_inspection_report' => 'Relatório de inspeção de H&S não conforme',
     'notes' => 'Notas',
@@ -141,4 +142,5 @@ return [
     'white_list_ips' => 'Lista branca de IPs',
     'work_card' => 'Cartão de trabalho',
     'import' => 'Importar',
+    'code_qr_equipment' => 'Códigos QR Equipamento',
 ];

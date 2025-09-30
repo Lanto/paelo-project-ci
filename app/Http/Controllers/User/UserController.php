@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Mail\FriendlyReminderMail;
 use App\Mail\UserCreated;
+use App\Mail\ResetPassword;
 use App\Models\CompetencyUser;
 use App\Models\Instructor;
 use App\Models\Supervisor;
@@ -28,7 +29,17 @@ use App\Models\PortOfRegistry;
 use App\Models\Role;
 use App\Models\RolesRoutes;
 use App\Models\Training;
+use App\Models\UsersRoles;
 use App\Models\Work;
+use App\Services\LogService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use App\Models\Category;
 use App\Models\Equipement;
 use App\Models\Form;
@@ -40,19 +51,12 @@ use App\Models\Signer;
 use App\Models\TrainingLevel;
 use App\Models\TrainingResult;
 use App\Models\JobTrainingGroup;
-use App\Models\UsersRoles;
 use App\Models\ExternalTrainingFolder;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Mail\Mailables\Address;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Mail;
 use App\Models\Matricule;
-use Illuminate\Support\Facades\DB;
 use Endroid\QrCode\Color\Color;
 use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel;
@@ -62,15 +66,12 @@ use Endroid\QrCode\Logo\Logo;
 use Endroid\QrCode\RoundBlockSizeMode;
 use Endroid\QrCode\Writer\PngWriter;
 use Endroid\QrCode\Writer\ValidationException;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Hash;
 use App\Mail\ReinitializePasswordMail;
 use App\Models\Setting;
 use App\Models\Evaluation;
 use App\Models\AssignedTraining;
 use App\Models\CompetencyCard;
 use App\Mail\TemporaryApproval;
-use App\Services\LogService;
 use App\Models\Logs;
 
 class UserController extends Controller
@@ -588,7 +589,8 @@ class UserController extends Controller
             $user = new User($validatedData);
 
             // Set default status if empty or active
-            if (empty($user->status) || $user->status == 1) {
+            // Note: empty() returns true for "0", so we need to check for null/empty string specifically
+            if (is_null($user->status) || $user->status === '' || $user->status == 1 || $user->status == '1') {
                 $user->status = 3; // Set to 3 if empty or active
             }
 
@@ -623,7 +625,11 @@ class UserController extends Controller
         if (isset($user) && $user) {
             $email = $user->email ? $user->email : $user->email2;
         }
-        Mail::to($email)->send(new UserCreated($user, $request->password, $email));
+        
+        // Ne pas envoyer de notification si l'utilisateur est inactif
+        if ($user->status != 0 && $user->status != '0') {
+            Mail::to($email)->send(new UserCreated($user, $request->password, $email));
+        }
 
         // Logger l'action
         LogService::logUserCreation($user, Auth::id());
@@ -876,6 +882,9 @@ class UserController extends Controller
         ]);
 
         $user = User::findOrFail($id);
+        
+        // Sauvegarder l'ancien statut avant la mise à jour
+        $oldStatus = $user->status;
 
         // Vérifier que le job_status existe dans work_statuses
         if (isset($validatedData['job_status']) && !empty($validatedData['job_status'])) {
@@ -906,6 +915,11 @@ class UserController extends Controller
             if ($validatedData['status'] == 1 && in_array($user->status, [2, 3])) {
                 $validatedData['status'] = $user->status; // Préserver le statut original
             }
+            
+            // Si l'utilisateur passe de inactif (0) à actif (1), mettre le statut à 3 et envoyer une notification
+            if ($user->status == 0 && $validatedData['status'] == 1) {
+                $validatedData['status'] = 3; // Forcer le statut à 3 (STATUS_PASSWORDCHANGE)
+            }
         }
 
         DB::beginTransaction();
@@ -921,6 +935,26 @@ class UserController extends Controller
             // check user has been deactivated
             if (isset($validatedData['status']) && $user->status != $validatedData['status'] && $validatedData['status'] == 0) {
                 LogService::logUserDeactivation($user, Auth::id());
+            }
+            
+            // Envoyer une notification si l'utilisateur passe de inactif à actif
+            \Log::info('Debug notification: oldStatus=' . $oldStatus . ', newStatus=' . $validatedData['status'] . ', isset=' . (isset($validatedData['status']) ? 'true' : 'false'));
+            if (isset($validatedData['status']) && $oldStatus == 0 && $validatedData['status'] == 3) {
+                \Log::info('Sending notification for user activation');
+                $email = $user->email ?: $user->email2;
+                if ($email) {
+                    // Générer un nouveau mot de passe temporaire
+                    $tempPassword = $this->generateSecurePassword();
+                    $user->password = Hash::make($tempPassword);
+                    $user->password_plain = $tempPassword;
+                    $user->save();
+                    
+                    // Envoyer la notification
+                    Mail::to($email)->send(new UserCreated($user, $tempPassword, $email));
+                    \Log::info('Notification sent to: ' . $email);
+                } else {
+                    \Log::info('No email found for user');
+                }
             }
 
             // Handle role update if role_id is provided
@@ -1170,7 +1204,7 @@ class UserController extends Controller
         $trainee = User::findOrFail($trainee_id);
 
         // Get all categories for the trainee
-        $categories = Category::select('id', 'cat_name', 'new_name')
+        $categories = Category::select('id', 'cat_name', 'new_name','code')
             ->where('id', '<', 9)
             ->whereNotIn('id', [7, 8])
             ->orderBy('id')
@@ -1912,16 +1946,16 @@ class UserController extends Controller
             $selected_users = session('selected_users', []);
         }
 
-        // Get all necessary data for bulk editing
+        // Get all necessary data for bulk editing filtered by user's company
         $departments = Department::where('company_id', $this->user->company_id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
         $locations = Location::where('company_id', $this->user->company_id)->get();
         $teams = Team::where('company_id', $this->user->company_id)->get();
-        $employeeCategories = EmployeCategory::all();
-        $jobs = Work::all();
-        $sections = Section::all();
+        $employeeCategories = EmployeCategory::where('company_id', $this->user->company_id)->get();
+        $jobs = Work::where('company_id', $this->user->company_id)->get();
+        $sections = Section::where('company_id', $this->user->company_id)->get();
         $employers = Employer::where('company_id', $this->user->company_id)->get();
-        $roles = Role::all();
+        $roles = Role::where('name', '!=', 'Administrator')->get(); // Exclude Administrator role
 
         // Stocker les IDs sélectionnés en session
         session(['selected_users' => $selected_users]);
@@ -1971,42 +2005,116 @@ class UserController extends Controller
 
         DB::beginTransaction();
         try {
-            // Update users if there are any changes
-            if (!empty($updateData)) {
-                $updated = User::whereIn('id', $validated['user_ids'])
+            $updated = 0;
+            $emailsSent = 0;
+            
+            // Check if status is being activated (status = 1)
+            $isActivating = array_key_exists('status', $validated) && $validated['status'] == 1;
+            
+            Log::info('Debug activation:', [
+                'has_status' => array_key_exists('status', $validated),
+                'status_value' => $validated['status'] ?? 'NOT_SET',
+                'isActivating' => $isActivating
+            ]);
+            
+            if ($isActivating) {
+                // Handle activation with temporary password and notification
+                $users = User::whereIn('id', $validated['user_ids'])
                     ->where('company_id', $this->user->company_id)
-                    ->update($updateData);
-                Log::info('Updated users:', ['count' => $updated]);
+                    ->get();
+                
+                foreach ($users as $user) {
+                    // Generate temporary password
+                    $temporaryPassword = $this->generateTemporaryPassword();
+                    
+                    // Update user with status 3 and temporary password
+                    $user->update([
+                        'status' => User::STATUS_PASSWORDCHANGE, // = 3
+                        'password' => bcrypt($temporaryPassword),
+                        'password_plain' => $temporaryPassword
+                    ]);
+                    
+                    // Note: Role assignment is now handled in the role updates section below
+                    
+                    // Send account creation notification with temporary password
+                    try {
+                        Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
+                        $emailsSent++;
+                    } catch (\Exception $e) {
+                        Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
+                    }
+                    
+                    $updated++;
+                }
+            } else {
+                // Update users if there are any changes (normal update)
+                if (!empty($updateData)) {
+                    $updated = User::whereIn('id', $validated['user_ids'])
+                        ->where('company_id', $this->user->company_id)
+                        ->update($updateData);
+                    Log::info('Updated users:', ['count' => $updated]);
+                }
             }
 
-            // Handle role updates
-            if (array_key_exists('role_id', $validated)) {
-                Log::info('Processing role update. Role ID:', ['role_id' => $validated['role_id']]);
-
-                // Delete existing roles for these users
-                $deleted = UsersRoles::whereIn('user_id', $validated['user_ids'])->delete();
-                Log::info('Deleted existing roles:', ['count' => $deleted]);
-
-                // Insert new roles if a role was selected
-                if (!empty($validated['role_id'])) {
-                    $roleData = [];
-                    foreach ($validated['user_ids'] as $userId) {
+            if ($isActivating) {
+                
+                // If activating users without specifying a role, assign default role (4)
+                Log::info('Activating users without role specified, assigning default role (4)');
+                
+                $roleData = [];
+                foreach ($validated['user_ids'] as $userId) {
+                    // Check if user already has a role
+                    $hasRole = UsersRoles::where('user_id', $userId)->exists();
+                    if (!$hasRole) {
                         $roleData[] = [
                             'user_id' => $userId,
-                            'role_id' => $validated['role_id'],
+                            'role_id' => 4,
                             'created_at' => now(),
                             'updated_at' => now()
                         ];
                     }
+                }
+                
+                if (!empty($roleData)) {
                     $inserted = UsersRoles::insert($roleData);
-                    Log::info('Inserted new roles:', ['count' => count($roleData)]);
+                    Log::info('Inserted default roles for activated users:', ['count' => count($roleData)]);
                 }
             }
-
+            else {  
+                 // Handle role updates
+                if (array_key_exists('role_id', $validated)) {
+                    Log::info('Processing role update. Role ID:', ['role_id' => $validated['role_id']]);
+    
+                    // Delete existing roles for these users
+                    $deleted = UsersRoles::whereIn('user_id', $validated['user_ids'])->delete();
+                    Log::info('Deleted existing roles:', ['count' => $deleted]);
+    
+                    // Insert new roles if a role was selected
+                    if (!empty($validated['role_id'])) {
+                        $roleData = [];
+                        foreach ($validated['user_ids'] as $userId) {
+                            $roleData[] = [
+                                'user_id' => $userId,
+                                'role_id' => $validated['role_id'],
+                                'created_at' => now(),
+                                'updated_at' => now()
+                            ];
+                        }
+                        $inserted = UsersRoles::insert($roleData);
+                        Log::info('Inserted new roles:', ['count' => count($roleData)]);
+                    }
+                } 
+            }
             DB::commit();
             Log::info('Bulk edit completed successfully');
+            
+            $message = __('app.users_updated_successfully');
+            if ($isActivating && $emailsSent > 0) {
+                $message .= ' ' . __('app.emails_sent', ['count' => $emailsSent]);
+            }
+            
             return redirect()->route('users.index', [$locale, 0])
-                ->with('success', __('app.users_updated_successfully'));
+                ->with('success', $message);
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Error in bulk edit:', ['error' => $e->getMessage()]);
@@ -2047,12 +2155,64 @@ class UserController extends Controller
             return redirect()->back()->with('error', __('app.no_users_found'));
         }
 
-        // Update the status for all found users
-        $updated = User::whereIn('id', $users->pluck('id'))
-            ->update(['status' => $validated['status']]);
+        DB::beginTransaction();
+        try {
+            $updated = 0;
+            $emailsSent = 0;
 
-        return redirect()->route('users.index', [$locale, 0])
-            ->with('success', __('app.users_status_updated', ['count' => $updated]));
+            foreach ($users as $user) {
+                // Si activation (status = 1), définir le statut à 3 (STATUS_PASSWORDCHANGE)
+                if ($validated['status'] == 1) {
+                    // Générer un mot de passe temporaire
+                    $temporaryPassword = $this->generateTemporaryPassword();
+                    
+                    // Mettre à jour l'utilisateur avec le nouveau statut et mot de passe
+                    $user->update([
+                        'status' => User::STATUS_PASSWORDCHANGE,
+                        'password' => bcrypt($temporaryPassword),
+                        'password_plain' => $temporaryPassword
+                    ]);
+
+                    // Vérifier si l'utilisateur a un rôle, sinon assigner le rôle par défaut (4)
+                    $hasRole = UsersRoles::where('user_id', $user->id)->exists();
+                    if (!$hasRole) {
+                        UsersRoles::create([
+                            'user_id' => $user->id,
+                            'role_id' => 4
+                        ]);
+                    }
+
+                    // Envoyer l'email de création de compte avec le mot de passe temporaire
+                    try {
+                        Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
+                        $emailsSent++;
+                    } catch (\Exception $e) {
+                        Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
+                    }
+                } else {
+                    // Si désactivation, utiliser le statut normal
+                    $user->update(['status' => $validated['status']]);
+                }
+                
+                $updated++;
+            }
+
+            DB::commit();
+            
+            $message = __('app.users_status_updated', ['count' => $updated]);
+            if ($validated['status'] == 1 && $emailsSent > 0) {
+                $message .= ' ' . __('app.emails_sent', ['count' => $emailsSent]);
+            }
+
+            return redirect()->route('users.index', [$locale, 0])
+                ->with('success', $message);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Erreur lors de la modification en masse des statuts: ' . $e->getMessage());
+            return redirect()->back()
+                ->with('error', __('app.error_updating_users') . ': ' . $e->getMessage());
+        }
     }
 
     public function changePassword($locale, $id)
@@ -3123,5 +3283,15 @@ class UserController extends Controller
         }
 
         return $named;
+    }
+
+    /**
+     * Génère un mot de passe temporaire sécurisé suivant la norme établie
+     *
+     * @return string
+     */
+    private function generateTemporaryPassword(): string
+    {
+        return $this->generateSecurePassword();
     }
 }

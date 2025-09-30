@@ -103,3 +103,16 @@ CREATE TABLE `training_credit_purchase` (
 )
 COLLATE='utf8mb4_general_ci'
 ENGINE=InnoDB;
+
+
+--
+-- Alter table group_company
+--
+ALTER TABLE `group_company` ADD `company_id` INT NULL DEFAULT NULL AFTER `name`;
+ALTER TABLE `group_company` CHANGE `company_id` `parent_company_id` INT(11) NULL DEFAULT NULL;
+
+--
+-- Menu statistics
+--
+UPDATE `menus` SET `link` = '/{locale}/statistics/users', `status` = '0' WHERE `menus`.`id` = 66; 
+UPDATE `menus` SET `link` = '/{locale}/statistics/trainings', `status` = '1' WHERE `menus`.`id` = 67;

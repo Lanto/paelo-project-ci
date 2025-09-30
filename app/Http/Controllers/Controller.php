@@ -198,7 +198,12 @@ abstract class Controller
     {
         if (isset($object->company_id) && isset($this->company)) {
             if ($object->company_id != $this->company->id) {
-                abort(403, __("message.unauthorized_access"));
+                $table = $object->getTable();
+                if ($table == 'training' && $object->paid) {
+                    return $object;
+                } else {
+                    abort(403, __("message.unauthorized_access"));
+                }
             }
         }
     }
@@ -311,11 +316,9 @@ abstract class Controller
         foreach ($paths as $path) {
             $result = "not_found";
             if (Storage::exists($path) && Storage::fileExists($path)) {
-                // $path = Storage::path($path);
                 $result = Storage::delete($path);
             }
             if (Storage::exists($path) && Storage::directoryExists($path)) {
-                // $path = Storage::path($path);
                 $result = Storage::deleteDirectory($path);
             }
             $results[$path] = $result;
@@ -345,7 +348,7 @@ abstract class Controller
     public function unserialize($string)
     {
         try {
-            $array = unserialize($string);
+            $array = @unserialize($string);
         } catch (\Exception $e) {
             $array = [];
         }
@@ -447,5 +450,97 @@ abstract class Controller
             $path_company = md5("PAELO*" . $this->company->id . "-Company/2024");
         }
         return $path_company;
+    }
+
+    /**
+     * duplicate_paths
+     */
+    protected function duplicate_paths($source, $destination_company_id, $disk = '')
+    {
+        $path_type = $this->path_type($source, $disk);
+        $suffix = 'C' . $destination_company_id;
+
+        if ($path_type == 'file')
+        {
+            $pathinfo = pathinfo($source);
+            $basename = $pathinfo['basename'];
+            $filename = $pathinfo['filename'] . $suffix;
+            $extension = $pathinfo['extension'];
+            $target_basename = $filename . ($extension ? '.' . $extension : '');
+            $target = str_replace($basename, $target_basename, $source);
+
+            Storage::copy($source, $target);
+
+            return $target;
+        }
+        else if ($path_type == 'dir')
+        {
+            $source = rtrim($source, '/');
+            $target = $source . $suffix;
+
+            $allFiles = Storage::disk($disk)->allFiles($source);
+            $allDirs  = Storage::disk($disk)->allDirectories($source);
+
+            foreach ($allDirs as $dir) 
+            {
+                $newDir = str_replace($source, $target, $dir);
+                Storage::disk($disk)->makeDirectory($newDir);
+            }
+
+            foreach ($allFiles as $file)
+            {
+                $newFile = str_replace($source, $target, $file);
+                Storage::disk($disk)->copy($file, $newFile);
+            }
+
+            $target = $target . '/';
+            
+            return $target;
+        }
+        
+        return false;
+    }
+
+    /**
+     * source
+     */
+    protected function path_type($path, $disk)
+    {
+        if (!$path)
+        {
+            return false;
+        }
+
+        $storage = Storage::disk($disk);
+
+        if (!$storage->exists($path)) 
+        {
+            return false;
+        }
+
+        try 
+        {
+            $storage->size($path);
+            return 'file';
+        } 
+        catch (\Exception $e) 
+        {
+            return 'dir';
+        }
+    }
+
+    /**
+     * duplicate_path
+     */
+    protected function get_duplicated_path($path, $destination_company_id)
+    {
+        $path = $this->unserialize($path);
+        $new_path = [];
+        foreach ($path as $key => $val)
+        {
+            $new_val = $this->duplicate_paths($val, $destination_company_id);
+            $new_path[$key] = $new_val;
+        }
+        return serialize($new_path);
     }
 }

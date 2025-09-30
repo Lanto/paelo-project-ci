@@ -5,7 +5,7 @@
 <div class="container py-4">
     <div class="card shadow-sm">
         <div class="card-header bg-primary text-white">
-            <h3 class="card-title mb-0">{{ __('Bulk Edit Employees') }}</h3>
+            <h3 class="card-title mb-0">{{ __('app.Bulk Edit Employees') }}</h3>
         </div>
         <div class="card-body">
             <form method="POST" action="{{ route('users.bulkEditStore', ['locale' => $locale]) }}" class="needs-validation" novalidate>
@@ -177,10 +177,10 @@
                 <div class="row mt-4">
                     <div class="col-12 text-end">
                         <button type="submit" class="btn btn-primary">
-                            <i class="fas fa-save me-1"></i> {{ __('Save Changes') }}
+                            <i class="fas fa-save me-1"></i> {{ __('app.Save Changes') }}
                         </button>
                         <a href="{{ route('users.index', ['locale' => $locale, 'is_temporary' => 0]) }}" class="btn btn-secondary">
-                            <i class="fas fa-times me-1"></i> {{ __('Cancel') }}
+                            <i class="fas fa-times me-1"></i> {{ __('app.Cancel') }}
                         </a>
                     </div>
                 </div>

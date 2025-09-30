@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Company;
 use App\Models\GroupsCompany;
 use Illuminate\Http\Request;
 
@@ -15,7 +16,9 @@ class GroupController extends Controller
     public function index()
     {
         $groups = GroupsCompany::all();
-        return view('admin.companies.group', compact('groups'));
+        $companies = Company::where('disabled', 0)->orderBy('name', 'asc')->get();
+
+        return view('admin.companies.group', compact('groups', 'companies'));
     }
 
     /**
@@ -23,7 +26,6 @@ class GroupController extends Controller
      */
     public function create($locale)
     {
-        //
         return view('group.index');
     }
 
@@ -38,15 +40,15 @@ class GroupController extends Controller
     
         $group = new GroupsCompany();
         $group->name = $request->input('name');
+        $group->parent_company_id = $request->input('parent_company_id');
         $group->save();
     
-        if ($request->ajax()) {
+        if ($request->ajax()) 
+        {
             return response()->json($group);
         }
     
         return redirect()->route('group.index',$locale)->with('success', 'Group updated successfully');
-    
-    
     }
 
     /**
@@ -71,22 +73,24 @@ class GroupController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update($locale,Request $request, string $id)
+    public function update($locale,Request $request)
     {
-    $request->validate([
-        'name' => 'required|string|max:255',
-    ]);
+        $request->validate([
+            'name' => 'required|string|max:255',
+        ]);
+        $id = $request->input('id');
 
-    $group = GroupsCompany::findOrFail($id);
-    $group->name = $request->input('name');
-    $group->save();
+        $group = GroupsCompany::findOrFail($id);
+        $group->name = $request->input('name');
+        $group->parent_company_id = $request->input('parent_company_id');
+        $group->save();
 
-    if ($request->ajax()) {
-        return response()->json($group);
-    }
+        if ($request->ajax()) 
+        {
+            return response()->json($group);
+        }
 
-    return redirect()->route('group.index',$locale)->with('success', 'Group updated successfully');
-
+        return redirect()->route('group.index',$locale)->with('success', 'Group updated successfully');
     }
 
     /**

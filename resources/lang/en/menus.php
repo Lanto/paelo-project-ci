@@ -2,8 +2,6 @@
 
 return [
     "assign_presentiel" => "Assign Presential Training",
-    "assign_presentiel_training_to_one_or_more_users" => "Assign presentiel training to one or more users",
-    "assign_training" => "Assigner une formation LMS",
     "assign_trainings" => "Assign Trainings",
     "assignment" => "Assignment",
     "calendar" => "Calendar",
@@ -62,8 +60,8 @@ return [
     "list_of_modules" => "List of Modules",
     "list_of_trainers" => "List of Trainers",
     "live_reading" => "Live Reading",
-    "lms_training_to_a_batch_of_users" => "LMS training to a batch of users",
-    "lms_training_to_one_user" => "LMS training to one User",
+    "assign_presentiel_training_to_one_or_more_users" => "In-person Training",
+    "lms_training_to_one_user" => "LMS Training",
     "location_division" => "Location-division",
     "lockout_sheets" => "Lockout Sheets",
     "lockouts" => "Lockouts",
@@ -77,7 +75,7 @@ return [
     "my_profile" => "My Profile",
     "my_qr_code" => "My QR Code",
     "my_trainees" => "My Trainees",
-    "my_trainings" => "My Trainings",
+    "my_trainings" => "My Tools and Trainings",
     "name_video" => "Video Name",
     "non_conform_h_s_inspection_report" => "Non Conform H&S Inspection Report",
     "notes" => "Notes",
@@ -135,7 +133,7 @@ return [
     "users_import" => "Import Users",
     "users_statistiques" => "Users Statistics",
     "video_library" => "Video Library",
-    "view_edit_training" => "View/Edit Training",
+    "view_edit_training" => "View/Edit /Create",
     "view_profile" => "View Profile",
     "welcome" => "Welcome in Paelo App",
     "white_list_ips" => "White list IPs",
@@ -143,4 +141,5 @@ return [
     "import" => "Import",
     "formation_assignier" => "Assign Trainings",
 	"works_status" => "Job status",
+    "code_qr_equipment" => "QR Codes Equipment",
 ];

@@ -541,7 +541,7 @@ return [
     'no_job_itineraries_available' => 'No hay itinerarios de trabajo disponibles',
     'no_job_itineraries_description' => 'No hay itinerarios de trabajo disponibles por el momento.',
     'no_matching_records_found' => 'No se encontraron registros coincidentes',
-    'no_results_found' => 'No se encontraron resultados.',
+    'no_results_found' => "Ningún elemento ha sido asignado a usted",
     'no_trainees_found' => 'No se encontraron aprendices',
     'no_training_groups_available' => 'No hay grupos de formación disponibles',
     'no_training_groups_description' => 'No hay grupos de formación disponibles por el momento.',

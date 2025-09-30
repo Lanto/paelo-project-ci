@@ -2,7 +2,8 @@
 
 return [
     'assign_presentiel' => 'Asignar formación presencial',
-    'assign_presentiel_training_to_one_or_more_users' => 'Asignar formación presencial a uno o más usuarios',
+    "assign_presentiel_training_to_one_or_more_users" => "Formación presencial",
+    "lms_training_to_one_user" => "Formación LMS",
     'assign_training' => 'Asignar formación LMS',
     'assign_trainings' => 'Asignar formaciones',
     'assignment' => 'Asignación',
@@ -62,8 +63,6 @@ return [
     'list_of_modules' => 'Lista de Módulos',
     'list_of_trainers' => 'Lista de Formadores',
     'live_reading' => 'Lectura en vivo',
-    'lms_training_to_a_batch_of_users' => 'Formación LMS a un lote de usuarios',
-    'lms_training_to_one_user' => 'Formación LMS a un Usuario',
     'location_division' => 'Ubicación-División',
     'lockout_sheets' => 'Fichas de bloqueo',
     'lockouts' => 'Bloqueo',
@@ -77,7 +76,7 @@ return [
     'my_profile' => 'Mi perfil',
     'my_qr_code' => 'Mi Código QR',
     'my_trainees' => 'Mis aprendices',
-    'my_trainings' => 'Mis formaciones',
+    "my_trainings" => "Mis herramientas y formaciones",
     'name_video' => 'Nombre del video',
     'non_conform_h_s_inspection_report' => 'Informe de inspección H&S no conforme',
     'notes' => 'Notas',
@@ -141,4 +140,5 @@ return [
     'white_list_ips' => 'Lista blanca de IPs',
     'work_card' => 'Tarjeta de trabajo',
     'import' => 'Importar',
+    'code_qr_equipment' => 'Códigos QR Equipamiento',
 ];

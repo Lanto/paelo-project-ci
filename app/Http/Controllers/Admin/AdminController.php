@@ -28,8 +28,8 @@ class AdminController extends Controller
         $tutorial_video = "videos/$locale-tutorial.mp4";
         $tutorial_video = Storage::url($tutorial_video);
 
-        $trainings = Training::where('company_id', $this->company->id)
-            ->select('id', 'name', 'prefix', 'image', 'disable', 'category_id', 'platform_id')
+        $trainings = Training::where('paid', 1)->where('active', 1)
+            ->select('id', 'name', 'prefix', 'image', 'disable', 'category_id', 'platform_id', 'cost')
             ->get();
         $company = Company::where('id', $this->company->id)
             ->select('logo', 'logo2') // logo pour dark-mode, logo2 pour light-mode
@@ -43,70 +43,7 @@ class AdminController extends Controller
             $user_trainings_graph = UserTraining::where('company_id', $this->company->id)->where('active', 1)->get();
         }
         
-        $training_stats_graph = [];
-        if (!isset($training_stats_graph['date'])) $training_stats_graph['date'] = [];
-        if (!isset($training_stats_graph['assigned'])) $training_stats_graph['assigned'] = [];
-        if (!isset($training_stats_graph['not_started'])) $training_stats_graph['not_started'] = [];
-        if (!isset($training_stats_graph['in_progress'])) $training_stats_graph['in_progress'] = [];
-        if (!isset($training_stats_graph['completed'])) $training_stats_graph['completed'] = [];
-        if (!isset($training_stats_graph['duration'])) $training_stats_graph['duration'] = [];
-        foreach ($user_trainings_graph as $user_training)
-        {
-            $assigned_date = $user_training->assigned_date;
-            $completed_info = AppController::completed_info($user_training);
-            $completed = $completed_info['completed'];
-            $duration = $completed_info['duration'];
-            $assigned_date = new DateTime($assigned_date);
-            $assigned_year  = $assigned_date->format("Y");
-            $assigned_month  = __('calendar.' . $assigned_date->format("M"));
-            $assigned_date = $assigned_month . " " . $assigned_year;
-            if (!isset($training_stats_graph['date']))
-            {
-                $training_stats_graph['date'] = [];
-            }
-            if (!isset($training_stats_graph['assigned'][$assigned_date]))
-            {
-                $training_stats_graph['assigned'][$assigned_date] = 0;
-            }
-            if (!isset($training_stats_graph['not_started'][$assigned_date]))
-            {
-                $training_stats_graph['not_started'][$assigned_date] = 0;
-            }
-            if (!isset($training_stats_graph['in_progress'][$assigned_date]))
-            {
-                $training_stats_graph['in_progress'][$assigned_date] = 0;
-            }
-            if (!isset($training_stats_graph['completed'][$assigned_date]))
-            {
-                $training_stats_graph['completed'][$assigned_date] = 0;
-            }
-            if (!isset($training_stats_graph['duration'][$assigned_date]))
-            {
-                $training_stats_graph['duration'][$assigned_date] = 0;
-            }
-
-            $training_stats_graph['date'][$assigned_date] = $assigned_date;
-            $training_stats_graph['assigned'][$assigned_date] += 1;
-            if ($completed)
-            {
-                $training_stats_graph['completed'][$assigned_date] += 1;
-            }
-            else if ($duration)
-            {
-                $training_stats_graph['in_progress'][$assigned_date] += 1;
-            }
-            else 
-            {
-                $training_stats_graph['not_started'][$assigned_date] += 1;
-            }
-            $training_stats_graph['duration'][$assigned_date] += $duration;
-        }
-        $training_stats_graph['date'] = array_values($training_stats_graph['date']);
-        $training_stats_graph['assigned'] = array_values($training_stats_graph['assigned']);
-        $training_stats_graph['not_started'] = array_values($training_stats_graph['not_started']);
-        $training_stats_graph['in_progress'] = array_values($training_stats_graph['in_progress']);
-        $training_stats_graph['completed'] = array_values($training_stats_graph['completed']);
-        $training_stats_graph['duration'] = array_values($training_stats_graph['duration']);
+        $training_stats_graph = AdminController::training_stats_graph($user_trainings_graph);
 
         $online_training_and_evaluation = 0;
         $external_presentiel = 0;
@@ -121,7 +58,7 @@ class AdminController extends Controller
             $training_ids[$training->id] = $training->id;
             if ($training->category->id == 1) 
             {
-                $j = $i % 3;
+                $j = $i % 2;
                 $image = $this->unserialize($training->image);
                 $training->image = $image;
                 $training_catalogs[$j][] = $training;
@@ -369,4 +306,76 @@ class AdminController extends Controller
         return view('admin.report');
     }
 
+    /**
+     * training_stats_graph
+     */
+    public static function training_stats_graph($user_trainings_graph)
+    {
+        $training_stats_graph = [];
+        if (!isset($training_stats_graph['date'])) $training_stats_graph['date'] = [];
+        if (!isset($training_stats_graph['assigned'])) $training_stats_graph['assigned'] = [];
+        if (!isset($training_stats_graph['not_started'])) $training_stats_graph['not_started'] = [];
+        if (!isset($training_stats_graph['in_progress'])) $training_stats_graph['in_progress'] = [];
+        if (!isset($training_stats_graph['completed'])) $training_stats_graph['completed'] = [];
+        if (!isset($training_stats_graph['duration'])) $training_stats_graph['duration'] = [];
+        foreach ($user_trainings_graph as $user_training)
+        {
+            $assigned_date = $user_training->assigned_date;
+            $completed_info = AppController::completed_info($user_training);
+            $completed = $completed_info['completed'];
+            $duration = $completed_info['duration'];
+            $assigned_date = new DateTime($assigned_date);
+            $assigned_year  = $assigned_date->format("Y");
+            $assigned_month  = __('calendar.' . $assigned_date->format("M"));
+            $assigned_date = $assigned_month . " " . $assigned_year;
+            if (!isset($training_stats_graph['date']))
+            {
+                $training_stats_graph['date'] = [];
+            }
+            if (!isset($training_stats_graph['assigned'][$assigned_date]))
+            {
+                $training_stats_graph['assigned'][$assigned_date] = 0;
+            }
+            if (!isset($training_stats_graph['not_started'][$assigned_date]))
+            {
+                $training_stats_graph['not_started'][$assigned_date] = 0;
+            }
+            if (!isset($training_stats_graph['in_progress'][$assigned_date]))
+            {
+                $training_stats_graph['in_progress'][$assigned_date] = 0;
+            }
+            if (!isset($training_stats_graph['completed'][$assigned_date]))
+            {
+                $training_stats_graph['completed'][$assigned_date] = 0;
+            }
+            if (!isset($training_stats_graph['duration'][$assigned_date]))
+            {
+                $training_stats_graph['duration'][$assigned_date] = 0;
+            }
+
+            $training_stats_graph['date'][$assigned_date] = $assigned_date;
+            $training_stats_graph['assigned'][$assigned_date] += 1;
+            if ($completed)
+            {
+                $training_stats_graph['completed'][$assigned_date] += 1;
+            }
+            else if ($duration)
+            {
+                $training_stats_graph['in_progress'][$assigned_date] += 1;
+            }
+            else 
+            {
+                $training_stats_graph['not_started'][$assigned_date] += 1;
+            }
+            $training_stats_graph['duration'][$assigned_date] += $duration;
+        }
+        $training_stats_graph['date'] = array_values($training_stats_graph['date']);
+        $training_stats_graph['assigned'] = array_values($training_stats_graph['assigned']);
+        $training_stats_graph['not_started'] = array_values($training_stats_graph['not_started']);
+        $training_stats_graph['in_progress'] = array_values($training_stats_graph['in_progress']);
+        $training_stats_graph['completed'] = array_values($training_stats_graph['completed']);
+        $training_stats_graph['duration'] = array_values($training_stats_graph['duration']);
+
+        return $training_stats_graph;
+    }
 }

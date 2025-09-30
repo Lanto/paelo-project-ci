@@ -134,6 +134,62 @@
     </div>
 </form>
 
+<!-- Modal dialog duplicate -->
+<form action="{{ route('training.duplicate', [$locale]) }}" method="POST" enctype="multipart/form-data" class="needs-validation" id="form-modal-dialog-duplicate-training">
+    <div id="modal-dialog-training-duplicate" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-training-duplicate-label" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                @csrf
+                <input type="hidden" name="training_id" id="training-duplicate-id" value="" />
+                <div class="modal-header modal-colored-header bg-success text-white">
+                    <h4 class="modal-title text-white" id="modal-dialog-training-duplicate-label">
+                        {{ __('company.confirmation_duplication') }} : <span id="training-duplicate-name"></span>
+                    </h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-floating mb-3">
+                                <input type="text" id="training-name" value="" class="form-control" disabled>
+                                <label for="training-name">{{ __('app.training_name') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-floating mb-3">
+                                <input type="text" id="source_company_id" value="" class="form-control" disabled>
+                                <label for="source_company_id">{{ __('company.source_company') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-12">
+                            <div class="form-floating">
+                                <select class="form-select" id="destination_company_id" name="destination_company_id" aria-label="{{ __('company.destination_company') }}" required>
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($groups_companies ?? [] as $company)
+                                    <option value="{{ $company->id }}">{{ $company->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="destination_company_id">{{ __('company.destination_company') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                        <i class="ti ti-circle-x fs-4"></i>
+                        {{ __('app.cancel') }}
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="ti ti-copy fs-4"></i>
+                        {{ __('app.duplicate') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
 <!-- Javascript -->
 <script type="text/javascript">
     function open_dialig_disable(object)
@@ -168,5 +224,17 @@
         $("#training-confirmation-unarchive-id").val(training_id);
         $("#training-confirmation-unarchive-name").html(training_name);
         $("#form-modal-dialog-unarchive-training").attr("action", url);
+    }
+
+    function open_dialig_duplicate(object, url)
+    {
+        var training_id = object.getAttribute("data-id");
+        var training_name = object.getAttribute("data-name");
+        var source_company = object.getAttribute("data-source-company");
+        $("#training-duplicate-id").val(training_id);
+        $("#training-duplicate-name").html(training_name);
+        $("#training-name").val(training_name);
+        $("#source_company_id").val(source_company);
+        $("#form-modal-dialog-duplicate-training").attr("action", url);
     }
 </script>

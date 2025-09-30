@@ -53,6 +53,10 @@ class TrainingPurchaseQueue extends Command
                     if($user_training && $assigned_training)
                     {
                         $queue = $queue - 1;
+                        $user_training->company_id = $training_credit_usage->company_id;
+                        $user_training->save();
+                        $assigned_training->company_id = $training_credit_usage->company_id;
+                        $assigned_training->save();
                     }
                     else 
                     {

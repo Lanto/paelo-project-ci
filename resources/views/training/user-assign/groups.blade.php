@@ -17,6 +17,7 @@
     </div>
 
     <div class="users-assign">
+
         <form id="assign_form" method="POST" action="{{ route('training.user-assign.store', [app()->getLocale()]) }}">
             @csrf
             <input type="hidden" name="grVal" id="grVal" value="{{ request('grVal', '') }}">
@@ -70,7 +71,7 @@
                                                         <div class="icon-circle bg-success-subtle mb-3">
                                                             <i class="ti ti-users fs-1 text-success"></i>
                                                         </div>
-                                                        <h4 class="mb-2">{{ __('app.select_group') }}</h4>
+                                                        <h4 class="mb-2">{{ __('menus.lms_training_to_a_batch_of_users') }}</h4>
                                                         <p class="text-muted">{{ __('app.group_description') ?? 'Choisissez un groupe d\'utilisateurs pour assigner des formations' }}</p>
                                                     </div>
                                                     
@@ -154,7 +155,7 @@
                                                         <div class="icon-circle bg-info-subtle mb-3">
                                                             <i class="ti ti-filter fs-1 text-info"></i>
                                                         </div>
-                                                        <h4 class="mb-2">{{ __('app.advanced_filters') }}</h4>
+                                                        <h4 class="mb-2">{{ __('menus.lms_training_to_a_batch_of_users') }}</h4>
                                                         <p class="text-muted">{{ __('app.filters_description') ?? 'Utilisez des filtres avancés pour affiner votre sélection' }}</p>
                                                     </div>
                                                     

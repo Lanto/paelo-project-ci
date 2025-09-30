@@ -78,13 +78,14 @@ $randomBackground = session('background_image');
         cursor: pointer;
         transition: transform 0.3s, box-shadow 0.3s;
     }
+
     .cardid {
         border: 1px solid #ccc;
         border-radius: 5px;
         margin-bottom: 20px;
         width: 100%;
-       
-       
+
+
     }
 
     .card:hover {
@@ -394,8 +395,8 @@ $randomBackground = session('background_image');
                         <a href="{{ route('training-library_video.index', [$locale, $category->id]) }}" class="hover-img d-block overflow-hidden">
                             <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
                         </a>
-                        @elseif ($category->id == 8)
-                        <a href="{{ route('admin.report', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                        @elseif ($category->id == 10)
+                        <a href="{{ route('content.qr-codes', [$locale]) }}" class="hover-img d-block overflow-hidden">
                             <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
                         </a>
                         @else
@@ -435,8 +436,8 @@ $randomBackground = session('background_image');
                                 @endif
                             </div>
                         </a>
-                        @elseif ($category->id == 8)
-                        <a href="{{ route('admin.report', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                        @elseif ($category->id == 10)
+                        <a href="{{ route('content.qr-codes', [$locale]) }}" class="hover-img d-block overflow-hidden">
                             <div class="d-flex align-items-center justify-content-between">
                                 <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
                                 <!--  
@@ -455,6 +456,7 @@ $randomBackground = session('background_image');
                                 @endif
                             </div>
                         </a>
+
                         @else
                         <a href="{{ url(app()->getLocale() . '/users/dashboard/' . $category->id) }}" class="hover-img d-block overflow-hidden">
                             <div class="d-flex align-items-center justify-content-between">
@@ -482,8 +484,8 @@ $randomBackground = session('background_image');
             @endforeach
         </div>
 
-        <div class="col-lg-12">
-            <h1>{{ __('app.training_catalog') }}</h1>
+        <div class="col-lg-12 text-center mt-4">
+            <h2>{{ __('app.training_catalog') }}</h2>
         </div>
 
         <div id="carouselExampleControls" class="carousel carousel-dark slide" data-bs-ride="carousel">
@@ -501,8 +503,9 @@ $randomBackground = session('background_image');
                         $image_name = $key;
                         $image_path = $val;
                         }
+                        $training_purchase = route('training-purchase.index', $locale);
                         @endphp
-                        <div class="col-lg-2 col-md-4 col-sm-6 mb-4"> <!-- 6 cards per line -->
+                        <div class="col-lg-3 col-md-4 col-sm-6 mb-4" onclick="location.href = '{{ $training_purchase }}'"> <!-- 6 cards per line -->
                             <div class="card">
                                 <a href="javascript:void(0)">
                                     @if ($image_name)
@@ -513,11 +516,24 @@ $randomBackground = session('background_image');
                                 </a>
                                 <div class="card-body">
                                     <div class="hstack mb-6">
-
+                                        <!--
+                                        <ul class="list-unstyled d-flex align-items-center mb-0">
+                                            <li><i class="ti ti-star text-warning"></i></li>
+                                            <li><i class="ti ti-star text-warning"></i></li>
+                                            <li><i class="ti ti-star text-warning"></i></li>
+                                            <li><i class="ti ti-star text-warning"></i></li>
+                                            <li><i class="ti ti-star text-warning"></i></li>
+                                        </ul>
+                                        -->
                                     </div>
-                                    <h4 class="mb-0">
-                                        {{ $training->name }}
-                                    </h4>
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h5 class="mb-0">{{ $training->name }}</h5>
+                                        </div>
+                                        <div class="col-md-4 text-info text-end">
+                                            <b>{{ $training->cost }} {{ __('app.credits') }}</b>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>

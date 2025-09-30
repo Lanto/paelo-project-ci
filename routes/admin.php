@@ -54,11 +54,11 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         ->name('group.index');
     Route::get('/{locale}/groups/{id}/edit', [GroupController::class, 'edit'])
         ->name('group.edit');
-    Route::put('/{locale}/groups/{id}', [GroupController::class, 'update'])
+    Route::post('/{locale}/groups/update', [GroupController::class, 'update'])
         ->name('group.update');
     Route::get('/{locale}/groups/create', [GroupController::class, 'create'])
         ->name('group.create');
-    Route::post('/{locale}/groups', [GroupController::class, 'store'])
+    Route::post('/{locale}/groups/store', [GroupController::class, 'store'])
         ->name('group.store');
     Route::delete('/{locale}/groups/{id}', [GroupController::class, 'destroy'])
         ->name('group.destroy');

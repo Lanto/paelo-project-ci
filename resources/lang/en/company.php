@@ -11,4 +11,8 @@ return [
     'update_company' => 'Update company',
     'update_group' => 'Update Group',
     'detail_company' => 'Company Details',
+    'parent_company' => 'Parent company',
+    'confirmation_duplication' => 'Duplication confirmation',
+    'destination_company' => 'Destination company',
+    'source_company' => 'Source company',
 ];

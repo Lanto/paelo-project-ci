@@ -221,7 +221,7 @@
                     <div class="page-header">
                         <h3>{{ __('app.trainee') }}: {{ $trainee->fname }} {{ $trainee->lname }}</h3>
                         <a href="{{ url()->previous() }}" class="back-button">
-                            <i class="fas fa-arrow-left"></i> {{ __('Back') }}
+                            <i class="fas fa-arrow-left"></i> {{ __('app.back') }}
                         </a>
                     </div>
                 </div>
@@ -243,24 +243,24 @@
                                         data-bs-target="#content-{{ $category->id }}"
                                         type="button"
                                         role="tab">
-                                    <i class="fas fa-list-alt"></i> {{ $category->new_name }}
+                                    <i class="fas fa-list-alt"></i> {{ __('menus.'.$category->code) }}
                                 </button>
                             </li>
                         @endforeach
                      
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="training-group-tab" data-bs-toggle="tab" data-bs-target="#training-group" type="button" role="tab">
-                                <i class="fas fa-users"></i> {{ __('Training Group') }}
+                                <i class="fas fa-users"></i> {{ __('menus.group_trainings') }}
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="job-itinerary-tab" data-bs-toggle="tab" data-bs-target="#job-itinerary" type="button" role="tab">
-                                <i class="fas fa-tasks"></i> {{ __('Job Itinerary') }}
+                                <i class="fas fa-tasks"></i> {{ __('menus.job_itinerary') }}
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="competency-tab" data-bs-toggle="tab" data-bs-target="#competency" type="button" role="tab">
-                                <i class="fas fa-id-card"></i> {{ __('Competency Cards') }}
+                                <i class="fas fa-id-card"></i> {{ __('menus.competency_cards') }}
                             </button>
                         </li>
                     </ul>
@@ -270,7 +270,7 @@
                         <div class="tab-pane fade show active" id="overall" role="tabpanel">
                             @if(isset($overall_progress))
                                 <div class="mb-4">
-                                    <h4 class="mb-3">{{ __('Progress') }}</h4>
+                                    <h4 class="mb-3">{{ __('app.progress') }}</h4>
                                     <div class="progress">
                                         <div class="progress-bar" role="progressbar"
                                              style="width: {{ $overall_progress }}%"
@@ -287,9 +287,9 @@
                                 <table class="table">
                                     <thead>
                                         <tr>
-                                            <th>{{ __('Attestations') }}</th>
-                                            <th>{{ __('Certifications') }}</th>
-                                            <th>{{ __('Time Taken') }}</th>
+                                            <th>{{ __('app.attestation') }}</th>
+                                            <th>{{ __('app.certification') }}</th>
+                                            <th>{{ __('app.time_taken') }}</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -347,7 +347,7 @@
                             <div class="tab-pane fade col-md-12 mx-auto" id="content-{{ $category->id }}" role="tabpanel">
                                 @if($category->id == 3)
                                     @if(empty($trainings))
-                                        <h4>{{ __('Nothing assigned') }}</h4>
+                                        <h4>{{ __('app.no_trainees_found') }}</h4>
                                     @else
                                         @foreach($trainings as $training)
                                             <h4>
@@ -425,7 +425,7 @@
                                         $categoryTrainings = $Othertrainings->where('category_id', $category->id);
                                     @endphp
                                     @if($categoryTrainings->isEmpty())
-                                        <h4>{{ __('Nothing assigned') }}</h4>
+                                        <h4>{{ __('app.nothing_assigned') }}</h4>
                                     @else
                                     
                                         @foreach($categoryTrainings as $training)
@@ -455,20 +455,20 @@
 
                         <!-- Training Group Tab -->
                         <div class="tab-pane fade" id="training-group" role="tabpanel">
-                            <h3>{{ __('Training group for:') }} {{ $trainee->fname }} {{ $trainee->lname }}</h3>
+                            <h3>{{ __('menus.group_trainings') }} : {{ $trainee->fname }} {{ $trainee->lname }}</h3>
                             <br>
                             @if(isset($training_groups))
                                 <div class="table-responsive">
                                     <table class="table table-bordered">
                                         <thead>
                                             <tr>
-                                                <th>{{ __('Training Group Name') }}</th>
-                                                <th>{{ __('Description') }}</th>
-                                                <th>{{ __('Category') }}</th>
-                                                <th>{{ __('Training Name') }}</th>
-                                                <th>{{ __('Platform') }}</th>
-                                                <th>{{ __('Status') }}</th>
-                                                <th>{{ __('Progression') }}</th>
+                                                <th>{{ __('app.trainings_in_my_group') }}</th>
+                                                <th>{{ __('app.description') }}</th>
+                                                <th>{{ __('menus.categories') }}</th>
+                                                <th>{{ __('users.training_name') }}</th>
+                                                <th>{{ __('app.platform') }}</th>
+                                                <th>{{ __('app.status') }}</th>
+                                                <th>{{ __('app.progress') }}</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -522,13 +522,13 @@
                                     <table class="table table-bordered">
                                         <thead>
                                             <tr>
-                                                <th>{{ __('Group') }}</th>
-                                                <th>{{ __('Description') }}</th>
-                                                <th>{{ __('Category') }}</th>
-                                                <th>{{ __('Training Name') }}</th>
-                                                <th>{{ __('Platform') }}</th>
-                                                <th>{{ __('Status') }}</th>
-                                                <th>{{ __('Progression') }}</th>
+                                                <th>{{ __('app.group') }}</th>
+                                                <th>{{ __('app.description') }}</th>
+                                                <th>{{ __('app.category') }}</th>
+                                                <th>{{ __('users.training_name') }}</th>
+                                                <th>{{ __('app.platform') }}</th>
+                                                <th>{{ __('app.status') }}</th>
+                                                <th>{{ __('app.progress') }}</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -582,8 +582,7 @@
                                     <div class="card">
                                         <div class="card-header">
                                             <a class="btn btn-outline-success" href="{{ route('competencyuser.create', ['locale' => app()->getLocale()]) }}">
-                                                {{ __('other.create') }} {{ __('users.competency') }} {{ __('users.users')}}
-                                            </a>
+                                                {{ __('users.create_competency_one_user') }}                                             </a>
                                         </div>
                                         <div class="card-body table-responsive">
                                             <table id="default_order" class="table table-striped table-bordered display text-nowrap">
