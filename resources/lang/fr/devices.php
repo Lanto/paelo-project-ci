@@ -29,6 +29,7 @@ return [
         'success' => [
             'create' => 'Dispositif créé avec succés',
         ],
+        'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer ce dispositif ?'
     ],
     'table' => [
         'cadenas' => 'Cadenas',

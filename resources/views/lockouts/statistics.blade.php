@@ -233,7 +233,7 @@
                                             @else
                                                 <div class="text-muted text-center">
                                                     <iconify-icon icon="material-symbols-light:info-outline"></iconify-icon>
-                                                    <p class="mb-0">Aucune donnée disponible</p>
+                                                    <p class="mb-0">Aucune donnée de fiche disponible</p>
                                                 </div>
                                             @endif
                                         </div>
@@ -284,7 +284,7 @@
                                                     @else
                                                         <div class="text-muted text-center">
                                                             <iconify-icon icon="material-symbols-light:info-outline"></iconify-icon>
-                                                            <p class="mb-0">Aucune donnée disponible</p>
+                                                            <p class="mb-0">Aucune donnée de fiche disponible</p>
                                                         </div>
                                                     @endif
                                                 </div>

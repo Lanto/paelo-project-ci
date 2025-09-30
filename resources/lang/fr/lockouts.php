@@ -6,6 +6,8 @@ return [
     'edit_lockout' => 'Modifier la fiche de cadenassage',
     'date_de_creation' => 'Date de création',
     'linked_lockout' => 'Fiche de cadenassage liée',
+    'back_to_statistics' => 'Retour aux statistiques',
+    'users' => 'Utilisateurs',
     'verification' => [
         'list_verifiers' => 'Liste vérificateurs',
         'user' => 'Utilisateur',
@@ -180,7 +182,7 @@ return [
     'edit_user' => 'Modifier l\'utilisateur',
     'no_users_found' => 'Aucun utilisateur trouvé',
     'users_management' => 'Gestion des utilisateurs',
-    'status_distribution_by_department' => 'Répartition des fiches par statut par département',
+    'status_distribution_by_department' => 'Répartition des fiches par département',
     'user_information' => 'Informations de l\'utilisateur',
     'lockout_permissions' => 'Permissions du cadenassage',
     'is_lockout_resp_description' => 'Est-il responsable cadenassage ?',

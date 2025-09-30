@@ -18,4 +18,7 @@ return [
         'label_fr' => 'Libellé FR',
         'id' => 'INST',
     ],
+    'message' => [
+        'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer cette instruction ?'
+    ],
 ];

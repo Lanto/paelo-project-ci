@@ -45,7 +45,7 @@
                                             <form action="{{ route('instructions.destroy', [$locale, 'instruction' => $instruction]) }}" method="POST" class="d-inline">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('Êtes-vous sûr de vouloir supprimer cette position ?') }}')">
+                                                <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('instructions.message.confirm_delete') }}')">
                                                     <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
                                                 </button>
                                             </form>

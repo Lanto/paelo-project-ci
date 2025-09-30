@@ -2,10 +2,21 @@
 @section('title', __('app.lockout_management'))
 <style>
     .bg-draft {
-        background-color: #ff9f89;
+        background-color: #d5cea9;
+        color: #000 !important;
     }
     .bg-writed {
-        background-color: #ff9f89;
+        background-color: #0074ba;
+    }
+
+    .bg-verified {
+        background-color: #f0ec26;
+        color: #000 !important;
+    }
+
+    .bg-approved {
+        background-color: #23c260;
+        color: #fff;
     }
 </style>
 @section('content')
