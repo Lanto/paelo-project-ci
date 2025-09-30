@@ -487,7 +487,7 @@ return [
     "result" => "Result",
     "training_valid" => "Training Valid",
     "upload_activity_documents" => "Upload Activity Documents",
-    "no_results_found" => "No results found.",
+    "no_results_found" => "No items have been assigned to you",
     "training_" => "Training",
     "nothing_uploaded_yet" => "Nothing uploaded yet ...",
     "activities_for" => "Activities for",

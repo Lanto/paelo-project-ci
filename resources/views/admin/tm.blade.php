@@ -5,9 +5,9 @@
 
 @section('content')
 <div class="main-content container-fluid">
-    <h1>Base de données de gestion de la formation</h1>
+    <h1>{{ __('menus.dashboard') }}</h1>
     <div class="row">
-        <h2 class="align-items-stretch">Formations</h2>
+        <h2 class="align-items-stretch">{{ __('menus.trainings') }}</h2>
 
         <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
             <div class="card w-100 position-relative overflow-hidden">

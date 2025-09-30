@@ -1204,7 +1204,7 @@ class UserController extends Controller
         $trainee = User::findOrFail($trainee_id);
 
         // Get all categories for the trainee
-        $categories = Category::select('id', 'cat_name', 'new_name')
+        $categories = Category::select('id', 'cat_name', 'new_name','code')
             ->where('id', '<', 9)
             ->whereNotIn('id', [7, 8])
             ->orderBy('id')

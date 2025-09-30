@@ -128,7 +128,7 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
                     @endphp
                     <img src="{{ $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}" class="rounded-circle" width="80" height="80" alt="" />
                     <div class="ms-3">
-                      <h5 class="mb-1 fs-4">{{ Auth::user()->lname }} {{ Auth::user()->fname }}</h5>
+                      <h5 class="mb-1 fs-4">{{ Auth::user()->fname }} {{ Auth::user()->lname }}</h5>
                       <span class="mb-1 d-block">{{ optional(optional(Auth::user())->role)->name }} {{ optional(Auth::user()->work)->name }}</span>
                       <p class="mb-0 d-flex align-items-center gap-2">
                         <i class="ti ti-mail fs-4"></i> {{ Auth::user()->email }}

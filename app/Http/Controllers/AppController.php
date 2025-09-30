@@ -23,7 +23,14 @@ class AppController extends Controller
         $object = new stdClass();
 
         eval("\$object = App\Models\\$model::find($id);");
-        $this->check_company($object);
+        if ($object)
+        {
+            $this->check_company($object);
+            if (isset($object->company))
+            {
+                $object->company = $object->company;
+            }
+        }
 
         if (isset($object->company))
         {

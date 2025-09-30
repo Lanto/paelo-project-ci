@@ -198,7 +198,12 @@ abstract class Controller
     {
         if (isset($object->company_id) && isset($this->company)) {
             if ($object->company_id != $this->company->id) {
-                abort(403, __("message.unauthorized_access"));
+                $table = $object->getTable();
+                if ($table == 'training' && $object->paid) {
+                    return $object;
+                } else {
+                    abort(403, __("message.unauthorized_access"));
+                }
             }
         }
     }
@@ -311,11 +316,9 @@ abstract class Controller
         foreach ($paths as $path) {
             $result = "not_found";
             if (Storage::exists($path) && Storage::fileExists($path)) {
-                // $path = Storage::path($path);
                 $result = Storage::delete($path);
             }
             if (Storage::exists($path) && Storage::directoryExists($path)) {
-                // $path = Storage::path($path);
                 $result = Storage::deleteDirectory($path);
             }
             $results[$path] = $result;
@@ -345,7 +348,7 @@ abstract class Controller
     public function unserialize($string)
     {
         try {
-            $array = unserialize($string);
+            $array = @unserialize($string);
         } catch (\Exception $e) {
             $array = [];
         }
