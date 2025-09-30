@@ -75,7 +75,7 @@
                                     @else
                                         <!-- Sans image de fond : afficher l'icône PDF -->
                                         <div class="default-pdf-image">
-                                            <iconify-icon icon="tabler:file-type-pdf" style="font-size: 4rem; color: #dc3545;"></iconify-icon>
+                                            <iconify-icon icon="lucide:file-text" style="font-size: 4rem; color: #dc3545;"></iconify-icon>
                                             
                                         </div>
                                     @endif
@@ -85,7 +85,7 @@
                                     @else
                                         <!-- Sans image de fond : afficher l'icône vidéo -->
                                         <div class="default-video-image">
-                                            <iconify-icon icon="heroicons:video-camera" style="font-size: 4rem; color: #0d6efd;"></iconify-icon>
+                                            <iconify-icon icon="lucide:video" style="font-size: 4rem; color: #0d6efd;"></iconify-icon>
                                             
                                         </div>
                                     @endif
