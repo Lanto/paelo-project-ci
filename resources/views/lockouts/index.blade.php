@@ -37,7 +37,7 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                                 <th>{{ __("lockouts.table.id") }}</th>
                                 <th>{{ __("lockouts.table.equipment_id") }}</th>
                                 <th>
@@ -51,13 +51,41 @@
                                 <th>{{ __("lockouts.table.department") }}</th>
                                 <th>{{ __("lockouts.table.sub_department") }}</th>
                                 <th>{{ __("lockouts.table.created_by") }}</th>
-                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
                                 @foreach ($lockouts as $lockout)
                                     <tr>
-                                        <td>{{ $loop->index + 1 }}</td>
+                                        <td class="sticky-search-button table-actions">
+                                            <a href="{{ route('lockouts.show', [$locale, 'lockout' => $lockout]) }}" class="text-primary view" title="{{ __('lockouts.button.title_show') }}">
+                                                <i class="ti ti-eye fs-5"></i>
+                                            </a>
+                                            <a href="{{ route('lockouts.edit', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('lockouts.button.title_edit') }}">
+                                                <i class="ti ti-edit fs-5 text-success"></i>
+                                            </a>
+                                            <a href="{{ route('lockouts.configure', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('lockouts.button.title_configure') }}">
+                                                <i class="ti ti-settings fs-5 text-primary"></i>
+                                            </a>
+                                            <a href="{{ route('lockouts.print', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('lockouts.button.title_print') }}">
+                                                <i class="ti ti-printer fs-5 text-success"></i>
+                                            </a>
+                                            <a href="{{ route('lockouts.copy', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('lockouts.button.title_copy') }}">
+                                                <i class="ti ti-copy fs-5 text-success"></i>
+                                            </a>
+                                            <a href="{{ route('lockouts.link', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('lockouts.button.title_link') }}">
+                                                <i class="ti ti-link fs-5 text-success"></i>
+                                            </a>
+                                            <a href="{{ route('lockouts.merge', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('lockouts.button.title_merge') }}">
+                                                <i class="ti ti-plus fs-5 text-success"></i>
+                                            </a>
+                                            <form action="{{ route('lockouts.destroy', [$locale, 'lockout' => $lockout]) }}" method="POST" class="d-inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm_delete') }}')">
+                                                    <i class="ti ti-trash fs-5 text-danger" title="{{ __('lockouts.button.title_delete') }}"></i>
+                                                </button>
+                                            </form>
+                                        </td>
                                         <td>{{ $lockout->id }}</td>
                                         <td>{{ $lockout->equipment_id }}&nbsp;<span class="badge bg-{{ $lockout->status }}">{{ __("lockouts.status.$lockout->status") }}</span></td>
                                         <td>
@@ -71,7 +99,7 @@
                                                     <form action="{{ route('lockouts.unlink', [$locale, $lockout]) }}" method="POST" class="d-inline">
                                                         @csrf
                                                         <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.unlink') }}')">
-                                                            <i class="ti ti-link-off fs-5 text-danger" title="{{ __('app.button.title.unlink') }}"></i>
+                                                            <i class="ti ti-link-off fs-5 text-danger" title="{{ __('lockouts.button.title.unlink') }}"></i>
                                                         </button>
                                                     </form>
                                                 </div>
@@ -84,36 +112,6 @@
                                         <td>{{ $lockout->department->name }}</td>
                                         <td>{{ $lockout->subDepartment->name }}</td>
                                         <td>{{ $lockout->createdBy->name }}</td>
-                                        <td class="sticky-search-button table-actions">
-                                            <a href="{{ route('lockouts.show', [$locale, 'lockout' => $lockout]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
-                                                <i class="ti ti-eye fs-5"></i>
-                                            </a>
-                                            <a href="{{ route('lockouts.edit', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('app.button.title.edit') }}">
-                                                <i class="ti ti-edit fs-5 text-success"></i>
-                                            </a>
-                                            <a href="{{ route('lockouts.configure', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('app.button.title.configure') }}">
-                                                <i class="ti ti-settings fs-5 text-primary"></i>
-                                            </a>
-                                            <a href="{{ route('lockouts.print', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('app.button.title.print') }}">
-                                                <i class="ti ti-printer fs-5 text-success"></i>
-                                            </a>
-                                            <a href="{{ route('lockouts.copy', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('app.button.title.copy') }}">
-                                                <i class="ti ti-copy fs-5 text-success"></i>
-                                            </a>
-                                            <a href="{{ route('lockouts.link', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('app.button.title.link') }}">
-                                                <i class="ti ti-link fs-5 text-success"></i>
-                                            </a>
-                                            <a href="{{ route('lockouts.merge', [$locale, 'lockout' => $lockout]) }}" class="text-primary check" title="{{ __('app.button.title.merge') }}">
-                                                <i class="ti ti-plus fs-5 text-success"></i>
-                                            </a>
-                                            <form action="{{ route('lockouts.destroy', [$locale, 'lockout' => $lockout]) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('lockouts.message.confirm.delete') }}')">
-                                                    <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
-                                                </button>
-                                            </form>
-                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>

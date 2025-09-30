@@ -1022,7 +1022,7 @@ return [
     "next" => "Suivant",
     "previous" => "Précédent",
     "view_temporary_logs" => "Afficher les journaux temporaires",
-    'lockout_management_link' => 'Liens des cadenassage',
+    'lockout_management_link' => 'Fusionner les fiches de cadenassage',
     "contractor_inventory" => "Inventaire des entrepreneurs",
     "search" => "Recherche",
     "company" => "Entreprise",

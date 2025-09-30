@@ -476,13 +476,15 @@ class LockoutsController extends Controller
             $query->where('lockout_items.lockout_id', $lockout->id);
         })->get();
 
-        $user_verifiers = User::where('company_id', auth()->user()->company_id)
-        ->where('lockout_role', '=', User::LOCKOUT_ROLE_CHECKER)->get();
-
         $user_approvers = User::where('company_id', auth()->user()->company_id)
         ->where('lockout_role', '=', User::LOCKOUT_ROLE_APPROVER)->get();
 
         $lockout_verifications = LockoutVerification::where('lockout_id', $lockout->id)->get();
+
+        $user_verifiers = User::where('company_id', auth()->user()->company_id)
+            ->where('lockout_role', '=', User::LOCKOUT_ROLE_CHECKER)
+            ->whereNotIn('id', LockoutVerification::where('lockout_id', $lockout->id)->pluck('user_id'))
+            ->get();
 
         $lockout_note_verifications = LockoutNoteVerification::where('lockout_id', $lockout->id)->get();
         
