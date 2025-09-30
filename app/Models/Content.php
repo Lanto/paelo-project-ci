@@ -36,6 +36,7 @@ class Content extends Model
         'mime_type',
         'qr_code_path',
         'qr_code_url',
+        'background_image_path',
         'company_id',
         'created_by',
         'updated_by',

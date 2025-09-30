@@ -140,6 +140,7 @@ class ContentController extends Controller
             'equipement_id' => 'nullable|exists:equipements,id',
             'details' => 'nullable|string',
             'file' => 'required|file|max:102400', // 100MB max
+            'background_image' => 'nullable|image|max:5120', // 5MB max
         ]);
 
         try {
@@ -172,6 +173,13 @@ class ContentController extends Controller
                 $content->file_name = $file->getClientOriginalName();
                 $content->file_size = $file->getSize();
                 $content->mime_type = $file->getMimeType();
+            }
+
+            // Gestion de l'image de fond uploadée
+            if ($request->hasFile('background_image')) {
+                $backgroundImage = $request->file('background_image');
+                $backgroundPath = $backgroundImage->store('background-images', 'public');
+                $content->background_image_path = $backgroundPath;
             }
 
             $content->save();

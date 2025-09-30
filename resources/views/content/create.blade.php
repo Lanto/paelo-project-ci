@@ -115,6 +115,19 @@
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+
+                        <!-- Image de fond -->
+                        <div class="col-md-12 mb-3">
+                            <label for="background_image" class="form-label">{{ __('content.background_image') }}</label>
+                            <input type="file" class="form-control @error('background_image') is-invalid @enderror" 
+                                   id="background_image" name="background_image" accept="image/*">
+                            <div class="form-text">
+                                {{ __('content.background_image_help') }}
+                            </div>
+                            @error('background_image')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
                     </div>
 
                     <!-- Boutons -->
