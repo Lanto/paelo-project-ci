@@ -119,7 +119,12 @@
                                         <div class="qr-code-wrapper {{ $content->content_type === 'pdf' ? 'qr-border-warning' : 'qr-border-primary' }}">
                                             <img src="{{ Storage::url($content->qr_code_path) }}" 
                                                  alt="QR Code - {{ $content->name }}" 
-                                                 class="qr-code-image">
+                                                 class="qr-code-image"
+                                                 data-bs-toggle="modal" 
+                                                 data-bs-target="#qrModal"
+                                                 data-qr-src="{{ Storage::url($content->qr_code_path) }}"
+                                                 data-content-name="{{ $content->name }}"
+                                                 style="cursor: pointer;">
                                         </div>
                                     @else
                                         <div class="qr-placeholder">
@@ -188,5 +193,62 @@
     width: 60px;
     height: 60px;
 }
+
+.qr-code-image:hover {
+    opacity: 0.8;
+    transform: scale(1.05);
+    transition: all 0.2s ease;
+}
 </style>
+
+<!-- Modal pour afficher le QR code en gros plan -->
+<div class="modal fade" id="qrModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="qrModalLabel">{{ __('content.qr_code') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <div class="qr-modal-container">
+                    <img id="qrModalImage" src="" alt="QR Code" class="img-fluid">
+                </div>
+                <p class="mt-3 text-muted" id="qrModalContentName"></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('app.close') }}</button>
+                <button type="button" class="btn btn-primary" id="downloadQrBtn">
+                    <i class="ti ti-download"></i> {{ __('app.download') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const qrModal = document.getElementById('qrModal');
+    const qrModalImage = document.getElementById('qrModalImage');
+    const qrModalContentName = document.getElementById('qrModalContentName');
+    const downloadQrBtn = document.getElementById('downloadQrBtn');
+    
+    qrModal.addEventListener('show.bs.modal', function (event) {
+        const button = event.relatedTarget;
+        const qrSrc = button.getAttribute('data-qr-src');
+        const contentName = button.getAttribute('data-content-name');
+        
+        qrModalImage.src = qrSrc;
+        qrModalContentName.textContent = contentName;
+        
+        // Trouver le bouton de téléchargement correspondant
+        const card = button.closest('.card');
+        const downloadBtn = card.querySelector('a[href*="download-qr"]');
+        if (downloadBtn) {
+            downloadQrBtn.onclick = function() {
+                window.location.href = downloadBtn.href;
+            };
+        }
+    });
+});
+</script>
 @endsection
