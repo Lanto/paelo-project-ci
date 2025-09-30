@@ -127,7 +127,7 @@
                                         <select class="form-select select2" id="role_id" name="role_id" aria-label="{{ __('users.role') }}">
                                             <option value="">&nbsp;</option>
                                             @foreach ($roles as $role)
-                                            <option value="{{ $role->id }}">{{ $role->name }}</option>
+                                            <option value="{{ $role->id }}">{{ __('users.'.$role->name )}} </option>
                                             @endforeach
                                         </select>
                                     </th>
@@ -342,7 +342,7 @@
                                     <td>{{ optional($user->place_of_birth)->name }}</td>
                                     @endif
                                     <td>{{ $user->person_id }}</td>
-                                    <td>{{ optional(optional($user->role_user)->role)->name }}</td>
+                                    <td>{{ __('users.'.optional(optional($user->role_user)->role)->name )}}</td>
                                     <td>{{ optional($user->work)->name }}</td>
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                     <td>{{ $user->email }}</td>
@@ -442,8 +442,7 @@
 
     function handleBulkAction() {
         var action = document.getElementById('action').value;
-        var userRoleId = {{ auth()->user()->role_user->role_id }};           
-
+        var userRoleId = {{auth()->user()->role_user->role_id }};
         // Pour le rôle formateur (5), seulement permettre reset
         if (userRoleId === 5 && action !== 'reset') {
             alert("{{ __('users.action_not_allowed_for_role') }}");

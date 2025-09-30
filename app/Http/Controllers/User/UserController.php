@@ -113,7 +113,7 @@ class UserController extends Controller
     public function get_list(Request $request, $locale, $is_temporary = 0)
     {
         $data = $this->set_data();
-        
+
         $request_data = $request->all();
         $parameters = $this->set_parameter($request_data);
         $parameters['locale'] = $locale;
@@ -123,19 +123,16 @@ class UserController extends Controller
 
         $request_data['is_temporary'] = $is_temporary;
         $request_data = $this->set_request_data($request_data);
-        
+
         $users = $this->get_qb($is_temporary)->paginate($this->setting->paginate);
         $data['users'] = $users;
 
         $data['parameters'] = $parameters;
 
-        if ($is_temporary == 1)
-        {
+        if ($is_temporary == 1) {
             $data['status'] = [-2 => __('users.pending'), -1 => __('users.authorized')];
             return view('management.users.list-temporary', $data);
-        }
-        else
-        {
+        } else {
             return view('management.users.index', $data);
         }
     }
@@ -149,12 +146,9 @@ class UserController extends Controller
         $users_qb = $users_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id');
         $users_qb = $users_qb->where('users.is_deleted', 0);
         $users_qb = $users_qb->where('users.company_id', $this->company->id);
-        if ($is_temporary == 1)
-        {
+        if ($is_temporary == 1) {
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
-        }
-        else
-        {
+        } else {
             $users_qb = $users_qb->whereNotIn('users.status', [-2, -1]);
         }
 
@@ -182,7 +176,7 @@ class UserController extends Controller
         $this->set_qb('job_status', 'users.job_status', '=', $users_qb);
         $this->set_qb('status', 'users.status', '=', $users_qb);
         $this->set_qb('date_last_login', 'users.last_login_at', 'between', $users_qb);
-        
+
         return $users_qb;
     }
 
@@ -215,7 +209,7 @@ class UserController extends Controller
         if (!array_key_exists('job_status', $parameters)) $parameters['job_status'] = '';
         if (!array_key_exists('status', $parameters)) $parameters['status'] = '';
         if (!array_key_exists('date_last_login', $parameters)) $parameters['date_last_login'] = '';
-        
+
         return $parameters;
     }
 
@@ -241,8 +235,7 @@ class UserController extends Controller
         $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
         $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
-        if ($job_status->isEmpty())
-        {
+        if ($job_status->isEmpty()) {
             $job_status = WorkStatus::where('company_id', 1)->get();
         }
         $data['job_status'] = $job_status;
@@ -350,7 +343,7 @@ class UserController extends Controller
         $user_presentiel_trainings = $user->user_trainings()
             ->where('platform_id', 2)
             ->get();
-            
+
         // Pour les formations présentielles, nous devons récupérer les informations de formation différemment
         // car training_id pointe vers l'ID de la session présentiel, pas vers l'ID de la formation originale
         foreach ($user_presentiel_trainings as $user_training) {
@@ -625,7 +618,7 @@ class UserController extends Controller
         if (isset($user) && $user) {
             $email = $user->email ? $user->email : $user->email2;
         }
-        
+
         // Ne pas envoyer de notification si l'utilisateur est inactif
         if ($user->status != 0 && $user->status != '0') {
             Mail::to($email)->send(new UserCreated($user, $request->password, $email));
@@ -650,7 +643,7 @@ class UserController extends Controller
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $UserRole = UsersRoles::all();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
-        
+
         // Récupération des statuts avec la logique corrigée
         $job_status_collection = WorkStatus::where('company_id', $this->company->id)->get();
 
@@ -832,7 +825,7 @@ class UserController extends Controller
     }
 */
 
- public function update(Request $request, $locale, $id)
+    public function update(Request $request, $locale, $id)
     {
         $validatedData = $request->validate([
             'uid' => 'nullable|string|max:64',
@@ -882,7 +875,7 @@ class UserController extends Controller
         ]);
 
         $user = User::findOrFail($id);
-        
+
         // Sauvegarder l'ancien statut avant la mise à jour
         $oldStatus = $user->status;
 
@@ -915,7 +908,7 @@ class UserController extends Controller
             if ($validatedData['status'] == 1 && in_array($user->status, [2, 3])) {
                 $validatedData['status'] = $user->status; // Préserver le statut original
             }
-            
+
             // Si l'utilisateur passe de inactif (0) à actif (1), mettre le statut à 3 et envoyer une notification
             if ($user->status == 0 && $validatedData['status'] == 1) {
                 $validatedData['status'] = 3; // Forcer le statut à 3 (STATUS_PASSWORDCHANGE)
@@ -936,7 +929,7 @@ class UserController extends Controller
             if (isset($validatedData['status']) && $user->status != $validatedData['status'] && $validatedData['status'] == 0) {
                 LogService::logUserDeactivation($user, Auth::id());
             }
-            
+
             // Envoyer une notification si l'utilisateur passe de inactif à actif
             \Log::info('Debug notification: oldStatus=' . $oldStatus . ', newStatus=' . $validatedData['status'] . ', isset=' . (isset($validatedData['status']) ? 'true' : 'false'));
             if (isset($validatedData['status']) && $oldStatus == 0 && $validatedData['status'] == 3) {
@@ -948,7 +941,7 @@ class UserController extends Controller
                     $user->password = Hash::make($tempPassword);
                     $user->password_plain = $tempPassword;
                     $user->save();
-                    
+
                     // Envoyer la notification
                     Mail::to($email)->send(new UserCreated($user, $tempPassword, $email));
                     \Log::info('Notification sent to: ' . $email);
@@ -1204,7 +1197,7 @@ class UserController extends Controller
         $trainee = User::findOrFail($trainee_id);
 
         // Get all categories for the trainee
-        $categories = Category::select('id', 'cat_name', 'new_name','code')
+        $categories = Category::select('id', 'cat_name', 'new_name', 'code')
             ->where('id', '<', 9)
             ->whereNotIn('id', [7, 8])
             ->orderBy('id')
@@ -1414,7 +1407,7 @@ class UserController extends Controller
             $completedActivities = \App\Models\Activity::where('assigned_training_id', $userTrainingId)
                 ->where('status', 'Completed')
                 ->count();
-            
+
             return $totalActivities > 0 ? intval((100 * $completedActivities) / $totalActivities) : 0;
         }
     }
@@ -1955,6 +1948,10 @@ class UserController extends Controller
         $jobs = Work::where('company_id', $this->user->company_id)->get();
         $sections = Section::where('company_id', $this->user->company_id)->get();
         $employers = Employer::where('company_id', $this->user->company_id)->get();
+        $job_status = WorkStatus::where('company_id', $this->company->id)->get();
+        if ($job_status->isEmpty()) {
+            $job_status = WorkStatus::where('company_id', 1)->get();
+        }
         $roles = Role::where('name', '!=', 'Administrator')->get(); // Exclude Administrator role
 
         // Stocker les IDs sélectionnés en session
@@ -1971,7 +1968,8 @@ class UserController extends Controller
             'jobs' => $jobs,
             'sections' => $sections,
             'employers' => $employers,
-            'roles' => $roles
+            'roles' => $roles,
+            'job_status' => $job_status
         ]);
     }
 
@@ -2007,35 +2005,35 @@ class UserController extends Controller
         try {
             $updated = 0;
             $emailsSent = 0;
-            
+
             // Check if status is being activated (status = 1)
             $isActivating = array_key_exists('status', $validated) && $validated['status'] == 1;
-            
+
             Log::info('Debug activation:', [
                 'has_status' => array_key_exists('status', $validated),
                 'status_value' => $validated['status'] ?? 'NOT_SET',
                 'isActivating' => $isActivating
             ]);
-            
+
             if ($isActivating) {
                 // Handle activation with temporary password and notification
                 $users = User::whereIn('id', $validated['user_ids'])
                     ->where('company_id', $this->user->company_id)
                     ->get();
-                
+
                 foreach ($users as $user) {
                     // Generate temporary password
                     $temporaryPassword = $this->generateTemporaryPassword();
-                    
+
                     // Update user with status 3 and temporary password
                     $user->update([
                         'status' => User::STATUS_PASSWORDCHANGE, // = 3
                         'password' => bcrypt($temporaryPassword),
                         'password_plain' => $temporaryPassword
                     ]);
-                    
+
                     // Note: Role assignment is now handled in the role updates section below
-                    
+
                     // Send account creation notification with temporary password
                     try {
                         Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
@@ -2043,7 +2041,7 @@ class UserController extends Controller
                     } catch (\Exception $e) {
                         Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
                     }
-                    
+
                     $updated++;
                 }
             } else {
@@ -2057,10 +2055,10 @@ class UserController extends Controller
             }
 
             if ($isActivating) {
-                
+
                 // If activating users without specifying a role, assign default role (4)
                 Log::info('Activating users without role specified, assigning default role (4)');
-                
+
                 $roleData = [];
                 foreach ($validated['user_ids'] as $userId) {
                     // Check if user already has a role
@@ -2074,21 +2072,20 @@ class UserController extends Controller
                         ];
                     }
                 }
-                
+
                 if (!empty($roleData)) {
                     $inserted = UsersRoles::insert($roleData);
                     Log::info('Inserted default roles for activated users:', ['count' => count($roleData)]);
                 }
-            }
-            else {  
-                 // Handle role updates
+            } else {
+                // Handle role updates
                 if (array_key_exists('role_id', $validated)) {
                     Log::info('Processing role update. Role ID:', ['role_id' => $validated['role_id']]);
-    
+
                     // Delete existing roles for these users
                     $deleted = UsersRoles::whereIn('user_id', $validated['user_ids'])->delete();
                     Log::info('Deleted existing roles:', ['count' => $deleted]);
-    
+
                     // Insert new roles if a role was selected
                     if (!empty($validated['role_id'])) {
                         $roleData = [];
@@ -2103,16 +2100,16 @@ class UserController extends Controller
                         $inserted = UsersRoles::insert($roleData);
                         Log::info('Inserted new roles:', ['count' => count($roleData)]);
                     }
-                } 
+                }
             }
             DB::commit();
             Log::info('Bulk edit completed successfully');
-            
+
             $message = __('app.users_updated_successfully');
             if ($isActivating && $emailsSent > 0) {
                 $message .= ' ' . __('app.emails_sent', ['count' => $emailsSent]);
             }
-            
+
             return redirect()->route('users.index', [$locale, 0])
                 ->with('success', $message);
         } catch (\Exception $e) {
@@ -2165,7 +2162,7 @@ class UserController extends Controller
                 if ($validated['status'] == 1) {
                     // Générer un mot de passe temporaire
                     $temporaryPassword = $this->generateTemporaryPassword();
-                    
+
                     // Mettre à jour l'utilisateur avec le nouveau statut et mot de passe
                     $user->update([
                         'status' => User::STATUS_PASSWORDCHANGE,
@@ -2193,12 +2190,12 @@ class UserController extends Controller
                     // Si désactivation, utiliser le statut normal
                     $user->update(['status' => $validated['status']]);
                 }
-                
+
                 $updated++;
             }
 
             DB::commit();
-            
+
             $message = __('app.users_status_updated', ['count' => $updated]);
             if ($validated['status'] == 1 && $emailsSent > 0) {
                 $message .= ' ' . __('app.emails_sent', ['count' => $emailsSent]);
@@ -2206,7 +2203,6 @@ class UserController extends Controller
 
             return redirect()->route('users.index', [$locale, 0])
                 ->with('success', $message);
-
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('Erreur lors de la modification en masse des statuts: ' . $e->getMessage());
@@ -2874,8 +2870,10 @@ class UserController extends Controller
                 'user_competencies.*',
                 'users.fname',
                 'users.lname',
-                'employers.name as employer_name'
+                'employers.name as employer_name',
+                'users.company_id' // <-- ajout dans le select
             )
+            ->where('users.company_id', $this->company->id) // <-- ajout du filtre
             ->get();
 
         return view('management.users.contractor-inventory', [

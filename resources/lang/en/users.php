@@ -421,7 +421,11 @@ return [
     "portofregistry" => "Port of Registry",
     "adress" => "Address",
 
-    "competency_user"=>"Users competency",
+    "competency_user" => "Users competency",
     "sub_posts" => "Sous postes",
-
+    "refuse_temporary_user" => "Temporary user refused",
+    "authorized_date" => "Authorization date",
+    "approval_date"   => "Approval date",
+    "approved_by" => "Approved by",
+    "overall" => "Overall",
 ];
