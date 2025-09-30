@@ -426,5 +426,9 @@ return [
 
 "competency_user"=>"Competencia de los usuarios",
 "sub_posts" => "Subpuestos",
-
+"refuse_temporary_user" => "Usuario temporal rechazado",
+"authorized_date" => "Fecha de autorización",
+"approval_date"   => "Fecha de aprobación",
+"approved_by" => "Aprobado por",
+"overall" => "Global",
 ];

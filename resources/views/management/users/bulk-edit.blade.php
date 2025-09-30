@@ -12,9 +12,9 @@
                 @csrf
                 <!-- Hidden field for user IDs -->
                 @if(isset($selected_users))
-                    @foreach($selected_users as $user_id)
-                        <input type="hidden" name="user_ids[]" value="{{ $user_id }}">
-                    @endforeach
+                @foreach($selected_users as $user_id)
+                <input type="hidden" name="user_ids[]" value="{{ $user_id }}">
+                @endforeach
                 @endif
 
                 <div class="row">
@@ -34,7 +34,7 @@
                             <select class="form-select" id="location_id" name="location_id">
                                 <option value="">{{ __('Selectionner...') }}</option>
                                 @foreach($locations as $location)
-                                    <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                <option value="{{ $location->id }}">{{ $location->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -49,7 +49,7 @@
                             <select class="form-select" id="department_id" name="department_id">
                                 <option value="">{{ __('Selectionner...') }}</option>
                                 @foreach($departments as $department)
-                                    <option value="{{ $department->id }}">{{ $department->name }}</option>
+                                <option value="{{ $department->id }}">{{ $department->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -67,19 +67,18 @@
                             <select class="form-select" id="subdepartment_id" name="subdepartment_id">
                                 <option value="">{{ __('Selectionner...') }}</option>
                                 @foreach($subdepartments as $subdepartment)
-                                    <option value="{{ $subdepartment->id }}">{{ $subdepartment->name }}</option>
+                                <option value="{{ $subdepartment->id }}">{{ $subdepartment->name }}</option>
                                 @endforeach
                             </select>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label for="job_status" class="form-label">{{ __('Statut du travail') }}</label>
+                            <label for="job_status" class="form-label">{{ __('users.work_status') }}</label>
                             <select class="form-select" id="job_status" name="job_status">
                                 <option value="">{{ __('Selectionner...') }}</option>
-                                <option value="1">{{ __('Permanent') }}</option>
-                                <option value="2">{{ __('Permanent temps partiel') }}</option>
-                                <option value="3">{{ __('Temporaire temps plein') }}</option>
-                                <option value="4">{{ __('Temporaire temps partiel') }}</option>
+                                @foreach($job_status as $job_statu)
+                                <option value="{{ $job_statu->id }}">{{ $job_statu->name }}</option>
+                                @endforeach
                             </select>
                         </div>
 
@@ -88,7 +87,7 @@
                             <select class="form-select" id="section_id" name="section_id">
                                 <option value="">{{ __('Selectionner...') }}</option>
                                 @foreach($sections as $section)
-                                    <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                <option value="{{ $section->id }}">{{ $section->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -101,7 +100,7 @@
                             <select class="form-select" id="team_id" name="team_id">
                                 <option value="">{{ __('Selectionner...') }}</option>
                                 @foreach($teams as $team)
-                                    <option value="{{ $team->id }}">{{ $team->name }}</option>
+                                <option value="{{ $team->id }}">{{ $team->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -120,7 +119,7 @@
                             <select class="form-select" id="work_id" name="work_id">
                                 <option value="">{{ __('Selectionner...') }}</option>
                                 @foreach($jobs as $job)
-                                    <option value="{{ $job->id }}">{{ $job->name }}</option>
+                                <option value="{{ $job->id }}">{{ $job->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -144,7 +143,7 @@
                             <select class="form-select" id="employer_id" name="employer_id">
                                 <option value="">{{ __('Selectionner...') }}</option>
                                 @foreach($employers as $employer)
-                                    <option value="{{ $employer->id }}">{{ $employer->name }}</option>
+                                <option value="{{ $employer->id }}">{{ $employer->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -156,7 +155,7 @@
                             <select class="form-select" id="role_id" name="role_id">
                                 <option value="">{{ __('Selectionner...') }}</option>
                                 @foreach($roles as $role)
-                                    <option value="{{ $role->id }}">{{ $role->name }}</option>
+                                <option value="{{ $role->id }}">{{ __('users.'.$role->name) }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -213,4 +212,4 @@
     });
 </script>
 @endpush
-@endsection 
+@endsection
