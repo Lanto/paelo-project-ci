@@ -25,6 +25,8 @@ return [
     'type' => 'Type',
     'qr_code' => 'QR Code',
     'download_qr_code' => 'Télécharger le QR Code',
+    'background_image' => 'Image de fond',
+    'background_image_help' => 'Image optionnelle qui sera utilisée comme arrière-plan pour le QR code. Formats acceptés : JPG, PNG, GIF. Taille maximale : 5MB',
     
     // Types de contenu
     'pdf' => 'PDF',

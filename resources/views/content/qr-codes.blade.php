@@ -64,17 +64,31 @@
                     <div class="col-md-4 col-lg-3 mb-4">
                         <div class="card h-100 content-card">
                             <!-- Image de fond selon le type -->
-                            <div class="card-img-top content-image {{ $content->content_type === 'pdf' ? 'pdf-bg' : 'video-bg' }}">
+                            <div class="card-img-top content-image {{ $content->content_type === 'pdf' ? 'pdf-bg' : 'video-bg' }}"
+                                 @if($content->background_image_path) 
+                                     style="background-image: url('{{ Storage::url($content->background_image_path) }}'); background-size: cover; background-position: center; background-repeat: no-repeat;"
+                                 @endif>
+                                 <!-- Debug: {{ $content->background_image_path ?? 'NULL' }} -->
                                 @if($content->content_type === 'pdf')
-                                    <div class="default-pdf-image">
-                                        <img src="{{ asset('images/pdf-icon.png') }}" alt="PDF Document" class="pdf-icon" style="width: 4rem; height: 4rem;">
-                                        <div class="pdf-text">PDF</div>
-                                    </div>
+                                    @if($content->background_image_path)
+                                        <!-- Avec image de fond : afficher seulement l'image de fond -->
+                                    @else
+                                        <!-- Sans image de fond : afficher l'icône PDF -->
+                                        <div class="default-pdf-image">
+                                            <iconify-icon icon="tabler:file-type-pdf" style="font-size: 4rem; color: #dc3545;"></iconify-icon>
+                                            
+                                        </div>
+                                    @endif
                                 @else
-                                    <div class="default-video-image">
-                                        <iconify-icon icon="majesticons:video" style="font-size: 4rem; color: #0d6efd;"></iconify-icon>
-                                        <div class="video-text">VIDÉO</div>
-                                    </div>
+                                    @if($content->background_image_path)
+                                        <!-- Avec image de fond : afficher seulement l'image de fond -->
+                                    @else
+                                        <!-- Sans image de fond : afficher l'icône vidéo -->
+                                        <div class="default-video-image">
+                                            <iconify-icon icon="heroicons:video-camera" style="font-size: 4rem; color: #0d6efd;"></iconify-icon>
+                                            
+                                        </div>
+                                    @endif
                                 @endif
                             </div>
                             
@@ -164,6 +178,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
 }
 
 .pdf-bg {
@@ -172,6 +187,23 @@
 
 .video-bg {
     background-color: #e3f2fd;
+}
+
+/* Overlay pour améliorer la lisibilité du texte sur les images de fond */
+.content-image::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.1);
+    z-index: 1;
+}
+
+.content-image > div {
+    position: relative;
+    z-index: 2;
 }
 
 /* QR Code avec bordure */
