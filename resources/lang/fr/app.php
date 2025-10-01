@@ -75,7 +75,7 @@ return [
     "form" => "Formulaire",
     "personal_survey" => "Sondage personnel",
     "details" => "Détails",
-    "no_details" => "Aucun Détails",
+    "no_details" => "Aucun détail",
     "signer" => "Signataire",
     "equipement" => "Équipement",
     "drag_drop_file_here" => "Glisser-déposer le fichier ici...",
