@@ -170,17 +170,17 @@
                     <table id="groups_table" class="table table-striped display text-nowrap">
                         <thead>
                             <tr>
-                                <th>#</th>
+                                <th style="display: none;">#</th>
                                 <th class="sticky-search-button">{{ __('groups.name') }}</th>
                                 <th class="sticky-search-button">{{ __('groups.description') }}</th>
-                                <th>{{ __('groups.group_users') }}</th>                                
+                                <th class="sticky-search-button">{{ __('groups.group_users') }}</th>                                
                                 <th class="table-actions sticky-search-button">{{ __('groups.actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
                             @forelse($groups as $group)
                                 <tr>
-                                    <td>{{ $group->id }}</td>
+                                    <td style="display: none;">{{ $group->id }}</td>
                                     <td class="sticky-search-button">{{ $group->name }}</td>
                                     <td class="sticky-search-button">{{ Str::limit($group->description, 50) }}</td>
                                     <td class="sticky-search-button">

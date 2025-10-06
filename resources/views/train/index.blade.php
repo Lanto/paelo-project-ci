@@ -476,7 +476,7 @@
             <div class="modal-body">
                 <input type="hidden" name="id" id="id" value="0">
                 <div id="details">
-                    {{ __('app.details') }} ...
+                    {{ __('app.no_details') }}
                 </div>
             </div>
             <hr />
