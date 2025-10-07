@@ -104,4 +104,8 @@ return [
     'no_qr_codes_available' => 'Nenhum código QR disponível',
     'back_to_contents' => 'Voltar aos Conteúdos',
     'reset_filters' => 'Redefinir Filtros',
+    'no_details' => 'Sem detalhes',
+    'to' => 'para',
+    'download_file_to_view' => 'Por favor baixe o arquivo para visualizá-lo',
+    'list_of_items' => 'Lista de itens',
 ];
