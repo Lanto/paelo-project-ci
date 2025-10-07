@@ -4,7 +4,7 @@ return [
     // General titles and labels
     'contents' => 'Contents',
     'content' => 'Content',
-    'create_content' => 'Create Content',
+    'create_content' => 'Create',
     'edit_content' => 'Edit Content',
     'view_content' => 'View Content',
     'delete_content' => 'Delete Content',
@@ -104,4 +104,8 @@ return [
     'no_qr_codes_available' => 'No QR codes available',
     'back_to_contents' => 'Back to Contents',
     'reset_filters' => 'Reset Filters',
+    'no_details' => 'No details',
+    'to' => 'to',
+    'download_file_to_view' => 'Please download the file to view it',
+    'list_of_items' => 'List of items',
 ];
