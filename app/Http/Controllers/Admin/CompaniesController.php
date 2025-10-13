@@ -19,6 +19,7 @@ class CompaniesController extends Controller
     {
         $companies = Company::all();
         $groups = GroupsCompany::all();
+        $groups = $this->updateParentCompany($groups);
         return view('admin.companies.company', compact('companies', 'groups'));
     }
 
@@ -69,11 +70,12 @@ class CompaniesController extends Controller
             'license_type' => 'required|integer',
             'max_users' => 'required|integer',
             'login_code' => 'required|string|max:20',
-            'display' => 'required|boolean',
+            'display' => 'nullable|boolean',
             'stripe_customer_id' => 'nullable|string|max:64',
             'group_company_id' => 'nullable|integer',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
             'logo2' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
+            'is_parent_company' => 'nullable|integer',
         ]);
 
         // Gestion du téléchargement du logo
@@ -197,6 +199,7 @@ class CompaniesController extends Controller
         $groups = GroupsCompany::all();
         $company = Company::all();
         $companies = Company::findOrFail($id);
+        $groups = $this->updateParentCompany($groups);
         return view('admin.companies.updatecompanies', compact('companies', 'company', 'groups'));
     }
 
@@ -257,5 +260,27 @@ class CompaniesController extends Controller
         } while (User::where('ref', $ref)->exists()); // Vérifier l'unicité
 
         return $ref;
+    }
+
+    /**
+     * updateParentCompany
+     */
+    public function updateParentCompany($group_companies)
+    {
+        $new_group_companies = [];
+        foreach ($group_companies as $group_company)
+        {
+            $group_company->parent_company = new Company();
+            foreach ($group_company->companies ?? [] as $company)
+            {
+                if ($company->is_parent_company)
+                {
+                    $group_company->parent_company = $company;
+                    break;
+                }
+            }
+            $new_group_companies[] = $group_company;
+        }
+        return $new_group_companies;
     }
 }

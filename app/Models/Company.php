@@ -36,7 +36,8 @@ class Company extends Model
         'temporary_profil',
         'disabled',
         'approbation_process',
-        'login_code'
+        'login_code',
+        'is_parent_company'
     ];
 
      /**

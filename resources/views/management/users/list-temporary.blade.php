@@ -153,7 +153,7 @@
                                         <select class="form-select" id="job_status" name="job_status" aria-label="{{ __('app.job_status') }}">
                                             <option value="">&nbsp;</option>
                                             @foreach ($job_status as $job_st)
-                                            <option value="{{ $job_st->id }}">{{ __('users.' . $job_st->name) }}</option>
+                                            <option value="{{ $job_st->id }}">{{ $job_st->name }}</option>
                                             @endforeach
                                         </select>
                                     </th>

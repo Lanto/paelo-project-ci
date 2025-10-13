@@ -90,6 +90,7 @@ return [
     "coursePlan" => "Plan de cours",
     "coursePlan_help" => "Téléverser un plan de cours (PDF, DOCX, JPG, JPEG, ou PNG, max 2 Mo)",
     "create_competency" => "Faire une demande de carte de compétence",
+    "create_competency_service" => "Créer un service de formation",
     "create_competency_one_user" => "Créer une compétence utilisateur",
     "create_users" => "Créer des utilisateurs",
     "current_password" => "Mot de passe actuel",
@@ -410,11 +411,15 @@ return [
 
     "competency_user" => "Compétences des utilisateurs",
     "sub_posts" => "Sous-poste",
+
+    "Training administrator" => "Administrateur de formation",
+    "year" => "Année",
+    "global" => "Global",
+    "no_training_found" => "Aucune formation trouvée",
+    
     "refuse_temporary_user" => "Utilisateur temporaire refusé",
     "authorized_date" => "Date d'autorisation",
     "approval_date"   => "Date d'approbation",
     "approved_by" => "Approuvé par",
     "overall" => "Global",
-
-
 ];

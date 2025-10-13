@@ -125,7 +125,7 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
-                                    <th class="table-reference" >#</th>
+                                    <th class="table-reference" style="display:none">#</th>
                                     <th>{{ __("app.applicant_1st_level") }}</th>
                                     <th>{{ __("app.2nd_level_treatment") }}</th>
                                     <th>{{ __("app.3rd_level_treatment") }}</th>
@@ -148,7 +148,7 @@
                             </thead>
                             <thead class="thead-light">
                                 <tr>
-                                    <th class="table-reference">
+                                    <th class="table-reference" style="display:none">
                                         <input type="text" class="form-control" id="id" name="id" style="width: 75px;" />
                                     </th>
                                     <th>
@@ -249,7 +249,7 @@
                                 $message_warning = '';
                                 @endphp
                                 <tr>
-                                    <td class="table-reference">{{ $training_demand->id }}</td>
+                                    <td class="table-reference" style="display:none">{{ $training_demand->id }}</td>
                                     <td>{{ $training_demand->applicant->fname }} {{ $training_demand->applicant->lname }}</td>
                                     <td>{{ $training_demand->level2 }}</td>
                                     <td>{{ $training_demand->level3 }}</td>

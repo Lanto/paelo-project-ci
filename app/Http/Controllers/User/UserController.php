@@ -440,7 +440,11 @@ class UserController extends Controller
         if ($editor && $editor->id == 1 && $editor->company_id == 1) {
             $rols = Role::all();
         } else {
-            $rols = Role::where('id', '!=', 7)->get();
+            if ($this->user->username == 'strainer1') {
+                $rols = Role::where('id', '!=', 7)->get();
+            } else {
+                $rols = Role::whereNotIn('id', [7, 8])->get();
+            }
         }
 
         $langues = Langs::all();
@@ -672,7 +676,11 @@ class UserController extends Controller
         if ($editor && $editor->id == 1 && $editor->company_id == 1) {
             $rols = Role::all();
         } else {
-            $rols = Role::where('id', '!=', 7)->get();
+            if ($this->user->username == 'strainer1') {
+                $rols = Role::where('id', '!=', 7)->get();
+            } else {
+                $rols = Role::whereNotIn('id', [7, 8])->get();
+            }
         }
         $langues = Langs::all();
         $is_temporary = 0;

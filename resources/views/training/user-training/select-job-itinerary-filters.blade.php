@@ -91,7 +91,7 @@
                                 @endphp
                                 <span class="badge bg-purple me-2 mb-2">
                                     <i class="ti ti-category me-1"></i>
-                                    {{ __('app.employee_category') }}: {{ $category ? $category->name : 'N/A' }}
+                                    {{ __('app.employee_category') }}: {{ $category ?  __('menus.'.$category->code) : 'N/A' }}
                                 </span>
                             @endif
                             @if($birth_place_id)
