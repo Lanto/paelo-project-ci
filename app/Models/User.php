@@ -48,7 +48,10 @@ class User extends Authenticatable
     const STATUS_PASSWORDRESET = 2;
     const STATUS_PASSWORDCHANGE = 3;
     const STATUS_ALL_ACTIVE_SEARCH = 100;
-
+    
+    // Lockout roles
+    const LOCKOUT_ROLE_CHECKER = 'checker';
+    const LOCKOUT_ROLE_APPROVER = 'approver';
     /**
      * The attributes that are mass assignable.
      *
@@ -175,6 +178,33 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+        ];
+    }
+
+    /**
+     * Check if user is a lockout checker
+     */
+    public function isLockoutChecker(): bool
+    {
+        return $this->lockout_role === self::LOCKOUT_ROLE_CHECKER;
+    }
+
+    /**
+     * Check if user is a lockout approver
+     */
+    public function isLockoutApprover(): bool
+    {
+        return $this->lockout_role === self::LOCKOUT_ROLE_APPROVER;
+    }
+
+    /**
+     * Get available lockout roles
+     */
+    public static function getLockoutRoles(): array
+    {
+        return [
+            self::LOCKOUT_ROLE_CHECKER => 'Checker',
+            self::LOCKOUT_ROLE_APPROVER => 'Approver',
         ];
     }
 

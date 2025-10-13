@@ -7,9 +7,9 @@ return [
     'energies_management' => 'Gestion de l\'énergie',
     'form' => [
         'label' => [
-            'label' => 'Étiquette',
-            'label_en' => 'Étiquette EN',
-            'label_fr' => 'Étiquette FR',
+            'label' => 'Libellé',
+            'label_en' => 'Libellé EN',
+            'label_fr' => 'Libellé FR',
             'type' => 'Type',
         ],
         'option' => [
@@ -27,8 +27,8 @@ return [
         ],
     ],
     'table' => [
-        'id' => 'ID',
-        'label' => 'Étiquette',
+        'id' => 'ENE',
+        'label' => 'Libellé',
         'type' => 'Type',
     ],
 ];

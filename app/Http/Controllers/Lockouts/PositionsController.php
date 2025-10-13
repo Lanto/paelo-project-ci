@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
+use App\Models\LockoutHistory;
 use App\Models\Positions;
 use Illuminate\Http\Request;
 
@@ -38,7 +39,15 @@ class PositionsController extends Controller
         if($validatedData) {
             $validatedData['company'] = auth()->user()->company->id;
 
-            Positions::create($validatedData);
+            $position = Positions::create($validatedData);
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_CREATE,
+                LockoutHistory::OBJECT_POSITION,
+                $position->id,
+                'Création d\'une position'
+            );
         }
 
         return redirect()->route('positions.index', app()->getLocale())->with('success', 'Position créée avec succès.');
@@ -72,6 +81,14 @@ class PositionsController extends Controller
 
         if($validatedData) {
             $position->update($validatedData);
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_UPDATE,
+                LockoutHistory::OBJECT_POSITION,
+                $position->id,
+                'Mise à jour d\'une position'
+            );
         }
 
         return redirect()->route('positions.index', app()->getLocale())->with('success', 'Position modifiée avec succès.');
@@ -83,6 +100,15 @@ class PositionsController extends Controller
     public function destroy($locale, Positions $position)
     {
         $position->delete();
+
+        LockoutHistory::logAction(
+            auth()->user()->id,
+            LockoutHistory::ACTION_DELETE,
+            LockoutHistory::OBJECT_POSITION,
+            $position->id,
+            'Suppression d\'une position'
+        );
+
         return redirect()->route('positions.index', app()->getLocale())->with('success', 'Position supprimée avec succès.');
     }
 }

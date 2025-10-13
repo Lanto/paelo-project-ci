@@ -26,23 +26,16 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
-                                <th>{{ __("mechanisms.table.id") }}</th>
+                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
+                                <th>{{ __("device_icons.table.id") }}</th>
                                 <th>{{ __("device_icons.table.icon") }}</th>
                                 <th>{{ __("device_icons.table.description_fr") }}</th>
                                 <th>{{ __("device_icons.table.description_en") }}</th>
-
-                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
                                 @foreach ($deviceIcons as $key => $deviceIcon)
                                     <tr>
-                                        <td>{{ $key+1 }}</td>
-                                        <td>{{ $deviceIcon->id }}</td>
-                                        <td><img src="{{ $deviceIcon->icon }}" alt="{{ $deviceIcon->icon }}" title="{{ $deviceIcon->icon }}" class="img-fluid" style="max-width: 50px;"></td>
-                                        <td>{{ $deviceIcon->description_fr }}</td>
-                                        <td>{{ $deviceIcon->description_en }}</td>
                                         <td class="sticky-search-button">
                                             <a href="{{ route('device_icons.show', [$locale, 'deviceIcon' => $deviceIcon]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                                 <i class="ti ti-eye fs-5"></i>
@@ -58,6 +51,10 @@
                                                 </button>
                                             </form>
                                         </td>
+                                        <td>{{ $deviceIcon->id }}</td>
+                                        <td><img src="{{ $deviceIcon->icon }}" alt="{{ $deviceIcon->icon }}" title="{{ $deviceIcon->icon }}" class="img-fluid" style="max-width: 50px;"></td>
+                                        <td>{{ $deviceIcon->description_fr }}</td>
+                                        <td>{{ $deviceIcon->description_en }}</td>
                                     </tr>
                                 @endforeach
                             </tbody>

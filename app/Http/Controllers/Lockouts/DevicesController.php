@@ -7,6 +7,7 @@ use App\Models\DeviceIcons;
 use App\Models\Devices;
 use App\Models\Energies;
 use App\Models\Instructions;
+use App\Models\LockoutHistory;
 use App\Models\Mechanisms;
 use App\Models\Positions;
 use Illuminate\Http\Request;
@@ -89,6 +90,14 @@ class DevicesController extends Controller
             $device->image = $imageName;
             $device->company_id = auth()->user()->company_id;
             $device->save();
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_CREATE,
+                LockoutHistory::OBJECT_DEVICE,
+                $device->id,
+                'Création d\'un device'
+            );
         }
 
         return redirect()->route('devices.index', app()->getLocale())->with('success', __('devices.message.success.create'));
@@ -138,6 +147,14 @@ class DevicesController extends Controller
 
         if($validated) {
             $device->update($validated);
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_UPDATE,
+                LockoutHistory::OBJECT_DEVICE,
+                $device->id,
+                'Mise à jour d\'un device'
+            );
         }
 
         return redirect()->route('devices.index', app()->getLocale())->with('success', __('devices.message.success.update'));
@@ -149,6 +166,14 @@ class DevicesController extends Controller
     public function destroy($locale, Devices $device)
     {
         $device->delete();
+
+        LockoutHistory::logAction(
+            auth()->user()->id,
+            LockoutHistory::ACTION_DELETE,
+            LockoutHistory::OBJECT_DEVICE,
+            $device->id,
+            'Suppression d\'un device'
+        );
 
         return redirect()->route('devices.index', app()->getLocale())->with('success', __('devices.message.success.delete'));
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
+use App\Models\LockoutHistory;
 use Illuminate\Http\Request;
 use App\Models\Notes;
 use Illuminate\Support\Facades\Storage;
@@ -45,7 +46,15 @@ class NotesController extends Controller
 
         if($validatedData) {
             $validatedData['company'] = auth()->user()->company->id;
-            Notes::create($validatedData);
+            $note = Notes::create($validatedData);
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_CREATE,
+                LockoutHistory::OBJECT_NOTE,
+                $note->id,
+                'Création d\'une note'
+            );
         }
 
         return redirect()->route('notes.index', app()->getLocale())->with('success', 'Note créée avec succès.');
@@ -93,7 +102,17 @@ class NotesController extends Controller
             $validatedData['image'] = $imageName;
         }
 
-        $note->update($validatedData);
+        if($validatedData) {
+            $note->update($validatedData);
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_UPDATE,
+                LockoutHistory::OBJECT_NOTE,
+                    $note->id,
+                    'Mise à jour d\'une note'
+                );
+        }
 
         return redirect()->route('notes.index', app()->getLocale())->with('success', 'Note mise à jour avec succès.');
     }
@@ -104,7 +123,15 @@ class NotesController extends Controller
     public function destroy($locale, Notes $note)
     {
         Storage::disk('public')->delete($note->image);
-        $note->delete();
+        if($note->delete()) {
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_DELETE,
+                LockoutHistory::OBJECT_NOTE,
+                $note->id,
+                'Suppression d\'une note'
+            );
+        }
 
         return redirect()->route('notes.index', app()->getLocale())->with('success', 'Note supprimée avec succès.');
     }

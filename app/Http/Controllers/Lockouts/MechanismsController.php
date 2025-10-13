@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Lockouts;
 
 use App\Models\Mechanisms;
 use App\Http\Controllers\Controller;
+use App\Models\LockoutHistory;
 use Illuminate\Http\Request;
 use Storage;
 
@@ -48,6 +49,14 @@ class MechanismsController extends Controller
             ]);
 
             $mechanism->save();
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_CREATE,
+                LockoutHistory::OBJECT_MECHANISM,
+                $mechanism->id,
+                'Création d\'un mécanisme'
+            );
         }
 
         return redirect(route("mechanisms.index", app()->getLocale()));
@@ -117,6 +126,14 @@ class MechanismsController extends Controller
         // Sauvegarder les modifications
         $mechanisms->save();
 
+        LockoutHistory::logAction(
+            auth()->user()->id,
+            LockoutHistory::ACTION_UPDATE,
+            LockoutHistory::OBJECT_MECHANISM,
+            $mechanisms->id,
+            'Mise à jour d\'un mécanisme'
+        );
+
         // Rediriger vers la page d'index avec un message de succès
         return redirect()->route('mechanisms.index', ['locale' => app()->getLocale()])
                          ->with('success', 'Mécanisme mis à jour avec succès.');
@@ -139,6 +156,14 @@ class MechanismsController extends Controller
 
         // Supprimer le mécanisme de la base de données
         $mechanisms->delete();
+
+        LockoutHistory::logAction(
+            auth()->user()->id,
+            LockoutHistory::ACTION_DELETE,
+            LockoutHistory::OBJECT_MECHANISM,
+            $mechanisms->id,
+            'Suppression d\'un mécanisme'
+        );
 
         // Rediriger vers la page d'index avec un message de succès
         return redirect()->route('mechanisms.index', ['locale' => app()->getLocale()])
