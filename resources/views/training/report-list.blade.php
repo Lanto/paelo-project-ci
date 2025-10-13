@@ -43,9 +43,11 @@
                             <a href="{{ route('report.edit', [$locale, $report->id]) }}" class="text-primary edit">
                                 <i class="ti ti-edit fs-5"></i>
                             </a>
-                            <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
-                                <i class="ti ti-trash fs-5"></i>
-                            </a>
+                            @if(Auth::user()->role_user->role_id != 5)
+                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
+                                    <i class="ti ti-trash fs-5"></i>
+                                </a>
+                            @endif
                             @php $url_archive = route('report.archive', [$locale]); @endphp
                             <a href="#" class="text-dark view" data-id="{{ $report->id }}" data-name="{{ $report->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-archive" onclick="open_dialig_archive(this, '{{ $url_archive }}')">
                                 <i class="ti ti-file-zip fs-5"></i>
