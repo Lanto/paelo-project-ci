@@ -261,6 +261,11 @@
         });
         
         // Initialize DataTable
+        // Destroy existing DataTable if it exists to avoid reinitialization error
+        if ($.fn.DataTable.isDataTable('#default_order')) {
+            $('#default_order').DataTable().destroy();
+        }
+        
         var table = $('#default_order').DataTable({
             "order": [[2, "asc"]],
             "pageLength": 25,
