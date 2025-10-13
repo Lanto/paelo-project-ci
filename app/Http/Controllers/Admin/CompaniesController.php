@@ -211,7 +211,7 @@ class CompaniesController extends Controller
             'license_type' => 'required|integer',
             'max_users' => 'required|integer',
             'login_code' => 'required|string|max:20',
-            'display' => 'required|boolean',
+            'display' => 'nullable|boolean',
             'stripe_customer_id' => 'nullable|string|max:64',
             'group_company_id' => 'nullable|integer',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
