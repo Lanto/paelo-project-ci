@@ -74,4 +74,5 @@ return [
     'login_code' => 'Código de inicio de sesión',
     'invalid_credentials' => "Credenciales de inicio de sesión no válidas",
     'other_issue' => 'Otro problema',
+    'company_temporarily_stopped_connection' => 'Atención: Su empresa ha detenido temporalmente su conexión a PAELO, póngase en contacto con su supervisor para más información. ¡Gracias!',
 ];
