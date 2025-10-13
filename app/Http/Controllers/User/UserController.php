@@ -149,6 +149,12 @@ class UserController extends Controller
         $users_qb = $users_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id');
         $users_qb = $users_qb->where('users.is_deleted', 0);
         $users_qb = $users_qb->where('users.company_id', $this->company->id);
+        
+        // Filtrer automatiquement par employeur pour le contracteur responsable (role_id = 6)
+        if (auth()->check() && auth()->user()->role_user && auth()->user()->role_user->role_id == 6) {
+            $users_qb = $users_qb->where('users.employer_id', auth()->user()->employer_id);
+        }
+        
         if ($is_temporary == 1)
         {
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
