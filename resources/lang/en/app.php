@@ -276,6 +276,7 @@ return [
     "do_not_send_notification_to_trainees" => "Do <u>NOT</u> send notification to trainees",
     "show_in_reccuring_calendar" => "Show in Recurring Calendar",
     "do_not_send_notification_to_trainer" => "Do <u>NOT</u> send notification to trainer",
+    "send_notification" => "Send notification",
     "add_remove_trainee" => "Add/Remove Trainee",
     "add_documents" => "Add Documents",
     "add_activity" => "Add Activity",

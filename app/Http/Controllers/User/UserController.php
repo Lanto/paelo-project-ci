@@ -2141,6 +2141,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'matricules' => 'required|string',
             'status' => 'required|in:0,1',
+            'send_notification' => 'sometimes|boolean',
         ]);
 
         // Split the comma-separated matricules into an array and trim whitespace
@@ -2182,12 +2183,14 @@ class UserController extends Controller
                         ]);
                     }
 
-                    // Envoyer l'email de création de compte avec le mot de passe temporaire
-                    try {
-                        Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
-                        $emailsSent++;
-                    } catch (\Exception $e) {
-                        Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
+                    // Envoyer l'email de création de compte avec le mot de passe temporaire seulement si le checkbox est coché
+                    if (isset($validated['send_notification']) && $validated['send_notification']) {
+                        try {
+                            Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
+                            $emailsSent++;
+                        } catch (\Exception $e) {
+                            Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
+                        }
                     }
                 } else {
                     // Si désactivation, utiliser le statut normal
@@ -2200,7 +2203,7 @@ class UserController extends Controller
             DB::commit();
             
             $message = __('app.users_status_updated', ['count' => $updated]);
-            if ($validated['status'] == 1 && $emailsSent > 0) {
+            if ($validated['status'] == 1 && isset($validated['send_notification']) && $validated['send_notification'] && $emailsSent > 0) {
                 $message .= ' ' . __('app.emails_sent', ['count' => $emailsSent]);
             }
 

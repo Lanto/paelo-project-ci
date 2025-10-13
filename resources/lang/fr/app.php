@@ -276,6 +276,7 @@ return [
     "do_not_send_notification_to_trainees" => "<u>NE</u> pas envoyer de notification aux apprentis",
     "show_in_reccuring_calendar" => "Afficher dans le calendrier récurrent",
     "do_not_send_notification_to_trainer" => "<u>NE</u> pas envoyer de notification aux formateurs",
+    "send_notification" => "Envoyer une notification",
     "add_remove_trainee" => "Ajouter/supprimer un apprenti",
     "add_documents" => "Ajouter des documents",
     "add_activity" => "Ajouter une activité",
