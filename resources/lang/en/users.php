@@ -435,4 +435,6 @@ return [
     "approval_date"   => "Approval date",
     "approved_by" => "Approved by",
     "overall" => "Overall",
+    "not_validated" => "Not validated",
+    "validated" => "Validated",
 ];

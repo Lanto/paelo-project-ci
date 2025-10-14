@@ -70,4 +70,5 @@ return [
     "votre_compte_a_ete_cree_avec_succes" => "Votre compte a été créé avec succès",
     "watch_video" => "Voir la vidéo",
     "cancel" => "Annuler",
+    "all" => "Tous",
 ];

@@ -140,5 +140,4 @@ return [
     'white_list_ips' => 'Lista blanca de IPs',
     'work_card' => 'Tarjeta de trabajo',
     'import' => 'Importar',
-    'code_qr_equipment' => 'Códigos QR Equipamiento',
 ];

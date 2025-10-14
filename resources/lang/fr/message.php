@@ -26,7 +26,7 @@ return [
     "confirmation_remove_certification" => "Êtes-vous sûr de vouloir supprimer le certificat ?",
     "confirmation_to_export" => "<p>Le fichier d'exportation sera généré pour être téléchargé.</p><p>Désactivez tout bloqueur de popup dans votre navigateur pour assurer un téléchargement correct.</p><p>OK pour continuer ?</p>",
     "confirmation_unarchive_training" => "Êtes-vous sûr de vouloir désarchiver cette formation ?",
-    "confirm_cancel_session_presentiel" => "Êtes-vous sûr de vouloir annuler et supprimer cette session ?",
+    "confirm_cancel_session_presentiel" => "Êtes-vous sûr de vouloir annuler et supprimer cette session",
     "confirm_cancel_session_presentiel_message" => "Veuillez noter qu'une notification sera envoyée aux participants pour les informer de cette annulation. Si vous ne souhaitez pas les informer, veuillez plutôt utiliser l'option suppression.",
     "confirm_remove_module" => "Êtes-vous sûr de vouloir supprimer ce module ?",
     "congratulation_module_go_next" => "Félicitations ! 🥳 👍 Vous avez terminé ce module.<br/>Retournez en arrière pour continuer le module suivant.",

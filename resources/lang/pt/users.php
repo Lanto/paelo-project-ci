@@ -439,4 +439,6 @@ return [
     "approval_date"   => "Data de aprovação",
     "approved_by" => "Aprovado por",
     "overall" => "Geral",
+    "not_validated" => "Não validado",
+    "validated" => "Validado",
 ];
