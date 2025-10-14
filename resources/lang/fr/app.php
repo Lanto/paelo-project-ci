@@ -1200,4 +1200,9 @@ return [
     "api_error_exception" => "Un problème est survenu avec le paiement Stripe.",
     "other_exception" => "Erreur inattendue.",
     "trainee_list" => "Liste des apprentis",
+    
+    // Nouvelles traductions
+    "attestations" => "Attestations",
+    "certifications" => "Certifications", 
+    "time_spent" => "Temps passé",
 ];

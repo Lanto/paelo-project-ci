@@ -1180,4 +1180,9 @@ return [
     "lang" => 'Lang',
     "fr" => 'French',
     "en" => 'English',
+    
+    // New translations
+    "attestations" => "Attestations",
+    "certifications" => "Certifications",
+    "time_spent" => "Time Spent",
 ];
