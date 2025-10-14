@@ -82,6 +82,7 @@
                             {{ __("app.back") }}
                         </a>
                         @else
+                        @if(auth()->user()->role_user->role->id != 3)
                         <div class="btn-group">
                             <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="ti ti-file-export fs-4"></i>
@@ -102,14 +103,17 @@
                                 </li>
                             </ul>
                         </div>
+                        @endif
                         <a href="{{ route('training-demand.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-browser-x fs-4"></i>
                             {{ __("app.create_demand_of_non_recurrente_training") }}
                         </a>
+                        @if(auth()->user()->role_user->role->id != 3)
                         <a href="{{ route('training-demand-level.list', [$locale]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-eye fs-4"></i>
                             {{ __("app.view_authorization_levels") }}
                         </a>
+                        @endif
                         <a href="{{ route('training-demand.list-closed', [$locale, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-browser-x fs-4"></i>
                             {{ __("app.see_all_closed_demand") }}
@@ -287,6 +291,7 @@
                                             </a>
                                             @endif
                                             @if (!$training_demand->is_closed)
+                                            @if(auth()->user()->role_user->role->id != 3)
                                             <a href="javascript:void(0)" class="text-danger delete" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
                                                 <i class="ti ti-trash fs-5"></i>
                                             </a>
@@ -294,6 +299,7 @@
                                             <a href="javascript:void(0)" class="text-primary form-edit" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit">
                                                 <i class="ti ti-edit fs-5"></i>
                                             </a>
+                                            @endif
                                             @endif
                                             @endif
                                         </td>
