@@ -378,3 +378,9 @@
         </div>
     </div>
 </div>
+<script>
+document.getElementById('show-password').addEventListener('change', function() {
+    const pwdInput = document.getElementById('users-password');
+    pwdInput.type = this.checked ? 'text' : 'password';
+});
+</script>
