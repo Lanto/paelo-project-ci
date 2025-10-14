@@ -291,10 +291,12 @@
                                             </a>
                                             @endif
                                             @if (!$training_demand->is_closed)
-                                            @if(auth()->user()->role_user->role->id != 3)
-                                            <a href="javascript:void(0)" class="text-danger delete" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
-                                                <i class="ti ti-trash fs-5"></i>
-                                            </a>
+                                            @if(auth()->user()->role_user->role->id != 3 )
+                                                @if(auth()->user()->role_user->role->id != 5)
+                                                    <a href="javascript:void(0)" class="text-danger delete" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
+                                                        <i class="ti ti-trash fs-5"></i>
+                                                    </a>
+                                                @endif
                                             @if ($is_level4 || auth()->id() == $training_demand->applicant_id || $training_demand_level3)
                                             <a href="javascript:void(0)" class="text-primary form-edit" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit">
                                                 <i class="ti ti-edit fs-5"></i>
