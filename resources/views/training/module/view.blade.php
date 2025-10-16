@@ -45,7 +45,7 @@
                                 <th class="table-reference"></th>
                                 <th class="table-reference">#</th>
                                 <th class="table-reference">
-                                    <a href="javascript:void(0)" id="collapse_all">
+                                    <a href="javascript:void(0)" id="collapse_all" data-bs-toggle-tooltip="{{ __('title.expand_all') }}/{{ __('title.collapse_all') }}">
                                         <i class="ti ti-layout-sidebar-left-expand fs-6"></i>
                                     </a>
                                 </th>
@@ -69,10 +69,10 @@
                             $message_warning = "";
                             @endphp
                             <tr data-id="{{ $task->id }}" class="line">
-                                <td class="table-reference drag-handle" style="cursor: move;"><i class="ti ti-arrows-up-down fs-5"></i></td>
+                                <td class="table-reference drag-handle" style="cursor: move;" data-bs-toggle-tooltip="{{ __('title.up_down') }}"><i class="ti ti-arrows-up-down fs-5"></i></td>
                                 <td class="table-reference">{{ $task->id }}</td>
                                 <td class="table-reference">
-                                    <a href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#collapse-task-{{ $task->id }}" aria-expanded="false" aria-controls="collapse-task-{{ $task->id }}">
+                                    <a href="javascript:void(0)" data-bs-toggle="collapse" data-bs-target="#collapse-task-{{ $task->id }}" aria-expanded="false" aria-controls="collapse-task-{{ $task->id }}" data-bs-toggle-tooltip="{{ __('title.expand') }}/{{ __('title.collapse') }}">
                                         <i class="ti ti-layout-bottombar-collapse fs-6"></i>
                                     </a>
                                 </td>
@@ -84,16 +84,16 @@
                                 <td>{{ $task->title }}</td>
                                 <td>{{ $task->question }}</td>
                                 <td class="table-actions">
-                                    <a href="{{ route('training.preview', [$locale, $training->id, 'module_id' => $module->id, 'task_id' => $task->id]) }}" class="text-success edit">
+                                    <a href="{{ route('training.preview', [$locale, $training->id, 'module_id' => $module->id, 'task_id' => $task->id]) }}" class="text-success edit" data-bs-toggle-tooltip="{{ __('title.preview') }}">
                                         <i class="ti ti-player-track-next fs-5"></i>
                                     </a>
-                                    <a href="{{ route('task.view', [$locale, $training_id, $module->id, $task->id]) }}" class="text-primary view">
+                                    <a href="{{ route('task.view', [$locale, $training_id, $module->id, $task->id]) }}" class="text-primary view" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                         <i class="ti ti-eye fs-5"></i>
                                     </a>
-                                    <a href="{{ route('task.edit', [$locale, $training_id, $module->id, $task->id]) }}" class="text-primary edit form-task-edit">
+                                    <a href="{{ route('task.edit', [$locale, $training_id, $module->id, $task->id]) }}" class="text-primary edit form-task-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                         <i class="ti ti-edit fs-5"></i>
                                     </a>
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $title }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $title }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                         <i class="ti ti-trash fs-5"></i>
                                     </a>
                                 </td>

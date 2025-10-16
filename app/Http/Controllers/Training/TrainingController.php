@@ -100,7 +100,7 @@ class TrainingController extends Controller
         $is_archived = $request->is_archived ?? 0;
         $data['is_archived'] = $is_archived;
 
-        $page_number = $request->page_number ?? 10;
+        $page_number = $request->page_number ?? $this->setting->paginate;
         $data['page_numbers'] = [10 => '10', 25 => '25', 50 => '50', 100 => '100', 200 => '200', 500 => '500'];
         $data['page_number'] = $page_number;
 

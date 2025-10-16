@@ -14,8 +14,8 @@ class EmailVerificationPromptController extends Controller
      */
     public function __invoke(Request $request): RedirectResponse|View
     {
-        return $request->user()->hasVerifiedEmail()
-                    ? redirect()->intended(route('dashboard', absolute: false))
-                    : view('auth.verify-email');
+    return $request->user()->hasVerifiedEmail()
+            ? redirect()->route('admin.dashboard', ['locale' => app()->getLocale()])
+            : view('auth.verify-email');
     }
 }

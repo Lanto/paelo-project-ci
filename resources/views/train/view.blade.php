@@ -101,7 +101,7 @@
                                             </a>
                                         </td>
                                         <td class="table-actions">
-                                            <a href="{{ $link_path }}" class="text-primary edit">
+                                            <a href="{{ $link_path }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('app.download') }}">
                                                 <i class="ti ti-download fs-5"></i>
                                             </a>
                                         </td>
@@ -126,7 +126,7 @@
                                             </a>
                                         </td>
                                         <td class="table-actions">
-                                            <a href="{{ $link_path }}" class="text-primary edit">
+                                            <a href="{{ $link_path }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('app.download') }}">
                                                 <i class="ti ti-download fs-5"></i>
                                             </a>
                                         </td>
