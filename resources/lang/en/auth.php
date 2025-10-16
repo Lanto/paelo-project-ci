@@ -74,4 +74,5 @@ return [
     'login_code' => 'Login code',
     'invalid_credentials' => "Invalid login credentials",
     'other_issue' => 'Other issue',
+    'company_temporarily_stopped_connection' => 'Attention: Your company has temporarily stopped your connection to PAELO, please contact your supervisor for more information. Thank you !',
 ];

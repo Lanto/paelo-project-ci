@@ -151,9 +151,11 @@
                                             <i class="ti ti-check fs-5 text-success"></i>
                                         </a>
                                         @endif
+                                        @if(auth()->user()->role_user->role->id != 5)
                                         <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
                                             <i class="ti ti-trash fs-5 text-danger"></i>
                                         </a>
+                                        @endif
                                     </td>
                                 </tr>
                                 @endforeach

@@ -142,4 +142,5 @@ return [
     "import" => "Import",
     "formation_assignier" => "Assign Trainings",
 	"works_status" => "Job status",
+    "code_qr_equipment" => "QR Code equipment",
 ];

@@ -146,7 +146,14 @@ class UserController extends Controller
         $users_qb = $users_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id');
         $users_qb = $users_qb->where('users.is_deleted', 0);
         $users_qb = $users_qb->where('users.company_id', $this->company->id);
-        if ($is_temporary == 1) {
+
+        // Filtrer automatiquement par employeur pour le contracteur responsable (role_id = 6)
+        if (auth()->check() && auth()->user()->role_user && auth()->user()->role_user->role_id == 6) {
+            $users_qb = $users_qb->where('users.employer_id', auth()->user()->employer_id);
+        }
+        
+        if ($is_temporary == 1)
+        {
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
         } else {
             $users_qb = $users_qb->whereNotIn('users.status', [-2, -1]);
@@ -2146,6 +2153,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'matricules' => 'required|string',
             'status' => 'required|in:0,1',
+            'send_notification' => 'sometimes|boolean',
         ]);
 
         // Split the comma-separated matricules into an array and trim whitespace
@@ -2187,12 +2195,14 @@ class UserController extends Controller
                         ]);
                     }
 
-                    // Envoyer l'email de création de compte avec le mot de passe temporaire
-                    try {
-                        Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
-                        $emailsSent++;
-                    } catch (\Exception $e) {
-                        Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
+                    // Envoyer l'email de création de compte avec le mot de passe temporaire seulement si le checkbox est coché
+                    if (isset($validated['send_notification']) && $validated['send_notification']) {
+                        try {
+                            Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
+                            $emailsSent++;
+                        } catch (\Exception $e) {
+                            Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
+                        }
                     }
                 } else {
                     // Si désactivation, utiliser le statut normal
@@ -2205,7 +2215,7 @@ class UserController extends Controller
             DB::commit();
 
             $message = __('app.users_status_updated', ['count' => $updated]);
-            if ($validated['status'] == 1 && $emailsSent > 0) {
+            if ($validated['status'] == 1 && isset($validated['send_notification']) && $validated['send_notification'] && $emailsSent > 0) {
                 $message .= ' ' . __('app.emails_sent', ['count' => $emailsSent]);
             }
 

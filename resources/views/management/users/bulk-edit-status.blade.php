@@ -37,6 +37,20 @@
                         </div>
                     </div>
 
+                    <!-- Checkbox pour notification - visible seulement quand "active" est sélectionné -->
+                    <div class="row" id="notification-row" style="display: none;">
+                        <div class="col-md-6">
+                            <div class="form-group mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="send_notification" name="send_notification" value="1" {{ old('send_notification') ? 'checked' : '' }}>
+                                    <label class="form-check-label" for="send_notification">
+                                        {{ __('app.send_notification') }}
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-group mb-3">
@@ -69,4 +83,27 @@
         </div>
     </section>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const statusSelect = document.getElementById('status');
+    const notificationRow = document.getElementById('notification-row');
+    const sendNotificationCheckbox = document.getElementById('send_notification');
+
+    function toggleNotificationRow() {
+        if (statusSelect.value === '1') {
+            notificationRow.style.display = 'block';
+        } else {
+            notificationRow.style.display = 'none';
+            sendNotificationCheckbox.checked = false; // Décocher le checkbox quand on change de statut
+        }
+    }
+
+    // Écouter les changements du select
+    statusSelect.addEventListener('change', toggleNotificationRow);
+
+    // Vérifier l'état initial au chargement de la page
+    toggleNotificationRow();
+});
+</script>
 @endsection 

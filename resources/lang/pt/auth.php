@@ -74,4 +74,5 @@ return [
     'login_code' => 'Código de login',
     'invalid_credentials' => "Credenciais de login inválidas",
     'other_issue' => 'Outro problema',
+    'company_temporarily_stopped_connection' => 'Atenção: A sua empresa suspendeu temporariamente a sua ligação ao PAELO, por favor contacte o seu supervisor para mais informações. Obrigado!',
 ];

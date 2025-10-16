@@ -35,6 +35,13 @@
         </div>
         @endif
 
+        <!-- Status error -->
+        @if($errors->has('status'))
+        <div class="border border-danger p-2 text-center text-danger mt-3 mb-3 fw-bold font-weight-bold text-blink">
+            {{ $errors->first('status') }}
+        </div>
+        @endif
+
         <div class="clearfix">
             <a href="{{ route('login', ['locale' => 'fr']) }}" class="btn btn-info float-left">
                 {{ __('Back') }}

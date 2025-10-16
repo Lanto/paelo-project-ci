@@ -281,6 +281,7 @@ return [
     'displaying_sstatistics_for_the' => 'A mostrar estatísticas para o',
     'do_not_send_notification_to_trainees' => 'Não enviar notificação aos formandos',
     'do_not_send_notification_to_trainer' => 'Não enviar notificação ao formador',
+    'send_notification' => 'Enviar notificação',
     'do_not_show_again' => 'Não mostrar novamente',
     'documents' => 'Documentos',
     'documents_added_by_trainer' => 'Documentos adicionados pelo formador',
@@ -1041,4 +1042,9 @@ return [
     "api_error_exception" => "Ocorreu um problema com o pagamento no Stripe.",
     "other_exception" => "Erro inesperado.",
     "trainee_list" => "Lista de aprendizes",
+    
+    // Novas traduções
+    "attestations" => "Atestados",
+    "certifications" => "Certificações",
+    "time_spent" => "Tempo gasto",
 ];

@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Mail;
 use App\Mail\PasswordResetMail;
 use App\Services\LogService;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 
 class PasswordResetLinkController extends Controller
@@ -44,9 +45,18 @@ class PasswordResetLinkController extends Controller
                    ->where('company_id', $request->company)
                    ->first();
 
+        
+
         if (!$user) {
             return back()->withInput()
                 ->withErrors(['username' => __('auth.user_not_found')]);
+        }
+
+        // Vérifier si l'utilisateur est inactif (status = 0)
+        if ($user && $user->status == 0) {
+            throw ValidationException::withMessages([
+                'status' => __('auth.company_temporarily_stopped_connection')
+            ]);
         }
 
         $user->password_reset_token = Str::random(60);
