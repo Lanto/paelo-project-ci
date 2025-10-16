@@ -412,11 +412,11 @@
                         </a>
                         @endif
                         @if (!$assign_training->user_form_id)
-                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning) }}', '{{ addslashes($message_question) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
                             <i class="ti ti-trash fs-5 text-danger"></i>
                         </a>
                         @endif
-                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning_cancel }}', '{{ $message_question_cancel }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning_cancel) }}', '{{ addslashes($message_question_cancel) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
                             <i class="ti ti-circle-rectangle fs-5 text-secondary"></i>
                         </a>
                     </td>
@@ -436,7 +436,7 @@
                         <a href="{{ route('user-form.edit-form', [$locale, $assign_training->id]) }}" class="text-primary edit">
                             <i class="ti ti-edit fs-5"></i>
                         </a>
-                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning) }}', '{{ addslashes($message_question) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
                             <i class="ti ti-trash fs-5"></i>
                         </a>
                         @else

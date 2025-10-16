@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Lockouts;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\DeviceIcons;
+use App\Models\LockoutHistory;
 use Storage;
 
 class DeviceIconsController extends Controller
@@ -47,6 +48,14 @@ class DeviceIconsController extends Controller
             $deviceIcon->description_fr = $validatedData['description_fr'];
             $deviceIcon->company = auth()->user()->company_id;
             $deviceIcon->save();
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_CREATE,
+                LockoutHistory::OBJECT_DEVICE_ICON,
+                $deviceIcon->id,
+                'Création d\'une icône de device'
+            );
         }
 
         return redirect()->route('device_icons.index', app()->getLocale())->with('success', __('device_icons.message.success.create'));
@@ -104,6 +113,14 @@ class DeviceIconsController extends Controller
             $deviceIcon->description_en = $validatedData['description_en'];
             $deviceIcon->description_fr = $validatedData['description_fr'];
             $deviceIcon->save();
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_UPDATE,
+                LockoutHistory::OBJECT_DEVICE_ICON,
+                $deviceIcon->id,
+                'Mise à jour d\'une icône de device'
+            );
         }
 
         return redirect()->route('device_icons.index', app()->getLocale())->with('success', __('device_icons.message.success.update'));
@@ -115,6 +132,15 @@ class DeviceIconsController extends Controller
     public function destroy($locale, DeviceIcons $deviceIcon)
     {
         $deviceIcon->delete();
+
+        LockoutHistory::logAction(
+            auth()->user()->id,
+            LockoutHistory::ACTION_DELETE,
+            LockoutHistory::OBJECT_DEVICE_ICON,
+            $deviceIcon->id,
+            'Suppression d\'une icône de device'
+        );
+
         return redirect()->route('device_icons.index', $locale)->with('success', __('device_icons.message.success.delete'));
     }
 }

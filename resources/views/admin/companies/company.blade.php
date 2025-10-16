@@ -1,18 +1,25 @@
 @extends('layouts.app-bo')
-@section('title', 'Dashboard')
+@section('title', __('users.company'))
 @section('content')
 <div class="main-content container-fluid">
-    <div class="page-title">
-        <div class="row">
-            <div class="col-12 col-md-6 order-md-1 order-last">
-                <h3>{{ __('users.company') }}</h3>
-            </div>
-        </div>
-    </div>
     <section class="section">
         <div class="card">
-            <div class="card-header">
-                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#primary-header-modal">{{ __('other.create') }} {{ __('users.company') }}</a>
+            <div class="card-header text-end">
+                <div class="row">
+                    <div class="col-md-6 page-title text-start">
+                        <h3>{{ __('users.company') }}</h3>
+                    </div>
+                    <div class="col-md-6">
+                        <a class="btn btn-warning me-2" href="#" data-bs-toggle="modal" data-bs-target="#primary-header-modal-parent">
+                            <i class="ti ti-circle-plus fs-4"></i>
+                            {{ __('company.create_companies_parent') }}
+                        </a>
+                        <a class="btn btn-info ms-2" href="#" data-bs-toggle="modal" data-bs-target="#primary-header-modal">
+                            <i class="ti ti-plus fs-4"></i>
+                            {{ __('company.create_companies') }}
+                        </a>
+                    </div>
+                </div>
             </div>
             <div class="card-body table-responsive">
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
@@ -154,6 +161,7 @@
                         @endif
                     </td>
                 </tr>
+                <!--
                 <tr>
                     <th>{{ __('users.display') }}</th>
                     <td> @if ($company->display)
@@ -163,6 +171,7 @@
                         @endif
                     </td>
                 </tr>
+                -->
             </table>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">
@@ -174,10 +183,21 @@
     </div>
 </div>
 
-<!-- create Modal -->
-@include('admin.companies.createcompanies')
 <!-- Edit Modal -->
 @include('admin.companies.updatecompanies')
 
 @endforeach
+
+<!-- create Modal -->
+@include('admin.companies.createcompanies')
+
+<script>
+$(document).ready(function() {
+    $('#groupe_create_id').on('change', function() {
+        let selected = $(this).find(':selected');
+        let parent_company = selected.data('parent-company');
+        $('#parent-compnay-name').val(parent_company);
+    });
+});
+</script>
 @endsection

@@ -30,23 +30,16 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
+                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                                 <th>{{ __("mechanisms.table.id") }}</th>
                                 <th>{{ __("mechanisms.table.type") }}</th>
                                 <th>{{ __("mechanisms.table.icon") }}</th>
 
-                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
                                 @foreach ($mechanisms as $key => $mechanism)
                                     <tr>
-                                        <td>{{ $key+1 }}</td>
-                                        <td>{{ $mechanism->id }}</td>
-                                        <td>{{ $mechanism->type }}</td>
-                                        <td>
-                                            <img src="{{ $mechanism->icon }}" alt="{{ $mechanism->type }}" title="{{ $mechanism->title }}" class="img-fluid" style="max-width: 50px;">
-                                        </td>
                                         <td class="sticky-search-button">
                                             <a href="{{ route('mechanisms.show', [$locale, 'mechanisms' => $mechanism]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                                 <i class="ti ti-eye fs-5"></i>
@@ -61,6 +54,11 @@
                                                     <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
                                                 </button>
                                             </form>
+                                        </td>
+                                        <td>{{ $mechanism->id }}</td>
+                                        <td>{{ $mechanism->type }}</td>
+                                        <td>
+                                            <img src="{{ $mechanism->icon }}" alt="{{ $mechanism->type }}" title="{{ $mechanism->title }}" class="img-fluid" style="max-width: 50px;">
                                         </td>
                                     </tr>
                                 @endforeach

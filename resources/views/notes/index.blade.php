@@ -26,23 +26,15 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference" style="display: none;">#</th>
+                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                                 <th>{{ __("notes.table.id") }}</th>
                                 <th>{{ __("notes.table.label") }}</th>
                                 <th>{{ __("notes.table.image") }}</th>
-
-                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
                             @foreach ($notes as $key => $note)
                                 <tr style="vertical-align: middle">
-                                    <td style="display: none;">{{ $key+1 }}</td>
-                                    <td>{{ $note->id }}</td>
-                                    <td>{!! $note->labelFull !!}</td>
-                                    <td>
-                                        <img src="{{ $note->image }}" alt="{{ $note->title }}" title="{{ $note->title }}" class="img-thumbnail" style="max-width: 100px;">
-                                    </td>
                                     <td class="sticky-search-button">
                                         <a href="{{ route('notes.show', [$locale, 'note' => $note]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                             <i class="ti ti-eye fs-5"></i>
@@ -57,6 +49,11 @@
                                                 <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
                                             </button>
                                         </form>
+                                    </td>
+                                    <td>{{ $note->id }}</td>
+                                    <td>{!! $note->labelFull !!}</td>
+                                    <td>
+                                        <img src="{{ $note->image }}" alt="{{ $note->title }}" title="{{ $note->title }}" class="img-thumbnail" style="max-width: 100px;">
                                     </td>
                                 </tr>
                             @endforeach

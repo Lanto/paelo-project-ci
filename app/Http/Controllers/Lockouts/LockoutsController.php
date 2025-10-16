@@ -9,6 +9,7 @@ use App\Models\Devices;
 use App\Models\Energies;
 use App\Models\Instructions;
 use App\Models\Location;
+use App\Models\LockoutHistory;
 use App\Models\LockoutItems;
 use App\Models\LockoutNoteVerification;
 use App\Models\Lockouts;
@@ -52,6 +53,8 @@ class LockoutsController extends Controller
         }
 
         $filename = trans('lockouts.lockout_blank_filename') . '.pdf';
+
+        LockoutHistory::logAction(auth()->user()->id, LockoutHistory::ACTION_DOWNLOAD_BLANK_LOCKOUT, null, null);
         return response()->download($file, $filename, $headers);
     }
 
@@ -84,6 +87,8 @@ class LockoutsController extends Controller
             $lockout->sub_department_id = $validated['sub_department_id'];
             $lockout->location_id = $validated['location_id'];
             $lockout->save();
+
+            LockoutHistory::logAction(auth()->user()->id, LockoutHistory::ACTION_CREATE, LockoutHistory::OBJECT_LOCKOUT, $lockout->id);
         }
 
         return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.message.create_lockout_success'));
@@ -153,20 +158,20 @@ class LockoutsController extends Controller
             }
 
             $lockout->update($validated);
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_UPDATE,
+                LockoutHistory::OBJECT_LOCKOUT,
+                $lockout->id,
+                'Modification des informations de la fiche via la page d’édition'
+            );
         }
-
-
-
         return redirect()->route('lockouts.index', app()->getLocale())->with('success', trans('lockouts.message.update_lockout_success'));
     }
 
     public function updateHeader(Request $request, $locale, Lockouts $lockout)
     {
-        // dd($request->all());
-        // Pour déboguer la validation du formulaire et voir ce qui cloche,
-        // on peut utiliser un bloc try/catch pour capturer les erreurs de validation
-        // et les afficher ou les logger.
-
         try {
             $validated = $request->validate([
                 'equipment_id' => 'required|string|max:255',
@@ -181,14 +186,12 @@ class LockoutsController extends Controller
                 'location_id' => 'required|exists:locations,id'
             ]);
         } catch (\Illuminate\Validation\ValidationException $e) {
-            // Affiche les erreurs de validation dans le navigateur
             dd($e->errors());
         }
 
         if($validated) {
             if ($request->hasFile('equipment_image')) {
                 $equipment_image = $request->file('equipment_image');
-                
                 if ($equipment_image->isValid()) {
                     if ($lockout->equipment_image && $lockout->equipment_image !== Lockouts::DEFAULT_IMAGE) {
                         Storage::delete(Lockouts::STORAGE . '/' . $lockout->equipment_image);
@@ -222,7 +225,8 @@ class LockoutsController extends Controller
 
                 $lockoutVerification = LockoutVerification::where([
                     'user_id' => $validatedStatus['verified_by'],
-                    'lockout_id' => $lockout->id
+                    'lockout_id' => $lockout->id,
+                    'is_deleted' => false
                 ])->first();
 
                 if (is_null($lockoutVerification)) {
@@ -239,11 +243,6 @@ class LockoutsController extends Controller
                 if ($lockout->status === 'writed') {
                     $lockout->status = $validatedStatus['status'];
                     $lockout->save();
-
-                    // Historique : à adapter selon votre logique Laravel
-                    // Par exemple, si vous avez un modèle History :
-                    
-                    
                 }
             }
 
@@ -477,13 +476,15 @@ class LockoutsController extends Controller
             $query->where('lockout_items.lockout_id', $lockout->id);
         })->get();
 
-        $user_verifiers = User::where('company_id', auth()->user()->company_id)
-        ->where('lockout_role', '=', User::LOCKOUT_ROLE_CHECKER)->get();
-
         $user_approvers = User::where('company_id', auth()->user()->company_id)
         ->where('lockout_role', '=', User::LOCKOUT_ROLE_APPROVER)->get();
 
         $lockout_verifications = LockoutVerification::where('lockout_id', $lockout->id)->get();
+
+        $user_verifiers = User::where('company_id', auth()->user()->company_id)
+            ->where('lockout_role', '=', User::LOCKOUT_ROLE_CHECKER)
+            ->whereNotIn('id', LockoutVerification::where('lockout_id', $lockout->id)->pluck('user_id'))
+            ->get();
 
         $lockout_note_verifications = LockoutNoteVerification::where('lockout_id', $lockout->id)->get();
         

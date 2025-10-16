@@ -41,6 +41,7 @@ use PhpParser\Node\Expr\Cast\Double;
 class TrainingController extends Controller
 {
     protected $data;
+    protected $request_data;
 
     /**
      * contruct
@@ -64,6 +65,8 @@ class TrainingController extends Controller
         $data['signers'] = /*Signer*/TrainingSigner::where('company_id', $this->company->id)->get();
         $data['yes_or_no_lists'] = RList::where('type', 'yes_or_no')->get();
         $data['following_trainings'] = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1)->get();
+        $data['refreshs'] = [1 => 1, 2 => 2, 3 => 3, 4 => 4, 5 => 5, '6' => '> 5'];
+        $data['costs'] = ['0-10' => '0 - 10', '11-25' => '10 - 25', '26-60' => '25 - 60', '61-120' => '60 - 120', '121-100000' => '> 120'];
         $data['procedure'] = $request->procedure;
 
         $this->data = $data;
@@ -91,13 +94,42 @@ class TrainingController extends Controller
             }
         }
 
-        $data = array();
+        $data = $this->data;
+        $data['platforms'] = Platform::get();
 
         $is_archived = $request->is_archived ?? 0;
         $data['is_archived'] = $is_archived;
 
+        $page_number = $request->page_number ?? 10;
+        $data['page_numbers'] = [10 => '10', 25 => '25', 50 => '50', 100 => '100', 200 => '200', 500 => '500'];
+        $data['page_number'] = $page_number;
+
+        $is_training_administrator = $this->user->role_user->role_id == 8;
         $group_company_id = $request->group_company_id ?? 0;
+        if ($is_training_administrator)
+        {
+            $group_company_id = $this->user->company->group_company_id;
+        }
         $data['group_company_id'] = $group_company_id;
+        $data['is_training_administrator'] = $is_training_administrator;
+        if ($group_company_id)
+        {
+            $company_ids = [];
+            $company_list = [];
+            $groups_companies = Company::where('group_company_id', $group_company_id)->orderBy('name', 'asc')->get();
+            foreach ($groups_companies as $company)
+            {
+                $company_list[$company->id] = $company;
+                $company_ids[$company->id] = $company->id;
+            }
+            $data['groups_companies'] = $groups_companies;
+        }
+        else 
+        {
+            $company_ids = [$this->company->id];
+            $company_list = [$this->company->id => $this->company];
+        }
+        $data['company_list'] = $company_list;
 
         $categories = Category::where('id', '<=', 6)->get();    
         foreach ($categories as $category)
@@ -105,42 +137,68 @@ class TrainingController extends Controller
             $data['training_' . $category->id] = array();
         }
 
-        $count_all_training = 0;
-        $count_disable_training = 0;
-        $count_paid_training = 0;
-        $count_immutable_training = 0;
-        $company_ids = [$this->company->id];
-        if ($group_company_id)
-        {
-            $groups_companies = Company::where('group_company_id', $group_company_id)->orderBy('name', 'asc')->get();
-            $company_ids = [];
-            foreach ($groups_companies as $company)
-            {
-                if ($company->id != $this->company->id)
-                {
-                    $company_ids[$company->id] = $company->id;
-                }
-            }
-            $data['groups_companies'] = $groups_companies;
-        }
+        $request_data = $request->all();
+        $this->request_data = $request_data;
+        $parameters = $request_data;
+        $parameters['locale'] = $locale;
+        $parameters['platform_id'] = $parameters['platform_id'] ?? '';
+        $parameters['company_id'] = $parameters['company_id'] ?? '';
+        $parameters['department_id'] = $parameters['department_id'] ?? '';
+        $parameters['subdepartment_id'] = $parameters['subdepartment_id'] ?? '';
+        $parameters['cost'] = $parameters['cost'] ?? '';
+        $parameters['paid'] = $parameters['paid'] ?? '';
+        $parameters['refresh'] = $parameters['refresh'] ?? '';
+        unset($parameters['page_number']);
+        $data['parameters'] = $parameters;
+
+        $count_trining = DB::table('training')
+            ->selectRaw("
+                COUNT(*) AS count_all_training,
+                SUM(CASE WHEN active = 0 THEN 1 ELSE 0 END) AS count_disable_training,
+                SUM(CASE WHEN paid = 1 THEN 1 ELSE 0 END) AS count_paid_training,
+                SUM(CASE WHEN is_immutable = 1 THEN 1 ELSE 0 END) AS count_immutable_training,
+                SUM(CASE WHEN category_id = 1 THEN 1 ELSE 0 END) AS 'count_category_id_1',
+                SUM(CASE WHEN category_id = 2 THEN 1 ELSE 0 END) AS 'count_category_id_2',
+                SUM(CASE WHEN category_id = 3 THEN 1 ELSE 0 END) AS 'count_category_id_3',
+                SUM(CASE WHEN category_id = 4 THEN 1 ELSE 0 END) AS 'count_category_id_4',
+                SUM(CASE WHEN category_id = 5 THEN 1 ELSE 0 END) AS 'count_category_id_5',
+                SUM(CASE WHEN category_id = 6 THEN 1 ELSE 0 END) AS 'count_category_id_6'
+            ")
+            ->where('is_archived', $is_archived)
+            ->whereIn('company_id', $company_ids)
+            ->first();
+        $count_all_training = $count_trining->count_all_training;
+        $count_disable_training = $count_trining->count_disable_training;
+        $count_paid_training = $count_trining->count_paid_training;
+        $count_immutable_training = $count_trining->count_immutable_training;
 
         if (!$group_company_id)
         {
             $companies_paid_training = Company::select('id')->where('is_admin_paid_training', 1)->get();
             foreach ($companies_paid_training as $company) $company_ids[] = $company->id;
         }
-        $trainings = Training::whereIn('company_id', $company_ids)->where('is_archived', $is_archived)->get();
-        foreach ($trainings as $i => $training)
-        {
-            $training->duration_th = $this->minute_to_time($training->duration_th); // #conversion-time (sec_to_time)
-            $training->duration_pr = $this->minute_to_time($training->duration_pr); // #conversion-time (sec_to_time)
-            $data['training_' . $training->category_id][$i] = $training;
-            $count_all_training++;
-            if ($training->active == 0) $count_disable_training++;
-            if ($training->paid) $count_paid_training++;
-            if ($training->is_immutable) $count_immutable_training++;
-        }
 
+        $category_ids = [1, 2, 3, 4, 5, 6];
+        foreach ($category_ids as $category_id)
+        {
+            $count_category_id = 'count_category_id_' . $category_id;
+            $data['count_category_id_' . $category_id] = $count_trining->$count_category_id;
+            $data['training_' . $category_id] = [];
+            $trainings = $this->get_qb($company_ids, $is_archived, $category_id)->limit($page_number)->get();
+            foreach ($trainings as $i => $training)
+            {
+                $training->duration_th = $this->minute_to_time($training->duration_th); // #conversion-time (sec_to_time)
+                $training->duration_pr = $this->minute_to_time($training->duration_pr); // #conversion-time (sec_to_time)
+                $data['training_' . $training->category_id][$i] = $training;
+                /*
+                $count_all_training++;
+                if ($training->active == 0) $count_disable_training++;
+                if ($training->paid) $count_paid_training++;
+                if ($training->is_immutable) $count_immutable_training++;
+                */
+            }
+        }
+        
         $data['count_all_training'] = $count_all_training;
         $data['count_disable_training'] = $count_disable_training;
         $data['count_paid_training'] = $count_paid_training;
@@ -153,6 +211,48 @@ class TrainingController extends Controller
         $data['reports'] = Report::whereIn('company_id', $company_ids)->where('is_archived', $is_archived)->get();
         
         return view('training.index', $data);
+    }
+
+    /**
+     * get_qb
+     */
+    public function get_qb($company_ids, $is_archived, $category_id=0)
+    {
+        
+        $training_qb = Training::select('training.*');
+        $training_qb = $training_qb->whereIn('company_id', $company_ids);
+        $training_qb = $training_qb->where('is_archived', $is_archived);
+        $training_qb = $category_id ? $training_qb->where('category_id', $category_id) : $training_qb;
+
+        $this->set_qb('platform_id', 'training.platform_id', '=', $training_qb);
+        $this->set_qb('company_id', 'training.company_id', '=', $training_qb);
+        $this->set_qb('department_id', 'training.department_id', '=', $training_qb);
+        $this->set_qb('subdepartment_id', 'training.subdepartment_id', '=', $training_qb);
+        $this->set_qb('prefix', 'training.prefix', 'like', $training_qb);
+        $this->set_qb('rev', 'training.rev', 'like', $training_qb);
+        $this->set_qb('name', 'training.name', 'like', $training_qb);
+        $cost = $this->request_data['cost'] ?? false;
+        if ($cost)
+        {
+            list($start, $end) = explode('-', $cost, 2);
+            $this->request_data['cost'] = ['start' => $start, 'end' => $end];
+        }
+        $this->set_qb('cost', 'training.cost', 'between', $training_qb);
+        $this->request_data['cost'] = $cost;
+        $this->set_qb('paid', 'training.paid', '=', $training_qb);
+        $refresh = $this->request_data['refresh'] ?? 0;
+        if ($refresh == '6')
+        {
+            $this->set_qb('refresh', 'training.refresh', '>', $training_qb);
+        }
+        else
+        {
+            $this->set_qb('refresh', 'training.refresh', '=', $training_qb);
+        }
+
+        $training_qb = $training_qb->orderBy('training.id', 'desc');
+
+        return $training_qb;
     }
 
     /**

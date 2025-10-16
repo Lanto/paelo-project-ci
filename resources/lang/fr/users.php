@@ -90,6 +90,7 @@ return [
     "coursePlan" => "Plan de cours",
     "coursePlan_help" => "Téléverser un plan de cours (PDF, DOCX, JPG, JPEG, ou PNG, max 2 Mo)",
     "create_competency" => "Faire une demande de carte de compétence",
+    "create_competency_service" => "Créer un service de formation",
     "create_competency_one_user" => "Créer une compétence utilisateur",
     "create_users" => "Créer des utilisateurs",
     "current_password" => "Mot de passe actuel",
@@ -356,13 +357,13 @@ return [
     "create_employer" => "Créer un employeur",
     "update_employer" => "Mettre à jour l’employeur",
 
-    // Lieu de division
-    "name_division_location"   => "Nom du lieu de division",
-    "create_division_location" => "Créer un lieu de division",
-    "update_division_location" => "Mettre à jour le lieu de division",
+    // lieu-division
+    "name_division_location"   => "Nom du lieu-division",
+    "create_division_location" => "Créer un lieu-division",
+    "update_division_location" => "Mettre à jour le lieu-division",
 
     // Salle de formation
-    "training_room"   => "salle de formation",
+    "training_room"   => "Salle de formation",
     "name_training_room"   => "Nom de la salle de formation",
     "create_training_room" => "Créer une salle de formation",
     "update_training_room" => "Mettre à jour la salle de formation",
@@ -408,8 +409,19 @@ return [
     "create_home_port" => "Créer un port d’attache",
     "update_home_port" => "Mettre à jour le port d’attache",
 
-    "competency_user"=>"Compétences des utilisateurs",
-    "sub_posts" => "Sous postes",
+    "competency_user" => "Compétences des utilisateurs",
+    "sub_posts" => "Sous-poste",
 
-
+    "Training administrator" => "Administrateur de formation",
+    "year" => "Année",
+    "global" => "Global",
+    "no_training_found" => "Aucune formation trouvée",
+    
+    "refuse_temporary_user" => "Utilisateur temporaire refusé",
+    "authorized_date" => "Date d'autorisation",
+    "approval_date"   => "Date d'approbation",
+    "approved_by" => "Approuvé par",
+    "overall" => "Global",
+    "not_validated" => "Non validé",
+    "validated" => "Validé",
 ];

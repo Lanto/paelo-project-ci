@@ -4,25 +4,38 @@
             <div class="mb-4 mb-md-0">
                 <h4 class="card-title">
                     <iconify-icon icon="{{ $training_iconify_icon }}"></iconify-icon>
-                    {{ __("menus.$training_name") }}
+                    {{ __("menus.$training_name") }}
                 </h4>
-                <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($reports) }}</b> {{ __('app.items') }}</div>
+                <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($reports) }}</b> {{ __('app.items') }}</div>
             </div>
             <div class="d-flex align-items-center justify-content-between gap-6">
-                <a href="{{ route('report.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                @if (!$is_training_administrator)
+                <a href="{{ route('report.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                     <i class="ti ti-plus fs-4"></i>
                     {{ __("app.$training_button_create") }}
                 </a>
+                @else
+                <h5 class="card-title">
+                    @if ($parameters['company_id'])
+                    {{ __('users.company') }} : {{ $company_list[$parameters['company_id']]->name ?? '' }}
+                    @else
+                    {{ __('users.company') }} : {{ __('users.global') }}
+                    @endif
+                </h5>
+                @endif
             </div>
         </div>
         <div class="{{ $setting->table_div_class }}">
             <table class="{{ $setting->table_class }}">
                 <thead class="{{ $setting->table_thead_class }}">
                     <tr>
+                        @if (!$is_training_administrator)
                         <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
-                        <th class="table-reference">#</th>
+                        @endif
+                        @if ($group_company_id || $is_training_administrator)
+                        <th>{{ __("app.company") }}</th>
+                        @endif
                         <th>{{ __("app.name") }}</th>
-                        <th class="table-reference">#</th>
                     </tr>
                 </thead>
                 <tbody class="{{ $setting->table_tbody_class }}">
@@ -35,6 +48,7 @@
                     $message_warning = '';
                     @endphp
                     <tr>
+                        @if (!$is_training_administrator)
                         <td class="table-actions sticky-search-button">
                             @if (!$report->is_archived)
                             <a href="{{ route('report.view', [$locale, $report->id]) }}" class="text-primary view">
@@ -59,11 +73,20 @@
                             </a>
                             @endif
                         </td>
-                        <td class="table-reference">{{ $report->id }}</td>
+                        @endif
+                        @if ($group_company_id || $is_training_administrator)
+                        <td>{{ $report->company->name }}</td>
+                        @endif
                         <td>{{ $report->name }}</td>
-                        <td class="table-reference">{{ $report->id }}</td>
                     </tr>
                     @endforeach
+                    @if (!count($reports))
+                    <tr>
+                        <td colspan="2">
+                            {{ __('app.no_results_found') }}
+                        </td>
+                    </tr>
+                    @endif
                 </tbody>
             </table>
         </div>

@@ -19,28 +19,95 @@ class CompetencyUserController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function list()
+    public function list(Request $request)
     {
-        if(auth()->user()->role_user->role_id == 6){
-            $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
-            ->where('company_id', $this->company->id)
-            ->whereHas('user', function($q) {
-                $q->where('employer_id', auth()->user()->employer_id);
-            })
-            ->orderBy('id', 'asc') // Tri par le prénom de l'utilisateur
-            ->paginate(15);
-        } else {
-            $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
-            ->where('company_id', $this->company->id)
-            ->orderBy('id', 'asc') // Tri par le prénom de l'utilisateur
-            ->paginate(15);
-        }
-        $competencies = Competency::all();
-        $services = TrainingService::all();
-        $users = User::all();
+        // filtres venant de la vue
+        $searchUser       = $request->input('user_name');
+        $searchService    = $request->input('service_name');
+        $searchCompetency = $request->input('competency_name');
+        $searchDate       = $request->input('date_of_issue'); // map -> colonne 'date'
+        $searchValidity   = $request->input('validity');      // map -> colonne 'validity'
+        $searchValidate   = $request->input('validate');      // map -> colonne possible 'is_validated' ou 'validated' etc.
+        $searchCertificate = $request->input('certificate');   // map -> colonne 'certification' ou 'certificate'
 
-        return view('management.competency_cards.competency_users_list', compact('competencies', 'competencyUsers', 'services', 'users'));
+        // données pour les selects/filtre UI
+        $users = \App\Models\User::all();
+        $services = \App\Models\TrainingService::all();
+        $competencies = \App\Models\Competency::all();
+
+        // requête de base
+        $query = \App\Models\CompetencyUser::with(['competency', 'service', 'user'])
+            ->where('company_id', $this->company->id);
+
+        // restriction si rôle spécifique
+        if (auth()->user()->role_user->role_id == 6) {
+            $query->whereHas('user', function ($q) {
+                $q->where('employer_id', auth()->user()->employer_id);
+            });
+        }
+
+        // filtres
+        if (!empty($searchUser)) {
+            $query->whereHas('user', function ($q) use ($searchUser) {
+                $q->where('fname', 'like', "%{$searchUser}%")
+                    ->orWhere('lname', 'like', "%{$searchUser}%");
+            });
+        }
+
+        if (!empty($searchService)) {
+            $query->whereHas('service', function ($q) use ($searchService) {
+                $q->where('name', 'like', "%{$searchService}%");
+            });
+        }
+
+        if (!empty($searchCompetency)) {
+            $query->whereHas('competency', function ($q) use ($searchCompetency) {
+                $q->where('name', 'like', "%{$searchCompetency}%");
+            });
+        }
+
+        // date -> colonne 'date' (vérifie que la colonne existe pour éviter erreur)
+        if (!empty($searchDate) && \Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'date')) {
+            $query->whereDate('date', $searchDate);
+        }
+
+        // validity -> colonne 'validity'
+        if (!empty($searchValidity) && \Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'validity')) {
+            $query->where('validity', 'like', "%{$searchValidity}%");
+        }
+
+        // certificate -> essaie 'certification' puis 'certificate'
+        if (!empty($searchCertificate)) {
+            if (\Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'certification')) {
+                $query->where('certification', 'like', "%{$searchCertificate}%");
+            } elseif (\Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'certificate')) {
+                $query->where('certificate', 'like', "%{$searchCertificate}%");
+            }
+        }
+
+        // validate -> essaie plusieurs noms de colonne possibles
+        if ($searchValidate !== null && $searchValidate !== '') {
+            $val = (int) $searchValidate;
+            if (\Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'is_validated')) {
+                $query->where('is_validated', $val);
+            } elseif (\Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'validated')) {
+                $query->where('validated', $val);
+            } elseif (\Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'validate')) {
+                $query->where('validate', $val);
+            }
+        }
+
+        // ordre + pagination + conserver les filtres dans les liens de pagination
+        $competencyUsers = $query->orderBy('id', 'asc')->paginate(10)->appends($request->except('page'));
+
+        return view('management.competency_cards.competency_users_list', compact(
+            'competencyUsers',
+            'services',
+            'users',
+            'competencies'
+        ));
     }
+
 
     /**
      * Display a listing of the resource.
@@ -49,18 +116,18 @@ class CompetencyUserController extends Controller
      */
     public function index($id)
     {
-          //$competencyUsers = CompetencyUser::all();
-       
-        if(auth()->user()->role_user->role_id == 6){
-            
+        //$competencyUsers = CompetencyUser::all();
+
+        if (auth()->user()->role_user->role_id == 6) {
+
             $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
-            ->where('company_id', $this->company->id)
-            ->where('employer_id', auth()->user()->employer_id)
-            ->get();
+                ->where('company_id', $this->company->id)
+                ->where('employer_id', auth()->user()->employer_id)
+                ->get();
         } else {
             $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
-            ->where('company_id', $this->company->id)
-            ->get();
+                ->where('company_id', $this->company->id)
+                ->get();
         }
         $competencies = Competency::all();
         $services = TrainingService::all();
@@ -75,9 +142,9 @@ class CompetencyUserController extends Controller
      */
     public function create()
     {
-        if(auth()->user()->role_user->role_id == 6){
+        if (auth()->user()->role_user->role_id == 6) {
             $users = User::where(['company_id' => auth()->user()->company_id, 'employer_id' => auth()->user()->employer_id])->get();
-        }else{
+        } else {
             $users = User::where('company_id', auth()->user()->company_id)->get();
         }
         $competencies = Competency::where('company_id', auth()->user()->company_id)->get(); // assuming you have a Competency model
@@ -245,7 +312,7 @@ class CompetencyUserController extends Controller
 
         // Set headers
         $row = 1;
-        $sheet->setCellValue('A' . $row, __('#')); 
+        $sheet->setCellValue('A' . $row, __('#'));
         $sheet->setCellValue('B' . $row, __('users.users'));
         $sheet->setCellValue('C' . $row, __('users.competency'));
         $sheet->setCellValue('D' . $row, __('users.service'));
@@ -261,8 +328,7 @@ class CompetencyUserController extends Controller
             ->get();
 
         $row = 2;
-        foreach($competencyUsers as $index => $competencyUser) 
-        {
+        foreach ($competencyUsers as $index => $competencyUser) {
             $sheet->setCellValue('A' . $row, $index + 1);
             $sheet->setCellValue('B' . $row, optional($competencyUser->user)->fname . ' ' . optional($competencyUser->user)->lname);
             $sheet->setCellValue('C' . $row, optional($competencyUser->competency)->name);
@@ -275,8 +341,7 @@ class CompetencyUserController extends Controller
         }
 
         // Auto size columns
-        foreach(range('A', 'H') as $col) 
-        {
+        foreach (range('A', 'H') as $col) {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 

@@ -15,4 +15,6 @@ return [
     'confirmation_duplication' => 'Confirmation de duplication',
     'destination_company' => 'Entreprise de destination',
     'source_company' => 'Entreprise source',
+    'create_companies_parent' => 'Créer une entreprise parente',
+    'group' => 'Groupe',
 ];

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
+use App\Models\LockoutHistory;
 use App\Models\Trades;
 use Illuminate\Http\Request;
 
@@ -41,6 +42,14 @@ class TradeController extends Controller
             $trade->details = $validatedData['details'];
             $trade->company = auth()->user()->company_id;
             $trade->save();
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_CREATE,
+                LockoutHistory::OBJECT_TRADE,
+                $trade->id,
+                'Création d\'un trade'
+            );
         }
 
         return redirect()->route('trades.index', app()->getLocale())->with('success', __('trades.create_success'));
@@ -76,6 +85,14 @@ class TradeController extends Controller
             $trade->name = $validatedData['name'];
             $trade->details = $validatedData['details'];
             $trade->save();
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_UPDATE,
+                LockoutHistory::OBJECT_TRADE,
+                $trade->id,
+                'Mise à jour d\'un trade'
+            );
         }
 
         return redirect()->route('trades.index', app()->getLocale())->with('success', __('trades.update_success'));
@@ -87,6 +104,15 @@ class TradeController extends Controller
     public function destroy($locale, Trades $trade)
     {
         $trade->delete();
+
+        LockoutHistory::logAction(
+            auth()->user()->id,
+            LockoutHistory::ACTION_DELETE,
+            LockoutHistory::OBJECT_TRADE,
+            $trade->id,
+            'Suppression d\'un trade'
+        );
+
         return redirect()->route('trades.index', app()->getLocale())->with('success', __('trades.delete_success'));
     }
 }

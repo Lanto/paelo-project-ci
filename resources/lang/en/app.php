@@ -1179,9 +1179,7 @@ return [
     "role" => 'Role',
     "lang" => 'Lang',
     "fr" => 'French',
-    "en" => 'English',
-    
-    // New translations
+    "en" => 'English',    
     "attestations" => "Attestations",
     "certifications" => "Certifications",
     "time_spent" => "Time Spent",

@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'create_trade' => 'Créer des métiers',
+    'create_trade' => 'Créer un métier',
     'edit_trade' => 'éditer le métier',
     'form' => [
         'label' => [
@@ -17,7 +17,7 @@ return [
     ],
     'table' => [
         'details' => 'Détails',
-        'id' => 'ID',
+        'id' => 'TRA',
         'name' => 'Nom',
         'order' => 'Ordre',
     ],

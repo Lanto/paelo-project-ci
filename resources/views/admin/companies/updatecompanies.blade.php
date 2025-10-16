@@ -53,7 +53,7 @@
                                             <select class="form-control" id="group_company_id" name="group_company_id">
                                                 <option value="">Select ...</option>
                                                 @foreach($groups as $group)
-                                                <option value="{{ $group->id }}" {{ $company->group_company_id == $group->id ? 'selected' : '' }}>
+                                                <option value="{{ $group->id }}" data-parent="{{ $group->parent_company->name }}" {{ $company->group_company_id == $group->id ? 'selected' : '' }}>
                                                     {{ $group->name }}
                                                 </option>
                                                 @endforeach
@@ -88,6 +88,7 @@
                                     </div>
                                 </div>
 
+                                <!--
                                 <div class="row mt-3">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-display">
@@ -101,10 +102,9 @@
                                             @enderror
                                         </div>
                                     </div>
-
-                                    
                                 </div>
-
+                                -->
+                                
                                 <div class="row mt-3">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-logo">

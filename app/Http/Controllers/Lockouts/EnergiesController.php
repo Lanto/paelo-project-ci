@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Lockouts;
 use App\Http\Controllers\Controller;
 use App\Models\Energies;
 use App\Models\Energy;
+use App\Models\LockoutHistory;
 use Illuminate\Http\Request;
 use Illuminate\Support\Env;
 
@@ -45,6 +46,14 @@ class EnergiesController extends Controller
             $energy->type = $validatedData['type'];
             $energy->company = auth()->user()->company_id;
             $energy->save();
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_CREATE,
+                LockoutHistory::OBJECT_ENERGY,
+                $energy->id,
+                'Création d\'une énergie'
+            );
         }
 
         return redirect()->route('energies.index', app()->getLocale())->with('success', __('energies.create_success'));
@@ -82,6 +91,14 @@ class EnergiesController extends Controller
             $energy->label_en = $validatedData['label_en'];
             $energy->type = $validatedData['type'];
             $energy->save();
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_UPDATE,
+                LockoutHistory::OBJECT_ENERGY,
+                $energy->id,
+                'Mise à jour d\'une énergie'
+            );
         }
 
         return redirect()->route('energies.index', app()->getLocale())->with('success', __('energies.update_success'));
@@ -93,6 +110,14 @@ class EnergiesController extends Controller
     public function destroy($locale, Energies $energy)
     {
         $energy->delete();
+
+        LockoutHistory::logAction(
+            auth()->user()->id,
+            LockoutHistory::ACTION_DELETE,
+            LockoutHistory::OBJECT_ENERGY,
+            $energy->id,
+            'Suppression d\'une énergie'
+        );
 
         return redirect()->route('energies.index', app()->getLocale())->with('success', __('energies.delete_success'));
     }

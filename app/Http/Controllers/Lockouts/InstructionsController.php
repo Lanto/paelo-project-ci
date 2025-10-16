@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
 use App\Models\Instructions;
+use App\Models\LockoutHistory;
 use Illuminate\Http\Request;
 
 class InstructionsController extends Controller
@@ -38,7 +39,15 @@ class InstructionsController extends Controller
         if($validatedData) {
             $validatedData['company'] = auth()->user()->company->id;
 
-            Instructions::create($validatedData);
+            $instruction = Instructions::create($validatedData);
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_CREATE,
+                LockoutHistory::OBJECT_INSTRUCTION,
+                $instruction->id,
+                'Création d\'une instruction'
+            );
         }
 
         return redirect()->route('instructions.index', app()->getLocale())->with('success', 'Instruction créée avec succès.');
@@ -72,6 +81,14 @@ class InstructionsController extends Controller
 
         if($validatedData) {
             $instruction->update($validatedData);
+
+            LockoutHistory::logAction(
+                auth()->user()->id,
+                LockoutHistory::ACTION_UPDATE,
+                LockoutHistory::OBJECT_INSTRUCTION,
+                $instruction->id,
+                'Mise à jour d\'une instruction'
+            );
         }
 
         return redirect()->route('instructions.index', app()->getLocale())->with('success', 'Instruction modifiée avec succès.');
@@ -83,6 +100,15 @@ class InstructionsController extends Controller
     public function destroy($locale, Instructions $instruction)
     {
         $instruction->delete();
+
+        LockoutHistory::logAction(
+            auth()->user()->id,
+            LockoutHistory::ACTION_DELETE,
+            LockoutHistory::OBJECT_INSTRUCTION,
+            $instruction->id,
+            'Suppression d\'une instruction'
+        );
+
         return redirect()->route('instructions.index', app()->getLocale())->with('success', 'Instruction supprimée avec succès.');
     }
 }

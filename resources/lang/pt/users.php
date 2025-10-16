@@ -90,6 +90,7 @@ return [
     'coursePlan' => 'Plano do curso',
     'coursePlan_help' => 'Carregar um plano de curso (PDF, DOCX, JPG, JPEG, ou PNG, máx 2 MB)',
     'create_competency' => 'Fazer um pedido de cartão de competência',
+    "create_competency_service" => "Criar um serviço de formação",
     'create_competency_one_user' => 'Criar uma competência para um utilizador',
     'create_users' => 'Criar utilizadores',
     'current_password' => 'Palavra-passe atual',
@@ -330,102 +331,114 @@ return [
     'yes' => 'Sim',
 
     // Perguntas de segurança
-"born" => "Em que cidade você nasceu?",
-"name_pet" => "Qual foi o nome do seu primeiro animal de estimação?",
-"name_friends" => "Qual é o primeiro nome do seu melhor amigo?",
-"save_question" => "Salvar",
+    "born" => "Em que cidade você nasceu?",
+    "name_pet" => "Qual foi o nome do seu primeiro animal de estimação?",
+    "name_friends" => "Qual é o primeiro nome do seu melhor amigo?",
+    "save_question" => "Salvar",
 
-// Sobre
-"about" => "Sobre",
-"about_txt1" => "Este é um sistema de gestão de aprendizagem.",
-"about_txt2" => "Ele gerencia o treinamento profissional no trabalho, procedimentos e treinamentos regulares de saúde e segurança.",
-"version" => "Versão Paélo",
-"pa_laravel" => "PA-Laravel",
+    // Sobre
+    "about" => "Sobre",
+    "about_txt1" => "Este é um sistema de gestão de aprendizagem.",
+    "about_txt2" => "Ele gerencia o treinamento profissional no trabalho, procedimentos e treinamentos regulares de saúde e segurança.",
+    "version" => "Versão Paélo",
+    "pa_laravel" => "PA-Laravel",
 
-// Situações de emprego
-"employment_statuses" => [
-    "permanent" => "Permanente",
-    "permanent_part_time" => "Permanente em meio período",
-    "temporary" => "Temporário",
-    "temporary_full_time" => "Temporário em tempo integral",
-    "temporary_part_time" => "Temporário em meio período",
-    "full_time" => "Tempo integral",
-    "part_time" => "Meio período",
-],
+    // Situações de emprego
+    "employment_statuses" => [
+        "permanent" => "Permanente",
+        "permanent_part_time" => "Permanente em meio período",
+        "temporary" => "Temporário",
+        "temporary_full_time" => "Temporário em tempo integral",
+        "temporary_part_time" => "Temporário em meio período",
+        "full_time" => "Tempo integral",
+        "part_time" => "Meio período",
+    ],
 
-"work_status" => "Status do trabalho",
-"name_work_status"   => "Nome do status do trabalho",
-"create_work_status" => "Criar um status de trabalho",
-"update_work_status" => "Atualizar o status do trabalho",
+    "work_status" => "Status do trabalho",
+    "name_work_status"   => "Nome do status do trabalho",
+    "create_work_status" => "Criar um status de trabalho",
+    "update_work_status" => "Atualizar o status do trabalho",
 
-"name_employee_categories"   => "Nome da categoria de funcionário",
-"create_employee_categories" => "Criar uma categoria de funcionário",
-"update_employee_categories" => "Atualizar a categoria de funcionário",
+    "name_employee_categories"   => "Nome da categoria de funcionário",
+    "create_employee_categories" => "Criar uma categoria de funcionário",
+    "update_employee_categories" => "Atualizar a categoria de funcionário",
 
-// Empregador
-"name_employer"   => "Nome do empregador",
-"create_employer" => "Criar um empregador",
-"update_employer" => "Atualizar o empregador",
+    // Empregador
+    "name_employer"   => "Nome do empregador",
+    "create_employer" => "Criar um empregador",
+    "update_employer" => "Atualizar o empregador",
 
-// Localização da divisão
-"name_division_location"   => "Nome da localização da divisão",
-"create_division_location" => "Criar uma localização da divisão",
-"update_division_location" => "Atualizar a localização da divisão",
+    // Localização da divisão
+    "name_division_location"   => "Nome da localização da divisão",
+    "create_division_location" => "Criar uma localização da divisão",
+    "update_division_location" => "Atualizar a localização da divisão",
 
-// Sala de treinamento
-"training_room"   => "Local de treinamento",
-"name_training_room"   => "Nome da sala de treinamento",
-"create_training_room" => "Criar uma sala de treinamento",
-"update_training_room" => "Atualizar a sala de treinamento",
+    // Sala de treinamento
+    "training_room"   => "Local de treinamento",
+    "name_training_room"   => "Nome da sala de treinamento",
+    "create_training_room" => "Criar uma sala de treinamento",
+    "update_training_room" => "Atualizar a sala de treinamento",
 
-// Departamento
-"name_department"   => "Nome do departamento",
-"create_department" => "Criar um departamento",
-"update_department" => "Atualizar o departamento",
+    // Departamento
+    "name_department"   => "Nome do departamento",
+    "create_department" => "Criar um departamento",
+    "update_department" => "Atualizar o departamento",
 
-// Subdepartamento
-"name_sub_department"   => "Nome do subdepartamento",
-"create_sub_department" => "Criar um subdepartamento",
-"update_sub_department" => "Atualizar o subdepartamento",
+    // Subdepartamento
+    "name_sub_department"   => "Nome do subdepartamento",
+    "create_sub_department" => "Criar um subdepartamento",
+    "update_sub_department" => "Atualizar o subdepartamento",
 
-// Subposição
-"name_sub_position"   => "Nome da subposição",
-"create_sub_position" => "Criar uma subposição",
-"update_sub_position" => "Atualizar a subposição",
+    // Subposição
+    "name_sub_position"   => "Nome da subposição",
+    "create_sub_position" => "Criar uma subposição",
+    "update_sub_position" => "Atualizar a subposição",
 
-// Posição
-"name_position"   => "Nome do cargo",
-"create_position" => "Criar um cargo",
-"update_position" => "Atualizar o cargo",
+    // Posição
+    "name_position"   => "Nome do cargo",
+    "create_position" => "Criar um cargo",
+    "update_position" => "Atualizar o cargo",
 
-// Seção
-"name_section"   => "Nome da seção",
-"create_section" => "Criar uma seção",
-"update_section" => "Atualizar a seção",
-"sectionservice" => "Seção de serviços",
+    // Seção
+    "name_section"   => "Nome da seção",
+    "create_section" => "Criar uma seção",
+    "update_section" => "Atualizar a seção",
+    "sectionservice" => "Seção de serviços",
 
-// Equipe
-"name_team"   => "Nome da equipe",
-"create_team" => "Criar uma equipe",
-"update_team" => "Atualizar a equipe",
+    // Equipe
+    "name_team"   => "Nome da equipe",
+    "create_team" => "Criar uma equipe",
+    "update_team" => "Atualizar a equipe",
 
-// Local de nascimento
-"name_birth_place"   => "Nome do local de nascimento",
-"create_birth_place" => "Criar um local de nascimento",
-"update_birth_place" => "Atualizar o local de nascimento",
+    // Local de nascimento
+    "name_birth_place"   => "Nome do local de nascimento",
+    "create_birth_place" => "Criar um local de nascimento",
+    "update_birth_place" => "Atualizar o local de nascimento",
 
-// Porto base
-"name_home_port"   => "Nome do porto base",
-"create_home_port" => "Criar um porto base",
-"update_home_port" => "Atualizar o porto base",
+    // Porto base
+    "name_home_port"   => "Nome do porto base",
+    "create_home_port" => "Criar um porto base",
+    "update_home_port" => "Atualizar o porto base",
 
-"corporate_e_mail" => "E-mail corporativo",
-"personal_e_mail" => "E-mail pessoal",
-"requisition_s_adminnistrator" => "Administrador de requisições",
-"portofregistry" => "Porto de registro",
-"adress" => "Endereço",
+    "corporate_e_mail" => "E-mail corporativo",
+    "personal_e_mail" => "E-mail pessoal",
+    "requisition_s_adminnistrator" => "Administrador de requisições",
+    "portofregistry" => "Porto de registro",
+    "adress" => "Endereço",
 
-"competency_user"=>"Competência dos usuários",
-"sub_posts" => "Subcargos",
+    "competency_user"=>"Competência dos usuários",
+    "sub_posts" => "Subcargos",
 
+    "Training administrator" => "Administrador de formação",
+    "year" => "Ano",
+    "global" => "Global",
+    "no_training_found" => "Nenhuma formação encontrada",
+    
+    "refuse_temporary_user" => "Usuário temporário recusado",
+    "authorized_date" => "Data de autorização",
+    "approval_date"   => "Data de aprovação",
+    "approved_by" => "Aprovado por",
+    "overall" => "Geral",
+    "not_validated" => "Não validado",
+    "validated" => "Validado",
 ];

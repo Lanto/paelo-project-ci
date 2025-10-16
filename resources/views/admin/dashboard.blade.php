@@ -483,8 +483,9 @@ $randomBackground = session('background_image');
                 </div>
             </div>
             @endforeach
+       
         </div>
-
+<!--
         <div class="col-lg-12 text-center mt-4">
             <h2>{{ __('app.training_catalog') }}</h2>
         </div>
@@ -493,7 +494,7 @@ $randomBackground = session('background_image');
             <div class="carousel-inner">
                 @foreach ($training_catalogs as $j => $training_catalog)
                 <div class="carousel-item {{ $j == 0 ? 'active' : '' }}">
-                    <div class="row justify-content-center"> <!-- Center the cards -->
+                    <div class="row justify-content-center"> <!-- Center the cards 
                         @foreach ($training_catalog as $i => $training)
                         @php
                         $images = $training->image;
@@ -506,7 +507,7 @@ $randomBackground = session('background_image');
                         }
                         $training_purchase = route('training-purchase.index', $locale);
                         @endphp
-                        <div class="col-lg-3 col-md-4 col-sm-6 mb-4" onclick="location.href = '{{ $training_purchase }}'"> <!-- 6 cards per line -->
+                        <div class="col-lg-3 col-md-4 col-sm-6 mb-4" onclick="location.href = '{{ $training_purchase }}'"> <!-- 6 cards per line 
                             <div class="card">
                                 <a href="javascript:void(0)">
                                     @if ($image_name)
@@ -525,7 +526,7 @@ $randomBackground = session('background_image');
                                             <li><i class="ti ti-star text-warning"></i></li>
                                             <li><i class="ti ti-star text-warning"></i></li>
                                         </ul>
-                                        -->
+                                        
                                     </div>
                                     <div class="row">
                                         <div class="col-md-8">
@@ -554,7 +555,7 @@ $randomBackground = session('background_image');
         </div>
     </div>
 </div>
-
+-->
 
 <!-- Modal dialog video -->
 <div id="modal-dialog-tutorial-video" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-tutorial-video-label" aria-hidden="true">

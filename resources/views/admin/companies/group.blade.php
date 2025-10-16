@@ -16,7 +16,10 @@
                         </div>
                     </div>
                     <div class="col-md-6 text-end">
-                        <a class="btn btn-outline-success create-group" data-bs-toggle="modal" data-bs-target="#modal-dialog-group">{{__("company.create_group")}}</a>
+                        <a class="btn btn-success create-group" data-bs-toggle="modal" data-bs-target="#modal-dialog-group">
+                            <i class="ti ti-plus fs-4"></i>
+                            {{__("company.create_group")}}
+                        </a>
                     </div>
                 </div>
             </div>
@@ -26,7 +29,7 @@
                         <tr>
                             <th class="text-center">#</th>
                             <th>{{__("company.group_name")}}</th>
-                            <th>{{__("company.parent_company")}}</th>
+                            <!-- <th>{{__("company.parent_company")}}</th> -->
                             <th class="text-center">{{__("company.create_at")}}</th>
                             <th class="text-center">{{__("users.actions")}}</th>
                         </tr>
@@ -43,7 +46,7 @@
                         <tr>
                             <td class="text-center">{{ $group->id }}</td>
                             <td>{{ $group->name }}</td>
-                            <td>{{ $group->parent_company->name }}</td>
+                            <!-- <td>{{ $group->parent_company->name }}</td> -->
                             <td class="text-center">{{ $group->created_at }}</td>
                             <td class="text-center">
                                 <div class="btn-group" role="group" aria-label="Company Actions">
@@ -94,10 +97,10 @@
                                 @enderror
                             </div>
                         </div>
-                        <div class="col-md-12">
+                        <div class="col-md-12" style="display: none;">
                             <div class="form-floating mb-3">
-                                <select class="form-select" id="group-parent_company_id" name="parent_company_id" aria-label="{{ __('company.company_parent') }}" required>
-                                    <option value="">{{ __('app.select') }} ...</option>
+                                <select class="form-select" id="group-parent_company_id" name="parent_company_id" aria-label="{{ __('company.company_parent') }}">
+                                    <option value="0">{{ __('app.select') }} ...</option>
                                     @foreach ($companies as $company)
                                     <option value="{{ $company->id }}">{{ $company->name }}</option>
                                     @endforeach

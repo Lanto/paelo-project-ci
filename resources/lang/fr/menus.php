@@ -59,8 +59,8 @@ return [
 	"location_division" => "Lieu-Division",
 	"training_locations" => "Salle de formation",
 	"departments" => "Département",
-	"sub_departments" => "Sous Département",
-	"sub_postes" => "Sous poste",
+	"sub_departments" => "Sous-Département",
+	"sub_postes" => "Sous-poste",
 	"jobs" => "Poste",
 	"sections" => "Section",
 	"teams" => "Équipe",
@@ -124,7 +124,7 @@ return [
 	"device_icons" => "Icônes des dispositifs",
 	'instructions' => 'Instructions',
 	"meeting_presentation" => "Réunion/présentation",
-    "import_from_excel" => "Importer à partir d'Excel",	
+    "import_from_excel" => "Importer à partir d'Excel",
 	"training_reminder"=>"Envoyer un rappel de formation",
     "send_training_reminder"=>"Envoyer un rappel de formation",
 	"security_question" => "Modifier la question de sécurité",
@@ -147,5 +147,7 @@ return [
     "formation_assignier" => "Assigner des formations",
     "works_status" => "Statut de travail",
     "code_qr_equipment" => "Code QR équipement",
-
+	"statistics" => "Statistiques",
+	"history" => "Historique",
+    "code_qr_equipment" => "Codes QR Équipement",
 ];

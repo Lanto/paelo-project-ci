@@ -232,7 +232,7 @@
                     <ul class="nav nav-tabs" id="categoryTabs" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active" id="overall-tab" data-bs-toggle="tab" data-bs-target="#overall" type="button" role="tab">
-                                <i class="fas fa-user"></i> {{ __('Overall') }}
+                                <i class="fas fa-user"></i> {{ __('users.overall') }}
                             </button>
                         </li>
                         @foreach($categories as $category)

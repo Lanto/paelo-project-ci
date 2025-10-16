@@ -11,7 +11,7 @@ return [
     "category_tutorial_video" => "Category Tutorial Video",
     "certification_date" => "Certification Date",
     "competency_cards" => "Competency Cards",
-    "confirm_cancel_session_presentiel" => "Are you sure you want to cancel and delete this session?",
+    "confirm_cancel_session_presentiel" => "Are you sure you want to cancel and delete this session",
     "confirm_cancel_session_presentiel_message" => "Please note that a notification will be sent to participants to inform them of this cancellation ? If you do not wish to inform them, please use the delete option instead.",
     "confirm_remove_module" => "Are you sure to remove module?",
     "confirmation" => "Confirmation",

@@ -15,7 +15,7 @@ return [
     'items' => 'Éléments',
     'message' => [
         'confirm' => [
-            'delete' => 'Êtes-vous sûr de vouloir supprimer cette icône ?',
+            'delete' => 'Êtes-vous sûr de vouloir supprimer cette icône de dispositif ?',
         ],
         'success' => [
             'create' => 'Icône créée avec succès',
@@ -26,5 +26,6 @@ return [
         'description_en' => 'Description EN',
         'description_fr' => 'Description FR',
         'icon' => 'Icône',
+        'id' => 'DICN',
     ],
 ];

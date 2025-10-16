@@ -34,7 +34,7 @@
         <div class="card">
             <div class="card-body">
                 <h1 class="mb-2">
-                    {{ __('Temporary Users') }}
+                    {{ __('users.temporary_users') }}
                 </h1>
             </div>
         </div>
@@ -45,17 +45,17 @@
                     <div class="col-lg-4">
                         <div class="form-group">
                             <a href="{{ route('users.index_temporary', [$locale]) }}" class="btn btn-info btn-lg">
-                                <i class="fas fa-arrow-circle-left"></i> {{ __('Back') }}
+                                <i class="fas fa-arrow-circle-left"></i> {{ __('app.back') }}
                             </a>
                         </div>
                     </div>
                     <div class="col-lg-4"> </div>
                     <div class="col-lg-4">
                         <fieldset class="border p-2">
-                            <legend class="w-auto">{{ __('Legend:') }}</legend>
+                            <legend class="w-auto">{{ __('app.legend') }} : </legend>
                             <div class="div-legend">            
                                 <div class="legend-color" style="background-color: rgb(255,192,203);"></div>
-                                <div class="legend-text">{{ __('Refused temporary users') }}</div>
+                                <div class="legend-text">{{ __('users.refuse_temporary_user') }}</div>
                             </div> 
                         </fieldset>           
                     </div>
@@ -65,13 +65,13 @@
                     <thead>
                         <tr>
                             <th>#</th>
-                            <th>{{ __('Matricule') }}</th>
-                            <th>{{ __('First Name') }}</th>
-                            <th>{{ __('Last Name') }}</th>
-                            <th>{{ __('Authorize by') }}</th>
-                            <th>{{ __('Authorize Date') }}</th>
-                            <th>{{ __('Approved by') }}</th>
-                            <th>{{ __('Approval Date') }}</th>
+                            <th>{{ __('users.id_matricule_num') }}</th>
+                            <th>{{ __('users.first_name') }}</th>
+                            <th>{{ __('users.last_name') }}</th>
+                            <th>{{ __('users.authorized') }} {{ __('users.by') }}</th>
+                            <th>{{ __('users.authorized_date') }}</th>
+                            <th>{{ __('users.approved_by') }}</th>
+                            <th>{{ __('users.approval_date') }}</th>
                         </tr>
                     </thead>
                     <tbody>

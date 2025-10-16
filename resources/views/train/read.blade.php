@@ -76,7 +76,7 @@
                                         let lastTime = 0;
                                         task_video.addEventListener("timeupdate", () => {
                                             if (task_video.currentTime > lastTime + 1) {
-                                                video.currentTime = lastTime;
+                                                task_video.currentTime = lastTime;
                                             } else {
                                                 lastTime = task_video.currentTime;
                                             }

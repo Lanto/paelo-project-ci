@@ -3,6 +3,7 @@
 return [
     "assign_presentiel" => "Assign Presential Training",
     "assign_trainings" => "Assign Trainings",
+    "assign_training" => "Assign Trainings",
     "assignment" => "Assignment",
     "calendar" => "Calendar",
     "categorie_of_training" => "Categorie of Training",

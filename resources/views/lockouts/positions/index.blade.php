@@ -26,21 +26,16 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
-                                <th>{{ __("mechanisms.table.id") }}</th>
+                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
+                                <th>{{ __("positions.table.id") }}</th>
                                 <th>{{ __("positions.table.label_fr") }}</th>
                                 <th>{{ __("positions.table.label_en") }}</th>
 
-                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
                                 @foreach ($positions as $key => $position)
                                     <tr>
-                                        <td>{{ $key+1 }}</td>
-                                        <td>{{ $position->id }}</td>
-                                        <td>{{ $position->label_fr }}</td>
-                                        <td>{{ $position->label_en }}</td>
                                         <td class="sticky-search-button">
                                             <a href="{{ route('positions.show', [$locale, 'position' => $position]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                                 <i class="ti ti-eye fs-5"></i>
@@ -56,6 +51,11 @@
                                                 </button>
                                             </form>
                                         </td>
+                                        <td>{{ $position->id }}</td>
+                                        <td>{{ $position->label_fr }}</td>
+                                        <td>{{ $position->label_en }}</td>
+                                        
+                                        </tr>
                                     </tr>
                                 @endforeach
                             </tbody>

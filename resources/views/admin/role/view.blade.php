@@ -88,7 +88,7 @@
                     };
                     $(document).ready(function()
                     {
-                        $.noConflict();
+                        // $.noConflict();
                     });
                 </script>
                 <div class="tab-content" id="pills-tabContent">
