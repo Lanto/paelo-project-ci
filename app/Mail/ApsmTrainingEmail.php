@@ -49,9 +49,13 @@ class ApsmTrainingEmail extends Mailable
             $subject = 'PAELO - Formation réussie / Training Completed';
         }
 
+        // Récupérer les responsables en copie selon la compagnie
+        $ccAddresses = $this->getCompanyResponsibles();
+
         return new Envelope(
             subject: $subject,
             from: new Address('support@paelo.ca', "LMS Formation"),
+            cc: $ccAddresses,
         );
     }
 
@@ -185,5 +189,40 @@ class ApsmTrainingEmail extends Mailable
         $date = date('Y-m-d');
         
         return "Certificat_{$user_name}_{$training_name}_{$date}.pdf";
+    }
+    
+    /**
+     * Récupère les responsables en copie selon la compagnie de l'utilisateur
+     */
+    private function getCompanyResponsibles(): array
+    {
+        $ccAddresses = [];
+        
+        // Récupérer la compagnie de l'utilisateur
+        $company = $this->user->company;
+        
+        if (!$company) {
+            return $ccAddresses;
+        }
+        
+        // Déterminer les responsables selon le nom de la compagnie
+        $companyName = strtolower(trim($company->name));
+        
+        switch ($companyName) {
+            case 'Nemaska Lithium':
+                $ccAddresses[] = new Address('nathalie.st-louis@nemaskalithium.com', 'Nathalie St-Louis');
+                $ccAddresses[] = new Address('alexandra.laplante@nemaskalithium.com', 'Alexandra Laplante');
+                break;
+                
+            case 'Sel Windsor | Mines Seleine':
+                $ccAddresses[] = new Address('drenaud@windsorsalt.com', 'D. Renaud');
+                break;
+                
+            case 'Niobec':
+                $ccAddresses[] = new Address('michael_huet@niobec.com', 'Michael Huet');
+                break;
+        }
+        
+        return $ccAddresses;
     }
 }
