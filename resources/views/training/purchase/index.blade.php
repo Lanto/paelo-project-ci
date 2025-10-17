@@ -89,7 +89,7 @@
                                 @endif
                                 <th>{{ __("app.user_who_use_credits") }}</th>
                                 <th>{{ __("app.training_name") }}</th>
-                                <th>{{ __("app.credits_amount") }}</th>
+                                <th class="text-center">{{ __("app.credits_amount") }}</th>
                                 <th>{{ __('app.trainees') }}</th>
                                 <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
                             </tr>
@@ -110,7 +110,7 @@
                                 @endif
                                 <td>{{ $training_credit_usage->user->fname }} {{ $training_credit_usage->user->lname }}</td>
                                 <td>{{ $training_credit_usage->training->name }}</td>
-                                <td>{{ $training_credit_usage->credit }}</td>
+                                <td class="text-center">{{ $training_credit_usage->credit }}</td>
                                 <td>
                                     @foreach ($training_credit_usage->getTraineesList($training_credit_usage->trainees) as $trainee)
                                     <div>[{{ $trainee->uid}}] {{ $trainee->fname}} {{ $trainee->lname}}</div>
