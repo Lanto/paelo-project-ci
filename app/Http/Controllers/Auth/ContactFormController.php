@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Company;
 use App\Mail\ContactFormMail;
+use App\Rules\CaptchaRule;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Session;
@@ -33,7 +34,10 @@ class ContactFormController extends Controller
             'email' => 'required|email|max:255',
             'username' => 'nullable|string|max:255',
             'subject' => 'required|string|max:255',
-            'message' => 'required|string'
+            'message' => 'required|string',
+            'captcha' => ['required', new CaptchaRule()]
+        ], [
+            'captcha.required' => __('auth.captcha_required'),
         ]);
 
         // Get company name

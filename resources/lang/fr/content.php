@@ -47,6 +47,7 @@ return [
     'all_departments' => 'Tous les départements',
     
     // Actions
+    'actions' => 'Actions',
     'create' => 'Créer',
     'update' => 'Mettre à jour',
     'edit' => 'Modifier',

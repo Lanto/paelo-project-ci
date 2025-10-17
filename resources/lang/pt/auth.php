@@ -75,4 +75,21 @@ return [
     'invalid_credentials' => "Credenciais de login inválidas",
     'other_issue' => 'Outro problema',
     'company_temporarily_stopped_connection' => 'Atenção: A sua empresa suspendeu temporariamente a sua ligação ao PAELO, por favor contacte o seu supervisor para mais informações. Obrigado!',
+    
+    // Novas traduções para o processo de desbloqueio modificado
+    'set_personal_password' => 'Definir sua senha pessoal',
+    'set_personal_password_instructions' => 'Sua conta foi desbloqueada com sucesso. Por favor, defina agora sua senha pessoal e pergunta de segurança.',
+    'account_unblocked_set_password' => 'Sua conta foi desbloqueada com sucesso. Por favor, defina agora sua senha pessoal.',
+    'password_set_successfully' => 'Sua senha pessoal foi definida com sucesso. Agora você pode fazer login.',
+    'security_information' => 'Informações de segurança',
+    'set_password' => 'Definir senha',
+    'password_min_8_chars' => 'A senha deve conter pelo menos 8 caracteres.',
+    'password_must_contain_digit' => 'A senha deve conter pelo menos 1 dígito.',
+    'invalid_request' => 'Solicitação inválida.',
+    
+    // CAPTCHA translations
+    'captcha_required' => 'O código de verificação é obrigatório.',
+    'captcha_invalid' => 'O código de verificação está incorreto.',
+    'enter_captcha' => 'Digite o código de verificação',
+    'click_to_refresh' => 'Clique na imagem para atualizar o código',
 ];

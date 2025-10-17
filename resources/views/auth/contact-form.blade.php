@@ -64,6 +64,21 @@
             <x-input-error :messages="$errors->get('message')" class="mt-2" />
         </div>
 
+        <!-- CAPTCHA -->
+        <div class="form-group position-relative">
+            <label class="control-label" for="captcha">{{ __('auth.verify_code') }}<span style="color:red"><b> *</b></span></label>
+            <div class="d-flex align-items-center">
+                <div class="me-3">
+                    <img id="captcha-img" src="{{ route('captcha', ['locale' => app()->getLocale()]) }}" alt="CAPTCHA" style="cursor: pointer;" onclick="refreshCaptcha()" title="Cliquez pour rafraîchir">
+                </div>
+                <div class="flex-grow-1">
+                    <input type="text" id="captcha" class="form-control" name="captcha" value="{{ old('captcha') }}" required autocomplete="off" placeholder="{{ __('auth.enter_captcha') }}">
+                    <x-input-error :messages="$errors->get('captcha')" class="mt-2" />
+                </div>
+            </div>
+            <small class="text-muted">{{ __('auth.click_to_refresh') }}</small>
+        </div>
+
         <!-- Invalid credentials -->
         @if(count($errors))
         <div class="border border-danger p-2 text-center text-danger mt-3 mb-3 fw-bold font-weight-bold text-blink">
@@ -82,4 +97,12 @@
         </div>
     </form>
 </div>
+
+<script>
+function refreshCaptcha() {
+    var captchaImg = document.getElementById('captcha-img');
+    var timestamp = new Date().getTime();
+    captchaImg.src = '{{ route("captcha", ["locale" => app()->getLocale()]) }}?t=' + timestamp;
+}
+</script>
 @endsection

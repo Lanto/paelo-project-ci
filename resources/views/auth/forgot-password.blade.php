@@ -23,7 +23,7 @@
 
         <!-- Username -->
         <div class="form-group">
-            <x-input-label for="username" :value="__('Username')" />
+            <x-input-label for="username" :value="__('app.username')" />
             <x-text-input id="username" class="form-control" type="text" name="username" :value="old('username')" required />
             <!-- <x-input-error :messages="$errors->get('username')" class="mt-2" /> -->
         </div>
@@ -44,10 +44,10 @@
 
         <div class="clearfix">
             <a href="{{ route('login', ['locale' => 'fr']) }}" class="btn btn-info float-left">
-                {{ __('Back') }}
+                {{ __('app.back') }}
             </a>
             <x-primary-button class="btn btn-success float-right">
-                {{ __('Send') }}
+                {{ __('app.send') }}
             </x-primary-button>
         </div>
     </form>
