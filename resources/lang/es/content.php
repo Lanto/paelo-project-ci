@@ -45,6 +45,7 @@ return [
     'all_departments' => 'Todos los Departamentos',
     
     // Acciones
+    'actions' => 'Acciones',
     'create' => 'Crear',
     'update' => 'Actualizar',
     'edit' => 'Editar',

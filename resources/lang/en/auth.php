@@ -75,4 +75,15 @@ return [
     'invalid_credentials' => "Invalid login credentials",
     'other_issue' => 'Other issue',
     'company_temporarily_stopped_connection' => 'Attention: Your company has temporarily stopped your connection to PAELO, please contact your supervisor for more information. Thank you !',
+    
+    // New translations for modified unblock process
+    'set_personal_password' => 'Set Your Personal Password',
+    'set_personal_password_instructions' => 'Your account has been successfully unblocked. Please now set your personal password and security question.',
+    'account_unblocked_set_password' => 'Your account has been successfully unblocked. Please now set your personal password.',
+    'password_set_successfully' => 'Your personal password has been set successfully. You can now log in.',
+    'security_information' => 'Security Information',
+    'set_password' => 'Set Password',
+    'password_min_8_chars' => 'Password must contain at least 8 characters.',
+    'password_must_contain_digit' => 'Password must contain at least 1 digit.',
+    'invalid_request' => 'Invalid request.',
 ];

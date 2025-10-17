@@ -1183,4 +1183,9 @@ return [
     "attestations" => "Attestations",
     "certifications" => "Certifications",
     "time_spent" => "Time Spent",
+    "back" => "Back",
+    "send" => "Send",
+    "username" => "Username",
+    "emails_sent" => ":count email(s) sent",
+    "check_duplicates_before_reading" => "Please check that there are no duplicates in the list before starting the live reading.",
 ];

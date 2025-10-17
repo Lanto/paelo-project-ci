@@ -103,21 +103,15 @@ class UnblockAccountController extends Controller
                 $user->unblock_code = 0;
                 $user->unblock_code_time = null;
                 $user->failed_logins = 0;
-                $user->status = 1; // Statut actif
-                
-                
-                // Générer un nouveau mot de passe temporaire
-                $tempPassword = $this->generateSecurePassword();
-                $user->password = Hash::make($tempPassword);
-                $user->password_plain = $tempPassword;
+                $user->status = User::STATUS_PASSWORDCHANGE; // Statut pour changement de mot de passe
                 
                 $user->save();
                 
-                // Envoyer le mot de passe temporaire par email
-                $this->sendReinitializePasswordEmail($user, $tempPassword);
-                
-                return redirect()->route('login', ['locale' => $locale])
-                                ->with('success', __('auth.account_unblocked_password_sent'));
+                // Rediriger vers la page de définition de mot de passe personnel
+                return redirect()->route('unblock.set-password', [
+                    'locale' => $locale,
+                    'user_id' => $user_id
+                ])->with('success', __('auth.account_unblocked_set_password'));
             }
             
             return redirect()->back()->with('error', __('auth.invalid_unblock_code'));
@@ -159,6 +153,85 @@ class UnblockAccountController extends Controller
     private function sendReinitializePasswordEmail(User $user, $tempPassword)
     {
         Mail::to($user->email)->send(new \App\Mail\ReinitializePasswordMail($user, $tempPassword));
+    }
+
+    /**
+     * Affiche la page de définition de mot de passe personnel après déblocage.
+     */
+    public function showSetPasswordForm(Request $request, $locale, $user_id)
+    {
+        $user = User::find($user_id);
+        
+        if (!$user) {
+            return redirect()->route('login', ['locale' => $locale])
+                           ->with('error', __('auth.user_not_found'));
+        }
+        
+        // Vérifier que l'utilisateur est dans le bon statut
+        if ($user->status != User::STATUS_PASSWORDCHANGE) {
+            return redirect()->route('login', ['locale' => $locale])
+                           ->with('error', __('auth.invalid_request'));
+        }
+        
+        // Récupérer toutes les langues pour le sélecteur de langue
+        $langs = Langs::all();
+        
+        // Récupérer l'URI actuelle pour le sélecteur de langue
+        $uri = str_replace('/'.$locale, '', $request->getRequestUri());
+        
+        return view('auth.set-password-after-unblock', [
+            'user' => $user,
+            'locale' => $locale,
+            'langs' => $langs,
+            'uri' => $uri,
+        ]);
+    }
+    
+    /**
+     * Traite la définition du mot de passe personnel après déblocage.
+     */
+    public function setPassword(Request $request, $locale, $user_id)
+    {
+        $validated = $request->validate([
+            'security_question' => 'required|string|max:64',
+            'security_answer' => 'required|string|max:64|min:3',
+            'password' => [
+                'required',
+                'string',
+                'min:8',
+                'regex:/^(?=.*[0-9]).+$/',
+                'confirmed'
+            ],
+        ], [
+            'password.regex' => 'Le mot de passe doit contenir au moins 1 chiffre.',
+            'password.min' => 'Le mot de passe doit contenir au moins 8 caractères.',
+            'security_answer.min' => 'La réponse à la question de sécurité doit comporter au moins 3 caractères.',
+        ]);
+        
+        $user = User::find($user_id);
+        
+        if (!$user) {
+            return redirect()->back()->with('error', __('auth.user_not_found'));
+        }
+        
+        // Vérifier que l'utilisateur est dans le bon statut
+        if ($user->status != User::STATUS_PASSWORDCHANGE) {
+            return redirect()->route('login', ['locale' => $locale])
+                           ->with('error', __('auth.invalid_request'));
+        }
+        
+        // Mettre à jour le mot de passe et la question de sécurité
+        $user->password = Hash::make($validated['password']);
+        $user->password_plain = $validated['password'];
+        $user->security_question_id = $validated['security_question'];
+        $user->security_answer = $validated['security_answer'];
+        $user->status = 1; // Statut actif
+        $user->first_login = 0; // Marquer comme n'étant plus le premier login
+        
+        $user->save();
+        
+        return redirect()->route('login', ['locale' => $locale])
+                        ->with('success', __('auth.password_set_successfully'));
     }
 
     /**

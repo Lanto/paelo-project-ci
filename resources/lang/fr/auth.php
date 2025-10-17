@@ -75,4 +75,15 @@ return [
     'invalid_credentials' => "Identifiants de connexion invalides",
     'other_issue' => 'Autre problème',
     'company_temporarily_stopped_connection' => 'Attention: Votre entreprise a temporairement arrêté votre connexion à PAELO, veuillez contacter votre superviseur pour plus d\'informations. Merci !',
+    
+    // Nouvelles traductions pour le processus de déblocage modifié
+    'set_personal_password' => 'Définir votre mot de passe personnel',
+    'set_personal_password_instructions' => 'Votre compte a été débloqué avec succès. Veuillez maintenant définir votre mot de passe personnel et votre question de sécurité.',
+    'account_unblocked_set_password' => 'Votre compte a été débloqué avec succès. Veuillez maintenant définir votre mot de passe personnel.',
+    'password_set_successfully' => 'Votre mot de passe personnel a été défini avec succès. Vous pouvez maintenant vous connecter.',
+    'security_information' => 'Informations de sécurité',
+    'set_password' => 'Définir le mot de passe',
+    'password_min_8_chars' => 'Le mot de passe doit contenir au moins 8 caractères.',
+    'password_must_contain_digit' => 'Le mot de passe doit contenir au moins 1 chiffre.',
+    'invalid_request' => 'Requête invalide.',
 ];

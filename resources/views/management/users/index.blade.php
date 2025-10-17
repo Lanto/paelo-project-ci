@@ -1,6 +1,7 @@
 @extends('layouts.app-bo')
 @section('title', __("menus.user_profiles"))
 @section('content')
+
 <div class="main-content container-fluid">
     <section class="section">
         <div class="card">

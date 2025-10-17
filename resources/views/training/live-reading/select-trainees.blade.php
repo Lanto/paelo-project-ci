@@ -128,6 +128,13 @@
                             <input type="text" id="result_qrcode" name="result_qrcode" class="text-center form-control" placeholder="{{ __('app.qrcode_scanner_field') }}" autofocus="" autocomplete="off" style="width: 100%;">
                         </div>
                         <div class="col-md-5 border p-3">
+                            <!-- Message d'alerte pour vérifier les doublons -->
+                            <div class="alert mb-3" role="alert" style="background-color: #dc3545; color: white; border: 1px solid #dc3545;">
+                                <div class="text-center">
+                                    {{ __('app.check_duplicates_before_reading') }}
+                                </div>
+                            </div>
+                            
                             <table id="users_in_group" class="text-nowrap select-user" width="100%">
                                 <thead>
                                     <tr>

@@ -45,6 +45,7 @@ return [
     'all_departments' => 'All Departments',
     
     // Actions
+    'actions' => 'Actions',
     'create' => 'Create',
     'update' => 'Update',
     'edit' => 'Edit',

@@ -33,13 +33,10 @@ require __DIR__ . '/employer_documents.php';
 
 require __DIR__ . '/content.php';
 
+require __DIR__ . '/unblock-account.php';
+
 // Route publique pour accéder aux fichiers de contenu via QR code (avec token de sécurité)
 Route::get('{locale}/public/content/{content}/file', [App\Http\Controllers\ContentController::class, 'publicFileAccess'])->name('content.public.file');
-
-// Routes de déblocage de compte - accessibles sans authentification
-Route::get('{locale}/unblock-account', [App\Http\Controllers\Auth\UnblockAccountController::class, 'showUnblockForm'])->name('unblock.account');
-Route::post('{locale}/unblock-account', [App\Http\Controllers\Auth\UnblockAccountController::class, 'requestUnblockCode'])->name('users.unblockAccount.request');
-Route::post('{locale}/unblock-account/{user_id}', [App\Http\Controllers\Auth\UnblockAccountController::class, 'verifyUnblockCode'])->name('users.unblockAccount');
 
 Route::get('mail/preview', function(){
     $user = User::find(1);
@@ -47,8 +44,4 @@ Route::get('mail/preview', function(){
 
     return new AssignTrainingEmail($user, $trainings);
 });
-
-Route::get('/users/bulk-edit-status/{locale}', [UserController::class, 'showBulkEditStatus'])->name('users.bulk-edit-status');
-Route::post('/users/bulk-edit-status/{locale}/store', [UserController::class, 'bulkEditStatus'])->name('users.bulk-edit-status.store');
-
 
