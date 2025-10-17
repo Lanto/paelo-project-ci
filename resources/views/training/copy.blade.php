@@ -32,8 +32,12 @@
 
 
         function showTrainings(data) {
-            data = JSON.parse(data);
-            let headers = Object.keys(data[0]);
+            if (typeof data == 'undefined') {
+                data = {};
+            } else {
+                data = JSON.parse(data);
+            }
+            let headers = ["id", "name", "category_id", "prefix"];
             let table = '<table class="table"><thead><tr>';
             table += `<th></th>`;
             table += `<th>{{ __('app.name') }}</th>`;
@@ -47,7 +51,7 @@
                 headers.forEach(header => {
                     if (header == 'id') {
                         table +=
-                            `<td><input type="checkbox" name="training_id" id="training_id" value="${row[header]}" onchange="check_selected()" /></td>`;
+                            `<td><input type="checkbox" name="training_id[]" id="training_id" value="${row[header]}" onchange="check_selected()" /></td>`;
                     } else if (header == 'category_id') {
                         let cat = '';
                         switch (row[header]) {
@@ -112,6 +116,11 @@
                 document.getElementById("training-list-sbmt-button").disabled = true;
             }
         }
+
+        function submit_form() {
+            let form = document.getElementById('copy_form');
+            form.submit();
+        }
     </script>
 
     <div class="main-content container-fluid">
@@ -169,7 +178,7 @@
                                 <div class="row" id="training-list-sbmt-row" style="display: none">
                                     <input type="submit" name="training-list-sbmt-button" id="training-list-sbmt-button"
                                         value="{{ __('app.copy_trainings') }}" class="form-control btn btn-success"
-                                        disabled />
+                                        onclick="submit_form()" disabled />
                                 </div>
 
                             </div>
