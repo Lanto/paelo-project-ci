@@ -32,11 +32,14 @@ use App\Models\Groups;
 use App\Models\TrainingLog;
 use App\Models\TrainingModule;
 use App\Models\TrainingSigner;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use PhpParser\Node\Expr\Cast\Double;
+use Illuminate\Support\Facades\Input;
 
 class TrainingController extends Controller
 {
@@ -1508,4 +1511,25 @@ class TrainingController extends Controller
                 
         return $named;
     }
+
+
+    public function copy():View {
+        $companies = Company::all()->sortBy("name");
+
+        return view('training.copy', compact('companies'));
+    }
+
+
+    public function getTrainings(Request $request): Collection{
+        $company_id = intval($request->query('company_id'));
+        
+        $trainings = [];
+        
+        $trainings = Training::where(['company_id' => $company_id])
+                     ->orderBy('category_id')->orderBy('name')
+                     ->get(['id', 'name', 'category_id', 'prefix']);
+
+        return $trainings;
+    }
+
 }

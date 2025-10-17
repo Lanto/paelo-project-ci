@@ -381,8 +381,14 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.preview');
         Route::get('/import', [TrainingController::class, 'import'])
             ->name('training.import');
+        Route::get('/copy', [TrainingController::class, 'copy'])
+            ->name('training.copy');
+        Route::get('/get-trainings', [TrainingController::class, 'getTrainings'])
+            ->name('training.get-trainings');
         Route::post('/import-handle', [TrainingController::class, 'importHandle'])
             ->name('training.import-handle');
+        Route::post('/copy-handle', [TrainingController::class, 'copyHandle'])
+            ->name('training.copy-handle');
         Route::put('/{id}', [TrainingController::class, 'update'])
             ->name('training.update');
         Route::post('/duplicate', [TrainingController::class, 'duplicate'])
