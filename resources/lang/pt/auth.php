@@ -86,4 +86,10 @@ return [
     'password_min_8_chars' => 'A senha deve conter pelo menos 8 caracteres.',
     'password_must_contain_digit' => 'A senha deve conter pelo menos 1 dígito.',
     'invalid_request' => 'Solicitação inválida.',
+    
+    // CAPTCHA translations
+    'captcha_required' => 'O código de verificação é obrigatório.',
+    'captcha_invalid' => 'O código de verificação está incorreto.',
+    'enter_captcha' => 'Digite o código de verificação',
+    'click_to_refresh' => 'Clique na imagem para atualizar o código',
 ];

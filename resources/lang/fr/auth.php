@@ -86,4 +86,10 @@ return [
     'password_min_8_chars' => 'Le mot de passe doit contenir au moins 8 caractères.',
     'password_must_contain_digit' => 'Le mot de passe doit contenir au moins 1 chiffre.',
     'invalid_request' => 'Requête invalide.',
+    
+    // CAPTCHA translations
+    'captcha_required' => 'Le code de vérification est requis.',
+    'captcha_invalid' => 'Le code de vérification est incorrect.',
+    'enter_captcha' => 'Entrez le code de vérification',
+    'click_to_refresh' => 'Cliquez sur l\'image pour rafraîchir le code',
 ];

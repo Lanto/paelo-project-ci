@@ -86,4 +86,10 @@ return [
     'password_min_8_chars' => 'Password must contain at least 8 characters.',
     'password_must_contain_digit' => 'Password must contain at least 1 digit.',
     'invalid_request' => 'Invalid request.',
+    
+    // CAPTCHA translations
+    'captcha_required' => 'The verification code is required.',
+    'captcha_invalid' => 'The verification code is incorrect.',
+    'enter_captcha' => 'Enter the verification code',
+    'click_to_refresh' => 'Click on the image to refresh the code',
 ];
