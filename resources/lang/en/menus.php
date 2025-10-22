@@ -3,6 +3,7 @@
 return [
     "assign_presentiel" => "Assign Presential Training",
     "assign_trainings" => "Assign Trainings",
+    "assign_training" => "Assign Trainings",
     "assignment" => "Assignment",
     "calendar" => "Calendar",
     "categorie_of_training" => "Categorie of Training",
@@ -141,5 +142,5 @@ return [
     "import" => "Import",
     "formation_assignier" => "Assign Trainings",
 	"works_status" => "Job status",
-    "code_qr_equipment" => "QR Codes Equipment",
+    "code_qr_equipment" => "QR Code equipment",
 ];

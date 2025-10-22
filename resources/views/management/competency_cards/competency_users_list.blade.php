@@ -1,6 +1,6 @@
 @extends('layouts.app-bo')
 
-@section('title', __('other.dashboard'))
+@section('title', __('users.competency_user'))
 
 @section('content')
 <div class="main-content container-fluid">
@@ -21,26 +21,18 @@
                             <i class="fas fa-arrow-left"></i> {{ __("app.back") }}
                         </a>
                         <a class="btn btn-success" href="{{ route('competencyuser.create', ['locale' => app()->getLocale()]) }}">
-                            <i class="fas fa-plus"></i> {{ __('users.create_competency_one_user') }}                        </a>
+                            <i class="fas fa-plus"></i> {{ __('users.create_competency_one_user') }} </a>
                         @if(auth()->user()->role_user->role_id != 6)
-                            <a class="btn btn-secondary" href="{{ route('competencyuser.export', ['locale' => app()->getLocale()]) }}">
-                                <i class="fas fa-file-excel"></i> {{ __('other.export') }}
-                            </a>
+                        <a class="btn btn-secondary" href="{{ route('competencyuser.export', ['locale' => app()->getLocale()]) }}">
+                            <i class="fas fa-file-excel"></i> {{ __('other.export') }}
+                        </a>
                         @endif
-                        
+
                     </div>
                 </div>
             </div>
             <div class="card-body table-responsive">
-                <form method="GET" action="{{ route('competencyuser.list', ['locale' => app()->getLocale()]) }}" class="mb-3">
-                    <div class="input-group">
-                        <input type="text" name="search" class="form-control" placeholder="Rechercher..." value="{{ request('search') }}">
-                        <button type="submit" class="btn btn-primary"> <i class="fa fa-search"></i></button>
-                        <a href="{{ route('competencyuser.list',['locale' => app()->getLocale()]) }}" class="btn btn-info">
-                            <i class="fa fa-undo"></i>
-                        </a>
-                    </div>
-                </form>
+
 
                 <table class="table table-striped table-bordered text-nowrap">
                     <thead>
@@ -55,7 +47,56 @@
                             <th class="col-1">{{ __('users.certificate') }}</th>
                             <th class="col-2">{{ __('other.action') }}</th>
                         </tr>
+
+                        <!-- Ligne de filtres -->
+                        <tr>
+                            <form method="GET" action="{{ route('competencyuser.list', ['locale' => app()->getLocale()]) }}" class="mb-0">
+                                <th class="col-1" style="display: none;"></th>
+
+                                <th class="col-2">
+                                    <input type="text" name="user_name" class="form-control" placeholder="{{ __('users.users') }}" value="{{ request('user_name') }}">
+                                </th>
+
+                                <th class="col-2">
+                                    <input type="text" name="service_name" class="form-control" placeholder="{{ __('users.service_name') }}" value="{{ request('service_name') }}">
+                                </th>
+
+                                <th class="col-2">
+                                    <input type="text" name="competency_name" class="form-control" placeholder="{{ __('users.competency') }}" value="{{ request('competency_name') }}">
+                                </th>
+
+                                <th class="col-1">
+                                    <input type="date" name="date_of_issue" class="form-control" value="{{ request('date_of_issue') }}">
+                                </th>
+
+                                <th class="col-1">
+                                    <input type="text" name="validity" class="form-control" placeholder="{{ __('users.Validity_in_years') }}" value="{{ request('validity') }}">
+                                </th>
+
+                                <th class="col-1">
+                                    <select name="validate" class="form-select">
+                                        <option value="">{{ __('other.all') }}</option>
+                                        <option value="1" {{ request('validate') == '1' ? 'selected' : '' }}>{{ __('users.validated') }}</option>
+                                        <option value="0" {{ request('validate') == '0' ? 'selected' : '' }}>{{ __('users.not_validated') }}</option>
+                                    </select>
+                                </th>
+
+                                <th class="col-1">
+                                    <input type="text" name="certificate" class="form-control" placeholder="{{ __('users.certificate') }}" value="{{ request('certificate') }}">
+                                </th>
+
+                                <th class="col-2 d-flex gap-2">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                    <a href="{{ route('competencyuser.list', ['locale' => app()->getLocale()]) }}" class="btn btn-info">
+                                        <i class="fa fa-undo"></i>
+                                    </a>
+                                </th>
+                            </form>
+                        </tr>
                     </thead>
+
                     <tbody>
                         @php
                         $lastUserId = null; // Variable pour suivre le dernier ID utilisateur affiché
@@ -103,18 +144,18 @@
                             <td>
                                 <div class="btn-group">
                                     @if(!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
-                                        <a href="{{ route('competencyuser.view', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" class="btn btn-info" title="View" >
-                                            <i class="fa fa-eye"></i>
-                                        </a>
-                                        <a href="#" class="btn btn-warning" title="Edit" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $location->id }}">
-                                            <i class="fa fa-pencil-alt"></i>
-                                        </a>
+                                    <a href="{{ route('competencyuser.view', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" class="btn btn-info" data-bs-toggle-tooltip="{{ __('title.view') }}">
+                                        <i class="fa fa-eye"></i>
+                                    </a>
+                                    <a href="#" class="btn btn-warning" data-bs-toggle-tooltip="{{ __('title.edit') }}" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $location->id }}">
+                                        <i class="fa fa-pencil-alt"></i>
+                                    </a>
                                     @endif
                                     @if(auth()->user()->role_user->role_id != 6)
                                     <form action="{{ route('competencyuser.destroy', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="POST" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this item?');">
+                                        <button type="submit" class="btn btn-danger" data-bs-toggle-tooltip="{{ __('title.delete') }}" onclick="return confirm('Are you sure you want to delete this item?');">
                                             <i class="fa fa-trash"></i>
                                         </button>
                                     </form>

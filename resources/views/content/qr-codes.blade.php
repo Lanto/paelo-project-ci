@@ -4,168 +4,190 @@
 <div class="main-content container-fluid">
     <section class="section">
         <div class="card">
-            <div class="card-body">
-                <div class="d-md-flex align-items-center justify-content-between">
-                    <div class="mb-4 mb-md-0">
-                        <h4 class="card-title">
-                            <iconify-icon icon="majesticons:qr-code"></iconify-icon>
-                            {{ __('menus.code_qr_equipment') }}
-                        </h4>
+            @if(auth()->user()->role_user->role_id == 1)
+                <div class="card-body">
+                    <div class="d-md-flex align-items-center justify-content-between">
+                        <div class="mb-4 mb-md-0">
+                            <h4 class="card-title">
+                                <iconify-icon icon="majesticons:qr-code"></iconify-icon>
+                                {{ __('menus.code_qr_equipment') }}
+                            </h4>
+                        </div>
+                        <div class="d-flex align-items-center justify-content-between gap-6">
+                            <a href="{{ route('content.index', $locale) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-list fs-4"></i>
+                                {{ __('content.list_of_items') }}
+                            </a>
+                           
+                        </div>
                     </div>
-                    <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('content.select-type', $locale) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                            <i class="ti ti-plus fs-4"></i>
-                            {{ __('content.add') }}
-                        </a>
-                        
-                    </div>
-                </div>
 
-                <!-- Filtres -->
-                <form method="GET" class="row g-3 mb-4">
-                    <div class="col-md-3">
-                        <input type="text" name="search" class="form-control" placeholder="{{ __('content.search_placeholder') }}" value="{{ $filters['search'] ?? '' }}">
-                    </div>
-                    <div class="col-md-2">
-                        <select name="content_type" class="form-select">
-                            <option value="">{{ __('content.all_types') }}</option>
-                            @foreach($content_types as $key => $label)
-                                <option value="{{ $key }}" {{ ($filters['content_type'] ?? '') == $key ? 'selected' : '' }}>
-                                    {{ $label }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-2">
-                        <select name="department_id" class="form-select">
-                            <option value="">{{ __('content.all_departments') }}</option>
-                            @foreach($departments as $department)
-                                <option value="{{ $department->id }}" {{ ($filters['department_id'] ?? '') == $department->id ? 'selected' : '' }}>
-                                    {{ $department->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <div class="col-md-1">
-                        <button type="submit" class="btn btn-primary w-100">
-                            <i class="ti ti-search"></i>
-                        </button>
-                    </div>
-                    <div class="col-md-1">
-                        <a href="{{ route('content.qr-codes', $locale) }}" class="btn btn-secondary w-100" title="{{ __('content.reset_filters') }}">
-                            <i class="ti ti-refresh"></i>
-                        </a>
-                    </div>
-                </form>
+                    <!-- Filtres -->
+                    <form method="GET" class="row g-3 mb-4">
+                        <div class="col-md-3">
+                            <input type="text" name="search" class="form-control" placeholder="{{ __('content.search_placeholder') }}" value="{{ $filters['search'] ?? '' }}">
+                        </div>
+                        <div class="col-md-2">
+                            <select name="content_type" class="form-select">
+                                <option value="">{{ __('content.all_types') }}</option>
+                                @foreach($content_types as $key => $label)
+                                    <option value="{{ $key }}" {{ ($filters['content_type'] ?? '') == $key ? 'selected' : '' }}>
+                                        {{ $label }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-2">
+                            <select name="department_id" class="form-select">
+                                <option value="">{{ __('content.all_departments') }}</option>
+                                @foreach($departments as $department)
+                                    <option value="{{ $department->id }}" {{ ($filters['department_id'] ?? '') == $department->id ? 'selected' : '' }}>
+                                        {{ $department->name }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-1">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="ti ti-search"></i>
+                            </button>
+                        </div>
+                        <div class="col-md-1">
+                            <a href="{{ route('content.qr-codes', $locale) }}" class="btn btn-secondary w-100" title="{{ __('content.reset_filters') }}">
+                                <i class="ti ti-refresh"></i>
+                            </a>
+                        </div>
+                    </form>
 
-                <!-- Grille des codes QR -->
-                <div class="row">
-                    @forelse($contents as $content)
-                    <div class="col-md-4 col-lg-3 mb-4">
-                        <div class="card h-100 content-card">
-                            <!-- Image de fond selon le type -->
-                            <div class="card-img-top content-image {{ $content->content_type === 'pdf' ? 'pdf-bg' : 'video-bg' }}"
-                                 @if($content->background_image_path) 
-                                     style="background-image: url('{{ Storage::url($content->background_image_path) }}'); background-size: cover; background-position: center; background-repeat: no-repeat;"
-                                 @endif>
-                                @if($content->content_type === 'pdf')
-                                    @if($content->background_image_path)
-                                        <!-- Avec image de fond : afficher seulement l'image de fond -->
+                    <!-- Grille des codes QR -->
+                    <div class="row">
+                        @forelse($contents as $content)
+                        <div class="col-md-4 col-lg-3 mb-4">
+                            <div class="card h-100 content-card">
+                                <!-- Image de fond selon le type -->
+                                <div class="card-img-top content-image {{ $content->content_type === 'pdf' ? 'pdf-bg' : 'video-bg' }}"
+                                    @if($content->background_image_path) 
+                                        style="background-image: url('{{ Storage::url($content->background_image_path) }}'); background-size: cover; background-position: center; background-repeat: no-repeat;"
+                                    @endif>
+                                    @if($content->content_type === 'pdf')
+                                        @if($content->background_image_path)
+                                            <!-- Avec image de fond : afficher seulement l'image de fond -->
+                                        @else
+                                            <!-- Sans image de fond : afficher l'icône PDF -->
+                                            <div class="default-pdf-image">
+                                                <iconify-icon icon="lucide:file-text" style="font-size: 4rem; color: #dc3545;"></iconify-icon>
+                                                
+                                            </div>
+                                        @endif
                                     @else
-                                        <!-- Sans image de fond : afficher l'icône PDF -->
-                                        <div class="default-pdf-image">
-                                            <iconify-icon icon="lucide:file-text" style="font-size: 4rem; color: #dc3545;"></iconify-icon>
-                                            
-                                        </div>
-                                    @endif
-                                @else
-                                    @if($content->background_image_path)
-                                        <!-- Avec image de fond : afficher seulement l'image de fond -->
-                                    @else
-                                        <!-- Sans image de fond : afficher l'icône vidéo -->
-                                        <div class="default-video-image">
-                                            <iconify-icon icon="lucide:video" style="font-size: 4rem; color: #0d6efd;"></iconify-icon>
-                                            
-                                        </div>
-                                    @endif
-                                @endif
-                            </div>
-                            
-                            <div class="card-body">
-                                <!-- Titre -->
-                                <h6 class="card-title fw-bold mb-2">{{ $content->name }}</h6>
-                                
-                                <!-- Informations -->
-                                <div class="content-info">
-                                    @if($content->department)
-                                        <p class="mb-1">
-                                            <span class="text-primary fw-semibold">{{ __('content.department') }}:</span> 
-                                            {{ $content->department->name }}
-                                        </p>
-                                    @endif
-                                    
-                                    @if($content->work)
-                                        <p class="mb-2">
-                                            <span class="text-muted fw-semibold">{{ __('content.position') }}:</span> 
-                                            {{ $content->work->name }}
-                                        </p>
+                                        @if($content->background_image_path)
+                                            <!-- Avec image de fond : afficher seulement l'image de fond -->
+                                        @else
+                                            <!-- Sans image de fond : afficher l'icône vidéo -->
+                                            <div class="default-video-image">
+                                                <iconify-icon icon="lucide:video" style="font-size: 4rem; color: #0d6efd;"></iconify-icon>
+                                                
+                                            </div>
+                                        @endif
                                     @endif
                                 </div>
                                 
-                                <!-- Boutons et QR Code -->
-                                <div class="d-flex justify-content-between align-items-end">
-                                    <div class="btn-group">
-                                        <a href="{{ route('content.show', [$locale, $content]) }}" 
-                                           class="btn btn-sm btn-outline-primary">
-                                            {{ __('content.view') }}
-                                        </a>
-                                        @if($content->qr_code_path)
-                                            <a href="{{ route('content.download-qr', [$locale, $content]) }}" 
-                                               class="btn btn-sm {{ $content->content_type === 'pdf' ? 'btn-warning' : 'btn-primary' }}"
-                                               title="{{ __('content.download_qr_code') }}">
-                                                <i class="ti ti-download"></i>
-                                            </a>
+                                <div class="card-body">
+                                    <!-- Titre -->
+                                    <h6 class="card-title fw-bold mb-2">{{ $content->name }}</h6>
+                                    
+                                    <!-- Informations -->
+                                    <div class="content-info">
+                                        @if($content->department)
+                                            <p class="mb-1">
+                                                <span class="text-primary fw-semibold">{{ __('content.department') }}:</span> 
+                                                {{ $content->department->name }}
+                                            </p>
+                                        @endif
+                                        
+                                        @if($content->work)
+                                            <p class="mb-2">
+                                                <span class="text-muted fw-semibold">{{ __('content.position') }}:</span> 
+                                                {{ $content->work->name }}
+                                            </p>
                                         @endif
                                     </div>
                                     
-                                    @if($content->qr_code_path)
-                                        <div class="qr-code-wrapper {{ $content->content_type === 'pdf' ? 'qr-border-warning' : 'qr-border-primary' }}">
-                                            <img src="{{ Storage::url($content->qr_code_path) }}" 
-                                                 alt="QR Code - {{ $content->name }}" 
-                                                 class="qr-code-image"
-                                                 data-bs-toggle="modal" 
-                                                 data-bs-target="#qrModal"
-                                                 data-qr-src="{{ Storage::url($content->qr_code_path) }}"
-                                                 data-content-name="{{ $content->name }}"
-                                                 style="cursor: pointer;">
+                                    <!-- Boutons et QR Code -->
+                                    <div class="d-flex justify-content-between align-items-end">
+                                        <div class="btn-group">
+                                            <a href="{{ route('content.show', [$locale, $content]) }}" 
+                                            class="btn btn-sm btn-outline-primary">
+                                                {{ __('content.view') }}
+                                            </a>
+                                            @if($content->qr_code_path)
+                                                <a href="{{ route('content.download-qr', [$locale, $content]) }}" 
+                                                class="btn btn-sm {{ $content->content_type === 'pdf' ? 'btn-warning' : 'btn-primary' }}"
+                                                title="{{ __('content.download_qr_code') }}">
+                                                    <i class="ti ti-download"></i>
+                                                </a>
+                                            @endif
                                         </div>
-                                    @else
-                                        <div class="qr-placeholder">
-                                            <iconify-icon icon="majesticons:qr-code-off" style="font-size: 1.5rem; color: #6c757d;"></iconify-icon>
-                                        </div>
-                                    @endif
+                                        
+                                        @if($content->qr_code_path)
+                                            <div class="qr-code-wrapper {{ $content->content_type === 'pdf' ? 'qr-border-warning' : 'qr-border-primary' }}">
+                                                <img src="{{ Storage::url($content->qr_code_path) }}" 
+                                                    alt="QR Code - {{ $content->name }}" 
+                                                    class="qr-code-image"
+                                                    data-bs-toggle="modal" 
+                                                    data-bs-target="#qrModal"
+                                                    data-qr-src="{{ Storage::url($content->qr_code_path) }}"
+                                                    data-content-name="{{ $content->name }}"
+                                                    style="cursor: pointer;">
+                                            </div>
+                                        @else
+                                            <div class="qr-placeholder">
+                                                <iconify-icon icon="majesticons:qr-code-off" style="font-size: 1.5rem; color: #6c757d;"></iconify-icon>
+                                            </div>
+                                        @endif
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                    @empty
-                    <div class="col-12">
-                        <div class="text-center py-5">
-                            <iconify-icon icon="majesticons:qr-code-off" style="font-size: 4rem; color: #6c757d;"></iconify-icon>
-                            <h5 class="mt-3 text-muted">{{ __('content.no_contents_found') }}</h5>
-                            <p class="text-muted">{{ __('content.no_qr_codes_available') }}</p>
+                        @empty
+                        <div class="col-12">
+                            <div class="text-center py-5">
+                                <iconify-icon icon="majesticons:qr-code-off" style="font-size: 4rem; color: #6c757d;"></iconify-icon>
+                                <h5 class="mt-3 text-muted">{{ __('content.no_contents_found') }}</h5>
+                                <p class="text-muted">{{ __('content.no_qr_codes_available') }}</p>
+                            </div>
                         </div>
+                        @endforelse
                     </div>
-                    @endforelse
-                </div>
 
-                <!-- Pagination -->
-                @if($contents->hasPages())
-                    <div class="d-flex justify-content-center mt-4">
-                        {{ $contents->links() }}
-                    </div>
-                @endif
+                    <!-- Pagination -->
+                    @if($contents->hasPages())
+                        <div class="d-flex justify-content-center mt-4">
+                            {{ $contents->links() }}
+                        </div>
+                    @endif
+                </div>
+            @else
+            @php
+                $category = \App\Models\Category::where('id', 10)->first();
+            @endphp
+            <style>
+                .overlay-text {
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    transform: translate(-50%, -50%);
+                    color: white;
+                    background-color: rgba(0, 0, 0, 0.5);
+                    padding: 10px 20px;
+                    border-radius: 5px;
+                }
+            </style>
+            <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ __('menus.' . $category->code) }}">
+            <div class="overlay-text">
+                <h1 style="color: white;">{{ __("app.no_results_found") }}</h1>
             </div>
+            @endif
         </div>
     </section>
 </div>

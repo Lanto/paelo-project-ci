@@ -58,9 +58,11 @@ class TMController extends Controller
             //->where('company_id', $this->company->id)
             ->get();
 
-        $userTemporary = User::where('company_id', $this->company->id)
-            ->where('status', '!=', 1)
-            ->get();
+        $usersTemporary = User::where('company_id', $this->company->id)
+            ->where('temporary_log', 1)
+            ->where('status', -1)
+            ->where('is_deleted', 0)
+            ->count();
         // Initialize counters
         $online_training_and_evaluation = 0;
         $external_presentiel = 0;
@@ -87,7 +89,7 @@ class TMController extends Controller
         $competancy_cards = $competancy->count();
         $training_reports = $training_report->count();
         $users = $user->count();
-        $users_temporary = $userTemporary->count();
+        $users_temporary = $usersTemporary;
 
         $completed_trainings = 0;
         $timespent = 0;

@@ -31,7 +31,8 @@ class AccessMiddleware
                             ->first();
             if (!$routes)
             {
-                if (!in_array($role_id, array(1, 2, 3, 4, 5, 6, 7)))
+                // 403 - Interdit (à decommenter)
+                if (!in_array($role_id, array(1, 2, 3, 4, 5, 6, 7, 8)))
                 {
                     abort(403, __("message.unauthorized_access"));
                 }

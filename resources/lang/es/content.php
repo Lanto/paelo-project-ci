@@ -45,6 +45,7 @@ return [
     'all_departments' => 'Todos los Departamentos',
     
     // Acciones
+    'actions' => 'Acciones',
     'create' => 'Crear',
     'update' => 'Actualizar',
     'edit' => 'Editar',
@@ -104,4 +105,8 @@ return [
     'no_qr_codes_available' => 'No hay códigos QR disponibles',
     'back_to_contents' => 'Volver a Contenidos',
     'reset_filters' => 'Restablecer Filtros',
+    'no_details' => 'Sin detalles',
+    'to' => 'para',
+    'download_file_to_view' => 'Por favor descargue el archivo para verlo',
+    'list_of_items' => 'Lista de elementos',
 ];

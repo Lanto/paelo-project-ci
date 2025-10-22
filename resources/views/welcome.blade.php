@@ -29,11 +29,11 @@
     @if (Route::has('login'))
                             <nav class="navbar-nav d-flex align-items-center navbar-light ml-auto">
                                 @auth
-                                <a href="{{ Auth::user()->supervisor == 'Administrator'? route ('admin.dashboard') : route('dashboard')}}">
+                                <a href="{{ Auth::user()->supervisor == 'Administrator' ? route('admin.dashboard', ['locale' => app()->getLocale()]) : route('dashboard', ['locale' => app()->getLocale()]) }}">
                                             <x-application-logo class="block h-9 w-auto fill-current text-gray-800" />
                                 </a>               <!-- Navigation Links -->
                                 <div class="hidden space-x-10 sm:-my-px sm:ms-8 sm:flex">
-                                    <x-nav-link :href="Auth::user()->supervisor == 'Administrator'? route ('admin.dashboard') : route('dashboard')" :active="Auth::user()->supervisor == 'Administrator'? request()->routeIs('admin.dashboard') : request()->routeIs('admin.dashboard') ">
+                                    <x-nav-link :href="Auth::user()->supervisor == 'Administrator' ? route('admin.dashboard', ['locale' => app()->getLocale()]) : route('dashboard', ['locale' => app()->getLocale()])" :active="Auth::user()->supervisor == 'Administrator' ? request()->routeIs('admin.dashboard') : request()->routeIs('admin.dashboard') ">
                                         {{ __('Dashboard') }}
                                     </x-nav-link>
                                 </div>
@@ -78,7 +78,7 @@
                             @if (Route::has('login'))
                             <nav class="-mx-6 flex flex-1 justify-end">
                                 @auth
-                                <x-nav-link :href="Auth::user()->supervisor== 'Administrator'? route ('admin.dashboard') : route('dashboard')" :active="Auth::user()->supervisor== 'Administrator'? request()->routeIs('admin.dashboard') : request()->routeIs('admin.dashboard') ">
+                                <x-nav-link :href="Auth::user()->supervisor== 'Administrator' ? route('admin.dashboard', ['locale' => app()->getLocale()]) : route('dashboard', ['locale' => app()->getLocale()])" :active="Auth::user()->supervisor== 'Administrator' ? request()->routeIs('admin.dashboard') : request()->routeIs('admin.dashboard') ">
                                     {{ __('Dashboard') }}
                                 </x-nav-link>
                                 @else

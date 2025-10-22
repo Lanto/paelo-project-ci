@@ -17,10 +17,12 @@
                     <h4 class="fs-6 mb-0">{{ __('calendar.presentiel_training_calendar') }}</h4>
                 </div>
                 <div class="d-flex align-items-center justify-content-between gap-6">
-                    <a href="{{ route('training-demand.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" style="white-space: nowrap; padding: 11px!important">
-                        <i class="ti ti-plus fs-4"></i>
-                        {{ __("calendar.register_participant") }}
-                    </a>
+                    @if(!in_array(auth()->user()->role_user->role->id, [4, 3]))
+                        <a href="{{ route('training-demand.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" style="white-space: nowrap; padding: 11px!important">
+                            <i class="ti ti-plus fs-4"></i>
+                            {{ __("calendar.register_participant") }}
+                        </a>
+                    @endif
                     <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning d-flex align-items-center gap-1 fs-3 py-2 px-9" style="white-space: nowrap;">
                         {{ __('calendar.reccuring_training') }} &nbsp; &nbsp;
                         <span class="badge ms-auto text-bg-warning">{{ $reccuring_training }}</span>
@@ -123,10 +125,12 @@
                     <i class="ti ti-user-plus fs-4"></i>
                     {{ __("calendar.register_participant") }}
                 </a>
-                <a href="{{ route('presentiel.view', [$locale, '__presentiel_id__']) }}" class="btn btn-success ms-2" id="edit_the_training">
-                    <i class="ti ti-edit fs-4"></i>
-                    {{ __("calendar.edit_the_training") }}
-                </a>
+                @if(!in_array(auth()->user()->role_user->role->id, [4, 3, 6]))
+                    <a href="{{ route('presentiel.view', [$locale, '__presentiel_id__']) }}" class="btn btn-success ms-2" id="edit_the_training">
+                        <i class="ti ti-edit fs-4"></i>
+                        {{ __("calendar.edit_the_training") }}
+                    </a>
+                @endif
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">

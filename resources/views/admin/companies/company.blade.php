@@ -1,18 +1,25 @@
 @extends('layouts.app-bo')
-@section('title', 'Dashboard')
+@section('title', __('users.company'))
 @section('content')
 <div class="main-content container-fluid">
-    <div class="page-title">
-        <div class="row">
-            <div class="col-12 col-md-6 order-md-1 order-last">
-                <h3>{{ __('users.company') }}</h3>
-            </div>
-        </div>
-    </div>
     <section class="section">
         <div class="card">
-            <div class="card-header">
-                <a class="btn btn-outline-success" href="#" data-bs-toggle="modal" data-bs-target="#primary-header-modal">{{ __('other.create') }} {{ __('users.company') }}</a>
+            <div class="card-header text-end">
+                <div class="row">
+                    <div class="col-md-6 page-title text-start">
+                        <h3>{{ __('users.company') }}</h3>
+                    </div>
+                    <div class="col-md-6">
+                        <a class="btn btn-warning me-2" href="#" data-bs-toggle="modal" data-bs-target="#primary-header-modal-parent">
+                            <i class="ti ti-circle-plus fs-4"></i>
+                            {{ __('company.create_companies_parent') }}
+                        </a>
+                        <a class="btn btn-info ms-2" href="#" data-bs-toggle="modal" data-bs-target="#primary-header-modal">
+                            <i class="ti ti-plus fs-4"></i>
+                            {{ __('company.create_companies') }}
+                        </a>
+                    </div>
+                </div>
             </div>
             <div class="card-body table-responsive">
                 <table id="default_order" class="table table-striped table-bordered display text-nowrap">
@@ -66,12 +73,12 @@
                             <!--<td>{{ $company->stripe_customer_id }}</td>!-->
                             <td>
                                 <div class="btn-group" role="group" aria-label="Company Actions">
-                                    <button type="button" class="btn icon btn-info" data-bs-toggle="modal" data-bs-target="#viewCompanyModal{{ $company->id }}" title="View">
+                                    <button type="button" class="btn icon btn-info" data-bs-toggle="modal" data-bs-target="#viewCompanyModal{{ $company->id }}" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                             <path d="M12 4c-4.9 0-8.8 5.1-8.8 6s3.9 6 8.8 6 8.8-5.1 8.8-6-3.9-6-8.8-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z" />
                                         </svg>
                                     </button>
-                                    <button type="button" class="btn icon btn-warning" data-bs-toggle="modal" data-bs-target="#danger{{ $company->id }}" title="Edit">
+                                    <button type="button" class="btn icon btn-warning" data-bs-toggle="modal" data-bs-target="#danger{{ $company->id }}" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                             <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
                                         </svg>
@@ -79,7 +86,7 @@
                                     <form action="{{ route('companies.destroy', ['locale' => app()->getLocale(), 'id' => $company->id]) }}" method="POST" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn icon btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this item?');">
+                                        <button type="submit" class="btn icon btn-danger" data-bs-toggle-tooltip="{{ __('title.delete') }}" onclick="return confirm('Are you sure you want to delete this item?');">
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                                 <path d="M19 5h-4.2l-.8-1H9.97l-.8 1H5v2h14V5zm-3 12H8l-.6-7.6h10.3L16 17zm-2.25-8.75c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm-3.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm6.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25z" />
                                             </svg>
@@ -154,6 +161,7 @@
                         @endif
                     </td>
                 </tr>
+                <!--
                 <tr>
                     <th>{{ __('users.display') }}</th>
                     <td> @if ($company->display)
@@ -163,6 +171,7 @@
                         @endif
                     </td>
                 </tr>
+                -->
             </table>
             <div class="modal-footer">
                 <button type="button" class="btn btn-light" data-bs-dismiss="modal">
@@ -174,10 +183,21 @@
     </div>
 </div>
 
-<!-- create Modal -->
-@include('admin.companies.createcompanies')
 <!-- Edit Modal -->
 @include('admin.companies.updatecompanies')
 
 @endforeach
+
+<!-- create Modal -->
+@include('admin.companies.createcompanies')
+
+<script>
+$(document).ready(function() {
+    $('#groupe_create_id').on('change', function() {
+        let selected = $(this).find(':selected');
+        let parent_company = selected.data('parent-company');
+        $('#parent-compnay-name').val(parent_company);
+    });
+});
+</script>
 @endsection

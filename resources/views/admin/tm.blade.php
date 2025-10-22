@@ -1,7 +1,7 @@
 @extends('layouts.app-bo')
 
 
-@section('title', __('other.dashboard'))
+@section('title', __('menus.dashboard'))
 
 @section('content')
 <div class="main-content container-fluid">
@@ -108,7 +108,7 @@
                                     </div>
                                 </div>
                             </div>
-                            @if(auth()->user()->role_user->role->id != 6 && auth()->user()->role_user->role_id != 2)                           
+                            @if(auth()->user()->role_user->role->id != 6 )                           
                                 <div class="col-md-4 d-flex align-items-stretch">
                                     <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
                                         <div class="card-body">

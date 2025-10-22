@@ -10,6 +10,7 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\VerifyEmailController;
 use App\Http\Controllers\Auth\ContactFormController;
+use App\Http\Controllers\CaptchaController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware(['guest'])->group(function () {
@@ -43,6 +44,8 @@ Route::middleware(['guest'])->group(function () {
 
     Route::post('/{locale}/contact/store', [ContactFormController::class, 'store'])
         ->name('contact.store');
+
+    Route::get('/{locale}/captcha', [CaptchaController::class, 'generate'])->name('captcha');
 });
 
 Route::middleware('auth', 'access')->group(function () {

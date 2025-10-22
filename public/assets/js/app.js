@@ -68,3 +68,12 @@ function task_video_reminder(reminderInterval, alertMessage) {
         }
     }
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+    document.querySelectorAll("[data-bs-toggle-tooltip]").forEach(function (el) {
+        new bootstrap.Tooltip(el, {
+            title: el.getAttribute("data-bs-toggle-tooltip")
+        });
+    });
+});
+

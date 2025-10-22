@@ -10,6 +10,33 @@
             </h3>
         </div>
         <form action="{{ route('assigned-training.result', $locale) }}" method="GET" class="needs-validation" novalidate>
+            @if ($is_training_administrator)
+            <div class="card">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h4 class="card-title">
+                                {{ __('app.filters') }} {{ strtolower(__('app.company')) }}
+                            </h4>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-floating">
+                                <select class="form-select" id="company_id" name="company_id" aria-label="{{ __('app.company') }}" required>
+                                    <option value="">{{ __('app.select') }}...</option>
+                                    @foreach ($company_list as $company)
+                                    <option value="{{ $company->id }}">{{ $company->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="company_id">{{ __('app.company') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <i class="ti ti-building fs-7"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @endif
             <div class="card">
                 <div class="card-body">
                     <div class="d-md-flex align-items-center justify-content-between">
@@ -17,7 +44,6 @@
                             <h4 class="card-title">
                                 {{ __('app.user_filters') }}
                             </h4>
-
                         </div>
                         <div class="d-flex align-items-center justify-content-between gap-6">
                             <i class="ti ti-user fs-7"></i>
@@ -165,7 +191,7 @@
                                     @foreach ($jobs_status as $status)
                                     <option value="{{ $status->id }}"
                                         {{ old('job_status', isset($user) && $user->job_status ? $user->job_status : '') == $status->id ? 'selected' : '' }}>
-                                        {{ $status->company_id == 1 ? '' : '' }}{{ $status->company_id == 1 ? __('users.' . $status->name) : $status->name }}
+                                        {{ $status->company_id == 1 ? '' : '' }}{{ $status->company_id == 1 ? $status->name : $status->name }}
                                     </option>
                                     @endforeach
                                 </select>

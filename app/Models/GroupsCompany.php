@@ -27,6 +27,14 @@ class GroupsCompany extends Model
     }
 
     /**
+     * company
+     */
+    public function companies()
+    {
+        return $this->hasMany(Company::class, 'group_company_id', 'id')->orderBy('id');
+    }
+
+    /**
      * Get the parent_company
      * 
      * @return Company Object

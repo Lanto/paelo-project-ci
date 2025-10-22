@@ -87,6 +87,7 @@ return [
     "course_plan" => "Course Plan",
     "course_plan_help" => "Upload a course plan (PDF, DOCX, JPG, JPEG, or PNG, max 2 MB)",
     "create_competency" => "Create competency card",
+    "create_competency_service" => "Creat competancy service",
     "create_competency_one_user" => "Create competency for one user",
     "create_users" => "Create Users",
     "current_password" => "Current Password",
@@ -190,7 +191,7 @@ return [
     "location_division" => "Location-division",
     "location_id" => "Location-division",
     "login" => "Login",
-    "login_as" => "Login as",
+    "login_as" => "Log in as",
     "login_failure" => "Login failure",
     "logout" => "Logout",
     "male" => "Male",
@@ -423,9 +424,17 @@ return [
 
     "competency_user" => "Users competency",
     "sub_posts" => "Sous postes",
+
+    "Training administrator" => "Training administrator",
+    "year" => "Year",
+    "global" => "Global",
+    "no_training_found" => "No training found",
+    
     "refuse_temporary_user" => "Temporary user refused",
     "authorized_date" => "Authorization date",
     "approval_date"   => "Approval date",
     "approved_by" => "Approved by",
     "overall" => "Overall",
+    "not_validated" => "Not validated",
+    "validated" => "Validated",
 ];

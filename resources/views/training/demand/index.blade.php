@@ -82,6 +82,7 @@
                             {{ __("app.back") }}
                         </a>
                         @else
+                        @if(auth()->user()->role_user->role->id != 3)
                         <div class="btn-group">
                             <button class="btn btn-secondary dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="ti ti-file-export fs-4"></i>
@@ -102,14 +103,17 @@
                                 </li>
                             </ul>
                         </div>
+                        @endif
                         <a href="{{ route('training-demand.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-browser-x fs-4"></i>
                             {{ __("app.create_demand_of_non_recurrente_training") }}
                         </a>
+                        @if(auth()->user()->role_user->role->id != 3)
                         <a href="{{ route('training-demand-level.list', [$locale]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-eye fs-4"></i>
                             {{ __("app.view_authorization_levels") }}
                         </a>
+                        @endif
                         <a href="{{ route('training-demand.list-closed', [$locale, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-browser-x fs-4"></i>
                             {{ __("app.see_all_closed_demand") }}
@@ -125,7 +129,7 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
-                                    <th class="table-reference" >#</th>
+                                    <th class="table-reference" style="display:none">#</th>
                                     <th>{{ __("app.applicant_1st_level") }}</th>
                                     <th>{{ __("app.2nd_level_treatment") }}</th>
                                     <th>{{ __("app.3rd_level_treatment") }}</th>
@@ -148,7 +152,7 @@
                             </thead>
                             <thead class="thead-light">
                                 <tr>
-                                    <th class="table-reference">
+                                    <th class="table-reference" style="display:none">
                                         <input type="text" class="form-control" id="id" name="id" style="width: 75px;" />
                                     </th>
                                     <th>
@@ -249,7 +253,7 @@
                                 $message_warning = '';
                                 @endphp
                                 <tr>
-                                    <td class="table-reference">{{ $training_demand->id }}</td>
+                                    <td class="table-reference" style="display:none">{{ $training_demand->id }}</td>
                                     <td>{{ $training_demand->applicant->fname }} {{ $training_demand->applicant->lname }}</td>
                                     <td>{{ $training_demand->level2 }}</td>
                                     <td>{{ $training_demand->level3 }}</td>
@@ -278,23 +282,27 @@
                                     @if (!$is_closed)
                                         @if (!$training_demand_level1)
                                         <td class="table-actions sticky-search-button">
-                                            <a href="javascript:void(0)" class="text-primary form-view" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-view">
+                                            <a href="javascript:void(0)" class="text-primary form-view" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-view" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                                 <i class="ti ti-eye fs-5"></i>
                                             </a>
                                             @if ($training_demand->status && !$training_demand->is_closed)
-                                            <a href="javascript:void(0)" class="text-primary form-close" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-close">
+                                            <a href="javascript:void(0)" class="text-warning form-close" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-close" data-bs-toggle-tooltip="{{ __('app.close') }}">
                                                 <i class="ti ti-browser-x fs-5"></i>
                                             </a>
                                             @endif
                                             @if (!$training_demand->is_closed)
-                                            <a href="javascript:void(0)" class="text-danger delete" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
-                                                <i class="ti ti-trash fs-5"></i>
-                                            </a>
-                                            @if ($is_level4 || auth()->id() == $training_demand->applicant_id || $training_demand_level3)
-                                            <a href="javascript:void(0)" class="text-primary form-edit" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit">
-                                                <i class="ti ti-edit fs-5"></i>
-                                            </a>
-                                            @endif
+                                                @if(auth()->user()->role_user->role->id != 3 )
+                                                    @if(auth()->user()->role_user->role->id != 5)
+                                                        <a href="javascript:void(0)" class="text-danger delete" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
+                                                            <i class="ti ti-trash fs-5"></i>
+                                                        </a>
+                                                    @endif
+                                                    @if ($is_level4 || auth()->id() == $training_demand->applicant_id || $training_demand_level3)
+                                                    <a href="javascript:void(0)" class="text-primary form-edit" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
+                                                        <i class="ti ti-edit fs-5"></i>
+                                                    </a>
+                                                    @endif
+                                                @endif  
                                             @endif
                                         </td>
                                         @endif

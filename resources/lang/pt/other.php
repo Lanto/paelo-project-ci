@@ -69,4 +69,5 @@ return [
     'voici_vos_informations' => 'Aqui estão suas informações de login',
     'votre_compte_a_ete_cree_avec_succes' => 'Sua conta foi criada com sucesso',
     'watch_video' => 'Assistir ao vídeo',
+    "all" => "Todos",
 ];

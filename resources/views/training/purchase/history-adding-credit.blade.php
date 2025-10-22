@@ -27,21 +27,25 @@
                         @endif
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        @if (!$company->is_admin_paid_training && in_array($user->role_user->role_id, [1]))
-                        <a href="#" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-buy-credits" id="dialog-buy-credits">
-                            <i class="ti ti-file-dollar fs-4"></i>
-                            {{ __("app.buy_credits_by_bank_card") }}
-                        </a>
-                        @if (Auth::user()->username == 'strainer1')
-                        <a href="#" class="btn btn-warning d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-credits" id="dialog-add-credits">
-                            <i class="ti ti-credit-card fs-4"></i>
-                            {{ __("app.add_credits") }}
-                        </a>
-                        @endif
-                        <a href="#" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-request-quote-credits" id="dialog-request-quote-credits">
-                            <i class="ti ti-mail-dollar fs-4"></i>
-                            {{ __("app.request_quote_for_adding_credits") }}
-                        </a>
+                        @if (in_array($user->role_user->role_id, [1]))
+                            @if (!$company->is_admin_paid_training)
+                            <a href="#" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-buy-credits" id="dialog-buy-credits">
+                                <i class="ti ti-file-dollar fs-4"></i>
+                                {{ __("app.buy_credits_by_bank_card") }}
+                            </a>
+                            @endif
+                            @if (Auth::user()->username == 'strainer1' && $company->is_admin_paid_training)
+                            <a href="#" class="btn btn-warning d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-credits" id="dialog-add-credits">
+                                <i class="ti ti-credit-card fs-4"></i>
+                                {{ __("app.add_credits") }}
+                            </a>
+                            @endif
+                            @if (!$company->is_admin_paid_training)
+                            <a href="#" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-request-quote-credits" id="dialog-request-quote-credits">
+                                <i class="ti ti-mail-dollar fs-4"></i>
+                                {{ __("app.request_quote_for_adding_credits") }}
+                            </a>
+                            @endif
                         @endif
                         <a href="{{ route('training-purchase.index', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>
@@ -96,7 +100,7 @@
                                     @endif
                                 </td>
                                 <td class="table-actions sticky-search-button">
-                                    @if ($company->is_admin_paid_training && !$training_credit_purchase->paid)
+                                    @if ($company->is_admin_paid_training && !$training_credit_purchase->paid && false)
                                     <a href="#" class="text-success" data-id="{{ $training_credit_purchase->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-confirm-payment" id="dialog-confirm-payment" title="{{ __('app.validate_payment') }}">
                                         <i class="ti ti-check fs-4"></i>
                                     </a>
@@ -112,7 +116,7 @@
                                     </a>
                                     @endif
                                     @if (!$training_credit_purchase->paid && in_array($user->role_user->role_id, [1]))
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
                                         <i class="ti ti-trash fs-5"></i>
                                     </a>
                                     @endif
@@ -259,6 +263,21 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
+                    @if (Auth::user()->username == 'strainer1' && Auth::user()->company->is_admin_paid_training)
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" id="company_id" name="company_id" aria-label="{{ __('app.company') }}" required>
+                                    <option value="">{{ __('app.select') }}...</option>
+                                    @foreach ($companies as $company)
+                                    <option value="{{ $company->id }}">{{ $company->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="company_id">{{ __('app.company') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
@@ -279,14 +298,16 @@
                         <div class="col-md-12">
                             <div class="form mb-3">
                                 <label class="form-label" for="invoice">{{ __('app.upload_invoice') }}</label>
-                                <input class="form-control" type="file" id="invoice_file" name="invoice_file" accept="application/pdf,image/*" placeholder="{{ __('app.select_file') }}" required>
+                                <input class="form-control" type="file" id="invoice_file" name="invoice_file" accept="application/pdf,image/*" placeholder="{{ __('app.select_file') }}">
                             </div>
                         </div>
                     </div>
+                    <!--
                     <div class="card-border">
                         <span style="font-size:16px;">⚠️</span>
                         <span>{{ __('app.message_add_credits') }}</span>
                     </div>
+                    -->
                 </div>
                 <div class="modal-footer form-actions">
                     <button type="button" class="btn btn-light" data-bs-dismiss="modal">

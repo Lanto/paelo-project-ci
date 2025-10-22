@@ -26,8 +26,9 @@ class TrainingPurchaseQuoteEmail implements ShouldQueue
      */
     public function handle(): void
     {
-        $mailBuilder = Mail::to($this->data['email_to']);
-        $mailBuilder->cc($this->data['email_from']);
-        $mailBuilder->send(new TrainingPurchaseQuote($this->data));
+        $data = $this->data;
+        $mailBuilder = Mail::to($data['email_to']);
+        $mailBuilder->cc($data['email_from']);
+        $mailBuilder->send(new TrainingPurchaseQuote($data));
     }
 }

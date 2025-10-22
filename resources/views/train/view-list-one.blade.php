@@ -100,7 +100,7 @@
                                 @if ($theory_completed)
                                     @if ($track_record->answer_points == -1)
                                         @if (!$track_record->user_training->training->disable || !$is_completed)
-                                        <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
+                                        <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                             <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
                                         </a>
                                         @endif
@@ -108,7 +108,7 @@
                                 @endif
                             @else
                                 @if (!$track_record->user_training->training->disable || !$is_completed)
-                                <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
+                                <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                     <i class="ti ti-player-play fs-6 text-primary"></i>
                                 </a>
                                 @endif

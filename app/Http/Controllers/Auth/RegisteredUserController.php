@@ -47,6 +47,11 @@ class RegisteredUserController extends Controller
 
         Auth::login($user);
 
-        return redirect(route('dashboard', absolute: false));
+        $locale = app()->getLocale();
+        if ($user->supervisor === 'Administrator') {
+            return redirect()->route('admin.dashboard', ['locale' => $locale]);
+        }
+
+        return redirect()->route('dashboard', ['locale' => $locale]);
     }
 }

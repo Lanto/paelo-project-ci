@@ -6,6 +6,7 @@ use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
 use App\Models\AssignedTraining;
 use App\Models\Category;
+use App\Models\Company;
 use App\Models\Department;
 use App\Models\EmployeCategory;
 use App\Models\Employer;
@@ -166,14 +167,22 @@ class AssignedTrainingController extends Controller
      */
     public function get_qb()
     {
+        $is_training_administrator = $this->user->role_user->role_id == 8;
+
         $assigned_trainings_qb = AssignedTraining::select('assigned_training.*');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users', 'users.id', '=', 'assigned_training.user_id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'assigned_training.user_id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training', 'training.id', '=', 'assigned_training.training_id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('activities', 'activities.assigned_training_id', '=', 'assigned_training.id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training_demand', 'training_demand.id', '=', 'assigned_training.training_demand_id');
-        $assigned_trainings_qb = $assigned_trainings_qb->where('assigned_training.company_id', $this->company->id);
-
+        if (!$is_training_administrator)
+        {
+            $assigned_trainings_qb = $assigned_trainings_qb->where('assigned_training.company_id', $this->company->id);
+        }
+        else 
+        {
+            $this->set_qb('company_id', 'assigned_training.company_id', '=', $assigned_trainings_qb);
+        }
         $this->set_qb('matricule_id', 'users.uid', 'like', $assigned_trainings_qb);
         $this->set_qb('user_id', 'users.id', '=', $assigned_trainings_qb);
         $this->set_qb('username', 'users.username', 'like', $assigned_trainings_qb);
@@ -243,7 +252,21 @@ class AssignedTrainingController extends Controller
             $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 2, 3])->select('id', 'lname', 'fname', 'ref', 'uid')->get();
             $data['employers'] = Employer::where('company_id', $this->company->id)->get();
         }
+
+        $group_company_id = $this->company->group_company_id;
+        $company_list = [$this->company->id => $this->company];
+        if ($group_company_id)
+        {
+            $groups_companies = Company::where('group_company_id', $group_company_id)->orderBy('name', 'asc')->get();
+            foreach ($groups_companies as $company)
+            {
+                $company_list[$company->id] = $company;
+            }
+        }
         
+        $data['group_company_id'] = $group_company_id;
+        $data['is_training_administrator'] = $this->user->role_user->role_id == 8;
+        $data['company_list'] = $company_list;
         $data['roles'] = Role::where('status', 1)->get();
         $data['departments'] = Department::where('company_id', $this->company->id)->get();
         $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->get();
