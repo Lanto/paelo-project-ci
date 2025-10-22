@@ -118,7 +118,7 @@
                                 </td>
                                 <td class="table-actions sticky-search-button">
                                     @if ($company->is_admin_paid_training && in_array($user->role_user->role_id, [1]))
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                         <i class="ti ti-trash fs-5"></i>
                                     </a>
                                     @endif

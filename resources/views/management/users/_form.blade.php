@@ -110,17 +110,24 @@ use Illuminate\Support\Facades\DB;
                                 @endif
 
                                 <!-- Champ de mot de passe -->
-                                <input type="text" id="users-password" class="form-control input-lg @error('password') is-invalid @enderror" name="password" maxlength="64" autocomplete="new-password" aria-required="true" aria-invalid="false" value="{{ $password_value }}" {{ $isEdit ? 'readonly' : '' }}>
+                                <input type="password" id="users-password"
+                                    class="form-control input-lg @error('password') is-invalid @enderror"
+                                    name="password" maxlength="64" autocomplete="new-password"
+                                    aria-required="true" aria-invalid="false"
+                                    value="{{ $password_value }}" {{ $isEdit ? 'readonly' : '' }}>
+
                                 @error('password')
                                 <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
+
                                 <div class="mt-2">
-                                    <input type="checkbox" id="reveal-password"> <label for="reveal-password">{{ __('users.show_password') }}</label>
+                                    <input type="checkbox" id="reveal-password">
+                                    <label for="reveal-password">{{ __('users.show_password') }}</label>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="row mb-3">
                         <div class="col-lg-4">
                             <div class="form-group field-dateofbirth_field">
@@ -295,7 +302,7 @@ use Illuminate\Support\Facades\DB;
                     </div>
 
                     <hr>
-                    
+
                     <div class="row mb-3">
 
                         <div class="col-lg-4">
@@ -545,8 +552,20 @@ use Illuminate\Support\Facades\DB;
                             <button type="submit" class="btn btn-success"> {{ __('app.save') }}</button>
                         </div>
                     </div>
-                </div>
-            </form>
+        </div>
+        </form>
         </section>
     </div>
 </div>
+<script>
+    const passwordInput = document.getElementById('users-password');
+    const revealCheckbox = document.getElementById('reveal-password');
+
+    revealCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+            passwordInput.type = 'text';
+        } else {
+            passwordInput.type = 'password';
+        }
+    });
+</script>

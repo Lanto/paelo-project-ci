@@ -29,9 +29,11 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\LiveReading;
 use App\Models\User;
 use App\Models\Groups;
+use App\Models\Logs;
 use App\Models\TrainingLog;
 use App\Models\TrainingModule;
 use App\Models\TrainingSigner;
+use App\Services\LogService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -53,7 +55,7 @@ class TrainingController extends Controller
         $data = array();
         
         $data['category'] = Category::find($request->category_id);
-        $data['platforms'] = $request->category_id == 1 ? Platform::get() : Platform::where("id", 1)->get();
+        $data['platforms'] = $request->category_id == 1 ? Platform::whereIn("id", [1, 2, 3, 5])->get() : Platform::where("id", 1)->get();
         $data['training_result'] = TrainingResult::get();
         $data['training_levels'] = TrainingLevel::where('company_id', $this->company->id)->get();
         $data['departments'] = Department::where('company_id', $this->company->id)->get();
@@ -189,6 +191,15 @@ class TrainingController extends Controller
             {
                 $training->duration_th = $this->minute_to_time($training->duration_th); // #conversion-time (sec_to_time)
                 $training->duration_pr = $this->minute_to_time($training->duration_pr); // #conversion-time (sec_to_time)
+                $logs = LogService::getLog(Logs::ACTION_TRAINING_DEACTIVATION, $training);
+                if ($training->active == 0)
+                {
+                    $log_inactive = $logs->last();
+                    if ($log_inactive)
+                    {
+                        $training->log_inactive = $log_inactive;
+                    }
+                }
                 $data['training_' . $training->category_id][$i] = $training;
                 /*
                 $count_all_training++;
@@ -735,7 +746,9 @@ class TrainingController extends Controller
         {
             $training->active = 0;
             $training->save();
-
+            
+            LogService::logTrainingDeactivation($training, Auth::id());
+            
             foreach ($training->user_trainings as $user_training)
             {
                 if ($user_training->progress != 100)

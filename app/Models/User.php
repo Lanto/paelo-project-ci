@@ -153,6 +153,21 @@ class User extends Authenticatable
         'stripe_session_users'
     ];
 
+    // Allow storing Microsoft SSO fields
+    protected $fillable_additions = [
+        'microsoft_id',
+        'microsoft_token',
+        'microsoft_refresh_token',
+        'microsoft_token_expires_at',
+    ];
+
+    // Merge additions into existing fillable (keeps original ordering)
+    public function __construct(array $attributes = [])
+    {
+        $this->fillable = array_merge($this->fillable, $this->fillable_additions);
+        parent::__construct($attributes);
+    }
+
     /**
      * 
      */

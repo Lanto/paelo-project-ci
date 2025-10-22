@@ -189,7 +189,7 @@
                         $message_warning = "";
                         @endphp
                         <tr data-id="{{ $training_subreport->id }}">
-                            <td class="table-reference drag-handle" style="cursor: move;"><i class="ti ti-arrows-up-down fs-5"></i></td>
+                            <td class="table-reference drag-handle" style="cursor: move;" data-bs-toggle-tooltip="{{ __('title.up_down') }}"><i class="ti ti-arrows-up-down fs-5"></i></td>
                             <td class="table-reference">{{ $training_subreport->id }}</td>
                             <td>{{ $training_subreport->name }}</td>
                             <td>{{ $training_subreport->description }}</td>
@@ -204,10 +204,10 @@
                             <td>{{ $training_subreport->filters['output'] ?? '' }}</td>
                             <td>{{ $training_subreport->filters['metric'] ?? '' }}</td>
                             <td class="table-actions sticky-search-button">
-                                <a href="{{ route('training-subreport.edit', [$locale, $training_subreport->id]) }}" class="text-primary edit form-training-subreport-edit">
+                                <a href="{{ route('training-subreport.edit', [$locale, $training_subreport->id]) }}" class="text-primary edit form-training-subreport-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                     <i class="ti ti-edit fs-5"></i>
                                 </a>
-                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                     <i class="ti ti-trash fs-5 text-danger"></i>
                                 </a>
                             </td>

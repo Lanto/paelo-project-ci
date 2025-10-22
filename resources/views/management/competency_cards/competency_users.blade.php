@@ -1,6 +1,6 @@
 @extends('layouts.app-bo')
 
-@section('title', __('other.dashboard'))
+@section('title', __('users.create_competency_one_user'))
 @section('content')
 
 <div class="container-fluid main-content">

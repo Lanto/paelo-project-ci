@@ -123,7 +123,9 @@
                                                 <tr>
                                                     <th>{{ __("app.answer") }}</th>
                                                     <th>{{ __("app.correct") }}</th>
+                                                    @if (in_array($task->answer_type, [1]))
                                                     <th>{{ __("app.feedback") }}</th>
+                                                    @endif
                                                 </tr>
                                             </thead>
                                             <tbody class="{{ $setting->table_tbody_class }}">
@@ -133,7 +135,9 @@
                                                     <td>
                                                         <i class="ti ti-{{ $answer->correct ? 'square-check' : 'square' }} fs-5"></i>
                                                     </td>
+                                                    @if (in_array($task->answer_type, [1]))
                                                     <td>{{ $answer->feedback }}</td>
+                                                    @endif
                                                 </tr>
                                                 @endforeach
                                             </tbody>

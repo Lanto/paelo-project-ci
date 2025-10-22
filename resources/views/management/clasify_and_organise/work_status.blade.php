@@ -1,5 +1,5 @@
 @extends('layouts.app-bo')
-@section('title', __('other.dashboard'))
+@section('title', __('users.work_status'))
 @section('content')
 <div class="main-content container-fluid">
     <div class="page-title">
