@@ -89,7 +89,7 @@
                                 @endif
                                 <th>{{ __("app.user_who_use_credits") }}</th>
                                 <th>{{ __("app.training_name") }}</th>
-                                <th>{{ __("app.credits_amount") }}</th>
+                                <th class="text-center">{{ __("app.credits_amount") }}</th>
                                 <th>{{ __('app.trainees') }}</th>
                                 <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
                             </tr>
@@ -110,7 +110,7 @@
                                 @endif
                                 <td>{{ $training_credit_usage->user->fname }} {{ $training_credit_usage->user->lname }}</td>
                                 <td>{{ $training_credit_usage->training->name }}</td>
-                                <td>{{ $training_credit_usage->credit }}</td>
+                                <td class="text-center">{{ $training_credit_usage->credit }}</td>
                                 <td>
                                     @foreach ($training_credit_usage->getTraineesList($training_credit_usage->trainees) as $trainee)
                                     <div>[{{ $trainee->uid}}] {{ $trainee->fname}} {{ $trainee->lname}}</div>
@@ -118,7 +118,7 @@
                                 </td>
                                 <td class="table-actions sticky-search-button">
                                     @if ($company->is_admin_paid_training && in_array($user->role_user->role_id, [1]))
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                         <i class="ti ti-trash fs-5"></i>
                                     </a>
                                     @endif

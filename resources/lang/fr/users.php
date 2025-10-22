@@ -197,7 +197,7 @@ return [
     "location_division" => "Lieu-Division",
     "location_id" => "Lieu-Division",
     "login" => "Connexion",
-    "login_as" => "Connecter à",
+    "login_as" => "Se connecter comme",
     "login_failure" => "Échec de connexion",
     "logout" => "Déconnexion",
     "male" => "Homme",

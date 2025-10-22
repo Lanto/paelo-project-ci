@@ -1,6 +1,6 @@
 @extends('layouts.app-bo')
 
-@section('title', 'Dashboard')
+@section('title', __('menus.categories'))
 
 @section('content')
 <style>
@@ -69,12 +69,12 @@
                             </td>
                             <td>
                                 <div class="btn-group" role="group" aria-label="Category Actions">
-                                    <button type="button" class="btn icon btn-info" data-bs-toggle="modal" data-bs-target="#viewCategoryModal{{ $category->id }}" title="View">
+                                    <button type="button" class="btn icon btn-info" data-bs-toggle="modal" data-bs-target="#viewCategoryModal{{ $category->id }}" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                             <path d="M12 4c-4.9 0-8.8 5.1-8.8 6s3.9 6 8.8 6 8.8-5.1 8.8-6-3.9-6-8.8-6zm0 10c-2.2 0-4-1.8-4-4s1.8-4 4-4 4 1.8 4 4-1.8 4-4 4z" />
                                         </svg>
                                     </button>
-                                    <button type="button" class="btn icon btn-warning" data-bs-toggle="modal" data-bs-target="#editCategoryModal{{ $category->id }}" title="Edit">
+                                    <button type="button" class="btn icon btn-warning" data-bs-toggle="modal" data-bs-target="#editCategoryModal{{ $category->id }}" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                             <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
                                         </svg>
@@ -82,7 +82,7 @@
                                     <form action="{{ route('categorie.destroy', ['locale' => app()->getLocale(), 'id' => $category->id]) }}" method="POST" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn icon btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this item?');">
+                                        <button type="submit" class="btn icon btn-danger" data-bs-toggle-tooltip="{{ __('title.delete') }}" onclick="return confirm('Are you sure you want to delete this item?');">
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                                 <path d="M19 5h-4.2l-.8-1H9.97l-.8 1H5v2h14V5zm-3 12H8l-.6-7.6h10.3L16 17zm-2.25-8.75c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm-3.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm6.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25z" />
                                             </svg>

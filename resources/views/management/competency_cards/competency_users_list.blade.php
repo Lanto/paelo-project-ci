@@ -1,6 +1,6 @@
 @extends('layouts.app-bo')
 
-@section('title', __('other.dashboard'))
+@section('title', __('users.competency_user'))
 
 @section('content')
 <div class="main-content container-fluid">
@@ -144,10 +144,10 @@
                             <td>
                                 <div class="btn-group">
                                     @if(!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
-                                    <a href="{{ route('competencyuser.view', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" class="btn btn-info" title="View">
+                                    <a href="{{ route('competencyuser.view', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" class="btn btn-info" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                         <i class="fa fa-eye"></i>
                                     </a>
-                                    <a href="#" class="btn btn-warning" title="Edit" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $location->id }}">
+                                    <a href="#" class="btn btn-warning" data-bs-toggle-tooltip="{{ __('title.edit') }}" data-bs-toggle="modal" data-bs-target="#edit-location-modal-{{ $location->id }}">
                                         <i class="fa fa-pencil-alt"></i>
                                     </a>
                                     @endif
@@ -155,7 +155,7 @@
                                     <form action="{{ route('competencyuser.destroy', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="POST" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-danger" title="Delete" onclick="return confirm('Are you sure you want to delete this item?');">
+                                        <button type="submit" class="btn btn-danger" data-bs-toggle-tooltip="{{ __('title.delete') }}" onclick="return confirm('Are you sure you want to delete this item?');">
                                             <i class="fa fa-trash"></i>
                                         </button>
                                     </form>

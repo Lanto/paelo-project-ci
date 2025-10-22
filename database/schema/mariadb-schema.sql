@@ -118,6 +118,7 @@ UPDATE `menus` SET `link` = '/{locale}/statistics/users', `status` = '0' WHERE `
 UPDATE `menus` SET `link` = '/{locale}/statistics/trainings', `status` = '1' WHERE `menus`.`id` = 67;
 */
 
+/*
 --
 -- Alter Table companies
 --
@@ -128,3 +129,18 @@ ALTER TABLE `companies` ADD `is_parent_company` TINYINT NOT NULL DEFAULT '0' AFT
 -- Add new role
 --
 INSERT INTO `roles` (`id`, `name`, `status`, `created_at`, `updated_at`) VALUES ('8', 'Training administrator', '1', current_timestamp(), current_timestamp());
+
+
+--
+-- Update credit config
+--
+UPDATE `training_credit_exchange_rate` SET `dollar`=1 WHERE  `id`=1;
+UPDATE `training_credit_exchange_rate` SET `email`='sbrouillete@paelo.ca' WHERE  `id`=1;
+
+*/
+
+--
+-- Alter Table logs
+--
+ALTER TABLE `logs` ADD `object_id` INT(11) NULL DEFAULT NULL AFTER `comment`, ADD INDEX (`object_id`);
+

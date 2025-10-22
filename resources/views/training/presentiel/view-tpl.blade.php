@@ -178,10 +178,10 @@
                                 @endphp
                                 <p class="form-control-static">
                                     <a href="{{ $link_path }}">{{ $document_name }}</a>
-                                    <a href="{{ $link_path }}" class="text-primary edit">
+                                    <a href="{{ $link_path }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('app.download') }}">
                                         <i class="ti ti-download fs-5"></i>
                                     </a>
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                         <i class="ti ti-trash fs-5"></i>
                                     </a>
                                 </p>
@@ -295,10 +295,10 @@
                         <div class="row">
                             <div class="col-md-12">
                                 @if (!$is_modal)
-                                <a href="#" class="text-primary edit form-activity-edit" data-id="{{ $activity->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-activity">
+                                <a href="#" class="text-primary edit form-activity-edit" data-id="{{ $activity->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-activity" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                     <i class="ti ti-edit fs-5"></i>
                                 </a>
-                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                     <i class="ti ti-trash fs-5 text-danger"></i>
                                 </a>
                                 @endif
@@ -319,14 +319,14 @@
                     @endphp
                     <td class="table-actions sticky-search-button">
                         @if ($activity_presentiel->status != 'Completed')
-                        <a href="{{ route('activity-presentiel.done', [$locale, $activity_presentiel->id]) }}" class="text-success edit form-activity-presentiel-edit">
+                        <a href="{{ route('activity-presentiel.done', [$locale, $activity_presentiel->id]) }}" class="text-success edit form-activity-presentiel-edit" data-bs-toggle-tooltip="{{ __('title.complete') }}">
                             <i class="ti ti-check fs-5"></i>
                         </a>
                         @endif
-                        <a href="#" class="text-primary edit form-activity-presentiel-edit" data-id="{{ $activity_presentiel->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-activity-presentiel" id="modal-dialog-activity-presentiel-edit">
+                        <a href="#" class="text-primary edit form-activity-presentiel-edit" data-id="{{ $activity_presentiel->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-activity-presentiel" id="modal-dialog-activity-presentiel-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                             <i class="ti ti-edit fs-5"></i>
                         </a>
-                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                             <i class="ti ti-trash fs-5 text-danger"></i>
                         </a>
                     </td>
@@ -403,20 +403,20 @@
                     @endphp
                     <td class="table-actions sticky-search-button">
                         @if ($assign_training->attest_date)
-                        <a href="{{ route('assigned-training.attestation-remove', [$locale, $presentiel->id, $assign_training->id]) }}" class="text-primary edit form-tra-edit">
+                        <a href="{{ route('assigned-training.attestation-remove', [$locale, $presentiel->id, $assign_training->id]) }}" class="text-primary edit form-tra-edit" data-bs-toggle-tooltip="{{ __('title.attestation') }}">
                             <i class="ti ti-star fs-5 text-success"></i>
                         </a>
                         @else
-                        <a href="#" class="text-primary edit form-assigned-training-edit" data-id="{{ $assign_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assigned-training">
+                        <a href="#" class="text-primary edit form-assigned-training-edit" data-id="{{ $assign_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assigned-training" data-bs-toggle-tooltip="{{ __('title.attestation') }}">
                             <i class="ti ti-star fs-5 text-danger"></i>
                         </a>
                         @endif
                         @if (!$assign_training->user_form_id)
-                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning) }}', '{{ addslashes($message_question) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning) }}', '{{ addslashes($message_question) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                             <i class="ti ti-trash fs-5 text-danger"></i>
                         </a>
                         @endif
-                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning_cancel) }}', '{{ addslashes($message_question_cancel) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning_cancel) }}', '{{ addslashes($message_question_cancel) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.cancel_and_delete') }}">
                             <i class="ti ti-circle-rectangle fs-5 text-secondary"></i>
                         </a>
                     </td>
@@ -430,13 +430,13 @@
                         $message_question = __('message.confirmation_delete_item');
                         $message_warning = "";
                         @endphp
-                        <a href="{{ route('user-form.view-form', [$locale, $assign_training->id]) }}" class="text-primary view">
+                        <a href="{{ route('user-form.view-form', [$locale, $assign_training->id]) }}" class="text-primary view" data-bs-toggle-tooltip="{{ __('title.view') }}">
                             <i class="ti ti-eye fs-5"></i>
                         </a>
-                        <a href="{{ route('user-form.edit-form', [$locale, $assign_training->id]) }}" class="text-primary edit">
+                        <a href="{{ route('user-form.edit-form', [$locale, $assign_training->id]) }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                             <i class="ti ti-edit fs-5"></i>
                         </a>
-                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning) }}', '{{ addslashes($message_question) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning) }}', '{{ addslashes($message_question) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                             <i class="ti ti-trash fs-5"></i>
                         </a>
                         @else

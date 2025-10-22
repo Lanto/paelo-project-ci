@@ -115,7 +115,7 @@ $bs_secondary_rgb = hex_to_rgb($bs_secondary);
             </label>
 
             <input type="radio" class="btn-check" name="color-theme-layout" id="Purple_Theme" autocomplete="off" />
-            <label class="btn p-9 btn-outline-primary rounded-2 d-flex align-items-center justify-content-center" onclick="handleColorTheme('Purple_Theme')" for="Purple_Theme" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="P{{ __('setting.URPLE_THEME') }}">
+            <label class="btn p-9 btn-outline-primary rounded-2 d-flex align-items-center justify-content-center" onclick="handleColorTheme('Purple_Theme')" for="Purple_Theme" data-bs-toggle="tooltip" data-bs-placement="top" data-bs-title="{{ __('setting.PURPLE_THEME') }}">
                 <div class="color-box rounded-circle d-flex align-items-center justify-content-center skin-3">
                     <i class="ti ti-check text-white d-flex icon fs-5"></i>
                 </div>

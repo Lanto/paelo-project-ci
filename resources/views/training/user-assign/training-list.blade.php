@@ -34,7 +34,7 @@
                         <th>{{ __("app.equipement") }}</th>
                         @endif
                         <th>{{ __("app.time_taken") }}</th>
-                        <th>{{ __("app.refresh_date") }}</th>
+                        <!-- <th>{{ __("app.refresh_date") }}</th> -->
                         @if ($category_id == 1)
                         <th>{{ __("app.completed") }}</th>
                         <th>{{ __("app.modules") }}</th>
@@ -63,17 +63,37 @@
                     // Définir la couleur de fond en fonction du statut
                     $tr_color = '';
                     if ($user_training->attestation == 1 || $user_training->certification == 1) {
-                        $tr_color = '--bs-table-bg: #e8f5e9;'; // Vert très doux pour complété
+                        $tr_color = '--bs-table-bg:rgb(14, 199, 29);  color: var(--bs-table-color, #f8f9fa); '; // Vert très doux pour complété
                     } elseif ($user_training->refresh_date && strtotime($user_training->refresh_date) < strtotime('today')) {
-                        $tr_color = '--bs-table-bg: #fff8e1;'; // Jaune très doux pour expiré
+                        $tr_color = '--bs-table-bg:rgb(255, 198, 12);  color: var(--bs-table-color, #f8f9fa); '; // Jaune très doux pour expiré
                     } else {
-                        $tr_color = '--bs-table-bg: #ffebee;'; // Rouge très doux pour non complété
+                        $tr_color = '--bs-table-bg:rgb(241, 70, 96);  color: var(--bs-table-color, #f8f9fa); '; // Rouge très doux pour non complété
                     }
                     $style_color = 'style="'.$tr_color.'"';
                     
                     $count_modules = count($user_training->training->modules);
                     $count_tasks = 0;
                     foreach ($user_training->training->modules as $module) $count_tasks += count($module->tasks);
+                    $count_completed_module = 0;
+                    foreach ($user_training->user_training_modules as $user_training_module) if ($user_training_module->score) $count_completed_module += 1;
+                    $count_completed_task = 0;
+                    foreach ($user_training->track_records as $track_record) 
+                    {
+                        if ($user_training->training->category_id == 2)
+                        {
+                            if ($track_record->trainee)
+                            {
+                                $count_completed_task++;
+                            }
+                        }
+                        else 
+                        {
+                            if ($track_record->answer_points != -1) 
+                            {
+                                $count_completed_task++;
+                            }
+                        }
+                    }
                     @endphp
                     <tr {!! $style_color !!}>
                         <td class="table-actions">
@@ -87,37 +107,37 @@
                             @endif
                             @if ($is_assign)
                                 @if(auth()->user()->role_user->role_id != 5)
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete" title="{{ __('app.delete') }}">
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" title="{{ __('app.delete') }}">
                                         <i class="ti ti-trash fs-5"></i>
                                     </a>
                                 @endif
                                 @if ($user_training->active)
-                                <a href="{{ route('user-training.disable', [$locale, $user_training->id]) }}" class="text-primary edit" title="{{ __('app.disable') }}">
+                                <a href="{{ route('user-training.disable', [$locale, $user_training->id]) }}" class="text-warning edit" title="{{ __('app.disable') }}">
                                     <i class="ti ti-player-pause fs-5"></i>
                                 </a>
                                 @else
-                                <a href="{{ route('user-training.enable', [$locale, $user_training->id]) }}" class="text-primary edit" title="{{ __('app.enable') }}">
+                                <a href="{{ route('user-training.enable', [$locale, $user_training->id]) }}" class="text-warning edit" title="{{ __('app.enable') }}">
                                     <i class="ti ti-player-play fs-5"></i>
                                 </a>
                                 @endif
                                 @if ($user_training->training->result == 1)
                                     @if ($user_training->attestation)
-                                    <a href="javascript:void(0)" class="text-primary remove-result" data-id="{{ $user_training->id }}" data-type="attestation" data-bs-toggle="modal" data-bs-target="#modal-dialog-remove-result" title="{{ __('app.attestation') }}">
+                                    <a href="javascript:void(0)" class="text-success remove-result" data-id="{{ $user_training->id }}" data-type="attestation" data-bs-toggle="modal" data-bs-target="#modal-dialog-remove-result" title="{{ __('app.attestation') }}">
                                         <i class="ti ti-star fs-5"></i>
                                     </a>
                                     @else 
-                                    <a href="javascript:void(0)" class="text-primary add-result" data-id="{{ $user_training->id }}" data-type="attestation" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-result" title="{{ __('app.attestation') }}">
+                                    <a href="javascript:void(0)" class="text-success add-result" data-id="{{ $user_training->id }}" data-type="attestation" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-result" title="{{ __('app.attestation') }}">
                                         <i class="ti ti-star fs-5"></i>
                                     </a>
                                     @endif
                                 @endif
                                 @if ($user_training->training->result == 2)
                                     @if ($user_training->certification)
-                                    <a href="javascript:void(0)" class="text-primary remove-result" data-id="{{ $user_training->id }}" data-type="certification" data-bs-toggle="modal" data-bs-target="#modal-dialog-remove-result" title="{{ __('app.certification') }}">
+                                    <a href="javascript:void(0)" class="text-success remove-result" data-id="{{ $user_training->id }}" data-type="certification" data-bs-toggle="modal" data-bs-target="#modal-dialog-remove-result" title="{{ __('app.certification') }}">
                                         <i class="ti ti-circle-check fs-5"></i>
                                     </a>
                                     @else 
-                                    <a href="javascript:void(0)" class="text-primary add-result" data-id="{{ $user_training->id }}" data-type="certification" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-result" title="{{ __('app.certification') }}">
+                                    <a href="javascript:void(0)" class="text-success add-result" data-id="{{ $user_training->id }}" data-type="certification" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-result" title="{{ __('app.certification') }}">
                                         <i class="ti ti-circle-check fs-5"></i>
                                     </a>
                                     @endif
@@ -165,19 +185,19 @@
                         <td>{{ $user_training->training->equipement->name }}</td>
                         @endif
                         <td>{{ App\Helper\Times::sec_to_time_full($user_training->duration()) }}</td>
-                        <td>{{ $user_training->refresh_date ? $user_training->refresh_date : '-' }}</td>
+                        <!-- <td>{{ $user_training->refresh_date ? $user_training->refresh_date : '-' }}</td> -->
                         @if ($category_id == 1)
-                        <td>{{ 0 }}</td>
+                        <td>{{ $count_completed_module }}</td>
                         <td>{{ $count_modules }}</td>
                         @endif
                         @if ($category_id == 2)
-                        <td>{{ 0 }}</td>
+                        <td>{{ $count_completed_task }}</td>
                         <td>{{ $count_tasks }}</td>
                         @endif
                         @if (in_array($category_id, array(3, 4)))
-                        <td>{{ 0 }}</td>
-                        <td>{{ 0 }}</td>
-                        <td>{{ 0 }}</td>
+                        <td>{{ $count_completed_task }}</td>
+                        <td>{{ Auth()->user()->role_user->role_id == 3 ? $count_completed_task : 0 }}</td>
+                        <td>{{ Auth()->user()->role_user->role_id == 2 ? $count_completed_task : 0 }}</td>
                         <td>{{ $count_tasks }}</td>
                         @endif
                     </tr>

@@ -38,7 +38,7 @@
                             <i class="ti ti-activity fs-4"></i>
                             {{ __('app.add_activity') }}
                         </a>
-                        <a href="#" class="btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning_cancel) }}', '{{addslashes($message_question_cancel) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                        <a href="#" class="btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning_cancel) }}', '{{addslashes($message_question_cancel) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
                             <i class="ti ti-circle-rectangle fs-4"></i>
                             {{ __('app.cancel_and_delete_session') }}
                         </a>

@@ -1,7 +1,7 @@
 @extends('layouts.app-bo')
 
 
-@section('title', __('other.dashboard'))
+@section('title', __('menus.dashboard'))
 
 @section('content')
 <div class="main-content container-fluid">
