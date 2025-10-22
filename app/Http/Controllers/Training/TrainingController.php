@@ -1663,74 +1663,73 @@ class TrainingController extends Controller
     }
 
 
-    private function createTrainingRecords(array $trainings, $src_company, $dst_company) : array {
-        $src_company_path = md5("PAELO*" . $src_company . "-Company/2024");
-        $dst_company_path = md5("PAELO*" . $dst_company . "-Company/2024");
-        $training_ids = [];
+private function createTrainingRecords(array $trainings, $src_company, $dst_company) : array {
+    $src_company_path = md5("PAELO*" . $src_company . "-Company/2024");
+    $dst_company_path = md5("PAELO*" . $dst_company . "-Company/2024");
+    $training_ids = [];
 
-        foreach($trainings as $training_id){
-            $src_training = Training::where(['id' => $training_id])->first();
-            $dst_training = new Training();
+    foreach($trainings as $training_id){
+        $src_training = Training::where(['id' => $training_id])->first();
+        $dst_training = new Training();
 
-            foreach($src_training->getAttributes() as $key => $value){
-                switch ($key) {
-                    case 'id':
-                        continue 2; // <-- continue la boucle foreach externe
-                    case 'company_id':
-                        $dst_training->company_id = $dst_company;
-                        continue 2;
-                    case 'image':
-                        if($src_training->image != NULL){
-                            $array = unserialize($src_training->image);
-                            if(!empty($array)){
-                                $name = array_key_first($array);
-                                $path = $array[$name];
+        foreach($src_training->getAttributes() as $key => $value){
+            switch ($key) {
+                case 'id':
+                    continue 2; // <-- continue la boucle foreach externe
+                case 'company_id':
+                    $dst_training->company_id = $dst_company;
+                    continue 2;
+                case 'image':
+                    if($src_training->image != NULL){
+                        $array = unserialize($src_training->image);
+                        if(!empty($array)){
+                            $name = array_key_first($array);
+                            $path = $array[$name];
+                            $new_path = str_replace($src_company_path, $dst_company_path, $path);
+                            if(is_file($path) && !is_file($new_path)){
+                                Storage::copy($path, $new_path);
+                            }
+                            $image[$name] = $new_path;
+                            $dst_training->image = serialize($image);
+                        } else {
+                            $dst_training->{$key} = $src_training->{$key};    
+                        }
+                    } else {
+                        $dst_training->{$key} = $src_training->{$key};    
+                    }
+                    continue 2;
+                case 'documents':
+                    if($src_training->documents != NULL){
+                        $array = unserialize($src_training->documents);
+                        if(!empty($array)){
+                            $documents = [];
+                            foreach($array as $name => $path){
                                 $new_path = str_replace($src_company_path, $dst_company_path, $path);
                                 if(is_file($path) && !is_file($new_path)){
                                     Storage::copy($path, $new_path);
                                 }
-                                $image[$name] = $new_path;
-                                $dst_training->image = serialize($image);
-                            } else {
-                                $dst_training->{$key} = $src_training->{$key};    
+                                $documents[$name] = $new_path;
                             }
+                            $dst_training->documents = serialize($documents);
                         } else {
                             $dst_training->{$key} = $src_training->{$key};    
                         }
-                        continue 2;
-                    case 'documents':
-                        if($src_training->documents != NULL){
-                            $array = unserialize($src_training->documents);
-                            if(!empty($array)){
-                                $documents = [];
-                                foreach($array as $name => $path){
-                                    $new_path = str_replace($src_company_path, $dst_company_path, $path);
-                                    if(is_file($path) && !is_file($new_path)){
-                                        Storage::copy($path, $new_path);
-                                    }
-                                    $documents[$name] = $new_path;
-                                }
-                                $dst_training->documents = serialize($documents);
-                            } else {
-                                $dst_training->{$key} = $src_training->{$key};    
-                            }
-                        } else {
-                            $dst_training->{$key} = $src_training->{$key};    
-                        }
-                        continue 2;
-                    default:
-                        $dst_training->{$key} = $src_training->{$key};
-                        break;
-                }
+                    } else {
+                        $dst_training->{$key} = $src_training->{$key};    
+                    }
+                    continue 2;
+                default:
+                    $dst_training->{$key} = $src_training->{$key};
+                    break;
             }
-
-            $dst_training->save();
-            $training_ids[$training_id] = $dst_training->id;
         }
 
-        return $training_ids;
+        $dst_training->save();
+        $training_ids[$training_id] = $dst_training->id;
     }
 
+    return $training_ids;
+}
 
 
     private function createModuleRecords(array $training_ids, $src_company, $dst_company) : array {
@@ -1763,87 +1762,81 @@ class TrainingController extends Controller
     }
 
 
-    private function createTaskRecords(array $module_ids, $src_company, $dst_company) : array {
-        $src_company_path = md5("PAELO*" . $src_company . "-Company/2024");
-        $dst_company_path = md5("PAELO*" . $dst_company . "-Company/2024");
+private function createTaskRecords(array $module_ids, $src_company, $dst_company) : array {
+    $src_company_path = md5("PAELO*" . $src_company . "-Company/2024");
+    $dst_company_path = md5("PAELO*" . $dst_company . "-Company/2024");
 
-        $task_ids = [];
+    $task_ids = [];
 
-        foreach($module_ids as $src_module_id => $dst_module_id){
-            $src_tasks = Task::where(['module_id' => $src_module_id])->get();
-            foreach ($src_tasks as $src_task){
-                $dst_task = new Task();
-                $image = [];
-                foreach($src_task->getAttributes() as $key => $value){
-                    switch ($key) {
-                        case 'id':
-                            continue;
-                            break;
-                    
-                        case 'company_id':
-                            $dst_task->company_id = $dst_company;
-                            continue;
-                            break;
+    foreach($module_ids as $src_module_id => $dst_module_id){
+        $src_tasks = Task::where(['module_id' => $src_module_id])->get();
+        foreach ($src_tasks as $src_task){
+            $dst_task = new Task();
+            $image = [];
+            foreach($src_task->getAttributes() as $key => $value){
+                switch ($key) {
+                    case 'id':
+                        continue 2; // continue la boucle foreach externe
 
-                        case 'data_path':
-                            if($src_task->data_path != NULL){
-                                $array = unserialize($src_task->data_path);
-                                if(!empty($array)){
-                                    $name = array_key_first($array);
-                                    $path = $array[$name];
+                    case 'company_id':
+                        $dst_task->company_id = $dst_company;
+                        continue 2;
+
+                    case 'data_path':
+                        if($src_task->data_path != NULL){
+                            $array = unserialize($src_task->data_path);
+                            if(!empty($array)){
+                                $name = array_key_first($array);
+                                $path = $array[$name];
+                                $new_path = str_replace($src_company_path, $dst_company_path, $path);
+                                if(is_file($path) && !is_file($new_path)){
+                                    Storage::copy($path, $new_path);
+                                }
+                                $image[$name] = $new_path;
+                                $dst_task->data_path = serialize($image);
+                            } else {
+                                $dst_task->{$key} = $src_task->{$key};    
+                            }
+                        } else {
+                            $dst_task->{$key} = $src_task->{$key};    
+                        }
+                        continue 2;
+
+                    case 'documents':
+                        if($src_task->documents != NULL){
+                            $array = unserialize($src_task->documents);
+                            if(!empty($array)){
+                                $documents = [];
+                                foreach($array as $name => $path){
                                     $new_path = str_replace($src_company_path, $dst_company_path, $path);
                                     if(is_file($path) && !is_file($new_path)){
-                                        // dd([$path, $new_path]);
                                         Storage::copy($path, $new_path);
                                     }
-                                    $image[$name] = $new_path;
-                                    $dst_task->data_path = serialize($image);
-                                } else {
-                                    $dst_task->{$key} = $src_task->{$key};    
+                                    $documents[$name] = $new_path;
                                 }
+                                $dst_task->documents = serialize($documents);
                             } else {
                                 $dst_task->{$key} = $src_task->{$key};    
                             }
-                            continue;
-                            break;
-                            
-                        case 'documents':
-                            if($src_task->documents != NULL){
-                                $array = unserialize($src_task->documents);
-                                if(!empty($array)){
-                                    $documents = [];
-                                    foreach($array as $name => $path){
-                                        $new_path = str_replace($src_company_path, $dst_company_path, $path);
-                                        if(is_file($path) && !is_file($new_path)){
-                                            Storage::copy($path, $new_path);
-                                        }
-                                        $documents[$name] = $new_path;
-                                    }
-                                    $dst_task->documents = serialize($documents);
-                                } else {
-                                    $dst_task->{$key} = $src_task->{$key};    
-                                }
-                            } else {
-                                $dst_task->{$key} = $src_task->{$key};    
-                            }
-                            continue;
-                            break;
+                        } else {
+                            $dst_task->{$key} = $src_task->{$key};    
+                        }
+                        continue 2;
 
-                        default:
-                            $dst_task->{$key} = $src_task->{$key};
-                            break;
-                    }
-                    
-                    
+                    default:
+                        $dst_task->{$key} = $src_task->{$key};
+                        break;
                 }
-                $dst_task->save();
-                $task_ids[$src_task->id] = $src_task->id;
-                $this->createAnswerRecords($src_task->id, $dst_task->id, $src_company, $dst_company);
             }
-        }
 
-        return $task_ids;
+            $dst_task->save();
+            $task_ids[$src_task->id] = $src_task->id;
+            $this->createAnswerRecords($src_task->id, $dst_task->id, $src_company, $dst_company);
+        }
     }
+
+    return $task_ids;
+}
 
 
     private function createAnswerRecords($src_task_id, $dst_task_id, $src_company, $dst_company){
