@@ -1667,18 +1667,18 @@ class TrainingController extends Controller
         $src_company_path = md5("PAELO*" . $src_company . "-Company/2024");
         $dst_company_path = md5("PAELO*" . $dst_company . "-Company/2024");
         $training_ids = [];
+
         foreach($trainings as $training_id){
             $src_training = Training::where(['id' => $training_id])->first();
             $dst_training = new Training();
+
             foreach($src_training->getAttributes() as $key => $value){
                 switch ($key) {
                     case 'id':
-                        continue;
-                        break;
+                        continue 2; // <-- continue la boucle foreach externe
                     case 'company_id':
                         $dst_training->company_id = $dst_company;
-                        continue;
-                        break;
+                        continue 2;
                     case 'image':
                         if($src_training->image != NULL){
                             $array = unserialize($src_training->image);
@@ -1697,8 +1697,7 @@ class TrainingController extends Controller
                         } else {
                             $dst_training->{$key} = $src_training->{$key};    
                         }
-                        continue;
-                        break;
+                        continue 2;
                     case 'documents':
                         if($src_training->documents != NULL){
                             $array = unserialize($src_training->documents);
@@ -1718,19 +1717,20 @@ class TrainingController extends Controller
                         } else {
                             $dst_training->{$key} = $src_training->{$key};    
                         }
-                        continue;
-                        break;
+                        continue 2;
                     default:
                         $dst_training->{$key} = $src_training->{$key};
                         break;
                 }
-                
             }
+
             $dst_training->save();
             $training_ids[$training_id] = $dst_training->id;
         }
+
         return $training_ids;
     }
+
 
 
     private function createModuleRecords(array $training_ids, $src_company, $dst_company) : array {
