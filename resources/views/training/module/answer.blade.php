@@ -50,7 +50,9 @@
                                     <th class="table-reference" style="display: none;">#</th>
                                     <th>{{ __("app.answer") }}</th>
                                     <th>{{ __("app.correct") }}</th>
+                                    @if (in_array($task->answer_type, [1]))
                                     <th>{{ __("app.feedback") }}</th>
+                                    @endif
                                     <th>{{ __("app.filename") }}</th>
                                     <th class="table-actions">{{ __("app.actions") }}</th>
                                 </tr>
@@ -68,13 +70,15 @@
                                     <td class="table-reference" style="display: none;">{{ $answer->id }}</td>
                                     <td>{{ $answer->answer }}</td>
                                     <td><i class="ti ti-{{ $answer->correct ? 'square-check' : 'square' }} fs-5"></i></td>
+                                    @if (in_array($task->answer_type, [1]))
                                     <td>{{ $answer->feedback }}</td>
+                                    @endif
                                     <td>{{ $answer->filename }}</td>
                                     <td class="table-actions">
-                                        <a href="{{ route('answer.edit', [$locale, $training->id, $module->id, $task->id, $answer->id]) }}" class="text-primary edit form-answer-edit">
+                                        <a href="{{ route('answer.edit', [$locale, $training->id, $module->id, $task->id, $answer->id]) }}" class="text-primary edit form-answer-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                             <i class="ti ti-edit fs-5"></i>
                                         </a>
-                                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $title }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $title }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                             <i class="ti ti-trash fs-5"></i>
                                         </a>
                                     </td>

@@ -35,8 +35,6 @@ class Content extends Model
         'mime_type',
         'qr_code_path',
         'qr_code_url',
-        'background_image_path',
-        'access_token',
         'company_id',
         'created_by',
         'updated_by',
@@ -215,9 +213,34 @@ class Content extends Model
      */
     private function getPublicFileUrl($locale = 'fr')
     {
-        // Générer un token d'accès si nécessaire
-        $token = $this->getAccessToken();
-        return url("/$locale/public/content/$this->id/file?token=$token");
+        // Si on est en production, utiliser l'URL configurée
+        if (config('app.env') === 'production') {
+            return route('content.public.file', [$locale, $this->id]);
+        }
+        
+        // En développement, essayer plusieurs options
+        $baseUrl = config('app.url');
+        
+        // Si l'URL configurée contient localhost, essayer de la remplacer par l'IP locale
+        if (str_contains($baseUrl, 'localhost')) {
+            // Essayer de détecter l'IP locale
+            $localIP = $this->detectLocalIP();
+            if ($localIP) {
+                $baseUrl = str_replace('localhost', $localIP, $baseUrl);
+            }
+        }
+        
+        // Ajouter le port 8000 si ce n'est pas déjà présent
+        if (!str_contains($baseUrl, ':8000') && !str_contains($baseUrl, ':80') && !str_contains($baseUrl, ':443')) {
+            $baseUrl = str_replace('http://', 'http://', $baseUrl);
+            $baseUrl = str_replace('https://', 'https://', $baseUrl);
+            if (str_ends_with($baseUrl, '/')) {
+                $baseUrl = rtrim($baseUrl, '/');
+            }
+            $baseUrl .= ':8000';
+        }
+        
+        return $baseUrl . '/fr/public/content/' . $this->id . '/file';
     }
 
     /**
@@ -269,51 +292,10 @@ class Content extends Model
     }
 
     /**
-     * Generate a secure access token for the content
-     */
-    public function generateAccessToken(): string
-    {
-        $token = bin2hex(random_bytes(32)); // 64 caractères hexadécimaux
-        $this->access_token = $token;
-        $this->save();
-        
-        return $token;
-    }
-
-    /**
-     * Get or generate access token
-     */
-    public function getAccessToken(): string
-    {
-        if (!$this->access_token) {
-            return $this->generateAccessToken();
-        }
-        
-        return $this->access_token;
-    }
-
-    /**
-     * Get public file URL (for testing)
-     */
-    public function getPublicFileUrlPublic($locale = 'fr'): string
-    {
-        // Générer un token d'accès si nécessaire
-        $token = $this->getAccessToken();
-        
-        // Utiliser l'URL de production paelo.laravel
-        $baseUrl = 'http://paelo.laravel';
-        
-        return $baseUrl . '/' . $locale . '/public/content/' . $this->id . '/file?token=' . $token;
-    }
-
-    /**
      * Save QR code to file
      */
     public function saveQrCodeToFile($locale = 'fr'): string
     {
-        // Générer un token d'accès si nécessaire
-        $this->getAccessToken();
-        
         $qrCodeResult = $this->generateQrCode($locale);
         
         // Créer le nom du fichier QR code

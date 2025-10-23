@@ -1153,7 +1153,7 @@ return [
     "credit" => "Crédit",
     "credits" => "Crédits",
     "user_who_use_credits" => "Utilisateur qui a utilisé les crédits",
-    "credits_amount" => "Montants du crédits",
+    "credits_amount" => "Nombre de crédits",
     "credits_usage_history" => "Historique d’utilisation des credits",
     "buy_credits_by_bank_card" => "Acheter des crédits par carte bancaire",
     "request_quote_for_adding_credits" => "Demander un devis pour ajout de credits",
@@ -1201,6 +1201,8 @@ return [
     "other_exception" => "Erreur inattendue.",
     'object' => 'Objets',
     "trainee_list" => "Liste des apprentis",
+    "assign_training_" => "Assigner la formation",
+    "disabled_by" => "Désactivé par",
     
     // Nouvelles traductions
     "attestations" => "Attestations",

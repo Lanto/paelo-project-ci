@@ -197,7 +197,7 @@ return [
     'location_division' => 'División-Ubicación',
     'location_id' => 'Lugar-División',
     'login' => 'Iniciar sesión',
-    'login_as' => 'Conectar como',
+    'login_as' => 'Iniciar sesión como',
     'login_failure' => 'Error de conexión',
     'logout' => 'Cerrar sesión',
     'male' => 'Hombre',

@@ -1,6 +1,6 @@
 
 @extends('layouts.app-bo')
-@section('title', 'Dashboard')
+@section('title', __('menus.competency_cards'))
 @section('content')
 <div class="main-content container-fluid">
     <div class="page-title">

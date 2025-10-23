@@ -439,7 +439,11 @@
                                 </div>
                                 <div class="col-md-10">
                                     <span class="mb-1 badge text-bg-success fs-7 p-2">
+                                        @if (Session::get('answer_feedback'))
+                                        {{ __(Session::get('answer_feedback')) }}
+                                        @else
                                         {{ __('app.result_exam_ok') }}
+                                        @endif
                                     </span>
                                 </div>
                             </div>
@@ -452,7 +456,11 @@
                                 </div>
                                 <div class="col-md-10">
                                     <span class="mb-1 badge text-bg-danger fs-7 p-2">
+                                        @if (Session::get('answer_feedback'))
+                                        {{ __(Session::get('answer_feedback')) }}
+                                        @else
                                         {{ __('app.result_exam_ko') }}
+                                        @endif
                                     </span>
                                 </div>
                             </div>

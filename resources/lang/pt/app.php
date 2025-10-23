@@ -995,7 +995,7 @@ return [
     "credit" => "Crédito",
     "credits" => "Créditos",
     "user_who_use_credits" => "Usuário que utilizou os créditos",
-    "credits_amount" => "Montantes de créditos",
+    "credits_amount" => "Número de créditos",
     "credits_usage_history" => "Histórico de uso de créditos",
     "buy_credits_by_bank_card" => "Comprar créditos com cartão bancário",
     "request_quote_for_adding_credits" => "Solicitar um orçamento para adicionar créditos",
@@ -1042,6 +1042,8 @@ return [
     "api_error_exception" => "Ocorreu um problema com o pagamento no Stripe.",
     "other_exception" => "Erro inesperado.",
     "trainee_list" => "Lista de aprendizes",
+    "assign_training_" => "Atribuir a formação",
+    "disabled_by" => "Desativado por",
     
     // Novas traduções
     "attestations" => "Atestados",

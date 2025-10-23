@@ -191,7 +191,7 @@ return [
     "location_division" => "Location-division",
     "location_id" => "Location-division",
     "login" => "Login",
-    "login_as" => "Login as",
+    "login_as" => "Log in as",
     "login_failure" => "Login failure",
     "logout" => "Logout",
     "male" => "Male",
