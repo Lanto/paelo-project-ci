@@ -20,7 +20,6 @@ class Content extends Model
     use HasFactory;
 
     protected $table = 'contents';
-
     protected $fillable = [
         'name',
         'prefix',
