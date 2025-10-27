@@ -213,8 +213,7 @@ class Content extends Model
     /**
      * Get the public file URL for QR code
      */
-    private function getPublicFileUrl($locale = 'fr')
-    {
+    private function getPublicFileUrl($locale = 'fr'){
         // Générer un token d'accès si nécessaire
         $token = $this->getAccessToken();
         return url("/$locale/public/content/$this->id/file?token=$token");

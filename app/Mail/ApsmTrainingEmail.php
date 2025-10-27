@@ -221,6 +221,10 @@ class ApsmTrainingEmail extends Mailable
             case 'Niobec':
                 $ccAddresses[] = new Address('michael_huet@niobec.com', 'Michael Huet');
                 break;
+
+            case 'DEMO':
+                $ccAddresses[] = new Address('mario@paelo.ca', 'Mario Paelo');
+                break;
         }
         
         return $ccAddresses;
