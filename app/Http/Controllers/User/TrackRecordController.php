@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\ApsmTrainingEmail;
 use App\Jobs\SendApsmTrainingEmailJob;
+use App\Models\Answer;
 
 class TrackRecordController extends Controller
 {
@@ -340,8 +341,9 @@ class TrackRecordController extends Controller
                 }
             }
             
-            $progress_bar = round((100 / $count) * $number);
-            $progress_bar = $count == $number ? 100 : $progress_bar;
+            $progress_bar_number = $number ? $number - 1 : $number;
+            $progress_bar = round((100 / $count) * $progress_bar_number);
+            $progress_bar = $count == $progress_bar_number ? 100 : $progress_bar;
             $data['progress_bar'] = $progress_bar;
             $data['progress_bar_count'] = "$number / $count";
             
@@ -471,8 +473,10 @@ class TrackRecordController extends Controller
                 }
                 $i++;
             }
-            $progress_bar = round((100 / $count) * $number);
-            $progress_bar = $count == $number ? 100 : $progress_bar;
+            
+            $progress_bar_number = $number ? $number - 1 : $number;
+            $progress_bar = round((100 / $count) * $progress_bar_number);
+            $progress_bar = $count == $progress_bar_number ? 100 : $progress_bar;
             $data['progress_bar'] = $progress_bar;
             $data['progress_bar_count'] = "$number / $count";
             
@@ -642,6 +646,12 @@ class TrackRecordController extends Controller
                 }
             }
 
+            $answer_id = abs($track_record->answer_points);
+            if ($answer_id)
+            {
+                $answer = Answer::find($answer_id);
+                Session::put('answer_feedback', $answer->feedback);
+            }
             if ($track_record->answer_points && $track_record->answer_points > -1)
             {
                 Session::put('answer', 'OK');
