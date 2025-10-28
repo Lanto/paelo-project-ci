@@ -169,7 +169,7 @@
                         $count_task = 0;
                         foreach ($training->modules as $module) $count_task += count($module->tasks);
                         @endphp
-                        <tr class="{{ $class_training }}" @if (isset($training->log_inactive)) data-bs-toggle-tooltip="{{ __('app.disabled_by') }} {{ $training->log_inactive->user->fname }}" @endif>
+                        <tr class="{{ $class_training }}" @if (isset($training->log_inactive)) data-bs-toggle-tooltip="{{ __('app.disabled_by') }} {{ $training->log_inactive->user->fname }} {{ $training->log_inactive->user->lname }}" @endif>
                             @if (!$is_training_administrator)
                             <td class="table-actions sticky-search-button">
                                 @if (!$group_company_id)

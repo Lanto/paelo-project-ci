@@ -4,6 +4,7 @@ return [
     'assign_presentiel' => 'Asignar formación presencial',
     "assign_presentiel_training_to_one_or_more_users" => "Formación presencial",
     "lms_training_to_one_user" => "Formación LMS",
+    "lms_training_to_a_batch_of_users" => "LMS para un grupo de usuarios",
     'assign_training' => 'Asignar formación LMS',
     'assign_trainings' => 'Asignar formaciones',
     'assignment' => 'Asignación',
