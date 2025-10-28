@@ -70,4 +70,5 @@ return [
     'votre_compte_a_ete_cree_avec_succes' => 'Your account has been successfully created',
     'watch_video' => 'Watch Video',
     "cancel" => "cancel",
+    "all"=>"All",
 ];

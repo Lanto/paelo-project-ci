@@ -459,7 +459,7 @@ abstract class Controller
     {
         $path_type = $this->path_type($source, $disk);
         $suffix = 'C' . $destination_company_id;
-
+        
         if ($path_type == 'file')
         {
             $pathinfo = pathinfo($source);

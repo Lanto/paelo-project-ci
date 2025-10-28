@@ -146,8 +146,7 @@ return [
 	"competency_update"=>"Mise à jour de la compétence",
     "formation_assignier" => "Assigner des formations",
     "works_status" => "Statut de travail",
+    "code_qr_equipment" => "Code QR équipement",
 	"statistics" => "Statistiques",
 	"history" => "Historique",
-    "code_qr_equipment" => "Codes QR Équipement",
-
 ];

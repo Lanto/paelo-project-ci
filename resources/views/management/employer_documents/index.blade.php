@@ -7,7 +7,7 @@
     <div class="page-title mb-4">
         <div class="row align-items-center">
             <div class="col-12 col-md-6">
-                <h3>{{ __('employer_documents.document_list') }}</h3>
+                <h3>{{ __('menus.documents_generaux_demande') }}</h3>
             </div>
             <div class="col-12 col-md-6 text-md-end">
                 <a href="{{ route('employer-documents.create', ['locale' => app()->getLocale()]) }}" class="btn btn-primary">

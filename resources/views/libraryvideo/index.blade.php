@@ -79,12 +79,14 @@
                             <div class="col-md-2">
                                 <a href="{{ route('training-library_video.index', ['locale' => app()->getLocale(), 'category_id' => $category->id]) }}" class="btn btn-secondary w-100">{{ __("users.reset_filters") }}</a>
                             </div>
+                            @if(in_array(auth()->user()->role_user->role->id, [1, 5]))
                             <div class="col-md-2">
                                 <a href="{{ route('training-library_video_history.list', ['locale' => app()->getLocale()],11) }}" class="btn btn-warning w-100">{{ __("videolibrary.historique") }}</a>
                             </div>
                             <div class="col-md-3">
                                 <button class="btn btn-warning w-100">{{ __("videolibrary.historiqueOthercompanies") }}</button>
                             </div>
+                            @endif
                         </div>
 
                 </div>

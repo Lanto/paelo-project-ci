@@ -37,6 +37,55 @@ class LogService
     }
 
     /**
+     * Logger une action utilisateur avec id
+     */
+    public static function logWithId($activityType, $comment = null, $user, $object_id = null)
+    {
+
+        try {
+            $currentUser = Auth::user();
+            
+            if (!$user && !$currentUser) {
+                return false;
+            }
+
+            Logs::create([
+                'company_id' => $currentUser->company_id ?? $user->company_id,
+                'user_id' => $currentUser->id ?? $user->id,
+                'activity_type' => $activityType,
+                'time' => now()->timestamp,
+                'comment' => $comment,
+                'object_id' => $object_id
+            ]);
+
+            return true;
+        } catch (\Exception $e) {
+            \Illuminate\Support\Facades\Log::error('Erreur lors du logging d\'action: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /**
+     * Ajouter log sur un objet by id
+     */
+    public static function getLog($activity_type, $object)
+    {
+        $currentUser = Auth::user();
+            
+        if (!$currentUser) 
+        {
+            return false;
+        }
+        
+        $logs = Logs::where('company_id', $currentUser->company_id ?? null)
+                ->where('activity_type', $activity_type)
+                ->where('object_id', $object->id ?? null)
+                ->get();
+
+        return $logs;
+    }
+
+    /**
      * Logger une action avec des données structurées
      */
     public static function logWithData($activityType, $data = [], $userId = null)
@@ -335,6 +384,16 @@ class LogService
             Logs::ACTIVITY_TYPES['ACTION_CERTIFICATION_GRANTED'] ?? Logs::ACTION_CERTIFICATION_GRANTED,
             "Certification de la formation utilisateur '{$user_training->training->name}'",
             $certifiedBy
+        );
+    }
+
+    public static function logTrainingDeactivation($training, $deactivatedBy = null)
+    {
+        return self::logWithId(
+            Logs::ACTIVITY_TYPES['ACTION_TRAINING_DEACTIVATION'] ?? Logs::ACTION_TRAINING_DEACTIVATION,
+            "Désactivation de la formation '[{$training->prefix}] {$training->name}'",
+            $deactivatedBy,
+            $training->id
         );
     }
 } 

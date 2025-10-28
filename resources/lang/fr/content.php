@@ -4,7 +4,7 @@ return [
     // Titres et labels généraux
     'contents' => 'Contenus',
     'content' => 'Contenu',
-    'create_content' => 'Créer un contenu',
+    'create_content' => 'Ajouter',
     'edit_content' => 'Modifier le contenu',
     'view_content' => 'Voir le contenu',
     'delete_content' => 'Supprimer le contenu',
@@ -23,8 +23,8 @@ return [
     'new_file' => 'Nouveau fichier',
     'current_file' => 'Fichier actuel',
     'type' => 'Type',
-    'qr_code' => 'QR Code',
-    'download_qr_code' => 'Télécharger le QR Code',
+    'qr_code' => 'Code QR',
+    'download_qr_code' => 'Télécharger le code QR',
     'background_image' => 'Image de fond',
     'background_image_help' => 'Image optionnelle qui sera utilisée comme arrière-plan pour le QR code. Formats acceptés : JPG, PNG, GIF. Taille maximale : 5MB',
     
@@ -47,6 +47,7 @@ return [
     'all_departments' => 'Tous les départements',
     
     // Actions
+    'actions' => 'Actions',
     'create' => 'Créer',
     'update' => 'Mettre à jour',
     'edit' => 'Modifier',
@@ -100,10 +101,14 @@ return [
     
     // Messages d'erreur
     'file_not_found' => 'Fichier non trouvé',
-    'qr_code_not_found' => 'QR Code non trouvé',
+    'qr_code_not_found' => 'Code QR non trouvé',
     'not_available' => 'Non disponible',
-    'qr_code_not_available' => 'QR Code non disponible',
+    'qr_code_not_available' => 'Code QR non disponible',
     'no_qr_codes_available' => 'Aucun code QR disponible',
     'back_to_contents' => 'Retour aux contenus',
     'reset_filters' => 'Réinitialiser les filtres',
+    'no_details' => 'Aucun détail',
+    'to' => 'pour',
+    'download_file_to_view' => 'Veuillez télécharger le fichier pour le consulter',
+    'list_of_items' => 'Liste des éléments',
 ];

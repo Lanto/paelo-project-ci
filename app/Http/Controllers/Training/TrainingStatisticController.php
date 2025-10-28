@@ -27,10 +27,30 @@ class TrainingStatisticController extends Controller
     {
         $data = array();
 
+        $filter_month = $request->input('filter_month');
+        $filter_year = $request->input('filter_year');
+        $filter_company_id = $request->input('filter_company_id');
+
+        $month_list = [
+            "01" => __("calendar.January"),
+            "02" => __("calendar.February"),
+            "03" => __("calendar.March"),
+            "04" => __("calendar.April"),
+            "05" => __("calendar.May"),
+            "05" => __("calendar.June"),
+            "07" => __("calendar.July"),
+            "08" => __("calendar.August"),
+            "09" => __("calendar.September"),
+            "10" => __("calendar.October"),
+            "11" => __("calendar.November"),
+            "12" => __("calendar.December")
+        ];
+        
         $group_company_id = $this->company->group_company_id;
         $groups_companies = [];
 
         $company_ids = [$this->company->id => $this->company->id];
+        $company_list = [$this->company->id => $this->company];
         $training_stats_graph_company = [];
         if ($group_company_id)
         {
@@ -38,7 +58,12 @@ class TrainingStatisticController extends Controller
             foreach ($groups_companies as $company)
             {
                 $company_ids[$company->id] = $company->id;
-                $user_trainings = UserTraining::where('company_id', $company->id)->where('active', 1)->get();
+                $company_list[$company->id] = $company;
+                $qb_user_trainings = UserTraining::where('company_id', $company->id)->where('active', 1);
+                $qb_user_trainings = $filter_month ? $qb_user_trainings->whereMonth('assigned_date', $filter_month) : $qb_user_trainings;
+                $qb_user_trainings = $filter_year ? $qb_user_trainings->whereYear('assigned_date', $filter_year) : $qb_user_trainings;
+                $qb_user_trainings = $filter_company_id ? $qb_user_trainings->where('company_id', $filter_company_id) : $qb_user_trainings;
+                $user_trainings = $qb_user_trainings->get();
                 $user_trainings_graph = $user_trainings;
                 $training_stats_graph = AdminController::training_stats_graph($user_trainings_graph);
                 $training_stats_graph['duration'] = round(array_sum($training_stats_graph['duration']) / 3600, 1);
@@ -51,13 +76,24 @@ class TrainingStatisticController extends Controller
             }
         }
 
-        $user_trainings = UserTraining::whereIn('company_id', $company_ids)->where('active', 1)->get();
+        $qb_user_trainings = UserTraining::whereIn('company_id', $company_ids)->where('active', 1);
+        $qb_user_trainings = $filter_month ? $qb_user_trainings->whereMonth('assigned_date', $filter_month) : $qb_user_trainings;
+        $qb_user_trainings = $filter_year ? $qb_user_trainings->whereYear('assigned_date', $filter_year) : $qb_user_trainings;
+        $qb_user_trainings = $filter_company_id ? $qb_user_trainings->where('company_id', $filter_company_id) : $qb_user_trainings;
+        $user_trainings = $qb_user_trainings->get();
         $user_trainings_graph = $user_trainings;
         $training_stats_graph = AdminController::training_stats_graph($user_trainings_graph);
         $duration_all_company = 0;
         foreach ($training_stats_graph['duration'] as $duration)
         {
             $duration_all_company += $duration;
+        }
+        $curent_year = date('Y');
+        $min_year = $curent_year - 5;
+        $year_list = [];
+        for ($i = $curent_year; $i > $min_year; $i--)
+        {
+            $year_list[$i] = $i;
         }
         
         $company_ids = implode(", ", $company_ids);
@@ -74,6 +110,9 @@ class TrainingStatisticController extends Controller
             FROM assigned_training a
             WHERE a.company_id IN ($company_ids)
         ";
+        $query_training_statistic = $filter_month ? $query_training_statistic . " AND MONTH(a.start_date) = $filter_month" : $query_training_statistic;
+        $query_training_statistic = $filter_year ? $query_training_statistic . " AND YEAR(a.start_date) = $filter_year" : $query_training_statistic;
+        $query_training_statistic = $filter_company_id ? $query_training_statistic . " AND a.company_id = $filter_company_id" : $query_training_statistic;
         $result_training_statistic = DB::select($query_training_statistic);
         $training_statistic = (array) $result_training_statistic[0];
         $array_training_statistic = [];
@@ -89,6 +128,12 @@ class TrainingStatisticController extends Controller
         $data['duration_all_company'] = round($duration_all_company / 3600, 1);
         $data['training_statistic'] = $array_training_statistic;
         $data['color_training_statistic'] = $color_training_statistic;
+        $data['company_list'] = $company_list;
+        $data['month_list'] = $month_list;
+        $data['year_list'] = $year_list;
+        $data['filter_month'] = $filter_month;
+        $data['filter_year'] = $filter_year;
+        $data['filter_company_id'] = $filter_company_id;
 
         return view('training.statistic.index', $data);
     }

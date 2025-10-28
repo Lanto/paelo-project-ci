@@ -57,6 +57,8 @@ class TrainingPurchaseQueue extends Command
                         $user_training->save();
                         $assigned_training->company_id = $training_credit_usage->company_id;
                         $assigned_training->save();
+                        
+                        dispatch(new \App\Jobs\TrainingEmailJob('new_training', $user, $training, null));
                     }
                     else 
                     {

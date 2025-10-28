@@ -36,7 +36,8 @@ class Logs extends Model
         'user_id',
         'activity_type',
         'time',
-        'comment'
+        'comment',
+        'object_id'
     ];
 
     /**
@@ -48,7 +49,8 @@ class Logs extends Model
         'time' => 'datetime',
         'activity_type' => 'integer',
         'company_id' => 'integer',
-        'user_id' => 'integer'
+        'user_id' => 'integer',
+        'object_id' => 'integer'
     ];
 
     /**
@@ -85,6 +87,7 @@ class Logs extends Model
             self::ACTION_LOGOUT                       => __('users.logout'),
             self::ACTION_ACCOUNT_BLOCKED              => __('users.account_blocked'),
             self::ACTION_ACCOUNT_UNLOCKED             => __('users.account_unblocked'),
+            self::ACTION_TRAINING_DEACTIVATION        => __('menus.desactive_trainings'),
         ];
     }
 
@@ -116,7 +119,8 @@ class Logs extends Model
         25 => 'Suppression vidéothèque',
         26 => 'Déconnexion',
         27 => 'Compte bloqué',
-        28 => 'Compte débloqué'
+        28 => 'Compte débloqué',
+        29 => 'Désactivation de formation',
     ];
 
     // Actions constants
@@ -148,6 +152,7 @@ class Logs extends Model
     const ACTION_LOGOUT = 26;
     const ACTION_ACCOUNT_BLOCKED = 27;
     const ACTION_ACCOUNT_UNLOCKED = 28;
+    const ACTION_TRAINING_DEACTIVATION = 29;
 
     /**
      * Get the company that owns the log.

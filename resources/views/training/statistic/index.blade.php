@@ -86,12 +86,69 @@
     .card-body {
         padding: 10px;
     }
+
     .grp-company {
         width: auto;
         height: auto !important;
     }
 </style>
 <div class="main-content container-fluid">
+    <div class="text-center mb-4">
+        <h2>
+            {{ __("menus.trainings_statistics") }}
+            @if ($filter_company_id)
+            [{{ __('users.company') }} : {{ $company_list[$filter_company_id]->name ?? '' }}]
+            @else
+            [{{ __('users.global') }}]
+            @endif
+        </h2>
+    </div>
+    <div class="card mb-4">
+        <div class="card-body">
+            <form action="{{ route('statistic-training.index', $locale) }}" method="GET">
+                <div class="row">
+                    <div class="col-lg-12 row">
+                        <div class="col-lg-3 mt-3 text-center">
+                            <h4>{{ __('app.filters') }}</h4>
+                        </div>
+                        <div class="col-lg-3">
+                            <div class="form-floating">
+                                <select class="form-select" id="year" name="filter_year" aria-label="{{ __('users.year') }}" onchange="this.form.submit()">
+                                    <option value="">[{{ __('app.all') }}]</option>
+                                    @foreach ($year_list as $key => $val)
+                                    <option value="{{ $key }}" {{ $key == $filter_year ? 'selected' : '' }}>{{ $val }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="year">{{ __('users.year') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-lg-3">
+                            <div class="form-floating">
+                                <select class="form-select" id="month" name="filter_month" aria-label="{{ __('calendar.month') }}" onchange="this.form.submit()">
+                                    <option value="">[{{ __('app.all') }}]</option>
+                                    @foreach ($month_list as $key => $val)
+                                    <option value="{{ $key }}" {{ $key == $filter_month ? 'selected' : '' }}>{{ $val }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="month">{{ __('calendar.month') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-lg-3">
+                            <div class="form-floating">
+                                <select class="form-select" id="company_id" name="filter_company_id" aria-label="{{ __('app.company') }}" onchange="this.form.submit()">
+                                    <option value="">[{{ __('users.global') }}]</option>
+                                    @foreach ($company_list as $company)
+                                    <option value="{{ $company->id }}" {{ $company->id == $filter_company_id ? 'selected' : '' }}>{{ $company->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="company_id">{{ __('app.company') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
     <div class="row">
         <div class="col-lg-7">
             <div class="card uncover-exciting-enhancements notAllowed-xxx" style="height: 100%;">
@@ -149,7 +206,7 @@
                     @php $i = 0; @endphp
                     @foreach ($training_statistic as $key => $val)
                     @php $color = $color_training_statistic[$i]; @endphp
-                    <div class="mt-4 mb-4">
+                    <div class="mt-4 mb-4" data-bs-toggle-tooltip="{{ __('menus.assign_trainings') }}">
                         <button type="button" class="btn d-flex bg-{{ $color }}-subtle w-100 d-block text-{{ $color }}">
                             <span>{{ $key }}</span>
                             <span class="badge ms-auto text-bg-{{ $color }}">{{ $val }}</span>
@@ -175,17 +232,17 @@
                     <div class="row">
                         @foreach($groups_companies as $company_line)
                         @php $training_stats_graph_c = $training_stats_graph_company[$company_line->id]; @endphp
-                        <div class="col-sm-6 col-xxl-4 mt-3">
+                        <div class="col-sm-12 col-xxl-6 mt-3">
                             <div class="card overflow-hidden rounded-2 border">
                                 <div class="position-relative row border-bottom">
                                     <div class="col-md-7 d-flex align-items-center" style="height: 200px;">
                                         <img
                                             src="{{ $company_line && $company_line->logo ? Storage::url($company_line->logo) : url('assets/images/logos/dark-logo.svg') }}"
-                                            alt="Logo"
+                                            alt="Logo" style="max-height: 200px;"
                                             class="dark-logo grp-company" />
                                         <img
                                             src="{{ $company_line && $company_line->logo2 ? Storage::url($company_line->logo2) : url('assets/images/logos/light-logo.svg') }}"
-                                            alt="Logo"
+                                            alt="Logo" style="max-height: 200px;"
                                             class="light-logo grp-company" />
                                     </div>
                                     <div class="col-md-5 text-start d-flex align-items-center">
@@ -194,35 +251,125 @@
                                         </h2>
                                     </div>
                                 </div>
-                                <div class="card-body pt-3 p-4 ">
-                                    <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary mt-1">
-                                        <span class="">{{ __('admin.total_hours') }}</span>
-                                        <span class="badge ms-auto text-bg-primary">{{ $training_stats_graph_c['duration'] }}</span>
-                                    </button>
-                                    <button type="button" class="btn d-flex bg-secondary-subtle w-100 d-block text-secondary mt-1">
-                                        <span class="">{{ __('admin.percentage_of_total_hours') }}</span>
-                                        <span class="badge ms-auto text-bg-secondary">{{ $duration_all_company ? round(($training_stats_graph_c['duration'] / $duration_all_company) * 100, 2) : 0 }}%</span>
-                                    </button>
-                                    <button type="button" class="btn d-flex bg-info-subtle w-100 d-block text-info mt-1">
-                                        <span class="">{{ __('menus.assign_trainings') }}</span>
-                                        <span class="badge ms-auto text-bg-info">{{ $training_stats_graph_c['assigned'] }}</span>
-                                    </button>
-                                    <button type="button" class="btn d-flex bg-success-subtle w-100 d-block text-success mt-1">
-                                        <span class="">{{ __('users.completed_trainings') }}</span>
-                                        <span class="badge ms-auto text-bg-success">{{ $training_stats_graph_c['completed'] }}</span>
-                                    </button>
-                                    <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning mt-1">
-                                        <span class="">{{ __('app.in_progress_training') }}</span>
-                                        <span class="badge ms-auto text-bg-warning">{{ $training_stats_graph_c['in_progress'] }}</span>
-                                    </button>
-                                    <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger mt-1">
-                                        <span class="">{{ __('app.not_started_training') }}</span>
-                                        <span class="badge ms-auto text-bg-danger">{{ $training_stats_graph_c['not_started'] }}</span>
-                                    </button>
-                                    <button type="button" class="btn d-flex bg-dark-subtle w-100 d-block text-dark mt-1">
-                                        <span class="">{{ __('users.users') }}</span>
-                                        <span class="badge ms-auto text-bg-dark">{{ $training_stats_graph_c['users'] }} / {{ $company_line->max_users }}</span>
-                                    </button>
+                                <div class="row">
+                                    <div class="col-md-7">
+                                        <div class="card-body pt-3 p-4 ">
+                                            <button type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary mt-1">
+                                                <span class="">{{ __('admin.total_hours') }}</span>
+                                                <span class="badge ms-auto text-bg-primary">{{ $training_stats_graph_c['duration'] }}</span>
+                                            </button>
+                                            <button type="button" class="btn d-flex bg-secondary-subtle w-100 d-block text-secondary mt-1">
+                                                <span class="">{{ __('admin.percentage_of_total_hours') }}</span>
+                                                <span class="badge ms-auto text-bg-secondary">{{ $duration_all_company ? round(($training_stats_graph_c['duration'] / $duration_all_company) * 100, 2) : 0 }}%</span>
+                                            </button>
+                                            <button type="button" class="btn d-flex bg-info-subtle w-100 d-block text-info mt-1">
+                                                <span class="">{{ __('menus.assign_trainings') }}</span>
+                                                <span class="badge ms-auto text-bg-info">{{ $training_stats_graph_c['assigned'] }}</span>
+                                            </button>
+                                            <button type="button" class="btn d-flex bg-success-subtle w-100 d-block text-success mt-1">
+                                                <span class="">{{ __('users.completed_trainings') }}</span>
+                                                <span class="badge ms-auto text-bg-success">{{ $training_stats_graph_c['completed'] }}</span>
+                                            </button>
+                                            <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning mt-1">
+                                                <span class="">{{ __('app.in_progress_training') }}</span>
+                                                <span class="badge ms-auto text-bg-warning">{{ $training_stats_graph_c['in_progress'] }}</span>
+                                            </button>
+                                            <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger mt-1">
+                                                <span class="">{{ __('app.not_started_training') }}</span>
+                                                <span class="badge ms-auto text-bg-danger">{{ $training_stats_graph_c['not_started'] }}</span>
+                                            </button>
+                                            <button type="button" class="btn d-flex bg-dark-subtle w-100 d-block text-dark mt-1">
+                                                <span class="">{{ __('users.users') }}</span>
+                                                <span class="badge ms-auto text-bg-dark">{{ $training_stats_graph_c['users'] }} / {{ $company_line->max_users }}</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-5">
+                                        <br /><br />
+                                        <div id="chart-pie-simple-{{ $company_line->id }}"></div>
+                                    </div>
+                                    <script>
+                                        document.addEventListener("DOMContentLoaded", function() {
+                                            let assigned = "{{ $training_stats_graph_c['assigned'] }}" * 1;
+                                            let completed = "{{ $training_stats_graph_c['completed'] }}" * 1;
+                                            let in_progress = "{{ $training_stats_graph_c['in_progress'] }}" * 1;
+                                            let not_started = "{{ $training_stats_graph_c['not_started'] }}" * 1;
+                                            var options_simple = {
+                                                series: [
+                                                    assigned,
+                                                    completed,
+                                                    in_progress,
+                                                    not_started,
+                                                    assigned || completed || in_progress || not_started ? 0 : 0.01
+                                                ],
+                                                chart: {
+                                                    fontFamily: "inherit",
+                                                    width: "100%",
+                                                    type: "pie",
+                                                },
+                                                colors: [
+                                                    "var(--bs-info)",
+                                                    "var(--bs-success)",
+                                                    "var(--bs-warning)",
+                                                    "var(--bs-danger)",
+                                                    "var(--bs-dark)",
+                                                ],
+                                                labels: [
+                                                    "{{ __('menus.assign_trainings') }}",
+                                                    "{{ __('users.completed_trainings') }}",
+                                                    "{{ __('app.in_progress_training') }}",
+                                                    "{{ __('app.not_started_training') }}",
+                                                    "{{ __('users.no_training_found') }}"
+                                                ],
+                                                responsive: [{
+                                                    options: {
+                                                        chart: {
+                                                            width: 200,
+                                                        },
+                                                        legend: {
+                                                            position: "bottom",
+                                                        },
+                                                    },
+                                                }, ],
+                                                legend: {
+                                                    labels: {
+                                                        colors: "#a1aab2",
+                                                    },
+                                                    position: 'bottom',
+                                                    horizontalAlign: 'center',
+                                                    show: false,
+                                                },
+                                                dataLabels: {
+                                                    enabled: true,
+                                                    formatter: function(val, opts) {
+                                                        return Math.round(val) + '%';
+                                                    }
+                                                },
+                                                tooltip: {
+                                                    y: {
+                                                        formatter: function(value) {
+                                                            return Math.round(value);
+                                                        }
+                                                    }
+                                                },
+                                                plotOptions: {
+                                                    pie: {
+                                                        donut: {
+                                                            labels: {
+                                                                show: false
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            };
+
+                                            var chart_pie_simple = new ApexCharts(
+                                                document.querySelector("#chart-pie-simple-{{ $company_line->id }}"),
+                                                options_simple
+                                            );
+                                            chart_pie_simple.render();
+                                        });
+                                    </script>
                                 </div>
                             </div>
                         </div>

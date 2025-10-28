@@ -61,6 +61,7 @@ class TrainingPurchaseController extends Controller
         $available_credit = TrainingCreditPurchase::where('company_id', $this->company->id)->where('paid', 1)->sum('credit');
         $unpaid_credit = TrainingCreditPurchase::where('company_id', $this->company->id)->where('paid', 0)->sum('credit');
         $used_credit = TrainingCreditUsage::where('company_id', $this->company->id)->sum('credit');
+        $available_credit = $available_credit - $used_credit;
 
         $data['stripe_type'] = $stripe_type;
         $data['stripe_customer_id'] = $stripe_customer_id;
@@ -140,7 +141,10 @@ class TrainingPurchaseController extends Controller
         $qb_training_credit_purchases = $qb_training_credit_purchases->orderBy('date', 'desc')->orderBy('id', 'desc');
         $training_credit_purchases = $qb_training_credit_purchases->paginate($this->setting->paginate);
 
+        $companies = Company::where('is_admin_paid_training', 0)->orderBy('name', 'asc')->get();
+
         $data['training_credit_purchases'] = $training_credit_purchases;
+        $data['companies'] = $companies;
 
         return view('training.purchase.history-adding-credit', $data);
     }
@@ -285,6 +289,7 @@ class TrainingPurchaseController extends Controller
     {
         $amount_credit = $request->input('amount_credit') ?? 0;
         $invoice_number = $request->input('invoice_number') ?? 0;
+        $company_id = $request->input('company_id') ?? $this->company->id;
         $amount_dollar = $this->data['rate'] ? $amount_credit * $this->data['rate'] : 0;
         $file_path = null;
         if ($request->hasFile('invoice_file')) 
@@ -293,7 +298,6 @@ class TrainingPurchaseController extends Controller
             $file_path = reset($file_paths);
         }
         
-        $company_id = $this->company->id;
         $user_id = $this->user->id;
         $amount = $amount_dollar;
         $credit = $amount_credit;
@@ -389,6 +393,8 @@ class TrainingPurchaseController extends Controller
         {
             $users_in_group_id = session()->get("users_in_group_$training_id", []);
             $users_in_group = User::select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->whereIn('id', $users_in_group_id)->get();
+            $used_credit = $training->cost * count($users_in_group);
+            $available_credit = $data['available_credit'];
 
             $qb_available_users = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid');
             $qb_available_users = $qb_available_users->where('users.company_id', $this->company->id);
@@ -404,6 +410,8 @@ class TrainingPurchaseController extends Controller
             $locations = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
             $groups = Group::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
 
+            $data['purchase_is_valid'] = $available_credit >= $used_credit;
+            $data['used_credit'] = $used_credit;
             $data['users_in_group'] = $users_in_group;
             $data['available_users'] = $available_users;
             $data['departments'] = $departments;
@@ -446,9 +454,13 @@ class TrainingPurchaseController extends Controller
                     $this->not_found();
                 }
 
-                if ($this->data['available_credit'] < $training->cost)
+                $count_user_in_group = count($users_in_group_existing);
+                $used_credit = $training->cost * $count_user_in_group;
+                $available_credit = $this->data['available_credit'];
+                $purchase_is_valid = $available_credit >= $used_credit;
+                if (!$purchase_is_valid)
                 {
-                    return redirect()->route('training-purchase.index', [$locale])->with('error', __('message.error_registered') . '. ' . __('app.no_enough_credit'));
+                    return redirect()->back()->with('warning', __('message.error_registered') . '. ' . __('app.no_enough_credit'));
                 }
 
                 $training_credit_usage = new TrainingCreditUsage();
@@ -457,8 +469,8 @@ class TrainingPurchaseController extends Controller
                 $training_credit_usage->date = date('Y-m-d');
                 $training_credit_usage->trainees = serialize($users_in_group_existing);
                 $training_credit_usage->user_id = $this->user->id;
-                $training_credit_usage->credit = $training->cost;
-                $training_credit_usage->queue = count($users_in_group_existing);
+                $training_credit_usage->credit = $training->cost * $count_user_in_group;
+                $training_credit_usage->queue = $count_user_in_group;
                 $training_credit_usage->save();
                 
                 if ($training_credit_usage)

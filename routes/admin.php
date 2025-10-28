@@ -18,13 +18,28 @@ use Illuminate\Support\Facades\Route;
 
 // Simple User
 Route::middleware(['auth', 'user', 'access'])->group(function () {
-    Route::get('dashboard', [UserController::class, 'index'])
-        ->name('dashboard');
+    Route::get('/dashboard', function () {
+        // Liste des langues supportées
+        $supported = ['fr', 'en', 'es', 'pt'];
+
+        // 1️⃣ Essayer de récupérer la langue depuis l'URL
+        $locale = request()->segment(1);
+
+        // 2️⃣ Si l'URL n'a pas de langue valide, prendre la langue de l'utilisateur connecté
+        if (!in_array($locale, $supported)) {
+            $locale = Auth::check() ? Auth::user()->lang ?? 'fr' : 'fr';
+        }
+
+        // Rediriger vers la page d'accueil admin avec la langue choisie
+        return redirect("/{$locale}/admin/home");
+    })->name('dashboard');
 });
+
 
 // Admin routes
 Route::middleware(['auth', 'admin', 'access'])->group(function () {
     Route::get('/{locale}', [AdminController::class, 'index'])
+
         ->name('admin.dashboard');
     Route::get('/{locale}', [AdminController::class, 'index'])
         ->name('admin.dashboard');

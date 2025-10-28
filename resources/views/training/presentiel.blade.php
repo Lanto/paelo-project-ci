@@ -73,13 +73,13 @@
                                     @endif
                                 </td>
                                 <td class="sticky-search-button">
-                                    <a href="{{ route('presentiel.view', [$locale, $presentiel->id]) }}" class="text-primary view">
+                                    <a href="{{ route('presentiel.view', [$locale, $presentiel->id]) }}" class="text-primary view" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                         <i class="ti ti-eye fs-5"></i>
                                     </a>
-                                    <a href="{{ route('presentiel.complete', [$locale, $presentiel->id]) }}" class="text-primary check">
+                                    <a href="{{ route('presentiel.complete', [$locale, $presentiel->id]) }}" class="text-primary check" data-bs-toggle-tooltip="{{ __('title.complete') }}">
                                         <i class="ti ti-check fs-5 text-success"></i>
                                     </a>
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                         <i class="ti ti-trash fs-5 text-danger"></i>
                                     </a>
                                 </td>

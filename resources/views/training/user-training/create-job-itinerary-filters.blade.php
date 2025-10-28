@@ -12,7 +12,7 @@
                 <div class="d-md-flex align-items-center justify-content-between">
                     <div class="mb-3 mb-md-0">
                         <h4 class="card-title">
-                            <strong>{{ __("app.category") }} : </strong> {{ $category->new_name }}
+                            <strong>{{ __("app.category") }} : </strong> {{ __('menus.'.$category->code) }}
                         </h4>
                         <div class="mb-3 card-subtitle">
                             <b>{{ __('app.users_count') }} : </b> {{ $user_count }} {{ __('app.users') }}

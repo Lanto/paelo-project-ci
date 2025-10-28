@@ -371,14 +371,18 @@ class UserTrainingController extends Controller
                             ->first();
             foreach ($trainings as $training)
             {
-                list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training);
-                if ($survey)
+                $user_trainings = UserTraining::select('id')->where('user_id', $user->id)->where('training_id', $training->id)->get();
+                if (!count($user_trainings))
                 {
-                    list($user_survey, $assigned_survey) = $this->store_template($survey, $user, $start_date, $end_date, $trainer);
-                    $user_training->survey_id = $user_survey->id;
-                    $user_training->save();
-                    $assigned_training->survey_id = $user_survey->id;
-                    $assigned_training->save();
+                    list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training);
+                    if ($survey)
+                    {
+                        list($user_survey, $assigned_survey) = $this->store_template($survey, $user, $start_date, $end_date, $trainer);
+                        $user_training->survey_id = $user_survey->id;
+                        $user_training->save();
+                        $assigned_training->survey_id = $user_survey->id;
+                        $assigned_training->save();
+                    }
                 }
             }
 
@@ -1356,7 +1360,14 @@ class UserTrainingController extends Controller
             {
                 if ($track_record->module_id == $user_training_module->module_id)
                 {
-                    $track_record->answer_points = $track_record->task->id;
+                    if ($user_training->training->category_id == 2)
+                    {
+                        $track_record->trainee = 1;
+                    }
+                    else
+                    {
+                        $track_record->answer_points = $track_record->task->id;
+                    }
                     $track_record->save();
                 }
             }
@@ -1445,11 +1456,17 @@ class UserTrainingController extends Controller
         if ($user_training)
         {
             $this->check_company($user_training);
-
-            AppController::save_training($user_training, $user_training->assigned_trainings, $this->user->id, $date);
+            
             foreach($user_training->track_records as $track_record)
             {
-                $track_record->answer_points = $track_record->task->id;
+                if ($user_training->training->category_id == 2)
+                {
+                    $track_record->trainee = 1;
+                }
+                else
+                {
+                    $track_record->answer_points = $track_record->task->id;
+                }
                 $track_record->save();
             }
 
@@ -1459,7 +1476,10 @@ class UserTrainingController extends Controller
                 $user_training_module->score = 100;
                 $user_training_module->save();
             }
-
+            
+            $user_training = UserTraining::find($id);
+            AppController::save_training($user_training, $user_training->assigned_trainings, $this->user->id, $date);
+            
             return redirect()->back()->with('success', __('message.successfully_registered'));
         }
         else

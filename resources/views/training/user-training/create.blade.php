@@ -14,7 +14,7 @@
                         <h4 class="card-title">
                             <strong>{{ __("app.user") }} : </strong> {{ $user->fname }} {{ $user->lname }}
                         </h4>
-                        <div class="mb-3 card-subtitle"><b> {{ __('app.category') }} : </b> {{ $category->new_name }}</div>
+                        <div class="mb-3 card-subtitle"><b> {{ __('app.category') }} : </b> {{ __('menus.'.$category->code) }}</div>
                     </div>
                     <div class="mb-3 mb-md-0 text-end">
                         <h4 class="card-title">

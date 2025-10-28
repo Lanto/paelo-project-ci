@@ -1,13 +1,13 @@
 @extends('layouts.app-bo')
 
-@section('title', __('other.dashboard'))
+@section('title', __('users.create_competency_service'))
 @section('content')
 
 <div class="container-fluid main-content">
     <div class="page-title mb-4">
         <div class="row align-items-center">
             <div class="col-12 col-md-6">
-                <h3>{{ __('other.create') }} {{ __('users.competency') }} {{ __('users.service') }}</h3>
+                <h3>{{ __('users.create_competency_service') }}</h3>
             </div>
         </div>
     </div>

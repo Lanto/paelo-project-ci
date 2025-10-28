@@ -15,7 +15,7 @@
                             <strong>{{ __("app.group") }} : </strong> {{ $group->name }}
                         </h4>
                         <div class="mb-3 card-subtitle">
-                            <b>{{ __('app.category') }} : </b> {{ $category->new_name }}
+                            <b>{{ __('app.category') }} : </b>  {{ __('menus.'.$category->code) }}
                         </div>
                         <div class="mb-3 card-subtitle">
                             <b>{{ __('app.users_count') }} : </b> {{ $user_count }} {{ __('app.users') }}

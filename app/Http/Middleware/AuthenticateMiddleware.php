@@ -29,7 +29,7 @@ class AuthenticateMiddleware extends Authenticate
             {
                 $locale = env('APP_LOCALE', 'en');
             }
-            return redirect()->route('login', $locale);
+            // return redirect()->route('login', $locale);
         }
 
         if (Auth::check() 
@@ -69,4 +69,13 @@ class AuthenticateMiddleware extends Authenticate
         }
         return false;
     }
+
+    protected function redirectTo($request)
+    {
+        if (! $request->expectsJson()) {
+            $locale = $request->segment(1) ?? config('app.locale', 'en');
+            return route('login', ['locale' => $locale]);
+        }
+    }
+
 }

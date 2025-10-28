@@ -78,10 +78,14 @@
                     @if ($is_archived)
                     <h4 class="card-title">{{ __('app.archived_trainings') }}</h4>
                     @else
-                        @if ($group_company_id)
-                        <h4 class="card-title">{{ __('app.trainings_in_my_group') }}</h4>
+                        @if (!$is_training_administrator)
+                            @if ($group_company_id)
+                            <h4 class="card-title">{{ __('app.trainings_in_my_group') }}</h4>
+                            @else
+                            <h4 class="card-title">{{ ucfirst(__('app.trainings')) }}</h4>
+                            @endif
                         @else
-                        <h4 class="card-title">{{ ucfirst(__('app.trainings')) }}</h4>
+                            <h4 class="card-title">{{ ucfirst(__('app.trainings')) }}</h4>
                         @endif
                     @endif
                 </div>
@@ -95,15 +99,17 @@
                         {{ __('app.see_all_trainings') }}
                     </a>
                     @endif
-                    @if (!$group_company_id)
-                    <a href="{{ route('training.index.group.company', [$locale, $company->group_company_id]) }}" class="ms-3 btn btn-warning">
-                        {{ __('app.see_trainings_of_other_companies_in_my_group') }}
-                    </a>
-                    @else
-                    <a href="{{ route('training.index', [$locale]) }}" class="ms-3 btn btn-primary">
-                        {{ __('app.see_all_trainings') }}
-                    </a>
-                    @endif
+                    @if (!$is_training_administrator)
+                        @if (!$group_company_id)
+                        <a href="{{ route('training.index.group.company', [$locale, $company->group_company_id]) }}" class="ms-3 btn btn-warning">
+                            {{ __('app.see_trainings_of_other_companies_in_my_group') }}
+                        </a>
+                        @else
+                        <a href="{{ route('training.index', [$locale]) }}" class="ms-3 btn btn-primary">
+                            {{ __('app.see_all_trainings') }}
+                        </a>
+                        @endif
+                     @endif
                 </div>
             </div>
         </div>

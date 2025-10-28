@@ -43,7 +43,7 @@
                 <td>{{ $track_record->last_stop_date }}</td>
                 <td class="text-center">
                     {{-- @if (!$is_completed) --}}
-                    <a href="{{ route('track-record.read', [$locale, $track_record->id]) }}">
+                    <a href="{{ route('track-record.read', [$locale, $track_record->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                         <i class="ti ti-player-play fs-6 text-primary"></i>
                     </a>
                     {{-- @endif --}}

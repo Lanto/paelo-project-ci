@@ -83,6 +83,37 @@ class AppServiceProvider extends ServiceProvider
                             ->orderBy('number', 'asc')
                             ->orderBy('id', 'asc')
                             ->get();
+
+                // Filter out training import menu for non-strainer1 users
+                $menus = $menus->filter(function($menu) use ($user_id) {
+                    if ($menu->menu_level1 === 'training' && $menu->menu_level2 === 'import_from_excel_training') {
+                        // Only show this menu to strainer1 user
+                        $strainer1 = DB::table('users')->where('username', 'strainer1')->first();
+                        return $strainer1 && $user_id == $strainer1->id;
+                    }
+                    return true;
+                });
+
+                   // Filter out training import menu for non-strainer1 users
+                $menus = $menus->filter(function($menu) use ($user_id) {
+                    if ($menu->menu_level1 === 'management' && $menu->menu_level2 === 'users' && $menu->menu_level3 === 'users_import') {
+                        // Only show this menu to strainer1 user
+                        $strainer1 = DB::table('users')->where('username', 'strainer1')->first();
+                        return $strainer1 && $user_id == $strainer1->id;
+                    }
+                    return true;
+                });
+
+                $menus = $menus->filter(function($menu) use ($user_id) {
+                    if ($menu->menu_level1 === 'trainings' && $menu->menu_level2 === 'training_management' && $menu->menu_level3 === 'import_from_excel_training') {
+                        // Only show this menu to strainer1 user
+                        $strainer1 = DB::table('users')->where('username', 'strainer1')->first();
+                        return $strainer1 && $user_id == $strainer1->id;
+                    }
+                    return true;
+                });
+
+
                 $menus_active = "";
                 foreach($menus as $menu)
                 {
@@ -154,7 +185,7 @@ class AppServiceProvider extends ServiceProvider
                 {
                     if (count($val1) == 1)
                     {
-                        $new_menus_left[$key1] = end($val1);
+                        $new_menus_left[$key1] = $val1;
                     }
                     else
                     {

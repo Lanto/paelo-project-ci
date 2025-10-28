@@ -366,7 +366,7 @@
                                                 {{ __("app.actions") }}
                                             </button>
                                             <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                @if(auth()->user()->role_user->role->id != 2)
+                                                @if(!in_array(auth()->user()->role_user->role->id, [2, 3]))
                                                     <li>
                                                         <a href="javascript:void(0)" class="dropdown-item assigned-training-edit" data-id="{{ $assigned_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assigned-training-edit">
                                                             <i class="ti ti-edit fs-5"></i>
@@ -404,7 +404,7 @@
                                                         {{ __('app.upload_documents') }}
                                                     </a>
                                                 </li>
-                                                @if(auth()->user()->role_user->role->id != 2)
+                                                @if(!in_array(auth()->user()->role_user->role->id, [2, 3]))
                                                     @if ($assigned_training->user_form_id || count($assigned_training->user_forms))
                                                     <li>
                                                         <a href="{{ route('user-form.list', [$locale, $assigned_training->user_id, $assigned_training->presentiel_id ?? 0]) }}" class="dropdown-item">

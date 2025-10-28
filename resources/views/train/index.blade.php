@@ -295,7 +295,7 @@
                                             </td>
                                             <td>{{ $user_form->form->name }}</td>
                                             <td class="table-actions">
-                                                <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
+                                                <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                                     <i class="ti ti-player-play fs-6 text-primary"></i>
                                                 </a>
                                             </td>
@@ -333,7 +333,7 @@
                                                 </td>
                                                 <td>{{ $form->name }}</td>
                                                 <td class="table-actions">
-                                                    <a href="{{ route('user-form.fill', [$locale, $form->id]) }}">
+                                                    <a href="{{ route('user-form.fill', [$locale, $form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                                         <i class="ti ti-player-play fs-6 text-primary"></i>
                                                     </a>
                                                 </td>
@@ -353,11 +353,11 @@
                                                 <td>{{ $user_form->form->name }}</td>
                                                 <td class="table-actions">
                                                     @if ($user_form->completed)
-                                                    <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}">
+                                                    <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                                         <i class="ti ti-eye fs-6 text-primary"></i>
                                                     </a>
                                                     @else
-                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
+                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                                         <i class="ti ti-player-play fs-6 text-primary"></i>
                                                     </a>
                                                     @endif
@@ -402,7 +402,7 @@
                                                 <td>{{ $user_form->form->name }}</td>
                                                 <td>{{ $user_form->user->fname }} {{ $user_form->user->lname }}</td>
                                                 <td class="table-actions">
-                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
+                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                                         <i class="ti ti-player-play fs-6 text-primary"></i>
                                                     </a>
                                                 </td>
