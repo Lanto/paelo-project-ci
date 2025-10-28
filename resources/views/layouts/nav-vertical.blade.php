@@ -34,8 +34,8 @@ $menus_active = $menus['menus_active'];
     <div>
         <div class="brand-logo d-flex align-items-center">
             <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap logo-img">
-                <img src="{{ url('assets/images/logos/dark-logo.svg') }}" alt="Logo" class="dark-logo" width="100px" />
-                <img src="{{ url('/assets/images/logos/light-logo.svg') }}" alt="Logo" class="light-logo" width="100px" />
+                <img src="{{ url('assets/images/logos/dark-logo.svg') }}" alt="Logo" class="dark-logo" width="100px" style="padding-top: 5px;"/>
+                <img src="{{ url('/assets/images/logos/light-logo.svg') }}" alt="Logo" class="light-logo" width="100px" style="padding-top: 5px;"/>
             </a>
         </div>
 
@@ -45,56 +45,25 @@ $menus_active = $menus['menus_active'];
         <nav class="sidebar-nav scroll-sidebar" data-simplebar>
             <a href="#" id="get-url" style="display: none;">get-url</a>
             <ul class="sidebar-menu" id="sidebarnav">
-                <!-- User Profile-->
+                <!-- Company Profile-->
                 <li>
-                    <!-- User profile -->
-                    <div class="user-profile text-center position-relative pt-4 mt-1">
-                        <!-- User profile image -->
-                        <div class="profile-img m-auto">
-                            {{-- @dd($user) --}}
-                            @php
-                            $user = Auth::user();
-                            @endphp
-
+                    <!-- Company profile -->
+                    <div class="user-profile position-relative pt-2 mt-1 ms-4">
+                        <!-- Company profile image -->
+                        <div class="m-auto" data-bs-toggle-tooltip="{{ $company->name }}">
                             <img
-                                src="{{ $user && $user->avatar ? Storage::url($user->avatar) : url('assets/images/profile/user-1.jpg') }}"
-                                alt="user"
-                                class="w-100 rounded-circle" />
-                        </div>
-                        <!-- User profile text-->
-                        <div class="profile-text py-2 dropdown-center hide-menu">
-                            <a href="javascript:void(0)" class="link u-dropdown" aria-haspopup="true" aria-expanded="true">
-                                {{ Auth::user()->fname }} {{ Auth::user()->lname }} 
-                                <span class="caret"></span>
-                            </a>
-                    <!--     <div class="dropdown-menu">
-                                <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('profile.edit', $locale)}}">
-                                    <iconify-icon icon="solar:user-linear" class="fs-5 text-primary"></iconify-icon>
-                                    {{ __('menus.my_profile') }}
-                                </a>
-                                <div class="dropdown-divider"></div>
-
-                                <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('users.viewQr', [$locale, $user->id]) }}">
-                                    <iconify-icon icon="solar:qr-code-linear" class="fs-5 text-primary"></iconify-icon>
-                                    {{ __('menus.my_qr_code') }}
-                                </a>
-                                <div class="dropdown-divider"></div>
-                                <a class="dropdown-item d-flex align-items-center gap-2" href="{{ route('logout', $locale)}}">
-                                    <iconify-icon icon="solar:login-2-linear" class="fs-5 text-primary"></iconify-icon>
-                                    {{ __('menus.logout') }}
-                                </a>
-                                <div class="dropdown-divider"></div>
-                                <div class="p-2">
-                                    <a href="{{ route('profile.view', $locale) }}" class="btn d-block w-100 btn-info">
-                                        {{ __('menus.view_profile') }}
-                                    </a>
-                                </div>
-                            </div> !-->
+                                src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
+                                alt="Logo" style="max-height: 65px; max-width: 250px;"
+                                class="dark-logo img-fluid" />
+                            <img
+                                src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
+                                alt="Logo" style="max-height: 65px; max-width: 250px;"
+                                class="light-logo img-fluid" />
                         </div>
                     </div>
-                    <!-- End User profile text-->
+                    <!-- End Company profile text-->
                 </li>
-                <!-- User Profile-->
+                <!-- Company Profile-->
                 @foreach ($menus_left as $key_level1 => $val_level1)
                 <li class="nav-small-cap btn btn-link btn-link-block" data-bs-toggle="collapse" data-bs-target="#{{ $key_level1 }}">
                     <iconify-icon icon="solar:menu-dots-linear" class="mini-icon"></iconify-icon>

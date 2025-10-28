@@ -55,11 +55,12 @@
                             {{ __('app.trainee_progress') }}
                         </div>
                         <div class="col-md-6">
-                            <div class="progress" style="height: 20px;">
-                                @php $style_progress_bar = 'style="width: ' . $progress_bar . '%"'; @endphp
-                                <div class="progress-bar text-bg-success" role="progressbar" {!! $style_progress_bar !!}>
+                            @php $style_progress_bar = 'style="width: ' . $progress_bar . '%"'; @endphp
+                            <div class="progress position-relative" style="height: 25px;">
+                                <div class="progress-bar bg-success bg-opacity-50" {!! $style_progress_bar !!}></div>
+                                <span class="position-absolute w-100 text-center fw-bold mt-1">
                                     {{ $progress_bar_count }} ({{ $progress_bar }}%)
-                                </div>
+                                </span>
                             </div>
                         </div>
                         <div class="col-md-3 text-end">

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Training\UserTrainingController;
 use App\Mail\FriendlyReminderMail;
 use App\Mail\UserCreated;
 use App\Mail\ResetPassword;
@@ -1004,6 +1005,18 @@ class UserController extends Controller
             "Suppression de l'utilisateur: {$user->fname} {$user->lname}",
             Auth::id()
         );
+
+        $user_trainings = UserTraining::where('user_id', $user->id)->get();
+        foreach ($user_trainings as $user_training)
+        {
+            UserTrainingController::destroy_related($user_training, false);
+        }
+
+        $assigned_trainings = AssignedTraining::where('user_id', $user->id)->get();
+        foreach ($assigned_trainings as $assigned_training)
+        {
+            $assigned_training->delete();
+        }
 
         return redirect()->route('users.index', [$locale, 0])
             ->with('success', 'User deleted successfully.');
