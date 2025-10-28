@@ -141,4 +141,6 @@ return [
     'white_list_ips' => 'Lista blanca de IPs',
     'work_card' => 'Tarjeta de trabajo',
     'import' => 'Importar',
+    'history' => 'Historial',
+    'statistics' => 'Estadísticas',
 ];

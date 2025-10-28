@@ -977,7 +977,7 @@ return [
     'year_to_date_ytd' => 'Acumulado desde el inicio del año (YTD)',
     'yes' => 'Sí',
     'confirm_job_itinerary_assignment' => '¿Está seguro de que desea asignar este itinerario de trabajo a los usuarios seleccionados?',
- 
+
     'assign_to_group' => 'Asignar al grupo',
 
     "submit_level2" => "Enviar nivel 2",
@@ -995,7 +995,7 @@ return [
     "credit" => "Crédito",
     "credits" => "Créditos",
     "user_who_use_credits" => "Usuario que utilizó los créditos",
-    "credits_amount" => "Número de créditos",
+    "credits_amount" => "Montos de créditos",
     "credits_usage_history" => "Historial de uso de créditos",
     "buy_credits_by_bank_card" => "Comprar créditos con tarjeta bancaria",
     "request_quote_for_adding_credits" => "Solicitar una cotización para añadir créditos",
@@ -1044,7 +1044,7 @@ return [
     "trainee_list" => "Lista de aprendices",
     "assign_training_" => "Asignar la formación",
     "disabled_by" => "Desactivado por",
-    
+
     // Nuevas traducciones
     "attestations" => "Certificaciones",
     "certifications" => "Certificaciones",
@@ -1068,4 +1068,6 @@ return [
     "status" => "Estado",
     "cancel" => "Cancelar",
     "check_duplicates_before_reading" => "Por favor, verifique que no hay duplicados en la lista antes de comenzar la lectura.",
+    'object' => 'Objeto',
+    'comment' => 'Comentario',
 ];
