@@ -646,13 +646,13 @@ class TrackRecordController extends Controller
                 }
             }
             $answer_id = abs($track_record->answer_points);
-            if ($answer_id) {
+            if ($answer_id) 
+            {
                 $answer = Answer::find($answer_id);
-                if ($answer) {
-                    Session::put('answer_feedback', $answer->feedback ?? null);
-
-                } else {
-                    Session::forget('answer_feedback'); // ou mettre un message par défaut
+                if ($answer)
+                {
+                    $feedback = $answer->feedback ?? '';
+                    Session::put('answer_feedback', $feedback);
                 }
             }
             if ($track_record->answer_points && $track_record->answer_points > -1)

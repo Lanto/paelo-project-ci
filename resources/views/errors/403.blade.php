@@ -1,9 +1,12 @@
-@extends('layouts.app-guest')
-@section('title', '403 - Forbidden')
+@extends('layouts.app-error')
+@section('title', '403 - Accès Interdit')
 @section('content')
-  <div style="text-align: center; padding: 60px;">
-    <h1>403 - Forbidden</h1>
-    <p>You do not have permission to view this page.</p>
-    <button onclick="window.history.back()" class="btn btn-secondary">⬅ Back</button>
-  </div>
+<div  class="error-code"><img src="{{ url('assets/images/logos/logo_white.png') }}" alt="Logo" height="100%" /></div> 
+<h1 class="error-code">🚫 403</h1>
+<p class="error-message" id="typewriter">Accès Interdit</p>
+<p class="error-subtext">Vous n’êtes pas autorisé à consulter cette page.</p>
+
+<a href="{{ route('admin.dashboard', [$locale]) }}" class="btn btn-secondary"> 
+    ← Retour à l’accueil
+</a>
 @endsection

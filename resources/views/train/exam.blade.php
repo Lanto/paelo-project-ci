@@ -432,40 +432,40 @@
                     <div class="row m-9 fs-7">
                         <div class="col-md-12">
                             @if ($track_record->module->type != 'Exam')
-                            @if (Session::get('answer') == 'OK')
-                            @if ($track_record->task->answer_type && count($track_record->task->answers_random))
-                            <div id="result-exam-ok" class="row">
-                                <div class="col-md-2">
-                                    <i class="ti ti-circle-check text-success fs-10"></i>
+                                @if (Session::get('answer') == 'OK')
+                                    @if ($track_record->task->answer_type && count($track_record->task->answers_random))
+                                    <div id="result-exam-ok" class="row">
+                                        <div class="col-md-2">
+                                            <i class="ti ti-circle-check text-success fs-10"></i>
+                                        </div>
+                                        <div class="col-md-10">
+                                            <span class="mb-1 badge text-bg-success fs-7 p-2">
+                                                @if (Session::get('answer_feedback'))
+                                                {{ __(Session::get('answer_feedback')) }}
+                                                @else
+                                                {{ __('app.result_exam_ok') }}
+                                                @endif
+                                            </span>
+                                        </div>
+                                    </div>
+                                    @endif
+                                @endif
+                                @if (Session::get('answer') == 'KO')
+                                <div id="result-exam-ko" class="row">
+                                    <div class="col-md-2">
+                                        <i class="ti ti-exclamation-circle text-danger fs-10"></i>
+                                    </div>
+                                    <div class="col-md-10">
+                                        <span class="mb-1 badge text-bg-danger fs-7 p-2">
+                                            @if (Session::get('answer_feedback'))
+                                            {{ __(Session::get('answer_feedback')) }}
+                                            @else
+                                            {{ __('app.result_exam_ko') }}
+                                            @endif
+                                        </span>
+                                    </div>
                                 </div>
-                                <div class="col-md-10">
-                                    <span class="mb-1 badge text-bg-success fs-7 p-2">
-                                        @if (Session::get('answer_feedback'))
-                                        {{ __(Session::get('answer_feedback')) }}
-                                        @else
-                                        {{ __('app.result_exam_ok') }}
-                                        @endif
-                                    </span>
-                                </div>
-                            </div>
-                            @endif
-                            @endif
-                            @if (Session::get('answer') == 'KO')
-                            <div id="result-exam-ko" class="row">
-                                <div class="col-md-2">
-                                    <i class="ti ti-exclamation-circle text-danger fs-10"></i>
-                                </div>
-                                <div class="col-md-10">
-                                    <span class="mb-1 badge text-bg-danger fs-7 p-2">
-                                        @if (Session::get('answer_feedback'))
-                                        {{ __(Session::get('answer_feedback')) }}
-                                        @else
-                                        {{ __('app.result_exam_ko') }}
-                                        @endif
-                                    </span>
-                                </div>
-                            </div>
-                            @endif
+                                @endif
                             @endif
                         </div>
                     </div>
