@@ -496,11 +496,7 @@ class UserTrainingController extends Controller
         // Envoyer l'email de groupe
         dispatch(new GroupTrainingEmailJob('new_training', $users->first(), 'department'));
 
-        $message = __('app.trainings_assigned_to_department', [
-            'assigned' => $assigned_count,
-            'skipped' => $skipped_count,
-            'department' => $department->name
-        ]);
+        $message = __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -1797,11 +1793,7 @@ class UserTrainingController extends Controller
             LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 
-        $message = __('app.trainings_queued_message_info', [
-            'assigned' => $success_count,
-            'skipped' => $error_count,
-            'group' => $group->name
-        ]);
+        $message = __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -1949,11 +1941,7 @@ class UserTrainingController extends Controller
             }
         }
 
-        $message = __('app.trainings_assigned_to_employer', [
-            'assigned' => $assigned_count,
-            'skipped' => $skipped_count,
-            'employer' => $employer->name
-        ]);
+        $message = __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -2309,12 +2297,8 @@ class UserTrainingController extends Controller
             }
         }
 
-        return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.trainings_assigned_to_group', [
-            'assigned' => $assigned_count,
-            'skipped' => $skipped_count,
-            'group' => $group->name,
-            'message' => __('app.trainings_queued_message_info')
-        ]));
+        $message = __('app.trainings_queued_message_info');
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
 
     /**
@@ -2632,10 +2616,7 @@ class UserTrainingController extends Controller
             }
         }
 
-        $message = __('app.job_itinerary_assigned_successfully', ['count' => $success_count]);
-        if ($error_count > 0) {
-            $message .= ' ' . __('app.errors_occurred', ['count' => $error_count]);
-        }
+        $message = __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -2865,11 +2846,7 @@ class UserTrainingController extends Controller
 
         $filters_summary = implode(', ', $filters_text);
 
-        $message = __('app.trainings_queued_message_info', [
-            'assigned' => $assigned_count,
-            'skipped' => $skipped_count,
-            'filters' => $filters_summary
-        ]);
+        $message = __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -3287,12 +3264,7 @@ class UserTrainingController extends Controller
                 LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
             }
 
-            $message = __('app.trainings_queued_message', [
-                'assigned' => $assigned_count,
-                'skipped' => $skipped_count,
-                'user_group' => $userGroup->name,
-                'training_group' => $trainingGroup->name
-            ]);
+            $message = __('app.trainings_queued_message_info');
 
             return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
 
@@ -3498,12 +3470,7 @@ class UserTrainingController extends Controller
             LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 
-        $message = __('app.trainings_queued_message', [
-            'assigned' => $assigned_count,
-            'skipped' => $skipped_count,
-            'group_name' => $trainingGroup->name,
-            'filters' => $filters_summary
-        ]);
+        $message = __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -3720,12 +3687,8 @@ class UserTrainingController extends Controller
             LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 
-        return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.queued_message', [
-            'assigned' => $success_count,
-            'skipped' => $error_count,
-            'group' => $userGroup->name,
-            'message' => __('app.trainings_queued_message_info')
-        ]));
+        $message = __('app.trainings_queued_message_info');
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
 
     /**
@@ -3859,11 +3822,8 @@ class UserTrainingController extends Controller
             LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 
-        return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.queued_message', [
-            'assigned' => $success_count,
-            'skipped' => $error_count,
-            'message' => __('app.trainings_queued_message_info')
-        ]));
+        $message = __('app.trainings_queued_message_info');
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
 
     /**
