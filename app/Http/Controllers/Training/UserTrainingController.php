@@ -25,6 +25,7 @@ use App\Models\TrackRecordAnswer;
 use App\Models\Trainer;
 use App\Models\Training;
 use App\Models\TrainingGroup;
+use App\Models\TrainingSelection;
 use App\Models\User;
 use App\Models\UserTraining;
 use App\Models\UserTrainingModule;
@@ -3301,8 +3302,15 @@ class UserTrainingController extends Controller
         $employer_id = $request->query('employer_id');
 
         $trainingGroups = \App\Models\TrainingGroup::where('company_id', $this->company->id)
-            ->withCount('trainings')
-            ->get();
+            ->orderBy('name', 'ASC')
+            ->get()
+            ->map(function($trainingGroup) {
+                // Compter directement dans la table training_selection pour avoir le nombre exact
+                $trainingCount = TrainingSelection::where('training_group_id', $trainingGroup->id)
+                    ->count();
+                $trainingGroup->training_count = $trainingCount;
+                return $trainingGroup;
+            });
 
         return view('training.user-training.select-training-group-filters', [
             'trainingGroups' => $trainingGroups,
@@ -3362,11 +3370,14 @@ class UserTrainingController extends Controller
             return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_users_match_filters'));
         }
 
-        // Récupérer les formations du groupe sélectionné
-        $trainings = $trainingGroup->trainings()
-            ->where('company_id', $this->company->id)
-            ->where('active', 1)
-            ->where('disable', 0)
+        // Récupérer les formations du groupe sélectionné directement depuis training_selection
+        // pour s'assurer de récupérer toutes les formations liées au groupe
+        $trainings = Training::join('training_selection', 'training.id', '=', 'training_selection.training_id')
+            ->where('training_selection.training_group_id', $training_group_id)
+            ->where('training.company_id', $this->company->id)
+            ->where('training.active', 1)
+            ->where('training.disable', 0)
+            ->select('training.*')
             ->get();
 
         if ($trainings->isEmpty()) {
