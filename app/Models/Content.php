@@ -216,7 +216,7 @@ class Content extends Model
     private function getPublicFileUrl($locale = 'fr'){
         // Générer un token d'accès si nécessaire
         $token = $this->getAccessToken();
-        return url("/$locale/public/content/$this->id/file?token=$token");
+        return url("/$locale/content/$this->id/file?token=$token");
     }
 
     /**
@@ -302,7 +302,7 @@ class Content extends Model
         // Utiliser l'URL de production paelo.laravel
         $baseUrl = 'http://paelo.laravel';
         
-        return $baseUrl . '/' . $locale . '/public/content/' . $this->id . '/file?token=' . $token;
+        return $baseUrl . '/' . $locale . '/content/' . $this->id . '/file?token=' . $token;
     }
 
     /**
