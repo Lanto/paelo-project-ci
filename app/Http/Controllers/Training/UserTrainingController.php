@@ -2266,7 +2266,15 @@ class UserTrainingController extends Controller
                 continue;
             }
 
-            $trainings = $jobItinerary->trainings;
+            // Récupérer toutes les formations du groupe d'itinéraire directement depuis job_training_selection
+            // pour s'assurer de récupérer toutes les formations liées au groupe
+            $trainings = Training::join('job_training_selection', 'training.id', '=', 'job_training_selection.training_id')
+                ->where('job_training_selection.job_training_group_id', $job_itinerary_id)
+                ->where('training.company_id', $this->company->id)
+                ->where('training.active', 1)
+                ->where('training.disable', 0)
+                ->select('training.*')
+                ->get();
 
             foreach ($users as $user) {
                 foreach ($trainings as $training) {
@@ -3223,7 +3231,6 @@ class UserTrainingController extends Controller
             ->where('training_selection.training_group_id', $training_group_id)
             ->where('training.company_id', $this->company->id)
             ->where('training.active', 1)
-            ->where('training.disable', 0)
             ->select('training.*')
             ->get();
 
@@ -3382,7 +3389,6 @@ class UserTrainingController extends Controller
             ->where('training_selection.training_group_id', $training_group_id)
             ->where('training.company_id', $this->company->id)
             ->where('training.active', 1)
-            ->where('training.disable', 0)
             ->select('training.*')
             ->get();
 
@@ -3668,7 +3674,15 @@ class UserTrainingController extends Controller
             })
             ->get();
 
-        $trainings = $jobItinerary->trainings;
+        // Récupérer toutes les formations du groupe d'itinéraire directement depuis job_training_selection
+        // pour s'assurer de récupérer toutes les formations liées au groupe
+        $trainings = Training::join('job_training_selection', 'training.id', '=', 'job_training_selection.training_id')
+            ->where('job_training_selection.job_training_group_id', $job_itinerary_id)
+            ->where('training.company_id', $this->company->id)
+            ->where('training.active', 1)
+            ->select('training.*')
+            ->get();
+
         $success_count = 0;
         $error_count = 0;
 
@@ -3794,7 +3808,16 @@ class UserTrainingController extends Controller
         }
 
         $users = $usersQuery->get();
-        $trainings = $jobItinerary->trainings;
+        
+        // Récupérer toutes les formations du groupe d'itinéraire directement depuis job_training_selection
+        // pour s'assurer de récupérer toutes les formations liées au groupe
+        $trainings = Training::join('job_training_selection', 'training.id', '=', 'job_training_selection.training_id')
+            ->where('job_training_selection.job_training_group_id', $job_itinerary_id)
+            ->where('training.company_id', $this->company->id)
+            ->where('training.active', 1)
+            ->select('training.*')
+            ->get();
+
         $success_count = 0;
         $error_count = 0;
 
