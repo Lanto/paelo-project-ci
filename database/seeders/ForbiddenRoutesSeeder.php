@@ -23,7 +23,7 @@ class ForbiddenRoutesSeeder extends Seeder
 
         // Si tu veux restreindre seulement à certaines familles (ex: users, employer, etc.)
         $restrictedPrefixes = [
-            'users.',
+           'users.',
             'employer.',
             'location.',
             'training_location.',
@@ -42,6 +42,13 @@ class ForbiddenRoutesSeeder extends Seeder
             'competencycardrequests.',
             'competencyview.',
             'work-status.',
+            'assign-users.',
+            'companies.',
+            'group.',
+            'admin-view.',
+            'admin-roles.',
+            'admin-assignment.',
+            'admin-permission.',
         ];
 
         // Filtrer uniquement les routes concernées
