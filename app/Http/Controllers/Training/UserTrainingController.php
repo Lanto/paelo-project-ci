@@ -835,7 +835,7 @@ class UserTrainingController extends Controller
 
             $user_id = $user_training->user_id;
 
-            $user_training->delete();
+            UserTrainingController::destroy_related($user_training, false);
 
             return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_registered'));
         }
@@ -1261,6 +1261,10 @@ class UserTrainingController extends Controller
                 {
                     if ($assigned_training)
                     {
+                        foreach ($assigned_training->activities as $activity)
+                        {
+                            $activity->delete();
+                        }
                         $assigned_training->delete();
                     }
                 }
@@ -1484,7 +1488,7 @@ class UserTrainingController extends Controller
         }
         else
         {
-            $this->not_found();
+            return redirect()->back()->with('error', __('message.not_found'));
         }
     }
 
@@ -1519,7 +1523,7 @@ class UserTrainingController extends Controller
         }
         else
         {
-            $this->not_found();
+            return redirect()->back()->with('error', __('message.not_found'));
         }
     }
 

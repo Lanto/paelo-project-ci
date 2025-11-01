@@ -117,7 +117,7 @@
                                 @php
                                 $action = route('presentiel.destroy', [$locale]);
                                 $id = $presentiel->id;
-                                $name = '';
+                                $name = $presentiel->training->name ?? '';
                                 $message_question = __('message.confirmation_delete_item');
                                 $message_warning = __('message.confirmation_delete_item_training');
                                 @endphp
@@ -152,7 +152,7 @@
                                         </a>
                                         @endif
                                         @if(auth()->user()->role_user->role->id != 5)
-                                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
+                                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                             <i class="ti ti-trash fs-5 text-danger"></i>
                                         </a>
                                         @endif

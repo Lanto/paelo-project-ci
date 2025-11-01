@@ -248,7 +248,7 @@
                                 $decision_status_bg = [0 => 'bg-warning', 1 => 'bg-success', -1 => 'bg-danger'];
                                 $action = route('training-demand.destroy', [$locale]);
                                 $id = $training_demand->id;
-                                $name = '';
+                                $name = $training_demand->training->name ?? '';
                                 $message_question = __('message.confirmation_delete_item');
                                 $message_warning = '';
                                 @endphp
@@ -293,7 +293,7 @@
                                             @if (!$training_demand->is_closed)
                                                 @if(auth()->user()->role_user->role->id != 3 )
                                                     @if(auth()->user()->role_user->role->id != 5)
-                                                        <a href="javascript:void(0)" class="text-danger delete" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
+                                                        <a href="javascript:void(0)" class="text-danger delete" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                                             <i class="ti ti-trash fs-5"></i>
                                                         </a>
                                                     @endif

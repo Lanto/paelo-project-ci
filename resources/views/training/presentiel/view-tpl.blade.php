@@ -181,7 +181,7 @@
                                     <a href="{{ $link_path }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('app.download') }}">
                                         <i class="ti ti-download fs-5"></i>
                                     </a>
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                         <i class="ti ti-trash fs-5"></i>
                                     </a>
                                 </p>
@@ -298,7 +298,7 @@
                                 <a href="#" class="text-primary edit form-activity-edit" data-id="{{ $activity->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-activity" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                     <i class="ti ti-edit fs-5"></i>
                                 </a>
-                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
+                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                     <i class="ti ti-trash fs-5 text-danger"></i>
                                 </a>
                                 @endif
@@ -326,7 +326,7 @@
                         <a href="#" class="text-primary edit form-activity-presentiel-edit" data-id="{{ $activity_presentiel->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-activity-presentiel" id="modal-dialog-activity-presentiel-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                             <i class="ti ti-edit fs-5"></i>
                         </a>
-                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
+                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                             <i class="ti ti-trash fs-5 text-danger"></i>
                         </a>
                     </td>
@@ -412,11 +412,11 @@
                         </a>
                         @endif
                         @if (!$assign_training->user_form_id)
-                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning) }}', '{{ addslashes($message_question) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
+                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ addslashes($message_warning) }}', '{{ addslashes($message_question) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                             <i class="ti ti-trash fs-5 text-danger"></i>
                         </a>
                         @endif
-                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning_cancel) }}', '{{ addslashes($message_question_cancel) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.cancel_and_delete') }}">
+                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ addslashes($message_warning_cancel) }}', '{{ addslashes($message_question_cancel) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.cancel_and_delete') }}">
                             <i class="ti ti-circle-rectangle fs-5 text-secondary"></i>
                         </a>
                     </td>
@@ -436,7 +436,7 @@
                         <a href="{{ route('user-form.edit-form', [$locale, $assign_training->id]) }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                             <i class="ti ti-edit fs-5"></i>
                         </a>
-                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ addslashes($message_warning) }}', '{{ addslashes($message_question) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
+                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ addslashes($message_warning) }}', '{{ addslashes($message_question) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                             <i class="ti ti-trash fs-5"></i>
                         </a>
                         @else

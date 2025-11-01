@@ -116,7 +116,7 @@
                                     </a>
                                     @endif
                                     @if (!$training_credit_purchase->paid && in_array($user->role_user->role_id, [1]))
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
                                         <i class="ti ti-trash fs-5"></i>
                                     </a>
                                     @endif

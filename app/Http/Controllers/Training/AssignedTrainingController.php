@@ -171,6 +171,9 @@ class AssignedTrainingController extends Controller
 
         $assigned_trainings_qb = AssignedTraining::select('assigned_training.*');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users', 'users.id', '=', 'assigned_training.user_id');
+        // Exclure les utilisateurs marqués comme supprimés et inactifs (status = 0)
+        $assigned_trainings_qb = $assigned_trainings_qb->where('users.is_deleted', 0)
+                                                       ->where('users.status', '!=', 0);
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'assigned_training.user_id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training', 'training.id', '=', 'assigned_training.training_id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('activities', 'activities.assigned_training_id', '=', 'assigned_training.id');
@@ -241,6 +244,7 @@ class AssignedTrainingController extends Controller
             // Pour le contracteur responsable, filtrer par son employeur
             $data['users'] = User::where('company_id', $this->company->id)
                 ->whereIn('status', [1, 2, 3])
+                ->where('is_deleted', 0)
                 ->where('employer_id', auth()->user()->employer_id)
                 ->select('id', 'lname', 'fname', 'ref', 'uid')
                 ->get();
@@ -249,7 +253,9 @@ class AssignedTrainingController extends Controller
                 ->get();
         } else {
             // Pour les autres rôles, afficher toutes les données
-            $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 2, 3])->select('id', 'lname', 'fname', 'ref', 'uid')->get();
+            $data['users'] = User::where('company_id', $this->company->id)
+                ->where('is_deleted', 0)
+                ->whereIn('status', [1, 2, 3])->select('id', 'lname', 'fname', 'ref', 'uid')->get();
             $data['employers'] = Employer::where('company_id', $this->company->id)->get();
         }
 
@@ -422,7 +428,10 @@ class AssignedTrainingController extends Controller
             }
 
             $assigned_training->save();
-            $user_training->save();
+            if ($user_training && isset($user_training->category_id))
+            {
+                $user_training->save();
+            }
 
             return redirect()->route('assigned-training.result', $parameters)->with('success', __('message.successfully_registered'));
         } else {

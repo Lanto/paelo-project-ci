@@ -103,8 +103,10 @@ class AdminController extends Controller
         {
             $training = $user_training->training;
             $completed_info = AppController::completed_info($user_training);
-            $timespent += $completed_info['duration'];
-            if (!$completed_info['duration']) 
+            $completed = $completed_info['completed'];
+            $duration = $completed_info['duration'];
+            $timespent += $duration;
+            if (!$duration && !$completed)
             {
                 if ($training->category->id) 
                 {
@@ -192,7 +194,7 @@ class AdminController extends Controller
                     'value' => $all
                 ];
             } 
-            else if ($all == $not_started) 
+            else if ($all == $not_started || ($in_progress == 0 && $not_started < $all)) 
             {
                 $categories_stats_new[$category_id] = [
                     'legend' => 'danger',

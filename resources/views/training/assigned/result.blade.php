@@ -375,7 +375,7 @@
                                                     </li>
                                                     @if(auth()->user()->role_user->role_id != 5)
                                                         <li>
-                                                            <a href="javascript:void(0)" class="dropdown-item" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
+                                                            <a href="javascript:void(0)" class="dropdown-item" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
                                                                 <i class="ti ti-trash fs-5"></i>
                                                                 {{ __('app.delete') }}
                                                             </a>
