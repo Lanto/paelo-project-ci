@@ -43,29 +43,136 @@ class AssignQueuedTrainings extends Command
 
                 // Vérification des groupes d'itinéraires de travail
                 if ($queue->job_training_group_id) {
+                    Log::info('Vérification groupe d\'itinéraire de travail', [
+                        'queue_id' => $queue->id,
+                        'job_training_group_id' => $queue->job_training_group_id,
+                        'user_id' => $queue->user_id,
+                        'training_id' => $queue->training_id
+                    ]);
+
                     $jobGroup = JobTrainingGroup::find($queue->job_training_group_id);
-                    if ($jobGroup && !UserTrainingJob::where('user_id', $queue->user_id)->where('job_group_id', $queue->job_training_group_id)->exists()) {
-                        $userTrainingJob = new UserTrainingJob();
-                        $userTrainingJob->user_id = $queue->user_id;
-                        $userTrainingJob->company_id = $queue->company_id;
-                        $userTrainingJob->job_group_id = $queue->job_training_group_id;
-                        $userTrainingJob->date = $queue->date_start;
-                        $userTrainingJob->save();
-                        dispatch(new \App\Jobs\GroupTrainingEmailJob('new_training', $user, $training, null));
+                    
+                    if (!$jobGroup) {
+                        Log::warning('Groupe d\'itinéraire de travail non trouvé', [
+                            'job_training_group_id' => $queue->job_training_group_id,
+                            'queue_id' => $queue->id
+                        ]);
+                    } else {
+                        Log::info('Groupe d\'itinéraire de travail trouvé', [
+                            'job_group_id' => $jobGroup->id,
+                            'job_group_name' => $jobGroup->name,
+                            'queue_id' => $queue->id
+                        ]);
+
+                        $existingUserTrainingJob = UserTrainingJob::where('user_id', $queue->user_id)
+                            ->where('job_training_group_id', $queue->job_training_group_id)
+                            ->first();
+
+                        if ($existingUserTrainingJob) {
+                            Log::info('UserTrainingJob existe déjà, ignoré', [
+                                'user_id' => $queue->user_id,
+                                'job_training_group_id' => $queue->job_training_group_id,
+                                'existing_id' => $existingUserTrainingJob->id
+                            ]);
+                        } else {
+                            try {
+                                $userTrainingJob = new UserTrainingJob();
+                                $userTrainingJob->user_id = $queue->user_id;
+                                $userTrainingJob->company_id = $queue->company_id;
+                                $userTrainingJob->job_training_group_id = $queue->job_training_group_id;
+                                $userTrainingJob->date = $queue->date_start;
+                                $userTrainingJob->save();
+
+                                Log::info('UserTrainingJob créé avec succès', [
+                                    'user_training_job_id' => $userTrainingJob->id,
+                                    'user_id' => $userTrainingJob->user_id,
+                                    'job_training_group_id' => $userTrainingJob->job_training_group_id,
+                                    'queue_id' => $queue->id
+                                ]);
+
+                                dispatch(new \App\Jobs\GroupTrainingEmailJob('new_training', $user, $training, null));
+                                Log::info('Email de groupe d\'itinéraire dispatché', [
+                                    'queue_id' => $queue->id,
+                                    'user_id' => $queue->user_id
+                                ]);
+                            } catch (\Exception $e) {
+                                Log::error('Erreur lors de la création de UserTrainingJob', [
+                                    'error' => $e->getMessage(),
+                                    'trace' => $e->getTraceAsString(),
+                                    'queue_id' => $queue->id,
+                                    'user_id' => $queue->user_id,
+                                    'job_training_group_id' => $queue->job_training_group_id
+                                ]);
+                                throw $e;
+                            }
+                        }
                     }
                 }
 
                 // Vérification des groupes de formation
-                if ($queue->training_group_id) {    
+                if ($queue->training_group_id) {
+                    Log::info('Vérification groupe de formation', [
+                        'queue_id' => $queue->id,
+                        'training_group_id' => $queue->training_group_id,
+                        'user_id' => $queue->user_id,
+                        'training_id' => $queue->training_id
+                    ]);
+
                     $trainingGroup = TrainingGroup::find($queue->training_group_id);
-                    if ($trainingGroup && !UserTrainingGroupModel::where('user_id', $queue->user_id)->where('training_group_id', $queue->training_group_id)->exists()) {
-                        $userTrainingGroup = new UserTrainingGroupModel();
-                        $userTrainingGroup->user_id = $queue->user_id;
-                        $userTrainingGroup->company_id = $queue->company_id;
-                        $userTrainingGroup->training_group_id = $queue->training_group_id;
-                        $userTrainingGroup->date = $queue->date_start;
-                        $userTrainingGroup->save();
-                        dispatch(new \App\Jobs\TrainingEmailJob('new_training', $user, $training, null));
+                    
+                    if (!$trainingGroup) {
+                        Log::warning('Groupe de formation non trouvé', [
+                            'training_group_id' => $queue->training_group_id,
+                            'queue_id' => $queue->id
+                        ]);
+                    } else {
+                        Log::info('Groupe de formation trouvé', [
+                            'training_group_id' => $trainingGroup->id,
+                            'training_group_name' => $trainingGroup->name,
+                            'queue_id' => $queue->id
+                        ]);
+
+                        $existingUserTrainingGroup = UserTrainingGroupModel::where('user_id', $queue->user_id)
+                            ->where('training_group_id', $queue->training_group_id)
+                            ->first();
+
+                        if ($existingUserTrainingGroup) {
+                            Log::info('UserTrainingGroup existe déjà, ignoré', [
+                                'user_id' => $queue->user_id,
+                                'training_group_id' => $queue->training_group_id,
+                                'existing_id' => $existingUserTrainingGroup->id
+                            ]);
+                        } else {
+                            try {
+                                $userTrainingGroup = new UserTrainingGroupModel();
+                                $userTrainingGroup->user_id = $queue->user_id;
+                                $userTrainingGroup->training_group_id = $queue->training_group_id;
+                                $userTrainingGroup->date = $queue->date_start;
+                                $userTrainingGroup->save();
+
+                                Log::info('UserTrainingGroup créé avec succès', [
+                                    'user_training_group_id' => $userTrainingGroup->id,
+                                    'user_id' => $userTrainingGroup->user_id,
+                                    'training_group_id' => $userTrainingGroup->training_group_id,
+                                    'queue_id' => $queue->id
+                                ]);
+
+                                dispatch(new \App\Jobs\TrainingEmailJob('new_training', $user, $training, null));
+                                Log::info('Email de groupe de formation dispatché', [
+                                    'queue_id' => $queue->id,
+                                    'user_id' => $queue->user_id
+                                ]);
+                            } catch (\Exception $e) {
+                                Log::error('Erreur lors de la création de UserTrainingGroup', [
+                                    'error' => $e->getMessage(),
+                                    'trace' => $e->getTraceAsString(),
+                                    'queue_id' => $queue->id,
+                                    'user_id' => $queue->user_id,
+                                    'training_group_id' => $queue->training_group_id
+                                ]);
+                                throw $e;
+                            }
+                        }
                     }
                 }
 
@@ -145,7 +252,6 @@ class AssignQueuedTrainings extends Command
                 $queue->delete();
             }
         }
-        
 
         $this->info('Traitement de la file d\'attente terminé.');
     }
