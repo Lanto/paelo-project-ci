@@ -1222,4 +1222,19 @@ return [
     "enter_matricules_comma_separated" => "Saisir les matricules séparés par des virgules (par exemple, ABC123, DEF456)",
     "update_status" => "Mettre à jour le statut",
     "check_duplicates_before_reading" => "Veuillez vérifier qu'il n'y a pas de doublon dans la liste avant de commencer la lecture.",
+    
+    // Notifications
+    "notifications" => "Notifications",
+    "create_notification" => "Créer une notification",
+    "update_notification" => "Modifier une notification",
+    "notify_on" => "Notifier sur",
+    "notify_on_completed" => "Lors d'achèvement",
+    "notify_on_document_attached" => "Lors de l'ajout de documents",
+    "attachments" => "Pièces jointes",
+    "attestation" => "Attestation",
+    "attestation_answers" => "Attestation + Réponses",
+    "select_at_least_one_training" => "Sélectionnez au moins une formation",
+    "training_cannot_be_changed" => "La formation ne peut pas être modifiée",
+    "notification_updated_successfully" => "Notification mise à jour avec succès",
+    "notification_deleted_successfully" => "Notification supprimée avec succès",
 ];

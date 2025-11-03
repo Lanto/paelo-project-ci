@@ -396,4 +396,24 @@ class LogService
             $training->id
         );
     }
+
+    public static function logUserStatusUpdate($users, $status)
+    {
+        switch ($status) {
+            case 1:
+                return self::log(
+                    Logs::ACTIVITY_TYPES['BULK_USER_STATUS_UPDATE_ACTIVATION'] ?? Logs::ACTION_BULK_USER_STATUS_UPDATE_ACTIVATION,
+                    "Mise à jour du statut des utilisateurs: {$users->count()} utilisateurs - Statut: Activation",
+                    Auth::user()
+                );
+                break;
+            case 0:
+                return self::log(
+                    Logs::ACTIVITY_TYPES['BULK_USER_STATUS_UPDATE_DEACTIVATION'] ?? Logs::ACTION_BULK_USER_STATUS_UPDATE_DEACTIVATION,
+                    "Mise à jour du statut des utilisateurs: {$users->count()} utilisateurs - Statut: Désactivation",
+                    Auth::user()
+                );
+                break;
+        }
+    }
 } 

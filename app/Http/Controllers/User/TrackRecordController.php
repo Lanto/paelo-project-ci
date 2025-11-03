@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\Training\LiveReadingController;
 use App\Http\Controllers\Training\UserTrainingController;
+use App\Jobs\TrainingNotificationEmailJob;
 use App\Models\AssignedTraining;
 use App\Models\TrackRecord;
 use App\Models\TrackRecordAnswer;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Instructor;
 use App\Models\Module;
+use App\Models\Notification;
 use App\Models\Supervisor;
 use App\Models\UserTrainingModule;
 use Illuminate\Http\RedirectResponse;
@@ -1033,6 +1035,16 @@ class TrackRecordController extends Controller
                 $file_paths = $this->store_files($request->file('documents'), 'documents');
                 $user_training->documents = serialize($file_paths);
                 $user_training->save();
+
+                // ici, cherche si une notification est programmer pour le formation, l'user, on upload un document, envoyer une notification
+                $notification = Notification::where('training_id', $user_training->training_id)
+                    ->where('notify_on', Notification::NOTIFY_ON_DOCUMENT_ATTACHED)
+                    ->first();
+                
+                if ($notification)
+                {
+                    TrainingNotificationEmailJob::dispatch($notification, $user_training, Notification::NOTIFY_ON_DOCUMENT_ATTACHED);
+                }
             }
 
             return redirect()->route('track-record.view', [$locale, $user_training->id])->with('success', __('message.successfully_registered'));

@@ -88,6 +88,8 @@ class Logs extends Model
             self::ACTION_ACCOUNT_BLOCKED              => __('users.account_blocked'),
             self::ACTION_ACCOUNT_UNLOCKED             => __('users.account_unblocked'),
             self::ACTION_TRAINING_DEACTIVATION        => __('menus.desactive_trainings'),
+            self::ACTION_BULK_USER_STATUS_UPDATE_ACTIVATION     => __('users.bulk_user_status_update_activation'),
+            self::ACTION_BULK_USER_STATUS_UPDATE_DEACTIVATION     => __('users.bulk_user_status_update_deactivation'),
         ];
     }
 
@@ -121,6 +123,8 @@ class Logs extends Model
         27 => 'Compte bloqué',
         28 => 'Compte débloqué',
         29 => 'Désactivation de formation',
+        30 => 'Activation status utililsateur en masse',
+        31 => 'Désactivation status utililsateur en masse',
     ];
 
     // Actions constants
@@ -152,7 +156,9 @@ class Logs extends Model
     const ACTION_LOGOUT = 26;
     const ACTION_ACCOUNT_BLOCKED = 27;
     const ACTION_ACCOUNT_UNLOCKED = 28;
-    const ACTION_TRAINING_DEACTIVATION = 29;
+    const ACTION_TRAINING_DEACTIVATION = 29;    
+    const ACTION_BULK_USER_STATUS_UPDATE_ACTIVATION = 30;
+    const ACTION_BULK_USER_STATUS_UPDATE_DEACTIVATION = 31;
 
     /**
      * Get the company that owns the log.

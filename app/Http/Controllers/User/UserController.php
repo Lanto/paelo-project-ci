@@ -2227,6 +2227,8 @@ class UserController extends Controller
 
             DB::commit();
 
+            LogService::logUserStatusUpdate($users, $validated['status']);
+
             $message = __('app.users_status_updated', ['count' => $updated]);
             if ($validated['status'] == 1 && isset($validated['send_notification']) && $validated['send_notification'] && $emailsSent > 0) {
                 $message .= ' ' . __('app.emails_sent', ['count' => $emailsSent]);
