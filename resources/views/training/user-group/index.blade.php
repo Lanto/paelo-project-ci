@@ -9,7 +9,7 @@
                 <div class="d-md-flex align-items-center justify-content-between">
                     <div class="mb-4 mb-md-0">
                         <h4 class="card-title">
-                            <iconify-icon icon="solar:users-group-rounded-broken"></iconify-icon>
+                            <iconify-icon icon="solar:users-group-rounded-broken"></iconify-icon>AAAAA
                             {{ __("app.user_groups") }}
                         </h4>
                     </div>

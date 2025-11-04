@@ -43,4 +43,5 @@ return [
     'updated_success' => 'Group has been updated successfully.',
     'user_management' => 'Group Management',
     'users_required' => 'Please select at least one user.',
+    'clear' => 'Clear',
 ];

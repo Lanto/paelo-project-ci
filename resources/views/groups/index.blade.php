@@ -3,19 +3,18 @@
 
 @section('content')
 <style>
-    /* General page styles */
+    /* --- Global Page Layout --- */
     .main-content {
         padding: 2rem;
     }
 
-    /* Header styles */
     .fs-6 {
         font-size: 1.25rem;
         font-weight: 600;
         color: #2c3e50;
     }
 
-    /* Button styles */
+    /* --- Buttons --- */
     .btn {
         border-radius: 6px;
         transition: all 0.3s ease;
@@ -36,7 +35,7 @@
         border-color: #2ea44f;
     }
 
-    /* Table styles */
+    /* --- Table Container --- */
     .table-container {
         overflow-x: auto;
         margin: 1rem 0;
@@ -51,14 +50,13 @@
     }
 
     table {
-        border-collapse: separate;
-        border-spacing: 0;
         width: 100%;
+        border-collapse: collapse;
     }
 
     th, td {
         padding: 12px 16px;
-        border: 1px solid #e9ecef;
+        border-bottom: 1px solid #e9ecef;
         text-align: left;
         font-size: 0.9rem;
     }
@@ -67,6 +65,9 @@
         background-color: #f8f9fa;
         font-weight: 600;
         color: #2c3e50;
+        position: sticky;
+        top: 0;
+        z-index: 2;
     }
 
     tbody tr:hover {
@@ -74,7 +75,14 @@
         transition: background-color 0.3s ease;
     }
 
-    /* Form control styles */
+    /* --- Search --- */
+    .search-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 1rem;
+    }
+
     .form-control {
         border: 1px solid #e9ecef;
         border-radius: 6px;
@@ -88,13 +96,7 @@
         box-shadow: 0 0 0 0.2rem rgba(67, 97, 238, 0.25);
     }
 
-    /* Action button styles */
-    .icon {
-        padding: 6px;
-        margin: 0 2px;
-    }
-
-    /* Status indicators */
+    /* --- Status Text --- */
     .active {
         color: #2ea44f;
         font-weight: 600;
@@ -104,165 +106,103 @@
         color: #e74c3c;
         font-weight: 600;
     }
-
-    #groups_table_length {
-        padding: 10px;
-    }
-
-    #groups_table_filter {
-        padding: 10px;
-    }
-
-    th:nth-child(2), td:nth-child(2) { position: sticky; left: 0; z-index: 8; }
-    th:nth-child(3), td:nth-child(3) { position: sticky; left: 184px; z-index: 8; }
-    th:nth-child(4), td:nth-child(4) { position: sticky; left: 368px; z-index: 8; }
-    th:nth-child(5), td:nth-child(5) { position: sticky; left: 552px; z-index: 8; }
 </style>
 
 <div class="main-content container-fluid">
-    <div class="d-md-flex align-items-center justify-content-between mb-7">
-        <div class="mb-4 mb-md-0">
+    <!-- Header -->
+    <div class="d-md-flex align-items-center justify-content-between mb-4">
+        <div>
             <h4 class="fs-6 mb-0">{{ __('groups.index_title') }}</h4>
             <p class="mt-2 text-sm text-gray-700">{{ __('groups.index_description') }}</p>
         </div>
-        <div class="d-flex align-items-center justify-content-between gap-6">
-            <a href="{{ route('user-groups.create', ['locale' => app()->getLocale()]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+        <div>
+            <a href="{{ route('user-groups.create', ['locale' => app()->getLocale()]) }}" class="btn btn-success d-flex align-items-center gap-1">
                 <i class="ti ti-plus fs-4"></i>
                 {{ __('groups.create') }}
             </a>
         </div>
     </div>
 
+    <!-- Alerts -->
     @if(session('success'))
         <div class="alert alert-success alert-dismissible fade show" role="alert">
-            <div class="d-flex">
-                <div class="flex-shrink-0">
-                    <svg class="h-5 w-5 text-green-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                    </svg>
-                </div>
-                <div class="ml-3">
-                    <p class="text-sm font-medium text-green-800">{{ session('success') }}</p>
-                </div>
-            </div>
+            {{ session('success') }}
         </div>
     @endif
 
     @if(session('error'))
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
-            <div class="d-flex">
-                <div class="flex-shrink-0">
-                    <svg class="h-5 w-5 text-red-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                    </svg>
-                </div>
-                <div class="ml-3">
-                    <p class="text-sm font-medium text-red-800">{{ session('error') }}</p>
-                </div>
-            </div>
+            {{ session('error') }}
         </div>
     @endif
 
+    <!-- Search -->
+    <form method="GET" action="{{ route('user-groups.index', ['locale' => app()->getLocale()]) }}" class="search-bar">
+        <input type="text" name="search" value="{{ request('search') }}" class="form-control w-auto" placeholder="{{ __('groups.search_placeholder') }}">
+        <button type="submit" class="btn btn-primary">{{ __('groups.search') }}</button>
+        @if(request('search'))
+            <a href="{{ route('user-groups.index', ['locale' => app()->getLocale()]) }}" class="btn btn-light">{{ __('groups.clear') }}</a>
+        @endif
+    </form>
+
+    <!-- Table -->
     <section class="section">
         <div class="card">
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table id="groups_table" class="table table-striped display text-nowrap">
-                        <thead>
+            <div class="card-body table-container">
+                <table class="table table-striped align-middle">
+                    <thead>
+                        <tr>
+                            <th style="width: 20%">{{ __('groups.name') }}</th>
+                            <th style="width: 30%">{{ __('groups.description') }}</th>
+                            <th style="width: 30%">{{ __('groups.group_users') }}</th>
+                            <th style="width: 20%">{{ __('groups.actions') }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($groups as $group)
                             <tr>
-                                <th style="display: none;">#</th>
-                                <th class="sticky-search-button">{{ __('groups.name') }}</th>
-                                <th class="sticky-search-button">{{ __('groups.description') }}</th>
-                                <th class="sticky-search-button">{{ __('groups.group_users') }}</th>                                
-                                <th class="table-actions sticky-search-button">{{ __('groups.actions') }}</th>
+                                <td>{{ $group->name }}</td>
+                                <td>{{ Str::limit($group->description, 80) }}</td>
+                                <td>
+                                    @if($group->users->count() > 0)
+                                        <ul class="list-unstyled mb-0">
+                                            @foreach($group->users as $user)
+                                                <li><i class="ti ti-user fs-5 me-2"></i>{{ $user->lname }} {{ $user->fname }}</li>
+                                            @endforeach
+                                        </ul>
+                                    @else
+                                        <span class="text-muted">{{ __('groups.no_users') }}</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    <a href="{{ route('user-groups.edit', ['locale' => app()->getLocale(), 'id' => $group->id]) }}" class="btn btn-warning btn-sm">
+                                        <i class="ti ti-edit"></i> 
+                                    </a>
+                                    <form action="{{ route('user-groups.destroy', ['locale' => app()->getLocale(), 'id' => $group->id]) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('groups.delete_confirm') }}');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn btn-danger btn-sm">
+                                            <i class="ti ti-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
                             </tr>
-                        </thead>
-                        <tbody>
-                            @forelse($groups as $group)
-                                <tr>
-                                    <td style="display: none;">{{ $group->id }}</td>
-                                    <td class="sticky-search-button">{{ $group->name }}</td>
-                                    <td class="sticky-search-button">{{ Str::limit($group->description, 50) }}</td>
-                                    <td class="sticky-search-button">
-                                        @if($group->users->count() > 0)
-                                            <ul class="list-unstyled mb-0">
-                                                @foreach($group->users as $user)
-                                                    <li><i class="ti ti-user fs-4 me-2"></i>{{ $user->lname }} {{ $user->fname }}</li>
-                                                @endforeach
-                                            </ul>
-                                        @else
-                                            <span class="text-muted">{{ __('groups.no_users') }}</span>
-                                        @endif
-                                    </td>
-                                    <td class="sticky-search-button">
-                                        <a href="{{ route('user-groups.edit', ['locale' => app()->getLocale(), 'id' => $group->id]) }}" class="btn icon btn-warning" title="{{ __('groups.edit') }}">
-                                            <i class="ti ti-edit fs-5"></i>
-                                        </a>
-                                        <form action="{{ route('user-groups.destroy', ['locale' => app()->getLocale(), 'id' => $group->id]) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('groups.delete_confirm') }}');">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn icon btn-danger" title="{{ __('groups.delete') }}">
-                                                <i class="ti ti-trash fs-5"></i>
-                                            </button>
-                                        </form>
-                                    </td>
-                                </tr>
-                            @empty
-                                <tr>
-                                    <td colspan="5" class="text-center">{{ __('groups.no_groups') }}</td>
-                                </tr>
-                            @endforelse
-                        </tbody>
-                    </table>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="text-center text-muted py-4">
+                                    {{ __('groups.no_groups') }}
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+
+                <!-- Pagination -->
+                <div class="mt-3">
+                    {{ $groups->links() }}
                 </div>
             </div>
         </div>
     </section>
 </div>
 @endsection
-
-@section('scripts')
-<script>
-    $(document).ready(function() {
-        // Détruire l'instance DataTable existante si elle existe
-        if ($.fn.DataTable.isDataTable('#groups_table')) {
-            $('#groups_table').DataTable().destroy();
-        }
-        
-        // Initialiser DataTable avec la configuration appropriée
-        let table = $('#groups_table').DataTable({
-            language: {
-                "sProcessing": "Traitement en cours...",
-                "sSearch": "Rechercher&nbsp;:",
-                "sLengthMenu": "Afficher _MENU_ éléments",
-                "sInfo": "Affichage de l'élément _START_ à _END_ sur _TOTAL_ éléments",
-                "sInfoEmpty": "Affichage de l'élément 0 à 0 sur 0 élément",
-                "sInfoFiltered": "(filtré de _MAX_ éléments au total)",
-                "sInfoPostFix": "",
-                "sLoadingRecords": "Chargement en cours...",
-                "sZeroRecords": "Aucun élément à afficher",
-                "sEmptyTable": "Aucune donnée disponible dans le tableau",
-                "oPaginate": {
-                    "sFirst": "Premier",
-                    "sPrevious": "Précédent",
-                    "sNext": "Suivant",
-                    "sLast": "Dernier"
-                },
-                "oAria": {
-                    "sSortAscending": ": activer pour trier la colonne par ordre croissant",
-                    "sSortDescending": ": activer pour trier la colonne par ordre décroissant"
-                }
-            },
-            dom: '<"top"lf>rt<"bottom"ip>',
-            pageLength: 10,
-            lengthMenu: [[10, 25, 50, -1], [10, 25, 50, "Tous"]],
-            order: [[0, 'asc']],
-            columnDefs: [
-                { orderable: false, targets: [4] } // Désactiver le tri sur la colonne des actions
-            ],
-            searching: true,
-            responsive: true
-        });
-   }); 
-</script>
-@endsection 
