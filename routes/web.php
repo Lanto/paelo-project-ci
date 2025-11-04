@@ -36,7 +36,7 @@ require __DIR__ . '/content.php';
 require __DIR__ . '/unblock-account.php';
 
 // Route publique pour accéder aux fichiers de contenu via QR code (avec token de sécurité)
-Route::get('{locale}/public/content/{content}/file', [App\Http\Controllers\ContentController::class, 'publicFileAccess'])->name('content.public.file');
+Route::get('{locale}/content/{content}/file', [App\Http\Controllers\ContentController::class, 'publicFileAccess'])->name('content.public.file');
 
 Route::get('mail/preview', function(){
     $user = User::find(1);

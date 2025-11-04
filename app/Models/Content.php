@@ -211,36 +211,10 @@ class Content extends Model
     /**
      * Get the public file URL for QR code
      */
-    private function getPublicFileUrl($locale = 'fr')
-    {
-        // Si on est en production, utiliser l'URL configurée
-        if (config('app.env') === 'production') {
-            return route('content.public.file', [$locale, $this->id]);
-        }
-        
-        // En développement, essayer plusieurs options
-        $baseUrl = config('app.url');
-        
-        // Si l'URL configurée contient localhost, essayer de la remplacer par l'IP locale
-        if (str_contains($baseUrl, 'localhost')) {
-            // Essayer de détecter l'IP locale
-            $localIP = $this->detectLocalIP();
-            if ($localIP) {
-                $baseUrl = str_replace('localhost', $localIP, $baseUrl);
-            }
-        }
-        
-        // Ajouter le port 8000 si ce n'est pas déjà présent
-        if (!str_contains($baseUrl, ':8000') && !str_contains($baseUrl, ':80') && !str_contains($baseUrl, ':443')) {
-            $baseUrl = str_replace('http://', 'http://', $baseUrl);
-            $baseUrl = str_replace('https://', 'https://', $baseUrl);
-            if (str_ends_with($baseUrl, '/')) {
-                $baseUrl = rtrim($baseUrl, '/');
-            }
-            $baseUrl .= ':8000';
-        }
-        
-        return $baseUrl . '/fr/public/content/' . $this->id . '/file';
+    private function getPublicFileUrl($locale = 'fr'){
+        // Générer un token d'accès si nécessaire
+        $token = $this->getAccessToken();
+        return url("/$locale/content/$this->id/file?token=$token");
     }
 
     /**
@@ -289,6 +263,45 @@ class Content extends Model
     public function getQrCodeUrl(): ?string
     {
         return $this->qr_code_url ? Storage::url($this->qr_code_url) : null;
+    }
+
+    /**
+
+     * Generate a secure access token for the content
+     */
+    public function generateAccessToken(): string
+    {
+        $token = bin2hex(random_bytes(32)); // 64 caractères hexadécimaux
+        $this->access_token = $token;
+        $this->save();
+        
+        return $token;
+    }
+
+    /**
+     * Get or generate access token
+     */
+    public function getAccessToken(): string
+    {
+        if (!$this->access_token) {
+            return $this->generateAccessToken();
+        }
+        
+        return $this->access_token;
+    }
+
+    /**
+     * Get public file URL (for testing)
+     */
+    public function getPublicFileUrlPublic($locale = 'fr'): string
+    {
+        // Générer un token d'accès si nécessaire
+        $token = $this->getAccessToken();
+        
+        // Utiliser l'URL de production paelo.laravel
+        $baseUrl = 'http://paelo.laravel';
+        
+        return $baseUrl . '/' . $locale . '/content/' . $this->id . '/file?token=' . $token;
     }
 
     /**

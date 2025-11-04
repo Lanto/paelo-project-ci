@@ -25,6 +25,7 @@ use App\Models\TrackRecordAnswer;
 use App\Models\Trainer;
 use App\Models\Training;
 use App\Models\TrainingGroup;
+use App\Models\TrainingSelection;
 use App\Models\User;
 use App\Models\UserTraining;
 use App\Models\UserTrainingModule;
@@ -499,11 +500,7 @@ class UserTrainingController extends Controller
         // Envoyer l'email de groupe
         dispatch(new GroupTrainingEmailJob('new_training', $users->first(), 'department'));
 
-        $message = __('app.trainings_assigned_to_department', [
-            'assigned' => $assigned_count,
-            'skipped' => $skipped_count,
-            'department' => $department->name
-        ]);
+        $message = __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -1820,11 +1817,7 @@ class UserTrainingController extends Controller
             LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 
-        $message = __('app.trainings_queued_message_info', [
-            'assigned' => $success_count,
-            'skipped' => $error_count,
-            'group' => $group->name
-        ]);
+        $message = __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -1972,11 +1965,7 @@ class UserTrainingController extends Controller
             }
         }
 
-        $message = __('app.trainings_assigned_to_employer', [
-            'assigned' => $assigned_count,
-            'skipped' => $skipped_count,
-            'employer' => $employer->name
-        ]);
+        $message = __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -2289,7 +2278,15 @@ class UserTrainingController extends Controller
                 continue;
             }
 
-            $trainings = $jobItinerary->trainings;
+            // Récupérer toutes les formations du groupe d'itinéraire directement depuis job_training_selection
+            // pour s'assurer de récupérer toutes les formations liées au groupe
+            $trainings = Training::join('job_training_selection', 'training.id', '=', 'job_training_selection.training_id')
+                ->where('job_training_selection.job_training_group_id', $job_itinerary_id)
+                ->where('training.company_id', $this->company->id)
+                ->where('training.active', 1)
+                ->where('training.disable', 0)
+                ->select('training.*')
+                ->get();
 
             foreach ($users as $user) {
                 foreach ($trainings as $training) {
@@ -2324,12 +2321,8 @@ class UserTrainingController extends Controller
             }
         }
 
-        return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.trainings_assigned_to_group', [
-            'assigned' => $assigned_count,
-            'skipped' => $skipped_count,
-            'group' => $group->name,
-            'message' => __('app.trainings_queued_message_info')
-        ]));
+        $message = __('app.trainings_queued_message_info');
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
 
     /**
@@ -2647,10 +2640,7 @@ class UserTrainingController extends Controller
             }
         }
 
-        $message = __('app.job_itinerary_assigned_successfully', ['count' => $success_count]);
-        if ($error_count > 0) {
-            $message .= ' ' . __('app.errors_occurred', ['count' => $error_count]);
-        }
+        $message = __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -2880,11 +2870,7 @@ class UserTrainingController extends Controller
 
         $filters_summary = implode(', ', $filters_text);
 
-        $message = __('app.trainings_queued_message_info', [
-            'assigned' => $assigned_count,
-            'skipped' => $skipped_count,
-            'filters' => $filters_summary
-        ]);
+        $message = __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -2972,12 +2958,15 @@ class UserTrainingController extends Controller
                 ->orderBy('lname', 'ASC')
                 ->get();
 
-            // Récupérer toutes les formations du groupe de formations via la relation
-            $trainings = $trainingGroup->trainings()
-                ->where('company_id', $this->company->id)
-                ->where('active', 1)
-                ->where('disable', 0)
-                ->orderBy('name', 'ASC')
+            // Récupérer toutes les formations du groupe sélectionné directement depuis training_selection
+            // pour s'assurer de récupérer toutes les formations liées au groupe
+            $trainings = Training::join('training_selection', 'training.id', '=', 'training_selection.training_id')
+                ->where('training_selection.training_group_id', $trainingGroup->id)
+                ->where('training.company_id', $this->company->id)
+                ->where('training.active', 1)
+                ->where('training.disable', 0)
+                ->orderBy('training.name', 'ASC')
+                ->select('training.*')
                 ->get();
 
             $data["userGroup"] = $userGroup;
@@ -3038,11 +3027,14 @@ class UserTrainingController extends Controller
             return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_users_in_group'));
         }
 
-        // Récupérer toutes les formations du groupe de formations via la relation
-        $trainings = $trainingGroup->trainings()
-            ->where('company_id', $this->company->id)
-            ->where('active', 1)
-            ->where('disable', 0)
+        // Récupérer toutes les formations du groupe sélectionné directement depuis training_selection
+        // pour s'assurer de récupérer toutes les formations liées au groupe
+        $trainings = Training::join('training_selection', 'training.id', '=', 'training_selection.training_id')
+            ->where('training_selection.training_group_id', $training_group_id)
+            ->where('training.company_id', $this->company->id)
+            ->where('training.active', 1)
+            ->where('training.disable', 0)
+            ->select('training.*')
             ->get();
 
         if ($trainings->isEmpty()) {
@@ -3170,11 +3162,8 @@ class UserTrainingController extends Controller
                 ->orderBy('name', 'ASC')
                 ->get()
                 ->map(function($trainingGroup) {
-                    // Compter le nombre de formations dans ce groupe via la relation
-                    $trainingCount = $trainingGroup->trainings()
-                        ->where('company_id', $this->company->id)
-                        ->where('active', 1)
-                        ->where('disable', 0)
+                    // Compter directement dans la table training_selection pour avoir le nombre exact
+                    $trainingCount = TrainingSelection::where('training_group_id', $trainingGroup->id)
                         ->count();
                     $trainingGroup->training_count = $trainingCount;
                     return $trainingGroup;
@@ -3237,11 +3226,13 @@ class UserTrainingController extends Controller
             return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_users_in_group'));
         }
 
-        // Récupérer toutes les formations du groupe de formations via la relation
-        $trainings = $trainingGroup->trainings()
-            ->where('company_id', $this->company->id)
-            ->where('active', 1)
-            ->where('disable', 0)
+        // Récupérer toutes les formations du groupe sélectionné directement depuis training_selection
+        // pour s'assurer de récupérer toutes les formations liées au groupe
+        $trainings = Training::join('training_selection', 'training.id', '=', 'training_selection.training_id')
+            ->where('training_selection.training_group_id', $training_group_id)
+            ->where('training.company_id', $this->company->id)
+            ->where('training.active', 1)
+            ->select('training.*')
             ->get();
 
         if ($trainings->isEmpty()) {
@@ -3297,12 +3288,7 @@ class UserTrainingController extends Controller
                 LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
             }
 
-            $message = __('app.trainings_queued_message', [
-                'assigned' => $assigned_count,
-                'skipped' => $skipped_count,
-                'user_group' => $userGroup->name,
-                'training_group' => $trainingGroup->name
-            ]);
+            $message = __('app.trainings_queued_message_info');
 
             return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
 
@@ -3325,8 +3311,15 @@ class UserTrainingController extends Controller
         $employer_id = $request->query('employer_id');
 
         $trainingGroups = \App\Models\TrainingGroup::where('company_id', $this->company->id)
-            ->withCount('trainings')
-            ->get();
+            ->orderBy('name', 'ASC')
+            ->get()
+            ->map(function($trainingGroup) {
+                // Compter directement dans la table training_selection pour avoir le nombre exact
+                $trainingCount = TrainingSelection::where('training_group_id', $trainingGroup->id)
+                    ->count();
+                $trainingGroup->training_count = $trainingCount;
+                return $trainingGroup;
+            });
 
         return view('training.user-training.select-training-group-filters', [
             'trainingGroups' => $trainingGroups,
@@ -3386,11 +3379,13 @@ class UserTrainingController extends Controller
             return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_users_match_filters'));
         }
 
-        // Récupérer les formations du groupe sélectionné
-        $trainings = $trainingGroup->trainings()
-            ->where('company_id', $this->company->id)
-            ->where('active', 1)
-            ->where('disable', 0)
+        // Récupérer les formations du groupe sélectionné directement depuis training_selection
+        // pour s'assurer de récupérer toutes les formations liées au groupe
+        $trainings = Training::join('training_selection', 'training.id', '=', 'training_selection.training_id')
+            ->where('training_selection.training_group_id', $training_group_id)
+            ->where('training.company_id', $this->company->id)
+            ->where('training.active', 1)
+            ->select('training.*')
             ->get();
 
         if ($trainings->isEmpty()) {
@@ -3499,12 +3494,7 @@ class UserTrainingController extends Controller
             LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 
-        $message = __('app.trainings_queued_message', [
-            'assigned' => $assigned_count,
-            'skipped' => $skipped_count,
-            'group_name' => $trainingGroup->name,
-            'filters' => $filters_summary
-        ]);
+        $message = __('app.trainings_queued_message_info');
 
         return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
@@ -3675,7 +3665,15 @@ class UserTrainingController extends Controller
             })
             ->get();
 
-        $trainings = $jobItinerary->trainings;
+        // Récupérer toutes les formations du groupe d'itinéraire directement depuis job_training_selection
+        // pour s'assurer de récupérer toutes les formations liées au groupe
+        $trainings = Training::join('job_training_selection', 'training.id', '=', 'job_training_selection.training_id')
+            ->where('job_training_selection.job_training_group_id', $job_itinerary_id)
+            ->where('training.company_id', $this->company->id)
+            ->where('training.active', 1)
+            ->select('training.*')
+            ->get();
+
         $success_count = 0;
         $error_count = 0;
 
@@ -3713,12 +3711,8 @@ class UserTrainingController extends Controller
             LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 
-        return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.queued_message', [
-            'assigned' => $success_count,
-            'skipped' => $error_count,
-            'group' => $userGroup->name,
-            'message' => __('app.trainings_queued_message_info')
-        ]));
+        $message = __('app.trainings_queued_message_info');
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
 
     /**
@@ -3801,7 +3795,16 @@ class UserTrainingController extends Controller
         }
 
         $users = $usersQuery->get();
-        $trainings = $jobItinerary->trainings;
+        
+        // Récupérer toutes les formations du groupe d'itinéraire directement depuis job_training_selection
+        // pour s'assurer de récupérer toutes les formations liées au groupe
+        $trainings = Training::join('job_training_selection', 'training.id', '=', 'job_training_selection.training_id')
+            ->where('job_training_selection.job_training_group_id', $job_itinerary_id)
+            ->where('training.company_id', $this->company->id)
+            ->where('training.active', 1)
+            ->select('training.*')
+            ->get();
+
         $success_count = 0;
         $error_count = 0;
 
@@ -3843,11 +3846,8 @@ class UserTrainingController extends Controller
             LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
         }
 
-        return redirect()->route('training.user-assign.groups', [$locale])->with('success', __('app.queued_message', [
-            'assigned' => $success_count,
-            'skipped' => $error_count,
-            'message' => __('app.trainings_queued_message_info')
-        ]));
+        $message = __('app.trainings_queued_message_info');
+        return redirect()->route('training.user-assign.groups', [$locale])->with('success', $message);
     }
 
     /**

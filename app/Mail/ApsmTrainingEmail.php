@@ -52,6 +52,16 @@ class ApsmTrainingEmail extends Mailable
         // Récupérer les responsables en copie selon la compagnie
         $ccAddresses = $this->getCompanyResponsibles();
 
+        \Log::info('Configuration email APSM', [
+            'user_email' => $this->user->email,
+            'training_name' => $this->training->name,
+            'company_name' => $this->user->company?->name,
+            'cc_count' => count($ccAddresses),
+            'cc_addresses' => array_map(function($addr) {
+                return $addr->address;
+            }, $ccAddresses)
+        ]);
+
         return new Envelope(
             subject: $subject,
             from: new Address('support@paelo.ca', "LMS Formation"),
@@ -202,26 +212,58 @@ class ApsmTrainingEmail extends Mailable
         $company = $this->user->company;
         
         if (!$company) {
+            \Log::warning('Aucune compagnie trouvée pour l\'utilisateur', [
+                'user_id' => $this->user->id,
+                'user_email' => $this->user->email
+            ]);
             return $ccAddresses;
         }
         
-        // Déterminer les responsables selon le nom de la compagnie
+        // Déterminer les responsables selon le nom de la compagnie (comparaison case-insensitive)
         $companyName = strtolower(trim($company->name));
         
+        \Log::info('Recherche responsables CC pour compagnie', [
+            'company_id' => $company->id,
+            'company_name_original' => $company->name,
+            'company_name_lowercase' => $companyName
+        ]);
+        
         switch ($companyName) {
-            case 'Nemaska Lithium':
+            case 'nemaska lithium':
                 $ccAddresses[] = new Address('nathalie.st-louis@nemaskalithium.com', 'Nathalie St-Louis');
                 $ccAddresses[] = new Address('alexandra.laplante@nemaskalithium.com', 'Alexandra Laplante');
+                \Log::info('Responsables Nemaska Lithium ajoutés en CC');
                 break;
                 
-            case 'Sel Windsor | Mines Seleine':
+            case 'sel windsor | mines seleine':
                 $ccAddresses[] = new Address('drenaud@windsorsalt.com', 'D. Renaud');
+                \Log::info('Responsable Sel Windsor ajouté en CC');
                 break;
                 
-            case 'Niobec':
+            case 'niobec':
                 $ccAddresses[] = new Address('michael_huet@niobec.com', 'Michael Huet');
+                \Log::info('Responsable Niobec ajouté en CC');
+                break;
+
+            case 'demo':
+                $ccAddresses[] = new Address('mario@paelo.ca', 'Mario Paelo');
+                \Log::info('Responsable DEMO ajouté en CC');
+                break;
+                
+            default:
+                \Log::info('Aucun responsable CC trouvé pour cette compagnie', [
+                    'company_name' => $company->name,
+                    'company_name_lowercase' => $companyName
+                ]);
                 break;
         }
+        
+        \Log::info('Résultat getCompanyResponsibles', [
+            'cc_count' => count($ccAddresses),
+            'cc_emails' => array_map(function($addr) {
+                return $addr->address;
+            }, $ccAddresses)
+        ]);
         
         return $ccAddresses;
     }
