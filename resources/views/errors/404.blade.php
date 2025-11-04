@@ -114,7 +114,9 @@
         <p class="error-message" id="typewriter">Page non trouvée</p>
         <p class="error-subtext">La page que vous cherchez a disparu dans le cyberespace.</p>
 
-         <button onclick="window.history.back()" class="btn btn-secondary"> ← Retour à l’accueil</button>
+        <a href="{{ route('admin.dashboard', [$locale]) }}" class="btn btn-secondary"> 
+            ← Retour à l’accueil
+        </a>
     </div>
 
     <!-- Bootstrap JS -->

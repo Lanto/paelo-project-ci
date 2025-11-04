@@ -997,6 +997,7 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
         $user->is_deleted = 1;
+        $user->status = 0;
         $user->save();
 
         // Logger avant la suppression

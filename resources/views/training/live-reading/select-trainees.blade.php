@@ -134,7 +134,6 @@
                                     {{ __('app.check_duplicates_before_reading') }}
                                 </div>
                             </div>
-                            
                             <table id="users_in_group" class="text-nowrap select-user" width="100%">
                                 <thead>
                                     <tr>

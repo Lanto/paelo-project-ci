@@ -171,7 +171,7 @@ class AnswerController extends Controller
         {
             $data["correct"] = 1;
         }
-        if (in_array($task->answer_type, [1]))
+        if ($task->answer_type == 1)
         {
             $data["feedback"] = $request->feedback;
         }

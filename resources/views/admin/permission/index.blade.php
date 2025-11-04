@@ -89,7 +89,7 @@
                                         <a href="javascript:void(0)" data-id="{{ $permission->id }}" data-name="{{ $permission->name }}" data-description="{{ $permission->description }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-permission" class="text-primary edit-permission" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                             <i class="ti ti-edit fs-5"></i>
                                         </a>
-                                        <a href="javascript:void(0)" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
+                                        <a href="javascript:void(0)" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                             <i class="ti ti-trash fs-5 text-danger"></i>
                                         </a>
                                     </td>

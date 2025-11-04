@@ -578,7 +578,6 @@ class TrainingController extends Controller
             foreach ($training->user_trainings as $user_training)
             {
                 UserTrainingController::destroy_related($user_training, false);
-                // $user_training->delete();
             }
 
             foreach ($training->assigned_trainings as $assigned_training)

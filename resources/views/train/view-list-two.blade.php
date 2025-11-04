@@ -50,6 +50,13 @@
                 </td>
             </tr>
             @endforeach
+            @if (!count($user_training->track_records))
+            <tr>
+                <td colspan="6">
+                    {{ __('app.no_results_found') }}
+                </td>
+            </tr>
+            @endif
         </tbody>
     </table>
 </div>

@@ -67,7 +67,7 @@
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label" for="creationDate">{{ __("users.Date_of_issue") }}</label>
+                                <label class="form-label" for="creationDate">{{ __("users.date_of_issue") }}</label>
                                 <input type="date" class="form-control" id="creationDate" name="creationDate" value="{{ request('creationDate') }}" />
                             </div>
                         </div>

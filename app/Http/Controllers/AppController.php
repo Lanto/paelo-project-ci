@@ -128,6 +128,12 @@ class AppController extends Controller
         {
             $date = $user_training->cert_date;
         }
+
+        if (!count($user_training->track_records) && $date)
+        {
+            $completed = true;
+        }
+
         return ['completed' => $completed, 'date' => $date, 'duration' => $duration, 'score' => $score];
     }
 
@@ -151,6 +157,7 @@ class AppController extends Controller
         {
             $completed_info = AppController::completed_info($user_training);
             $score = $completed_info['score'];
+            $duration = $completed_info['duration'];
 
             if ($score >= 80)
             {
@@ -162,7 +169,7 @@ class AppController extends Controller
                 }
                 if ($user_training->training->result == 2)
                 {
-                    $user_training->certification = $user_training->attestation + 1;
+                    $user_training->certification = $user_training->certification + 1;
                     $user_training->cert_assigner = $user_id;
                     $user_training->cert_date = $date;
                 }
@@ -203,6 +210,13 @@ class AppController extends Controller
 
         foreach ($assigned_trainings as $assigned_training)
         {
+            if (!$user_training)
+            {
+                $user_training = $assigned_training->user_training;
+                $completed_info = AppController::completed_info($user_training);
+                $score = $completed_info['score'];
+                $duration = $completed_info['duration'];
+            }
             if ($assigned_training)
             {
                 if ($user_training)
@@ -239,6 +253,14 @@ class AppController extends Controller
                 $assigned_training->completed = 1;
 
                 $assigned_training->save();
+
+                foreach ($assigned_training->activities as $activity)
+                {
+                    $activity->completed = 1;
+                    $activity->status = 'Completed';
+                    $activity->duration = $duration;
+                    $activity->save();
+                }
             }
         }
 

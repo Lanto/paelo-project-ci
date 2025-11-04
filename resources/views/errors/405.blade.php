@@ -112,7 +112,10 @@
         <h1 class="error-code">405</h1>
         <p class="error-message" id="typewriter">Méthode non autorisée</p>
         <p class="error-subtext">La méthode HTTP utilisée n’est pas supportée pour cette ressource. Veuillez vérifier votre requête.</p>
-        <button onclick="window.history.back()" class="btn btn-secondary"> ← Retour à l’accueil</button>
+
+        <a href="{{ route('admin.dashboard', [$locale]) }}" class="btn btn-light btn-lg btn-home">
+            ← Retourner à l’accueil
+        </a>
     </div>
 
     <!-- Bootstrap JS -->

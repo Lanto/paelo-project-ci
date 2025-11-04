@@ -5,7 +5,7 @@
 <div class="container py-4">
     <div class="card shadow-sm">
         <div class="card-header bg-primary text-white">
-            <h3 style="color:white" class="card-title mb-0">{{ __('app.Bulk Edit Employees') }}</h3>
+            <h3 class="card-title mb-0 text-white">{{ __('app.Bulk Edit Employees') }}</h3>
         </div>
         <div class="card-body">
             <form method="POST" action="{{ route('users.bulkEditStore', ['locale' => $locale]) }}" class="needs-validation" novalidate>

@@ -19,10 +19,10 @@
                 </div>
                 <div class="d-flex align-items-center justify-content-between gap-6">
                     @if(!in_array(auth()->user()->role_user->role->id, [4, 3]))
-                    <a href="{{ route('training-demand.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" style="white-space: nowrap; padding: 11px!important">
-                        <i class="ti ti-plus fs-4"></i>
-                        {{ __("calendar.register_participant") }}
-                    </a>
+                        <a href="{{ route('training-demand.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" style="white-space: nowrap; padding: 11px!important">
+                            <i class="ti ti-plus fs-4"></i>
+                            {{ __("calendar.register_participant") }}
+                        </a>
                     @endif
                     <button type="button" class="btn d-flex bg-warning-subtle w-100 d-block text-warning d-flex align-items-center gap-1 fs-3 py-2 px-9" style="white-space: nowrap;">
                         {{ __('calendar.reccuring_training') }} &nbsp; &nbsp;
@@ -122,15 +122,17 @@
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content">
             <div class="modal-header">
+                @if (!in_array(auth()->user()->role_user->role->id, [4, 3]))
                 <a href="#" class="btn btn-success me-2" id="register_participant">
                     <i class="ti ti-user-plus fs-4"></i>
                     {{ __("calendar.register_participant") }}
                 </a>
-                @if(!in_array(auth()->user()->role_user->role->id, [4, 3, 6]))
-                <a href="{{ route('presentiel.view', [$locale, '__presentiel_id__']) }}" class="btn btn-success ms-2" id="edit_the_training">
-                    <i class="ti ti-edit fs-4"></i>
-                    {{ __("calendar.edit_the_training") }}
-                </a>
+                    @if(!in_array(auth()->user()->role_user->role->id, [4, 3, 6]))
+                        <a href="{{ route('presentiel.view', [$locale, '__presentiel_id__']) }}" class="btn btn-success ms-2" id="edit_the_training">
+                            <i class="ti ti-edit fs-4"></i>
+                            {{ __("calendar.edit_the_training") }}
+                        </a>
+                    @endif
                 @endif
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -251,11 +253,14 @@
 
         // Calender Mouse Over
         var calendarMouseOver = function(info) {
+            const root = document.documentElement;
+            const styles = getComputedStyle(root);
+            const background = styles.getPropertyValue('--bs-body-bg').trim();
             var tooltip = document.createElement('div');
             tooltip.id = 'event-tooltip';
             tooltip.style.position = 'absolute';
             tooltip.style.zIndex = '1000';
-
+            tooltip.style.background = '#fff';
             tooltip.style.border = '1px solid #ccc';
             tooltip.style.padding = '10px';
             tooltip.style.borderRadius = '4px';
@@ -362,15 +367,22 @@
         document
             .getElementById("eventModal")
             .addEventListener("hidden.bs.modal", function(event) {
-                getModalTitleEl.value = "";
-                getModalStartDateEl.value = "";
-                getModalEndDateEl.value = "";
-                var getModalIfCheckedRadioBtnEl = document.querySelector(
-                    'input[name="event-level"]:checked'
-                );
-                if (getModalIfCheckedRadioBtnEl !== null) {
-                    getModalIfCheckedRadioBtnEl.checked = false;
-                }
+                var modalEl = document.getElementById("eventModal");
+                if (!modalEl) return;
+
+                // Reset common input/textarea/select fields inside the modal safely
+                modalEl.querySelectorAll('input[type="text"], input[type="date"], input[type="datetime-local"], input[type="time"], input[type="number"], textarea').forEach(function(el) {
+                    el.value = '';
+                });
+
+                modalEl.querySelectorAll('select').forEach(function(sel) {
+                    sel.selectedIndex = 0;
+                });
+
+                // Uncheck any checked radio buttons inside the modal
+                modalEl.querySelectorAll('input[type="radio"]:checked').forEach(function(r) {
+                    r.checked = false;
+                });
             });
     });
 </script>
