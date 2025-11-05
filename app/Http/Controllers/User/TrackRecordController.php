@@ -948,45 +948,52 @@ class TrackRecordController extends Controller
             $data['passing_grade'] = '<span class="fs-8 ' . $style_passing_grade . '">' . $passing_grade . '%</span>';
 
             // Section pour envoyer un email si la formation est réussie (seulement pour APSM-F et APSM-FI-25)
-            // Vérifier que c'est un MODULE D'EXAMEN qui est réussi à plus de 80%
-            $is_exam_module = $track_record->module->type === 'Exam';
-            
-            if ($is_exam_module && $module_exam_ok && $track_record->user_training->training && $track_record->user_training->training->prefix) {
+            // Pour les formations APSM, envoyer l'email dès que la formation est complétée
+            // Si la formation a des examens, vérifier aussi que le score >= 80%
+            // Les modules Theory et Exercise n'ont pas de score, donc on envoie l'email dès qu'ils sont complétés
+            if ($track_record->user_training->training && $track_record->user_training->training->prefix) {
                 
                 $training_prefix = $track_record->user_training->training->prefix;
                 
                 // Vérifier si le préfixe commence par "APSM-F" OU est exactement "APSM-FI-25"
                 if ($training_prefix === 'APSM-FI-25' || str_starts_with($training_prefix, 'APSM-F')) {
-                    try {
-                        // Récupérer l'utilisateur
-                        $user = $track_record->user_training->user;
-                      
-                        // Test : Envoyer l'email directement au lieu d'utiliser les queues
+                    // Vérifier si la formation a des modules d'examen
+                    $has_exam_modules = $track_record->user_training->training->modules()
+                        ->where('type', 'Exam')
+                        ->exists();
+                    
+                    // Si la formation est complétée ET (elle n'a pas d'examens OU le score >= 80%)
+                    if ($completed && (!$has_exam_modules || $score >= 80)) {
                         try {
-                            // Construire la liste des destinataires (email et email2)
-                            $recipients = array_filter([$user->email, $user->email2]);
-                            
-                            // Envoyer l'email de félicitations avec le certificat
-                            // Les destinataires sont également définis dans la méthode envelope() du mailable
-                            Mail::to($recipients)->send(new ApsmTrainingEmail(
-                                $user, 
-                                $track_record->user_training->training, 
-                                $score_module,
-                                $track_record->user_training
-                            ));
-                            
-                            // Log de l'envoi d'email réussi
-                            \Log::info('Email de réussite APSM-F envoyé directement à ' . implode(', ', $recipients) . ' - Formation: ' . $track_record->user_training->training->name);
+                            // Récupérer l'utilisateur
+                            $user = $track_record->user_training->user;
+                          
+                            // Test : Envoyer l'email directement au lieu d'utiliser les queues
+                            try {
+                                // Construire la liste des destinataires (email et email2)
+                                $recipients = array_filter([$user->email, $user->email2]);
+                                
+                                // Envoyer l'email de félicitations avec le certificat
+                                // Les destinataires sont également définis dans la méthode envelope() du mailable
+                                Mail::to($recipients)->send(new ApsmTrainingEmail(
+                                    $user, 
+                                    $track_record->user_training->training, 
+                                    $score_module,
+                                    $track_record->user_training
+                                ));
+                                
+                                // Log de l'envoi d'email réussi
+                                \Log::info('Email de réussite APSM-F envoyé directement à ' . implode(', ', $recipients) . ' - Formation: ' . $track_record->user_training->training->name);
+                                
+                            } catch (\Exception $e) {
+                                // Log de l'erreur d'envoi d'email
+                                \Log::error('Erreur lors de l\'envoi de l\'email de réussite APSM-F: ' . $e->getMessage());
+                            }
                             
                         } catch (\Exception $e) {
                             // Log de l'erreur d'envoi d'email
                             \Log::error('Erreur lors de l\'envoi de l\'email de réussite APSM-F: ' . $e->getMessage());
                         }
-                        
-                    } catch (\Exception $e) {
-                        // Log de l'erreur d'envoi d'email
-                        
-                        \Log::error('Erreur lors de l\'envoi de l\'email de réussite APSM-F: ' . $e->getMessage());
                     }
                 }
             }
