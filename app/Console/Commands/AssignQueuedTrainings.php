@@ -177,14 +177,10 @@ class AssignQueuedTrainings extends Command
                 }
 
                 // Vérification de doublon d'assignation
+                // Vérifier si l'utilisateur a déjà cette formation, peu importe les groupes
+                // Cela évite les doublons même si les groupes diffèrent
                 $alreadyAssigned = UserTraining::where('user_id', $queue->user_id)
                     ->where('training_id', $queue->training_id)
-                    ->when($queue->training_group_id, function($query) use ($queue) {
-                        return $query->where('training_group_id', $queue->training_group_id);
-                    })
-                    ->when($queue->job_training_group_id, function($query) use ($queue) {
-                        return $query->where('job_training_group_id', $queue->job_training_group_id);
-                    })
                     ->exists();
 
                 if ($alreadyAssigned) {
