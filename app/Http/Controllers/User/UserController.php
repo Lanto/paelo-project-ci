@@ -2094,27 +2094,30 @@ class UserController extends Controller
                 }
             } else {
                 // Handle role updates
-                if (array_key_exists('role_id', $validated)) {
+                // Only process role updates if role_id is provided AND has a valid non-empty value
+                // This ensures we don't modify roles when the field is left empty
+                if (isset($validated['role_id']) && 
+                    $validated['role_id'] !== null && 
+                    $validated['role_id'] !== '' && 
+                    $validated['role_id'] !== '0') {
                     Log::info('Processing role update. Role ID:', ['role_id' => $validated['role_id']]);
 
                     // Delete existing roles for these users
                     $deleted = UsersRoles::whereIn('user_id', $validated['user_ids'])->delete();
                     Log::info('Deleted existing roles:', ['count' => $deleted]);
 
-                    // Insert new roles if a role was selected
-                    if (!empty($validated['role_id'])) {
-                        $roleData = [];
-                        foreach ($validated['user_ids'] as $userId) {
-                            $roleData[] = [
-                                'user_id' => $userId,
-                                'role_id' => $validated['role_id'],
-                                'created_at' => now(),
-                                'updated_at' => now()
-                            ];
-                        }
-                        $inserted = UsersRoles::insert($roleData);
-                        Log::info('Inserted new roles:', ['count' => count($roleData)]);
+                    // Insert new roles
+                    $roleData = [];
+                    foreach ($validated['user_ids'] as $userId) {
+                        $roleData[] = [
+                            'user_id' => $userId,
+                            'role_id' => $validated['role_id'],
+                            'created_at' => now(),
+                            'updated_at' => now()
+                        ];
                     }
+                    $inserted = UsersRoles::insert($roleData);
+                    Log::info('Inserted new roles:', ['count' => count($roleData)]);
                 }
             }
             DB::commit();
