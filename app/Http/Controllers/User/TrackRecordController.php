@@ -963,7 +963,12 @@ class TrackRecordController extends Controller
                       
                         // Test : Envoyer l'email directement au lieu d'utiliser les queues
                         try {
-                            Mail::to($user->email)->send(new ApsmTrainingEmail(
+                            // Construire la liste des destinataires (email et email2)
+                            $recipients = array_filter([$user->email, $user->email2]);
+                            
+                            // Envoyer l'email de félicitations avec le certificat
+                            // Les destinataires sont également définis dans la méthode envelope() du mailable
+                            Mail::to($recipients)->send(new ApsmTrainingEmail(
                                 $user, 
                                 $track_record->user_training->training, 
                                 $score_module,
@@ -971,7 +976,7 @@ class TrackRecordController extends Controller
                             ));
                             
                             // Log de l'envoi d'email réussi
-                            \Log::info('Email de réussite APSM-F envoyé directement à ' . $user->email . ' - Formation: ' . $track_record->user_training->training->name);
+                            \Log::info('Email de réussite APSM-F envoyé directement à ' . implode(', ', $recipients) . ' - Formation: ' . $track_record->user_training->training->name);
                             
                         } catch (\Exception $e) {
                             // Log de l'erreur d'envoi d'email
