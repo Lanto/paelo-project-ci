@@ -1181,8 +1181,24 @@ return [
     "role" => 'Role',
     "lang" => 'Lang',
     "fr" => 'French',
-    "en" => 'English',    
+    "en" => 'English',   
+    
+    // Nouvelles traductions
     "attestations" => "Attestations",
     "certifications" => "Certifications",
     "time_spent" => "Time Spent",
+    
+    "supervisor_dashboard" => "Supervisor dashboard",
+    "itinerary_job_dashboard" => "Itinerary Job Dashboard",
+    "training_matrix" => "Taining Matrix",
+    "not_assigned" => "Not assigned",
+    "assigned_but_no_activity_done" => "Assigned but no activity done",
+    "assigned_and_in_progress" => "Assigned and in progress",
+    "finished" => "Finished",
+    "is_responsible_lockout" => "Person Responsible for Lockout",
+    "export_to_csv" => "Export to CSV",
+    "export_to_excel" => "Export to Excel",
+    "refresh_" => "Refresh",
+    "users_number" => "Users numbers",
+    "trainings_number" => "Trainings numbers",
 ];

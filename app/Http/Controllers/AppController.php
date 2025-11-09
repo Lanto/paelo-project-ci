@@ -59,6 +59,8 @@ class AppController extends Controller
     {
         $completed = count($user_training->track_records) ? true : false;
         $timestamp = false;
+        $tot_progress = count($user_training->track_records);
+        $cur_progress = 0;
 
         $duration = 0;
         foreach ($user_training->track_records as $track_record)
@@ -73,7 +75,11 @@ class AppController extends Controller
                 if ($track_record->trainee == 0)
                 {
                     $completed = false;
-                    break;
+                    // break;
+                }
+                else 
+                {
+                    $cur_progress++;
                 }
             }
             else
@@ -85,7 +91,11 @@ class AppController extends Controller
                 if ($track_record->answer_points == -1)
                 {
                     $completed = false;
-                    break;
+                    // break;
+                }
+                else 
+                {
+                    $cur_progress++;
                 }
             }
             if ($i == 0)
@@ -129,12 +139,28 @@ class AppController extends Controller
             $date = $user_training->cert_date;
         }
 
+        if ($tot_progress == 0)
+        {
+            if ($date)
+            {
+                $progress = 100;
+            }
+            else 
+            {
+                $progress = 0;
+            }
+        }
+        else 
+        {
+            $progress = round(($cur_progress / $tot_progress) * 100, 2);
+        }
+        
         if (!count($user_training->track_records) && $date)
         {
             $completed = true;
         }
-
-        return ['completed' => $completed, 'date' => $date, 'duration' => $duration, 'score' => $score];
+        
+        return ['completed' => $completed, 'date' => $date, 'duration' => $duration, 'score' => $score, 'progress' => $progress];
     }
 
     /**
