@@ -888,6 +888,7 @@ return [
     "employer_information" => "Employer Information",
     "other_information" => "Other Information",
     "personal_email" => "Personal Email",
+    "at_least_one_email_required" => "At least one email (company or personal) must be filled",
     "emergency_contact" => "Emergency Contact",
 
     // New translations for group assignment

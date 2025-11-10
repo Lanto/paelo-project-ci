@@ -2459,6 +2459,13 @@ class UserController extends Controller
                 'datestart' => 'nullable|date',
             ]);
 
+            // Validation personnalisée : au moins un email doit être rempli
+            if (empty($validatedData['email']) && empty($validatedData['email2'])) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['email_required' => __('app.at_least_one_email_required')]);
+            }
+
             // Check if user already exists
             $exists = User::where([
                 'fname' => $validatedData['fname'],
