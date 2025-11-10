@@ -27,8 +27,10 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
+use App\Mail\ApsmTrainingEmail;
 
 class AssignedTrainingController extends Controller
 {
@@ -70,6 +72,38 @@ class AssignedTrainingController extends Controller
 
                 foreach ($user_training->track_records as $track_record) {
                     $track_record = AppController::save_track_record($track_record);
+                }
+
+                // Envoyer une notification si c'est une formation APSM (préfixe commençant par APSM-F)
+                if ($assigned_training->training && $assigned_training->training->prefix && str_starts_with($assigned_training->training->prefix, 'APSM-F')) {
+                    try {
+                        // Récupérer l'utilisateur
+                        $user = $user_training->user;
+                        
+                        // Récupérer le score de la formation
+                        $completed_info = AppController::completed_info($user_training);
+                        $score = $completed_info['score'] ?? null;
+                        
+                        // Construire la liste des destinataires (email et email2)
+                        $recipients = array_filter([$user->email, $user->email2]);
+                        
+                        if (!empty($recipients)) {
+                            // Envoyer l'email de notification avec le certificat
+                            Mail::to($recipients)->send(new ApsmTrainingEmail(
+                                $user, 
+                                $assigned_training->training, 
+                                $score,
+                                $user_training
+                            ));
+                            
+                            // Log de l'envoi d'email réussi
+                            \Log::info('Email de notification APSM-F envoyé après attestation à ' . implode(', ', $recipients) . ' - Formation: ' . $assigned_training->training->name);
+                        }
+                        
+                    } catch (\Exception $e) {
+                        // Log de l'erreur d'envoi d'email
+                        \Log::error('Erreur lors de l\'envoi de l\'email de notification APSM-F après attestation: ' . $e->getMessage());
+                    }
                 }
             }
         } else {
