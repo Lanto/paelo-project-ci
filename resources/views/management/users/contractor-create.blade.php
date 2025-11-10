@@ -331,7 +331,7 @@
                                 <div class="form-group">
                                     <label for="datestart">{{ __('app.start_date') }} <span class="text-danger">*</span></label>
                                     <input type="date" class="form-control @error('datestart') is-invalid @enderror" 
-                                        id="datestart" name="datestart" value="{{ old('datestart') }}" required>
+                                        id="datestart" name="datestart" value="{{ old('datestart') }}">
                                     @error('datestart')
                                         <span class="invalid-feedback">{{ $message }}</span>
                                     @enderror

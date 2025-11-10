@@ -985,6 +985,7 @@ return [
     "export_trainings" => "Export trainings",
 
     // User information fields
+    "address" => "Address",
     "email" => "Email",
     "language" => "Language",
     "date_of_birth" => "Date of Birth",

@@ -968,6 +968,7 @@ return [
 
     // User information fields
     "email" => "Courriel",
+    "address" => "Adresse",
     "language" => "Langue",
     "date_of_birth" => "Date de naissance",
     "select_language" => "Sélectionner la langue",
