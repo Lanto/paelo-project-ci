@@ -7,21 +7,24 @@
     <div class="page-title mb-4">
         <div class="row align-items-center">
             <div class="col-12 col-md-6">
-                <h3>{{ __('users.create_competency_service') }}</h3>
+                <h3>{{ isset($trainingService) ? __('users.update_service') : __('users.create_competency_service') }}</h3>
             </div>
         </div>
     </div>
     <section class="section">
         <div class="card">
             <div class="card-body">
-                <form method="post" action="{{ route('competencyservice.store',['locale' => app()->getLocale()]) }}" enctype="multipart/form-data">
+                <form method="post" action="{{ isset($trainingService) ? route('competencyservice.update', ['locale' => app()->getLocale(), 'id' => $trainingService->id]) : route('competencyservice.store',['locale' => app()->getLocale()]) }}" enctype="multipart/form-data">
                     @csrf
+                    @if(isset($trainingService))
+                        @method('PUT')
+                    @endif
                     <div class="mb-3">
                         <label for="competence" class="form-label required">{{ __('users.competency') }} <span class="text-danger">*</span></label>
                         <select class="form-select @error('competence') is-invalid @enderror" name="competence" aria-describedby="competenceHelp">
                             <option value="">{{ __('other.select') }}</option>
                             @foreach($competencies as $competency)
-                            <option value="{{ $competency->id }}" {{ old('competence') == $competency->id ? 'selected' : '' }}>
+                            <option value="{{ $competency->id }}" {{ old('competence', isset($trainingService) ? $trainingService->competency_id : '') == $competency->id ? 'selected' : '' }}>
                                 {{ $competency->name }}
                             </option>
                             @endforeach
@@ -42,7 +45,7 @@
                             <select class="form-select @error('existingService') is-invalid @enderror" name="existingService" id="existingService" formnovalidate>
                                 <option value="">{{ __('other.select') }}</option>
                                 @foreach($services as $service)
-                                <option value="{{ $service->id }}" {{ old('existingService') == $service->id ? 'selected' : '' }}>
+                                <option value="{{ $service->id }}" {{ old('existingService', isset($trainingService) && $trainingService->name == $service->name ? $service->id : '') == $service->id ? 'selected' : '' }}>
                                     {{ $service->name }}
                                 </option>
                                 @endforeach
@@ -54,7 +57,7 @@
 
                         <div class="mb-3">
                             <label for="newService" class="form-label">{{ __('users.service_name') }}</label>
-                            <input type="text" class="form-control @error('newService') is-invalid @enderror" name="newService" id="newService" value="{{ old('newService') }}" placeholder="{{ __('users.service_name') }}" formnovalidate>
+                            <input type="text" class="form-control @error('newService') is-invalid @enderror" name="newService" id="newService" value="{{ old('newService', isset($trainingService) ? $trainingService->name : '') }}" placeholder="{{ __('users.service_name') }}" formnovalidate>
                             @error('newService')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
@@ -63,6 +66,15 @@
 
                     <div class="mb-3">
                         <label for="coursePlan" class="form-label">{{ __('users.coursePlan') }}</label>
+                        @if(isset($trainingService) && $trainingService->curriculum)
+                            <div class="mb-2">
+                                <small class="text-muted">{{ __('content.current_file') }}: 
+                                    <a href="{{ route('competencyservice.download', ['locale' => app()->getLocale(), 'id' => $trainingService->id]) }}" target="_blank">
+                                        {{ basename($trainingService->curriculum) }}
+                                    </a>
+                                </small>
+                            </div>
+                        @endif
                         <input type="file" class="form-control @error('coursePlan') is-invalid @enderror" name="coursePlan" id="coursePlan">
                         <div class="form-text">{{ __('users.coursePlan_help') }}</div>
                         @error('coursePlan')

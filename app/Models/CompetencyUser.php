@@ -67,10 +67,16 @@ class CompetencyUser extends Model
 
     /**
      * Get the has_certificate attribute
-     * Check if certification file exists
+     * Check if certification file exists and is present on the server
      */
     public function getHasCertificateAttribute()
     {
-        return !empty($this->certification);
+        if (empty($this->certification)) {
+            return false;
+        }
+
+        // Vérifier si le fichier existe réellement sur le serveur
+        $filePath = storage_path('app/public/' . $this->certification);
+        return file_exists($filePath);
     }
 }

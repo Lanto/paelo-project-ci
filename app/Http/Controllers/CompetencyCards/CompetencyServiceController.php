@@ -168,10 +168,12 @@ class CompetencyServiceController extends Controller
      */
     public function edit($locale, string $id)
     {
-        // Votre logique ici
-        $competencies = Competency::all();
-        $trainingService = TrainingService::findOrFail($id);
-        return view('management.competency_cards.competency_service', compact('trainingService', 'competencies'));
+        $competencies = Competency::where('company_id', $this->company->id)->get();
+        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $trainingService = TrainingService::where('id', $id)
+            ->where('company_id', $this->company->id)
+            ->firstOrFail();
+        return view('management.competency_cards.competency_service', compact('trainingService', 'competencies', 'services'));
     }
 
     /**
@@ -209,17 +211,21 @@ class CompetencyServiceController extends Controller
                     ->withErrors(['existingService' => __('users.cannot_use_both_services')]);
             }
 
-            $trainingService = TrainingService::findOrFail($id);
+            $trainingService = TrainingService::where('id', $id)
+                ->where('company_id', $this->company->id)
+                ->firstOrFail();
 
             if ($request->filled('newService')) {
                 $trainingService->name = trim($request->input('newService'));
             } else {
-                $existingService = TrainingService::findOrFail($request->input('existingService'));
+                $existingService = TrainingService::where('id', $request->input('existingService'))
+                    ->where('company_id', $this->company->id)
+                    ->firstOrFail();
                 $trainingService->name = $existingService->name;
             }
 
             $trainingService->competency_id = $request->input('competence');
-            $trainingService->company_id = auth()->user()->company_id;
+            $trainingService->company_id = $this->company->id;
 
             if ($request->hasFile('coursePlan')) {
                 $file = $request->file('coursePlan');
@@ -269,5 +275,49 @@ class CompetencyServiceController extends Controller
         $services->delete();
 
         return redirect()->route('competencyservice.list', $locale)->with('success', 'Company deleted successfully.');
+    }
+
+    /**
+     * Download the course plan file.
+     *
+     * @param string $locale
+     * @param int $id
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse|\Illuminate\Http\RedirectResponse
+     */
+    public function download($locale, $id)
+    {
+        try {
+            $service = TrainingService::where('id', $id)
+                ->where('company_id', $this->company->id)
+                ->firstOrFail();
+            
+            if (!$service->curriculum) {
+                return redirect()->back()->with('error', __('users.file_not_found'));
+            }
+
+            $path = storage_path('app/public/' . $service->curriculum);
+            
+            if (!file_exists($path)) {
+                return redirect()->back()->with('error', __('users.file_not_found'));
+            }
+
+            // Get file extension
+            $extension = pathinfo($service->curriculum, PATHINFO_EXTENSION);
+            
+            // For PDF and DOCX files, force download
+            if (in_array(strtolower($extension), ['pdf', 'docx'])) {
+                return response()->download($path, basename($service->curriculum));
+            }
+            
+            // For images, open in new tab
+            if (in_array(strtolower($extension), ['jpg', 'jpeg', 'png'])) {
+                return response()->file($path);
+            }
+
+            // Default fallback
+            return response()->download($path, basename($service->curriculum));
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', __('users.download_failed') . ': ' . $e->getMessage());
+        }
     }
 }

@@ -298,14 +298,25 @@ class CompetencyUserController extends Controller
     /**
      * Remove the specified resource from storage.
      *
+     * @param  string  $locale
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy($locale, $id)
     {
-        $competencyUser = CompetencyUser::find($id);
-        $competencyUser->delete();
-        return redirect()->route('competencyuser.index');
+        try {
+            $competencyUser = CompetencyUser::where('id', $id)
+                ->where('company_id', $this->company->id)
+                ->firstOrFail();
+            
+            $competencyUser->delete();
+            
+            return redirect()->route('competencyuser.list', $locale)
+                ->with('success', __('users.competency_user_deleted_successfully'));
+        } catch (\Exception $e) {
+            return redirect()->route('competencyuser.list', $locale)
+                ->with('error', __('users.competency_user_delete_error') . ': ' . $e->getMessage());
+        }
     }
 
     /**
