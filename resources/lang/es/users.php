@@ -72,6 +72,8 @@ return [
     'competency' => 'Competencia',
     'competency_card' => 'Tarjeta de competencia',
     'competency_card_request' => 'Hacer una solicitud de tarjeta de competencia',
+    'competency_card_deleted_successfully' => 'Tarjeta de competencia eliminada con éxito',
+    'competency_card_delete_error' => 'Error al eliminar la tarjeta de competencia',
     'competency_details' => 'Competencias detalladas',
     'competency_name' => 'Nombre de la competencia',
     'completed_trainings' => 'Formaciones completadas',

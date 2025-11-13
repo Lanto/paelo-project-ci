@@ -72,6 +72,8 @@ return [
     "competency" => "Compétence",
     "competency_card" => "Carte de compétence",
     "competency_card_request" => "Faire une demande de carte de compétence",
+    "competency_card_deleted_successfully" => "Carte de compétence supprimée avec succès",
+    "competency_card_delete_error" => "Erreur lors de la suppression de la carte de compétence",
     "competency_details" => "Compétence détaillée",
     "competency_name" => "Nom de la compétence",
     "completed_trainings" => "Formations complétées",

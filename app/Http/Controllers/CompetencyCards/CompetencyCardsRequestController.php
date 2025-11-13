@@ -190,11 +190,20 @@ class CompetencyCardsRequestController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy($locale, $id)
     {
-        //
-        $competencycards = CompetencyCard::find($id);
-        $competencycards->delete();
-        return redirect()->route('competencycardrequests.index');
+        try {
+            $competencycards = CompetencyCard::where('id', $id)
+                ->where('company_id', $this->company->id)
+                ->firstOrFail();
+            
+            $competencycards->delete();
+            
+            return redirect()->route('competencycardrequests.index', $locale)
+                ->with('success', __('users.competency_card_deleted_successfully'));
+        } catch (\Exception $e) {
+            return redirect()->route('competencycardrequests.index', $locale)
+                ->with('error', __('users.competency_card_delete_error') . ': ' . $e->getMessage());
+        }
     }
 }
