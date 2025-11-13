@@ -57,14 +57,16 @@
                     </div>
                 </a>
 
-                <a href="{{ route('etablissements.create', ['locale' => app()->getLocale()]) }}" class="text-decoration-none">
-                    <div class="menu-card">
-                        <div class="icon-wrapper" style="background: rgb(254, 227, 50);">
-                            <i class="fas fa-plus"></i>
+                @if(auth()->user()->role_user->role_id != 6)
+                    <a href="{{ route('etablissements.create', ['locale' => app()->getLocale()]) }}" class="text-decoration-none">
+                        <div class="menu-card">
+                            <div class="icon-wrapper" style="background: rgb(254, 227, 50);">
+                                <i class="fas fa-plus"></i>
+                            </div>
+                            <span class="menu-title">{{ __('etablissements.create_establishment') }}</span>
                         </div>
-                        <span class="menu-title">{{ __('etablissements.create_establishment') }}</span>
-                    </div>
-                </a>
+                    </a>
+                @endif
             </div>
         </div>
     </div>

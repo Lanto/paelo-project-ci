@@ -11,9 +11,11 @@
                     <a href="{{ route('general-documents.menu', ['locale' => app()->getLocale()]) }}" class="btn btn-info">
                         <i class="fas fa-arrow-left"></i> {{ __('app.back') }}
                     </a>
-                    <a href="{{ route('general-documents.create', ['locale' => app()->getLocale()]) }}" class="btn btn-success">
-                        <i class="fas fa-plus"></i> {{ __('general_documents.create_document') }}
-                    </a>
+                    @if(auth()->user()->role_user->role_id != 6)
+                        <a href="{{ route('general-documents.create', ['locale' => app()->getLocale()]) }}" class="btn btn-success">
+                            <i class="fas fa-plus"></i> {{ __('general_documents.create_document') }}
+                        </a>
+                    @endif
                 </div>
             </div>
         </div>
@@ -39,18 +41,22 @@
                                 <td>{{ $index + 1 }}</td>
                                 <td>{{ $document->name }}</td>
                                 <td>
-                                    <div class="btn-group">
-                                        <a href="{{ route('general-documents.edit', ['locale' => app()->getLocale(), 'id' => $document->id]) }}" class="btn btn-warning btn-sm">
-                                            <i class="fas fa-edit"></i>
-                                        </a>
-                                        <form action="{{ route('general-documents.destroy', ['locale' => app()->getLocale(), 'id' => $document->id]) }}" method="POST" style="display: inline;">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('{{ __('general_documents.confirm_delete') }}')">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </form>
-                                    </div>
+                                    @if(auth()->user()->role_user->role_id != 6)
+                                        <div class="btn-group">
+                                            <a href="{{ route('general-documents.edit', ['locale' => app()->getLocale(), 'id' => $document->id]) }}" class="btn btn-warning btn-sm">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                            <form action="{{ route('general-documents.destroy', ['locale' => app()->getLocale(), 'id' => $document->id]) }}" method="POST" style="display: inline;">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('{{ __('general_documents.confirm_delete') }}')">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
                                 </td>
                             </tr>
                         @endforeach
