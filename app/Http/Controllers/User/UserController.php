@@ -1273,9 +1273,10 @@ class UserController extends Controller
             ->where('assigned_training.user_id', $trainee_id)
             ->get();
 
-        // Get competency cards
+        // Get competency cards for the selected trainee only
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
+            ->where('user_id', $trainee_id)
             ->get();
 
         $services = TrainingService::all();
