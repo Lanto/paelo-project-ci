@@ -19,8 +19,10 @@ class CompetencyCardsRequestController extends Controller
     {
         //
         $users = User::whereHas('role_user', function($query) {
-            $query->whereIn('role_id', [1, 5]); // 4 for super_trainer, 5 for trainer
-        })->get();
+            $query->whereIn('role_id', [1, 5]); // 1 for super_trainer, 5 for trainer
+        })
+        ->where('company_id', $this->company->id)
+        ->get();
         //$competencies = competency::all();
         $competencies = CompetencyCard::all();
 
