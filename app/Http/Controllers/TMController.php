@@ -36,7 +36,12 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
-
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class TMController extends Controller
 {
@@ -239,6 +244,11 @@ class TMController extends Controller
         $data['result_legend'] = $result_legend;
         $data['result_stats'] = $result_stats;
         
+        Session::put('result_categories', $data['result_categories']);
+        Session::put('result_trainings', $data['result_trainings']);
+        Session::put('result_users', $data['result_users']);
+        Session::put('result', $data['result']);
+
         return view('admin.dashboard.supervisor', $data);
     }
 
@@ -323,12 +333,9 @@ class TMController extends Controller
      */
     public function supervisor_export_csv(Request $request)
     {
-        $this->request_data = Session::get('request_data_csv', []);
-        $assigned_trainings = $this->get_qb()->distinct('assigned_training.id')->get();
-        $ref_data = Session::get('ref_data', []);
+        $data = $this->supervisor_export_data(false);
 
         $filename = "export_dashboard_supervisor_" . date('Ymd_His') . ".csv";
-
         $handle = fopen($filename, 'w+');
         foreach ($data as $row) 
         {
@@ -344,18 +351,205 @@ class TMController extends Controller
      */
     public function supervisor_export_excel(Request $request)
     {
-        $data = [["En cours de construction"]];
+        $data = $this->supervisor_export_data(true);
+
+        $spreadSheet = new Spreadsheet();
+        $sheet = $spreadSheet->getActiveSheet();
+
+        $columns = [];
+        $i = 1;
+        while (count($columns) < 66)
+        {
+            $columns[$i] = Coordinate::stringFromColumnIndex($i);
+            $i++;
+        }
+        
+        $col = 1;
+        foreach ($data as $line)
+        {
+            $row = 1;
+            foreach ($line as $state)
+            {
+                $sheet->getColumnDimension($columns[$row])->setAutoSize(true);
+                $coordinate = $columns[$row].$col;
+                if ($row > 2)
+                {
+                    if ($state)
+                    {
+                        if (is_array($state))
+                        {
+                            $value = $state['value'] . '%';
+                            $color = $state['color'];
+                            $sheet->getStyle($coordinate)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                        }
+                        else 
+                        {
+                            $value = $state;
+                            $color = '';
+                        }
+                    }
+                    else
+                    {
+                        $value = '';
+                        $color = '';
+                    }
+                    switch ($color)
+                    {
+                        case 'bg-danger' : $color = 'FFFF0000'; break;
+                        case 'bg-warning' : $color = 'FFFFFF00'; break;
+                        case 'bg-success' : $color = 'FF28A745'; break;
+                        default : $color = 'FFF8F9FA';
+                    }
+                    $sheet->getStyle($coordinate)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB($color);
+                }
+                else 
+                {
+                    $value = $state;
+                }
+                $sheet->setCellValue($coordinate, $value);
+                $row++;
+            }
+            $col++;
+        }
+        $sheet->freezePane('E3');
+        $sheet->getStyle('A1:' . end($columns) . $col - 1)->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
+        $sheet->getStyle('1:2')->getFont()->setBold(true);
+        
+        $col_user = (!in_array($this->user->role_user->role->id, [2, 3, 5])) ? 23 : 19;
+        $sheet->getStyle('A1:' . $columns[$col_user] . $col - 1)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFFF');
+        $sheet->getStyle($columns[$col_user + 1] . '1:' . end($columns) . '2')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFCC');
 
         $filename = "export_dashboard_supervisor_" . date('Ymd_His') . ".xlsx";
 
-        $handle = fopen($filename, 'w+');
-        foreach ($data as $row) 
-        {
-            fputcsv($handle, $row);
-        }
-        fclose($handle);
+        $writer = new Xlsx($spreadSheet);
+        
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="' . $filename . '"');
+        header('Cache-Control: max-age=0');
 
-        return Response::download($filename)->deleteFileAfterSend();
+        $writer->save('php://output');
+        exit();
+    }
+
+    /**
+     * supervisor_export_data
+     */
+    protected function supervisor_export_data($is_excel=false)
+    {
+        $result_categories = Session::get('result_categories', []);
+        $result_trainings = Session::get('result_trainings', []);
+        $result_users = Session::get('result_users', []);
+        $result = Session::get('result', []);
+        $col_user = (!in_array($this->user->role_user->role->id, [2, 3, 5])) ? 23 : 19;
+        $company_work_statuses = WorkStatus::where('company_id', $this->company->id)->get();
+        $jobs_status = $company_work_statuses->count() > 0 ? $company_work_statuses : WorkStatus::where('company_id', 1)->get();
+        
+        $data = [];
+        $data['type'] = [];
+        $data['head'] = [
+            __("app.matricule_id"),
+            __("app.last_name"),
+            __("app.first_name"),
+            __("users.username"),
+            __("users.person_id"),
+            __('users.corporate_e_mail'),
+            __('users.personal_e_mail'),
+            __('app.user_status'),
+            __('users.place_of_birth'),
+            __('users.date_of_birth'),
+            __('users.start_date'),
+            __('users.stop_date'),
+            __('users.department'),
+            __('users.sub_department'),
+            __('users.employer'),
+            __('users.location_division'),
+            __('users.team'),
+            __('app.employee_category'),
+            __('app.minority'),
+            __('app.procedure_responsible'),
+            __('app.lockout_responsible'),
+            __('users.job_status'),
+            __("users.role")
+        ];
+        if ($col_user == 19)
+        {
+            unset($data['head'][5]);
+            unset($data['head'][6]);
+            unset($data['head'][8]);
+            unset($data['head'][9]);
+        }
+        for ($i = 1; $i <= $col_user; $i++) $data['type'][] = __('app.user');
+        foreach ($result_categories as $type_id => $type)
+        {
+            $category = $type['category']; 
+            $platform = $type['platform'];
+            foreach ($result_trainings[$type_id] as $training)
+            {
+                $data['type'][] = __('menus.' . $category->code) .  ($platform ? ' | ' . $platform->type : '');
+                $data['head'][] = $training->name ;
+            }
+        }
+
+        foreach ($result_users as $user_id => $line_user)
+        {
+            $assigned_trainings = $result[$user_id];
+            $data[$user_id] = [
+                $line_user->uid,
+                $line_user->lname,
+                $line_user->fname,
+                $line_user->username,
+                $line_user->person_id,
+                $line_user->email,
+                $line_user->email2,
+                $line_user->status,
+                $line_user->place_of_birth->name,
+                $line_user->dateofbirth,
+                $line_user->datestart,
+                $line_user->datestop,
+                $line_user->department->name,
+                $line_user->subdepartment->name,
+                $line_user->employer->name,
+                $line_user->location->name,
+                $line_user->team->name,
+                $line_user->employee_category->name ?? '',
+                $line_user->minority,
+                $line_user->is_procedure_resp,
+                $line_user->is_lockout_resp,
+                ($jobs_status[$line_user->job_status]->name ?? '') ? __('app.' . ($jobs_status[$line_user->job_status]->name ?? '')) : '',
+                $line_user->role_user->role->name
+            ];
+            if ($col_user == 19)
+            {
+                unset($data['head'][5]);
+                unset($data['head'][6]);
+                unset($data['head'][8]);
+                unset($data['head'][9]);
+            }
+            foreach ($result_categories as $category_id => $category)
+            {
+                foreach ($result_trainings[$category_id] as $training_id => $training)
+                {
+                    $state = $assigned_trainings[$category_id][$training_id] ?? false;
+                    if ($is_excel)
+                    {
+                        $data[$user_id][] = $state;
+                    }
+                    else 
+                    {
+                        if ($state)
+                        {
+                            $data[$user_id][] = $state['value'] . '%';
+                        }
+                        else
+                        {
+                            $data[$user_id][] = '';
+                        }
+                    }
+                }
+            }
+        }
+
+        return $data;
     }
 
     /**

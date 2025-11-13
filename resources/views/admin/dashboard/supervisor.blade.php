@@ -522,16 +522,13 @@
                         </h5>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <button type="button" class="btn btn-success ms-3" onclick="document.location.reload()" title="{{ __('app.submit') }}" data-bs-toggle="tooltip">
+                        <button type="button" class="btn btn-success ms-3" onclick="document.location.reload()" title="{{ __('calendar.list') }}" data-bs-toggle="tooltip">
                             <i class="ti ti-refresh fs-4"></i>
                             {{ __('app.refresh_') }}
                         </button>
                     </div>
                 </div>
-                @php 
-                $result_export = []; 
-                $col_user = (!in_array(auth()->user()->role_user->role->id, [2, 3, 5])) ? 23 : 19;
-                @endphp
+                @php $col_user = (!in_array(auth()->user()->role_user->role->id, [2, 3, 5])) ? 23 : 19; @endphp
                 <div class="scrool-btn">
                     <button class="btn btn-info scrool-btn-left" type="button" onclick="document.getElementById('table-wrapper').scrollLeft -= 100;">
                         <i class="ti ti-arrow-big-left-line fs-6"></i>
@@ -616,7 +613,7 @@
                                     <td>{{ $line_user->email }}</td>
                                     <td>{{ $line_user->email2 }}</td>
                                     @endif
-                                    <td class="text-center">{!! $user->status ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
+                                    <td class="text-center">{!! $line_user->status ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     <td>{{ $line_user->place_of_birth->name }}</td>
                                     <td>{{ $line_user->dateofbirth }}</td>
@@ -629,10 +626,10 @@
                                     <td>{{ $line_user->location->name }}</td>
                                     <td>{{ $line_user->team->name }}</td>
                                     <td>{{ $line_user->employee_category->name ?? '' }}</td>
-                                    <td class="text-center">{!! $user->minority ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
-                                    <td class="text-center">{!! $user->is_procedure_resp ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
-                                    <td class="text-center">{!! $user->is_lockout_resp ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
-                                    <td>{{ $jobs_status[$user->job_status] ?? '' }}</td>
+                                    <td class="text-center">{!! $line_user->minority ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
+                                    <td class="text-center">{!! $line_user->is_procedure_resp ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
+                                    <td class="text-center">{!! $line_user->is_lockout_resp ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
+                                    <td>{{ ($jobs_status[$line_user->job_status]->name ?? '') ? __('app.' . ($jobs_status[$line_user->job_status]->name ?? '')) : '' }}</td>
                                     <td>{{ $line_user->role_user->role->name }}</td>
                                     @foreach ($result_categories as $category_id => $category)
                                         @foreach ($result_trainings[$category_id] as $training_id => $training)

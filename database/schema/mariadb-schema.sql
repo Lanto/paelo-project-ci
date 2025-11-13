@@ -142,5 +142,16 @@ UPDATE `training_credit_exchange_rate` SET `email`='sbrouillete@paelo.ca' WHERE 
 --
 -- Alter Table logs
 --
-ALTER TABLE `logs` ADD `object_id` INT(11) NULL DEFAULT NULL AFTER `comment`, ADD INDEX (`object_id`);
+-- ALTER TABLE `logs` ADD `object_id` INT(11) NULL DEFAULT NULL AFTER `comment`, ADD INDEX (`object_id`);
 
+
+--
+-- Alter Table users
+--
+ALTER TABLE users ADD subjob_id INT NULL DEFAULT NULL AFTER supervisor;
+
+-- Requête SQL pour ajouter la colonne 'azure_id' et modifier 'email'
+ALTER TABLE `users`
+    -- 1. Ajoute la colonne 'azure_id' de type VARCHAR(255), qui peut être NULL, avec une contrainte UNIQUE.
+    ADD COLUMN `azure_id` VARCHAR(255) NULL DEFAULT NULL COLLATE 'utf8mb4_unicode_ci' AFTER `id`,
+    ADD UNIQUE INDEX `users_azure_id_unique` (`azure_id`) USING BTREE,

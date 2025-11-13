@@ -234,6 +234,9 @@
             </div>
         </div>
     </form>
+    <a href="{{ route('sso.redirect') }}">
+    Se connecter avec Microsoft
+</a>
 </div>
 
 <script>
