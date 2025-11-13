@@ -3,8 +3,8 @@
 return [
     "Administrator" => "Administrator",
     "company" => "Company",
-    "date_of_issue" => "Date of Issue",
-    "validity_in_years" => "Validity in years",
+    "Date_of_issue" => "Date of Issue",
+    "Validity_in_years" => "Validity in years",
     "account" => "Account",
     "account_blocked" => "Account blocked",
     "account_unblocked" => "Account unblocked",

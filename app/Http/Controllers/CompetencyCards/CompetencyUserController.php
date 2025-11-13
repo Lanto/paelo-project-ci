@@ -85,15 +85,21 @@ class CompetencyUserController extends Controller
             }
         }
 
-        // validate -> essaie plusieurs noms de colonne possibles
+        // validate -> filtre basé sur la date d'expiration calculée (date + validity)
         if ($searchValidate !== null && $searchValidate !== '') {
             $val = (int) $searchValidate;
-            if (\Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'is_validated')) {
-                $query->where('is_validated', $val);
-            } elseif (\Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'validated')) {
-                $query->where('validated', $val);
-            } elseif (\Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'validate')) {
-                $query->where('validate', $val);
+            $now = now()->format('Y-m-d');
+            
+            if ($val == 1) {
+                // Validé : date + validity est dans le futur
+                $query->whereRaw('DATE_ADD(date, INTERVAL validity YEAR) >= ?', [$now]);
+            } else {
+                // Non validé : date + validity est dans le passé ou null
+                $query->where(function($q) use ($now) {
+                    $q->whereRaw('DATE_ADD(date, INTERVAL validity YEAR) < ?', [$now])
+                      ->orWhereNull('date')
+                      ->orWhereNull('validity');
+                });
             }
         }
 

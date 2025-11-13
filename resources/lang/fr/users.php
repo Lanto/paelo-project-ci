@@ -3,7 +3,7 @@
 return [
     "Administrator" => "Administrateur",
     "COMPANY" => "Entreprise",
-    "Date_of_issue" => "Date de création",
+    "Date_of_issue" => "Date d'émission",
     "Validity_in_years" => "Validité en années",
     "account" => "Compte",
     "account_blocked" => "Compte bloqué",
