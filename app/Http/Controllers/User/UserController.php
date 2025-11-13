@@ -2790,8 +2790,26 @@ class UserController extends Controller
             $user->status = User::STATUS_PASSWORDCHANGE;
             $user->validator_id = $this->user->id;
             $user->validate_date = now()->format('Y-m-d');
+            
+            // Ensure user has a password_plain for notification
+            if (!$user->password_plain) {
+                $tempPassword = $this->generateSecurePassword();
+                $user->password = Hash::make($tempPassword);
+                $user->password_plain = $tempPassword;
+            }
+            
             $user->save();
 
+            // Send notification email to user (similar to account creation)
+            $email = $user->email ?: $user->email2;
+            if ($email) {
+                try {
+                    Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+                } catch (\Exception $e) {
+                    Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ' lors de l\'approbation: ' . $e->getMessage());
+                    // Continue even if email fails
+                }
+            }
 
             DB::commit();
             return redirect()->route('users.index_temporary', $locale)
