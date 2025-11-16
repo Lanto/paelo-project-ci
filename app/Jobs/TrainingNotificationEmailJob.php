@@ -57,7 +57,7 @@ class TrainingNotificationEmailJob implements ShouldQueue
 
             switch ($notify_on) {
                 case Notification::NOTIFY_ON_COMPLETED:
-                    $mailBuilder->send(new NotificationCompletedEmail($user, $training, $data));
+                    $mailBuilder->send(new NotificationCompletedEmail($user, $training, $userTraining->user, $data));
                     break;
                 case Notification::NOTIFY_ON_DOCUMENT_ATTACHED:
                     $data['documents'] = unserialize($userTraining->documents);

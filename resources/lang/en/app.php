@@ -1185,4 +1185,21 @@ return [
     "attestations" => "Attestations",
     "certifications" => "Certifications",
     "time_spent" => "Time Spent",
+
+    
+    
+    // Notifications
+    "notifications" => "Notifications",
+    "create_notification" => "Create notification",
+    "update_notification" => "Update notification",
+    "notify_on" => "Notify on",
+    "notify_on_completed" => "On completion",
+    "notify_on_document_attached" => "On document attached",
+    "attachments" => "Attachments",
+    "attestation" => "Attestation",
+    "attestation_answers" => "Attestation + Answers",
+    "select_at_least_one_training" => "Select at least one training",
+    "training_cannot_be_changed" => "The training cannot be changed",
+    "notification_updated_successfully" => "Notification updated successfully",
+    "notification_deleted_successfully" => "Notification deleted successfully",
 ];

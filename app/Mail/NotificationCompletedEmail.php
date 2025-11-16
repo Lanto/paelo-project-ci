@@ -4,9 +4,7 @@ namespace App\Mail;
 
 use App\Models\User;
 use App\Models\Training;
-use App\Models\UserTraining;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -19,18 +17,17 @@ class NotificationCompletedEmail extends Mailable
 
     public $user;
     public $training;
-    public $userTraining;
-    public $attachments;
+    public $userAssigned;
     public $data;
 
     /**
      * Create a new message instance.
      */
-    public function __construct(User $user, Training $training, $attachments = [], $data = null)
+    public function __construct(User $user, Training $training, User $userAssigned, $data = null)
     {
         $this->user = $user;
         $this->training = $training;
-        $this->attachments = $attachments;
+        $this->userAssigned = $userAssigned;
         $this->data = $data;
     }
 
@@ -54,8 +51,8 @@ class NotificationCompletedEmail extends Mailable
             view: 'emails.notification_completed_training',
             with: [
                 'user' => $this->user,
+                'userAssigned' => $this->userAssigned,
                 'training' => $this->training,
-                'data' => $this->data,
             ],
         );
     }
