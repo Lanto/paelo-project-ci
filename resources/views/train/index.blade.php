@@ -228,22 +228,22 @@
                                         <div>
                                             @if (!$user_training->track_record_duration_second)
                                                 @if ($user_training->is_completed)
-                                                <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-danger align-items-center gap-1 fs-3 mt-1 w-100">
+                                                <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
                                                     {{ __('app.completed') }}
                                                 </a>
                                                 @else
-                                                <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
+                                                <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-danger align-items-center gap-1 fs-3 mt-1 w-100">
                                                     <i class="ti ti-player-play fs-4"></i>
                                                     {{ __('app.start') }}
                                                 </a>
                                                 @endif
                                             @else
                                                 @if ($user_training->is_completed)
-                                                <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-danger align-items-center gap-1 fs-3 mt-1 w-100">
+                                                <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
                                                     {{ __('app.completed') }}
                                                 </a>
                                                 @else
-                                                <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
+                                                <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-danger align-items-center gap-1 fs-3 mt-1 w-100">
                                                     <i class="ti ti-player-play fs-4"></i>
                                                     {{ __('app.start') }}
                                                 </a>

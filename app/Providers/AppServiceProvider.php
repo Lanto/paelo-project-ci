@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Schema;
 use App\Exceptions\Handler;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use SocialiteProviders\Manager\SocialiteWasCalled;
-use SocialiteProviders\Microsoft\MicrosoftExtendSocialite;
+use SocialiteProviders\Azure\Provider as AzureProvider;
+use Illuminate\Support\Facades\Event;
 
 
 
@@ -175,8 +176,11 @@ class AppServiceProvider extends ServiceProvider
             );
             $view->with('menus', $list);
         });
-        $this->app['events']->listen(SocialiteWasCalled::class, function (SocialiteWasCalled $event) {
-            $event->extendSocialite('microsoft', MicrosoftExtendSocialite::class);
+       // Enregistrement de l'écouteur pour le fournisseur Microsoft
+       // Enregistrement de l'écouteur pour le fournisseur Azure
+        Event::listen(SocialiteWasCalled::class, function (SocialiteWasCalled $event) {
+            // ✅ Extension pour le driver 'azure'
+            $event->extendSocialite('azure', AzureProvider::class); 
         });
         Schema::defaultStringLength(191);
     }

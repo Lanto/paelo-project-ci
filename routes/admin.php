@@ -116,15 +116,15 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         });
     });
 
-        // TM View
-        Route::prefix('{locale}')->group(function () {
-            Route::prefix('tm')->group(function ()
-            {
-                Route::get('/', [TMController::class, 'index'])
-                    ->name('tm-view.index');
-               
-            });
+    // TM View
+    Route::prefix('{locale}')->group(function () {
+        Route::prefix('tm')->group(function ()
+        {
+            Route::get('/', [TMController::class, 'index'])
+                ->name('tm-view.index');
+            
         });
+    });
 
     // LOGS
     Route::prefix('{locale}')->group(function () {
@@ -200,4 +200,21 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         });
     });
 
+    // Dashboard Supervisor & Itinerary Job
+    Route::prefix('{locale}')->group(function () 
+    {
+        Route::prefix('dashboard')->group(function ()
+        {
+            Route::get('/supervisor', [TMController::class, 'supervisor'])
+                ->name('dashboard.supervisor');
+            Route::get('/supervisor-detail', [TMController::class, 'supervisor_detail'])
+                ->name('dashboard.supervisor-detail');
+            Route::get('/supervisor-export-csv', [TMController::class, 'supervisor_export_csv'])
+                ->name('dashboard.supervisor.export-csv');
+            Route::get('/supervisor-export-excel', [TMController::class, 'supervisor_export_excel'])
+                ->name('dashboard.supervisor.export-excel');
+            Route::get('/itinerary-job', [TMController::class, 'itinerary_job'])
+                ->name('dashboard.itinerary-job');
+        });
+    });
 });

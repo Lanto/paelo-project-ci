@@ -562,7 +562,7 @@ return [
     "remove" => "Retirer",
     "supervisor" => "Superviseur",
     "general_foreman" => "Contremaître général",
-    "training_department" => "Service de formation",
+    // "training_department" => "Service de formation",
     "search_by_name_or_family_name_or_matricule_id" => "Recherche par nom ou nom de famille ou Matricule ID",
     "field_required" => "Champ obligatoire",
     "completed_date" => "Date d'achèvement",
@@ -1203,11 +1203,26 @@ return [
     "trainee_list" => "Liste des apprentis",
     "assign_training_" => "Assigner la formation",
     "disabled_by" => "Désactivé par",
-    
+
     // Nouvelles traductions
     "attestations" => "Attestations",
-    "certifications" => "Certifications", 
+    "certifications" => "Certifications",
     "time_spent" => "Temps passé",
+
+    "supervisor_dashboard" => "Tableau de bord superviseur",
+    "itinerary_job_dashboard" => "Tableau de bord des itinéraires",
+    "training_matrix" => "Matrice de formation",
+    "not_assigned" => "Non assigné",
+    "assigned_but_no_activity_done" => "Assigné mais aucune activité effectuée",
+    "assigned_and_in_progress" => "Assigné et en cours",
+    "finished" => "Terminé",
+    "is_responsible_lockout" => "Personne responsable du cadenassage",
+    "export_to_csv" => "Exporter en CSV",
+    "export_to_excel" => "Exporter en Excel",
+    "refresh_" => "Actualiser",
+    "users_number" => "Nombre d'utilisateurs",
+    "trainings_number" => "Nombre de formations",
+
     "back" => "Retour",
     "send" => "Envoyer",
     "username" => "Nom d'utilisateur",
@@ -1222,7 +1237,8 @@ return [
     "enter_matricules_comma_separated" => "Saisir les matricules séparés par des virgules (par exemple, ABC123, DEF456)",
     "update_status" => "Mettre à jour le statut",
     "check_duplicates_before_reading" => "Veuillez vérifier qu'il n'y a pas de doublon dans la liste avant de commencer la lecture.",
-    
+    "login_as_microsoft" => "Se connecter avec Microsoft",
+
     // Notifications
     "notifications" => "Notifications",
     "create_notification" => "Créer une notification",

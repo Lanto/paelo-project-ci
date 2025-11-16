@@ -244,7 +244,7 @@ $randomBackground = session('background_image');
                             </div>
 
                             <br><br><br><br>
-                            <!--	 <div class="hstack justify-content-between py-1">
+                            <div class="hstack justify-content-between py-1">
 								<h5 class="mb-0 fw-medium text-center">
 									<span data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial">
 										<div class="p-1">
@@ -258,20 +258,21 @@ $randomBackground = session('background_image');
 										<div class="p-1">
 											<i class="ti ti-video fs-5 text-primary"></i>
 											{{ __('other.watch_video') }}
+                                            <a href="#">{{ __('auth.click_here') }}</a> 
 										</div>
-										<div class="p-1">
+										<!--<div class="p-1">
 											<i class="ti ti-qrcode fs-5 text-success"></i>
 											<a href="#" data-bs-toggle="modal" data-bs-target="#modal-dialog-my-qr-code">
 												{{ __('menus.my_qr_code') }}
 											</a>
-										</div>
+										</div>-->
 									</span>
 								</h5> 
 								<div class="hstack gap-9">
 									<i class="ti ti-book text-warning fs-13 h1 flex-shrink-0"></i>
 									<h2 class="mb-0 fw-medium fs-13 hstack align-items-start"></h2>
 								</div>
-							</div>-->
+							</div>
 
                         </div>
                     </div>
@@ -412,7 +413,7 @@ $randomBackground = session('background_image');
                         $category_pending = $categories_stats_brute[$category->id]['in_progress'] + $categories_stats_brute[$category->id]['not_started'];
                         @endphp
                         <a href="javascript:void(0)" class="text-bg-{{ $category_legend }} rounded-5 p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3">
-                            <i class="ti ti-{{ $category_icon }} fs-4" style="padding-top: 3px;"></i>&nbsp;{{ $category_value }}
+                            <i class="ti ti-{{ $category_icon }} fs-4" style="padding-top: 3px;"></i>&nbsp;{{ $category_pending }}
                         </a>
                     </div>
                     <div class="card-body pt-3 p-4">
