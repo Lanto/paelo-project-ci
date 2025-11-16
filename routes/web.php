@@ -72,6 +72,6 @@ Route::get('/en/microsoft/callback', function () { // 👈 Ajoutez le préfixe /
     // 3. Connexion et redirection
     Auth::login($user);
 
-    return redirect('/admin/home'); 
+    return redirect('/en/admin/home'); 
 });
 
