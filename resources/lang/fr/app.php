@@ -1237,4 +1237,5 @@ return [
     "enter_matricules_comma_separated" => "Saisir les matricules séparés par des virgules (par exemple, ABC123, DEF456)",
     "update_status" => "Mettre à jour le statut",
     "check_duplicates_before_reading" => "Veuillez vérifier qu'il n'y a pas de doublon dans la liste avant de commencer la lecture.",
+    "login_as_microsoft" => "Se connecter avec Microsoft",
 ];

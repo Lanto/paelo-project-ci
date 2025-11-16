@@ -17,7 +17,7 @@
                 <label class="form-label">{{ $form_field->field }} : </label>
             </div>
             <div class="col-md-4">
-                <input type="text" class="form-control" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <input type="text" class="form-control form-bordered" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
@@ -27,7 +27,7 @@
                 <label class="form-label">{{ $form_field->field }} : </label>
             </div>
             <div class="col-md-4">
-                <input type="number" class="form-control" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <input type="number" class="form-control form-bordered" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
@@ -37,7 +37,7 @@
                 <label class="form-label">{{ $form_field->content }} : </label>
             </div>
             <div class="col-md-4">
-                <select class="form-select" name="{{ $form_field->field }}" {{ $required }} {{ $disabled }}>
+                <select class="form-select form-bordered" name="{{ $form_field->field }}" {{ $required }} {{ $disabled }}>
                     <option value=""></option>
                     @foreach ($form_field->list as $value)
                         @php $selected = $answer == $value ? 'selected' : ''; @endphp;
@@ -53,7 +53,7 @@
                 <label class="form-label">{{ $form_field->field }} : </label>
             </div>
             <div class="col-md-4">
-                <input type="tel" class="form-control" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <input type="tel" class="form-control form-bordered" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
@@ -63,7 +63,7 @@
                 <label class="form-label">{{ $form_field->field }} : </label>
             </div>
             <div class="col-md-4">
-                <input type="email" class="form-control" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <input type="email" class="form-control form-bordered" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
@@ -74,7 +74,7 @@
             </div>
             <div class="col-md-4">
                 @php $checked = $answer ? 'checked' : ''; @endphp
-                <input type="checkbox" class="form-check" name="{{ $form_field->field }}" value="{{ $answer }}" $checked }} {{ $required }} {{ $disabled }}/>
+                <input type="checkbox" class="form-check form-check-bordered" name="{{ $form_field->field }}" value="{{ $answer }}" $checked }} {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
@@ -84,7 +84,7 @@
                 <label class="form-label">{{ $form_field->field }} : </label>
             </div>
             <div class="col-md-4">
-                <input type="date" class="form-control" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <input type="date" class="form-control form-bordered" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
@@ -94,7 +94,7 @@
                 <label class="form-label">{{ $form_field->field }} : </label>
             </div>
             <div class="col-md-4">
-                <input type="number" class="form-control" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <input type="number" class="form-control form-bordered" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
@@ -102,22 +102,22 @@
         <h5 class="card-title">{{ $form_field->field }}</h5>
         @break
     @case(12)
-        <span class="mb-3 badge  bg-default-subtle text-none" style="border: solid 1px #eee;padding: 20px;width: 100%;text-align: left;--bs-badge-color: #000;">
+        <span class="mb-3 badge badge-wrap bg-default-subtle text-default" style="border: solid 1px;padding: 20px;width: 100%;text-align: left;--bs-badge-color: var(--bs-card-title-color);">
             {{ $form_field->content }}
         </span>
         @break
     @case(13)
-        <span class="mb-3 badge  bg-primary-subtle text-primary" style="padding: 20px;width: 100%;text-align: left;--bs-badge-color: #000;">
+        <span class="mb-3 badge badge-wrap bg-primary-subtle text-primary" style="border: solid 1px;padding: 20px;width: 100%;text-align: left;--bs-badge-color: var(--bs-card-title-color);">
             {{ $form_field->content }}
         </span>
         @break
     @case(14)
-        <span class="mb-3 badge  bg-warning-subtle text-warning" style="padding: 20px;width: 100%;text-align: left;--bs-badge-color: #000;">
+        <span class="mb-3 badge badge-wrap bg-warning-subtle text-warning" style="border: solid 1px;padding: 20px;width: 100%;text-align: left;--bs-badge-color: var(--bs-card-title-color);">
             {{ $form_field->content }}
         </span>
         @break
     @case(15)
-        <span class="mb-3 badge  bg-danger-subtle text-danger" style="padding: 20px;width: 100%;text-align: left;--bs-badge-color: #000;">
+        <span class="mb-3 badge badge-wrap bg-danger-subtle text-danger" style="border: solid 1px;padding: 20px;width: 100%;text-align: left;--bs-badge-color: var(--bs-card-title-color);">
             {{ $form_field->content }}
         </span>
         @break
@@ -139,7 +139,7 @@
                 <label class="form-label">{{ $form_field->field }} : </label>
             </div>
             <div class="col-md-4">
-                <select class="form-select" name="{{ $form_field->field }}" {{ $required }} {{ $disabled }}>
+                <select class="form-select form-bordered" name="{{ $form_field->field }}" {{ $required }} {{ $disabled }}>
                     <option value=""></option>
                     @foreach ($assign_users as $assign_user)
                         @php $selected = $answer == $assign_user->id ? 'selected' : ''; @endphp;

@@ -675,7 +675,7 @@ return [
     "not_available" => "Not Available",
     "external_file" => "External File",
     "duplicate" => "Duplicate",
-    "show_password"=>"Show Password",
+    "show_password" => "Show Password",
     "filter" => "Filter",
     "filter_by" => "Filter By",
     "training_level" => "Training Level",
@@ -1105,7 +1105,7 @@ return [
     'create_from_existing_group' => 'Create Training group from existing group',
 
     "Presentation" => "Presentation",
-    
+
     "submit_level2" => "Submit level 2",
     "submit_level3" => "Submit level 3",
     'signature_required' => 'Signature required',
@@ -1181,13 +1181,13 @@ return [
     "role" => 'Role',
     "lang" => 'Lang',
     "fr" => 'French',
-    "en" => 'English',   
-    
+    "en" => 'English',
+
     // Nouvelles traductions
     "attestations" => "Attestations",
     "certifications" => "Certifications",
     "time_spent" => "Time Spent",
-    
+
     "supervisor_dashboard" => "Supervisor dashboard",
     "itinerary_job_dashboard" => "Itinerary Job Dashboard",
     "training_matrix" => "Taining Matrix",
@@ -1201,4 +1201,21 @@ return [
     "refresh_" => "Refresh",
     "users_number" => "Users numbers",
     "trainings_number" => "Trainings numbers",
+
+    "back" => "Back",
+    "send" => "Send",
+    "username" => "Username",
+    "users_updated_successfully" => "Users updated successfully",
+    "users_status_updated" => "Status of :count users updated successfully",
+    "no_changes_selected" => "No changes selected",
+    "error_updating_users" => "Error updating users",
+    "emails_sent" => ":count email(s) sent",
+    "bulk_edit_status" => "Bulk status update",
+    "select_status" => "Select status",
+    "matricules" => "Employee IDs",
+    "enter_matricules_comma_separated" => "Enter the employee IDs separated by commas (e.g., ABC123, DEF456)",
+    "update_status" => "Update status",
+    "check_duplicates_before_reading" => "Please make sure there are no duplicates in the list before starting the process.",
+
+    "login_as_microsoft" => "Sign in with Microsoft",
 ];

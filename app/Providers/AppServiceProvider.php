@@ -182,7 +182,6 @@ class AppServiceProvider extends ServiceProvider
             // ✅ Extension pour le driver 'azure'
             $event->extendSocialite('azure', AzureProvider::class); 
         });
-        Schema::defaultStringLength(191);+
-        
+        Schema::defaultStringLength(191);
     }
 }

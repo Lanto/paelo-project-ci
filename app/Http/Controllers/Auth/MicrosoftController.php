@@ -45,20 +45,6 @@ class MicrosoftController extends Controller
             // Chercher l'utilisateur par email
             $user = User::where('email', $microsoftUser->getEmail())->first();
 
-            if (!$user) {
-                // Créer automatiquement l'utilisateur
-                $user = User::create([
-                    'email' => $microsoftUser->getEmail(),
-                    'fname' => $microsoftUser->getName() ?? 'User',
-                    'lname' => '',
-                    'username' => $microsoftUser->getEmail(),
-                    'password' => bcrypt(Str::random(16)),
-                    'status' => 1,
-                    'is_deleted' => 0,
-                    'company_id' => 1, // adapter selon ta logique
-                ]);
-                Log::info('New user created via Microsoft SSO', ['user_id' => $user->id]);
-            }
 
             Auth::login($user, true);
             Log::info('User logged in via Microsoft SSO', ['user_id' => $user->id]);

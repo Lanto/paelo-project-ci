@@ -1083,4 +1083,5 @@ return [
     "status" => "Estado",
     "cancel" => "Cancelar",
     "check_duplicates_before_reading" => "Por favor, verifique que no hay duplicados en la lista antes de comenzar la lectura.",
+    "login_as_microsoft" => "Iniciar sesión con Microsoft",
 ];

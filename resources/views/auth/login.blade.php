@@ -234,9 +234,7 @@
             </div>
         </div>
     </form>
-    <a href="{{ route('sso.redirect') }}">
-    Se connecter avec Microsoft
-</a>
+  
 </div>
 
 <script>
@@ -302,15 +300,20 @@
 </script>
 @endif
 
-{{-- <div class="divider">
+@if (isset($showMicrosoftSSO) && $showMicrosoftSSO)
+<div class="divider">
     <div class="divider-text">{{ __('auth.or') }}</div>
 </div>
-<div class="row px-4 pb-3">
-    <div class="col-sm-6">
-        <button class="btn btn-block mb-2 btn-primary"><i data-feather="facebook"></i> Facebook</button>
-    </div>
-    <div class="col-sm-6">
-        <button class="btn btn-block mb-2 btn-secondary"><i data-feather="linkedin"></i> Linkedin</button>
-    </div>
-</div> --}}
+<div class="col-12 mt-3" style="margin-bottom: 10px;">
+    <a href="{{ route('sso.redirect', ['locale' => app()->getLocale()]) }}" 
+       class="d-flex align-items-center justify-content-center" 
+       role="button">
+        <img src="{{ url('assets/images/logos/microsoft_logo.svg') }}" 
+             alt="Microsoft Logo" 
+             style="width: 50px; height: 50px;">
+        
+        {{ __('app.login_as_microsoft') }}
+    </a>
+</div>
+@endif
 @endsection
