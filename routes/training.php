@@ -2,7 +2,6 @@
 
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\AppController;
-use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\Training\ActivityController;
 use App\Http\Controllers\Training\ActivityPresentielController;
@@ -824,21 +823,5 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
     {
         Route::get('/trainings', [TrainingStatisticController::class, 'index'])
             ->name('statistic-training.index');
-    });
-
-    Route::prefix('notifications')->group(function ()
-    {
-        Route::get('/', [NotificationController::class, 'index'])
-            ->name('notifications.index');
-        Route::get('/create', [NotificationController::class, 'create'])
-            ->name('notifications.create');
-        Route::post('/', [NotificationController::class, 'store'])
-            ->name('notifications.store');
-        Route::get('/{notification}/edit', [NotificationController::class, 'edit'])
-            ->name('notifications.edit');
-        Route::put('/{notification}', [NotificationController::class, 'update'])
-            ->name('notifications.update');
-        Route::delete('/{notification}', [NotificationController::class, 'destroy'])
-            ->name('notifications.destroy');
     });
 });

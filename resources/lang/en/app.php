@@ -1203,7 +1203,7 @@ return [
     "refresh_" => "Refresh",
     "users_number" => "Users numbers",
     "trainings_number" => "Trainings numbers",
-
+   'job_itinerary_number' => 'Job itinerary numbers',
     "back" => "Back",
     "send" => "Send",
     "username" => "Username",

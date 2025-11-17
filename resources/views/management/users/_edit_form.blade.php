@@ -134,9 +134,19 @@
                         <div class="col-lg-4">
                             <div class="form-group field-users-email2">
                                 <label class="control-label" for="users-email2">{{ __('users.personal_e_mail') }}</label>
-                                <input type="text" id="users-email2" class="form-control input-lg @error('email2') is-invalid @enderror" name="email2" maxlength="50" value="{{ old('email2', $user->email2) }}">
+                                <input 
+                                    type="text" 
+                                    id="users-email2" 
+                                    class="form-control input-lg @error('email2') is-invalid @enderror" 
+                                    name="email2" 
+                                    maxlength="50" 
+                                    value="{{ old('email2', $user->email2) }}"
+                                    @if($user->company_id == 66)
+                                        readonly
+                                    @endif
+                                >
                                 @error('email2')
-                                <div class="help-block help-block-error">{{ $message }}</div>
+                                    <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>

@@ -546,16 +546,14 @@
                                     <th class="sticky-search-button text-center fs-5">{{ __('app.user') }}</th>
                                     <th class="sticky-search-button"></th>
                                     <th class="sticky-search-button"></th>
-                                    <td colspan="{{ $col_user - 4 }}" class="text-center fs-5">
-                                        
-                                    </td>
+                                    <td colspan="{{ $col_user - 4 }}" class="text-center fs-5"></td>
                                     @php $i = 0; @endphp
                                     @foreach ($result_categories as $type_id => $type)
-                                    @php $category = $type['category']; $platform = $type['platform']; @endphp
-                                    <th colspan="{{ count($result_trainings[$type_id]) }}" class="text-center fs-5 {{ $i%2 == 0 ? 'table-success' : 'table-warning' }}">
-                                        {{ __('menus.' . $category->code) }} {{ $platform ? ' | ' . $platform->type : '' }}
-                                    </th>
-                                    @php $i++; @endphp
+                                        @php $category = $type['category']; $platform = $type['platform']; @endphp
+                                        <th colspan="{{ count($result_trainings[$type_id]) }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}">
+                                            {{ __('menus.' . $category->code) }} {{ $platform ? ' | ' . $platform->type : '' }}
+                                        </th>
+                                        @php $i++; @endphp
                                     @endforeach
                                 </tr>
                                 <tr class="table-info">
@@ -590,9 +588,9 @@
                                     @foreach ($result_categories as $type_id => $type)
                                         @php $category = $type['category']; $platform = $type['platform']; @endphp
                                         @foreach ($result_trainings[$type_id] as $training_id => $training)
-                                        <th class="text-center {{ $i%2 == 0 ? 'table-success' : 'table-warning' }}" data-bs-toggle-tooltip="{{ __('menus.' . $category->code) }}">{{ $training->name }}</th>
+                                            <th class="text-center {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}" data-bs-toggle-tooltip="{{ __('menus.' . $category->code) }}">{{ $training->name }}</th>
+                                            @php $i++; @endphp
                                         @endforeach
-                                        @php $i++; @endphp
                                     @endforeach
                                 </tr>
                             </thead>
@@ -633,15 +631,15 @@
                                     <td>{{ $line_user->role_user->role->name }}</td>
                                     @foreach ($result_categories as $category_id => $category)
                                         @foreach ($result_trainings[$category_id] as $training_id => $training)
-                                        @php $state = $assigned_trainings[$category_id][$training_id] ?? false; @endphp
-                                        @if ($state)
-                                        <td class="text-center {{ $state['color'] }}" 
-                                            data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}">
-                                            {{ $state['value'] }}%
-                                        </td>
-                                        @else
-                                        <td class="text-center bg-light"></td>
-                                        @endif
+                                            @php $state = $assigned_trainings[$category_id][$training_id] ?? false; @endphp
+                                            @if ($state)
+                                            <td class="text-center {{ $state['color'] }}" 
+                                                data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}">
+                                                {{ $state['value'] }}%
+                                            </td>
+                                            @else
+                                            <td class="text-center bg-light"></td>
+                                            @endif
                                         @endforeach
                                     @endforeach
                                 </tr>
@@ -702,7 +700,7 @@
             $("#modal-body-content-user-detail").html("{{ __('message.loading_please_wait') }}");
             var id = $(this).data("id");
             $.ajax({
-                url: '{{ route("dashboard.supervisor-detail", [$locale]) }}',
+                url: '{{ route("dashboard.user-detail", [$locale]) }}',
                 type: 'GET',
                 data: {
                     user_id: id

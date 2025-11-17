@@ -1224,7 +1224,7 @@ return [
     "refresh_" => "Actualiser",
     "users_number" => "Nombre d'utilisateurs",
     "trainings_number" => "Nombre de formations",
-
+    "job_itinerary_number" => "Nombre d'itinéraire par poste",
     "back" => "Retour",
     "send" => "Envoyer",
     "username" => "Nom d'utilisateur",

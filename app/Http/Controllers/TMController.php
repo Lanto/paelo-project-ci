@@ -19,6 +19,7 @@ use App\Models\Department;
 use App\Models\EmployeCategory;
 use App\Models\Employer;
 use App\Models\Equipement;
+use App\Models\JobTrainingGroup;
 use App\Models\Langs;
 use App\Models\Location;
 use App\Models\PlaceOfBirth;
@@ -31,6 +32,7 @@ use App\Models\Team;
 use App\Models\Trainer;
 use App\Models\TrainingService;
 use App\Models\User;
+use App\Models\Work;
 use App\Models\WorkStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
@@ -154,108 +156,23 @@ class TMController extends Controller
      */
     public function supervisor(Request $request, $locale)
     {
-        $data = $this->set_data();
+        $data = $this->set_data('supervisor');
         
         $request_data = $request->all();
         $parameters = $request_data;
         $parameters['locale'] = $locale;
 
-        $request_data = $this->set_request_data($request_data);
-
-        $data['parameters'] = $parameters;
-
-        $assigned_trainings_qb = $this->get_qb();
-        $assigned_trainings = count($request_data) ? $assigned_trainings_qb->distinct('assigned_training.id')->get() : $assigned_trainings_qb->where('assigned_training.id', 0)->get();
-
-        $users_trainings = [];
-        $categories = [];
-        $trainings = [];
-        $users = [];
-        foreach ($assigned_trainings as $assigned_training)
-        {
-            $user = $assigned_training->user;
-            $training = $assigned_training->training;
-            $category_id = $training->category->id;
-            $platform_id = $training->platform->id;
-            $type_id = $category_id . "|" . $platform_id;
-            if ($category_id)
-            {
-                $users_trainings[$user->id][$type_id][$training->id] = $assigned_training;
-                $trainings[$type_id][$training->id] = $training;
-                $categories[$type_id] = ['category' => $training->category, 'platform' => $training->platform];
-            }
-            $users[$user->id] = $user;
-        }
-        ksort($categories);
-
-        $result = [];
-        $result_legend = [
-            'not_assigned' => 0,
-            'assigned_but_no_activity_done' => 0,
-            'assigned_and_in_progress' => 0,
-            'finished' => 0,
-            'all_assigned' => 0
-        ];
-        $result_stats = [
-            'users' => [],
-            'trainings' => []
-        ];
-        foreach ($users as $user_id => $user)
-        {
-            $result_stats['users'][$user_id] = $user_id;
-            $result[$user_id] = [];
-            foreach ($users_trainings[$user_id] as $type_id => $users_training)
-            {
-                foreach ($users_training as $training_id => $assigned_training)
-                {
-                    $value = '';
-                    $color = "";
-                    $result_legend['all_assigned']++;
-                    if ($assigned_training)
-                    {
-                        $completed_info = AppController::completed_info($assigned_training->user_training);
-                        $value = $completed_info['progress'];
-                        if ($value == 0)
-                        {
-                            $color = "bg-danger";
-                            $result_legend['assigned_but_no_activity_done']++;
-                        }
-                        else if ($value != 0 && $value != 100)
-                        {
-                            $color = "bg-warning";
-                            $result_legend['assigned_and_in_progress']++;
-                        }
-                        else if ($value == 100)
-                        {
-                            $color = "bg-success";
-                            $result_legend['finished']++;
-                        }
-                    }
-                    $result[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
-                    $result_stats['trainings'][$training_id] = $training_id;
-                }
-            }
-        }
-        $result_legend['not_assigned'] = count($result_stats['users']) * count($result_stats['trainings']) - $result_legend['all_assigned'];
-        $data['result'] = $result;
-        $data['result_categories'] = $categories;
-        $data['result_trainings'] = $trainings;
-        $data['result_users'] = $users;
-        $data['result_legend'] = $result_legend;
-        $data['result_stats'] = $result_stats;
+        $data = $this->set_result('supervisor', $request_data, $data);
         
-        Session::put('result_categories', $data['result_categories']);
-        Session::put('result_trainings', $data['result_trainings']);
-        Session::put('result_users', $data['result_users']);
-        Session::put('result', $data['result']);
+        $data['parameters'] = $parameters;
 
         return view('admin.dashboard.supervisor', $data);
     }
 
     /**
-     * supervisor_detail
+     * user_detail
      */
-    public function supervisor_detail(Request $request, $locale)
+    public function user_detail(Request $request, $locale)
     {
         $data = array();
 
@@ -355,10 +272,11 @@ class TMController extends Controller
 
         $spreadSheet = new Spreadsheet();
         $sheet = $spreadSheet->getActiveSheet();
-
+        $sheet->setTitle(__("app.supervisor_dashboard"));
+        
         $columns = [];
         $i = 1;
-        while (count($columns) < 66)
+        while (count($columns) < count(reset($data)))
         {
             $columns[$i] = Coordinate::stringFromColumnIndex($i);
             $i++;
@@ -555,17 +473,415 @@ class TMController extends Controller
     /**
      * itinerary_job
      */
-    public function itinerary_job(Request $request)
+    public function itinerary_job(Request $request, $locale)
     {
-        $data = [];
+        $data = $this->set_data('itinerary_job');
+        
+        $request_data = $request->all();
+        $parameters = $request_data;
+        $parameters['locale'] = $locale;
+
+        $data = $this->set_result('itinerary_job', $request_data, $data);
+        
+        $data['parameters'] = $parameters;
 
         return view('admin.dashboard.itinerary-job', $data);
     }
 
     /**
+     * itinerary_job_export_csv
+     */
+    public function itinerary_job_export_csv(Request $request)
+    {
+        $data = $this->itinerary_job_export_data(false);
+
+        $filename = "export_dashboard_itinerary_job_" . date('Ymd_His') . ".csv";
+        $handle = fopen($filename, 'w+');
+        foreach ($data as $row) 
+        {
+            fputcsv($handle, $row);
+        }
+        fclose($handle);
+
+        return Response::download($filename)->deleteFileAfterSend();
+    }
+
+    /**
+     * itinerary_job_export_excel
+     */
+    public function itinerary_job_export_excel(Request $request)
+    {
+        $data = $this->itinerary_job_export_data(true);
+
+        $spreadSheet = new Spreadsheet();
+        $sheet = $spreadSheet->getActiveSheet();
+        $sheet->setTitle(__("app.itinerary_job_dashboard"));
+
+        $columns = [];
+        $i = 1;
+        while (count($columns) < count(reset($data)))
+        {
+            $columns[$i] = Coordinate::stringFromColumnIndex($i);
+            $i++;
+        }
+        
+        $col = 1;
+        foreach ($data as $line)
+        {
+            $row = 1;
+            foreach ($line as $state)
+            {
+                $sheet->getColumnDimension($columns[$row])->setAutoSize(true);
+                $coordinate = $columns[$row].$col;
+                if ($row > 2)
+                {
+                    if ($state)
+                    {
+                        if (is_array($state))
+                        {
+                            $value = $state['value'] . '%';
+                            $color = $state['color'];
+                            $sheet->getStyle($coordinate)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                        }
+                        else 
+                        {
+                            $value = $state;
+                            $color = '';
+                        }
+                    }
+                    else
+                    {
+                        $value = '';
+                        $color = '';
+                    }
+                    switch ($color)
+                    {
+                        case 'bg-danger' : $color = 'FFFF0000'; break;
+                        case 'bg-warning' : $color = 'FFFFFF00'; break;
+                        case 'bg-success' : $color = 'FF28A745'; break;
+                        default : $color = 'FFF8F9FA';
+                    }
+                    $sheet->getStyle($coordinate)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB($color);
+                }
+                else 
+                {
+                    $value = $state;
+                }
+                $sheet->setCellValue($coordinate, $value);
+                $row++;
+            }
+            $col++;
+        }
+        $sheet->freezePane('E3');
+        $sheet->getStyle('A1:' . end($columns) . $col - 1)->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
+        $sheet->getStyle('1:2')->getFont()->setBold(true);
+        
+        $col_user = (!in_array($this->user->role_user->role->id, [2, 3, 5])) ? 23 : 19;
+        $sheet->getStyle('A1:' . $columns[$col_user] . $col - 1)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFFF');
+        $sheet->getStyle($columns[$col_user + 1] . '1:' . end($columns) . '2')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFCC');
+
+        $filename = "export_dashboard_itinerary_job_" . date('Ymd_His') . ".xlsx";
+
+        $writer = new Xlsx($spreadSheet);
+        
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="' . $filename . '"');
+        header('Cache-Control: max-age=0');
+
+        $writer->save('php://output');
+        exit();
+    }
+
+    /**
+     * itinerary_job_export_data
+     */
+    protected function itinerary_job_export_data($is_excel=false)
+    {
+        $result_job_training_groups = Session::get('result_job_training_groups', []);
+        $result_itinerary_job = Session::get('result_itinerary_job', []);
+        $result_users = Session::get('result_users', []);
+        $col_user = (!in_array($this->user->role_user->role->id, [2, 3, 5])) ? 23 : 19;
+        $company_work_statuses = WorkStatus::where('company_id', $this->company->id)->get();
+        $jobs_status = $company_work_statuses->count() > 0 ? $company_work_statuses : WorkStatus::where('company_id', 1)->get();
+        
+        $data = [];
+        $data['grop'] = [];
+        $data['type'] = [];
+        $data['head'] = [
+            __("app.matricule_id"),
+            __("app.last_name"),
+            __("app.first_name"),
+            __("users.username"),
+            __("users.person_id"),
+            __('users.corporate_e_mail'),
+            __('users.personal_e_mail'),
+            __('app.user_status'),
+            __('users.place_of_birth'),
+            __('users.date_of_birth'),
+            __('users.start_date'),
+            __('users.stop_date'),
+            __('users.department'),
+            __('users.sub_department'),
+            __('users.employer'),
+            __('users.location_division'),
+            __('users.team'),
+            __('app.employee_category'),
+            __('app.minority'),
+            __('app.procedure_responsible'),
+            __('app.lockout_responsible'),
+            __('users.job_status'),
+            __("users.role")
+        ];
+        if ($col_user == 19)
+        {
+            unset($data['head'][5]);
+            unset($data['head'][6]);
+            unset($data['head'][8]);
+            unset($data['head'][9]);
+        }
+        for ($i = 1; $i <= $col_user; $i++) $data['grop'][] = __('app.user');
+        for ($i = 1; $i <= $col_user; $i++) $data['type'][] = __('app.user');
+        foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
+        {
+            $job_training_group_name = $job_training_group_data['name'];
+            $job_training_group_vals = $job_training_group_data['vals'];
+            foreach ($job_training_group_vals as $type_id => $categories)
+            {
+                $category_name = $categories['name'];
+                $category_vals = $categories['vals'];
+                foreach ($category_vals as $training)
+                {
+                    $data['grop'][] = $job_training_group_name;
+                    $data['type'][] = $category_name;
+                    $data['head'][] = $training->name;
+                }
+            }
+        }
+
+        foreach ($result_users as $user_id => $line_user)
+        {
+            $data[$user_id] = [
+                $line_user->uid,
+                $line_user->lname,
+                $line_user->fname,
+                $line_user->username,
+                $line_user->person_id,
+                $line_user->email,
+                $line_user->email2,
+                $line_user->status,
+                $line_user->place_of_birth->name,
+                $line_user->dateofbirth,
+                $line_user->datestart,
+                $line_user->datestop,
+                $line_user->department->name,
+                $line_user->subdepartment->name,
+                $line_user->employer->name,
+                $line_user->location->name,
+                $line_user->team->name,
+                $line_user->employee_category->name ?? '',
+                $line_user->minority,
+                $line_user->is_procedure_resp,
+                $line_user->is_lockout_resp,
+                ($jobs_status[$line_user->job_status]->name ?? '') ? __('app.' . ($jobs_status[$line_user->job_status]->name ?? '')) : '',
+                $line_user->role_user->role->name
+            ];
+            if ($col_user == 19)
+            {
+                unset($data['head'][5]);
+                unset($data['head'][6]);
+                unset($data['head'][8]);
+                unset($data['head'][9]);
+            }
+            foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
+            {
+                $job_training_group_name = $job_training_group_data['name'];
+                $job_training_group_vals = $job_training_group_data['vals'];
+                foreach ($job_training_group_vals as $type_id => $categories)
+                {
+                    $category_name = $categories['name'];
+                    $category_vals = $categories['vals'];
+                    foreach ($category_vals as $training_id => $training)
+                    {
+                        $state = $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] ?? false;
+
+                        if ($is_excel)
+                        {
+                            $data[$user_id][] = $state;
+                        }
+                        else 
+                        {
+                            if ($state)
+                            {
+                                $data[$user_id][] = $state['value'] . '%';
+                            }
+                            else
+                            {
+                                $data[$user_id][] = '';
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        
+        return $data;
+    }
+
+    /**
+     * set_result
+     */
+    protected function set_result($type, $request_data, $data)
+    {
+        $request_data = $this->set_request_data($request_data);
+
+        $assigned_trainings_qb = $this->get_qb($type);
+
+        if (count($request_data))
+        {
+            $assigned_trainings =  $assigned_trainings_qb->distinct('assigned_training.id')->get();
+        }
+        else 
+        {
+            $assigned_trainings =  $assigned_trainings_qb->where('assigned_training.id', 0)->get();
+        }
+
+        $job_training_groups_ids = [];
+        $users_trainings = [];
+        $categories = [];
+        $trainings = [];
+        $users = [];
+        foreach ($assigned_trainings as $assigned_training)
+        {
+            $user = $assigned_training->user;
+            $training = $assigned_training->training;
+            $category_id = $training->category->id;
+            $platform_id = $training->platform->id;
+            $type_id = $category_id . "|" . $platform_id;
+            if ($category_id)
+            {
+                $users_trainings[$user->id][$type_id][$training->id] = $assigned_training;
+                $trainings[$type_id][$training->id] = $training;
+                $categories[$type_id] = ['category' => $training->category, 'platform' => $training->platform];
+            }
+            if ($type == 'itinerary_job')
+            {
+                $job_training_groups_ids[$assigned_training->job_training_group_id] = $assigned_training->job_training_group_id;
+            }
+            $users[$user->id] = $user;
+        }
+        ksort($categories);
+
+        $result = [];
+        $result_itinerary_job = [];
+        $result_legend = [
+            'not_assigned' => 0,
+            'assigned_but_no_activity_done' => 0,
+            'assigned_and_in_progress' => 0,
+            'finished' => 0,
+            'all_assigned' => 0
+        ];
+        $result_stats = [
+            'users' => [],
+            'trainings' => []
+        ];
+        foreach ($users as $user_id => $user)
+        {
+            $result_stats['users'][$user_id] = $user_id;
+            $result[$user_id] = [];
+            foreach ($users_trainings[$user_id] as $type_id => $users_training)
+            {
+                foreach ($users_training as $training_id => $assigned_training)
+                {
+                    $value = '';
+                    $color = "";
+                    $result_legend['all_assigned']++;
+                    if ($assigned_training)
+                    {
+                        $completed_info = AppController::completed_info($assigned_training->user_training);
+                        $value = $completed_info['progress'];
+                        if ($value == 0)
+                        {
+                            $color = "bg-danger";
+                            $result_legend['assigned_but_no_activity_done']++;
+                        }
+                        else if ($value != 0 && $value != 100)
+                        {
+                            $color = "bg-warning";
+                            $result_legend['assigned_and_in_progress']++;
+                        }
+                        else if ($value == 100)
+                        {
+                            $color = "bg-success";
+                            $result_legend['finished']++;
+                        }
+                    }
+                    $result[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
+                    $result_itinerary_job[$user_id][$assigned_training->job_training_group_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
+                    $result_stats['trainings'][$training_id] = $training_id;
+                }
+            }
+        }
+        $result_legend['not_assigned'] = count($result_stats['users']) * count($result_stats['trainings']) - $result_legend['all_assigned'];
+
+        if ($type == 'itinerary_job')
+        {
+            $new_job_training_groups = [];
+            $job_training_groups = JobTrainingGroup::whereIn('id', $job_training_groups_ids)->get();
+            foreach ($job_training_groups as $job_training_group)
+            {
+                $job_training_group_id = $job_training_group->id;
+                $new_job_training_groups[$job_training_group_id] = [
+                    'name' => $job_training_group->name,
+                    'vals' => []
+                ];
+                $new_categories = [];
+                foreach ($job_training_group->trainings as $training)
+                {
+                    $category = $training->category;
+                    $platform = $training->platform;
+                    $category_id = $training->category->id;
+                    $platform_id = $training->platform->id;
+                    $type_id = $category_id . "|" . $platform_id;
+                    $new_categories[$type_id]['name'] = __('menus.' . $category->code) . ($platform ? ' | ' . $platform->type : '');
+                    $new_categories[$type_id]['vals'][$training->id] = $training;
+                }
+                ksort($new_categories);
+                $new_job_training_groups[$job_training_group_id]['vals'] = $new_categories;
+            }
+            $job_training_groups = $new_job_training_groups;
+            $result_stats['job_training_group'] = count($job_training_groups);
+
+            $data['result_itinerary_job'] = $result_itinerary_job;
+            $data['result_job_training_groups'] = $job_training_groups;
+
+            Session::put('result_itinerary_job', $data['result_itinerary_job']);
+            Session::put('result_job_training_groups', $data['result_job_training_groups']);
+        }
+
+        if ($type == 'supervisor')
+        {
+            $data['result'] = $result;
+            $data['result_categories'] = $categories;
+            $data['result_trainings'] = $trainings;
+
+            Session::put('result_categories', $data['result_categories']);
+            Session::put('result_trainings', $data['result_trainings']);
+            Session::put('result', $data['result']);
+        }
+
+        $data['result_users'] = $users;
+        $data['result_stats'] = $result_stats;
+        $data['result_legend'] = $result_legend;
+        
+        Session::put('result_users', $data['result_users']);
+
+        return $data;
+    }
+
+    /**
      * set_data
      */
-    protected function set_data()
+    protected function set_data($type)
     {
         $data = [];
 
@@ -604,23 +920,48 @@ class TMController extends Controller
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
         $data['equipements'] = Equipement::where('company_id', $this->company->id)->get();
 
+        if ($type == 'itinerary_job')
+        {
+            $data['job_training_groups_prefix'] = JobTrainingGroup::where('company_id', $this->company->id)->whereNotNull('prefix')->where('prefix', '!=', '')->get();
+            $data['job_training_groups'] = JobTrainingGroup::where('company_id', $this->company->id)->get();
+            $data['works'] = Work::where('company_id', $this->company->id)->get();
+        }
+
         return $data;
     }
 
     /**
      * get_qb
      */
-    public function get_qb()
+    protected function get_qb($type)
     {
         $is_training_administrator = $this->user->role_user->role_id == 8;
-
-        $assigned_trainings_qb = AssignedTraining::select('assigned_training.*');
+        
+        if ($type == 'supervisor')
+        {
+            $assigned_trainings_qb = AssignedTraining::select('assigned_training.*');
+        }
+        if ($type == 'itinerary_job')
+        {
+            $assigned_trainings_qb = AssignedTraining::select(
+                'assigned_training.*', 
+                'job_training_group.id AS job_training_group_id', 
+                'job_training_group.prefix AS job_training_group_prefix', 
+                'job_training_group.name AS job_training_group_name'
+            );
+        }
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users', 'users.id', '=', 'assigned_training.user_id');
         $assigned_trainings_qb = $assigned_trainings_qb->where('users.is_deleted', 0)->where('users.status', '!=', 0);
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'assigned_training.user_id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training', 'training.id', '=', 'assigned_training.training_id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('activities', 'activities.assigned_training_id', '=', 'assigned_training.id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training_demand', 'training_demand.id', '=', 'assigned_training.training_demand_id');
+        if ($type == 'itinerary_job')
+        {
+            $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('job_training_selection', 'job_training_selection.training_id', '=', 'assigned_training.training_id');
+            $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('job_training_group', 'job_training_group.id', '=', 'job_training_selection.job_training_group_id');
+            $assigned_trainings_qb = $assigned_trainings_qb->whereNotNull('job_training_selection.id');
+        }
         if (!$is_training_administrator)
         {
             $assigned_trainings_qb = $assigned_trainings_qb->where('assigned_training.company_id', $this->company->id);
@@ -649,6 +990,7 @@ class TMController extends Controller
         $this->set_qb('user_status', 'users.status', '=', $assigned_trainings_qb);
         $this->set_qb('section_id', 'users.section_id', '=', $assigned_trainings_qb);
         $this->set_qb('subjob_id', 'users.subjob_id', '=', $assigned_trainings_qb);
+        $this->set_qb('work_id', 'users.work_id', '=', $assigned_trainings_qb);
 
         $this->set_qb('platform_id', 'training.platform_id', '=', $assigned_trainings_qb);
         $this->set_qb('category_id', 'training.category_id', '=', $assigned_trainings_qb);
@@ -668,7 +1010,13 @@ class TMController extends Controller
         $this->set_qb('training_demand_id', 'assigned_training.training_demand_id', '=', $assigned_trainings_qb);
         $this->set_qb('comments', 'assigned_training.comments', '=', $assigned_trainings_qb);
         $this->set_qb('result', 'training.result', '=', $assigned_trainings_qb);
-        $this->set_qb('equiequipement_id', 'training.equipement_id', '=', $assigned_trainings_qb);
+        $this->set_qb('equipement_id', 'training.equipement_id', '=', $assigned_trainings_qb);
+
+        if ($type == 'itinerary_job')
+        {
+            $this->set_qb('job_training_group_prefix_id', 'job_training_selection.job_training_group_id', '=', $assigned_trainings_qb);
+            $this->set_qb('job_training_group_id', 'job_training_selection.job_training_group_id', '=', $assigned_trainings_qb);
+        }
 
         if ($this->user->role_user && $this->user->role_user->role_id == 6)
         {

@@ -995,7 +995,7 @@ return [
     "credit" => "Crédito",
     "credits" => "Créditos",
     "user_who_use_credits" => "Usuario que utilizó los créditos",
-    "credits_amount" => "Montos de créditos",
+     "credits_amount" => "Número de créditos",
     "credits_usage_history" => "Historial de uso de créditos",
     "buy_credits_by_bank_card" => "Comprar créditos con tarjeta bancaria",
     "request_quote_for_adding_credits" => "Solicitar una cotización para añadir créditos",
@@ -1063,7 +1063,7 @@ return [
     "refresh_" => "Actualizar",
     "users_number" => "Número de usuarios",
     "trainings_number" => "Número de formaciones",
-
+    "job_itinerary_number" => "Número de itinerario de trabajo",
     "back" => "Atrás",
     "send" => "Enviar",
     "username" => "Nombre de usuario",

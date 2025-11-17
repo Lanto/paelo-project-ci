@@ -34,6 +34,7 @@ require __DIR__ . '/employer_documents.php';
 require __DIR__ . '/content.php';
 
 require __DIR__ . '/unblock-account.php';
+require __DIR__ . '/microsoft.php';
 
 // Route publique pour accéder aux fichiers de contenu via QR code (avec token de sécurité)
 Route::get('{locale}/content/{content}/file', [App\Http\Controllers\ContentController::class, 'publicFileAccess'])->name('content.public.file');
@@ -44,34 +45,3 @@ Route::get('mail/preview', function(){
 
     return new AssignTrainingEmail($user, $trainings);
 });
-// Route de redirection vers AZURE (Celle-ci lance la requête)
-Route::get('/auth/redirect', function () {
-    return Socialite::driver('azure')->redirect();
-})->name('sso.redirect');
-
-
-// ⬇️ CORRECTION POUR LE CHEMIN DE RAPPEL ⬇️
-
-// Route de rappel (Callback) pour AZURE - Correspondance avec l'URL Azure Portal
-// L'URL dans votre .env était: https://tmdb.nsc-fd.com/en/microsoft/callback
-Route::get('/en/microsoft/callback', function () { // 👈 Ajoutez le préfixe /en/
-    
-    // 1. Récupérer les informations de l'utilisateur d'AZURE
-    $azureUser = Socialite::driver('azure')->user();
-
-    // 2. Trouver ou créer l'utilisateur dans votre base de données Laravel
-    $user = User::updateOrCreate(
-        ['email' => $azureUser->getEmail()],
-        [
-            'name' => $azureUser->getName(),
-            'azure_id' => $azureUser->getId(),
-            'email_verified_at' => now(),
-        ]
-    );
-
-    // 3. Connexion et redirection
-    Auth::login($user);
-
-    return redirect('/en/admin/home'); 
-});
-

@@ -543,20 +543,28 @@ class UserController extends Controller
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
         ]);
 
-        // need to check if email or email2 is not empty
         if (!$request->email && !$request->email2) {
-            $validatedData['email'] = $request->email;
-            $validatedData['email2'] = $request->email2;
+        return redirect()->back()->withErrors([
+            'email' => __('users.email_or_email2_required'),
+            'email2' => __('users.email_or_email2_required'),
+        ])->withInput();
+    }
 
-            // create form error for each field
-            $validator = $request->validate([
-                'email' => 'required|email',
-                'email2' => 'required|email',
-            ]);
+    // ✅ Vérification d’unicité des e-mails
+    $emailsToCheck = array_filter([$request->email, $request->email2]);
+    foreach ($emailsToCheck as $mail) {
+        $exists = User::where(function ($query) use ($mail) {
+            $query->where('email', $mail)->orWhere('email2', $mail);
+        })->exists();
 
-            return redirect()->back()->withErrors($validator);
+        if ($exists) {
+            return redirect()->back()
+                ->withErrors(['email' => __('users.email_already_used', ['email' => $mail])])
+                ->withInput();
         }
+    }
 
+    // ✅ Gestion de l’avatar
         if ($request->hasFile('avatar')) {
             $file_paths = $this->store_files($request->file('avatar'), 'images');
             reset($file_paths);
@@ -590,15 +598,24 @@ class UserController extends Controller
             unset($validatedData['role_id']);
 
 
-            // Créer l'utilisateur et obtenir son ID
             $user = new User($validatedData);
 
-            // Set default status if empty or active
-            // Note: empty() returns true for "0", so we need to check for null/empty string specifically
-            if (is_null($user->status) || $user->status === '' || $user->status == 1 || $user->status == '1') {
-                $user->status = 3; // Set to 3 if empty or active
+        // 🔥 Règle spéciale : company_id 66 (dev) OU 69 (prod) → status = 1
+        $companyId = $validatedData['company_id'] ?? null;
+        if ($companyId === '66' || $companyId === '69') {
+            $user->status = 1;
+        } else {
+            // Logique par défaut
+            $status = $user->status;
+            if (is_null($status) || $status === '' || $status == 1 || $status == '1') {
+                $user->status = 3;
             }
+        }
 
+        // ✅ Mot de passe en clair
+        if (!empty($validatedData['password'])) {
+            $user->password_plain = $validatedData['password'];
+        }
             // Conserver le mot de passe en texte clair
             if (!empty($validatedData['password'])) {
                 $user->password_plain = $validatedData['password'];
@@ -842,7 +859,8 @@ class UserController extends Controller
 */
 
     public function update(Request $request, $locale, $id)
-    {
+    { 
+        $user = User::findOrFail($id);
         $validatedData = $request->validate([
             'uid' => 'nullable|string|max:64',
             'fname' => 'nullable|string|max:60',
@@ -890,6 +908,34 @@ class UserController extends Controller
             'role_id' => 'nullable|exists:roles,id',
         ]);
 
+          // ✅ Au moins un email requis
+        if (!$request->email && !$request->email2) {
+            return redirect()->back()->withErrors([
+                'email' => __('users.email_or_email2_required'),
+                'email2' => __('users.email_or_email2_required'),
+            ]);
+        }
+
+        // ✅ Vérification d’unicité : ignorer l’utilisateur actuel
+        $email = $request->email;
+        $email2 = $request->email2;
+        $emailsToCheck = array_filter([$email, $email2]);
+
+        foreach ($emailsToCheck as $mail) {
+            $exists = User::where('id', '!=', $user->id) // ⚠️ exclure l'utilisateur lui-même
+                ->where(function ($query) use ($mail) {
+                    $query->where('email', $mail)
+                        ->orWhere('email2', $mail);
+                })->exists();
+
+            if ($exists) {
+                return redirect()->back()
+                    ->withErrors(['email' => __('users.email_already_used', ['email' => $mail])])
+                    ->withInput();
+            }
+        }
+
+
         $user = User::findOrFail($id);
 
         // Sauvegarder l'ancien statut avant la mise à jour
@@ -903,7 +949,8 @@ class UserController extends Controller
             }
             // Le job_status est valide
         }
-
+     
+           
         // Sauvegarde du mot de passe en clair s'il est modifié
         if (isset($validatedData['password']) && !empty($validatedData['password'])) {
             $validatedData['password_plain'] = $validatedData['password'];
@@ -918,6 +965,7 @@ class UserController extends Controller
         unset($validatedData['role_id']);
 
         // Gérer la logique des statuts actifs (1, 2, 3)
+        
         if (isset($validatedData['status'])) {
             // Si l'utilisateur avait un statut 2 ou 3 et qu'on sélectionne "actif" (1), 
             // on préserve le statut original
@@ -935,6 +983,16 @@ class UserController extends Controller
         try {
             // Update user data
             $user->update($validatedData);
+             // ✅ Règle spéciale du statut pour company_id = 66 (dev) ou 69 (prod)
+            $company_id_final = $validatedData['company_id'] ?? $user->company_id;
+            if ($company_id_final === '66' || $company_id_final === '69') {
+                $validatedData['status'] = '1';
+            } else {
+                $current_status = $validatedData['status'] ?? $user->status;
+                if (is_null($current_status) || $current_status === '' || $current_status == 1 || $current_status == '1') {
+                    $validatedData['status'] = '3';
+                }
+            }
 
             // check user has been actived
             if (isset($validatedData['status']) && $user->status != $validatedData['status'] && $validatedData['status'] == 1) {

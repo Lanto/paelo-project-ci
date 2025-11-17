@@ -12,8 +12,8 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\RouteController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\TMController; 
-
+use App\Http\Controllers\TMController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 // Simple User
@@ -207,14 +207,18 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         {
             Route::get('/supervisor', [TMController::class, 'supervisor'])
                 ->name('dashboard.supervisor');
-            Route::get('/supervisor-detail', [TMController::class, 'supervisor_detail'])
-                ->name('dashboard.supervisor-detail');
             Route::get('/supervisor-export-csv', [TMController::class, 'supervisor_export_csv'])
                 ->name('dashboard.supervisor.export-csv');
             Route::get('/supervisor-export-excel', [TMController::class, 'supervisor_export_excel'])
                 ->name('dashboard.supervisor.export-excel');
             Route::get('/itinerary-job', [TMController::class, 'itinerary_job'])
                 ->name('dashboard.itinerary-job');
+            Route::get('/itinerary-job-export-csv', [TMController::class, 'itinerary_job_export_csv'])
+                ->name('dashboard.itinerary-job.export-csv');
+            Route::get('/itinerary-job-export-excel', [TMController::class, 'itinerary_job_export_excel'])
+                ->name('dashboard.itinerary-job.export-excel');
+            Route::get('/user-detail', [TMController::class, 'user_detail'])
+                ->name('dashboard.user-detail');
         });
     });
 });

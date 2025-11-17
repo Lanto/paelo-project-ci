@@ -181,9 +181,20 @@ use Illuminate\Support\Facades\DB;
                         <div class="col-lg-4">
                             <div class="form-group field-users-email2">
                                 <label class="control-label" for="users-email2">{{ __('users.personal_e_mail') }}</label>
-                                <input type="text" id="users-email2" class="form-control input-lg @error('email2') is-invalid @enderror" name="email2" maxlength="50" value="{{ old('email2', $isEdit ? $user->email2 : '') }}">
+                                <input 
+                                    type="text" 
+                                    id="users-email2" 
+                                    class="form-control input-lg @error('email2') is-invalid @enderror" 
+                                    name="email2" 
+                                    maxlength="50" 
+                                    value="{{ old('email2', $isEdit ? $user->email2 : '') }}"
+                                    @if(isset($company_id) && $company_id == 66)
+                                        readonly
+                                        {{-- ou disabled si tu ne veux pas l’envoyer --}}
+                                    @endif
+                                >
                                 @error('email2')
-                                <div class="help-block help-block-error">{{ $message }}</div>
+                                    <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -568,4 +579,30 @@ use Illuminate\Support\Facades\DB;
             passwordInput.type = 'password';
         }
     });
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const companySelect = document.querySelector('select[name="company_id"]');
+    const email2Input = document.getElementById('users-email2');
+
+    function toggleEmail2() {
+        if (companySelect && email2Input) {
+            // Désactiver email2 si company_id est 66 ou 69
+            if (companySelect.value === '66' || companySelect.value === '69') {
+                email2Input.setAttribute('readonly', true);
+                email2Input.style.backgroundColor = '#eee';
+                email2Input.style.cursor = 'not-allowed';
+            } else {
+                email2Input.removeAttribute('readonly');
+                email2Input.style.backgroundColor = '';
+                email2Input.style.cursor = '';
+            }
+        }
+    }
+
+    if (companySelect) {
+        toggleEmail2(); // Appliquer au chargement de la page
+        companySelect.addEventListener('change', toggleEmail2); // Réagir au changement
+    }
+});
 </script>

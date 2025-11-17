@@ -1,6 +1,18 @@
 @extends('emails.base')
 
 @section('content')
+@php
+    // URLs par défaut
+    $loginUrlFr = url('/fr/login');
+    $loginUrlEn = url('/en/login');
+
+    // Si company_id = 66 ou 69 → ajouter le login_code personnalisé
+    if (isset($user->company_id) && in_array((string) $user->company_id, ['66', '69'])) {
+        $loginUrlFr = url('/fr/login?login_code=NEM2505bc');
+        $loginUrlEn = url('/en/login?login_code=NEM2505bc');
+    }
+@endphp
+
 <div class="header">
     @switch($training_type)
         @case('training_group')
@@ -28,8 +40,8 @@
     {{-- Message principal --}}
     @switch($training_type)
         @case('training_group')
-                <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">{{__("mail_training.vous_avez_ete_assigne_a_la_groupe_formation", [], 'fr')}}</p>
-                @break
+            <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">{{__("mail_training.vous_avez_ete_assigne_a_la_groupe_formation", [], 'fr')}}</p>
+            @break
         @case('job_itinerary')
             <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">{{__("mail_training.vous_avez_ete_assigne_au_parcours_de_formation", [], 'fr')}}</p>
             @break
@@ -51,7 +63,7 @@
 
         {{-- Bouton login --}}
         <div style="text-align: center; margin: 25px 0;">
-            <a href="{{ url('/fr/login') }}" style="background-color: #1976d2; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">{{__("mail_training.login", [], 'fr')}}</a>
+            <a href="{{ $loginUrlFr }}" style="background-color: #1976d2; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">{{__("mail_training.login", [], 'fr')}}</a>
         </div>
     </div>
 
@@ -79,8 +91,8 @@
     {{-- Message principal --}}
     @switch($training_type)
         @case('training_group')
-                <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">{{__("mail_training.vous_avez_ete_assigne_a_la_groupe_formation", [], 'en')}}</p>
-                @break
+            <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">{{__("mail_training.vous_avez_ete_assigne_a_la_groupe_formation", [], 'en')}}</p>
+            @break
         @case('job_itinerary')
             <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">{{__("mail_training.vous_avez_ete_assigne_au_parcours_de_formation", [], 'en')}}</p>
             @break
@@ -102,7 +114,7 @@
 
         {{-- Bouton login --}}
         <div style="text-align: center; margin: 25px 0;">
-            <a href="{{ url('/en/login') }}" style="background-color: #1976d2; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">{{__("mail_training.login", [], 'en')}}</a>
+            <a href="{{ $loginUrlEn }}" style="background-color: #1976d2; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">{{__("mail_training.login", [], 'en')}}</a>
         </div>
     </div>
 
@@ -129,4 +141,4 @@
         <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666; text-decoration: underline;">{{__("other.cliquer_ici_pour_vous_desabonner")}}</a>
     </p>
 </div>
-@endsection 
+@endsection
