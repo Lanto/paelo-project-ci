@@ -175,38 +175,40 @@
 <script type="text/javascript">
     // Dropzone.autoDiscover = false;
     $(function() {
-        $("#presentiel").change(function() {
-            if ($(this).is(":checked")) {
+        const exclusiveCheckboxes = ["#contractor_assign", "#presentiel", "#is_supervisor", "#is_meeting"];
+
+        function applyExclusiveState() {
+            let active = null;
+
+            exclusiveCheckboxes.forEach(function(id) {
+                if (active === null && $(id).is(":checked")) {
+                    active = id;
+                }
+            });
+
+            exclusiveCheckboxes.forEach(function(id) {
+                if (active && id !== active) {
+                    $(id).prop("disabled", true);
+                } else {
+                    $(id).prop("disabled", false);
+                }
+            });
+
+            if (active === "#presentiel") {
                 $("div.div_training_id").show();
-                $("#contractor_assign").prop("checked", false);
-                $("#is_supervisor").prop("checked", false);
                 $("#training_id").prop("required", true);
             } else {
                 $("div.div_training_id").hide();
                 $("#training_id").val("").trigger("change");
                 $("#training_id").prop("required", false);
             }
-        }).change();
+        }
 
-        $("#contractor_assign").change(function() {
-            if ($(this).is(":checked")) {
-                $("#presentiel").prop("checked", false);
-                $("#is_supervisor").prop("checked", false);
-                $("div.div_training_id").hide();
-                $("#training_id").val("").trigger("change");
-                $("#training_id").prop("required", false);
-            }
-        }).change();
+        exclusiveCheckboxes.forEach(function(id) {
+            $(id).change(applyExclusiveState);
+        });
 
-        $("#is_supervisor").change(function() {
-            if ($(this).is(":checked")) {
-                $("#presentiel").prop("checked", false);
-                $("#contractor_assign").prop("checked", false);
-                $("div.div_training_id").hide();
-                $("#training_id").val("").trigger("change");
-                $("#training_id").prop("required", false);
-            }
-        }).change();
+        applyExclusiveState();
 
         $("table#form-field-list tbody").sortable({
             handle: ".drag-handle",
