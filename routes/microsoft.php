@@ -70,7 +70,7 @@ Route::get('/en/microsoft/callback', function () {
                 $user->update([
                     'azure_id' => $azureId,
                     'name' => $name,
-                    'company_id' => $companyId,
+                    //'company_id' => $companyId,
                 ]);
 
                 Log::info('Azure: compte lié automatiquement', [
