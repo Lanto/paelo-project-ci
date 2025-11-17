@@ -53,6 +53,8 @@ return [
     'Text (Plain)' => 'Texto (Simples)',
     'Text (Red)' => 'Texto (Vermelho)',
     'Text (Yellow)' => 'Texto (Amarelo)',
+    'form_field_title_multimodal' => 'Indique quantas linhas o campo deve exibir (padrão 4).',
+    'Multimodal Input Field' => 'Campo de entrada multimodal',
     'Theory' => 'Teoria',
     'Theory / Exercises' => 'Teoria/Exercícios',
     'TimedSingleChoice' => 'Escolha única cronometrada',

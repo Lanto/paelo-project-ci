@@ -149,6 +149,20 @@
             </div>
         </div>
         @break
+    @case(20)
+        @php
+            $rows = intval($form_field->content ?? 4);
+            if ($rows <= 0) {
+                $rows = 4;
+            }
+        @endphp
+        <div class="row mb-3">
+            <div class="col-md-12">
+                <label class="form-label">{{ $form_field->field }} : </label>
+                <textarea class="form-control" name="{{ $form_field->field }}" rows="{{ $rows }}" {{ $required }} {{ $disabled }}>{{ $answer }}</textarea>
+            </div>
+        </div>
+        @break
     @default
         <p>{{ $form_field->field }}</p>
 @endswitch

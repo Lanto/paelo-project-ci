@@ -79,6 +79,11 @@
                                 {{ __('app.form_field_title_text_red') }}
                             </span>
                         </div>
+                        <div class="col-md-12 mb-3 div_type_text div_type_text_20">
+                            <span class="mb-3 badge  bg-info-subtle text-info" style="padding: 20px;width: 100%;text-align: left;">
+                                {{ __('app.form_field_title_multimodal') }}
+                            </span>
+                        </div>
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
                                 <input type="text" class="form-control" id="content" name="content" value="{{ old('content') ? : (isset($form_field) ? $form_field->content : '') }}" placeholder="{{ __('app.content') }}" />
@@ -126,8 +131,8 @@
     function change_type(type) {
         var div_content = $("div.div_content");
         var div_type_text = $("div.div_type_text");
-        var array_content_type = ["3", "5", "12", "13", "14", "15"];
-        var array_content_type_text = ["5", "12", "13", "14", "15"];
+        var array_content_type = ["3", "5", "12", "13", "14", "15", "20"];
+        var array_content_type_text = ["5", "12", "13", "14", "15", "20"];
         div_type_text.hide();
         if (array_content_type.includes(type)) {
             div_content.show();
