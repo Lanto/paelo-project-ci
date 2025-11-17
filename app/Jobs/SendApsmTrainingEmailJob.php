@@ -40,8 +40,12 @@ class SendApsmTrainingEmailJob implements ShouldQueue
     public function handle(): void
     {
         try {
+            // Construire la liste des destinataires (email et email2)
+            $recipients = array_filter([$this->user->email, $this->user->email2]);
+            
             // Envoyer l'email de félicitations avec le certificat
-            Mail::to($this->user->email)->send(new ApsmTrainingEmail(
+            // Les destinataires sont définis dans la méthode envelope() du mailable
+            Mail::to($recipients)->send(new ApsmTrainingEmail(
                 $this->user, 
                 $this->training, 
                 $this->score,
@@ -49,7 +53,7 @@ class SendApsmTrainingEmailJob implements ShouldQueue
             ));
             
             // Log de l'envoi d'email réussi
-            Log::info('Email de réussite APSM-F envoyé avec succès à ' . $this->user->email . ' pour la formation ' . $this->training->name);
+            Log::info('Email de réussite APSM-F envoyé avec succès à ' . implode(', ', $recipients) . ' pour la formation ' . $this->training->name);
             
         } catch (\Exception $e) {
             // Log de l'erreur d'envoi d'email

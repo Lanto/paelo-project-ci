@@ -85,15 +85,21 @@ class CompetencyUserController extends Controller
             }
         }
 
-        // validate -> essaie plusieurs noms de colonne possibles
+        // validate -> filtre basé sur la date d'expiration calculée (date + validity)
         if ($searchValidate !== null && $searchValidate !== '') {
             $val = (int) $searchValidate;
-            if (\Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'is_validated')) {
-                $query->where('is_validated', $val);
-            } elseif (\Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'validated')) {
-                $query->where('validated', $val);
-            } elseif (\Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'validate')) {
-                $query->where('validate', $val);
+            $now = now()->format('Y-m-d');
+            
+            if ($val == 1) {
+                // Validé : date + validity est dans le futur
+                $query->whereRaw('DATE_ADD(date, INTERVAL validity YEAR) >= ?', [$now]);
+            } else {
+                // Non validé : date + validity est dans le passé ou null
+                $query->where(function($q) use ($now) {
+                    $q->whereRaw('DATE_ADD(date, INTERVAL validity YEAR) < ?', [$now])
+                      ->orWhereNull('date')
+                      ->orWhereNull('validity');
+                });
             }
         }
 
@@ -292,14 +298,25 @@ class CompetencyUserController extends Controller
     /**
      * Remove the specified resource from storage.
      *
+     * @param  string  $locale
      * @param  int  $id
      * @return \Illuminate\Http\Response
      */
-    public function destroy($id)
+    public function destroy($locale, $id)
     {
-        $competencyUser = CompetencyUser::find($id);
-        $competencyUser->delete();
-        return redirect()->route('competencyuser.index');
+        try {
+            $competencyUser = CompetencyUser::where('id', $id)
+                ->where('company_id', $this->company->id)
+                ->firstOrFail();
+            
+            $competencyUser->delete();
+            
+            return redirect()->route('competencyuser.list', $locale)
+                ->with('success', __('users.competency_user_deleted_successfully'));
+        } catch (\Exception $e) {
+            return redirect()->route('competencyuser.list', $locale)
+                ->with('error', __('users.competency_user_delete_error') . ': ' . $e->getMessage());
+        }
     }
 
     /**

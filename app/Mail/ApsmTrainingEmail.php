@@ -49,13 +49,31 @@ class ApsmTrainingEmail extends Mailable
             $subject = 'PAELO - Formation réussie / Training Completed';
         }
 
+        // Construire la liste des destinataires principaux (to)
+        $toAddresses = [];
+        
+        // Ajouter l'email principal
+        if (!empty($this->user->email)) {
+            $toAddresses[] = new Address($this->user->email, $this->user->fname . ' ' . $this->user->lname);
+        }
+        
+        // Ajouter l'email secondaire (email2) s'il existe
+        if (!empty($this->user->email2)) {
+            $toAddresses[] = new Address($this->user->email2, $this->user->fname . ' ' . $this->user->lname);
+        }
+
         // Récupérer les responsables en copie selon la compagnie
         $ccAddresses = $this->getCompanyResponsibles();
 
         \Log::info('Configuration email APSM', [
             'user_email' => $this->user->email,
+            'user_email2' => $this->user->email2,
             'training_name' => $this->training->name,
             'company_name' => $this->user->company?->name,
+            'to_count' => count($toAddresses),
+            'to_addresses' => array_map(function($addr) {
+                return $addr->address;
+            }, $toAddresses),
             'cc_count' => count($ccAddresses),
             'cc_addresses' => array_map(function($addr) {
                 return $addr->address;
@@ -65,6 +83,7 @@ class ApsmTrainingEmail extends Mailable
         return new Envelope(
             subject: $subject,
             from: new Address('support@paelo.ca', "LMS Formation"),
+            to: $toAddresses,
             cc: $ccAddresses,
         );
     }

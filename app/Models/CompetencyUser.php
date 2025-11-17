@@ -50,4 +50,33 @@ class CompetencyUser extends Model
     {
         return $this->belongsTo(TrainingService::class);
     }
+
+    /**
+     * Get the is_valid attribute
+     * A competency is valid if the date + validity years is in the future
+     */
+    public function getIsValidAttribute()
+    {
+        if (!$this->date || !$this->validity) {
+            return false;
+        }
+
+        $expiryDate = \Carbon\Carbon::parse($this->date)->addYears($this->validity);
+        return $expiryDate->isFuture();
+    }
+
+    /**
+     * Get the has_certificate attribute
+     * Check if certification file exists and is present on the server
+     */
+    public function getHasCertificateAttribute()
+    {
+        if (empty($this->certification)) {
+            return false;
+        }
+
+        // Vérifier si le fichier existe réellement sur le serveur
+        $filePath = storage_path('app/public/' . $this->certification);
+        return file_exists($filePath);
+    }
 }

@@ -953,6 +953,7 @@ return [
     "employer_information" => "Informations sur l'employeur",
     "other_information" => "Autres informations",
     "personal_email" => "Courriel personnel",
+    "at_least_one_email_required" => "Au moins un courriel (entreprise ou personnel) doit être rempli",
     "emergency_contact" => "Contact en cas d'urgence",
     "emergency_phone" => "Numéro de téléphone d'urgence",
     "contractor_responsible" => "Entrepreneur responsable",
@@ -967,6 +968,7 @@ return [
 
     // User information fields
     "email" => "Courriel",
+    "address" => "Adresse",
     "language" => "Langue",
     "date_of_birth" => "Date de naissance",
     "select_language" => "Sélectionner la langue",

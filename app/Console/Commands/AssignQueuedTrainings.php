@@ -90,7 +90,7 @@ class AssignQueuedTrainings extends Command
                                     'queue_id' => $queue->id
                                 ]);
 
-                                dispatch(new \App\Jobs\GroupTrainingEmailJob('new_training', $user, $training, null));
+                                dispatch(new \App\Jobs\GroupTrainingEmailJob('new_training', $user, 'job_itinerary'));
                                 Log::info('Email de groupe d\'itinéraire dispatché', [
                                     'queue_id' => $queue->id,
                                     'user_id' => $queue->user_id
@@ -157,7 +157,7 @@ class AssignQueuedTrainings extends Command
                                     'queue_id' => $queue->id
                                 ]);
 
-                                dispatch(new \App\Jobs\TrainingEmailJob('new_training', $user, $training, null));
+                                dispatch(new \App\Jobs\GroupTrainingEmailJob('new_training', $user, 'training_group'));
                                 Log::info('Email de groupe de formation dispatché', [
                                     'queue_id' => $queue->id,
                                     'user_id' => $queue->user_id
@@ -177,14 +177,10 @@ class AssignQueuedTrainings extends Command
                 }
 
                 // Vérification de doublon d'assignation
+                // Vérifier si l'utilisateur a déjà cette formation, peu importe les groupes
+                // Cela évite les doublons même si les groupes diffèrent
                 $alreadyAssigned = UserTraining::where('user_id', $queue->user_id)
                     ->where('training_id', $queue->training_id)
-                    ->when($queue->training_group_id, function($query) use ($queue) {
-                        return $query->where('training_group_id', $queue->training_group_id);
-                    })
-                    ->when($queue->job_training_group_id, function($query) use ($queue) {
-                        return $query->where('job_training_group_id', $queue->job_training_group_id);
-                    })
                     ->exists();
 
                 if ($alreadyAssigned) {
@@ -214,12 +210,6 @@ class AssignQueuedTrainings extends Command
                     ]
                 );
 
-                if($user_training && $assigned_training){
-                  
-                    //send notification
-                    dispatch(new \App\Jobs\TrainingEmailJob('new_training', $user, $training, null));
-                }
-
                 if ($queue->reassign) {
                     $user_training->reassigned = 1;
                     $user_training->save();
@@ -227,14 +217,55 @@ class AssignQueuedTrainings extends Command
                     
 
                 // Notifications/emails
-                if ($queue->reassign) {
-                    dispatch(new \App\Jobs\TrainingEmailJob('renewal_training', $user, $training, null));
-                }
-                if ($queue->training_update) {
-                    dispatch(new \App\Jobs\TrainingEmailJob('training_update', $user, $training, null));
-                }
-                if (!$queue->job_training_group_id && !$queue->training_group_id && !$queue->reassign && !$queue->completed && $queue->date_start <= date('Y-m-d')) {
-                    dispatch(new \App\Jobs\TrainingEmailJob('', $user, $training, null));
+                // Ne pas envoyer de notifications individuelles si la formation fait partie d'un groupe ou d'un itinéraire
+                // Les notifications de groupe sont déjà envoyées lors de la création du groupe/itinéraire
+                if (!$queue->job_training_group_id && !$queue->training_group_id) {
+                    // Notifications individuelles uniquement pour les formations sans groupe
+                    if($user_training && $assigned_training){
+                        //send notification
+                        dispatch(new \App\Jobs\TrainingEmailJob('new_training', $user, $training, null));
+                    }
+
+                    if ($queue->reassign) {
+                        dispatch(new \App\Jobs\TrainingEmailJob('renewal_training', $user, $training, null));
+                    }
+                    if ($queue->training_update) {
+                        dispatch(new \App\Jobs\TrainingEmailJob('training_update', $user, $training, null));
+                    }
+                    if (!$queue->reassign && !$queue->completed && $queue->date_start <= date('Y-m-d')) {
+                        dispatch(new \App\Jobs\TrainingEmailJob('', $user, $training, null));
+                    }
+                } else {
+                    // Pour les groupes/itinéraires, vérifier si c'est la première formation assignée
+                    if ($queue->training_group_id) {
+                        $isFirstTrainingInGroup = UserTraining::where('user_id', $queue->user_id)
+                            ->where('training_group_id', $queue->training_group_id)
+                            ->count() === 1; // Exactement 1 car on vient de créer cette formation
+                        
+                        if ($isFirstTrainingInGroup) {
+                            dispatch(new \App\Jobs\GroupTrainingEmailJob('new_training', $user, 'training_group'));
+                            Log::info('Email de groupe de formation dispatché (première formation du groupe)', [
+                                'queue_id' => $queue->id,
+                                'user_id' => $queue->user_id,
+                                'training_group_id' => $queue->training_group_id
+                            ]);
+                        }
+                    }
+                    
+                    if ($queue->job_training_group_id) {
+                        $isFirstTrainingInItinerary = UserTraining::where('user_id', $queue->user_id)
+                            ->where('job_training_group_id', $queue->job_training_group_id)
+                            ->count() === 1; // Exactement 1 car on vient de créer cette formation
+                        
+                        if ($isFirstTrainingInItinerary) {
+                            dispatch(new \App\Jobs\GroupTrainingEmailJob('new_training', $user, 'job_itinerary'));
+                            Log::info('Email de groupe d\'itinéraire dispatché (première formation de l\'itinéraire)', [
+                                'queue_id' => $queue->id,
+                                'user_id' => $queue->user_id,
+                                'job_training_group_id' => $queue->job_training_group_id
+                            ]);
+                        }
+                    }
                 }
 
                 // Suppression de la file d'attente

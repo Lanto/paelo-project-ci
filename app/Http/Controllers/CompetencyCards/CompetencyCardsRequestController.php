@@ -19,8 +19,10 @@ class CompetencyCardsRequestController extends Controller
     {
         //
         $users = User::whereHas('role_user', function($query) {
-            $query->whereIn('role_id', [1, 5]); // 4 for super_trainer, 5 for trainer
-        })->get();
+            $query->whereIn('role_id', [1, 5]); // 1 for super_trainer, 5 for trainer
+        })
+        ->where('company_id', $this->company->id)
+        ->get();
         //$competencies = competency::all();
         $competencies = CompetencyCard::all();
 
@@ -183,16 +185,97 @@ class CompetencyCardsRequestController extends Controller
         // Gestion des erreurs
         return redirect()->back()->with('error', 'Une erreur est survenue : ' . $e->getMessage());
     }
-}
+    }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy($locale, $id)
     {
-        //
-        $competencycards = CompetencyCard::find($id);
-        $competencycards->delete();
-        return redirect()->route('competencycardrequests.index');
+        try {
+            $competencycards = CompetencyCard::where('id', $id)
+                ->where('company_id', $this->company->id)
+                ->firstOrFail();
+            
+            $competencycards->delete();
+            
+            return redirect()->route('competencycardrequests.index', $locale)
+                ->with('success', __('users.competency_card_deleted_successfully'));
+        } catch (\Exception $e) {
+            return redirect()->route('competencycardrequests.index', $locale)
+                ->with('error', __('users.competency_card_delete_error') . ': ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Download the curriculum file
+     *
+     * @param string $locale
+     * @param int $id
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse|\Illuminate\Http\RedirectResponse
+     */
+    public function download($locale, $id)
+    {
+        try {
+            $competencyCard = CompetencyCard::where('id', $id)
+                ->where('company_id', $this->company->id)
+                ->firstOrFail();
+            
+            if (!$competencyCard->curriculum) {
+                return redirect()->back()->with('error', __('users.file_not_found'));
+            }
+
+            $filePath = storage_path('app/public/' . $competencyCard->curriculum);
+            
+            if (!file_exists($filePath)) {
+                return redirect()->back()->with('error', __('users.file_not_found'));
+            }
+
+            return response()->download($filePath, basename($competencyCard->curriculum));
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', __('users.download_failed') . ': ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * View the curriculum file without downloading
+     *
+     * @param string $locale
+     * @param int $id
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse|\Illuminate\Http\RedirectResponse
+     */
+    public function view($locale, $id)
+    {
+        try {
+            $competencyCard = CompetencyCard::where('id', $id)
+                ->where('company_id', $this->company->id)
+                ->firstOrFail();
+            
+            if (!$competencyCard->curriculum) {
+                return redirect()->back()->with('error', __('users.file_not_found'));
+            }
+
+            $filePath = storage_path('app/public/' . $competencyCard->curriculum);
+            
+            if (!file_exists($filePath)) {
+                return redirect()->back()->with('error', __('users.file_not_found'));
+            }
+
+            // Get the file mime type
+            $mimeType = mime_content_type($filePath);
+
+            // For PDFs and images, we can display them directly in the browser
+            if (in_array($mimeType, ['application/pdf', 'image/jpeg', 'image/png', 'image/gif'])) {
+                return response()->file($filePath, [
+                    'Content-Type' => $mimeType,
+                    'Content-Disposition' => 'inline; filename="' . basename($competencyCard->curriculum) . '"'
+                ]);
+            }
+
+            // For other file types (like docx), we'll force download
+            return response()->download($filePath, basename($competencyCard->curriculum));
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', __('users.view_failed') . ': ' . $e->getMessage());
+        }
     }
 }

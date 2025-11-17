@@ -147,8 +147,17 @@
     @if($errors->any())
         <div class="alert alert-danger">
             <ul>
+                @php
+                    $emailRequiredMessage = __('app.at_least_one_email_required');
+                    $emailRequiredShown = false;
+                @endphp
                 @foreach($errors->all() as $error)
-                    <li>{{ $error }}</li>
+                    @if($error !== $emailRequiredMessage)
+                        <li>{{ $error }}</li>
+                    @elseif(!$emailRequiredShown)
+                        <li>{{ $error }}</li>
+                        @php $emailRequiredShown = true; @endphp
+                    @endif
                 @endforeach
             </ul>
         </div>
@@ -215,9 +224,9 @@
                         <div class="row mt-2">
                             <div class="col-lg-4">
                                 <div class="form-group">
-                                    <label for="email">{{ __('app.email') }} <span class="text-danger">*</span></label>
-                                    <input type="email" class="form-control @error('email') is-invalid @enderror" 
-                                        id="email" name="email" value="{{ old('email') }}" required>
+                                    <label for="email">{{ __('app.email') }}</label>
+                                    <input type="email" class="form-control @error('email') is-invalid @enderror @error('email_required') is-invalid @enderror" 
+                                        id="email" name="email" value="{{ old('email') }}">
                                     @error('email')
                                         <span class="invalid-feedback">{{ $message }}</span>
                                     @enderror
@@ -226,11 +235,12 @@
                             <div class="col-lg-4">
                                 <div class="form-group">
                                     <label for="email2">{{ __('app.personal_email') }}</label>
-                                    <input type="email" class="form-control @error('email2') is-invalid @enderror" 
+                                    <input type="email" class="form-control @error('email2') is-invalid @enderror @error('email_required') is-invalid @enderror" 
                                         id="email2" name="email2" value="{{ old('email2') }}">
                                     @error('email2')
                                         <span class="invalid-feedback">{{ $message }}</span>
                                     @enderror
+                                    <small class="form-text text-muted">{{ __('app.at_least_one_email_required') }}</small>
                                 </div>
                             </div>
                             <div class="col-lg-4">
@@ -321,7 +331,7 @@
                                 <div class="form-group">
                                     <label for="datestart">{{ __('app.start_date') }} <span class="text-danger">*</span></label>
                                     <input type="date" class="form-control @error('datestart') is-invalid @enderror" 
-                                        id="datestart" name="datestart" value="{{ old('datestart') }}" required>
+                                        id="datestart" name="datestart" value="{{ old('datestart') }}">
                                     @error('datestart')
                                         <span class="invalid-feedback">{{ $message }}</span>
                                     @enderror

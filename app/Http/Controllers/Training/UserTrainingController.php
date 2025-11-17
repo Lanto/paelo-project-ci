@@ -11,6 +11,7 @@ use App\Jobs\GroupTrainingEmailJob;
 use App\Jobs\SendEmailJob;
 use App\Jobs\TrainingEmailJob;
 use App\Mail\AssignTrainingEmail;
+use App\Mail\ApsmTrainingEmail;
 use App\Mail\FriendlyReminderMail;
 use App\Mail\ReAssignTrainingEmail;
 use App\Models\Activity;
@@ -1480,7 +1481,49 @@ class UserTrainingController extends Controller
             
             $user_training = UserTraining::find($id);
             AppController::save_training($user_training, $user_training->assigned_trainings, $this->user->id, $date);
-            
+      
+            // Envoyer une notification si c'est une formation APSM (préfixe commençant par APSM-F)
+            // Vérifier si l'attestation ou la certification a été ajoutée
+            if ($user_training->training && $user_training->training->prefix && str_starts_with($user_training->training->prefix, 'APSM-F')) {
+                // Vérifier si une attestation ou certification a été ajoutée
+                $has_attestation = $user_training->training->result == 1 && $user_training->attestation > 0 && $user_training->attest_date;
+                $has_certification = $user_training->training->result == 2 && $user_training->certification > 0 && $user_training->cert_date;
+                
+                if ($has_attestation || $has_certification) {
+                    try {
+                        // Recharger le user_training pour avoir les dernières valeurs
+                        $user_training->refresh();
+                        
+                        // Récupérer l'utilisateur
+                        $user = $user_training->user;
+                        
+                        // Récupérer le score de la formation
+                        $completed_info = AppController::completed_info($user_training);
+                        $score = $completed_info['score'] ?? null;
+                        
+                        // Construire la liste des destinataires (email et email2)
+                        $recipients = array_filter([$user->email, $user->email2]);
+                        
+                        if (!empty($recipients)) {
+                            // Envoyer l'email de notification avec le certificat
+                            Mail::to($recipients)->send(new ApsmTrainingEmail(
+                                $user, 
+                                $user_training->training, 
+                                $score,
+                                $user_training
+                            ));
+                            
+                            // Log de l'envoi d'email réussi
+                            \Log::info('Email de notification APSM-F envoyé après attestation/certification à ' . implode(', ', $recipients) . ' - Formation: ' . $user_training->training->name);
+                        }
+                        
+                    } catch (\Exception $e) {
+                        // Log de l'erreur d'envoi d'email
+                        \Log::error('Erreur lors de l\'envoi de l\'email de notification APSM-F après attestation/certification: ' . $e->getMessage());
+                    }
+                }
+            }
+
             return redirect()->back()->with('success', __('message.successfully_registered'));
         }
         else

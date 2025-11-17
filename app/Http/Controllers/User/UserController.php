@@ -1287,9 +1287,10 @@ class UserController extends Controller
             ->where('assigned_training.user_id', $trainee_id)
             ->get();
 
-        // Get competency cards
+        // Get competency cards for the selected trainee only
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
+            ->where('user_id', $trainee_id)
             ->get();
 
         $services = TrainingService::all();
@@ -2108,27 +2109,30 @@ class UserController extends Controller
                 }
             } else {
                 // Handle role updates
-                if (array_key_exists('role_id', $validated)) {
+                // Only process role updates if role_id is provided AND has a valid non-empty value
+                // This ensures we don't modify roles when the field is left empty
+                if (isset($validated['role_id']) && 
+                    $validated['role_id'] !== null && 
+                    $validated['role_id'] !== '' && 
+                    $validated['role_id'] !== '0') {
                     Log::info('Processing role update. Role ID:', ['role_id' => $validated['role_id']]);
 
                     // Delete existing roles for these users
                     $deleted = UsersRoles::whereIn('user_id', $validated['user_ids'])->delete();
                     Log::info('Deleted existing roles:', ['count' => $deleted]);
 
-                    // Insert new roles if a role was selected
-                    if (!empty($validated['role_id'])) {
-                        $roleData = [];
-                        foreach ($validated['user_ids'] as $userId) {
-                            $roleData[] = [
-                                'user_id' => $userId,
-                                'role_id' => $validated['role_id'],
-                                'created_at' => now(),
-                                'updated_at' => now()
-                            ];
-                        }
-                        $inserted = UsersRoles::insert($roleData);
-                        Log::info('Inserted new roles:', ['count' => count($roleData)]);
+                    // Insert new roles
+                    $roleData = [];
+                    foreach ($validated['user_ids'] as $userId) {
+                        $roleData[] = [
+                            'user_id' => $userId,
+                            'role_id' => $validated['role_id'],
+                            'created_at' => now(),
+                            'updated_at' => now()
+                        ];
                     }
+                    $inserted = UsersRoles::insert($roleData);
+                    Log::info('Inserted new roles:', ['count' => count($roleData)]);
                 }
             }
             DB::commit();
@@ -2472,6 +2476,13 @@ class UserController extends Controller
                 'datestart' => 'nullable|date',
             ]);
 
+            // Validation personnalisée : au moins un email doit être rempli
+            if (empty($validatedData['email']) && empty($validatedData['email2'])) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['email_required' => __('app.at_least_one_email_required')]);
+            }
+
             // Check if user already exists
             $exists = User::where([
                 'fname' => $validatedData['fname'],
@@ -2796,8 +2807,26 @@ class UserController extends Controller
             $user->status = User::STATUS_PASSWORDCHANGE;
             $user->validator_id = $this->user->id;
             $user->validate_date = now()->format('Y-m-d');
+            
+            // Ensure user has a password_plain for notification
+            if (!$user->password_plain) {
+                $tempPassword = $this->generateSecurePassword();
+                $user->password = Hash::make($tempPassword);
+                $user->password_plain = $tempPassword;
+            }
+            
             $user->save();
 
+            // Send notification email to user (similar to account creation)
+            $email = $user->email ?: $user->email2;
+            if ($email) {
+                try {
+                    Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+                } catch (\Exception $e) {
+                    Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ' lors de l\'approbation: ' . $e->getMessage());
+                    // Continue even if email fails
+                }
+            }
 
             DB::commit();
             return redirect()->route('users.index_temporary', $locale)

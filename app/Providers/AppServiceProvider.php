@@ -88,6 +88,34 @@ class AppServiceProvider extends ServiceProvider
                             ->orderBy('number', 'asc')
                             ->orderBy('id', 'asc')
                             ->get();
+
+                // Filter out training import menu for non-strainer1 users
+                $menus = $menus->filter(function($menu) {
+                    if ($menu->menu_level1 === 'training' && $menu->menu_level2 === 'import_from_excel_training') {
+                        // Only show this menu to users with username 'strainer1'
+                        return Auth::user()->username === 'strainer1';
+                    }
+                    return true;
+                });
+
+                   // Filter out training import menu for non-strainer1 users
+                $menus = $menus->filter(function($menu) {
+                    if ($menu->menu_level1 === 'management' && $menu->menu_level2 === 'users' && $menu->menu_level3 === 'users_import') {
+                        // Only show this menu to users with username 'strainer1'
+                        return Auth::user()->username === 'strainer1';
+                    }
+                    return true;
+                });
+
+                $menus = $menus->filter(function($menu) {
+                    if ($menu->menu_level1 === 'trainings' && $menu->menu_level2 === 'training_management' && $menu->menu_level3 === 'import_from_excel_training') {
+                        // Only show this menu to users with username 'strainer1'
+                        return Auth::user()->username === 'strainer1';
+                    }
+                    return true;
+                });
+
+
                 $menus_active = "";
                 foreach($menus as $menu)
                 {
