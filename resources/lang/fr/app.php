@@ -182,6 +182,7 @@ return [
     "create_form" => "Créer un formulaire",
     "update_form" => "Mettre à jour le formulaire",
     "is_this_a_presentiel_training_form" => "S'agit-il d'une formation en présentielle",
+    "is_this_a_meeting_form" => "Formulaire de rencontre ?",
     "form_fields" => "Champs du formulaire",
     "field" => "Champ",
     "required" => "Obligatoire",

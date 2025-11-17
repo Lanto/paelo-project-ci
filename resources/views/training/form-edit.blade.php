@@ -40,22 +40,28 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-check mb-3">
                                 <input type="checkbox" class="form-check-input" id="contractor_assign" name="contractor_assign" value="1" placeholder="{{ __('app.can_be_assigned_by_a_contractor') }} ?" {{ old('contractor_assign') ? 'checked' : (isset($form) && $form->contractor_assign ? 'checked' : '') }}>
                                 <label class="form-check-label" for="contractor_assign">{{ __('app.can_be_assigned_by_a_contractor') }} ?</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-check mb-3">
                                 <input type="checkbox" class="form-check-input" id="presentiel" name="presentiel" value="1" placeholder="{{ __('app.is_this_a_presentiel_training_form') }} ?" {{ old('presentiel') ? 'checked' : (isset($form) && $form->presentiel ? 'checked' : '') }}>
                                 <label class="form-check-label" for="presentiel">{{ __('app.is_this_a_presentiel_training_form') }} ?</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-check mb-3">
                                 <input type="checkbox" class="form-check-input" id="is_supervisor" name="is_supervisor" value="1" placeholder="{{ __('app.supervisor_s_form') }} ?" {{ old('is_supervisor') ? 'checked' : (isset($form) && $form->is_supervisor ? 'checked' : '') }}>
                                 <label class="form-check-label" for="is_supervisor">{{ __('app.supervisor_s_form') }} ?</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="is_meeting" name="is_meeting" value="1" placeholder="{{ __('app.is_this_a_meeting_form') }} ?" {{ old('is_meeting') ? 'checked' : (isset($form) && $form->is_meeting ? 'checked' : '') }}>
+                                <label class="form-check-label" for="is_meeting">{{ __('app.is_this_a_meeting_form') }} ?</label>
                             </div>
                         </div>
                     </div>

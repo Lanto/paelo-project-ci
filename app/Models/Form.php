@@ -21,7 +21,8 @@ class Form extends Model
         'training_id',
         'is_archived',
         'contractor_assign',
-        'is_supervisor'
+        'is_supervisor',
+        'is_meeting'
     ];
 
     /**

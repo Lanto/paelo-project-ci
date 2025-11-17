@@ -118,6 +118,7 @@ class FormController extends Controller
         $data['presentiel'] = $data['presentiel'] ?? 0;
         $data['contractor_assign'] = $data['contractor_assign'] ?? 0;
         $data['is_supervisor'] = $data['is_supervisor'] ?? 0;
+        $data['is_meeting'] = $data['is_meeting'] ?? 0;
         if (!$data['presentiel'])
         {
             $data['training_id'] = 0;

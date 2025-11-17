@@ -182,6 +182,7 @@ return [
     "create_form" => "Create Form",
     "update_form" => "Update Form",
     "is_this_a_presentiel_training_form" => "Is this an In-Person training Form",
+    "is_this_a_meeting_form" => "Meeting form ?",
     "form_fields" => "Form Fields",
     "field" => "Field",
     "required" => "Mandatory",
