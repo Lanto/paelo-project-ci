@@ -12,6 +12,7 @@ use App\Models\UserForm;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
 
 class UserFormController extends Controller
 {
@@ -294,6 +295,22 @@ class UserFormController extends Controller
         unset($data['_token']);
         unset($data['assigned_training_id']);
         unset($data['user_form_id']);
+        
+        // Get form to identify image fields (type 21)
+        if (!isset($user_form) || !$user_form)
+        {
+            $user_form = UserForm::find($user_form_id);
+        }
+        $form = $user_form ? $user_form->form : Form::find($form_id ?? null);
+        $image_fields_html = []; // HTML field names (with underscores)
+        if ($form) {
+            foreach ($form->form_fields as $field) {
+                if ($field->type == 21) {
+                    $image_fields_html[] = str_replace(' ', '_', $field->field);
+                }
+            }
+        }
+        
         $answers = [];
         $data_user_form = [];
         foreach ($data as $key => $val)
@@ -302,10 +319,27 @@ class UserFormController extends Controller
             {
                 $data_user_form[$key] = $val;
             }
+            elseif (in_array($key, $image_fields_html) && $request->hasFile($key))
+            {
+                // Handle image upload
+                $file = $request->file($key);
+                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $path = $file->storeAs('user-forms/images', $filename, 'public');
+                $key_original = str_replace("_", " ", $key);
+                $answers[$key_original] = Storage::url($path);
+            }
             else
             {
-                $key = str_replace("_", " ", $key);
-                $answers[$key] =$val;
+                $key_original = str_replace("_", " ", $key);
+                // Keep existing answer if no new file uploaded for image fields
+                if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
+                    $existing_answers = unserialize($user_form->answers ?? '');
+                    if (is_array($existing_answers) && isset($existing_answers[$key_original])) {
+                        $answers[$key_original] = $existing_answers[$key_original];
+                    }
+                } else {
+                    $answers[$key_original] = $val;
+                }
             }
         }
         $data_user_form['answers'] = serialize($answers);
@@ -369,6 +403,15 @@ class UserFormController extends Controller
                 unset($data['assigned_training_id']);
                 unset($data['is_submitted']);
                 $is_submitted = $data_all['is_submitted'] ?? 0;
+                
+                // Get form to identify image fields (type 21)
+                $image_fields_html = []; // HTML field names (with underscores)
+                foreach ($form->form_fields as $field) {
+                    if ($field->type == 21) {
+                        $image_fields_html[] = str_replace(' ', '_', $field->field);
+                    }
+                }
+                
                 $answers = [];
                 $data_user_form = array(
                     'user_id' => $user_id,
@@ -382,10 +425,27 @@ class UserFormController extends Controller
                     {
                         $data_user_form[$key] = $val;
                     }
+                    elseif (in_array($key, $image_fields_html) && $request->hasFile($key))
+                    {
+                        // Handle image upload
+                        $file = $request->file($key);
+                        $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                        $path = $file->storeAs('user-forms/images', $filename, 'public');
+                        $key_original = str_replace("_", " ", $key);
+                        $answers[$key_original] = Storage::url($path);
+                    }
                     else
                     {
-                        $key = str_replace("_", " ", $key);
-                        $answers[$key] =$val;
+                        $key_original = str_replace("_", " ", $key);
+                        // Keep existing answer if no new file uploaded for image fields
+                        if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
+                            $existing_answers = unserialize($user_form->answers ?? '');
+                            if (is_array($existing_answers) && isset($existing_answers[$key_original])) {
+                                $answers[$key_original] = $existing_answers[$key_original];
+                            }
+                        } else {
+                            $answers[$key_original] = $val;
+                        }
                     }
                 }
                 if ($is_submitted)

@@ -17,6 +17,8 @@ class FormField extends Model
         'type',
         'content',
         'order',
-        'required'
+        'required',
+        'image_position',
+        'rows_number'
     ];
 }

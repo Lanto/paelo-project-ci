@@ -43,7 +43,7 @@
                 else if (isset($assigned_training) && $assigned_training) $route = route('user-form.store-presentiel', $locale);
                 else $route = route('user-form.store-fill', $locale);
                 @endphp
-                <form action="{{ $route }}" method="POST" class="needs-validation" novalidate>
+                <form action="{{ $route }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
                     @csrf
                     @if (isset($assigned_training))
                     <input type="hidden" name="assigned_training_id" value="{{ $assigned_training->id ?? '' }}" />
