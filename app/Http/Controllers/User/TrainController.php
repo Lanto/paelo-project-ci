@@ -36,6 +36,15 @@ class TrainController extends Controller
                                     ->where('user_forms.category_id', $category_id)
                                     ->where('user_forms.active', 1)
                                     ->where('forms.is_supervisor', 0)
+                                    ->where('forms.is_meeting', 0)
+                                    ->get();
+                $meeting_user_forms = UserForm::select('user_forms.*')
+                                    ->leftJoin('forms', 'forms.id', '=', 'user_forms.form_id')
+                                    ->where('user_forms.user_id', $this->user->id)
+                                    ->where('user_forms.category_id', $category_id)
+                                    ->where('user_forms.active', 1)
+                                    ->where('forms.is_supervisor', 0)
+                                    ->where('forms.is_meeting', 1)
                                     ->get();
                 $supervisor_user_forms = UserForm::select('user_forms.*')
                                     ->leftJoin('forms', 'forms.id', '=', 'user_forms.form_id')
@@ -66,6 +75,7 @@ class TrainController extends Controller
                 }
                 $data['is_supervisor'] = $is_supervisor;
                 $data['user_forms'] = $user_forms;
+                $data['meeting_user_forms'] = $meeting_user_forms;
                 $data['supervisor_forms'] = $supervisor_forms;
                 $data['supervisor_user_forms'] = $supervisor_user_forms;
                 $data['users_supervisor_user_forms'] = $users_supervisor_user_forms;

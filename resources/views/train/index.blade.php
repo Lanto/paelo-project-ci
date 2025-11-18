@@ -264,6 +264,12 @@
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
+                        <button id="pills-meeting-forms-tab" data-bs-toggle="pill" data-bs-target="#pills-meeting-forms" type="button" role="tab" aria-controls="pills-meeting-forms" class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" aria-selected="false">
+                            <i class="ti ti-calendar-event me-2 fs-6"></i>
+                            <span class="d-none d-md-block">{{ __('app.meeting_forms') }} </span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
                         <button id="pills-supervisor-s-form-tab" data-bs-toggle="pill" data-bs-target="#pills-supervisor-s-form" type="button" role="tab" aria-controls="pills-supervisor-s-form" class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" aria-selected="false">
                             <i class="ti ti-checkup-list me-2 fs-6"></i>
                             <span class="d-none d-md-block">{{ __('app.supervisor_s_form') }} </span>
@@ -307,6 +313,54 @@
                                                 {{ __('app.no_results_found') }}
                                             </td>
                                         </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="tab-pane" id="pills-meeting-forms" role="tabpanel" aria-labelledby="pills-meeting-forms-tab" tabindex="0">
+                            <div class="{{ $setting->table_div_class }}">
+                                <table class="table mb-0 text-nowrap">
+                                    <thead class="{{ $setting->table_thead_class }}">
+                                        <tr>
+                                            <th class="text-center">{{ __("app.completed") }}</th>
+                                            <th>{{ __("app.name") }}</th>
+                                            <th class="table-actions">{{ __("app.actions") }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="{{ $setting->table_tbody_class }}">
+                                        @if (isset($meeting_user_forms))
+                                            @foreach ($meeting_user_forms as $user_form)
+                                            <tr>
+                                                <td class="text-center" width="25%">
+                                                    @if ($user_form->completed)
+                                                    <i class="ti ti-circle-check fs-5 text-success"></i>
+                                                    <span>&nbsp;{{ $user_form->completed_date }}</span>
+                                                    @else
+                                                    <i class="ti ti-circle-x fs-7 text-danger"></i>
+                                                    @endif
+                                                </td>
+                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="table-actions">
+                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
+                                                        <i class="ti ti-player-play fs-6 text-primary"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            @endforeach
+                                            @if (!count($meeting_user_forms))
+                                            <tr>
+                                                <td colspan="3">
+                                                    {{ __('app.no_results_found') }}
+                                                </td>
+                                            </tr>
+                                            @endif
+                                        @else
+                                            <tr>
+                                                <td colspan="3">
+                                                    {{ __('app.no_results_found') }}
+                                                </td>
+                                            </tr>
                                         @endif
                                     </tbody>
                                 </table>

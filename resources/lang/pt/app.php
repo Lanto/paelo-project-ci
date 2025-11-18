@@ -471,6 +471,7 @@ return [
     'is_immutable' => 'Formação imutável',
     'is_this_a_presentiel_training_form' => 'Este é um formulário de formação presencial',
     'is_this_a_meeting_form' => 'Formulário de reunião ?',
+    'meeting_forms' => 'Formulários de reunião',
     'item' => 'Item',
     'items' => 'Itens',
     'itinerary_information' => 'Informação do itinerário',
