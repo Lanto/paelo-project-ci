@@ -474,6 +474,31 @@ class UserFormController extends Controller
                     $user_form = UserForm::create($data_user_form);
                 }
                 
+                // Pour les formulaires de rencontre, créer une copie vierge après complétion
+                if ($is_submitted && $form->is_meeting == 1)
+                {
+                    // Vérifier si une copie vierge n'existe pas déjà
+                    $existing_original = UserForm::where('user_id', $user_id)
+                        ->where('form_id', $form_id)
+                        ->where('category_id', $form->category_id)
+                        ->where('active', 1)
+                        ->where('completed', 0)
+                        ->first();
+                    
+                    // Si aucune copie vierge n'existe, en créer une
+                    if (!$existing_original)
+                    {
+                        UserForm::create([
+                            'user_id' => $user_id,
+                            'form_id' => $form_id,
+                            'category_id' => $form->category_id,
+                            'active' => 1,
+                            'completed' => 0,
+                            'is_submitted' => 0
+                        ]);
+                    }
+                }
+                
                 return redirect()->route('train-user.index', [$locale, $user_form->category_id])->with('success', __('message.successfully_registered'));
             }
         }

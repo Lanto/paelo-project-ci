@@ -319,6 +319,45 @@
                             </div>
                         </div>
                         <div class="tab-pane" id="pills-meeting-forms" role="tabpanel" aria-labelledby="pills-meeting-forms-tab" tabindex="0">
+                            <!-- Tableau 1: Formulaire original (vierge) -->
+                            <h5 class="mb-3">{{ __('app.original_form') ?? 'Formulaire original' }}</h5>
+                            <div class="{{ $setting->table_div_class }} mb-4">
+                                <table class="table mb-0 text-nowrap">
+                                    <thead class="{{ $setting->table_thead_class }}">
+                                        <tr>
+                                            <th class="text-center">{{ __("app.completed") }}</th>
+                                            <th>{{ __("app.name") }}</th>
+                                            <th class="table-actions">{{ __("app.actions") }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="{{ $setting->table_tbody_class }}">
+                                        @if (isset($meeting_user_forms_original) && count($meeting_user_forms_original))
+                                            @foreach ($meeting_user_forms_original as $user_form)
+                                            <tr>
+                                                <td class="text-center" width="25%">
+                                                    <i class="ti ti-circle-x fs-7 text-danger"></i>
+                                                </td>
+                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="table-actions">
+                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
+                                                        <i class="ti ti-player-play fs-6 text-primary"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="3">
+                                                    {{ __('app.no_results_found') }}
+                                                </td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Tableau 2: Formulaire rempli -->
+                            <h5 class="mb-3">{{ __('app.completed_form') ?? 'Formulaire rempli' }}</h5>
                             <div class="{{ $setting->table_div_class }}">
                                 <table class="table mb-0 text-nowrap">
                                     <thead class="{{ $setting->table_thead_class }}">
@@ -329,16 +368,12 @@
                                         </tr>
                                     </thead>
                                     <tbody class="{{ $setting->table_tbody_class }}">
-                                        @if (isset($meeting_user_forms))
-                                            @foreach ($meeting_user_forms as $user_form)
+                                        @if (isset($meeting_user_forms_completed) && count($meeting_user_forms_completed))
+                                            @foreach ($meeting_user_forms_completed as $user_form)
                                             <tr>
                                                 <td class="text-center" width="25%">
-                                                    @if ($user_form->completed)
                                                     <i class="ti ti-circle-check fs-5 text-success"></i>
                                                     <span>&nbsp;{{ $user_form->completed_date }}</span>
-                                                    @else
-                                                    <i class="ti ti-circle-x fs-7 text-danger"></i>
-                                                    @endif
                                                 </td>
                                                 <td>{{ $user_form->form->name }}</td>
                                                 <td class="table-actions">
@@ -348,13 +383,6 @@
                                                 </td>
                                             </tr>
                                             @endforeach
-                                            @if (!count($meeting_user_forms))
-                                            <tr>
-                                                <td colspan="3">
-                                                    {{ __('app.no_results_found') }}
-                                                </td>
-                                            </tr>
-                                            @endif
                                         @else
                                             <tr>
                                                 <td colspan="3">
