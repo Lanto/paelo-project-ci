@@ -357,7 +357,12 @@
                             </div>
 
                             <!-- Tableau 2: Formulaire rempli -->
-                            <h5 class="mb-3">{{ __('app.completed_form') ?? 'Formulaire rempli' }}</h5>
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                                <h5 class="mb-2 mb-md-0">{{ __('app.completed_form') ?? 'Formulaire rempli' }}</h5>
+                                <a href="{{ route('train-user.archived-forms', [$locale, $category_id]) }}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="ti ti-archive me-1"></i> {{ __('app.view_archived_forms') ?? 'Voir les formulaires archivés' }}
+                                </a>
+                            </div>
                             <div class="{{ $setting->table_div_class }}">
                                 <table class="table mb-0 text-nowrap">
                                     <thead class="{{ $setting->table_thead_class }}">

@@ -15,6 +15,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
     Route::prefix('users')->group(function () {
         Route::get('/dashboard/{category_id}', [TrainController::class, 'index'])
             ->name('train-user.index');
+        Route::get('/dashboard/{category_id}/archived-forms', [TrainController::class, 'archivedForms'])
+            ->name('train-user.archived-forms');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('train-user.training.get');
         Route::get('/generate-matricule-id/{company_id}', [UserController::class, 'generate_matricule_id'])

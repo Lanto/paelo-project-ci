@@ -185,6 +185,44 @@ class TrainController extends Controller
     }
 
     /**
+     * archivedForms
+     */
+    public function archivedForms(Request $request, $locale, $category_id)
+    {
+        $category = Category::find($category_id);
+
+        if (!$category)
+        {
+            $this->not_found();
+        }
+
+        if (!in_array($category_id, [7, 9]))
+        {
+            return redirect()->route('train-user.index', [$locale, $category_id]);
+        }
+
+        $archived_user_forms = UserForm::select('user_forms.*')
+                                ->leftJoin('forms', 'forms.id', '=', 'user_forms.form_id')
+                                ->where('user_forms.user_id', $this->user->id)
+                                ->where('user_forms.category_id', $category_id)
+                                ->where('user_forms.active', 1)
+                                ->where('forms.is_supervisor', 0)
+                                ->where('forms.is_meeting', 1)
+                                ->where('user_forms.completed', 1)
+                                ->where('user_forms.is_archived', 1)
+                                ->get();
+
+        $data = [
+            'category' => $category,
+            'category_id' => $category_id,
+            'archived_user_forms' => $archived_user_forms,
+            'locale' => $locale,
+        ];
+
+        return view('train.archived-forms', $data);
+    }
+
+    /**
      * do_not_show_again
      */
     public function do_not_show_again(Request $request)
