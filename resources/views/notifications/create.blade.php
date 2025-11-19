@@ -54,7 +54,7 @@
                             <select class="form-select" name="category_id" id="category_id" required>
                                 <option value="">{{ __('app.select') }}...</option>
                                 @foreach($categories as $id => $name)
-                                <option value="{{ $id }}" {{ old('category_id') == $id ? 'selected' : '' }}>{{ $name }}</option>
+                                <option value="{{ $id }}" {{ old('category_id') == $id ? 'selected' : '' }}>{{ __('app.' . $name) }}</option>
                                 @endforeach
                             </select>
                             @error('category_id')

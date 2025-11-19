@@ -50,7 +50,7 @@ class NotificationController extends Controller
         // Récupérer les catégories
         // Get only categories NOT in the provided array
         $categories = Category::whereNotIn('id', self::CATEGORIES_EXCLUDED)->get();
-        $catList = $categories->pluck('new_name', 'id');
+        $catList = $categories->pluck('code', 'id');
         
         // Récupérer les formations par catégorie
         $trainings = [];

@@ -1235,4 +1235,7 @@ return [
     "training_cannot_be_changed" => "The training cannot be changed",
     "notification_updated_successfully" => "Notification updated successfully",
     "notification_deleted_successfully" => "Notification deleted successfully",
+    "online_training_and_evaluation" => "Online training and evaluation",
+	"interactive_apprentice_booklet" => "Interactive Apprentice Booklet",
+	"inspection_of_equipment_in_3d" => "3D Environment",
 ];

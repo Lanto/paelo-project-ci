@@ -1255,4 +1255,7 @@ return [
     "training_cannot_be_changed" => "La formation ne peut pas être modifiée",
     "notification_updated_successfully" => "Notification mise à jour avec succès",
     "notification_deleted_successfully" => "Notification supprimée avec succès",
+	"online_training_and_evaluation" => "Formation et évaluation en ligne",
+	"interactive_apprentice_booklet" => "Carnet de compagnonnage interactif",
+	"inspection_of_equipment_in_3d" => "Environnement 3D",
 ];
