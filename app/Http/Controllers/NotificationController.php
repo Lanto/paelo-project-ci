@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\Auth;
 
 class NotificationController extends Controller
 {
+    const CATEGORIES_EXCLUDED = [4, 5, 8, 9, 10, 11, 12, 13];
+    
     /**
      * Display a listing of the resource.
      */
@@ -34,16 +36,20 @@ class NotificationController extends Controller
         $model = new Notification();
         
         // Récupérer les utilisateurs (Super Trainer ou Supervisor)
+        // Sélectionner les utilisateurs ayant le rôle 'super_Trainer', 'supervisor' ou 'trainer'
         $users = User::where('company_id', Auth::user()->company_id)
             ->whereHas('roles', function($query) {
-                $query->whereIn('name', ['Super Trainer', 'Supervisor']);
+                $query->whereIn('name', ['super_Trainer', 'supervisor', 'trainer']);
             })
             ->get();
+
+        //dd($users); //supervisor, trainer, super_Trainer
         
         $userList = $users->pluck('full_name', 'id');
         
         // Récupérer les catégories
-        $categories = Category::all();
+        // Get only categories NOT in the provided array
+        $categories = Category::whereNotIn('id', self::CATEGORIES_EXCLUDED)->get();
         $catList = $categories->pluck('new_name', 'id');
         
         // Récupérer les formations par catégorie

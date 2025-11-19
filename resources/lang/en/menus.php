@@ -188,4 +188,5 @@ return [
     "history" => "History",
     "import" => "Import",
     "code_qr_equipment" => "QR Codes Equipment",
+    "scheduled_notifications" => "Schedule a notification",
 ];

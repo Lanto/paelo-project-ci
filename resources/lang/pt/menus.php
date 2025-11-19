@@ -144,4 +144,5 @@ return [
     'import' => 'Importar',
     'history' => 'Histórico',
     'statistics' => 'Estadísticas',
+    'scheduled_notifications' => 'Programar notificação',
 ];
