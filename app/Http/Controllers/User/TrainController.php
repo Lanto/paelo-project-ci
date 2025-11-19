@@ -49,7 +49,7 @@ class TrainController extends Controller
                                     ->where('user_forms.completed', 0)
                                     ->get();
                 
-                // Formulaires de rencontre remplis (complétés)
+                // Formulaires de rencontre remplis (complétés) - exclure les archivés
                 $meeting_user_forms_completed = UserForm::select('user_forms.*')
                                     ->leftJoin('forms', 'forms.id', '=', 'user_forms.form_id')
                                     ->where('user_forms.user_id', $this->user->id)
@@ -58,6 +58,7 @@ class TrainController extends Controller
                                     ->where('forms.is_supervisor', 0)
                                     ->where('forms.is_meeting', 1)
                                     ->where('user_forms.completed', 1)
+                                    ->where('user_forms.is_archived', 0)
                                     ->get();
                 $supervisor_user_forms = UserForm::select('user_forms.*')
                                     ->leftJoin('forms', 'forms.id', '=', 'user_forms.form_id')

@@ -539,20 +539,65 @@ class UserFormController extends Controller
     /**
      * destroy
      */
-    public function destroy(Request $request, $locale)
+    public function destroy(Request $request, $locale, $id = null)
     {
-        $id = $request->id;
-        $user_form = UserForm::find($id);
+        $user_form_id = $id ?? $request->id;
+        $user_form = UserForm::find($user_form_id);
 
         if ($user_form) 
         {
             $this->check_company($user_form);
 
             $user_id = $user_form->user_id;
+            $category_id = $user_form->category_id;
 
             $user_form->delete();
             
-            return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_registered'));
+            return redirect()->route('train-user.index', [$locale, $category_id])->with('success', __('message.successfully_deleted'));
+        } 
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * archive
+     */
+    public function archive(Request $request, $locale, $id)
+    {
+        $user_form = UserForm::find($id);
+
+        if ($user_form) 
+        {
+            $this->check_company($user_form);
+
+            $user_form->is_archived = 1;
+            $user_form->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        } 
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * unarchive
+     */
+    public function unarchive(Request $request, $locale, $id)
+    {
+        $user_form = UserForm::find($id);
+
+        if ($user_form) 
+        {
+            $this->check_company($user_form);
+
+            $user_form->is_archived = 0;
+            $user_form->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
         } 
         else 
         {

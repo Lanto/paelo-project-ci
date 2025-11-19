@@ -377,8 +377,28 @@
                                                 </td>
                                                 <td>{{ $user_form->form->name }}</td>
                                                 <td class="table-actions">
-                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
-                                                        <i class="ti ti-player-play fs-6 text-primary"></i>
+                                                    {{-- Télécharger --}}
+                                                    <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" class="text-primary" title="{{ __('app.download') ?? 'Télécharger' }}" target="_blank">
+                                                        <i class="ti ti-download fs-5"></i>
+                                                    </a>
+                                                    {{-- Modifier --}}
+                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" class="text-primary" title="{{ __('app.edit') ?? 'Modifier' }}">
+                                                        <i class="ti ti-edit fs-5"></i>
+                                                    </a>
+                                                    {{-- Supprimer --}}
+                                                    @php
+                                                        $action = route('user-form.destroy-id', [$locale, $user_form->id]);
+                                                        $id = $user_form->id;
+                                                        $name = $user_form->form->name;
+                                                        $message_question = __('message.confirmation_delete_item') ?? 'Êtes-vous sûr de vouloir supprimer ce formulaire ?';
+                                                        $message_warning = "";
+                                                    @endphp
+                                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger" title="{{ __('app.delete') ?? 'Supprimer' }}">
+                                                        <i class="ti ti-trash fs-5"></i>
+                                                    </a>
+                                                    {{-- Archiver --}}
+                                                    <a href="{{ route('user-form.archive', [$locale, $user_form->id]) }}" class="text-dark" title="{{ __('app.archive') ?? 'Archiver' }}" onclick="return confirm('{{ __('message.confirmation_archive_item') ?? 'Êtes-vous sûr de vouloir archiver ce formulaire ?' }}');">
+                                                        <i class="ti ti-file-zip fs-5"></i>
                                                     </a>
                                                 </td>
                                             </tr>

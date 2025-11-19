@@ -19,6 +19,7 @@ class UserForm extends Model
         'completed',
         'completed_date',
         'active',
+        'is_archived',
         'notification',
         'answers',
         'modified',

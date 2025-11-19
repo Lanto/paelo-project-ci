@@ -309,6 +309,12 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-form.store');
         Route::delete('/', [UserFormController::class, 'destroy'])
             ->name('user-form.destroy');
+        Route::delete('/{id}', [UserFormController::class, 'destroy'])
+            ->name('user-form.destroy-id');
+        Route::get('/archive/{id}', [UserFormController::class, 'archive'])
+            ->name('user-form.archive');
+        Route::get('/unarchive/{id}', [UserFormController::class, 'unarchive'])
+            ->name('user-form.unarchive');
         Route::get('/presentiel/{presentiel_id}/{user_id}', [UserFormController::class, 'edit'])
             ->name('user-form.presentiel');
         Route::get('/list/{user_id}/{presentiel_id}', [UserFormController::class, 'list'])
