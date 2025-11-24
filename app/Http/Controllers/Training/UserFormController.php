@@ -227,6 +227,9 @@ class UserFormController extends Controller
         if ($form) 
         {   
             $this->check_company($form);
+            $form->load(['images' => function ($query) {
+                $query->orderBy('order');
+            }]);
 
             if ($user_form)
             {
@@ -252,6 +255,7 @@ class UserFormController extends Controller
 
             $assign_users = User::where("company_id", $this->company->id)->get();
             $data['assign_users'] = $assign_users;
+            $data['form_images'] = $form->images;
         }
         else
         {

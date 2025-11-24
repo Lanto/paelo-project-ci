@@ -55,7 +55,9 @@ class FormController extends Controller
     {
         $data = $this->data;
 
-        $form = Form::find($request->id);
+        $form = Form::with(['images' => function ($query) {
+            $query->orderBy('order');
+        }])->find($request->id);
         $data['form'] = $form;
         if ($form) 
         {
@@ -81,6 +83,7 @@ class FormController extends Controller
             $data['category'] = $form->category;
             $data['training'] = $form->training;
             $data['form_fields'] = $form->form_fields;
+            $data['form_images'] = $form->images;
         }
         else
         {
@@ -184,7 +187,9 @@ class FormController extends Controller
 
         $data['is_view'] = false;
 
-        $form = Form::find($request->id);
+        $form = Form::with(['images' => function ($query) {
+            $query->orderBy('order');
+        }])->find($request->id);
         $data['form'] = $form;
         if ($form) 
         {
@@ -206,6 +211,7 @@ class FormController extends Controller
 
             $assign_users = User::where("company_id", $this->company->id)->get();
             $data['assign_users'] = $assign_users;
+            $data['form_images'] = $form->images;
         }
         else
         {

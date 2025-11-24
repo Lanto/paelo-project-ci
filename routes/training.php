@@ -10,6 +10,7 @@ use App\Http\Controllers\Training\UserAssignController;
 use App\Http\Controllers\Training\AssignedTrainingController;
 use App\Http\Controllers\Training\FormController;
 use App\Http\Controllers\Training\FormFieldController;
+use App\Http\Controllers\Training\FormImageController;
 use App\Http\Controllers\Training\JobTrainingController;
 use App\Http\Controllers\Training\ModuleController;
 use App\Http\Controllers\Training\PresentielController;
@@ -429,6 +430,16 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('form-field.get');
         Route::post('/order', [FormFieldController::class, 'update_order'])
             ->name('form-field.update.order');
+    });
+
+    Route::prefix('form-image')->group(function ()
+    {
+        Route::get('/{form_id}', [FormImageController::class, 'index'])
+            ->name('form-image.index');
+        Route::post('/', [FormImageController::class, 'store'])
+            ->name('form-image.store');
+        Route::delete('/{form_id}', [FormImageController::class, 'destroy'])
+            ->name('form-image.destroy');
     });
 
     Route::prefix('report')->group(function ()
