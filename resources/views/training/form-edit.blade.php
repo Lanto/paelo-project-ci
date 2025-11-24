@@ -1,6 +1,7 @@
 @extends('layouts.app-bo')
 @section('title', !isset($form) ? __("app.create_form") : (__('app.update_form') . ' : ' . $form->name))
 @section('content')
+@php use Illuminate\Support\Facades\Storage; @endphp
 
 <div class="main-content container-fluid">
     <section class="section">
@@ -162,6 +163,78 @@
                                     </td>
                                 </tr>
                                 @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-md-flex align-items-center justify-content-between">
+                        <div class="mb-4 mb-md-0">
+                            <h4 class="card-title">
+                                {{ __('app.images_form') }}
+                            </h4>
+                            <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($form_images ?? []) }}</b> {{ __('app.items') }}</div>
+                        </div>
+                        <a href="{{ route('form-image.index', [$locale, $form->id]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            <i class="ti ti-photo-plus fs-4"></i>
+                            {{ __('app.manage_images') }}
+                        </a>
+                    </div>
+                    <div class="{{ $setting->table_div_class }}">
+                        <table class="{{ $setting->table_class }}">
+                            <thead class="{{ $setting->table_thead_class }}">
+                                <tr>
+                                    <th>#</th>
+                                    <th>{{ __('app.preview') }}</th>
+                                    <th>{{ __('app.order') }}</th>
+                                    <th>{{ __('app.margins') }}</th>
+                                    <th>URL</th>
+                                    <th class="table-actions">{{ __('app.actions') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody class="{{ $setting->table_tbody_class }}">
+                                @forelse ($form_images as $form_image)
+                                <tr>
+                                    <td class="table-reference">{{ $form_image->id }}</td>
+                                    <td style="width: 140px;">
+                                        <img src="{{ Storage::url($form_image->image_path) }}" alt="form-image-{{ $form_image->id }}" class="img-fluid rounded border" style="max-height: 90px; object-fit: contain;">
+                                    </td>
+                                    <td>{{ $form_image->order }}</td>
+                                    <td class="small text-muted">
+                                        T: {{ $form_image->margin_top }}px /
+                                        R: {{ $form_image->margin_right }}px /
+                                        B: {{ $form_image->margin_bottom }}px /
+                                        L: {{ $form_image->margin_left }}px
+                                    </td>
+                                    <td class="text-truncate" style="max-width: 220px;">
+                                        <a href="{{ Storage::url($form_image->image_path) }}" target="_blank">{{ Storage::url($form_image->image_path) }}</a>
+                                    </td>
+                                    <td class="table-actions">
+                                        <div class="d-flex gap-2">
+                                            <a href="{{ route('form-image.index', [$locale, $form->id]) . '?image_id=' . $form_image->id }}" class="btn btn-sm btn-primary d-flex align-items-center gap-1">
+                                                <i class="ti ti-edit"></i>
+                                            </a>
+                                            <form action="{{ route('form-image.destroy', [$locale, $form->id]) }}" method="POST" onsubmit="return confirm('{{ __('message.confirmation_delete_item') }}');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <input type="hidden" name="id" value="{{ $form_image->id }}">
+                                                <input type="hidden" name="form_id" value="{{ $form->id }}">
+                                                <button type="submit" class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1">
+                                                    <i class="ti ti-trash"></i>
+                                                </button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                @empty
+                                <tr>
+                                    <td colspan="6" class="text-center text-muted py-4">
+                                        {{ __('app.no_images_yet') }}
+                                    </td>
+                                </tr>
+                                @endforelse
                             </tbody>
                         </table>
                     </div>
