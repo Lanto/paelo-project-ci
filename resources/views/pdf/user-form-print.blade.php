@@ -10,7 +10,7 @@
     @php $trainee = $assigned_training->user; @endphp
     <tr>
         <td style="padding: 10px; border: 1px solid #ccc;"><b>{{ __('app.trainee') }}</b></td>
-        <td style="padding: 10px; border: 1px solid #ccc;">[{{ $trainee->ref }}] {{ $trainee->fname }} {{ $trainee->lname }}</td>
+        <td style="padding: 10px; border: 1px solid #ccc;">[{{ $trainee->uid }}] {{ $trainee->fname }} {{ $trainee->lname }}</td>
     </tr>
     @endif
     @foreach ($form_fields as $i => $form_field)

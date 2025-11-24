@@ -271,7 +271,7 @@ return [
     "trainees" => "Apprentis",
     "completed_follow_up_actions" => "Actions de suivi achevées",
     "timezome_start_stop_time_is_canada_eastern" => "Le fuseau horaire pour l'heure de début et de fin est Canada/Eastern (-4).",
-    "grantable" => "Attribuable",
+    "grantable" => "Subventionable",
     "can_the_cost_be_redistributed" => "Le coût peut-il être redistribué ?",
     "do_not_send_notification_to_trainees" => "<u>NE</u> pas envoyer de notification aux apprentis",
     "show_in_reccuring_calendar" => "Afficher dans le calendrier récurrent",

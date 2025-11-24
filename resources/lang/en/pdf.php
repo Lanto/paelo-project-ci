@@ -2,6 +2,8 @@
 
 return [
     'Certificate' => 'Certificate of Achievement',
+    'Certificate_nemaska' => 'Certificat',
+    'of_success_nemaska' => 'of Achievement',
     'We_hereby_certify_that' => 'We hereby certify that',
     'attestation_date' => 'Attestation Date',
     'awarded_to' => 'Awarded to',

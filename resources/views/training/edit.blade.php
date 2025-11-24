@@ -468,6 +468,7 @@
                 $("#duration_th").removeAttr("disabled");
                 $("#needs_exam_th").removeAttr("disabled");
                 $("#is_immutable").removeAttr("disabled");
+                $("#signature_required").removeAttr("disabled");
             } else {
                 $("#requires_theory").attr("disabled", true);
                 $("#duration_th").attr("disabled", true);
@@ -476,6 +477,7 @@
                 if (platform_id == 2) {
                     $("#requires_theory").removeAttr("disabled");
                 }
+                $("#signature_required").attr("disabled", true);
             }
         }).change();
 
