@@ -20,6 +20,7 @@ use App\Http\Controllers\CompetencyCards\CompetencyCardsRequestController;
 use App\Http\Controllers\CompetencyCards\CompetencyUserViewController;
 use App\Http\Controllers\Clasify_Organise\SubjobController;
 use App\Http\Controllers\MeetingController;
+use App\Http\Controllers\MeetingActivityController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -289,5 +290,14 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/meetings/{meeting}/edit', [MeetingController::class, 'edit'])->name('meetings.edit');
         Route::put('/management/meetings/{meeting}', [MeetingController::class, 'update'])->name('meetings.update');
         Route::delete('/management/meetings/{meeting}', [MeetingController::class, 'destroy'])->name('meetings.destroy');
+    });
+
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/meeting-activities', [MeetingActivityController::class, 'index'])->name('meeting-activities.index');
+        Route::get('/management/meeting-activities/create', [MeetingActivityController::class, 'create'])->name('meeting-activities.create');
+        Route::post('/management/meeting-activities', [MeetingActivityController::class, 'store'])->name('meeting-activities.store');
+        Route::get('/management/meeting-activities/{meeting_activity}/edit', [MeetingActivityController::class, 'edit'])->name('meeting-activities.edit');
+        Route::put('/management/meeting-activities/{meeting_activity}', [MeetingActivityController::class, 'update'])->name('meeting-activities.update');
+        Route::delete('/management/meeting-activities/{meeting_activity}', [MeetingActivityController::class, 'destroy'])->name('meeting-activities.destroy');
     });
 });
