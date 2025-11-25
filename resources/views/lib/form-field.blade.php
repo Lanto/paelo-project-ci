@@ -6,100 +6,70 @@
 @endif
 @switch($form_field->type)
     @case(1)
-        <h4 class="card-title">{{ $form_field->field }}</h4>
+        <h4 class="section-title">{{ $form_field->field }}</h4>
         @break
     @case(2)
         <hr/>
         @break
     @case(3)
-        <div class="row mb-3">
-            <div class="col-md-8">
-                <label class="form-label">{{ $form_field->field }} : </label>
-            </div>
-            <div class="col-md-4">
-                <input type="text" class="form-control" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
-            </div>
+        <div class="form-section-cell">
+            <div class="form-field-label">{{ $form_field->field }}</div>
+            <input type="text" class="form-field-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
         </div>
         @break
     @case(4)
-        <div class="row mb-3">
-            <div class="col-md-8">
-                <label class="form-label">{{ $form_field->field }} : </label>
-            </div>
-            <div class="col-md-4">
-                <input type="number" class="form-control" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
-            </div>
+        <div class="form-section-cell">
+            <div class="form-field-label">{{ $form_field->field }}</div>
+            <input type="number" class="form-field-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
         </div>
         @break
     @case(5)
-        <div class="row mb-3">
-            <div class="col-md-8">
-                <label class="form-label">{{ $form_field->content }} : </label>
-            </div>
-            <div class="col-md-4">
-                <select class="form-select" name="{{ $form_field->field }}" {{ $required }} {{ $disabled }}>
-                    <option value=""></option>
-                    @foreach ($form_field->list as $value)
-                        @php $selected = $answer == $value ? 'selected' : ''; @endphp;
-                        <option value="{{ $value }}" {{ $selected }}>{{ $value }}</option>
-                    @endforeach
-                </select>
-            </div>
+        <div class="form-section-cell">
+            <div class="form-field-label">{{ $form_field->content }}</div>
+            <select class="form-select-style" name="{{ $form_field->field }}" {{ $required }} {{ $disabled }}>
+                <option value=""></option>
+                @foreach ($form_field->list as $value)
+                    @php $selected = $answer == $value ? 'selected' : ''; @endphp;
+                    <option value="{{ $value }}" {{ $selected }}>{{ $value }}</option>
+                @endforeach
+            </select>
         </div>
         @break
     @case(6)
-        <div class="row mb-3">
-            <div class="col-md-8">
-                <label class="form-label">{{ $form_field->field }} : </label>
-            </div>
-            <div class="col-md-4">
-                <input type="tel" class="form-control" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
-            </div>
+        <div class="form-section-cell">
+            <div class="form-field-label">{{ $form_field->field }}</div>
+            <input type="tel" class="form-field-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
         </div>
         @break
     @case(7)
-        <div class="row mb-3">
-            <div class="col-md-8">
-                <label class="form-label">{{ $form_field->field }} : </label>
-            </div>
-            <div class="col-md-4">
-                <input type="email" class="form-control" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
-            </div>
+        <div class="form-section-cell">
+            <div class="form-field-label">{{ $form_field->field }}</div>
+            <input type="email" class="form-field-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
         </div>
         @break
     @case(8)
-        <div class="row mb-3">
-            <div class="col-md-8">
-                <label class="form-label">{{ $form_field->field }} : </label>
-            </div>
-            <div class="col-md-4">
+        <div class="form-section-cell">
+            <div class="form-field-label">{{ $form_field->field }}</div>
+            <div class="text-center mt-2">
                 @php $checked = $answer ? 'checked' : ''; @endphp
-                <input type="checkbox" class="form-check" name="{{ $form_field->field }}" value="{{ $answer }}" $checked }} {{ $required }} {{ $disabled }}/>
+                <input type="checkbox" class="form-check-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $checked }} {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
     @case(9)
-        <div class="row mb-3">
-            <div class="col-md-8">
-                <label class="form-label">{{ $form_field->field }} : </label>
-            </div>
-            <div class="col-md-4">
-                <input type="date" class="form-control" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
-            </div>
+        <div class="form-section-cell">
+            <div class="form-field-label">{{ $form_field->field }}</div>
+            <input type="date" class="form-field-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
         </div>
         @break
     @case(10)
-        <div class="row mb-3">
-            <div class="col-md-8">
-                <label class="form-label">{{ $form_field->field }} : </label>
-            </div>
-            <div class="col-md-4">
-                <input type="number" class="form-control" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
-            </div>
+        <div class="form-section-cell">
+            <div class="form-field-label">{{ $form_field->field }}</div>
+            <input type="number" class="form-field-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
         </div>
         @break
     @case(11)
-        <h5 class="card-title">{{ $form_field->field }}</h5>
+        <h5 class="section-title" style="font-size: 18px;">{{ $form_field->field }}</h5>
         @break
     @case(12)
         <span class="mb-3 badge  bg-default-subtle text-none" style="border: solid 1px #eee;padding: 20px;width: 100%;text-align: left;--bs-badge-color: #000;">
@@ -134,19 +104,15 @@
         @include('lib.form-field-signature')
         @break
     @case(19)
-        <div class="row mb-3">
-            <div class="col-md-8">
-                <label class="form-label">{{ $form_field->field }} : </label>
-            </div>
-            <div class="col-md-4">
-                <select class="form-select" name="{{ $form_field->field }}" {{ $required }} {{ $disabled }}>
-                    <option value=""></option>
-                    @foreach ($assign_users as $assign_user)
-                        @php $selected = $answer == $assign_user->id ? 'selected' : ''; @endphp;
-                        <option value="{{ $assign_user->id }}" {{ $selected }}>{{ $assign_user->fname }} {{ $assign_user->lname }}</option>
-                    @endforeach
-                </select>
-            </div>
+        <div class="form-section-cell">
+            <div class="form-field-label">{{ $form_field->field }}</div>
+            <select class="form-select-style" name="{{ $form_field->field }}" {{ $required }} {{ $disabled }}>
+                <option value=""></option>
+                @foreach ($assign_users as $assign_user)
+                    @php $selected = $answer == $assign_user->id ? 'selected' : ''; @endphp;
+                    <option value="{{ $assign_user->id }}" {{ $selected }}>{{ $assign_user->fname }} {{ $assign_user->lname }}</option>
+                @endforeach
+            </select>
         </div>
         @break
     @case(20)
@@ -156,20 +122,14 @@
                 $rows = 4;
             }
         @endphp
-        @if ($form_field->content)
-            <div class="row mb-3">
-                <div class="col-md-12">
-                    <div class="alert alert-info" role="alert">
-                        {!! nl2br(e($form_field->content)) !!}
-                    </div>
+        <div class="form-section-cell">
+            @if ($form_field->content)
+                <div class="form-field-label" style="background-color: #e7f3ff; color: #0066cc;">
+                    {!! nl2br(e($form_field->content)) !!}
                 </div>
-            </div>
-        @endif
-        <div class="row mb-3">
-            <div class="col-md-12">
-                <label class="form-label">{{ $form_field->field }} : </label>
-                <textarea class="form-control" name="{{ $form_field->field }}" rows="{{ $rows }}" {{ $required }} {{ $disabled }}>{{ $answer }}</textarea>
-            </div>
+            @endif
+            <div class="form-field-label">{{ $form_field->field }}</div>
+            <textarea class="form-textarea" name="{{ $form_field->field }}" rows="{{ $rows }}" {{ $required }} {{ $disabled }}>{{ $answer }}</textarea>
         </div>
         @break
     @case(21)
