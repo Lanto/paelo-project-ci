@@ -31,10 +31,17 @@ class MeetingReportController extends Controller
         $meetings = Meeting::orderBy('meeting_name')->get();
         $activities = MeetingActivity::orderBy('meeting_activity_name')->get();
 
+        $meeting_reports = MeetingReport::with(['meeting', 'activity', 'users'])
+            ->orderByDesc('meeting_date')
+            ->orderByDesc('created_at')
+            ->take(10)
+            ->get();
+
         $data['meetings'] = $meetings;
         $data['activities'] = $activities;
         $data['category_id'] = $category_id;
         $data['users_in_group_count'] = $users_in_group_count;
+        $data['meeting_reports'] = $meeting_reports;
 
         return view('meeting_reports.create', $data);
     }

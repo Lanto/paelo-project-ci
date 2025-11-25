@@ -1,6 +1,9 @@
 @extends('layouts.app-bo')
 @section('title', __('meeting_reports.select_participants'))
 @section('content')
+@php
+    use Illuminate\Support\Facades\Storage;
+@endphp
 <script src="https://unpkg.com/html5-qrcode"></script>
 <style>
     table.select-user tbody {
