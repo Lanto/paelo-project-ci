@@ -9,6 +9,9 @@ use App\Models\User;
 use App\Models\Department;
 use App\Models\Subdepartment;
 use App\Models\Location;
+use App\Models\Employer;
+use App\Models\Work;
+use App\Models\Section;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -57,6 +60,9 @@ class MeetingReportController extends Controller
         $department_id = $request->department_id;
         $subdepartment_id = $request->subdepartment_id;
         $location_id = $request->location_id;
+        $employer_id = $request->employer_id;
+        $work_id = $request->work_id;
+        $section_id = $request->section_id;
 
         // Vérifier que les données du formulaire sont en session
         $meeting_report_data = session()->get('meeting_report_data');
@@ -80,12 +86,18 @@ class MeetingReportController extends Controller
         $qb_available_users = $department_id ? $qb_available_users->where('users.department_id', $department_id) : $qb_available_users;
         $qb_available_users = $subdepartment_id ? $qb_available_users->where('users.subdepartment_id', $subdepartment_id) : $qb_available_users;
         $qb_available_users = $location_id ? $qb_available_users->where('users.location_id', $location_id) : $qb_available_users;
+        $qb_available_users = $employer_id ? $qb_available_users->where('users.employer_id', $employer_id) : $qb_available_users;
+        $qb_available_users = $work_id ? $qb_available_users->where('users.work_id', $work_id) : $qb_available_users;
+        $qb_available_users = $section_id ? $qb_available_users->where('users.section_id', $section_id) : $qb_available_users;
         $available_users = $qb_available_users->orderBy('lname')->get();
 
         // Récupérer les listes pour les filtres
         $departments = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $locations = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $employers = Employer::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $works = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $sections = Section::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
 
         // Récupérer les meetings et activités pour affichage
         $meeting = Meeting::find($meeting_report_data['meeting_id']);
@@ -96,9 +108,15 @@ class MeetingReportController extends Controller
         $data['departments'] = $departments;
         $data['subdepartments'] = $subdepartments;
         $data['locations'] = $locations;
+        $data['employers'] = $employers;
+        $data['works'] = $works;
+        $data['sections'] = $sections;
         $data['department_id'] = $department_id;
         $data['subdepartment_id'] = $subdepartment_id;
         $data['location_id'] = $location_id;
+        $data['employer_id'] = $employer_id;
+        $data['work_id'] = $work_id;
+        $data['section_id'] = $section_id;
         $data['category_id'] = $category_id;
         $data['meeting_report_data'] = $meeting_report_data;
         $data['meeting'] = $meeting;
@@ -229,6 +247,9 @@ class MeetingReportController extends Controller
                 'department_id' => $request->department_id,
                 'subdepartment_id' => $request->subdepartment_id,
                 'location_id' => $request->location_id,
+                'employer_id' => $request->employer_id,
+                'work_id' => $request->work_id,
+                'section_id' => $request->section_id,
             ]);
     }
 
