@@ -4,7 +4,6 @@
 @php
     use Illuminate\Support\Facades\Storage;
 @endphp
-<script src="https://unpkg.com/html5-qrcode"></script>
 <style>
     table.select-user tbody {
         max-height: 450px;
@@ -184,19 +183,6 @@
 
     .btn-transfer:active {
         transform: translateY(-1px);
-    }
-
-    .qr-box {
-        background: #f7fafc;
-        border: 2px dashed #cbd5e0;
-        border-radius: 12px;
-        padding: 15px;
-        margin-top: 15px;
-        text-align: center;
-    }
-
-    .qr-box #reader_qrcode {
-        margin-bottom: 10px;
     }
 
     .form-check-input {
@@ -385,7 +371,93 @@
                                 </div>
                             </div>
                         </div>
-                        <!-- Troisième ligne : Bouton reset -->
+                        <!-- Troisième ligne : 3 filtres -->
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <select class="form-select" id="team_id" name="team_id" onchange="this.form.submit()">
+                                        <option value="">{{ __('app.select') }} ...</option>
+                                        @foreach ($teams as $team)
+                                        <option value="{{ $team->id }}" {{ $team->id == $team_id ? 'selected' : '' }}>{{ $team->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <label for="team_id">{{ __('app.team') }}</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <select class="form-select" id="employee_category_id" name="employee_category_id" onchange="this.form.submit()">
+                                        <option value="">{{ __('app.select') }} ...</option>
+                                        @foreach ($employeeCategories as $category)
+                                        <option value="{{ $category->id }}" {{ $category->id == $employee_category_id ? 'selected' : '' }}>{{ $category->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <label for="employee_category_id">{{ __('app.employee_category') }}</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <select class="form-select" id="birth_place_id" name="birth_place_id" onchange="this.form.submit()">
+                                        <option value="">{{ __('app.select') }} ...</option>
+                                        @foreach ($birthPlaces as $place)
+                                        <option value="{{ $place->id }}" {{ $place->id == $birth_place_id ? 'selected' : '' }}>{{ $place->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <label for="birth_place_id">{{ __('app.birth_place') }}</label>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Quatrième ligne : 3 filtres -->
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <select class="form-select" id="minority" name="minority" onchange="this.form.submit()">
+                                        <option value="">{{ __('app.select') }} ...</option>
+                                        <option value="1" {{ $minority == '1' ? 'selected' : '' }}>{{ __('app.yes') }}</option>
+                                        <option value="0" {{ $minority == '0' ? 'selected' : '' }}>{{ __('app.no') }}</option>
+                                    </select>
+                                    <label for="minority">{{ __('app.minority') }}</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <select class="form-select" id="gender" name="gender" onchange="this.form.submit()">
+                                        <option value="">{{ __('app.select') }} ...</option>
+                                        <option value="M" {{ $gender == 'M' ? 'selected' : '' }}>{{ __('app.male') }}</option>
+                                        <option value="F" {{ $gender == 'F' ? 'selected' : '' }}>{{ __('app.female') }}</option>
+                                        <option value="O" {{ $gender == 'O' ? 'selected' : '' }}>{{ __('app.other') }}</option>
+                                    </select>
+                                    <label for="gender">{{ __('app.gender') }}</label>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <select class="form-select" id="language_id" name="language_id" onchange="this.form.submit()">
+                                        <option value="">{{ __('app.select') }} ...</option>
+                                        @foreach ($languages as $language)
+                                        <option value="{{ $language->id }}" {{ $language->id == $language_id ? 'selected' : '' }}>{{ $language->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <label for="language_id">{{ __('app.language') }}</label>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Cinquième ligne : 1 filtre -->
+                        <div class="row g-3 mt-2">
+                            <div class="col-md-4">
+                                <div class="form-floating">
+                                    <select class="form-select" id="work_status" name="work_status" onchange="this.form.submit()">
+                                        <option value="">{{ __('app.select') }} ...</option>
+                                        <option value="1" {{ $work_status == '1' ? 'selected' : '' }}>{{ __('app.permanent') }}</option>
+                                        <option value="2" {{ $work_status == '2' ? 'selected' : '' }}>{{ __('app.permanent_part_time') }}</option>
+                                        <option value="3" {{ $work_status == '3' ? 'selected' : '' }}>{{ __('app.temporary_full_time') }}</option>
+                                        <option value="4" {{ $work_status == '4' ? 'selected' : '' }}>{{ __('app.temporary_part_time') }}</option>
+                                    </select>
+                                    <label for="work_status">{{ __('app.work_status') }}</label>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Bouton reset en bas -->
                         <div class="row mt-3">
                             <div class="col-12 text-center">
                                 <a href="{{ route('meeting-reports.select-participants', [$locale, 'category_id' => $category_id]) }}" class="btn btn-outline-secondary">
@@ -403,6 +475,40 @@
                         <h5><i class="ti ti-user-check text-primary me-2"></i>{{ __('meeting_reports.select_participants') }}</h5>
                     </div>
                     
+                    <!-- Liste déroulante des groupes d'utilisateurs -->
+                    <div class="row mb-4">
+                        <div class="col-md-3"></div>
+                        <div class="col-md-6">
+                            <form action="{{ route('meeting-reports.store-temporary', $locale) }}" method="POST" id="form-group-select">
+                                @csrf
+                                <input type="hidden" name="category_id" value="{{ $category_id }}" />
+                                <input type="hidden" name="department_id" value="{{ $department_id }}" />
+                                <input type="hidden" name="subdepartment_id" value="{{ $subdepartment_id }}" />
+                                <input type="hidden" name="location_id" value="{{ $location_id }}" />
+                                <input type="hidden" name="employer_id" value="{{ $employer_id }}" />
+                                <input type="hidden" name="work_id" value="{{ $work_id }}" />
+                                <input type="hidden" name="section_id" value="{{ $section_id }}" />
+                                <input type="hidden" name="team_id" value="{{ $team_id }}" />
+                                <input type="hidden" name="employee_category_id" value="{{ $employee_category_id }}" />
+                                <input type="hidden" name="birth_place_id" value="{{ $birth_place_id }}" />
+                                <input type="hidden" name="minority" value="{{ $minority }}" />
+                                <input type="hidden" name="gender" value="{{ $gender }}" />
+                                <input type="hidden" name="language_id" value="{{ $language_id }}" />
+                                <input type="hidden" name="work_status" value="{{ $work_status }}" />
+                                <div class="form-floating">
+                                    <select class="form-select" name="group_id" id="group_id" aria-label="{{ __('app.select_a_group_of_users_to_participate_in_the_live_reading') }}" onchange="this.form.submit();">
+                                        <option value="">{{ __('app.select') }} ...</option>
+                                        @foreach ($groups as $group)
+                                        <option value="{{ $group->id }}">{{ $group->name }}</option>
+                                        @endforeach
+                                    </select>
+                                    <label for="group_id">{{ __('app.select_a_group_of_users_to_participate_in_the_live_reading') }}</label>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="col-md-3"></div>
+                    </div>
+                    
                     <form action="{{ route('meeting-reports.store-temporary', $locale) }}" method="POST" enctype="multipart/form-data" id="form-select-user">
                         @csrf
                         <input type="hidden" name="category_id" value="{{ $category_id }}" />
@@ -412,6 +518,13 @@
                         <input type="hidden" name="employer_id" value="{{ $employer_id }}" />
                         <input type="hidden" name="work_id" value="{{ $work_id }}" />
                         <input type="hidden" name="section_id" value="{{ $section_id }}" />
+                        <input type="hidden" name="team_id" value="{{ $team_id }}" />
+                        <input type="hidden" name="employee_category_id" value="{{ $employee_category_id }}" />
+                        <input type="hidden" name="birth_place_id" value="{{ $birth_place_id }}" />
+                        <input type="hidden" name="minority" value="{{ $minority }}" />
+                        <input type="hidden" name="gender" value="{{ $gender }}" />
+                        <input type="hidden" name="language_id" value="{{ $language_id }}" />
+                        <input type="hidden" name="work_status" value="{{ $work_status }}" />
                         
                         <div class="row g-4">
                             <!-- Utilisateurs disponibles -->
@@ -464,11 +577,6 @@
                                         <i class="ti ti-arrow-left"></i>
                                         {{ __('app.remove') }}
                                     </button>
-
-                                    <div class="qr-box">
-                                        <div id="reader_qrcode"></div>
-                                        <input type="text" id="result_qrcode" name="result_qrcode" class="form-control form-control-sm text-center" placeholder="{{ __('app.qrcode_scanner_field') }}" autofocus="" autocomplete="off">
-                                    </div>
                                 </div>
                             </div>
 
@@ -584,61 +692,5 @@
         $('.dataTables_filter label').addClass('w-100');
         $('.dataTables_filter input[type="search"]').addClass('form-control w-100');
     }
-</script>
-
-<script>
-    function onScanSuccess(decodedText, decodedResult) {
-        document.getElementById("result_qrcode").value = "";
-
-        $.ajax({
-            url: '{{ route("meeting-reports.scan-qrcode", [$locale]) }}',
-            type: 'POST',
-            data: {
-                _token: '{{ csrf_token() }}',
-                result_qrcode: decodedText
-            },
-            dataType: 'json',
-            success: function(data) {
-                var user_id = data.user_id;
-                var user_name = data.user_name;
-                if (user_id) {
-                    const tr_available_users = document.querySelector('#tr_available_users_' + user_id);
-                    if (tr_available_users) {
-                        tr_available_users.remove();
-                        var parts = user_name.split(' [');
-                        var name = parts[0];
-                        var uid = parts[1] ? parts[1].replace(']', '') : '';
-                        var tr_users_in_group = `<tr id="tr_users_in_group_USERID" class="odd">
-                                        <td class="sorting_1">
-                                            <div class="form-check">
-                                                <input type="checkbox" id="users_in_group_USERID" name="users_in_group[USERID]" value="USERID" class="form-check-input users-in-group">
-                                                <label class="form-check-label" for="users_in_group_USERID">
-                                                    <strong>NAME</strong>
-                                                    <small class="d-block">[UID]</small>
-                                                </label>
-                                            </div>
-                                        </td>
-                                    </tr>`;
-                        tr_users_in_group = tr_users_in_group.replaceAll('USERID', user_id);
-                        tr_users_in_group = tr_users_in_group.replaceAll('NAME', name);
-                        tr_users_in_group = tr_users_in_group.replaceAll('UID', uid);
-                        const tbody_users_in_group = document.getElementById("tbody_users_in_group");
-                        tbody_users_in_group.insertAdjacentHTML("beforeend", tr_users_in_group);
-
-                        set_change_remove();
-                    }
-                }
-            }
-        });
-    }
-
-    function onScanError(errorMessage) {
-        console.warn(errorMessage);
-    }
-
-    let html5QrcodeScanner = new Html5QrcodeScanner(
-        "reader_qrcode", { fps: 10, qrbox: 200 }
-    );
-    html5QrcodeScanner.render(onScanSuccess, onScanError);
 </script>
 @endsection

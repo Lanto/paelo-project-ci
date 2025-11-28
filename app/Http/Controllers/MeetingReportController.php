@@ -12,6 +12,10 @@ use App\Models\Location;
 use App\Models\Employer;
 use App\Models\Work;
 use App\Models\Section;
+use App\Models\Team;
+use App\Models\EmployeCategory;
+use App\Models\PlaceOfBirth;
+use App\Models\Group;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -67,6 +71,13 @@ class MeetingReportController extends Controller
         $employer_id = $request->employer_id;
         $work_id = $request->work_id;
         $section_id = $request->section_id;
+        $team_id = $request->team_id;
+        $employee_category_id = $request->employee_category_id;
+        $birth_place_id = $request->birth_place_id;
+        $minority = $request->minority;
+        $gender = $request->gender;
+        $language_id = $request->language_id;
+        $work_status = $request->work_status;
 
         // Vérifier que les données du formulaire sont en session
         $meeting_report_data = session()->get('meeting_report_data');
@@ -93,6 +104,13 @@ class MeetingReportController extends Controller
         $qb_available_users = $employer_id ? $qb_available_users->where('users.employer_id', $employer_id) : $qb_available_users;
         $qb_available_users = $work_id ? $qb_available_users->where('users.work_id', $work_id) : $qb_available_users;
         $qb_available_users = $section_id ? $qb_available_users->where('users.section_id', $section_id) : $qb_available_users;
+        $qb_available_users = $team_id ? $qb_available_users->where('users.team_id', $team_id) : $qb_available_users;
+        $qb_available_users = $employee_category_id ? $qb_available_users->where('users.employe_category_id', $employee_category_id) : $qb_available_users;
+        $qb_available_users = $birth_place_id ? $qb_available_users->where('users.place_of_birth_id', $birth_place_id) : $qb_available_users;
+        $qb_available_users = $minority !== null ? $qb_available_users->where('users.minority', $minority) : $qb_available_users;
+        $qb_available_users = $gender ? $qb_available_users->where('users.sex', $gender) : $qb_available_users;
+        $qb_available_users = $language_id ? $qb_available_users->where('users.lang', $language_id) : $qb_available_users;
+        $qb_available_users = $work_status ? $qb_available_users->where('users.job_status', $work_status) : $qb_available_users;
         $available_users = $qb_available_users->orderBy('lname')->get();
 
         // Récupérer les listes pour les filtres
@@ -102,6 +120,18 @@ class MeetingReportController extends Controller
         $employers = Employer::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $works = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $sections = Section::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $teams = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $birthPlaces = PlaceOfBirth::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $groups = Group::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        
+        // Langues disponibles
+        $languages = collect([
+            (object) ['id' => 'fr', 'name' => 'Français'],
+            (object) ['id' => 'en', 'name' => 'English'],
+            (object) ['id' => 'pt', 'name' => 'Português'],
+            (object) ['id' => 'es', 'name' => 'Español'],
+        ]);
 
         // Récupérer les meetings et activités pour affichage
         $meeting = Meeting::find($meeting_report_data['meeting_id']);
@@ -115,12 +145,24 @@ class MeetingReportController extends Controller
         $data['employers'] = $employers;
         $data['works'] = $works;
         $data['sections'] = $sections;
+        $data['teams'] = $teams;
+        $data['employeeCategories'] = $employeeCategories;
+        $data['birthPlaces'] = $birthPlaces;
+        $data['languages'] = $languages;
+        $data['groups'] = $groups;
         $data['department_id'] = $department_id;
         $data['subdepartment_id'] = $subdepartment_id;
         $data['location_id'] = $location_id;
         $data['employer_id'] = $employer_id;
         $data['work_id'] = $work_id;
         $data['section_id'] = $section_id;
+        $data['team_id'] = $team_id;
+        $data['employee_category_id'] = $employee_category_id;
+        $data['birth_place_id'] = $birth_place_id;
+        $data['minority'] = $minority;
+        $data['gender'] = $gender;
+        $data['language_id'] = $language_id;
+        $data['work_status'] = $work_status;
         $data['category_id'] = $category_id;
         $data['meeting_report_data'] = $meeting_report_data;
         $data['meeting'] = $meeting;
@@ -212,11 +254,23 @@ class MeetingReportController extends Controller
         $action = $request->action ?? '';
         $available_users = $request->available_users ?? [];
         $users_in_group = $request->users_in_group ?? [];
-        $result_qrcode = $request->result_qrcode ?? '';
+        $group_id = $request->group_id ?? false;
 
         $users_in_group_existing = session()->get("users_in_group_meeting_report", []);
 
-        if ($action === 'add' && !empty($available_users)) {
+        // Gérer l'ajout d'un groupe d'utilisateurs
+        if ($group_id) {
+            $group = Group::find($group_id);
+            if ($group) {
+                $user_ids = [];
+                foreach ($group->users as $user_grp) {
+                    if (!in_array($user_grp->id, $users_in_group_existing)) {
+                        $user_ids[] = $user_grp->id;
+                    }
+                }
+                $users_in_group_existing = array_merge($users_in_group_existing, $user_ids);
+            }
+        } elseif ($action === 'add' && !empty($available_users)) {
             // Ajouter les utilisateurs sélectionnés
             foreach ($available_users as $user_id) {
                 if (!in_array($user_id, $users_in_group_existing)) {
@@ -227,20 +281,6 @@ class MeetingReportController extends Controller
             // Retirer les utilisateurs sélectionnés
             $users_in_group_existing = array_diff($users_in_group_existing, $users_in_group);
             $users_in_group_existing = array_values($users_in_group_existing);
-        }
-
-        // Gérer le scan QR code
-        if ($result_qrcode) {
-            $user = User::where('company_id', $this->company->id)
-                ->where(function($query) use ($result_qrcode) {
-                    $query->where('uid', $result_qrcode)
-                        ->orWhere('id', $result_qrcode);
-                })
-                ->first();
-
-            if ($user && !in_array($user->id, $users_in_group_existing)) {
-                $users_in_group_existing[] = $user->id;
-            }
         }
 
         session()->put("users_in_group_meeting_report", $users_in_group_existing);
@@ -255,35 +295,16 @@ class MeetingReportController extends Controller
                 'employer_id' => $request->employer_id,
                 'work_id' => $request->work_id,
                 'section_id' => $request->section_id,
+                'team_id' => $request->team_id,
+                'employee_category_id' => $request->employee_category_id,
+                'birth_place_id' => $request->birth_place_id,
+                'minority' => $request->minority,
+                'gender' => $request->gender,
+                'language_id' => $request->language_id,
+                'work_status' => $request->work_status,
             ]);
     }
 
-    /**
-     * Scan QR code for participant selection
-     */
-    public function scan_qrcode(Request $request, string $locale)
-    {
-        $result_qrcode = $request->result_qrcode ?? '';
-
-        $user = User::where('company_id', $this->company->id)
-            ->where(function($query) use ($result_qrcode) {
-                $query->where('uid', $result_qrcode)
-                    ->orWhere('id', $result_qrcode);
-            })
-            ->first();
-
-        if ($user) {
-            return response()->json([
-                'user_id' => $user->id,
-                'user_name' => $user->fname . ' ' . $user->lname . ' [' . $user->uid . ']',
-            ]);
-        }
-
-        return response()->json([
-            'user_id' => null,
-            'user_name' => null,
-        ]);
-    }
 
     /**
      * Display the archive of all meeting reports.
