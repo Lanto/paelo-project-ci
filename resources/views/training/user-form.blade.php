@@ -122,60 +122,39 @@
         background-color: #f8f9fa;
     }
     
-    .niobec-actions-bar {
-        position: fixed;
-        top: 70px;
-        right: 20px;
-        z-index: 1000;
-        display: flex;
-        gap: 10px;
-    }
-    
-    .niobec-actions-bar .btn {
-        padding: 8px 16px;
-        font-size: 14px;
-    }
-    
-    @media print {
-        .niobec-actions-bar {
-            display: none;
-        }
-    }
 </style>
 
 <div class="main-content container-fluid">
     <section class="section">
-        <div class="niobec-actions-bar mt-4">
-            @if ($assigned_training)
-            <a href="{{ route('presentiel.view', [$locale, $assigned_training->presentiel_id]) }}" class="btn btn-secondary btn-sm">
-                <i class="ti ti-arrow-back-up"></i>
-                {{ __("app.back") }}
-            </a>
-            @elseif (isset($user_form) && $user_form)
-            <a href="{{ route('train-user.index', [$locale, $user_form->category_id]) }}" class="btn btn-secondary btn-sm">
-                <i class="ti ti-arrow-back-up"></i>
-                {{ __("app.back") }}
-            </a>
-            @else
-            <a href="{{ url()->previous() }}" class="btn btn-secondary btn-sm">
-                <i class="ti ti-arrow-back-up"></i>
-                {{ __("app.back") }}
-            </a>
-            @endif
-            @if ($is_view && isset($user_form) && $user_form->completed)
-            <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" target="_blank" class="btn btn-success btn-sm">
-                <i class="ti ti-printer"></i>
-                {{ __("app.print") }}
-            </a>
-            @endif
-        </div>
-        
-        <div class="card mt-6">
-            <div class="card-body p-0">
-                <!-- Titre principal -->
-                <div class="text-center py-4 bg-light border-bottom">
-                    <h4 class="mb-0 text-primary fw-bold">{{ $form->name }}</h4>
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="mb-0 text-primary fw-bold">{{ $form->name }}</h4>
+                <div class="d-flex gap-2">
+                    @if ($assigned_training)
+                    <a href="{{ route('presentiel.view', [$locale, $assigned_training->presentiel_id]) }}" class="btn btn-secondary btn-sm">
+                        <i class="ti ti-arrow-back-up"></i>
+                        {{ __("app.back") }}
+                    </a>
+                    @elseif (isset($user_form) && $user_form)
+                    <a href="{{ route('train-user.index', [$locale, $user_form->category_id]) }}" class="btn btn-secondary btn-sm">
+                        <i class="ti ti-arrow-back-up"></i>
+                        {{ __("app.back") }}
+                    </a>
+                    @else
+                    <a href="{{ url()->previous() }}" class="btn btn-secondary btn-sm">
+                        <i class="ti ti-arrow-back-up"></i>
+                        {{ __("app.back") }}
+                    </a>
+                    @endif
+                    @if ($is_view && isset($user_form) && $user_form->completed)
+                    <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" target="_blank" class="btn btn-success btn-sm">
+                        <i class="ti ti-printer"></i>
+                        {{ __("app.print") }}
+                    </a>
+                    @endif
                 </div>
+            </div>
+            <div class="card-body p-0">
                 
                 @php
                     $images_to_show = ($form_images ?? $form->images ?? collect());
@@ -209,8 +188,8 @@
                                 </div>
                             @endif
                         </div>
-                        @endif
-                    <div class="col-md-10 form-column">
+                    @endif
+                    <div class="{{ $images_to_show->count() ? 'col-md-10' : 'col-md-12' }} form-column">
                             @if (!$is_view)
                             @php
                             if (isset($fill)) $route = route('user-form.store-fill', $locale);
