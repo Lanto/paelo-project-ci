@@ -151,6 +151,7 @@
                                 <th>{{ __('meeting_reports.meeting_activity') }}</th>
                                 <th>{{ __('meeting_reports.meeting_date') }}</th>
                                 <th>{{ __('meeting_reports.duration_minutes') }}</th>
+                                <th>{{ __('meeting_reports.animator') }}</th>
                                 <th>{{ __('meeting_reports.participants') }}</th>
                                 <th>{{ __('meeting_reports.attachment') }}</th>
                                 <th>{{ __('app.actions') }}</th>
@@ -181,6 +182,9 @@
                                 <th>
                                     <input type="text" class="form-control form-control-sm filter-column" placeholder="{{ __('app.search') }}..." data-column="4">
                                 </th>
+                                <th>
+                                    <input type="text" class="form-control form-control-sm filter-column" placeholder="{{ __('app.search') }}..." data-column="5">
+                                </th>
                                 <th></th>
                                 <th></th>
                             </tr>
@@ -192,6 +196,13 @@
                                     <td>{{ $report->activity->meeting_activity_name ?? '—' }}</td>
                                     <td>{{ \Carbon\Carbon::parse($report->meeting_date)->format('d/m/Y') }}</td>
                                     <td>{{ $report->duration_minutes }} {{ __('app.minutes') }}</td>
+                                    <td>
+                                        @if($report->creator)
+                                            {{ $report->creator->lname }} {{ $report->creator->fname }}
+                                        @else
+                                            <span class="text-muted">—</span>
+                                        @endif
+                                    </td>
                                     <td>
                                         @if($report->users->isNotEmpty())
                                             @foreach($report->users as $user)

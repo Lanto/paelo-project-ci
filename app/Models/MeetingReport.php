@@ -18,6 +18,7 @@ class MeetingReport extends Model
         'duration_minutes',
         'attachment_path',
         'is_archived',
+        'created_by',
     ];
 
     public function meeting(): BelongsTo
@@ -33,6 +34,11 @@ class MeetingReport extends Model
     public function users(): BelongsToMany
     {
         return $this->belongsToMany(User::class)->withTimestamps();
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 }
 

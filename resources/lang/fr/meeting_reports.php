@@ -22,5 +22,6 @@ return [
     'confirm_archive' => 'Êtes-vous sûr de vouloir archiver ce rapport ?',
     'date_from' => 'Date de début',
     'date_to' => 'Date de fin',
+    'animator' => 'Animateur',
 ];
 
