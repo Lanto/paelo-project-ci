@@ -15,10 +15,20 @@
                         </h4>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('train-user.index', [$locale, $category_id]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                        <a href="{{ route('admin.dashboard', $locale) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
                         </a>
+                        <div class="d-flex gap-2">
+                            <a href="{{ route('meetings.index', $locale) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-list fs-4"></i>
+                                {{ __('meetings.title') }}
+                            </a>
+                            <a href="{{ route('meeting-activities.index', $locale) }}" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-list fs-4"></i>
+                                {{ __('meeting_activities.title') }}
+                            </a>
+                        </div>
                     </div>
                 </div>
                 <br />

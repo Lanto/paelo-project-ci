@@ -10,9 +10,15 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-secondary text-white d-flex justify-content-between align-items-center">
                         <h5 class="mb-0">{{ __('meeting_activities.list_title') }}</h5>
-                        <a href="{{ route('meeting-activities.create', $locale) }}" class="btn btn-light text-secondary">
-                            <i class="ti ti-plus"></i> {{ __('meeting_activities.create_button') }}
-                        </a>
+                        <div class="d-flex align-items-center gap-2">
+                            <a href="{{ route('meeting-reports.create', [$locale, 'category_id' => 10000000]) }}" class="btn btn-info btn-sm d-flex align-items-center gap-1">
+                                <i class="ti ti-arrow-back-up"></i>
+                                {{ __("app.back") }}
+                            </a>
+                            <a href="{{ route('meeting-activities.create', $locale) }}" class="btn btn-light text-secondary">
+                                <i class="ti ti-plus"></i> {{ __('meeting_activities.create_button') }}
+                            </a>
+                        </div>
                     </div>
                     <div class="card-body">
                         @if(session('success'))
