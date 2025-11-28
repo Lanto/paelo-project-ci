@@ -135,12 +135,16 @@
 <div class="main-content container-fluid">
     <section class="section">
         <div class="card">
-            <div class="card-header">
+            <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">{{ __('meeting_reports.history_title') }}</h5>
+                <a href="{{ route('meeting-reports.archive', [$locale, 'category_id' => $category_id]) }}" class="btn btn-warning d-flex align-items-center gap-1">
+                    <i class="ti ti-archive fs-4"></i>
+                    {{ __('meeting_reports.archive_title') }}
+                </a>
             </div>
             @if($meeting_reports->isNotEmpty())
                 <div class="table-responsive">
-                    <table class="table table-striped mb-0">
+                    <table class="table table-striped mb-0" id="meeting-reports-table">
                         <thead>
                             <tr>
                                 <th>{{ __('meeting_reports.meeting_name') }}</th>
@@ -149,6 +153,36 @@
                                 <th>{{ __('meeting_reports.duration_minutes') }}</th>
                                 <th>{{ __('meeting_reports.participants') }}</th>
                                 <th>{{ __('meeting_reports.attachment') }}</th>
+                                <th>{{ __('app.actions') }}</th>
+                            </tr>
+                            <tr class="filters-row">
+                                <th>
+                                    <select class="form-select form-select-sm filter-column" data-column="0">
+                                        <option value="">{{ __('app.all') }}</option>
+                                        @foreach($meetings as $meeting)
+                                            <option value="{{ $meeting->meeting_name }}">{{ $meeting->meeting_name }}</option>
+                                        @endforeach
+                                    </select>
+                                </th>
+                                <th>
+                                    <select class="form-select form-select-sm filter-column" data-column="1">
+                                        <option value="">{{ __('app.all') }}</option>
+                                        @foreach($activities as $activity)
+                                            <option value="{{ $activity->meeting_activity_name }}">{{ $activity->meeting_activity_name }}</option>
+                                        @endforeach
+                                    </select>
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control form-control-sm filter-column" placeholder="{{ __('app.search') }}..." data-column="2">
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control form-control-sm filter-column" placeholder="{{ __('app.search') }}..." data-column="3">
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control form-control-sm filter-column" placeholder="{{ __('app.search') }}..." data-column="4">
+                                </th>
+                                <th></th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -176,6 +210,17 @@
                                             <span class="text-muted">—</span>
                                         @endif
                                     </td>
+                                    <td>
+                                        <form action="{{ route('meeting-reports.archive-item', [$locale, $report->id]) }}" method="POST" style="display: inline;" onsubmit="return confirm('{{ __('meeting_reports.confirm_archive') }}');">
+                                            @csrf
+                                            @method('PATCH')
+                                            <input type="hidden" name="category_id" value="{{ $category_id }}">
+                                            <button type="submit" class="btn btn-sm btn-warning">
+                                                <i class="ti ti-archive"></i>
+                                                {{ __('app.archive') }}
+                                            </button>
+                                        </form>
+                                    </td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -189,6 +234,51 @@
         </div>
     </section>
 </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const table = document.getElementById('meeting-reports-table');
+    if (!table) return;
+    
+    const filterInputs = table.querySelectorAll('.filter-column');
+    const rows = table.querySelectorAll('tbody tr');
+    
+    filterInputs.forEach(function(input) {
+        input.addEventListener('keyup', function() {
+            filterTable();
+        });
+        
+        input.addEventListener('change', function() {
+            filterTable();
+        });
+    });
+    
+    function filterTable() {
+        const filters = [];
+        filterInputs.forEach(function(input) {
+            const columnIndex = parseInt(input.getAttribute('data-column'));
+            const filterValue = input.value.toLowerCase().trim();
+            filters[columnIndex] = filterValue;
+        });
+        
+        rows.forEach(function(row) {
+            let showRow = true;
+            const cells = row.querySelectorAll('td');
+            
+            filters.forEach(function(filterValue, columnIndex) {
+                if (filterValue && filterValue !== '') {
+                    const cellText = cells[columnIndex] ? cells[columnIndex].textContent.toLowerCase().trim() : '';
+                    if (!cellText.includes(filterValue)) {
+                        showRow = false;
+                    }
+                }
+            });
+            
+            row.style.display = showRow ? '' : 'none';
+        });
+    }
+});
+</script>
 
 @endsection
 
