@@ -266,6 +266,20 @@
                         $answer = isset($user_form) && array_key_exists($form_field->field, $user_form->answers)
                             ? $user_form->answers[$form_field->field]
                             : '';
+                        // Pour le type 20, vérifier aussi le champ de dessin
+                        $drawing_data = '';
+                        if ($form_field->type == 20) {
+                            // Le contrôleur convertit les underscores en espaces, donc on cherche avec espace
+                            $drawing_field_with_space = $form_field->field . ' drawing';
+                            // Mais le nom du champ dans le formulaire utilise underscore
+                            $drawing_field_with_underscore = str_replace(' ', '_', $form_field->field) . '_drawing';
+                            // Vérifier les deux possibilités
+                            if (isset($user_form) && array_key_exists($drawing_field_with_space, $user_form->answers)) {
+                                $drawing_data = $user_form->answers[$drawing_field_with_space];
+                            } elseif (isset($user_form) && array_key_exists($drawing_field_with_underscore, $user_form->answers)) {
+                                $drawing_data = $user_form->answers[$drawing_field_with_underscore];
+                            }
+                        }
                         $assignValue = null;
                         if ($form_field->type == 19 && isset($assign_users)) {
                             foreach ($assign_users as $assign_user) {
@@ -318,6 +332,19 @@
                                             </div>
                                         @else
                                             <span class="value-placeholder">({{ __('app.image') ?? 'Image' }} {{ __('app.not_found') ?? 'introuvable' }})</span>
+                                        @endif
+                                    @elseif ($form_field->type == 20)
+                                        @if ($drawing_data && strpos($drawing_data, 'data:image') === 0)
+                                            <div class="mb-3" style="border: 1px solid #ddd; padding: 10px; background: white; border-radius: 4px; text-align: center;">
+                                                <img src="{{ $drawing_data }}" alt="Dessin" style="max-width: 100%; max-height: 300px; height: auto; display: block; margin: 0 auto;">
+                                            </div>
+                                        @endif
+                                        @if (strlen(trim($answer ?? '')) > 0)
+                                            <div style="margin-top: {{ $drawing_data ? '10px' : '0' }};">
+                                                {!! nl2br(e($answer)) !!}
+                                            </div>
+                                        @elseif (!$drawing_data)
+                                            <span class="value-placeholder">—</span>
                                         @endif
                                     @elseif (strlen(trim($answer ?? '')) > 0)
                                         {!! nl2br(e($answer)) !!}

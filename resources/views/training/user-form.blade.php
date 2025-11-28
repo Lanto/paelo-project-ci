@@ -257,16 +257,16 @@
                         <div class="form-actions">
                             <div class="text-center">
                                 @if (isset($fill) || $form->is_supervisor)
-                                <button type="submit" class="btn btn-primary m-2" onclick="save_signature();save_signature_i();save_signature_s();">
+                                <button type="submit" class="btn btn-primary m-2" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();">
                                     <i class="ti ti-device-floppy fs-4"></i>
                                     {{ __('app.save_the_form_as_it_is') }}
                                 </button>
-                                <button type="submit" class="btn btn-success m-2" name="is_submitted" value="1" onclick="save_signature();save_signature_i();save_signature_s();">
+                                <button type="submit" class="btn btn-success m-2" name="is_submitted" value="1" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();">
                                     <i class="ti ti-device-floppy fs-4"></i>
                                     {{ __('app.submit_form') }}
                                 </button>
                                 @else
-                                <button type="submit" class="btn btn-primary m-2" name="is_submitted" value="1" onclick="save_signature();save_signature_i();save_signature_s();">
+                                <button type="submit" class="btn btn-primary m-2" name="is_submitted" value="1" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();">
                                     <i class="ti ti-device-floppy fs-4"></i>
                                     {{ __('app.save_form') }}
                                 </button>
@@ -275,6 +275,19 @@
                         </div>
                         </form>
                         @endif
+                        
+                        <!-- Définir les fonctions de signature vides si elles n'existent pas -->
+                        <script>
+                            if (typeof save_signature === 'undefined') {
+                                function save_signature() {}
+                            }
+                            if (typeof save_signature_i === 'undefined') {
+                                function save_signature_i() {}
+                            }
+                            if (typeof save_signature_s === 'undefined') {
+                                function save_signature_s() {}
+                            }
+                        </script>
                     </div>
                 </div>
             </div>
