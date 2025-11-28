@@ -12,10 +12,15 @@ return [
     'meeting_information' => 'Información de la reunión',
     'participants' => 'Participantes',
     'history_title' => 'Historial de reportes',
+    'archive_title' => 'Archivo de reportes',
     'history_empty' => 'Aún no hay informes de reunión.',
     'created' => 'Informe de reunión creado con éxito',
     'updated' => 'Informe de reunión actualizado con éxito',
     'deleted' => 'Informe de reunión eliminado con éxito',
     'session_expired' => 'Su sesión ha expirado. Por favor, comience de nuevo.',
+    'archived' => 'Informe de reunión archivado con éxito',
+    'confirm_archive' => '¿Está seguro de que desea archivar este informe?',
+    'date_from' => 'Fecha desde',
+    'date_to' => 'Fecha hasta',
 ];
 

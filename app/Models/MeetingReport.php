@@ -17,6 +17,7 @@ class MeetingReport extends Model
         'meeting_date',
         'duration_minutes',
         'attachment_path',
+        'is_archived',
     ];
 
     public function meeting(): BelongsTo

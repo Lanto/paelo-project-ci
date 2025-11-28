@@ -89,10 +89,12 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
     // Meeting Reports
     Route::prefix('users')->group(function () {
         Route::get('/dashboard/{category_id}/meeting-reports/create', [MeetingReportController::class, 'create'])->name('meeting-reports.create');
+        Route::get('/dashboard/{category_id}/meeting-reports/archive', [MeetingReportController::class, 'archive'])->name('meeting-reports.archive');
         Route::get('/dashboard/{category_id}/meeting-reports/select-participants', [MeetingReportController::class, 'select_participants'])->name('meeting-reports.select-participants');
         Route::post('/dashboard/{category_id}/meeting-reports', [MeetingReportController::class, 'store'])->name('meeting-reports.store');
         Route::post('/dashboard/{category_id}/meeting-reports/store-final', [MeetingReportController::class, 'store_final'])->name('meeting-reports.store-final');
         Route::post('/dashboard/meeting-reports/store-temporary', [MeetingReportController::class, 'store_temporary'])->name('meeting-reports.store-temporary');
         Route::post('/dashboard/meeting-reports/scan-qrcode', [MeetingReportController::class, 'scan_qrcode'])->name('meeting-reports.scan-qrcode');
+        Route::patch('/dashboard/meeting-reports/{id}/archive', [MeetingReportController::class, 'archive_item'])->name('meeting-reports.archive-item');
     });
 });

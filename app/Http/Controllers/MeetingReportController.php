@@ -35,6 +35,10 @@ class MeetingReportController extends Controller
         $activities = MeetingActivity::orderBy('meeting_activity_name')->get();
 
         $meeting_reports = MeetingReport::with(['meeting', 'activity', 'users'])
+            ->where(function($query) {
+                $query->where('is_archived', 0)
+                      ->orWhereNull('is_archived');
+            })
             ->orderByDesc('meeting_date')
             ->orderByDesc('created_at')
             ->take(10)
@@ -278,6 +282,42 @@ class MeetingReportController extends Controller
             'user_id' => null,
             'user_name' => null,
         ]);
+    }
+
+    /**
+     * Display the archive of all meeting reports.
+     */
+    public function archive(Request $request, string $locale)
+    {
+        $data = array();
+
+        $category_id = $request->category_id ?? 10000000;
+
+        // Récupérer tous les meeting reports archivés avec pagination
+        $meeting_reports = MeetingReport::with(['meeting', 'activity', 'users'])
+            ->where('is_archived', 1)
+            ->orderByDesc('meeting_date')
+            ->orderByDesc('created_at')
+            ->paginate(20);
+
+        $data['category_id'] = $category_id;
+        $data['meeting_reports'] = $meeting_reports;
+
+        return view('meeting_reports.archive', $data);
+    }
+
+    /**
+     * Archive a meeting report.
+     */
+    public function archive_item(Request $request, string $locale, int $id)
+    {
+        $meeting_report = MeetingReport::findOrFail($id);
+        $meeting_report->is_archived = 1;
+        $meeting_report->save();
+
+        return redirect()
+            ->route('meeting-reports.create', [$locale, 'category_id' => $request->category_id ?? 10000000])
+            ->with('success', __('meeting_reports.archived'));
     }
 }
 
