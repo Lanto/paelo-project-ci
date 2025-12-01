@@ -674,10 +674,13 @@ class TrackRecordController extends Controller
             }
 
             
-            if(($track_record->answer_points && $track_record->answer_points > -1) || (!$request->has('answer') && (!$track_record->task->answer_type || !count($track_record->task->answers)))) {
+            $today = date('Y-m-d');
+            $hasCertificationToday = $user_training->certification == 1 && !empty($user_training->cert_date) && $user_training->cert_date === $today;
+            $hasAttestationToday = $user_training->attestation == 1 && !empty($user_training->attest_date) && $user_training->attest_date === $today;
+
+            if ($hasCertificationToday || $hasAttestationToday) {
                 $this->sendNotification($user_training, Notification::NOTIFY_ON_COMPLETED);
             }
-            
 
             if (count($track_record->task->answers) && $track_record->module->type != 'Exam')
             {
