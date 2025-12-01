@@ -12,6 +12,8 @@ class UserReportTask extends Model
     protected $table = 'user_report_tasks';
 
     protected $fillable = [
+        'report_id',
+        'task_id',
         'name',
         'reference',
         'order',
