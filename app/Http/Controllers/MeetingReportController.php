@@ -38,10 +38,17 @@ class MeetingReportController extends Controller
         $meetings = Meeting::orderBy('meeting_name')->get();
         $activities = MeetingActivity::orderBy('meeting_activity_name')->get();
 
+        // Vérifier si l'utilisateur est superformateur (role_id = 1)
+        $is_superformateur = $this->user->role_user && $this->user->role_user->role_id == 1;
+
         $meeting_reports = MeetingReport::with(['meeting', 'activity', 'users', 'creator'])
             ->where(function($query) {
                 $query->where('is_archived', 0)
                       ->orWhereNull('is_archived');
+            })
+            ->when(!$is_superformateur, function($query) {
+                // Si l'utilisateur n'est pas superformateur, filtrer pour afficher uniquement ses rapports
+                $query->where('created_by', auth()->id());
             })
             ->orderByDesc('meeting_date')
             ->orderByDesc('created_at')
@@ -315,9 +322,16 @@ class MeetingReportController extends Controller
 
         $category_id = $request->category_id ?? 10000000;
 
+        // Vérifier si l'utilisateur est superformateur (role_id = 1)
+        $is_superformateur = $this->user->role_user && $this->user->role_user->role_id == 1;
+
         // Récupérer tous les meeting reports archivés avec pagination
         $meeting_reports = MeetingReport::with(['meeting', 'activity', 'users', 'creator'])
             ->where('is_archived', 1)
+            ->when(!$is_superformateur, function($query) {
+                // Si l'utilisateur n'est pas superformateur, filtrer pour afficher uniquement ses rapports
+                $query->where('created_by', auth()->id());
+            })
             ->orderByDesc('meeting_date')
             ->orderByDesc('created_at')
             ->paginate(20);
