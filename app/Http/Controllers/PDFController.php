@@ -121,9 +121,16 @@ class PDFController extends Controller
         } elseif ($prefix_parts[0] == "APSM-F") {
             // Encoder l'image de fond en base64 pour autres formations APSM-F
             $background_image_path = public_path('images/APSM_TMD_Attestation_3 (1).jpg');
+       
+            // Initialiser la variable pour éviter les erreurs dans la vue
+            $data['background_image_base64'] = '';
+            
             if (file_exists($background_image_path)) {
                 $background_image_base64 = base64_encode(file_get_contents($background_image_path));
                 $data['background_image_base64'] = $background_image_base64;
+            } else {
+                // Log pour déboguer en développement
+                \Log::warning("Image de fond introuvable: {$background_image_path}");
             }
             $pdf = Pdf::loadView('pdf.user-training-attestation-apsm', $data);
         } else {
@@ -186,9 +193,16 @@ class PDFController extends Controller
 
         // Encoder l'image de fond en base64
         $background_image_path = public_path('images/APSM_TMD_Competency_Card.jpg');
+        
+        // Initialiser la variable pour éviter les erreurs dans la vue
+        $data['background_image_base64'] = '';
+        
         if (file_exists($background_image_path)) {
             $background_image_base64 = base64_encode(file_get_contents($background_image_path));
             $data['background_image_base64'] = $background_image_base64;
+        } else {
+            // Log pour déboguer en développement
+            \Log::warning("Image de fond introuvable: {$background_image_path}");
         }
         
         // Utiliser une vue spéciale pour ce préfixe

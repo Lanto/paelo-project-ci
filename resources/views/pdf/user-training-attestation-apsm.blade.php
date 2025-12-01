@@ -54,6 +54,7 @@
     ">
     
     <!-- Image de fond -->
+    @if(isset($background_image_base64) && !empty($background_image_base64))
     <img src="data:image/jpeg;base64,{{ $background_image_base64 }}" style="
         position: absolute;
         top: 0;
@@ -63,6 +64,7 @@
         object-fit: cover;
         z-index: 1;
     " alt="Background" />
+    @endif
        
     <br><br><br><br><br><br><br><br><br><br><br><br><br><br>
     
