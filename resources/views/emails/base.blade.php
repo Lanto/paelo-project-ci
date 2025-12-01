@@ -28,8 +28,13 @@
                 
                 {{-- Logo company à droite --}}
                 <td width="30%" align="right" valign="middle">
-                    {{-- Section personnalisable pour le logo de la compagnie --}}
-                    @yield('logo_company')
+                    @if(isset($user) && $user->company && $user->company->logo && Storage::exists('public/' . $user->company->logo))
+                        {{-- Section personnalisable pour le logo de la compagnie --}}
+                        <div style="background: white; padding: 8px 12px; border-radius: 6px; display: inline-block; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
+                            <img src="{{ url('storage/' . $user->company->logo) }}" alt="{{$user->company->name}}" style="max-height: 45px; width: auto; display: block; margin: 0 auto;">
+                            <div style="font-size: 9px; color: #357abd; font-weight: 600; margin: 4px 0 0 0; text-align: center; text-transform: uppercase; letter-spacing: 0.5px;">{{$user->company->name}}</div>
+                        </div>
+                    @endif
                 </td>
             </tr>
         </table>
