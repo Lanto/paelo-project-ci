@@ -2435,7 +2435,7 @@ class UserController extends Controller
             $validatedData = $request->validate([
                 'fname' => 'required|string|max:60',
                 'lname' => 'required|string|max:60',
-                'dateofbirth' => 'required|date',
+                'dateofbirth' => 'nullable|date',
                 'email' => 'nullable|email|max:64',
                 'email2' => 'nullable|email|max:64',
                 'department_id' => 'nullable|exists:departments,id',
@@ -2468,12 +2468,17 @@ class UserController extends Controller
             }
 
             // Check if user already exists
-            $exists = User::where([
+            $existsQuery = User::where([
                 'fname' => $validatedData['fname'],
                 'lname' => $validatedData['lname'],
-                'dateofbirth' => $validatedData['dateofbirth'],
                 'company_id' => $this->user->company_id
-            ])->first();
+            ]);
+            
+            if (!empty($validatedData['dateofbirth'])) {
+                $existsQuery->where('dateofbirth', $validatedData['dateofbirth']);
+            }
+            
+            $exists = $existsQuery->first();
 
             if ($exists && !$request->has('exists')) {
                 return view('management.users.contractor-create', [
@@ -2713,7 +2718,7 @@ class UserController extends Controller
             'email2' => 'nullable|email|max:64',
             'lang' => 'nullable|string|max:2',
             'sex' => 'nullable|string|max:1',
-            'dateofbirth' => 'required|date',
+            'dateofbirth' => 'nullable|date',
             'adress' => 'nullable|string|max:255',
             'phone_number' => 'nullable|string|max:64',
             'emergency_contact' => 'nullable|string|max:64',

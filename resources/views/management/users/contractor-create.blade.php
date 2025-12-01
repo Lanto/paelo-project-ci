@@ -329,7 +329,7 @@
                         <div class="row mt-2">
                             <div class="col-lg-4">
                                 <div class="form-group">
-                                    <label for="datestart">{{ __('app.start_date') }} <span class="text-danger">*</span></label>
+                                    <label for="datestart">{{ __('app.start_date') }}</label>
                                     <input type="date" class="form-control @error('datestart') is-invalid @enderror" 
                                         id="datestart" name="datestart" value="{{ old('datestart') }}">
                                     @error('datestart')
@@ -349,8 +349,8 @@
                             </div>
                             <div class="col-lg-4">
                                 <div class="form-group">
-                                    <label for="location_id">{{ __('app.location') }} <span class="text-danger">*</span></label>
-                                    <select class="form-control @error('location_id') is-invalid @enderror" id="location_id" name="location_id" required>
+                                    <label for="location_id">{{ __('app.location') }}</label>
+                                    <select class="form-control @error('location_id') is-invalid @enderror" id="location_id" name="location_id">
                                         <option value="">{{ __('app.select') }}</option>
                                         @foreach($locations as $location)
                                             <option value="{{ $location->id }}" {{ old('location_id') == $location->id ? 'selected' : '' }}>
