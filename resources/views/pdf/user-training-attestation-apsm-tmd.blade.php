@@ -9,7 +9,8 @@
     ">
     
     <!-- Image de fond -->
-    <img src="data:image/jpeg;base64,{{ $background_image_base64 }}" style="
+    @if(!empty($background_image_path) && file_exists($background_image_path))
+    <img src="{{ $background_image_path }}" style="
         position: absolute;
         top: 0;
         left: 0;
@@ -18,6 +19,7 @@
         object-fit: cover;
         z-index: 1;
     " alt="Background" />
+    @endif
        
 <br><br><br><br><br><br><br><br><br><br><br><br><br><br>
     <div style="margin-left:150px; margin-top: 248px; position: relative; z-index: 2;">

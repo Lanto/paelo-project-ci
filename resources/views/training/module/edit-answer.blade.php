@@ -46,7 +46,7 @@
                             </div>
                         </div>
                     </div>
-                    @if (in_array($task->answer_type, [1]))
+                    @if (in_array($task->answer_type, [1]) && $module->type != 'Exam')
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-floating">

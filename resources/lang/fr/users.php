@@ -397,6 +397,13 @@ return [
     "name_position"   => "Nom du poste",
     "create_position" => "Créer un poste",
     "update_position" => "Mettre à jour le poste",
+        
+    // equipment
+    "name_equipment"   => "Nom de l'équipement",
+    "create_equipment" => "Créer un équipement",
+    "update_equipment" => "Mettre à jour l'équipement",
+    "equipment" => "Equipement",
+
 
     // Section
     "name_section"   => "Nom de la section",

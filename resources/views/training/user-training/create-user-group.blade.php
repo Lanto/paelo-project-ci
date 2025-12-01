@@ -87,7 +87,7 @@
                                         </div>
                                     </td>
                                     @if (!$is_form_category && !$is_report_category)
-                                    <td>{{ $training->platform->name ?? '' }}</td>
+                                    <td>{{ $training->platform->type ?? '' }}</td>
                                     <td>{{ $training->department->name ?? '' }}</td>
                                     <td>{{ $training->subdepartment->name ?? '' }}</td>
                                     <td>{{ $training->prefix ?? '' }}</td>

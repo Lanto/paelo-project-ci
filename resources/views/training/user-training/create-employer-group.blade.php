@@ -76,7 +76,7 @@
                                             <input type="checkbox" class="form-check-input training-select" name="training_id[]" value="{{ $training->id }}" id="training_{{ $training->id }}">
                                         </div>
                                     </td>
-                                    <td>{{ $training->platform->name ?? '' }}</td>
+                                    <td>{{ $training->platform->type ?? '' }}</td>
                                     <td>{{ $training->department->name ?? '' }}</td>
                                     <td>{{ $training->subdepartment->name ?? '' }}</td>
                                     <td>{{ $training->prefix ?? '' }}</td>

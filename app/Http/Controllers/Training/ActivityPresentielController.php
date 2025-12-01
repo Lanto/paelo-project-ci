@@ -92,6 +92,15 @@ class ActivityPresentielController extends Controller
             );
             $data = $this->get_not_null($data);
             $activity_presentiel->update($data);
+
+            foreach ($activity_presentiel->activities as $activity)
+            {
+                $activity->status = 'Completed';
+                $activity->completed = 1;
+                $activity->save();
+                
+                AssignedTrainingController::complete($activity->assigned_training_id);
+            }
         }
         else
         {

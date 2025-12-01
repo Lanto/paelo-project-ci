@@ -152,9 +152,8 @@ class UserController extends Controller
         if (auth()->check() && auth()->user()->role_user && auth()->user()->role_user->role_id == 6) {
             $users_qb = $users_qb->where('users.employer_id', auth()->user()->employer_id);
         }
-        
-        if ($is_temporary == 1)
-        {
+
+        if ($is_temporary == 1) {
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
         } else {
             $users_qb = $users_qb->whereNotIn('users.status', [-2, -1]);
@@ -185,8 +184,19 @@ class UserController extends Controller
         $this->set_qb('status', 'users.status', '=', $users_qb);
         $this->set_qb('date_last_login', 'users.last_login_at', 'between', $users_qb);
 
+        // Gestion du tri
+        $sortBy = request('sort_by', 'uid');
+        $sortDir = request('sort_dir', 'asc');
+        $allowed = ['uid', 'fname', 'lname', 'username'];
+
+        if (!in_array($sortBy, $allowed)) $sortBy = 'uid';
+        if (!in_array(strtolower($sortDir), ['asc', 'desc'])) $sortDir = 'asc';
+
+        $users_qb->orderBy($sortBy, $sortDir);
+
         return $users_qb;
     }
+
 
     /**
      * set_parameter
@@ -355,6 +365,7 @@ class UserController extends Controller
         // Pour les formations présentielles, nous devons récupérer les informations de formation différemment
         // car training_id pointe vers l'ID de la session présentiel, pas vers l'ID de la formation originale
         foreach ($user_presentiel_trainings as $user_training) {
+            /*
             // Récupérer la session présentiel
             $presentiel = \App\Models\Presentiel::find($user_training->training_id);
             if ($presentiel) {
@@ -366,6 +377,8 @@ class UserController extends Controller
                     $user_training->training->duration = $this->sec_to_time($original_training->duration_pr + $original_training->duration_th);
                 }
             }
+            */
+            $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_th);
         }
 
         $data['user_forms_7'] = [];
@@ -507,8 +520,8 @@ class UserController extends Controller
             'remember_token' => 'nullable|string|max:100',
             'role_id' => 'nullable|string|max:64',
             'lang' => 'nullable|string|max:2',
-            'email' => 'nullable|string|max:64',
-            'email2' => 'nullable|string|max:64',
+            'email' => 'nullable|string|email|max:64',
+            'email2' => 'nullable|string|email|max:64',
             'company_id' => 'nullable|string|max:64',
             'department_id' => 'nullable|string|max:64',
             'datestart' => 'nullable|string|max:64',
@@ -543,79 +556,72 @@ class UserController extends Controller
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
         ]);
 
+        // ✅ 1. Vérifier qu'au moins un email est fourni (POUR TOUS)
         if (!$request->email && !$request->email2) {
-        return redirect()->back()->withErrors([
-            'email' => __('users.email_or_email2_required'),
-            'email2' => __('users.email_or_email2_required'),
-        ])->withInput();
-    }
-
-    // ✅ Vérification d’unicité des e-mails
-    $emailsToCheck = array_filter([$request->email, $request->email2]);
-    foreach ($emailsToCheck as $mail) {
-        $exists = User::where(function ($query) use ($mail) {
-            $query->where('email', $mail)->orWhere('email2', $mail);
-        })->exists();
-
-        if ($exists) {
-            return redirect()->back()
-                ->withErrors(['email' => __('users.email_already_used', ['email' => $mail])])
-                ->withInput();
+            return redirect()->back()->withErrors([
+                'email' => __('users.email_or_email2_required'),
+                'email2' => __('users.email_or_email2_required'),
+            ])->withInput();
         }
-    }
 
-    // ✅ Gestion de l’avatar
+        // ✅ 2. Vérification d’unicité des e-mails → SEULEMENT POUR company_id 66 ou 69
+        $companyId = $validatedData['company_id'] ?? null;
+        if ($companyId === '66' || $companyId === '69') {
+            $emailsToCheck = array_filter([$request->email, $request->email2]);
+            foreach ($emailsToCheck as $mail) {
+                $exists = User::where(function ($query) use ($mail) {
+                    $query->where('email', $mail)->orWhere('email2', $mail);
+                })->exists();
+
+                if ($exists) {
+                    return redirect()->back()
+                        ->withErrors(['email' => __('users.email_already_used', ['email' => $mail])])
+                        ->withInput();
+                }
+            }
+        }
+
+        // ✅ 3. Gestion de l’avatar
         if ($request->hasFile('avatar')) {
             $file_paths = $this->store_files($request->file('avatar'), 'images');
-            reset($file_paths);
-            $filename = key($file_paths);
-            $filepath = current($file_paths);
-            $validatedData['avatar'] = $filepath;
+            $validatedData['avatar'] = current($file_paths);
         }
 
-        $validatedData['ref'] = hash('sha256', $validatedData['username'] . '-' . $validatedData['company_id']);
+        $validatedData['ref'] = hash('sha256', ($validatedData['username'] ?? '') . '-' . ($validatedData['company_id'] ?? ''));
 
         DB::beginTransaction();
 
         try {
+            // ✅ 4. Gestion du matricule
+            $matricule = Matricule::firstOrCreate(
+                ['company_id' => $this->company->id],
+                ['counter' => 1]
+            );
 
-            $matricule = Matricule::where('company_id', $this->company->id)->first();
-            if (!$matricule) {
-                $matricule = new Matricule();
-                $matricule->id = $this->company->id;
-                $matricule->company_id = $this->company->id;
-                $matricule->counter = 1;
-                $matricule->save();
-            }
-            if (!$validatedData['uid']) {
+            if (empty($validatedData['uid'])) {
                 $company_prefix = $this->getThreeFirstLetters($this->company->name);
                 $company_matric = str_pad($matricule->counter, 5, "0", STR_PAD_LEFT);
-                $uid = $company_prefix . "" . $company_matric;
-                $validatedData['uid'] = $uid;
+                $validatedData['uid'] = $company_prefix . $company_matric;
             }
-
 
             unset($validatedData['role_id']);
 
-
             $user = new User($validatedData);
 
-        // 🔥 Règle spéciale : company_id 66 (dev) OU 69 (prod) → status = 1
-        $companyId = $validatedData['company_id'] ?? null;
-        if ($companyId === '66' || $companyId === '69') {
-            $user->status = 1;
-        } else {
-            // Logique par défaut
-            $status = $user->status;
-            if (is_null($status) || $status === '' || $status == 1 || $status == '1') {
-                $user->status = 3;
+            // ✅ 5. Règle du statut : 66/69 → status = 1, sinon logique par défaut
+            if ($companyId === '66' || $companyId === '69') {
+                $user->status = 1;
+            } else {
+                $status = $user->status;
+                if (is_null($status) || $status === '' || $status == 1 || $status == '1') {
+                    $user->status = 3;
+                }
             }
-        }
 
-        // ✅ Mot de passe en clair
-        if (!empty($validatedData['password'])) {
-            $user->password_plain = $validatedData['password'];
-        }
+            // ✅ Mot de passe en clair
+            if (!empty($validatedData['password'])) {
+                $user->password_plain = $validatedData['password'];
+            }
             // Conserver le mot de passe en texte clair
             if (!empty($validatedData['password'])) {
                 $user->password_plain = $validatedData['password'];
@@ -631,33 +637,33 @@ class UserController extends Controller
                 $matricule->save();
             }
 
-            // Insérer l'entrée dans la table user_role
+            // ✅ 7. Assignation du rôle
             UsersRoles::create([
-                'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
-                'role_id' => $role_id,  // Récupérer l'ID du rôle du formulaire
+                'user_id' => $user->id,
+                'role_id' => $request->input('role_id'),
             ]);
+
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('User creation failed: ' . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => 'User creation failed: ' . $e->getMessage()]);
+            return redirect()->back()->withErrors(['error' => __('users.creation_failed')]);
         }
 
-        // choose email and send email here with password
-        if (isset($user) && $user) {
-            $email = $user->email ? $user->email : $user->email2;
+        // ✅ 8. Envoi d’e-mail (si statut actif)
+        $emailToSend = $user->email ?: $user->email2;
+        if ($emailToSend && !in_array($user->status, [0, '0'])) {
+            Mail::to($emailToSend)->send(new UserCreated($user, $request->password, $emailToSend));
         }
 
-        // Ne pas envoyer de notification si l'utilisateur est inactif
-        if ($user->status != 0 && $user->status != '0') {
-            Mail::to($email)->send(new UserCreated($user, $request->password, $email));
-        }
 
         // Logger l'action
         LogService::logUserCreation($user, Auth::id());
 
-        return redirect()->route('users.list', ['locale' => $locale, 'id' => 0])->with('success', 'User created successfully.');
+        return redirect()->route('users.list', ['locale' => $locale, 'id' => 0])
+            ->with('success', __('users.user_created_successfully'));
     }
+
 
     /**
      * Show the form for editing the specified user.
@@ -858,8 +864,9 @@ class UserController extends Controller
     }
 */
 
-    public function update(Request $request, $locale, $id)
-    { 
+
+    public function update(Request $request, $locale, $id): RedirectResponse
+    {
         $user = User::findOrFail($id);
         $validatedData = $request->validate([
             'uid' => 'nullable|string|max:64',
@@ -870,10 +877,10 @@ class UserController extends Controller
             'name' => 'nullable|string|max:255',
             'person_id' => 'nullable|string|max:255',
             'remember_token' => 'nullable|string|max:100',
-            'ref' => 'nullable|string|max:64',
+            'role_id' => 'nullable|string|max:64',
             'lang' => 'nullable|string|max:2',
-            'email' => 'nullable|string|max:64',
-            'email2' => 'nullable|string|max:64',
+            'email' => 'nullable|string|email|max:64',
+            'email2' => 'nullable|string|email|max:64',
             'company_id' => 'nullable|string|max:64',
             'department_id' => 'nullable|string|max:64',
             'datestart' => 'nullable|string|max:64',
@@ -884,9 +891,9 @@ class UserController extends Controller
             'minority' => 'nullable|string|max:64',
             'subdepartment_id' => 'nullable|string|max:64',
             'employer_id' => 'nullable|string|max:64',
-            'status' => 'nullable|string|max:64',
+            'status' => 'required|string|max:64',
             'location_id' => 'nullable|string|max:64',
-            'job_status' => 'nullable|string|max:64', // Ce champ existe dans ta table
+            'job_status' => 'nullable|string|max:64',
             'section_id' => 'nullable|string|max:64',
             'dateofbirth' => 'nullable|string|max:64',
             'employe_category_id' => 'nullable|string|max:64',
@@ -908,33 +915,51 @@ class UserController extends Controller
             'role_id' => 'nullable|exists:roles,id',
         ]);
 
-          // ✅ Au moins un email requis
+
+        // ✅ 1. Au moins un email requis (pour tous)
         if (!$request->email && !$request->email2) {
             return redirect()->back()->withErrors([
                 'email' => __('users.email_or_email2_required'),
                 'email2' => __('users.email_or_email2_required'),
-            ]);
+            ])->withInput();
         }
 
-        // ✅ Vérification d’unicité : ignorer l’utilisateur actuel
-        $email = $request->email;
-        $email2 = $request->email2;
-        $emailsToCheck = array_filter([$email, $email2]);
-
-        foreach ($emailsToCheck as $mail) {
-            $exists = User::where('id', '!=', $user->id) // ⚠️ exclure l'utilisateur lui-même
-                ->where(function ($query) use ($mail) {
-                    $query->where('email', $mail)
-                        ->orWhere('email2', $mail);
-                })->exists();
-
-            if ($exists) {
-                return redirect()->back()
-                    ->withErrors(['email' => __('users.email_already_used', ['email' => $mail])])
-                    ->withInput();
+        // ✅ 2. Vérifier que le job_status existe (si fourni)
+        if (isset($validatedData['job_status']) && !empty($validatedData['job_status'])) {
+            $workStatus = WorkStatus::find($validatedData['job_status']);
+            if (!$workStatus) {
+                return redirect()->back()->withErrors(['job_status' => 'Invalid job status selected.'])->withInput();
             }
         }
 
+        // ✅ 3. Gestion du mot de passe en clair
+        if (!empty($validatedData['password'])) {
+            $validatedData['password_plain'] = $validatedData['password'];
+            if ($user->password_plain !== $validatedData['password_plain']) {
+                LogService::logAccountReinitializedPassword($user);
+            }
+        }
+        unset($validatedData['role_id']); // géré séparément
+
+        // ✅ 4. Déterminer le company_id final (nouveau ou existant)
+        $companyIdFinal = $validatedData['company_id'] ?? $user->company_id;
+
+        // ✅ 5. Vérification d’unicité des e-mails → SEULEMENT POUR 66/69
+        if ($companyIdFinal === '66' || $companyIdFinal === '69') {
+            $emailsToCheck = array_filter([$request->email, $request->email2]);
+            foreach ($emailsToCheck as $mail) {
+                $exists = User::where('id', '!=', $user->id)
+                    ->where(function ($query) use ($mail) {
+                        $query->where('email', $mail)->orWhere('email2', $mail);
+                    })->exists();
+
+                if ($exists) {
+                    return redirect()->back()
+                        ->withErrors(['email' => __('users.email_already_used', ['email' => $mail])])
+                        ->withInput();
+                }
+            }
+        }
 
         $user = User::findOrFail($id);
 
@@ -949,8 +974,8 @@ class UserController extends Controller
             }
             // Le job_status est valide
         }
-     
-           
+
+
         // Sauvegarde du mot de passe en clair s'il est modifié
         if (isset($validatedData['password']) && !empty($validatedData['password'])) {
             $validatedData['password_plain'] = $validatedData['password'];
@@ -959,13 +984,22 @@ class UserController extends Controller
                 LogService::logAccountReinitializedPassword($user);
             }
         }
+        // Règle spéciale pour 66/69 → forcer le statut à 1
+        if ($companyIdFinal === '66' || $companyIdFinal === '69') {
+            $newStatus = '1';
+        } else {
+            // Logique par défaut pour les autres entreprises
+            if (is_null($newStatus) || $newStatus === '' || $newStatus == 1 || $newStatus == '1') {
+                $newStatus = '3';
+            }
+        }
 
         // Remove role_id from user data as it's handled separately
         $role_id = $validatedData['role_id'] ?? null;
         unset($validatedData['role_id']);
 
         // Gérer la logique des statuts actifs (1, 2, 3)
-        
+
         if (isset($validatedData['status'])) {
             // Si l'utilisateur avait un statut 2 ou 3 et qu'on sélectionne "actif" (1), 
             // on préserve le statut original
@@ -983,7 +1017,7 @@ class UserController extends Controller
         try {
             // Update user data
             $user->update($validatedData);
-             // ✅ Règle spéciale du statut pour company_id = 66 (dev) ou 69 (prod)
+            // ✅ Règle spéciale du statut pour company_id = 66 (dev) ou 69 (prod)
             $company_id_final = $validatedData['company_id'] ?? $user->company_id;
             if ($company_id_final === '66' || $company_id_final === '69') {
                 $validatedData['status'] = '1';
@@ -1039,13 +1073,13 @@ class UserController extends Controller
             }
 
             DB::commit();
-            // Logger l'action
-            LogService::logUserModification($user, Auth::id());
-            return redirect()->route('users.index', [$locale, 0])->with('success', 'User updated successfully.');
+            return redirect()->route('users.index', [$locale, 0])
+                ->with('success', __('users.user_updated_successfully'));
         } catch (\Exception $e) {
             DB::rollBack();
             \Log::error('Error updating user: ' . $e->getMessage());
-            return redirect()->back()->with('error', 'Error updating user: ' . $e->getMessage());
+            return redirect()->back()
+                ->withErrors(['error' => __('users.update_failed')]);
         }
     }
     /**
@@ -1066,14 +1100,12 @@ class UserController extends Controller
         );
 
         $user_trainings = UserTraining::where('user_id', $user->id)->get();
-        foreach ($user_trainings as $user_training)
-        {
+        foreach ($user_trainings as $user_training) {
             UserTrainingController::destroy_related($user_training, false);
         }
 
         $assigned_trainings = AssignedTraining::where('user_id', $user->id)->get();
-        foreach ($assigned_trainings as $assigned_training)
-        {
+        foreach ($assigned_trainings as $assigned_training) {
             $assigned_training->delete();
         }
 
@@ -2169,10 +2201,12 @@ class UserController extends Controller
                 // Handle role updates
                 // Only process role updates if role_id is provided AND has a valid non-empty value
                 // This ensures we don't modify roles when the field is left empty
-                if (isset($validated['role_id']) && 
-                    $validated['role_id'] !== null && 
-                    $validated['role_id'] !== '' && 
-                    $validated['role_id'] !== '0') {
+                if (
+                    isset($validated['role_id']) &&
+                    $validated['role_id'] !== null &&
+                    $validated['role_id'] !== '' &&
+                    $validated['role_id'] !== '0'
+                ) {
                     Log::info('Processing role update. Role ID:', ['role_id' => $validated['role_id']]);
 
                     // Delete existing roles for these users
@@ -2547,11 +2581,11 @@ class UserController extends Controller
                 'lname' => $validatedData['lname'],
                 'company_id' => $this->user->company_id
             ]);
-            
+
             if (!empty($validatedData['dateofbirth'])) {
                 $existsQuery->where('dateofbirth', $validatedData['dateofbirth']);
             }
-            
+
             $exists = $existsQuery->first();
 
             if ($exists && !$request->has('exists')) {
@@ -2870,14 +2904,14 @@ class UserController extends Controller
             $user->status = User::STATUS_PASSWORDCHANGE;
             $user->validator_id = $this->user->id;
             $user->validate_date = now()->format('Y-m-d');
-            
+
             // Ensure user has a password_plain for notification
             if (!$user->password_plain) {
                 $tempPassword = $this->generateSecurePassword();
                 $user->password = Hash::make($tempPassword);
                 $user->password_plain = $tempPassword;
             }
-            
+
             $user->save();
 
             // Send notification email to user (similar to account creation)

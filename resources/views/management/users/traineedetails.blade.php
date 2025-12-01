@@ -497,7 +497,7 @@
                                                     <td>{{ $group->training_group->description }}</td>
                                                     <td>{{ $group->category->cat_name }}</td>
                                                     <td>{{ $group->training->name }}</td>
-                                                    <td>{{ $group->platform->name }}</td>
+                                                    <td>{{ $group->platform->type }}</td>
                                                     <td>{{ __($status) }}</td>
                                                     <td>
                                                         <label for="progress-{{ $group->id }}">{{ $progress }}%</label><br>
@@ -556,7 +556,7 @@
                                                     <td>{{ $itinerary->job_training_group->description }}</td>
                                                     <td>{{ $itinerary->category->cat_name }}</td>
                                                     <td>{{ $itinerary->training->name }}</td>
-                                                    <td>{{ $itinerary->platform->name }}</td>
+                                                    <td>{{ $itinerary->platform->type }}</td>
                                                     <td>{{ __($status) }}</td>
                                                     <td>
                                                         <label for="progress-{{ $itinerary->id }}">{{ $progress }}%</label><br>
