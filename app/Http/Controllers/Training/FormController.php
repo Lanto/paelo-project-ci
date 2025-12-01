@@ -153,7 +153,7 @@ class FormController extends Controller
             }
         }
 
-        return redirect()->route('form.edit', [$locale, $form->id])->with('success', __('message.successfully_registered'));
+        return redirect(route('training.index', [$locale]) . '#form')->with('success', __('message.successfully_registered'));
     }
 
     /**
