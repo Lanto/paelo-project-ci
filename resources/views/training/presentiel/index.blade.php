@@ -132,7 +132,7 @@
                                     <td>{{ $presentiel->trainer->fname }} {{ $presentiel->trainer->lname }}</td>
                                     <td>
                                         @foreach ($presentiels_trainee[$presentiel->id] ?? [] as $trainee)
-                                        {{ $trainee->lname }} {{ $trainee->fname }} [{{ $trainee->ref }}]<br />
+                                        {{ $trainee->lname }} {{ $trainee->fname }} [{{ $trainee->uid }}]<br />
                                         @endforeach
                                     </td>
                                     <td class="text-center">

@@ -24,6 +24,8 @@ return [
     "confirmation_remove" => "Êtes-vous sûr de vouloir supprimer cet élément ? Cette action est définitive. Toutes les données associées seront perdues de façon permanente et ne pourront pas être restaurées.",
     "confirmation_remove_attestation" => "Êtes-vous sûr de vouloir supprimer l'attestation ?",
     "confirmation_remove_certification" => "Êtes-vous sûr de vouloir supprimer le certificat ?",
+    "confirmation_archive_item" => "Êtes-vous sûr de vouloir archiver cet élément ?",
+    "confirmation_unarchive_item" => "Êtes-vous sûr de vouloir désarchiver cet élément ?",
     "confirmation_to_export" => "<p>Le fichier d'exportation sera généré pour être téléchargé.</p><p>Désactivez tout bloqueur de popup dans votre navigateur pour assurer un téléchargement correct.</p><p>OK pour continuer ?</p>",
     "confirmation_unarchive_training" => "Êtes-vous sûr de vouloir désarchiver cette formation ?",
     "confirm_cancel_session_presentiel" => "Êtes-vous sûr de vouloir annuler et supprimer cette session",

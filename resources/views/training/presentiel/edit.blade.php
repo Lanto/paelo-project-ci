@@ -213,7 +213,7 @@
         $("#start_date").change(function() {
             var start_date = $(this).val();
             var end_date = $("#end_date").val();
-            if (start_date && !end_date) {
+            if (start_date) {
                 $("#end_date").val(start_date);
             }
         });

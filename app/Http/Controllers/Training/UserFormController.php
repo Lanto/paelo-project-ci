@@ -12,6 +12,7 @@ use App\Models\UserForm;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\Storage;
 
 class UserFormController extends Controller
 {
@@ -226,6 +227,9 @@ class UserFormController extends Controller
         if ($form) 
         {   
             $this->check_company($form);
+            $form->load(['images' => function ($query) {
+                $query->orderBy('order');
+            }]);
 
             if ($user_form)
             {
@@ -251,6 +255,7 @@ class UserFormController extends Controller
 
             $assign_users = User::where("company_id", $this->company->id)->get();
             $data['assign_users'] = $assign_users;
+            $data['form_images'] = $form->images;
         }
         else
         {
@@ -294,7 +299,33 @@ class UserFormController extends Controller
         unset($data['_token']);
         unset($data['assigned_training_id']);
         unset($data['user_form_id']);
+        
+        // Get form to identify image fields (type 21) and checkbox fields (type 8)
+        if (!isset($user_form) || !$user_form)
+        {
+            $user_form = UserForm::find($user_form_id);
+        }
+        $form = $user_form ? $user_form->form : Form::find($form_id ?? null);
+        $image_fields_html = []; // HTML field names (with underscores)
+        $checkbox_fields_html = []; // HTML field names (with underscores) for checkboxes
+        if ($form) {
+            foreach ($form->form_fields as $field) {
+                if ($field->type == 21) {
+                    $image_fields_html[] = str_replace(' ', '_', $field->field);
+                }
+                if ($field->type == 8) {
+                    $checkbox_fields_html[] = str_replace(' ', '_', $field->field);
+                }
+            }
+        }
+        
+        // Initialize all checkbox fields to 0 (unchecked)
         $answers = [];
+        foreach ($checkbox_fields_html as $checkbox_field_html) {
+            $checkbox_field_original = str_replace("_", " ", $checkbox_field_html);
+            $answers[$checkbox_field_original] = 0;
+        }
+        
         $data_user_form = [];
         foreach ($data as $key => $val)
         {
@@ -302,10 +333,27 @@ class UserFormController extends Controller
             {
                 $data_user_form[$key] = $val;
             }
+            elseif (in_array($key, $image_fields_html) && $request->hasFile($key))
+            {
+                // Handle image upload
+                $file = $request->file($key);
+                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                $path = $file->storeAs('user-forms/images', $filename, 'public');
+                $key_original = str_replace("_", " ", $key);
+                $answers[$key_original] = Storage::url($path);
+            }
             else
             {
-                $key = str_replace("_", " ", $key);
-                $answers[$key] =$val;
+                $key_original = str_replace("_", " ", $key);
+                // Keep existing answer if no new file uploaded for image fields
+                if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
+                    $existing_answers = unserialize($user_form->answers ?? '');
+                    if (is_array($existing_answers) && isset($existing_answers[$key_original])) {
+                        $answers[$key_original] = $existing_answers[$key_original];
+                    }
+                } else {
+                    $answers[$key_original] = $val;
+                }
             }
         }
         $data_user_form['answers'] = serialize($answers);
@@ -369,7 +417,26 @@ class UserFormController extends Controller
                 unset($data['assigned_training_id']);
                 unset($data['is_submitted']);
                 $is_submitted = $data_all['is_submitted'] ?? 0;
+                
+                // Get form to identify image fields (type 21) and checkbox fields (type 8)
+                $image_fields_html = []; // HTML field names (with underscores)
+                $checkbox_fields_html = []; // HTML field names (with underscores) for checkboxes
+                foreach ($form->form_fields as $field) {
+                    if ($field->type == 21) {
+                        $image_fields_html[] = str_replace(' ', '_', $field->field);
+                    }
+                    if ($field->type == 8) {
+                        $checkbox_fields_html[] = str_replace(' ', '_', $field->field);
+                    }
+                }
+                
+                // Initialize all checkbox fields to 0 (unchecked)
                 $answers = [];
+                foreach ($checkbox_fields_html as $checkbox_field_html) {
+                    $checkbox_field_original = str_replace("_", " ", $checkbox_field_html);
+                    $answers[$checkbox_field_original] = 0;
+                }
+                
                 $data_user_form = array(
                     'user_id' => $user_id,
                     'form_id' => $form_id,
@@ -382,10 +449,27 @@ class UserFormController extends Controller
                     {
                         $data_user_form[$key] = $val;
                     }
+                    elseif (in_array($key, $image_fields_html) && $request->hasFile($key))
+                    {
+                        // Handle image upload
+                        $file = $request->file($key);
+                        $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                        $path = $file->storeAs('user-forms/images', $filename, 'public');
+                        $key_original = str_replace("_", " ", $key);
+                        $answers[$key_original] = Storage::url($path);
+                    }
                     else
                     {
-                        $key = str_replace("_", " ", $key);
-                        $answers[$key] =$val;
+                        $key_original = str_replace("_", " ", $key);
+                        // Keep existing answer if no new file uploaded for image fields
+                        if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
+                            $existing_answers = unserialize($user_form->answers ?? '');
+                            if (is_array($existing_answers) && isset($existing_answers[$key_original])) {
+                                $answers[$key_original] = $existing_answers[$key_original];
+                            }
+                        } else {
+                            $answers[$key_original] = $val;
+                        }
                     }
                 }
                 if ($is_submitted)
@@ -412,6 +496,31 @@ class UserFormController extends Controller
                 else
                 {
                     $user_form = UserForm::create($data_user_form);
+                }
+                
+                // Pour les formulaires de rencontre, créer une copie vierge après complétion
+                if ($is_submitted && $form->is_meeting == 1)
+                {
+                    // Vérifier si une copie vierge n'existe pas déjà
+                    $existing_original = UserForm::where('user_id', $user_id)
+                        ->where('form_id', $form_id)
+                        ->where('category_id', $form->category_id)
+                        ->where('active', 1)
+                        ->where('completed', 0)
+                        ->first();
+                    
+                    // Si aucune copie vierge n'existe, en créer une
+                    if (!$existing_original)
+                    {
+                        UserForm::create([
+                            'user_id' => $user_id,
+                            'form_id' => $form_id,
+                            'category_id' => $form->category_id,
+                            'active' => 1,
+                            'completed' => 0,
+                            'is_submitted' => 0
+                        ]);
+                    }
                 }
                 
                 return redirect()->route('train-user.index', [$locale, $user_form->category_id])->with('success', __('message.successfully_registered'));
@@ -454,20 +563,65 @@ class UserFormController extends Controller
     /**
      * destroy
      */
-    public function destroy(Request $request, $locale)
+    public function destroy(Request $request, $locale, $id = null)
     {
-        $id = $request->id;
-        $user_form = UserForm::find($id);
+        $user_form_id = $id ?? $request->id;
+        $user_form = UserForm::find($user_form_id);
 
         if ($user_form) 
         {
             $this->check_company($user_form);
 
             $user_id = $user_form->user_id;
+            $category_id = $user_form->category_id;
 
             $user_form->delete();
             
-            return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_registered'));
+            return redirect()->route('train-user.index', [$locale, $category_id])->with('success', __('message.successfully_deleted'));
+        } 
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * archive
+     */
+    public function archive(Request $request, $locale, $id)
+    {
+        $user_form = UserForm::find($id);
+
+        if ($user_form) 
+        {
+            $this->check_company($user_form);
+
+            $user_form->is_archived = 1;
+            $user_form->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
+        } 
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * unarchive
+     */
+    public function unarchive(Request $request, $locale, $id)
+    {
+        $user_form = UserForm::find($id);
+
+        if ($user_form) 
+        {
+            $this->check_company($user_form);
+
+            $user_form->is_archived = 0;
+            $user_form->save();
+
+            return redirect()->back()->with('success', __('message.successfully_registered'));
         } 
         else 
         {

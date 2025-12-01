@@ -37,7 +37,8 @@ class Company extends Model
         'disabled',
         'approbation_process',
         'login_code',
-        'is_parent_company'
+        'is_parent_company',
+        'meeting_tile_visible'
     ];
 
      /**

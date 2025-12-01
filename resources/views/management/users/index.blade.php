@@ -55,17 +55,92 @@
                 </div>
                 <form action="{{ route('users.index', [$locale, $is_temporary]) }}" method="GET" id="form-search">
                     <div class="mt-3 ms-2 me-2">
-                        {{ $users->appends(request()->query())->links() }}
+                        {{ $users->withPath(route('users.index', ['locale' => $locale, 'is_temporary' => $is_temporary])); }}
                     </div>
                     <div class="{{ $setting->table_div_class }}">
                         <table class="{{ $setting->table_class }}" id="table-users">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
-                                    <th class="sticky-search-button table-actions">{{ __('users.actions') }}</th>
-                                    <th class="sticky-search-button">{{ __('users.id_matricule_num') }}</th>
-                                    <th class="sticky-search-button">{{ __('users.first_name') }}</th>
-                                    <th class="sticky-search-button">{{ __('users.last_name') }}</th>
-                                    <th>{{ __('users.username') }}</th>
+                                    <th>{{ __('users.actions') }}</th>
+                                                                    {{-- ID (numéro de matricule) --}}
+                                    <th class="sticky-search-button">
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'uid',
+                                            'sort_dir' => (request('sort_by') === 'uid' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.id_matricule_num') }}
+                                            @if(request('sort_by') === 'uid')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
+                                    {{-- Prénom --}}
+                                    <th class="sticky-search-button">
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'fname',
+                                            'sort_dir' => (request('sort_by') === 'fname' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.first_name') }}
+                                            @if(request('sort_by') === 'fname')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
+                                    {{-- Nom de famille --}}
+                                    <th class="sticky-search-button">
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'lname',
+                                            'sort_dir' => (request('sort_by') === 'lname' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.last_name') }}
+                                            @if(request('sort_by') === 'lname')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
+                                    {{-- Nom d’utilisateur --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'username',
+                                            'sort_dir' => (request('sort_by') === 'username' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.username') }}
+                                            @if(request('sort_by') === 'username')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                     <th>{{ __('users.date_of_birth') }}</th>
                                     <th>{{ __('users.place_of_birth') }}</th>

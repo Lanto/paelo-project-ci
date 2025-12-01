@@ -176,7 +176,13 @@
                             </div>
                             {{ $user_training->certification ? $user_training->cert_date : '' }}
                         </td>
-                        <td class="text-center">{{ $user_training->score() }}</td>
+                        <td class="text-center">
+                            @if (!($user_training->attestation == 1 || $user_training->certification == 1) && $user_training->score() == 100)
+                                {{ 0 }}
+                            @else
+                                {{ $user_training->score() }}
+                            @endif
+                        </td>
                         <td>{{ $user_training->training->department->name }}</td>
                         <td>{{ $user_training->training->subdepartment->name }}</td>
                         <td>{{ $user_training->training->prefix }}</td>

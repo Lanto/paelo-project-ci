@@ -270,6 +270,12 @@
                         </button>
                     </li>
                     <li class="nav-item" role="presentation">
+                        <button id="pills-meeting-forms-tab" data-bs-toggle="pill" data-bs-target="#pills-meeting-forms" type="button" role="tab" aria-controls="pills-meeting-forms" class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" aria-selected="false">
+                            <i class="ti ti-calendar-event me-2 fs-6"></i>
+                            <span class="d-none d-md-block">{{ __('app.meeting_forms') }} </span>
+                        </button>
+                    </li>
+                    <li class="nav-item" role="presentation">
                         <button id="pills-supervisor-s-form-tab" data-bs-toggle="pill" data-bs-target="#pills-supervisor-s-form" type="button" role="tab" aria-controls="pills-supervisor-s-form" class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" aria-selected="false">
                             <i class="ti ti-checkup-list me-2 fs-6"></i>
                             <span class="d-none d-md-block">{{ __('app.supervisor_s_form') }} </span>
@@ -313,6 +319,107 @@
                                                 {{ __('app.no_results_found') }}
                                             </td>
                                         </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="tab-pane" id="pills-meeting-forms" role="tabpanel" aria-labelledby="pills-meeting-forms-tab" tabindex="0">
+                            <!-- Tableau 1: Formulaire original (vierge) -->
+                            <h5 class="mb-3">{{ __('app.original_form') ?? 'Formulaire original' }}</h5>
+                            <div class="{{ $setting->table_div_class }} mb-4">
+                                <table class="table mb-0 text-nowrap">
+                                    <thead class="{{ $setting->table_thead_class }}">
+                                        <tr>
+                                            <th class="text-center">{{ __("app.completed") }}</th>
+                                            <th>{{ __("app.name") }}</th>
+                                            <th class="table-actions">{{ __("app.actions") }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="{{ $setting->table_tbody_class }}">
+                                        @if (isset($meeting_user_forms_original) && count($meeting_user_forms_original))
+                                            @foreach ($meeting_user_forms_original as $user_form)
+                                            <tr>
+                                                <td class="text-center" width="25%">
+                                                    <i class="ti ti-circle-x fs-7 text-danger"></i>
+                                                </td>
+                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="table-actions">
+                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
+                                                        <i class="ti ti-player-play fs-6 text-primary"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="3">
+                                                    {{ __('app.no_results_found') }}
+                                                </td>
+                                            </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <!-- Tableau 2: Formulaire rempli -->
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+                                <h5 class="mb-2 mb-md-0">{{ __('app.completed_form') ?? 'Formulaire rempli' }}</h5>
+                                <a href="{{ route('train-user.archived-forms', [$locale, $category_id]) }}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="ti ti-archive me-1"></i> {{ __('app.view_archived_forms') ?? 'Voir les formulaires archivés' }}
+                                </a>
+                            </div>
+                            <div class="{{ $setting->table_div_class }}">
+                                <table class="table mb-0 text-nowrap">
+                                    <thead class="{{ $setting->table_thead_class }}">
+                                        <tr>
+                                            <th class="text-center">{{ __("app.completed") }}</th>
+                                            <th>{{ __("app.name") }}</th>
+                                            <th class="table-actions">{{ __("app.actions") }}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="{{ $setting->table_tbody_class }}">
+                                        @if (isset($meeting_user_forms_completed) && count($meeting_user_forms_completed))
+                                            @foreach ($meeting_user_forms_completed as $user_form)
+                                            <tr>
+                                                <td class="text-center" width="25%">
+                                                    <i class="ti ti-circle-check fs-5 text-success"></i>
+                                                    <span>&nbsp;{{ $user_form->completed_date }}</span>
+                                                </td>
+                                                <td>{{ $user_form->form->name }}</td>
+                                                <td class="table-actions">
+                                                    {{-- Télécharger --}}
+                                                    <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" class="text-primary" title="{{ __('app.download') ?? 'Télécharger' }}" target="_blank">
+                                                        <i class="ti ti-download fs-5"></i>
+                                                    </a>
+                                                    {{-- Modifier --}}
+                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" class="text-primary" title="{{ __('app.edit') ?? 'Modifier' }}">
+                                                        <i class="ti ti-edit fs-5"></i>
+                                                    </a>
+                                                    {{-- Supprimer --}}
+                                                    @php
+                                                        $action = route('user-form.destroy-id', [$locale, $user_form->id]);
+                                                        $id = $user_form->id;
+                                                        $name = $user_form->form->name;
+                                                        $message_question = __('message.confirmation_delete_item') ?? 'Êtes-vous sûr de vouloir supprimer ce formulaire ?';
+                                                        $message_warning = "";
+                                                    @endphp
+                                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger" title="{{ __('app.delete') ?? 'Supprimer' }}">
+                                                        <i class="ti ti-trash fs-5"></i>
+                                                    </a>
+                                                    {{-- Archiver --}}
+                                                    <a href="{{ route('user-form.archive', [$locale, $user_form->id]) }}" class="text-dark" title="{{ __('app.archive') ?? 'Archiver' }}" onclick="return confirm('{{ __('message.confirmation_archive_item') ?? 'Êtes-vous sûr de vouloir archiver ce formulaire ?' }}');">
+                                                        <i class="ti ti-file-zip fs-5"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            @endforeach
+                                        @else
+                                            <tr>
+                                                <td colspan="3">
+                                                    {{ __('app.no_results_found') }}
+                                                </td>
+                                            </tr>
                                         @endif
                                     </tbody>
                                 </table>

@@ -8,6 +8,7 @@ use App\Http\Controllers\LibraryVideo\VideoLibraryController;
 use App\Http\Controllers\LibraryVideo\LibraryVideoHistoryController;
 use App\Http\Controllers\User\ScromController;
 use App\Http\Controllers\User\UserController;
+use App\Http\Controllers\MeetingReportController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -15,6 +16,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
     Route::prefix('users')->group(function () {
         Route::get('/dashboard/{category_id}', [TrainController::class, 'index'])
             ->name('train-user.index');
+        Route::get('/dashboard/{category_id}/archived-forms', [TrainController::class, 'archivedForms'])
+            ->name('train-user.archived-forms');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('train-user.training.get');
         Route::get('/generate-matricule-id/{company_id}', [UserController::class, 'generate_matricule_id'])
@@ -81,5 +84,16 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
 
         Route::get('/dashboard/library_video/history', [LibraryVideoHistoryController::class, 'list'])
             ->name('training-library_video_history.list');
+    });
+
+    // Meeting Reports
+    Route::prefix('users')->group(function () {
+        Route::get('/dashboard/{category_id}/meeting-reports/create', [MeetingReportController::class, 'create'])->name('meeting-reports.create');
+        Route::get('/dashboard/{category_id}/meeting-reports/archive', [MeetingReportController::class, 'archive'])->name('meeting-reports.archive');
+        Route::get('/dashboard/{category_id}/meeting-reports/select-participants', [MeetingReportController::class, 'select_participants'])->name('meeting-reports.select-participants');
+        Route::post('/dashboard/{category_id}/meeting-reports', [MeetingReportController::class, 'store'])->name('meeting-reports.store');
+        Route::post('/dashboard/{category_id}/meeting-reports/store-final', [MeetingReportController::class, 'store_final'])->name('meeting-reports.store-final');
+        Route::post('/dashboard/meeting-reports/store-temporary', [MeetingReportController::class, 'store_temporary'])->name('meeting-reports.store-temporary');
+        Route::patch('/dashboard/meeting-reports/{id}/archive', [MeetingReportController::class, 'archive_item'])->name('meeting-reports.archive-item');
     });
 });

@@ -50,6 +50,12 @@
                     <span class="d-none d-md-block">{{ __('admin.preference_for_temporary_profiles') }} </span>
                 </button>
             </li>
+            <li class="nav-item" role="presentation" onclick="set_active_tab('meeting_preferences')">
+                <button class="{{ $meeting_preferences_tab_name }} nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-meeting-preferences-tab" data-bs-toggle="pill" data-bs-target="#pills-meeting-preferences" type="button" role="tab" aria-controls="pills-meeting-preferences" aria-selected="false">
+                    <i class="ti ti-calendar me-2 fs-6"></i>
+                    <span class="d-none d-md-block">{{ __('admin.meeting_tile_preferences') }} </span>
+                </button>
+            </li>
         </ul>
         <div class="card-body">
             <div class="tab-content" id="pills-tabContent">
@@ -62,6 +68,8 @@
                 @include('admin.view.training-demand-preferences')
 
                 @include('admin.view.preference-temporary-profiles')
+
+                @include('admin.view.meeting-preferences')
             </div>
         </div>
     </div>

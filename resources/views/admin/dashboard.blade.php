@@ -389,6 +389,9 @@ $randomBackground = session('background_image');
         </div>
         <div class="row">
             @foreach($categories as $category)
+            @if ($category->id == 10000000 && $company->meeting_tile_visible != 1)
+                @continue
+            @endif
             <div class="col-sm-6 col-xxl-4">
                 <div class="card overflow-hidden rounded-2 border">
                     <div class="position-relative">
@@ -399,6 +402,10 @@ $randomBackground = session('background_image');
                         @elseif ($category->id == 10)
                         
                         <a href="{{ route('content.qr-codes', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                            <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
+                        </a>
+                        @elseif ($category->id == 10000000)
+                        <a href="{{ route('meeting-reports.create', [$locale, 'category_id' => $category->id]) }}" class="hover-img d-block overflow-hidden">
                             <img src="{{ Storage::url($category->image) }}" class="card-img-top rounded-0" alt="{{ $category->name }}">
                         </a>
                         @else
@@ -458,7 +465,17 @@ $randomBackground = session('background_image');
                                 @endif
                             </div>
                         </a>
-
+                        @elseif ($category->id == 10000000)
+                        <a href="{{ route('meeting-reports.create', [$locale, 'category_id' => $category->id]) }}" class="hover-img d-block overflow-hidden">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
+                                @if ($category_pending)
+                                <span class="text-warning">
+                                    {{ __('app.pending') }} : {{ $category_pending }}
+                                </span>
+                                @endif
+                            </div>
+                        </a>
                         @else
                         <a href="{{ url(app()->getLocale() . '/users/dashboard/' . $category->id) }}" class="hover-img d-block overflow-hidden">
                             <div class="d-flex align-items-center justify-content-between">

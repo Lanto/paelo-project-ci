@@ -63,7 +63,7 @@ class AssignedTrainingController extends Controller
 
             foreach ($assigned_training->activities as $activity) {
                 $activity->status = 'Completed';
-                $activity->duration = $activity->activity_presentiel->duration;
+                $activity->duration = $activity->activity_presentiel->duration * 60; // #conversion-time-v2 (to second)
                 $activity->save();
             }
 

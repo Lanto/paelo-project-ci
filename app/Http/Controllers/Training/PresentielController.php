@@ -155,7 +155,7 @@ class PresentielController extends Controller
         $data['assigned_training'] = [];
         foreach ($presentiel->activities_presentiel as $i => $activity_presentiel)
         {
-            $activity_presentiel->duration = $this->sec_to_time_full($activity_presentiel->duration); // #conversion-time (minute_to_time)
+            $activity_presentiel->duration = $this->minute_to_time($activity_presentiel->duration); // #conversion-time (minute_to_time) (sec_to_time_full)
             $data['activities_presentiel'][$i] = $activity_presentiel;
             foreach ($activity_presentiel->activities as $activity)
             {
@@ -502,7 +502,7 @@ class PresentielController extends Controller
         $activity->type = $activity_presentiel->type;
         $activity->completed = $activity_presentiel->completed;
         $activity->trainer_id = $activity_presentiel->trainer_id;
-        $activity->duration = $activity_presentiel->duration;
+        $activity->duration = $activity_presentiel->duration * 60; // #conversion-time-v2 (to second)
         $activity->status = $activity_presentiel->status;
         $activity->notes = $activity_presentiel->notes;
         $activity->activity_presentiel_id = $activity_presentiel->id;

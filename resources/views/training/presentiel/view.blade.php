@@ -322,7 +322,7 @@
                                     <!-- <option>{{ __('app.select') }} {{ __('app.trainees') }} ...</option> -->
                                     @foreach ($trainees as $trainee)
                                     @php $selected = in_array($trainee->id, $selected_trainees) ? 'selected' : ''; @endphp
-                                    <option value="{{ $trainee->id }}" {{ $selected }}>[{{ $trainee->ref}}] {{ $trainee->fname}} {{ $trainee->lname}}</option>
+                                    <option value="{{ $trainee->id }}" {{ $selected }}>[{{ $trainee->uid}}] {{ $trainee->fname}} {{ $trainee->lname}}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -442,7 +442,7 @@
                 data: {
                     id: id,
                     model: 'Activity',
-                    duration: 'second',
+                    duration: 'second', // #conversion-time-v2
                 },
                 dataType: 'json',
                 success: function(activity) {

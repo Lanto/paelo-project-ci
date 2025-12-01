@@ -79,6 +79,34 @@
                                 {{ __('app.form_field_title_text_red') }}
                             </span>
                         </div>
+                        <div class="col-md-12 mb-3 div_type_text div_type_text_20">
+                            <span class="mb-3 badge  bg-info-subtle text-info" style="padding: 20px;width: 100%;text-align: left;">
+                                {{ __('app.form_field_title_multimodal') }}
+                            </span>
+                        </div>
+                        <div class="col-md-12 div_type_rows_number div_type_rows_number_20">
+                            <div class="form-floating mb-3">
+                                <input type="number" class="form-control" id="rows_number" name="rows_number" value="{{ old('rows_number') ? : (isset($form_field) ? $form_field->rows_number : '') }}" placeholder="{{ __('app.rows_number') }}" min="1" />
+                                <label for="rows_number">{{ __('app.rows_number') }}</label>
+                                <small class="form-text text-muted">{{ __('app.rows_number_hint') }}</small>
+                            </div>
+                        </div>
+                       
+                        <div class="col-md-12 mb-3 div_type_text div_type_text_21">
+                            <span class="mb-3 badge  bg-info-subtle text-info" style="padding: 20px;width: 100%;text-align: left;">
+                                {{ __('app.form_field_title_image') }}
+                            </span>
+                        </div>
+                        <div class="col-md-12 div_type_image_position div_type_image_position_21">
+                            <div class="form-floating mb-3">
+                                <select id="image_position" class="form-control" name="image_position" aria-label="{{ __('app.image_position') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    <option value="left" {{ isset($form_field) && $form_field->image_position == 'left' ? 'selected' : '' }}>{{ __('app.left') }}</option>
+                                    <option value="right" {{ isset($form_field) && $form_field->image_position == 'right' ? 'selected' : '' }}>{{ __('app.right') }}</option>
+                                </select>
+                                <label for="image_position">{{ __('app.image_position') }}</label>
+                            </div>
+                        </div>
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
                                 <input type="text" class="form-control" id="content" name="content" value="{{ old('content') ? : (isset($form_field) ? $form_field->content : '') }}" placeholder="{{ __('app.content') }}" />
@@ -126,9 +154,15 @@
     function change_type(type) {
         var div_content = $("div.div_content");
         var div_type_text = $("div.div_type_text");
-        var array_content_type = ["3", "5", "12", "13", "14", "15"];
-        var array_content_type_text = ["5", "12", "13", "14", "15"];
+        var div_type_image_position = $("div.div_type_image_position");
+        var div_type_rows_number = $("div.div_type_rows_number");
+        var div_type_content = $("div.div_type_content");
+        var array_content_type = ["3", "5", "12", "13", "14", "15", "20", "21"];
+        var array_content_type_text = ["5", "12", "13", "14", "15", "20", "21"];
         div_type_text.hide();
+        div_type_image_position.hide();
+        div_type_rows_number.hide();
+        div_type_content.hide();
         if (array_content_type.includes(type)) {
             div_content.show();
         } else {
@@ -136,6 +170,13 @@
         }
         if (array_content_type_text.includes(type)) {
             $("div.div_type_text_" + type).show();
+        }
+        if (type == "20") {
+            $("div.div_type_rows_number_20").show();
+            $("div.div_type_content_20").show();
+        }
+        if (type == "21") {
+            $("div.div_type_image_position_21").show();
         }
     }
 </script>
