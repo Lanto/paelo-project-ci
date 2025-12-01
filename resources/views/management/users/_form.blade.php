@@ -514,7 +514,7 @@ use Illuminate\Support\Facades\DB;
                         </div>
                         <div class="col-lg-4">
                         </div>
-                        <div class="col-lg-4 mt-4">
+                        <div class="col-lg-4 mt-4 d-none">
                             <div class="form-group field-users-isadminreq has-success">
                                 <div class="checkbox">
                                     <label class="checkbox-label" for="users-isadminreq">

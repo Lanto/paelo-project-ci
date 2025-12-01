@@ -1110,7 +1110,7 @@ class TrainingController extends Controller
     }
 
     /**
-     * create_track_record
+     * create_track_record_preview
      */
     protected function create_track_record_preview($training, $module, $task)
     {
@@ -1138,7 +1138,7 @@ class TrainingController extends Controller
         $track_record->module = $module;
         $track_record->task = $task;
         $track_record->user_training = $user_training;
-        $track_record->id = ($training->id . $module->id . $task->id) * -1;
+        $track_record->id = (/*$training->id . $module->id . */$task->id) * -1;
 
         $track_record_answers = [];
         foreach ($task->answers as $answer)

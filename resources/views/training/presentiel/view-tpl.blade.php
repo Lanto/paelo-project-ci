@@ -419,6 +419,12 @@
                         <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ addslashes($message_warning_cancel) }}', '{{ addslashes($message_question_cancel) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.cancel_and_delete') }}">
                             <i class="ti ti-circle-rectangle fs-5 text-secondary"></i>
                         </a>
+                        <a href="#" class="text-warning add form-assigned-training-add-document" data-id="{{ $assign_training->id }}" data-user-name="{{ $assign_training->user->lname }} {{ $assign_training->user->fname }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-document-assigned-training" data-bs-toggle-tooltip="{{ __('app.add_documents') }}">
+                            <i class="ti ti-file-plus fs-4"></i>
+                        </a>
+                        <a href="#" class="text-warning view form-assigned-training-view-document" data-id="{{ $assign_training->id }}" data-user-name="{{ $assign_training->user->lname }} {{ $assign_training->user->fname }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-document-assigned-training-view" data-bs-toggle-tooltip="{{ __('app.attached_documents') }}">
+                            <i class="ti ti-files fs-4"></i>
+                        </a>
                     </td>
                     @if ($presentiel->training->form_id || $form)
                     <td class="table-actions sticky-search-button">

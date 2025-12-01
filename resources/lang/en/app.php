@@ -1180,7 +1180,8 @@ return [
     "request_quote_for_adding_credits_send" => "Quote request to add credits sent",
     "error_sending_quote_request" => "Error sending quote request",
     "training_purchase_quote_subject" => "Quote request to add credits",
-    "purchase_history_or_adding_credits" => "Purchase or credits adding",
+    "purchase_history_or_adding_credits" => "Credit management",
+    "use_credits_to_assign_trainings" => "Use credits to assign trainings",
     "number_of_credits_you_wish_to_purchase" => "Number of credits you wish to purchase",
     "amount_of_credit_in_canadian_dollars" => "Credit amount in Canadian dollars",
     "pay" => "Pay",
@@ -1278,4 +1279,5 @@ return [
     "training_cannot_be_changed" => "The training cannot be changed",
     "notification_updated_successfully" => "Notification updated successfully",
     "notification_deleted_successfully" => "Notification deleted successfully",
+    "certify_the_training_for_all_participants" => "Certify the training for all participants",
 ];

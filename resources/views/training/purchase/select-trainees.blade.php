@@ -46,9 +46,9 @@
                 <form action="{{ route('training-purchase.select-trainees', [$locale]) }}" method="GET">
                     <input type="hidden" name="training_id" value="{{ $training->id }}"/>
                     <div class="row">
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="department_id" name="department_id" aria-label="{{ __('app.department') }}" onchange="this.form.submit()">
+                                <select class="form-select select2" id="department_id" name="department_id" aria-label="{{ __('app.department') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($departments as $department)
                                     <option value="{{ $department->id }}" {{ $department->id == $department_id ? 'selected' : '' }}>{{ $department->name }}</option>
@@ -57,9 +57,9 @@
                                 <label for="department_id">{{ __('app.department') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="subdepartment_id" name="subdepartment_id" aria-label="{{ __('app.sub_department') }}" onchange="this.form.submit()">
+                                <select class="form-select select2" id="subdepartment_id" name="subdepartment_id" aria-label="{{ __('app.sub_department') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($subdepartments as $subdepartment)
                                     <option value="{{ $subdepartment->id }}" {{ $subdepartment->id == $subdepartment_id ? 'selected' : '' }}>{{ $subdepartment->name }}</option>
@@ -68,9 +68,9 @@
                                 <label for="subdepartment_id">{{ __ ('app.subdepartment') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="location_id" name="location_id" aria-label="{{ __('users.location_division') }}" onchange="this.form.submit()">
+                                <select class="form-select select2" id="location_id" name="location_id" aria-label="{{ __('users.location_division') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($locations as $location)
                                     <option value="{{ $location->id }}" {{ $location->id == $location_id ? 'selected' : '' }}>{{ $location->name }}</option>
@@ -78,6 +78,119 @@
                                 </select>
                                 <label for="location_id">{{ __('users.location_division') }}</label>
                             </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="role_id" name="role_id" aria-label="{{ __('users.role') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($roles as $role)
+                                    <option value="{{ $role->id }}">{{ $role->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="role_id">{{ __('users.role') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="employer_id" name="employer_id" aria-label="{{ __('app.employer') }}" {{ auth()->user()->role_user->role_id == 6 ? 'disabled' : '' }}>
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($employers as $employer)
+                                    <option value="{{ $employer->id }}" {{ (auth()->user()->role_user->role_id == 6 && auth()->user()->employer_id == $employer->id) ? 'selected' : '' }}>{{ $employer->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="employer_id">{{ __('app.employer') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="team_id" name="team_id" aria-label="{{ __('users.team') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($teams as $team)
+                                    <option value="{{ $team->id }}">{{ $team->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="team_id">{{ __('users.team') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="employe_category_id" name="employe_category_id" aria-label="{{ __('app.employe_category') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($employe_categories as $employe_category)
+                                    <option value="{{ $employe_category->id }}">{{ $employe_category->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="employe_category_id">{{ __('app.employe_category') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" id="job_status" name="job_status" aria-label="{{ __('users.job_status') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($jobs_status as $status)
+                                    <option value="{{ $status->id }}">
+                                        {{ $status->company_id == 1 ? '' : '' }}{{ $status->company_id == 1 ? $status->name : $status->name }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                                <label for="job_status">{{ __('users.job_status') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="section_id" name="section_id" aria-label="{{ __('users.section') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($sections as $section)
+                                    <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="section_id">{{ __('users.section') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="work_id" name="work_id" aria-label="{{ __('menus.postes') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                        @foreach ($works as $work)
+                                            <option value="{{ $work->id }}">{{ $work->name }}</option>
+                                        @endforeach
+                                </select>
+                                <label for="work_id">{{ __('menus.postes') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="subjob_id" name="subjob_id" aria-label="{{ __('menus.sub_postes') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($subjobs as $subjob)
+                                    <option value="{{ $subjob->id }}">{{ $subjob->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="subjob_id">{{ __('menus.sub_postes') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" id="user_status" name="user_status" aria-label="{{ __('app.user_status') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($user_status as $key => $val)
+                                    <option value="{{ $key }}">{{ $val }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="user_status">{{ __('app.user_status') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <div class="text-center mb-4">
+                            <button type="submit" class="btn btn-primary" title="{{ __('app.submit') }}" data-bs-toggle="tooltip">
+                                <i class="ti ti-filter fs-4"></i>
+                                {{ __('app.submit') }}
+                            </button>
+                            <a class="btn btn-danger ms-3" href="{{ route('training-purchase.select-trainees', ['locale' => $locale, 'training_id' => $training_id]) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip">
+                                <i class="ti ti-filter-off fs-4"></i>
+                                {{ __('app.reset_filter') }}
+                            </a>
                         </div>
                     </div>
                 </form>
@@ -163,7 +276,7 @@
                     <div class="form-actions">
                         <div class="card-body text-center">
                             @if ($purchase_is_valid)
-                            <button type="submit" name="start_training_purchase" value="start_training_purchase" class="btn btn-primary">
+                            <button type="submit" id="start_training_purchase" name="start_training_purchase" value="start_training_purchase" class="btn btn-primary" onclick="return verif_form();">
                                 <i class="ti ti-shopping-cart-plus fs-4"></i>
                                 {{ __('app.assign_training_') }}
                             </button>
@@ -215,6 +328,12 @@
         set_change_add();
 
         set_change_remove();
+
+        <?php foreach ($parameters as $key => $val) { ?>
+            $("#<?= $key ?>").val("<?= $val ?>").trigger("change");
+        <?php } ?>
+
+        verif_form();
     });
 
     function set_change_add() {
@@ -243,6 +362,17 @@
         $('#users_in_group').DataTable(config);
         $('.dataTables_filter label').addClass('w-100');
         $('.dataTables_filter input[type="search"]').addClass('form-control w-100');
+    }
+
+    function verif_form() {
+        var count = document.querySelectorAll('input.users-in-group').length;
+        if (count) {
+            $('#start_training_purchase').removeAttr('disabled');
+            return true;
+        } else {
+            $('#start_training_purchase').prop('disabled', true);
+            return false;
+        }
     }
 </script>
 @endsection

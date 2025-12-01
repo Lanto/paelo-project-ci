@@ -564,6 +564,15 @@ class PresentielController extends Controller
                 $activity_presentiel->completed = 1;
                 $activity_presentiel->status = 'Completed';
                 $activity_presentiel->save();
+
+                foreach ($activity_presentiel->activities as $activity)
+                {
+                    $activity->status = 'Completed';
+                    $activity->completed = 1;
+                    $activity->save();
+                    
+                    AssignedTrainingController::complete($activity->assigned_training_id);
+                }
             }
 
             foreach ($presentiel->assigned_training as $presentiel)
@@ -575,8 +584,8 @@ class PresentielController extends Controller
         {
             $this->not_found();
         }
-
-        return redirect()->route('presentiel.list', [$locale])->with('success', __('message.successfully_registered'));
+        
+        return redirect()->back()->with('success', __('message.successfully_registered'));
     }
 
     /**

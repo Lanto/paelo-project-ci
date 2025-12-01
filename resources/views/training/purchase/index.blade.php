@@ -13,8 +13,16 @@
                             {{ __("menus.training_purchase") }}
                         </h4>
                         @if (!$company->is_admin_paid_training)
-                        <div class="card-subtitle @if ($available_credit) text-success @else text-warning @endif">
-                            <b>{{ __('app.number_of_credits_available') }} : </b> <b>{{ $available_credit }}</b> 
+                        <div class="card-subtitle">
+                            <span class="@if ($available_credit) text-success @else text-warning @endif">
+                                <b>{{ __('app.number_of_credits_available') }} : </b> <b>{{ $available_credit }}</b> 
+                            </span>
+                            @if (!$company->is_admin_paid_training)
+                            <span class="ms-3 text-default"><b>|</b></span>
+                            <span class="@if ($used_credit) text-warning @else text-success @endif ms-3">
+                                <b>{{ __('app.number_of_credits_used') }} : </b> <b>{{ $used_credit }}</b> 
+                            </span>
+                            @endif
                         </div>
                         @endif
                     </div>
@@ -24,6 +32,15 @@
                             {{ __("app.purchase_history_or_adding_credits") }}
                         </a>
                     </div>
+                </div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body">
+                <div class="text-center">
+                    <h5 class="card-title">
+                        {{ __("app.use_credits_to_assign_trainings") }}
+                    </h5>
                 </div>
                 @if (!$company->is_admin_paid_training)
                 <form action="{{ route('training-purchase.select-trainees', [$locale]) }}" method="GET" class="needs-validation" novalidate>
@@ -57,20 +74,10 @@
 
         <div class="card">
             <div class="card-body">
-                <div class="d-md-flex align-items-center justify-content-between">
-                    <div class="mb-4 mb-md-0">
-                        <h4 class="card-title">
-                            <iconify-icon icon="vaadin:book-dollar"></iconify-icon>
-                            {{ __("app.credits_usage_history") }}
-                        </h4>
-                    </div>
-                    <div class="d-flex align-items-center justify-content-between gap-6">
-                        @if (!$company->is_admin_paid_training)
-                        <div class="card-subtitle @if ($used_credit) text-warning @else text-success @endif">
-                            <b>{{ __('app.number_of_credits_used') }} : </b> <b>{{ $used_credit }}</b> 
-                        </div>
-                        @endif
-                    </div>
+                <div class="text-center">
+                    <h5 class="card-title">
+                        {{ __("app.credits_usage_history") }}
+                    </h5>
                 </div>
                 <div class="mt-3">
                     @if ($training_credit_usages->total() <= $training_credit_usages->perPage())

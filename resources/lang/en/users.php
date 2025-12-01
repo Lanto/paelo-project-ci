@@ -403,7 +403,11 @@ return [
     "name_position"   => "Position Name",
     "create_position" => "Create a Position",
     "update_position" => "Update the Position",
-
+    // equipment
+    "name_equipment"   => "Equipment Name",
+    "create_equipment" => "Create a Equipment",
+    "update_equipment" => "Update the Equipment",
+    "equipment"=>"Equipment",
     // Section
     "name_section"   => "Section Name",
     "create_section" => "Create a Section",

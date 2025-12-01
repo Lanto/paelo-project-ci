@@ -7,14 +7,24 @@ use App\Jobs\TrainingPurchaseQuoteEmail;
 use App\Mail\TrainingPurchaseQuote;
 use App\Models\Company;
 use App\Models\Department;
+use App\Models\EmployeCategory;
+use App\Models\Employer;
 use App\Models\Group;
+use App\Models\Langs;
 use App\Models\Location;
+use App\Models\PlaceOfBirth;
+use App\Models\Role;
+use App\Models\Section;
 use App\Models\Subdepartment;
+use App\Models\Subjob;
+use App\Models\Team;
 use App\Models\Training;
 use App\Models\TrainingCreditExchangeRate;
 use App\Models\TrainingCreditPurchase;
 use App\Models\TrainingCreditUsage;
 use App\Models\User;
+use App\Models\Work;
+use App\Models\WorkStatus;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Stripe\Stripe;
@@ -154,13 +164,14 @@ class TrainingPurchaseController extends Controller
      */
     public function request_quote_credits(Request $request)
     {
-        $email_from = $this->training_credit_exchange_rate ? $this->training_credit_exchange_rate->email : false;
-        $email_to = $this->user->email ?? $this->user->email2;
+        $email_from = $this->user->email ?? $this->user->email2;
+        $email_to = $this->training_credit_exchange_rate ? $this->training_credit_exchange_rate->email : false;
         $name = $request->input('name');
         $amount = $request->input('amount');
         $message = $request->input('message');
         if ($email_from && $email_to && $name && $amount && $message)
         {
+            $email_to = explode(',', $email_to);
             $data = [
                 'company_name' => $this->company->name,
                 'name' => $name,
@@ -384,25 +395,53 @@ class TrainingPurchaseController extends Controller
         $data = $this->data;
 
         $training_id = $request->training_id;
-        $department_id = $request->department_id;
-        $subdepartment_id = $request->subdepartment_id;
-        $location_id = $request->location_id;
         $training = Training::find($training_id);
 
-        if ($training) 
+        if ($training)
         {
+            $request_data = $request->all();
+            $parameters = $request_data;
+            $parameters['role_id'] = $parameters['role_id'] ?? false;
+            $parameters['department_id'] = $parameters['department_id'] ?? false;
+            $parameters['subdepartment_id'] = $parameters['subdepartment_id'] ?? false;
+            $parameters['employer_id'] = $parameters['employer_id'] ?? false;
+            $parameters['location_id'] = $parameters['location_id'] ?? false;
+            $parameters['team_id'] = $parameters['team_id'] ?? false;
+            $parameters['employe_category_id'] = $parameters['employe_category_id'] ?? false;
+            $parameters['job_status'] = $parameters['job_status'] ?? false;
+            $parameters['user_status'] = $parameters['user_status'] ?? false;
+            $parameters['section_id'] = $parameters['section_id'] ?? false;
+            $parameters['subjob_id'] = $parameters['subjob_id'] ?? false;
+            $parameters['work_id'] = $parameters['work_id'] ?? false;
+            $data['parameters'] = $parameters;
+            foreach ($parameters as $key => $val)
+            {
+                $data[$key] = $val;
+            }
+            $this->set_request_data($request_data);
+
             $users_in_group_id = session()->get("users_in_group_$training_id", []);
             $users_in_group = User::select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->whereIn('id', $users_in_group_id)->get();
             $used_credit = $training->cost * count($users_in_group);
             $available_credit = $data['available_credit'];
 
             $qb_available_users = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid');
+            $qb_available_users = $qb_available_users->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id');
             $qb_available_users = $qb_available_users->where('users.company_id', $this->company->id);
             $qb_available_users = $qb_available_users->where('users.status', '>=', 1);
             $qb_available_users = $qb_available_users->whereNotIn('users.id', $users_in_group_id);
-            $qb_available_users = $department_id ? $qb_available_users->where('users.department_id', $department_id) : $qb_available_users;
-            $qb_available_users = $subdepartment_id ? $qb_available_users->where('users.subdepartment_id', $subdepartment_id) : $qb_available_users;
-            $qb_available_users = $location_id ? $qb_available_users->where('users.location_id', $location_id) : $qb_available_users;
+            $this->set_qb('role_id', 'users_roles.role_id', '=', $qb_available_users);
+            $this->set_qb('department_id', 'users.department_id', '=', $qb_available_users);
+            $this->set_qb('subdepartment_id', 'users.subdepartment_id', '=', $qb_available_users);
+            $this->set_qb('employer_id', 'users.employer_id', '=', $qb_available_users);
+            $this->set_qb('location_id', 'users.location_id', '=', $qb_available_users);
+            $this->set_qb('team_id', 'users.team_id', '=', $qb_available_users);
+            $this->set_qb('employe_category_id', 'users.employe_category_id', '=', $qb_available_users);
+            $this->set_qb('job_status', 'users.job_status', '=', $qb_available_users);
+            $this->set_qb('user_status', 'users.status', '=', $qb_available_users);
+            $this->set_qb('section_id', 'users.section_id', '=', $qb_available_users);
+            $this->set_qb('subjob_id', 'users.subjob_id', '=', $qb_available_users);
+            $this->set_qb('work_id', 'users.work_id', '=', $qb_available_users);
             $available_users = $qb_available_users->get();
 
             $departments = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
@@ -410,6 +449,24 @@ class TrainingPurchaseController extends Controller
             $locations = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
             $groups = Group::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
 
+            $employers = Employer::where('company_id', $this->company->id)->get();
+            $roles = Role::where('status', 1)->get();
+            $teams = Team::where('company_id', $this->company->id)->get();
+            $employe_categories = EmployeCategory::where('company_id', $this->company->id)->get();
+            $place_of_births = PlaceOfBirth::where('company_id', $this->company->id)->get();
+            $minorities = [0 => __('app.no'), 1 => __('app.yes')];
+            $sexes = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
+            $company_work_statuses = WorkStatus::where('company_id', $this->company->id)->get();
+            $jobs_status = $company_work_statuses->count() > 0 ? $company_work_statuses : WorkStatus::where('company_id', 1)->get();
+            $procedures = [0 => __('app.no'), 1 => __('app.yes')];
+            $lockouts = [0 => __('app.no'), 1 => __('app.yes')];
+            $langs = Langs::all();
+            $user_status = [0 => __('users.inactive'), 1 => __('users.active')];
+            $training_valid = [0 => __('app.no'), 1 => __('app.yes')];
+            $sections = Section::where('company_id', $this->company->id)->get();
+            $subjobs = Subjob::where('company_id', $this->company->id)->get();
+            $works = Work::where('company_id', $this->company->id)->get();
+            
             $data['purchase_is_valid'] = $available_credit >= $used_credit;
             $data['used_credit'] = $used_credit;
             $data['users_in_group'] = $users_in_group;
@@ -418,10 +475,24 @@ class TrainingPurchaseController extends Controller
             $data['subdepartments'] = $subdepartments;
             $data['locations'] = $locations;
             $data['groups'] = $groups;
-            $data['department_id'] = $department_id;
-            $data['subdepartment_id'] = $subdepartment_id;
-            $data['location_id'] = $location_id;
             $data['training'] = $training;
+
+            $data['employers'] = $employers;
+            $data['roles'] = $roles;
+            $data['teams'] = $teams;
+            $data['employe_categories'] = $employe_categories;
+            $data['place_of_births'] = $place_of_births;
+            $data['minorities'] = $minorities;
+            $data['sexes'] = $sexes;
+            $data['jobs_status'] = $jobs_status;
+            $data['procedures'] = $procedures;
+            $data['lockouts'] = $lockouts;
+            $data['langs'] = $langs;
+            $data['user_status'] = $user_status;
+            $data['training_valid'] = $training_valid;
+            $data['sections'] = $sections;
+            $data['subjobs'] = $subjobs;
+            $data['works'] = $works;
 
             return view('training.purchase.select-trainees', $data);
         } 

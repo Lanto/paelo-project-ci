@@ -21,6 +21,8 @@ use App\Http\Controllers\CompetencyCards\CompetencyUserViewController;
 use App\Http\Controllers\Clasify_Organise\SubjobController;
 use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\MeetingActivityController;
+use App\Http\Controllers\Clasify_Organise\EquipmentController; 
+
 
 use Illuminate\Support\Facades\Route;
 
@@ -171,6 +173,15 @@ Route::middleware('auth', 'access')->group(function () {
         Route::delete('/management/clasify_and_organise/teams/{id}', [TeamController::class, 'destroy'])->name('team.destroy');
     });
 
+    // Equipments
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/equipments', [EquipmentController::class, 'index'])->name('equipment.index');
+        Route::get('/management/clasify_and_organise/equipments/create', [EquipmentController::class, 'create'])->name('equipment.create');
+        Route::post('/management/clasify_and_organise/equipments', [EquipmentController::class, 'store'])->name('equipment.store');
+        Route::get('/management/clasify_and_organise/equipments/{id}/edit', [EquipmentController::class, 'edit'])->name('equipment.edit');
+        Route::put('/management/clasify_and_organise/equipments/{id}', [EquipmentController::class, 'update'])->name('equipment.update');
+        Route::delete('/management/clasify_and_organise/equipments/{id}', [EquipmentController::class, 'destroy'])->name('equipment.destroy');
+    });
     // Employe Category
     Route::prefix('{locale}')->group(function () {
         Route::get('/management/clasify_and_organise/employee_categories', [EmployeCategoryController::class, 'index'])->name('employecategory.index');

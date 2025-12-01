@@ -7,7 +7,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="d-md-flex align-items-center justify-content-between">
-                    <div class="mb-4 mb-md-0">
+                    <div class="mb-4 mb-md-0 me-3">
                         <!--
                         <h4 class="card-title">
                             {{ __("app.schedule_a_presentiel_training") }}
@@ -26,6 +26,10 @@
                     $message_warning_cancel = __('message.confirm_cancel_session_presentiel_message');
                     @endphp
                     <div class="d-flex align-items-center justify-content-between gap-6">
+                        <a href="#" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-attestation-participants" class="text-secondary complete">
+                            <i class="ti ti-certificate fs-4"></i>
+                            {{ __('app.certify_the_training_for_all_participants') }}
+                        </a>
                         <a href="#" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-trainee">
                             <i class="ti ti-user fs-4"></i>
                             {{ __('app.add_remove_trainee') }}
@@ -396,6 +400,119 @@
     </div>
 </form>
 
+<!-- Modal dialog document assigned training -->
+<form action="{{ route('assigned-training.upload.store', $locale) }}" method="POST" enctype="multipart/form-data" id="modal-dialog-document-assigned-training-form">
+    @csrf
+    <input type="hidden" name="assigned_training_id" value="" id="document_assigned_training_id" />
+    <input type="hidden" name="is_modal_dialog" value="1" />
+    <div id="modal-dialog-document-assigned-training" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-document-assigned-training-label" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header modal-colored-header bg-primary text-white">
+                    <h4 class="modal-title text-white" id="modal-dialog-module-assigned-training-label">
+                        {{ __('app.upload_documents') }} : <span id="modal-dialog-document-assigned-training-user"></span>
+                    </h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="col-md-12">
+                        <div class="form mb-3">
+                            <label class="form-label" for="dropzone-documents">{{ __('app.upload_documents') }}</label>
+                            <!--
+                            <div class="dropzone" id="dropzone-documents">
+                                <div class="dz-button" type="button">{{ __('app.drag_drop_files_here') }}</div>
+                            </div>
+                            <br />
+                            -->
+                            <input class="form-control" id="documents" name="documents[]" type="file" placeholder="{{ __('app.select_files') }}" multiple />
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                        <i class="ti ti-circle-x fs-4"></i>
+                        {{ __('app.cancel') }}
+                    </button>
+                    <button type="submit" class="btn bg-primary-subtle text-primary">
+                        <i class="ti ti-device-floppy fs-4"></i>
+                        {{ __('app.save') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
+<!-- Modal dialog document assigned training view -->
+<div id="modal-dialog-document-assigned-training-view" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-document-assigned-training-view-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header modal-colored-header bg-primary text-white">
+                <h4 class="modal-title text-white">
+                    {{ __('app.attached_documents') }} : <span id="modal-dialog-document-assigned-training-view-user"></span>
+                </h4>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body" id="modal-body-content-assigned-training-view">
+                {{ __('message.loading_please_wait') }}
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                    <i class="ti ti-circle-x fs-4"></i>
+                    {{ __('app.close') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal dialog attestation participants -->
+<form action="{{ route('presentiel.complete', [$locale, $presentiel->id]) }}" method="get" id="modal-dialog-attestation-participants-form">
+    @csrf
+    <div id="modal-dialog-attestation-participants" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-attestation-participants-label" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header modal-colored-header bg-secondary text-white">
+                    <h4 class="modal-title text-white" id="modal-dialog-attestation-participants-label">
+                        {{ __('message.confirmation') }} : {{ $presentiel->training->name }}
+                    </h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div style="font-size:20px;" class="mt-0">
+                        {{ __('app.certify_the_training_for_all_participants') }} : <br>
+                        @foreach ($assigned_training as $i => $assign_training)
+                        @php
+                            $badgeClass = match($i%5) {
+                                0 => 'bg-success',
+                                1 => 'bg-primary',
+                                2 => 'bg-danger',
+                                3 => 'bg-info',
+                                4 => 'bg-secondary',
+                                default => 'bg-success'
+                            };
+                        @endphp
+                        <span class="badge {{ $badgeClass }} fs-4 m-2" style="cursor: pointer;">[{{ $assign_training->user->uid }} ] {{ $assign_training->user->lname }} {{ $assign_training->user->fname }}</span>
+                        @endforeach
+                    </div>
+                </div>
+                <hr />
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                        <i class="ti ti-circle-x fs-4"></i>
+                        {{ __('app.cancel') }}
+                    </button>
+                    <button type="submit" class="btn bg-danger-subtle text-danger">
+                        <i class="ti ti-check fs-4"></i>
+                        {{ __('app.ok') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
 <!-- Javascript -->
 <script type="text/javascript">
     $(function() {
@@ -512,6 +629,31 @@
             });
         });
 
+        $("a.form-assigned-training-add-document").click(function() {
+            var id = $(this).data("id");
+            var user_name = $(this).data("user-name");
+            $("#document_assigned_training_id").val(id);
+            $("#modal-dialog-document-assigned-training-user").html(user_name);
+        });
+
+        $("a.form-assigned-training-view-document").click(function() {
+            var id = $(this).data("id");
+            var user_name = $(this).data("user-name");
+            $("#document_assigned_training_id").val(id);
+            $("#modal-dialog-document-assigned-training-view-user").html(user_name);
+            $.ajax({
+                url: '{{ route("assigned-training.documents", [$locale]) }}',
+                type: 'GET',
+                data: {
+                    id: id,
+                },
+                dataType: 'html',
+                success: function(documents) {
+                    $("#modal-body-content-assigned-training-view").html(documents);
+                }
+            });
+        });
+
         $("a#modal-dialog-activity-presentiel-create").click(function() {
             $("#activity_presentiel_date").removeAttr("disabled");
             $("#activity_presentiel_type").removeAttr("disabled");
@@ -522,6 +664,25 @@
             $("#activity_presentiel_type").attr("disabled", true);
         });
     });
+
+    // delete_document
+    function delete_document(document_name, assigned_training_id) {
+        if (confirm("{{ __('message.training_confirm_delete_file') }}")) {
+            $.ajax({
+                url: '{{ route("assigned-training.document.delete", [$locale]) }}',
+                type: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    id: assigned_training_id,
+                    filename: document_name
+                },
+                dataType: 'html',
+                success: function(documents) {
+                    $("#modal-body-content-assigned-training-view").html(documents);
+                }
+            });
+        }
+    }
 </script>
 
 @endsection

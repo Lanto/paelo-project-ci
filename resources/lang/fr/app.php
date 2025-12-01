@@ -1211,7 +1211,8 @@ return [
     "request_quote_for_adding_credits_send" => "Demande de devis pour ajout de crédits envoyée",
     "error_sending_quote_request" => "Erreur d'envoi de la demande de devis",
     "training_purchase_quote_subject" => "Demande de devis pour ajout de crédits",
-    "purchase_history_or_adding_credits" => "Achat ou ajout de credits",
+    "purchase_history_or_adding_credits" => "Gestion des crédits",
+    "use_credits_to_assign_trainings" => "Utiliser les crédits pour assigner des formations",
     "number_of_credits_you_wish_to_purchase" => "Nombre de crédits que vous souhaitez acheter",
     "amount_of_credit_in_canadian_dollars" => "Montant du crédits en dollars canadien",
     "pay" => "Payer",
@@ -1298,4 +1299,5 @@ return [
     "training_cannot_be_changed" => "La formation ne peut pas être modifiée",
     "notification_updated_successfully" => "Notification mise à jour avec succès",
     "notification_deleted_successfully" => "Notification supprimée avec succès",
+    "certify_the_training_for_all_participants" => "Attester la formation pour tous les participants",
 ];

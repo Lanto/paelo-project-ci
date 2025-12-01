@@ -158,7 +158,11 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('assigned-training.export-activity');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('assigned-training.get');
-    });
+        Route::get('/documents', [AssignedTrainingController::class, 'documents'])
+            ->name('assigned-training.documents');
+        Route::post('/documents/delete', [AssignedTrainingController::class, 'delete_document'])
+            ->name('assigned-training.document.delete');
+        });
 
     Route::prefix('assign-users')->group(function ()
     {
