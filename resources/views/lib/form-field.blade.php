@@ -57,7 +57,7 @@
             <div class="form-field-label">{{ $form_field->field }}</div>
             <div class="text-center mt-2">
                 @php $checked = $answer ? 'checked' : ''; @endphp
-                <input type="checkbox" class="form-check-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $checked }} {{ $required }} {{ $disabled }}/>
+                <input type="checkbox" class="form-check-input" name="{{ $form_field->field }}" value="1" {{ $checked }} {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
