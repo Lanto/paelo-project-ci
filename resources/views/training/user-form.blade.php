@@ -130,29 +130,29 @@
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h4 class="mb-0 text-primary fw-bold">{{ $form->name }}</h4>
                 <div class="d-flex gap-2">
-                    @if ($assigned_training)
-                    <a href="{{ route('presentiel.view', [$locale, $assigned_training->presentiel_id]) }}" class="btn btn-secondary btn-sm">
-                        <i class="ti ti-arrow-back-up"></i>
-                        {{ __("app.back") }}
-                    </a>
-                    @elseif (isset($user_form) && $user_form)
-                    <a href="{{ route('train-user.index', [$locale, $user_form->category_id]) }}" class="btn btn-secondary btn-sm">
-                        <i class="ti ti-arrow-back-up"></i>
-                        {{ __("app.back") }}
-                    </a>
-                    @else
-                    <a href="{{ url()->previous() }}" class="btn btn-secondary btn-sm">
-                        <i class="ti ti-arrow-back-up"></i>
-                        {{ __("app.back") }}
-                    </a>
-                    @endif
-                    @if ($is_view && isset($user_form) && $user_form->completed)
-                    <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" target="_blank" class="btn btn-success btn-sm">
-                        <i class="ti ti-printer"></i>
-                        {{ __("app.print") }}
-                    </a>
-                    @endif
-                </div>
+            @if ($assigned_training)
+            <a href="{{ route('presentiel.view', [$locale, $assigned_training->presentiel_id]) }}" class="btn btn-secondary btn-sm">
+                <i class="ti ti-arrow-back-up"></i>
+                {{ __("app.back") }}
+            </a>
+            @elseif (isset($user_form) && $user_form)
+            <a href="{{ route('train-user.index', [$locale, $user_form->category_id]) }}" class="btn btn-secondary btn-sm">
+                <i class="ti ti-arrow-back-up"></i>
+                {{ __("app.back") }}
+            </a>
+            @else
+            <a href="{{ url()->previous() }}" class="btn btn-secondary btn-sm">
+                <i class="ti ti-arrow-back-up"></i>
+                {{ __("app.back") }}
+            </a>
+            @endif
+            @if ($is_view && isset($user_form) && $user_form->completed)
+            <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" target="_blank" class="btn btn-success btn-sm">
+                <i class="ti ti-printer"></i>
+                {{ __("app.print") }}
+            </a>
+            @endif
+        </div>
             </div>
             <div class="card-body p-0">
                 
@@ -188,7 +188,7 @@
                                 </div>
                             @endif
                         </div>
-                    @endif
+                        @endif
                     <div class="{{ $images_to_show->count() ? 'col-md-10' : 'col-md-12' }} form-column">
                             @if (!$is_view)
                             @php

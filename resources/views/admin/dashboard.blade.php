@@ -388,6 +388,9 @@ $randomBackground = session('background_image');
         </div>
         <div class="row">
             @foreach($categories as $category)
+            @if ($category->id == 10000000 && $company->meeting_tile_visible != 1)
+                @continue
+            @endif
             <div class="col-sm-6 col-xxl-4">
                 <div class="card overflow-hidden rounded-2 border">
                     <div class="position-relative">
