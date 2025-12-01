@@ -1,5 +1,9 @@
 @extends('emails.base')
 
+@section('header-title')
+    Bienvenue sur notre plateforme / Welcome to our platform
+@endsection
+
 @section('content')
 @php
     // URL par défaut (sans login_code)
@@ -12,11 +16,6 @@
         $loginUrlEn = url('/en/login?login_code=NEM2505bc');
     }
 @endphp
-
-<div class="header">
-    <h1>{{ __("other.bienvenue_sur_notre_plateforme", [], 'fr') }}</h1>
-    <h1>{{ __("other.bienvenue_sur_notre_plateforme", [], 'en') }}</h1>
-</div>
 
 <div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     <h2>{{ __("other.bonjour", [], 'fr') }} {{ $user->fname }},</h2>
@@ -72,17 +71,5 @@
             <li>Thank you and good luck.</li>
         </ul>
     </div>
-</div>
-
-<div class="footer">
-    <p>© {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
-    <p>
-        <small>
-            {{ __("other.si_vous_ne_souhaiter_plus_recevoir_nos_emails") }} , 
-            <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666;">
-                {{ __("other.cliquer_ici_pour_vous_desabonner") }} 
-            </a>
-        </small>
-    </p>
 </div>
 @endsection

@@ -1,5 +1,21 @@
 @extends('emails.base')
 
+@section('header-title')
+    @switch($training_type)
+    @case('training_group')
+        Nouvelle groupe de formation assignée / New group training assigned
+        @break
+    @case('job_itinerary')
+        Nouvelle parcours de formation assignée / New job itinerary assigned
+        @break
+    @case('department')
+        Nouvelle département de formation assignée / New department training assigned
+        @break
+    @default
+        Nouvelle groupe de formation assignée / New group training assigned
+    @endswitch
+@endsection
+
 @section('content')
 @php
     // URLs par défaut
@@ -12,26 +28,6 @@
         $loginUrlEn = url('/en/login?login_code=NEM2505bc');
     }
 @endphp
-
-<div class="header">
-    @switch($training_type)
-        @case('training_group')
-            <h1>{{__("mail_training.nouvelle_groupe_formation_assignee", [], 'fr')}}</h1>
-            <h1>{{__("mail_training.nouvelle_groupe_formation_assignee", [], 'en')}}</h1>
-            @break
-        @case('job_itinerary')
-            <h1>{{__("mail_training.nouvelle_parcours_formation_assignee", [], 'fr')}}</h1>
-            <h1>{{__("mail_training.nouvelle_parcours_formation_assignee", [], 'en')}}</h1>
-            @break
-        @case('department')
-            <h1>{{__("mail_training.nouvelle_departement_formation_assignee", [], 'fr')}}</h1>
-            <h1>{{__("mail_training.nouvelle_departement_formation_assignee", [], 'en')}}</h1>
-            @break
-        @default
-            <h1>{{__("mail_training.nouvelle_groupe_formation_assignee", [], 'fr')}}</h1>
-            <h1>{{__("mail_training.nouvelle_groupe_formation_assignee", [], 'en')}}</h1>
-    @endswitch
-</div>
 
 <div class="content" style="padding: 20px 0;">
     {{-- Salutation personnalisée --}}
@@ -135,10 +131,4 @@
     </div>
 </div>
 
-<div class="footer" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; color: #666;">
-    <p style="margin: 0;">© {{ date('Y') }} {{ config('app.name') }}. {{__("mail_training.tous_droits_reserves")}}</p>
-    <p style="margin: 10px 0 0 0; font-size: 12px;">
-        <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666; text-decoration: underline;">{{__("other.cliquer_ici_pour_vous_desabonner")}}</a>
-    </p>
-</div>
 @endsection

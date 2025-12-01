@@ -1,5 +1,9 @@
 @extends('emails.base')
 
+@section('header-title')
+    Rappel d'accès à l'application / App Access Reminder
+@endsection
+
 @section('content')
 @php
     // URLs par défaut
@@ -12,11 +16,6 @@
         $loginUrlEn = url('/en/login?login_code=NEM2505bc');
     }
 @endphp
-
-<div class="header">
-    <h1>{{__("mail_training.rappel_acces_application_title", [], 'fr')}}</h1>
-    <h1>{{__("mail_training.rappel_acces_application_title", [], 'en')}}</h1>
-</div>
 
 <div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     {{-- Salutation personnalisée --}}
@@ -100,10 +99,4 @@
     </div>    
 </div>
 
-<div class="footer" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; color: #666;">
-    <p style="margin: 0;">© {{ date('Y') }} {{ config('app.name') }}. {{__("mail_training.tous_droits_reserves")}}</p>
-    <p style="margin: 10px 0 0 0; font-size: 12px;">
-        <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666; text-decoration: underline;">{{__("other.cliquer_ici_pour_vous_desabonner")}}</a>
-    </p>
-</div>
 @endsection

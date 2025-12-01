@@ -1,9 +1,10 @@
 @extends('emails.base')
 
+@section('header-title')
+    Réinitialisation du mot de passe / Password Reset
+@endsection
+
 @section('content')
-<div class="header">
-    <h1>Réinitialisation du mot de passe / Password Reset</h1>
-</div>
 <?php 
     $token = $user->password_reset_token;
 ?>
@@ -31,17 +32,5 @@
     </p>
 
     <p>Thank you</p>
-</div>
-
-<div class="footer">
-    <p>© {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
-    <p>
-        <small>
-            Si vous ne souhaitez plus recevoir nos emails, 
-            <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666;">
-                cliquez ici pour vous désabonner
-            </a>
-        </small>
-    </p>
 </div>
 @endsection

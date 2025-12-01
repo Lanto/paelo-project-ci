@@ -10,6 +10,42 @@
     </style>
 </head>
 <body>
+    <div class="header">
+        <table width="100%" cellpadding="0" cellspacing="0" border="0">
+            <tr>
+                {{-- Logo Paelo à gauche --}}
+                <td width="30%" align="left" valign="middle">
+                    <div style="background: white; padding: 8px 12px; border-radius: 6px; display: inline-block; box-shadow: 0 2px 4px rgba(0,0,0,0.15);">
+                        <img src="{{ url('assets/images/favicon-paelo.png') }}" alt="Paelo" style="max-height: 45px; width: auto; display: block; margin: 0 auto;">
+                        <div style="font-size: 9px; color: #357abd; font-weight: 600; margin: 4px 0 0 0; text-align: center; text-transform: uppercase; letter-spacing: 0.5px;">PAELO</div>
+                    </div>
+                </td>
+                
+                {{-- Titre au centre --}}
+                <td width="40%" align="center" valign="middle" style="padding: 0 10px;">
+                    <h1 style="margin: 0; font-size: 20px; font-weight: 600; line-height: 1.3; color: white;">@yield('header-title')</h1>
+                </td>
+                
+                {{-- Logo company à droite --}}
+                <td width="30%" align="right" valign="middle">
+                    {{-- Section personnalisable pour le logo de la compagnie --}}
+                    @yield('logo_company')
+                </td>
+            </tr>
+        </table>
+    </div>
     @yield('content')
+
+    <div class="footer">
+        <p>© {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
+        <p>
+            <small>
+                {{ __("other.si_vous_ne_souhaiter_plus_recevoir_nos_emails") }} ,
+                <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666;">
+                    {{ __("other.cliquer_ici_pour_vous_desabonner") }}
+                </a>
+            </small>
+        </p>
+    </div>
 </body>
 </html>

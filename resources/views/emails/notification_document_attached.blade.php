@@ -1,12 +1,12 @@
 @extends('emails.base')
 
+@section('header-title')
+    Notification - Document joint à la formation / Document attached to the training
+@endsection
+
 @section('content')
 {{-- Version française --}}
 <div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
-    <div class="header">
-        <h1>Notification - Document joint à la formation / Document attached to the training</h1>
-    </div>
-
     <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">{{__("mail_training.bonjour", [], 'fr')}} <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
 
     <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">
@@ -65,12 +65,5 @@
             <span style="font-size: 16px; color: #333;">{{ $training->name }}</span></p>
         </div>
     </div>
-</div>
-
-<div class="footer" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; color: #666;">
-    <p style="margin: 0;">© {{ date('Y') }} {{ config('app.name') }}. {{__("mail_training.tous_droits_reserves")}}</p>
-    <p style="margin: 10px 0 0 0; font-size: 12px;">
-        <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666; text-decoration: underline;">{{__("other.cliquer_ici_pour_vous_desabonner")}}</a>
-    </p>
 </div>
 @endsection 
