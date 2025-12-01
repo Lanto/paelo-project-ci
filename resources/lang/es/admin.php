@@ -45,6 +45,8 @@ return [
     'username' => 'Nombre de usuario',
     'video_preferences' => 'Preferencias de video',
     'video_watching_reminder' => 'Recordatorio de visualización de video (Tiempo en minutos - Seleccione 0 para deshabilitar)',
+    'meeting_tile_preferences' => 'Preferencias para el mosaico de reunión',
+    'meeting_tile_visible' => 'Mosaico de reunión visible',
     'visible_fields' => 'Campos visibles',
     'visible_in_results_page' => 'Visible en la página de resultados',
     'visible_in_supervisor_dashboard' => 'Visible en el panel de control del supervisor',

@@ -51,12 +51,14 @@ class AdminViewController extends Controller
         $video_preferences_tab = $active_tab == "video_preferences" ? "active" : "fade";
         $training_demand_preferences_tab = $active_tab == "training_demand_preferences" ? "active" : "fade";
         $preference_for_temporary_profiles_tab = $active_tab == "preference_for_temporary_profiles" ? "active" : "fade";
+        $meeting_preferences_tab = $active_tab == "meeting_preferences" ? "active" : "fade";
 
         $user_field_management_tab_name = $active_tab == "user_field_management" ? "active" : "";
         $training_field_management_tab_name = $active_tab == "training_field_management" ? "active" : "";
         $video_preferences_tab_name = $active_tab == "video_preferences" ? "active" : "";
         $training_demand_preferences_tab_name = $active_tab == "training_demand_preferences" ? "active" : "";
         $preference_for_temporary_profiles_tab_name = $active_tab == "preference_for_temporary_profiles" ? "active" : "";
+        $meeting_preferences_tab_name = $active_tab == "meeting_preferences" ? "active" : "";
         
 
         
@@ -70,11 +72,13 @@ class AdminViewController extends Controller
             'video_preferences_tab',
             'training_demand_preferences_tab',
             'preference_for_temporary_profiles_tab',
+            'meeting_preferences_tab',
             'user_field_management_tab_name',
             'training_field_management_tab_name',
             'video_preferences_tab_name',
             'training_demand_preferences_tab_name',
-            'preference_for_temporary_profiles_tab_name'
+            'preference_for_temporary_profiles_tab_name',
+            'meeting_preferences_tab_name'
         );
         return view('admin.view.index', $data);
     }

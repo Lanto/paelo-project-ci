@@ -36,6 +36,29 @@ class TrainController extends Controller
                                     ->where('user_forms.category_id', $category_id)
                                     ->where('user_forms.active', 1)
                                     ->where('forms.is_supervisor', 0)
+                                    ->where('forms.is_meeting', 0)
+                                    ->get();
+                // Formulaires de rencontre originaux (vierges - non complétés)
+                $meeting_user_forms_original = UserForm::select('user_forms.*')
+                                    ->leftJoin('forms', 'forms.id', '=', 'user_forms.form_id')
+                                    ->where('user_forms.user_id', $this->user->id)
+                                    ->where('user_forms.category_id', $category_id)
+                                    ->where('user_forms.active', 1)
+                                    ->where('forms.is_supervisor', 0)
+                                    ->where('forms.is_meeting', 1)
+                                    ->where('user_forms.completed', 0)
+                                    ->get();
+                
+                // Formulaires de rencontre remplis (complétés) - exclure les archivés
+                $meeting_user_forms_completed = UserForm::select('user_forms.*')
+                                    ->leftJoin('forms', 'forms.id', '=', 'user_forms.form_id')
+                                    ->where('user_forms.user_id', $this->user->id)
+                                    ->where('user_forms.category_id', $category_id)
+                                    ->where('user_forms.active', 1)
+                                    ->where('forms.is_supervisor', 0)
+                                    ->where('forms.is_meeting', 1)
+                                    ->where('user_forms.completed', 1)
+                                    ->where('user_forms.is_archived', 0)
                                     ->get();
                 $supervisor_user_forms = UserForm::select('user_forms.*')
                                     ->leftJoin('forms', 'forms.id', '=', 'user_forms.form_id')
@@ -66,6 +89,8 @@ class TrainController extends Controller
                 }
                 $data['is_supervisor'] = $is_supervisor;
                 $data['user_forms'] = $user_forms;
+                $data['meeting_user_forms_original'] = $meeting_user_forms_original;
+                $data['meeting_user_forms_completed'] = $meeting_user_forms_completed;
                 $data['supervisor_forms'] = $supervisor_forms;
                 $data['supervisor_user_forms'] = $supervisor_user_forms;
                 $data['users_supervisor_user_forms'] = $users_supervisor_user_forms;
@@ -157,6 +182,44 @@ class TrainController extends Controller
         }
         $tutorial_video = Storage::url($tutorial_video);
         return $tutorial_video;
+    }
+
+    /**
+     * archivedForms
+     */
+    public function archivedForms(Request $request, $locale, $category_id)
+    {
+        $category = Category::find($category_id);
+
+        if (!$category)
+        {
+            $this->not_found();
+        }
+
+        if (!in_array($category_id, [7, 9]))
+        {
+            return redirect()->route('train-user.index', [$locale, $category_id]);
+        }
+
+        $archived_user_forms = UserForm::select('user_forms.*')
+                                ->leftJoin('forms', 'forms.id', '=', 'user_forms.form_id')
+                                ->where('user_forms.user_id', $this->user->id)
+                                ->where('user_forms.category_id', $category_id)
+                                ->where('user_forms.active', 1)
+                                ->where('forms.is_supervisor', 0)
+                                ->where('forms.is_meeting', 1)
+                                ->where('user_forms.completed', 1)
+                                ->where('user_forms.is_archived', 1)
+                                ->get();
+
+        $data = [
+            'category' => $category,
+            'category_id' => $category_id,
+            'archived_user_forms' => $archived_user_forms,
+            'locale' => $locale,
+        ];
+
+        return view('train.archived-forms', $data);
     }
 
     /**

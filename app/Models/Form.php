@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Form extends Model
@@ -21,7 +22,8 @@ class Form extends Model
         'training_id',
         'is_archived',
         'contractor_assign',
-        'is_supervisor'
+        'is_supervisor',
+        'is_meeting'
     ];
 
     /**
@@ -72,5 +74,15 @@ class Form extends Model
     public function assigned_to_user()
     {
         return $this->hasMany(FormField::class, 'form_id', 'id')->where('type', 19);
+    }
+
+    /**
+     * Get the images linked to the form
+     *
+     * @return HasMany
+     */
+    public function images(): HasMany
+    {
+        return $this->hasMany(FormImage::class)->orderBy('order');
     }
 }

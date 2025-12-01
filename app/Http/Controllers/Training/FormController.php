@@ -55,7 +55,9 @@ class FormController extends Controller
     {
         $data = $this->data;
 
-        $form = Form::find($request->id);
+        $form = Form::with(['images' => function ($query) {
+            $query->orderBy('order');
+        }])->find($request->id);
         $data['form'] = $form;
         if ($form) 
         {
@@ -81,6 +83,7 @@ class FormController extends Controller
             $data['category'] = $form->category;
             $data['training'] = $form->training;
             $data['form_fields'] = $form->form_fields;
+            $data['form_images'] = $form->images;
         }
         else
         {
@@ -118,6 +121,7 @@ class FormController extends Controller
         $data['presentiel'] = $data['presentiel'] ?? 0;
         $data['contractor_assign'] = $data['contractor_assign'] ?? 0;
         $data['is_supervisor'] = $data['is_supervisor'] ?? 0;
+        $data['is_meeting'] = $data['is_meeting'] ?? 0;
         if (!$data['presentiel'])
         {
             $data['training_id'] = 0;
@@ -149,7 +153,7 @@ class FormController extends Controller
             }
         }
 
-        return redirect()->route('form.edit', [$locale, $form->id])->with('success', __('message.successfully_registered'));
+        return redirect(route('training.index', [$locale]) . '#form')->with('success', __('message.successfully_registered'));
     }
 
     /**
@@ -183,7 +187,9 @@ class FormController extends Controller
 
         $data['is_view'] = false;
 
-        $form = Form::find($request->id);
+        $form = Form::with(['images' => function ($query) {
+            $query->orderBy('order');
+        }])->find($request->id);
         $data['form'] = $form;
         if ($form) 
         {
@@ -205,6 +211,7 @@ class FormController extends Controller
 
             $assign_users = User::where("company_id", $this->company->id)->get();
             $data['assign_users'] = $assign_users;
+            $data['form_images'] = $form->images;
         }
         else
         {

@@ -24,6 +24,8 @@ return [
     "confirmation_delete_training_group" => "Are you sure you want to remove the training from the group",
     "confirmation_disabled_training" => "You will start editing this training. This will disable the training for all users. Additionally the training will not be assignable. You can enable it from this page after you have finished the editing.",
     "confirmation_enable_training" => "This will enable this training for all the users that it has been assigned.",
+    "confirmation_archive_item" => "Are you sure you want to archive this item?",
+    "confirmation_unarchive_item" => "Are you sure you want to unarchive this item?",
     "confirmation_remove" => "Are you sure you want to delete this item? This action is permanent. All associated data will be lost permanently and cannot be restored.",
     "confirmation_remove_attestation" => "Are you sure you want to remove the attestation ?",
     "confirmation_remove_certification" => "Are you sure you want to remove the certification ?",

@@ -45,6 +45,8 @@ return [
     'username' => 'Username',
     'video_preferences' => 'Video Preferences',
     'video_watching_reminder' => 'Video Watching Reminder (Time in minutes - Select 0 to disable)',
+    'meeting_tile_preferences' => 'Meeting Tile Preferences',
+    'meeting_tile_visible' => 'Meeting Tile Visible',
     'visible_fields' => 'Visible Fields',
     'visible_in_results_page' => 'Visible in Results Page',
     'visible_in_supervisor_dashboard' => 'Visible in supervisor dashboard',
