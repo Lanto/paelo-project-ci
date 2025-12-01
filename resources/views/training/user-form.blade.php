@@ -266,6 +266,23 @@
                             if (typeof save_signature_s === 'undefined') {
                                 function save_signature_s() {}
                             }
+                            
+                            // Initialize Select2 for "Assign to user" fields with search functionality
+                            $(document).ready(function() {
+                                $('.assign-user-select2').select2({
+                                    width: '100%',
+                                    placeholder: '{{ __("app.search") }}...',
+                                    allowClear: true,
+                                    language: {
+                                        noResults: function() {
+                                            return '{{ __("app.no_results_found") }}';
+                                        },
+                                        searching: function() {
+                                            return '{{ __("app.searching") }}...';
+                                        }
+                                    }
+                                });
+                            });
                         </script>
                     </div>
                 </div>

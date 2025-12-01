@@ -111,7 +111,7 @@
     @case(19)
         <div class="form-section-cell">
             <div class="form-field-label">{{ $form_field->field }}</div>
-            <select class="form-select-style" name="{{ $form_field->field }}" {{ $required }} {{ $disabled }}>
+            <select class="form-select-style assign-user-select2" name="{{ $form_field->field }}" {{ $required }} {{ $disabled }}>
                 <option value=""></option>
                 @foreach ($assign_users as $assign_user)
                     @php $selected = $answer == $assign_user->id ? 'selected' : ''; @endphp;
