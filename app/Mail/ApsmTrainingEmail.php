@@ -157,7 +157,7 @@ class ApsmTrainingEmail extends Mailable
                 'user' => $this->user,
                 'company' => $this->userTraining->company ?? null,
                 'title' => 'Attestation de formation',
-                'background_image_base64' => $this->getBackgroundImageBase64(),
+                'background_image_path' => $this->getBackgroundImagePath(),
             ];
             
             // Déterminer quelle vue utiliser selon le préfixe de la formation
@@ -182,9 +182,9 @@ class ApsmTrainingEmail extends Mailable
     }
     
     /**
-     * Récupère l'image de fond en base64
+     * Récupère le chemin de l'image de fond
      */
-    private function getBackgroundImageBase64()
+    private function getBackgroundImagePath()
     {
         try {
             // Utiliser une image APSM existante comme image de fond
@@ -195,8 +195,7 @@ class ApsmTrainingEmail extends Mailable
             }
             
             if (file_exists($imagePath)) {
-                $imageData = file_get_contents($imagePath);
-                return base64_encode($imageData);
+                return $imagePath;
             }
             
             // Image par défaut si le fichier n'existe pas
