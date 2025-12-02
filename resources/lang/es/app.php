@@ -470,7 +470,7 @@ return [
     'invalid_training_group' => 'Grupo de formaciones inválido',
     'is_immutable' => 'Formación inmutable',
     'is_this_a_presentiel_training_form' => '¿Es este un formulario de formación presencial?',
-    'is_this_a_meeting_form' => 'Formulario de reunión ?',
+    'is_this_a_meeting_form' => 'Formulario de reunión',
     'meeting_forms' => 'Formularios de reunión',
     'item' => 'Elemento',
     'items' => 'Elementos',
