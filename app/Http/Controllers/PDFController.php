@@ -272,11 +272,22 @@ class PDFController extends Controller
 
             $title = $this->user->fname . " " . $this->user->lname . " - " . $user_form->form->name;
             $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
+            
+            // Ajouter la date au nom du fichier
+            $date = $user_form->completed_date ?? date('Y-m-d');
+            // Formater la date pour le nom de fichier (YYYY-MM-DD)
+            if ($date) {
+                $dateFormatted = date('Y-m-d', strtotime($date));
+                $filename = $title . " - " . $dateFormatted;
+            } else {
+                $filename = $title . " - " . date('Y-m-d');
+            }
+            
             $data['title'] = $title;
 
             $pdf = Pdf::loadView('pdf.user-form-print', $data);
 
-            return $pdf->stream("$title.pdf");
+            return $pdf->stream("$filename.pdf");
         } else {
             $this->not_found();
         }
