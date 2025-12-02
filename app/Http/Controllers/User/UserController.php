@@ -388,7 +388,7 @@ class UserController extends Controller
             if ($user_form->form->is_meeting == 1 && $user_form->completed == 1) {
                 continue;
             }
-            
+
             if ($user_form->form->category_id == 7) {
                 $data['user_forms_7'][] = $user_form;
             }
@@ -872,7 +872,13 @@ class UserController extends Controller
 
     public function update(Request $request, $locale, $id): RedirectResponse
     {
+        // Récupérer l'utilisateur une seule fois
         $user = User::findOrFail($id);
+
+        // Sauvegarder l'ancien statut avant toute validation/mise à jour
+        $oldStatus = $user->status;
+
+        // ✅ 1. Validation
         $validatedData = $request->validate([
             'uid' => 'nullable|string|max:64',
             'fname' => 'nullable|string|max:60',
@@ -882,7 +888,7 @@ class UserController extends Controller
             'name' => 'nullable|string|max:255',
             'person_id' => 'nullable|string|max:255',
             'remember_token' => 'nullable|string|max:100',
-            'role_id' => 'nullable|string|max:64',
+            // 'role_id' => 'nullable|string|max:64', // Supprimer la ligne dupliquée
             'lang' => 'nullable|string|max:2',
             'email' => 'nullable|string|email|max:64',
             'email2' => 'nullable|string|email|max:64',
@@ -920,8 +926,7 @@ class UserController extends Controller
             'role_id' => 'nullable|exists:roles,id',
         ]);
 
-
-        // ✅ 1. Au moins un email requis (pour tous)
+        // ✅ 2. Au moins un email requis (pour tous)
         if (!$request->email && !$request->email2) {
             return redirect()->back()->withErrors([
                 'email' => __('users.email_or_email2_required'),
@@ -929,7 +934,7 @@ class UserController extends Controller
             ])->withInput();
         }
 
-        // ✅ 2. Vérifier que le job_status existe (si fourni)
+        // ✅ 3. Vérifier que le job_status existe (si fourni)
         if (isset($validatedData['job_status']) && !empty($validatedData['job_status'])) {
             $workStatus = WorkStatus::find($validatedData['job_status']);
             if (!$workStatus) {
@@ -937,19 +942,28 @@ class UserController extends Controller
             }
         }
 
-        // ✅ 3. Gestion du mot de passe en clair
+        // ✅ 4. Gestion du mot de passe en clair et hashé (si fourni)
         if (!empty($validatedData['password'])) {
             $validatedData['password_plain'] = $validatedData['password'];
+            // Hashage pour la sauvegarde dans le modèle (si le modèle ne le fait pas automatiquement)
+            $validatedData['password'] = Hash::make($validatedData['password']);
+
             if ($user->password_plain !== $validatedData['password_plain']) {
                 LogService::logAccountReinitializedPassword($user);
             }
+        } else {
+            // Retirer 'password' si vide pour ne pas écraser l'ancien hash
+            unset($validatedData['password']);
         }
-        unset($validatedData['role_id']); // géré séparément
 
-        // ✅ 4. Déterminer le company_id final (nouveau ou existant)
+        // Enregistrer le role_id pour la gestion séparée et le retirer du tableau de mise à jour de l'utilisateur
+        $role_id = $validatedData['role_id'] ?? null;
+        unset($validatedData['role_id']);
+
+        // ✅ 5. Déterminer le company_id final (nouveau ou existant)
         $companyIdFinal = $validatedData['company_id'] ?? $user->company_id;
 
-        // ✅ 5. Vérification d’unicité des e-mails → SEULEMENT POUR 66/69
+        // ✅ 6. Vérification d’unicité des e-mails → SEULEMENT POUR 66/69
         if ($companyIdFinal === '66' || $companyIdFinal === '69') {
             $emailsToCheck = array_filter([$request->email, $request->email2]);
             foreach ($emailsToCheck as $mail) {
@@ -966,94 +980,57 @@ class UserController extends Controller
             }
         }
 
-        $user = User::findOrFail($id);
-
-        // Sauvegarder l'ancien statut avant la mise à jour
-        $oldStatus = $user->status;
-
-        // Vérifier que le job_status existe dans work_statuses
-        if (isset($validatedData['job_status']) && !empty($validatedData['job_status'])) {
-            $workStatus = WorkStatus::find($validatedData['job_status']);
-            if (!$workStatus) {
-                return redirect()->back()->with('error', 'Invalid job status selected.');
-            }
-            // Le job_status est valide
-        }
-
-
-        // Sauvegarde du mot de passe en clair s'il est modifié
-        if (isset($validatedData['password']) && !empty($validatedData['password'])) {
-            $validatedData['password_plain'] = $validatedData['password'];
-
-            if ($user->password_plain !== $validatedData['password_plain']) {
-                LogService::logAccountReinitializedPassword($user);
-            }
-        }
-        // Règle spéciale pour 66/69 → forcer le statut à 1
-        if ($companyIdFinal === '66' || $companyIdFinal === '69') {
-            $newStatus = '1';
-        } else {
-            // Logique par défaut pour les autres entreprises
-            if (is_null($newStatus) || $newStatus === '' || $newStatus == 1 || $newStatus == '1') {
-                $newStatus = '3';
-            }
-        }
-
-        // Remove role_id from user data as it's handled separately
-        $role_id = $validatedData['role_id'] ?? null;
-        unset($validatedData['role_id']);
-
-        // Gérer la logique des statuts actifs (1, 2, 3)
-
+        // ✅ 7. Gestion de la logique des statuts actifs (1, 2, 3) avant la transaction
         if (isset($validatedData['status'])) {
-            // Si l'utilisateur avait un statut 2 ou 3 et qu'on sélectionne "actif" (1), 
-            // on préserve le statut original
-            if ($validatedData['status'] == 1 && in_array($user->status, [2, 3])) {
-                $validatedData['status'] = $user->status; // Préserver le statut original
-            }
 
-            // Si l'utilisateur passe de inactif (0) à actif (1), mettre le statut à 3 et envoyer une notification
-            if ($user->status == 0 && $validatedData['status'] == 1) {
-                $validatedData['status'] = 3; // Forcer le statut à 3 (STATUS_PASSWORDCHANGE)
+            // Règle spéciale pour 66/69 → forcer le statut à 1
+            if ($companyIdFinal === '66' || $companyIdFinal === '69') {
+                $validatedData['status'] = '1';
+            } else {
+                // Si l'utilisateur avait un statut 2 ou 3 et qu'on sélectionne "actif" (1), 
+                // on préserve le statut original (pour les autres compagnies)
+                if ($validatedData['status'] == 1 && in_array($user->status, [2, 3])) {
+                    $validatedData['status'] = $user->status; // Préserver le statut original
+                }
+                // Si l'utilisateur passe de inactif (0) à actif (1), mettre le statut à 3 et envoyer une notification
+                elseif ($user->status == 0 && $validatedData['status'] == 1) {
+                    $validatedData['status'] = 3; // Forcer le statut à 3 (STATUS_PASSWORDCHANGE)
+                }
             }
         }
+
+        // Le status après cette logique est le nouveau statut à sauvegarder
+        $newStatus = $validatedData['status'];
 
         DB::beginTransaction();
         try {
             // Update user data
             $user->update($validatedData);
-            // ✅ Règle spéciale du statut pour company_id = 66 (dev) ou 69 (prod)
-            $company_id_final = $validatedData['company_id'] ?? $user->company_id;
-            if ($company_id_final === '66' || $company_id_final === '69') {
-                $validatedData['status'] = '1';
-            } else {
-                $current_status = $validatedData['status'] ?? $user->status;
-                if (is_null($current_status) || $current_status === '' || $current_status == 1 || $current_status == '1') {
-                    $validatedData['status'] = '3';
-                }
-            }
 
-            // check user has been actived
-            if (isset($validatedData['status']) && $user->status != $validatedData['status'] && $validatedData['status'] == 1) {
+            // check user has been actived (le statut 1 est le statut final "actif")
+            if ($oldStatus != $newStatus && $newStatus == 1) {
                 LogService::logUserActivation($user, Auth::id());
             }
 
-            // check user has been deactivated
-            if (isset($validatedData['status']) && $user->status != $validatedData['status'] && $validatedData['status'] == 0) {
+            // check user has been deactivated (le statut 0 est "inactif")
+            if ($oldStatus != $newStatus && $newStatus == 0) {
                 LogService::logUserDeactivation($user, Auth::id());
             }
 
-            // Envoyer une notification si l'utilisateur passe de inactif à actif
-            \Log::info('Debug notification: oldStatus=' . $oldStatus . ', newStatus=' . $validatedData['status'] . ', isset=' . (isset($validatedData['status']) ? 'true' : 'false'));
-            if (isset($validatedData['status']) && $oldStatus == 0 && $validatedData['status'] == 3) {
+            // Envoyer une notification si l'utilisateur passe de inactif (0) à 'Mot de passe à changer' (3)
+            \Log::info('Debug notification: oldStatus=' . $oldStatus . ', newStatus=' . $newStatus);
+            if ($oldStatus == 0 && $newStatus == 3) {
                 \Log::info('Sending notification for user activation');
                 $email = $user->email ?: $user->email2;
                 if ($email) {
                     // Générer un nouveau mot de passe temporaire
+                    // NOTE: Assurez-vous que la méthode generateSecurePassword() existe dans la classe (ou la trait)
                     $tempPassword = $this->generateSecurePassword();
+
+                    // Mettre à jour le mot de passe hashé et en clair
                     $user->password = Hash::make($tempPassword);
                     $user->password_plain = $tempPassword;
-                    $user->save();
+                    $user->save(); // Sauvegarde ici pour avoir le nouveau mot de passe/status
 
                     // Envoyer la notification
                     Mail::to($email)->send(new UserCreated($user, $tempPassword, $email));
