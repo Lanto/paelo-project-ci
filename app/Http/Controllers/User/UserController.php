@@ -276,7 +276,7 @@ class UserController extends Controller
         $UserRole = UsersRoles::all();
         $services = TrainingService::where('company_id', $this->company->id)->get();
         $users = User::where('company_id', $this->company->id)->get();
-        $user = User::findOrFail($id);
+        $user = User::with(['user_forms.form'])->findOrFail($id);
         $companies = Company::all();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
@@ -384,6 +384,11 @@ class UserController extends Controller
         $data['user_forms_7'] = [];
         $data['user_forms_9'] = [];
         foreach ($user->user_forms as $user_form) {
+            // Exclure les formulaires de rencontre complétés de l'affichage
+            if ($user_form->form->is_meeting == 1 && $user_form->completed == 1) {
+                continue;
+            }
+            
             if ($user_form->form->category_id == 7) {
                 $data['user_forms_7'][] = $user_form;
             }

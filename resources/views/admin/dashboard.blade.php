@@ -389,7 +389,12 @@ $randomBackground = session('background_image');
         </div>
         <div class="row">
             @foreach($categories as $category)
-            @if ($category->id == 10000000 && $company->meeting_tile_visible != 1)
+            @php
+                $user_role_id = Auth::user()->role_user->role_id ?? null;
+                $is_apprentice = ($user_role_id == 4); // Trainee
+                $is_contractor_responsible = ($user_role_id == 6); // Contractor responsible
+            @endphp
+            @if ($category->id == 10000000 && ($company->meeting_tile_visible != 1 || $is_apprentice || $is_contractor_responsible))
                 @continue
             @endif
             <div class="col-sm-6 col-xxl-4">

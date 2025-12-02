@@ -1775,8 +1775,14 @@ class UserTrainingController extends Controller
                     ->where('training.active', 1)
                     ->where('training.paid', 0)
                     // ->where('training.disable', 0)
-                    ->orderBy('training.name', 'ASC')
-                    ->get();
+                    ->orderBy('training.name', 'ASC');
+                
+                // Pour la catégorie 1 (formations et évaluations en ligne), exclure les formations présentielle et réunions/présentations
+                if ($category_id == 1) {
+                    $trainings->whereNotIn('training.platform_id', [2]);
+                }
+                
+                $trainings = $trainings->get();
             }
 
             $data["group"] = $group;
