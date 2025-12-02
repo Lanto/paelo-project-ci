@@ -613,6 +613,7 @@ return [
     'please_select_start_date' => 'Por favor, selecione uma data de início',
     'please_select_training_group' => 'Por favor, selecione um grupo de formação',
     'please_select_trainings' => 'Por favor, selecione pelo menos uma formação.',
+    'select_trainings' => 'Selecionar formações',
     'please_select_users' => 'Por favor, selecione os utilizadores',
     'portable_document_format' => 'Formato de documento portátil',
     'position' => 'Cargo',

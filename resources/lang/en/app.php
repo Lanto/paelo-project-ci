@@ -1133,6 +1133,7 @@ return [
     'loading_trainings' => 'Loading trainings...',
     'error_loading_trainings' => 'Error loading trainings.',
     'please_select_trainings' => 'Please select at least one training.',
+    'select_trainings' => 'Select Trainings',
     'users' => 'users',
     'assignment_error' => 'An error occurred during assignment. Please try again.',
     'back_to_groups' => 'Back to groups',
