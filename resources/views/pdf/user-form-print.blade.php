@@ -67,9 +67,9 @@
 
             foreach ($candidatePaths as $path) {
                 if ($path && file_exists($path)) {
-                    $mime = mime_content_type($path) ?: 'image/png';
-                    $base64 = base64_encode(file_get_contents($path));
-                    return "data:$mime;base64,$base64";
+                    // Pour DomPDF, retourner le chemin absolu plutôt que base64
+                    // Cela évite les problèmes avec les grandes images
+                    return $path;
                 }
             }
 
