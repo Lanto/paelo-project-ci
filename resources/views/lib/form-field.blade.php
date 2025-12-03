@@ -128,6 +128,17 @@
             }
             $field_id = 'textarea_' . str_replace(' ', '_', $form_field->field) . '_' . $form_field->id;
             $canvas_id = 'canvas_' . str_replace(' ', '_', $form_field->field) . '_' . $form_field->id;
+            // Charger la valeur du dessin si elle existe
+            $drawing_answer = '';
+            if (isset($user_form) && is_array($user_form->answers)) {
+                $drawing_field_with_space = $form_field->field . ' drawing';
+                $drawing_field_with_underscore = str_replace(' ', '_', $form_field->field) . '_drawing';
+                if (array_key_exists($drawing_field_with_space, $user_form->answers)) {
+                    $drawing_answer = $user_form->answers[$drawing_field_with_space];
+                } elseif (array_key_exists($drawing_field_with_underscore, $user_form->answers)) {
+                    $drawing_answer = $user_form->answers[$drawing_field_with_underscore];
+                }
+            }
         @endphp
         <div class="form-section-cell">
             @if ($form_field->content)
@@ -164,7 +175,7 @@
             </div>
             <!-- Champ caché pour le dessin - toujours présent dans le formulaire (en dehors du conteneur masqué) -->
             <!-- Le nom du champ utilise un underscore pour éviter la conversion en espace par le contrôleur -->
-            <input type="hidden" id="{{ $canvas_id }}_data" name="{{ str_replace(' ', '_', $form_field->field) }}_drawing" value="">
+            <input type="hidden" id="{{ $canvas_id }}_data" name="{{ str_replace(' ', '_', $form_field->field) }}_drawing" value="{{ $drawing_answer }}">
         </div>
         
         <style>
