@@ -8,6 +8,42 @@
                 return null;
             }
             if (strpos($value, 'data:image') === 0) {
+                // Pour DomPDF, les très grandes images base64 peuvent causer des problèmes
+                // Sauvegarder temporairement l'image sur le disque pour DomPDF
+                try {
+                    // Extraire le type MIME et les données base64
+                    if (preg_match('/data:image\/(\w+);base64,(.+)/', $value, $matches)) {
+                        $mimeType = $matches[1];
+                        $base64Data = $matches[2];
+                        
+                        // Décoder les données base64
+                        $imageData = base64_decode($base64Data);
+                        
+                        if ($imageData !== false) {
+                            // Créer un nom de fichier unique
+                            $filename = 'temp_drawing_' . uniqid() . '.' . $mimeType;
+                            $tempPath = 'temp/drawings/' . $filename;
+                            
+                            // Créer le dossier s'il n'existe pas
+                            $fullPath = storage_path('app/public/' . $tempPath);
+                            $dir = dirname($fullPath);
+                            if (!file_exists($dir)) {
+                                mkdir($dir, 0755, true);
+                            }
+                            
+                            // Sauvegarder temporairement dans le storage public
+                            file_put_contents($fullPath, $imageData);
+                            
+                            // Retourner le chemin absolu pour DomPDF
+                            return $fullPath;
+                        }
+                    }
+                } catch (\Exception $e) {
+                    // En cas d'erreur, retourner l'image base64 originale
+                    \Log::warning('Erreur lors de la sauvegarde temporaire de l\'image: ' . $e->getMessage());
+                }
+                
+                // Fallback : retourner l'image base64 originale
                 return $value;
             }
 
