@@ -274,10 +274,12 @@
                             // Mais le nom du champ dans le formulaire utilise underscore
                             $drawing_field_with_underscore = str_replace(' ', '_', $form_field->field) . '_drawing';
                             // Vérifier les deux possibilités
-                            if (isset($user_form) && array_key_exists($drawing_field_with_space, $user_form->answers)) {
-                                $drawing_data = $user_form->answers[$drawing_field_with_space];
-                            } elseif (isset($user_form) && array_key_exists($drawing_field_with_underscore, $user_form->answers)) {
-                                $drawing_data = $user_form->answers[$drawing_field_with_underscore];
+                            if (isset($user_form) && is_array($user_form->answers)) {
+                                if (array_key_exists($drawing_field_with_space, $user_form->answers)) {
+                                    $drawing_data = $user_form->answers[$drawing_field_with_space];
+                                } elseif (array_key_exists($drawing_field_with_underscore, $user_form->answers)) {
+                                    $drawing_data = $user_form->answers[$drawing_field_with_underscore];
+                                }
                             }
                         }
                         $assignValue = null;
@@ -335,9 +337,12 @@
                                         @endif
                                     @elseif ($form_field->type == 20)
                                         @if ($drawing_data && strpos($drawing_data, 'data:image') === 0)
-                                            <div class="mb-3" style="border: 1px solid #ddd; padding: 10px; background: white; border-radius: 4px; text-align: center;">
-                                                <img src="{{ $drawing_data }}" alt="Dessin" style="max-width: 100%; max-height: 300px; height: auto; display: block; margin: 0 auto;">
-                                            </div>
+                                            @php $drawingSrc = userFormPrintImageSrc($drawing_data); @endphp
+                                            @if ($drawingSrc)
+                                                <div class="mb-3" style="border: 1px solid #ddd; padding: 10px; background: white; border-radius: 4px; text-align: center;">
+                                                    <img src="{{ $drawingSrc }}" alt="Dessin" style="max-width: 100%; max-height: 300px; height: auto; display: block; margin: 0 auto;">
+                                                </div>
+                                            @endif
                                         @endif
                                         @if (strlen(trim($answer ?? '')) > 0)
                                             <div style="margin-top: {{ $drawing_data ? '10px' : '0' }};">
