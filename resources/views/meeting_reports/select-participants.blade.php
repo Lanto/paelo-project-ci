@@ -531,6 +531,9 @@
                             <div class="col-md-5">
                                 <div class="user-box">
                                     <h6>
+                                        <div class="form-check d-inline-block me-2">
+                                            <input type="checkbox" class="form-check-input" id="select-all-available-checkbox" title="{{ __('app.select_all') }}">
+                                        </div>
                                         <i class="ti ti-user-search text-success"></i>
                                         {{ __('app.available_users') }}
                                         <span class="badge-count">{{ count($available_users) }}</span>
@@ -625,7 +628,7 @@
                             {{ __('app.save') }}
                         </button>
                     </form>
-                    <a href="{{ route('meeting-reports.create', [$locale, 'category_id' => $category_id]) }}" class="btn btn-outline-secondary btn-action-primary">
+                    <a href="{{ route('meeting-reports.create', [$locale, 'category_id' => $category_id]) }}" class="btn btn-outline-secondary btn-action-primary" onclick="clearParticipantsSession()">
                         <i class="ti ti-arrow-back-up me-2"></i>
                         {{ __('app.back') }}
                     </a>
@@ -692,5 +695,27 @@
         $('.dataTables_filter label').addClass('w-100');
         $('.dataTables_filter input[type="search"]').addClass('form-control w-100');
     }
+
+    // Checkbox dans le titre pour sélectionner/désélectionner tous les utilisateurs disponibles
+    $('#select-all-available-checkbox').on('change', function() {
+        if ($(this).is(':checked')) {
+            $('.available-users').prop('checked', true).trigger('change');
+        } else {
+            $('.available-users').prop('checked', false).trigger('change');
+        }
+    });
+
+    // Mettre à jour le checkbox "sélectionner tous" quand les checkboxes individuels changent
+    $(document).on('change', '.available-users', function() {
+        var totalCheckboxes = $('.available-users').length;
+        var checkedCheckboxes = $('.available-users:checked').length;
+        $('#select-all-available-checkbox').prop('checked', totalCheckboxes === checkedCheckboxes && totalCheckboxes > 0);
+    });
+
+    // Nettoyer la session quand l'utilisateur clique sur le bouton retour
+    $('a[href*="meeting-reports.create"]').on('click', function(e) {
+        // La session sera nettoyée dans le contrôleur lors de la création d'un nouveau rapport
+        // Pas besoin d'AJAX ici car le contrôleur nettoie déjà la session
+    });
 </script>
 @endsection
