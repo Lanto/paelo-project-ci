@@ -30,6 +30,10 @@ class MeetingReportController extends Controller
 
         $category_id = $request->category_id ?? 10000000;
 
+        // Nettoyer la session des utilisateurs sélectionnés quand on crée un nouveau rapport
+        // Cela évite que les utilisateurs sélectionnés précédemment persistent
+        session()->forget("users_in_group_meeting_report");
+
         // Récupérer les utilisateurs sélectionnés depuis la session pour afficher le nombre
         $users_in_group_id = session()->get("users_in_group_meeting_report", []);
         $users_in_group_count = count($users_in_group_id);
@@ -197,6 +201,10 @@ class MeetingReportController extends Controller
             $file = $request->file('attachment');
             $attachment_path = $file->store('meeting_reports', 'public');
         }
+
+        // Nettoyer la session des utilisateurs sélectionnés précédemment
+        // pour commencer avec une liste vide pour ce nouveau rapport
+        session()->forget("users_in_group_meeting_report");
 
         // Stocker les données en session
         session()->put('meeting_report_data', [
