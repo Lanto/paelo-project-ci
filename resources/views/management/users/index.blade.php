@@ -1,6 +1,15 @@
 @extends('layouts.app-bo')
 @section('title', __("menus.user_profiles"))
 @section('content')
+<style>
+
+    .scrool-btn {
+        position: fixed;
+        bottom: 85px;
+        right: 25px;
+        z-index: 10;
+    }
+</style>
 <div class="main-content container-fluid">
     <section class="section">
         <div class="card">
@@ -57,12 +66,12 @@
                     <div class="mt-3 ms-2 me-2">
                         {{ $users->withPath(route('users.index', ['locale' => $locale, 'is_temporary' => $is_temporary])); }}
                     </div>
-                    <div class="{{ $setting->table_div_class }}">
+                    <div class="{{ $setting->table_div_class }}" id="table-users">
                         <table class="{{ $setting->table_class }}" id="table-users">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
                                     <th>{{ __('users.actions') }}</th>
-                                                                    {{-- ID (numéro de matricule) --}}
+                                    {{-- ID (numéro de matricule) --}}
                                     <th class="sticky-search-button">
                                         <a href="{{ route('users.index', array_merge([
                                             'locale' => $locale,
@@ -141,35 +150,324 @@
                                             @endif
                                         </a>
                                     </th>
+
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                     <th>{{ __('users.date_of_birth') }}</th>
                                     <th>{{ __('users.place_of_birth') }}</th>
                                     @endif
                                     <th>{{ __('users.person_id') }}</th>
-                                    <th>{{ __('users.role') }}</th>
-                                    <th>{{ __('users.job') }}</th>
+
+                                    {{-- Rôle (role_id) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'role_id',
+                                            'sort_dir' => (request('sort_by') === 'role_id' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.role') }}
+                                            @if(request('sort_by') === 'role_id')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
+                                    {{-- Poste (work_id) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'work_id',
+                                            'sort_dir' => (request('sort_by') === 'work_id' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.job') }}
+                                            @if(request('sort_by') === 'work_id')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
-                                    <th>{{ __('users.corporate_e_mail') }}</th>
-                                    <th>{{ __('users.personal_e_mail') }}</th>
+                                    {{-- E-mail d'entreprise (email) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'email',
+                                            'sort_dir' => (request('sort_by') === 'email' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.corporate_e_mail') }}
+                                            @if(request('sort_by') === 'email')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
+                                    {{-- E-mail personnel (email2) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'email2',
+                                            'sort_dir' => (request('sort_by') === 'email2' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.personal_e_mail') }}
+                                            @if(request('sort_by') === 'email2')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
                                     @endif
-                                    <th>{{ __('users.language') }}</th>
+
+                                    {{-- Langue (lang) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'lang',
+                                            'sort_dir' => (request('sort_by') === 'lang' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.language') }}
+                                            @if(request('sort_by') === 'lang')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
-                                    <th>{{ __('users.sex') }}</th>
+                                    {{-- Sexe (sex) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'sex',
+                                            'sort_dir' => (request('sort_by') === 'sex' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.sex') }}
+                                            @if(request('sort_by') === 'sex')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
                                     @endif
-                                    <th>{{ __('users.start_date') }}</th>
-                                    <th>{{ __('users.stop_date') }}</th>
-                                    <th>{{ __('users.department') }}</th>
-                                    <th>{{ __('users.sub_department') }}</th>
+
+                                    {{-- Date de début (datestart) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'datestart',
+                                            'sort_dir' => (request('sort_by') === 'datestart' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.start_date') }}
+                                            @if(request('sort_by') === 'datestart')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
+                                    {{-- Date de fin (datestop) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'datestop',
+                                            'sort_dir' => (request('sort_by') === 'datestop' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.stop_date') }}
+                                            @if(request('sort_by') === 'datestop')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
+                                    {{-- Département (department_id) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'department_id',
+                                            'sort_dir' => (request('sort_by') === 'department_id' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.department') }}
+                                            @if(request('sort_by') === 'department_id')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
+                                    {{-- Sous-département (subdepartment_id) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'subdepartment_id',
+                                            'sort_dir' => (request('sort_by') === 'subdepartment_id' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.sub_department') }}
+                                            @if(request('sort_by') === 'subdepartment_id')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
                                     <th>{{ __('users.location_division') }}</th>
-                                    <th>{{ __('users.employee_categories') }}</th>
+
+                                    {{-- Catégorie d'employé (employe_category_id) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'employe_category_id',
+                                            'sort_dir' => (request('sort_by') === 'employe_category_id' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.employee_categories') }}
+                                            @if(request('sort_by') === 'employe_category_id')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
                                     <th>{{ __('users.employer') }}</th>
-                                    <th>{{ __('users.is_responsible_lockout') }}</th>
+
+                                    {{-- Cadenassage (lockout) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'lockout',
+                                            'sort_dir' => (request('sort_by') === 'lockout' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.is_responsible_lockout') }}
+                                            @if(request('sort_by') === 'lockout')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
                                     <th>{{ __('users.is_responsible_procedure') }}</th>
                                     <th>{{ __('users.requisition_s_adminnistrator') }}</th>
                                     <th>{{ __('users.visible_minority') }}</th>
-                                    <th>{{ __('users.job_status') }}</th>
-                                    <th>{{ __('users.status') }}</th>
-                                    <th>{{ __('users.last_login') }}</th>
+
+                                    {{-- Statut d'emploi (job_status) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'job_status',
+                                            'sort_dir' => (request('sort_by') === 'job_status' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.job_status') }}
+                                            @if(request('sort_by') === 'job_status')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
+                                    {{-- Statut (status) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'status',
+                                            'sort_dir' => (request('sort_by') === 'status' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.status') }}
+                                            @if(request('sort_by') === 'status')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
+                                    {{-- Dernière connexion (date_last_login) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'date_last_login',
+                                            'sort_dir' => (request('sort_by') === 'date_last_login' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.last_login') }}
+                                            @if(request('sort_by') === 'date_last_login')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
                                 </tr>
                             </thead>
                             <thead class="thead-light">
@@ -460,6 +758,14 @@
                         </table>
                     </div>
                 </form>
+                <div class="scrool-btn">
+                    <button class="btn btn-info scrool-btn-left" type="button" onclick="document.getElementById('table-users').scrollLeft -= 100;">
+                        <i class="ti ti-arrow-big-left-line fs-6"></i>
+                    </button>
+                    <button class="btn btn-info scrool-btn-right" type="button" onclick="document.getElementById('table-users').scrollLeft += 100;">
+                        <i class="ti ti-arrow-big-right-line fs-6"></i>
+                    </button>
+                </div>
             </div>
         </div>
     </section>

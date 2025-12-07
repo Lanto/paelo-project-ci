@@ -253,11 +253,11 @@
                                 </td>
                                 <td>{{ $module->name }}</td>
                                 @if ($category_id == 1)
-                                <td>{{ $completed_tasks_list[$module->id] }}</td>
+                                <td>{{ $completed_tasks_list[$module->id] ?? 0 }}</td>
                                 @endif
                                 @if ($category_id == 2)
                                 <td>
-                                    @if ($completed_tasks_list[$module->id])
+                                    @if (isset($completed_tasks_list[$module->id]) && $completed_tasks_list[$module->id])
                                     <i class="ti ti-check fs-6 text-success"></i>
                                     @else
                                     <i class="ti ti-x fs-6 text-danger"></i>

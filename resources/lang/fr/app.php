@@ -207,7 +207,7 @@ return [
     "create_form" => "Créer un formulaire",
     "update_form" => "Mettre à jour le formulaire",
     "is_this_a_presentiel_training_form" => "S'agit-il d'une formation en présentielle",
-    "is_this_a_meeting_form" => "Formulaire de rencontre ?",
+    "is_this_a_meeting_form" => "Formulaire de rencontre",
     "meeting_forms" => "Formulaires de rencontre",
     "form_fields" => "Champs du formulaire",
     "field" => "Champ",
@@ -1116,6 +1116,7 @@ return [
     'loading_trainings' => 'Chargement des formations...',
     'error_loading_trainings' => 'Erreur lors du chargement des formations.',
     'please_select_trainings' => 'Veuillez sélectionner au moins une formation.',
+    'select_trainings' => 'Sélectionner les formations',
     'users' => 'utilisateurs',
     'selected_users' => 'Utilisateurs sélectionnés',
     'assign_training_to_department' => 'Assigner des formations au département',
@@ -1303,4 +1304,11 @@ return [
 	"online_training_and_evaluation" => "Formation et évaluation en ligne",
 	"interactive_apprentice_booklet" => "Carnet de compagnonnage interactif",
 	"inspection_of_equipment_in_3d" => "Environnement 3D",
+    //copy Training
+    "source_company"      => "Entreprise source",
+    "copy_trainings"      => "Copier les formations",
+    "destination_company" => "Entreprise de destination",
+    "get_trainings"       => "Obtenir les formations",
+    "copy"                => "copier",
+
 ];

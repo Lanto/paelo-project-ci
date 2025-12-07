@@ -22,127 +22,9 @@ use Illuminate\Support\Facades\DB;
 
 class LiveReadingController extends Controller
 {
-    /*
-    public function index(Request $request)
-    {
-        $data = [];
-
-        $request_data = request()->all();
-        $category_id = $request_data['category_id'] ?? false;
-        $training_id = $request_data['training_id'] ?? false;
-
-        $category_ids = [1, 2];
-        $categories = Category::whereIn('id', $category_ids)->get();
-        $category_meet = new Category();
-        $category_meet->id = 100;
-        $category_meet->code = 'meeting_presentation';
-        $categories[] = $category_meet;
-        
-        if ($category_id)
-        {
-            // $trainer = Trainer::where('company_id', $this->company->id)->where('user_id', $this->user->id)->first();
-            $trainer_id = $this->user->id;
-            $qb_trainings = Training::select('training.id', 'training.name', 'training.prefix')
-                ->leftJoin('live_readings', 'live_readings.training_id', '=', 'training.id')
-                ->where(function ($query) use ($trainer_id)
-                {
-                    $query->where(function ($query) use ($trainer_id)
-                    {
-                        $query->where('live_readings.trainer_id', '=', $trainer_id)
-                            ->where('live_readings.completed', 1);
-                    })
-                    ->orWhere('live_readings.trainer_id', '!=', $trainer_id)
-                    ->orWhereNull('live_readings.id');
-                })
-                ->where('training.company_id', $this->company->id)
-                ->where('training.active', 1)
-                ->whereNotIn('platform_id', [2])
-                ->where('training.paid', 0)
-                ->groupBy('training.id')
-                ->groupBy('training.name')
-                ->groupBy('training.prefix')
-                ->orderBy('training.name')
-                ->orderBy('training.prefix');
-            switch ($category_id)
-            {
-                case 1:
-                    $qb_trainings = $qb_trainings->where('category_id', 1);
-                    $qb_trainings = $qb_trainings->whereIn('platform_id', [1, 2, 3, 4]);
-                    break;
-                case 2:
-                    $qb_trainings = $qb_trainings->where('category_id', 2);
-                    $qb_trainings = $qb_trainings->whereIn('platform_id', [1]);
-                    break;
-                case 100:
-                    $qb_trainings = $qb_trainings->where('category_id', 1);
-                    $qb_trainings = $qb_trainings->whereIn('platform_id', [5]);
-                    break;
-            }
-            $trainings = $qb_trainings->get();
-            $data['trainings'] = $trainings;
-        }
-
-        $search_trainings = Training::select('id', 'name', 'prefix')
-                    ->where('company_id', $this->company->id)
-                    ->where('active', 1)
-                    // ->where('disable', 0)
-                    ->whereIn('category_id', [1, 2])
-                    ->get();
-        $data['search_trainings'] = $search_trainings;
-        /*
-        $trainers = Trainer::where('company_id', $this->company->id)
-                ->orWhereNull('company_id')
-                ->get();
-        
-        $trainers = DB::table('users')
-                    ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
-                    ->whereIn('users_roles.role_id', [1, 2, 3, 5 , 6, 7])
-                    ->where('users.status', '=', 1)
-                    ->where('users.company_id', $this->company->id)
-                    ->select(['users.id', 'users.fname', 'users.lname'])
-                    ->orderBy('users.fname', 'asc')
-                    ->orderBy('users.lname', 'asc')
-                    ->orderBy('users.id', 'asc')
-                    ->get();
-        $data['trainers'] = $trainers;
-        $data['completeds'] = ["1" => __('app.yes'), "0" => __('app.no')];
-
-        $data['category_id'] = $category_id;
-        $data['training_id'] = $training_id;
-
-        $qb_live_reading = LiveReading::select('live_readings.*');
-        $qb_live_reading = $qb_live_reading->leftJoin('training', 'training.id', '=', 'live_readings.training_id');
-        $search = $request_data['search'] ?? [];
-        if (count($search))
-        {
-            $category_id = $search['category_id'] ?? false;
-            $training_id = $search['training_id'] ?? false;
-            $trainer_id = $search['trainer_id'] ?? false;
-            $date = $search['date'] ?? false;
-            $completed = $search['completed'] ?? false;
-            $completed = $completed == '-' ? false : $completed;
-            $qb_live_reading = $category_id ? $qb_live_reading->where('training.category_id', $category_id) : $qb_live_reading;
-            $qb_live_reading = $training_id ? $qb_live_reading->where('live_readings.training_id', $training_id) : $qb_live_reading;
-            $qb_live_reading = $trainer_id ? $qb_live_reading->where('live_readings.trainer_id', $trainer_id) : $qb_live_reading;
-            $qb_live_reading = $date ? $qb_live_reading->where('live_readings.date', $date) : $qb_live_reading;
-            $qb_live_reading = $completed !== false ? $qb_live_reading->where('live_readings.completed', $completed) : $qb_live_reading;
-        }
-        $live_readings = $qb_live_reading->orderBy('id', 'desc')->paginate($this->setting->paginate);
-        $track_records = [];
-        foreach ($live_readings as $live_reading)
-        {
-            $track_records[$live_reading->id] = $this->get_last_track_record($live_reading->trainer_id, $live_reading->training_id, $live_reading->training->category_id);
-        }
-
-        $data['search'] = $search;
-        $data['live_readings'] = $live_readings;
-        $data['categories'] = $categories;
-        $data['track_records'] = $track_records;
-        
-        return view('training.live-reading.index', $data);
-    }
-    */
-
+    /**
+     * index
+     */
     public function index(Request $request)
     {
         $data = [];
@@ -259,6 +141,7 @@ class LiveReadingController extends Controller
 
         return view('training.live-reading.index', $data);
     }
+
     /**
      * select_trainees
      */
@@ -478,6 +361,7 @@ class LiveReadingController extends Controller
             $start_date = date('Y-m-d');
             $end_date = null;
             $trainer = Trainer::where('user_id', $live_reading->trainer_id)->first();
+            $trainer_user_training = UserTraining::where('user_id', $live_reading->trainer_id)->where('training_id', $live_reading->training_id)->first();
             foreach ($users as $user) {
                 if ($user->id == $live_reading->trainer_id/*$trainer->user->id*/) {
                     continue;
@@ -512,11 +396,20 @@ class LiveReadingController extends Controller
                 }
 
                 if ($user_training && $assigned_training) {
-                    AppController::save_training($user_training, $assigned_training, $live_reading->trainer_id, $start_date);
+                    foreach ($trainer_user_training->track_records as $trainer_track_record) {
+                        foreach ($user_training->track_records as $track_record) {
+                            $track_record->last_start = $trainer_track_record->last_start;
+                            $track_record->last_stop = $trainer_track_record->last_stop;
+                            $track_record->duration = $trainer_track_record->duration;
+                            $track_record->save();
+                        }
+                    }
 
                     foreach ($user_training->track_records as $track_record) {
                         $track_record = AppController::save_track_record($track_record);
                     }
+                    
+                    AppController::save_training($user_training, $assigned_training, $live_reading->trainer_id, $start_date);
 
                     if (isset($reassign) && $reassign) {
                         TrackRecordController::reassign($user_training);

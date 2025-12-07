@@ -342,171 +342,19 @@
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3">
-                                            <select class="form-select" id="platform_id" name="platform_id" aria-label="{{ __('app.platform') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($platforms as $platform)
-                                                <option value="{{ $platform->id }}">{{ $platform->type }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label for="platform_id">{{ __('app.platform') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3">
-                                            <select class="form-select" id="category_id" name="category_id" aria-label="{{ __('app.category') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($categories as $category)
-                                                <option value="{{ $category->id }}">{{ $category->new_name }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label for="category_id">{{ __('app.category') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3 select2-auto-height">
-                                            <select class="form-select select2" id="training_id" name="training_id" aria-label="{{ __('app.training_name') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($trainings as $training)
-                                                <option value="{{ $training->id }}">{{ $training->name }} [{{ $training->prefix }}]</option>
-                                                @endforeach
-                                            </select>
-                                            <label for="training_id">{{ __('app.training_name') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3 select2-auto-height">
-                                            <select class="form-select select2" id="training_prefix" name="training_prefix" aria-label="{{ __('app.training_prefix') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($trainings as $training)
-                                                <option value="{{ $training->prefix }}">{{ $training->prefix }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label for="training_prefix">{{ __('app.training_prefix') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <input type="text" class="form-control daterange" autocomplete="off" id="assigned_date" name="assigned_date" placeholder="{{ __('app.assigned_date') }}" />
                                             <label for="assigned_date">{{ __('app.assigned_date') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <input type="text" class="form-control daterange" autocomplete="off" id="due_date" name="due_date" placeholder="{{ __('app.due_date') }}" />
                                             <label for="due_date">{{ __('app.due_date') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3">
-                                            <input type="text" class="form-control daterange" autocomplete="off" id="completion_date" name="completion_date" placeholder="{{ __('app.completion_date') }}" />
-                                            <label for="completion_date">{{ __('app.completion_date') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3">
-                                            <input type="text" class="form-control daterange" autocomplete="off" id="refresh_date" name="refresh_date" placeholder="{{ __('app.refresh_date') }}" />
-                                            <label for="refresh_date">{{ __('app.refresh_date') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3">
-                                            <input type="text" class="form-control daterange" autocomplete="off" id="activity_date" name="activity_date" placeholder="{{ __('app.activity_date') }}" />
-                                            <label for="activity_date">{{ __('app.activity_date') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3">
-                                            <select class="form-select" id="training_status" name="training_status" aria-label="{{ __('app.training_status') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($training_status as $key => $val)
-                                                <option value="{{ $key }}">{{ $val }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label for="training_status">{{ __('app.training_status') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3 select2-auto-height">
-                                            <select class="form-select select2" id="training_department_id" name="training_department_id" aria-label="{{ __('app.training_department') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($departments as $department)
-                                                <option value="{{ $department->id }}">{{ $department->name }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label for="training_department_id">{{ __('app.training_department') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3 select2-auto-height">
-                                            <select class="form-select select2" id="training_subdepartment_id" name="training_subdepartment_id" aria-label="{{ __('app.training_sub_department') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($subdepartments as $subdepartment)
-                                                <option value="{{ $subdepartment->id }}">{{ $subdepartment->name }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label for="training_subdepartment_id">{{ __ ('app.training_sub_department') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3 select2-auto-height">
-                                            <select class="form-select select2" id="training_location_id" name="training_location_id" aria-label="{{ __('app.training_location_division') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($locations as $location)
-                                                <option value="{{ $location->id }}">{{ $location->name }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label for="training_location_id">{{ __('app.training_location_division') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3 select2-auto-height">
-                                            <select class="form-select select2" id="trainer_id" name="trainer_id" aria-label="{{ __('app.trainer') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($trainers as $trainer)
-                                                <option value="{{ $trainer->id }}">
-                                                    {{ $trainer->fname}} {{ $trainer->lname}} ({{ $trainer->training_institution}}) @if (!$trainer->user_id) [Ext]@endif
-                                                </option>
-                                                @endforeach
-                                            </select>
-                                            <label for="trainer_id">{{ __('app.trainer') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3 select2-auto-height">
-                                            <select class="form-select select2" id="training_demand_team_id" name="training_demand_team_id" aria-label="{{ __('app.training_demand_team') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($teams as $team)
-                                                <option value="{{ $team->id }}">{{ $team->name }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label for="training_demand_team_id">{{ __('app.training_demand_team') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3">
-                                            <input type="text" class="form-control" id="training_demand_id" name="training_demand_id" placeholder="{{ __('app.training_demand_id') }}" />
-                                            <label for="training_demand_id">{{ __('app.training_demand_id') }}</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="form-floating mb-3 select2-auto-height">
-                                            <select class="form-select select2" id="equipement_id" name="equipement_id" aria-label="{{ __('app.equipement') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($equipements as $equipement)
-                                                <option value="{{ $equipement->id }}">{{ $equipement->name }}</option>
-                                                @endforeach
-                                            </select>
-                                            <label for="equipement_id">{{ __('app.equipement') }}</label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-2">
-
-                                    </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="job_training_group_prefix_id" name="job_training_group_prefix_id" aria-label="{{ __('app.job_itinerary') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -514,10 +362,10 @@
                                                 <option value="{{ $job_training_group->id }}">{{ $job_training_group->prefix }}</option>
                                                 @endforeach
                                             </select>
-                                            <label for="job_training_group_prefix_id">{{ __('app.job_itinerary') }}</label>
+                                            <label for="job_training_group_prefix_id">{{ __('app.prefix') }} - {{ __('app.job_itinerary') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-4">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="job_training_group_id" name="job_training_group_id" aria-label="{{ __('app.prefix') }} - {{ __('app.job_itinerary') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -525,11 +373,8 @@
                                                 <option value="{{ $job_training_group->id }}">{{ $job_training_group->name }}</option>
                                                 @endforeach
                                             </select>
-                                            <label for="job_training_group_id">{{ __('app.prefix') }} - {{ __('app.job_itinerary') }}</label>
+                                            <label for="job_training_group_id">{{ __('app.name') }} - {{ __('app.job_itinerary') }}</label>
                                         </div>
-                                    </div>
-                                    <div class="col-md-2">
-
                                     </div>
                                 </div>
                                 <div class="form-actions">

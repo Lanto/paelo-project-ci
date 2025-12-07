@@ -128,6 +128,17 @@
             }
             $field_id = 'textarea_' . str_replace(' ', '_', $form_field->field) . '_' . $form_field->id;
             $canvas_id = 'canvas_' . str_replace(' ', '_', $form_field->field) . '_' . $form_field->id;
+            // Charger la valeur du dessin si elle existe
+            $drawing_answer = '';
+            if (isset($user_form) && is_array($user_form->answers)) {
+                $drawing_field_with_space = $form_field->field . ' drawing';
+                $drawing_field_with_underscore = str_replace(' ', '_', $form_field->field) . '_drawing';
+                if (array_key_exists($drawing_field_with_space, $user_form->answers)) {
+                    $drawing_answer = $user_form->answers[$drawing_field_with_space];
+                } elseif (array_key_exists($drawing_field_with_underscore, $user_form->answers)) {
+                    $drawing_answer = $user_form->answers[$drawing_field_with_underscore];
+                }
+            }
         @endphp
         <div class="form-section-cell">
             @if ($form_field->content)
@@ -164,7 +175,7 @@
             </div>
             <!-- Champ caché pour le dessin - toujours présent dans le formulaire (en dehors du conteneur masqué) -->
             <!-- Le nom du champ utilise un underscore pour éviter la conversion en espace par le contrôleur -->
-            <input type="hidden" id="{{ $canvas_id }}_data" name="{{ str_replace(' ', '_', $form_field->field) }}_drawing" value="">
+            <input type="hidden" id="{{ $canvas_id }}_data" name="{{ str_replace(' ', '_', $form_field->field) }}_drawing" value="{{ $drawing_answer }}">
         </div>
 
         <style>
@@ -326,20 +337,71 @@
                     }
                 }
 
+                // Fonction pour gérer l'attribut required selon la visibilité du textarea
+                function manageRequiredAttributeForField(fieldId) {
+                    const textarea = document.getElementById(fieldId);
+                    if (!textarea) return;
+
+                    if (textarea.style.display === 'none' && textarea.hasAttribute('required')) {
+                        // Sauvegarder l'état required et le retirer si masqué
+                        textarea.setAttribute('data-required', 'true');
+                        textarea.removeAttribute('required');
+                    } else if (textarea.style.display !== 'none' && textarea.hasAttribute('data-required')) {
+                        // Remettre l'attribut required si visible et qu'il était requis
+                        textarea.setAttribute('required', 'required');
+                        textarea.removeAttribute('data-required');
+                    }
+                }
+
                 // Fonctions globales
                 window.switchToTextMode = function(fieldId, canvasId) {
-                    document.getElementById(fieldId).style.display = 'block';
+                    const textarea = document.getElementById(fieldId);
+                    const drawingInput = document.getElementById(canvasId + '_data');
+                    const canvasEl = document.getElementById(canvasId);
+
+                    if (textarea) {
+                        textarea.style.display = 'block';
+                        // Remettre l'attribut required si le champ était requis initialement
+                        if (textarea.hasAttribute('data-required')) {
+                            textarea.setAttribute('required', 'required');
+                            textarea.removeAttribute('data-required');
+                        }
+                    }
+
+                    // Vider le champ de dessin quand on passe en mode texte
+                    if (drawingInput) {
+                        drawingInput.value = '';
+                    }
+                    if (canvasEl) {
+                        const ctxEl = canvasEl.getContext('2d');
+                        ctxEl.clearRect(0, 0, canvasEl.width, canvasEl.height);
+                    }
+
                     document.getElementById('canvas-container-' + canvasId).style.display = 'none';
                     document.getElementById('btn-clear-' + canvasId).style.display = 'none';
-                    document.getElementById('btn-insert-' + canvasId).style.display = 'none';
+                    const btnInsert = document.getElementById('btn-insert-' + canvasId);
+                    if (btnInsert) btnInsert.style.display = 'none';
                 };
 
                 window.switchToDrawMode = function(fieldId, canvasId) {
-                    document.getElementById(fieldId).style.display = 'none';
+                    const textarea = document.getElementById(fieldId);
+
+                    if (textarea) {
+                        // Vider le textarea quand on passe en mode dessin
+                        textarea.value = '';
+                        // Sauvegarder l'état required avant de le masquer
+                        if (textarea.hasAttribute('required')) {
+                            textarea.setAttribute('data-required', 'true');
+                            textarea.removeAttribute('required');
+                        }
+                        textarea.style.display = 'none';
+                    }
+
                     document.getElementById('canvas-container-' + canvasId).style.display = 'block';
                     document.getElementById('btn-clear-' + canvasId).style.display = 'inline-block';
-                    document.getElementById('btn-insert-' + canvasId).style.display = 'inline-block';
-
+                    const btnInsert = document.getElementById('btn-insert-' + canvasId);
+                    if (btnInsert) btnInsert.style.display = 'inline-block';
+                    
                     // Initialiser le canvas si pas déjà fait
                     if (!canvas) {
                         setTimeout(initCanvas, 100);
@@ -371,29 +433,191 @@
                 // Intercepter la soumission du formulaire pour sauvegarder le dessin
                 const form = document.getElementById(canvasId)?.closest('form');
                 if (form) {
-                    form.addEventListener('submit', function(e) {
-                        ensureDrawingSaved();
-                    });
+                    // Utiliser once: true pour éviter les doublons si plusieurs champs de type 20 existent
+                    const submitHandler = function(e) {
+                        const textarea = document.getElementById(textareaId);
+                        const drawingInput = document.getElementById(canvasId + '_data');
+                        const canvasContainer = document.getElementById('canvas-container-' + canvasId);
+
+                        // Vérifier quel mode est actif
+                        const isTextMode = textarea && textarea.style.display !== 'none';
+                        const isDrawMode = canvasContainer && canvasContainer.style.display !== 'none';
+
+                        if (isTextMode) {
+                            // Mode texte : vider le champ de dessin
+                            if (drawingInput) {
+                                drawingInput.value = '';
+                            }
+                            // Désactiver le champ de dessin pour qu'il ne soit pas envoyé
+                            if (drawingInput) {
+                                drawingInput.disabled = true;
+                            }
+                        } else if (isDrawMode) {
+                            // Mode dessin : sauvegarder le dessin et vider le textarea
+                            ensureDrawingSaved();
+                            if (textarea) {
+                                textarea.value = '';
+                                // Désactiver le textarea pour qu'il ne soit pas envoyé
+                                textarea.disabled = true;
+                            }
+                        }
+
+                        // Retirer l'attribut required de tous les textareas masqués pour éviter l'erreur de validation
+                        if (textarea && textarea.style.display === 'none' && textarea.hasAttribute('required')) {
+                            textarea.setAttribute('data-required', 'true');
+                            textarea.removeAttribute('required');
+                        }
+
+                        // Retirer aussi l'attribut required de tous les autres textareas masqués dans le formulaire
+                        const allTextareas = form.querySelectorAll('textarea[required]');
+                        allTextareas.forEach(function(ta) {
+                            if (ta.style.display === 'none') {
+                                ta.setAttribute('data-required', 'true');
+                                ta.removeAttribute('required');
+                            }
+                        });
+                    };
+
+                    // Vérifier si l'événement a déjà été ajouté
+                    if (!form.hasAttribute('data-submit-handler-added-' + canvasId)) {
+                        form.addEventListener('submit', submitHandler, false);
+                        form.setAttribute('data-submit-handler-added-' + canvasId, 'true');
+                    }
                 }
 
                 // Sauvegarder aussi quand on quitte le mode dessin
                 const originalSwitchToTextMode = window.switchToTextMode;
                 window.switchToTextMode = function(fieldId, canvasIdParam) {
                     if (canvasIdParam === canvasId) {
-                        ensureDrawingSaved();
+                        // Vider le champ de dessin quand on passe en mode texte
+                        const drawingInput = document.getElementById(canvasId + '_data');
+                        const canvasEl = document.getElementById(canvasId);
+                        if (drawingInput) {
+                            drawingInput.value = '';
+                        }
+                        if (canvasEl) {
+                            const ctxEl = canvasEl.getContext('2d');
+                            ctxEl.clearRect(0, 0, canvasEl.width, canvasEl.height);
+                        }
                     }
                     if (typeof originalSwitchToTextMode === 'function') {
                         originalSwitchToTextMode(fieldId, canvasIdParam);
                     } else {
-                        document.getElementById(fieldId).style.display = 'block';
+                        const textarea = document.getElementById(fieldId);
+                        const drawingInput = document.getElementById(canvasIdParam + '_data');
+                        const canvasEl = document.getElementById(canvasIdParam);
+
+                        if (textarea) {
+                            textarea.style.display = 'block';
+                            // Remettre l'attribut required si le champ était requis initialement
+                            if (textarea.hasAttribute('data-required')) {
+                                textarea.setAttribute('required', 'required');
+                                textarea.removeAttribute('data-required');
+                            }
+                        }
+
+                        // Vider le champ de dessin
+                        if (drawingInput) {
+                            drawingInput.value = '';
+                        }
+                        if (canvasEl) {
+                            const ctxEl = canvasEl.getContext('2d');
+                            ctxEl.clearRect(0, 0, canvasEl.width, canvasEl.height);
+                        }
+
                         document.getElementById('canvas-container-' + canvasIdParam).style.display = 'none';
                         document.getElementById('btn-clear-' + canvasIdParam).style.display = 'none';
+                        const btnInsert = document.getElementById('btn-insert-' + canvasIdParam);
+                        if (btnInsert) btnInsert.style.display = 'none';
                     }
                 };
 
                 // Initialiser le canvas au chargement si nécessaire
                 if (document.getElementById(canvasId)) {
                     setTimeout(initCanvas, 100);
+                }
+
+                // Vérifier au chargement si le textarea est masqué et retirer required si nécessaire
+                // Et déterminer quel mode initialiser selon le type de réponse
+                function checkAndManageRequiredOnLoad() {
+                    const textarea = document.getElementById(textareaId);
+                    const drawingInput = document.getElementById(canvasId + '_data');
+
+                    if (textarea && textarea.style.display === 'none' && textarea.hasAttribute('required')) {
+                        textarea.setAttribute('data-required', 'true');
+                        textarea.removeAttribute('required');
+                    }
+
+                    // Vérifier le type de réponse pour initialiser le bon mode
+                    const textValue = textarea ? textarea.value.trim() : '';
+                    const drawingValue = drawingInput ? drawingInput.value.trim() : '';
+
+                    // Si c'est une image (data URL), passer en mode dessin
+                    if (textValue.startsWith('data:image/')) {
+                        // C'est une image dans le textarea, passer en mode dessin
+                        if (textarea) {
+                            drawingInput.value = textValue;
+                            textarea.value = '';
+                            textarea.style.display = 'none';
+                            if (textarea.hasAttribute('required')) {
+                                textarea.setAttribute('data-required', 'true');
+                                textarea.removeAttribute('required');
+                            }
+                        }
+                        document.getElementById('canvas-container-' + canvasId).style.display = 'block';
+                        document.getElementById('btn-clear-' + canvasId).style.display = 'inline-block';
+                        const btnInsert = document.getElementById('btn-insert-' + canvasId);
+                        if (btnInsert) btnInsert.style.display = 'inline-block';
+                        // Charger l'image dans le canvas
+                        setTimeout(function() {
+                            if (canvas && drawingInput.value) {
+                                const img = new Image();
+                                img.onload = function() {
+                                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                };
+                                img.src = drawingInput.value;
+                            }
+                        }, 200);
+                    } else if (drawingValue && !textValue) {
+                        // Il y a un dessin mais pas de texte, passer en mode dessin
+                        if (textarea) {
+                            textarea.style.display = 'none';
+                            if (textarea.hasAttribute('required')) {
+                                textarea.setAttribute('data-required', 'true');
+                                textarea.removeAttribute('required');
+                            }
+                        }
+                        document.getElementById('canvas-container-' + canvasId).style.display = 'block';
+                        document.getElementById('btn-clear-' + canvasId).style.display = 'inline-block';
+                        const btnInsert = document.getElementById('btn-insert-' + canvasId);
+                        if (btnInsert) btnInsert.style.display = 'inline-block';
+                        // Charger l'image dans le canvas
+                        setTimeout(function() {
+                            if (canvas && drawingInput.value) {
+                                const img = new Image();
+                                img.onload = function() {
+                                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                                };
+                                img.src = drawingInput.value;
+                            }
+                        }, 200);
+                    } else if (textValue && !drawingValue) {
+                        // Il y a du texte mais pas de dessin, rester en mode texte
+                        if (drawingInput) {
+                            drawingInput.value = '';
+                        }
+                    } else {
+                        // Aucune réponse, rester en mode texte par défaut
+                        if (drawingInput) {
+                            drawingInput.value = '';
+                        }
+                    }
+                }
+
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', checkAndManageRequiredOnLoad);
+                } else {
+                    checkAndManageRequiredOnLoad();
                 }
             })();
         </script>

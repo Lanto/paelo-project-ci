@@ -150,4 +150,6 @@ return [
 	"statistics" => "Statistiques",
 	"history" => "Historique",
 	"scheduled_notifications" => "Programmer une notification",
+	"training_copy" => "Copier Formation",
+
 ];

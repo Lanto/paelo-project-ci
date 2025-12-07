@@ -46,6 +46,7 @@ use App\Models\TrainingModule;
 use App\Models\Work;
 use App\Models\PlaceOfBirth;
 use App\Models\Langs;
+use App\Models\Platform;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 use Symfony\Component\Mailer\Test\Constraint\EmailIsQueued;
@@ -1775,8 +1776,14 @@ class UserTrainingController extends Controller
                     ->where('training.active', 1)
                     ->where('training.paid', 0)
                     // ->where('training.disable', 0)
-                    ->orderBy('training.name', 'ASC')
-                    ->get();
+                    ->orderBy('training.name', 'ASC');
+                
+                // Pour la catégorie 1 (formations et évaluations en ligne), exclure les formations présentielle et réunions/présentations
+                if ($category_id == 1) {
+                    $trainings->whereNotIn('training.platform_id', [2, 5]);
+                }
+                
+                $trainings = $trainings->get();
             }
 
             $data["group"] = $group;

@@ -207,7 +207,7 @@ return [
     "create_form" => "Create Form",
     "update_form" => "Update Form",
     "is_this_a_presentiel_training_form" => "Is this an presential training Form",
-    "is_this_a_meeting_form" => "Meeting form ?",
+    "is_this_a_meeting_form" => "Meeting form",
     "meeting_forms" => "Meeting Forms",
     "form_fields" => "Form Fields",
     "field" => "Field",
@@ -1133,6 +1133,7 @@ return [
     'loading_trainings' => 'Loading trainings...',
     'error_loading_trainings' => 'Error loading trainings.',
     'please_select_trainings' => 'Please select at least one training.',
+    'select_trainings' => 'Select Trainings',
     'users' => 'users',
     'assignment_error' => 'An error occurred during assignment. Please try again.',
     'back_to_groups' => 'Back to groups',
@@ -1283,4 +1284,11 @@ return [
     "online_training_and_evaluation" => "Online training and evaluation",
 	"interactive_apprentice_booklet" => "Interactive Apprentice Booklet",
 	"inspection_of_equipment_in_3d" => "3D Environment",
+    //Copy Training
+	"source_company" => "Source company",
+	"copy_trainings" => "Copy Trainings",
+	"destination_company" => "Destination company",
+	"get_trainings" => "Get Trainings",
+    "copy"=>"copy",
+
 ];

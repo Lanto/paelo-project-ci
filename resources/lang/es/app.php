@@ -470,7 +470,7 @@ return [
     'invalid_training_group' => 'Grupo de formaciones inválido',
     'is_immutable' => 'Formación inmutable',
     'is_this_a_presentiel_training_form' => '¿Es este un formulario de formación presencial?',
-    'is_this_a_meeting_form' => 'Formulario de reunión ?',
+    'is_this_a_meeting_form' => 'Formulario de reunión',
     'meeting_forms' => 'Formularios de reunión',
     'item' => 'Elemento',
     'items' => 'Elementos',
@@ -613,6 +613,7 @@ return [
     'please_select_start_date' => 'Por favor seleccione una fecha de inicio',
     'please_select_training_group' => 'Por favor seleccione un grupo de formaciones',
     'please_select_trainings' => 'Por favor seleccione al menos una formación.',
+    'select_trainings' => 'Seleccionar formaciones',
     'please_select_users' => 'Por favor seleccione los usuarios',
     'portable_document_format' => 'Formato de documento portátil',
     'position' => 'Puesto',
@@ -1144,4 +1145,11 @@ return [
     'online_training_and_evaluation' => 'Formação e avaliação online',
 	'interactive_apprentice_booklet' => 'Cuaderno de aprendiz interactivo',
 	'inspection_of_equipment_in_3d' => 'Entorno 3D',
+    //Copy training
+    "source_company"      => "Empresa de origen",
+    "copy_trainings"      => "Copiar entrenamientos",
+    "destination_company" => "Empresa de destino",
+    "get_trainings"       => "Obtener entrenamientos",
+    "copy"                => "copiar",
+
 ];

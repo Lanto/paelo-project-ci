@@ -253,6 +253,16 @@
                             </div>
                         </div>
                         </form>
+                        @else
+                        <div class="niobec-form-content">
+                            @foreach ($form_fields as $i => $form_field)
+                            @if (!(isset($user_form) && $user_form && $is_view && $form_field->type == 19))
+                            <div class="form-section-wrapper">
+                                @include('lib.form-field')
+                            </div>
+                            @endif
+                            @endforeach
+                        </div>
                         @endif
 
                         <!-- Définir les fonctions de signature vides si elles n'existent pas -->
