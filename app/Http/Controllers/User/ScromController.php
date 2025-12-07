@@ -145,7 +145,7 @@ class ScromController extends Controller
         }
         else
         {
-            $scorm_data = json_decode($scorm_data, true);;
+            $scorm_data = json_decode($scorm_data, true);
             if (!array_key_exists("cmi", $scorm_data))
             {
                 $new_scorm_data["cmi"] = $scorm_data;
@@ -164,6 +164,7 @@ class ScromController extends Controller
         }
 
         $scorm_data = str_replace("'", "\'", $scorm_data);
+        $scorm_data = str_replace('\"', '', $scorm_data);
 
         return $scorm_data;
     }

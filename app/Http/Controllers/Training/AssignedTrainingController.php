@@ -68,7 +68,28 @@ class AssignedTrainingController extends Controller
                 $activity->save();
             }
 
-            if ($user_training) {
+            if ($user_training) 
+            {
+                foreach($user_training->track_records as $track_record)
+                {
+                    if ($user_training->training->category_id == 2)
+                    {
+                        $track_record->trainee = 1;
+                    }
+                    else
+                    {
+                        $track_record->answer_points = $track_record->task->id;
+                    }
+                    $track_record->save();
+                }
+
+                foreach ($user_training->user_training_modules as $user_training_module)
+                {
+                    $user_training_module->completion_date = date('Y-m-d');
+                    $user_training_module->score = 100;
+                    $user_training_module->save();
+                }
+                
                 AppController::save_training($user_training, $assigned_training, $this->user->id, $attest_date);
 
                 foreach ($user_training->track_records as $track_record) {
@@ -641,7 +662,7 @@ class AssignedTrainingController extends Controller
                 $this->user->role_user->role->id == 1 ? $assigned_training->user->place_of_birth->name : '',
                 $this->user->role_user->role->id == 1 ? $assigned_training->user->dateofbirth : '',
                 $ref_data["minorities"][$assigned_training->user->minority] ?? '',
-                $this->user->role_user->role->id == 1 ? $ref_data['sexes'][$assigned_training->user->sex] : '',
+                $this->user->role_user->role->id == 1 ? ($ref_data['sexes'][$assigned_training->user->sex] ?? '') : '',
                 $assigned_training->user->datestart ?? '',
                 $assigned_training->user->datestop ?? '',
                 $ref_data['lockouts'][$assigned_training->user->is_lockout_resp] ?? '',

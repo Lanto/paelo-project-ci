@@ -1145,4 +1145,11 @@ return [
     'online_training_and_evaluation' => 'Formação e avaliação online',
 	'interactive_apprentice_booklet' => 'Cuaderno de aprendiz interactivo',
 	'inspection_of_equipment_in_3d' => 'Entorno 3D',
+    //Copy training
+    "source_company"      => "Empresa de origen",
+    "copy_trainings"      => "Copiar entrenamientos",
+    "destination_company" => "Empresa de destino",
+    "get_trainings"       => "Obtener entrenamientos",
+    "copy"                => "copiar",
+
 ];

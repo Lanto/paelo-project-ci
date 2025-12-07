@@ -748,10 +748,13 @@ class TrainingController extends Controller
         
         if ($training)
         {
+            if ($training->active == 1)
+            {
+                LogService::logTrainingDeactivation($training, Auth::id());
+            }
+
             $training->active = 0;
             $training->save();
-            
-            LogService::logTrainingDeactivation($training, Auth::id());
             
             foreach ($training->user_trainings as $user_training)
             {
@@ -780,6 +783,19 @@ class TrainingController extends Controller
         
         if ($training)
         {
+            $logs = LogService::getLog(Logs::ACTION_TRAINING_DEACTIVATION, $training);
+            if ($training->active == 0)
+            {
+                $log_inactive = $logs->last();
+                if ($log_inactive)
+                {
+                    if ($log_inactive->user_id != $this->user->id && $this->user->username != 'strainer1')
+                    {
+                        return redirect()->route('training.index', [$locale])->with('warning', __('message.no_permission'));
+                    }
+                }
+            }
+
             $training->active = 1;
             $training->save();
 

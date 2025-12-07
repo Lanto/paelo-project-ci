@@ -6,6 +6,7 @@ use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
 use App\Jobs\TrainingEmailJob;
 use App\Jobs\TrainingEmailPresentielJob;
+use App\Mail\CancelPresentielTrainingEmail;
 use App\Models\Activity;
 use App\Models\ActivityPresentiel;
 use App\Models\AssignedTraining;
@@ -27,6 +28,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use App\Models\UserTraining;
+use Illuminate\Support\Facades\Mail;
 
 class PresentielController extends Controller
 {
@@ -575,9 +577,13 @@ class PresentielController extends Controller
                 }
             }
 
-            foreach ($presentiel->assigned_training as $presentiel)
+            foreach ($presentiel->assigned_training as $assigned_training)
             {
-                AppController::save_training(false, $presentiel, false, false);
+                $user_training = $assigned_training->user_training;
+                $user_id = $assigned_training->user_id;
+                $date = $assigned_training->attest_date ? $assigned_training->attest_date : $assigned_training->cert_date;
+                $date = $date ? $date : date('Y-m-d');
+                AppController::save_training($user_training, $assigned_training, $user_id, $date);
             }
         }
         else
@@ -654,10 +660,22 @@ class PresentielController extends Controller
                 {
                     $this->check_company($assigned_training);
 
+                    $user = $assigned_training->user;
+                    $email = $user->email ? $user->email : $user->email2;
+                    $mailBuilder = null;
+                    if($email)
+                    {
+                        $training = $assigned_training->training;
+                        $data = ['training_name' => $training->name];
+                        $mailBuilder = Mail::to($email);
+                        $mailBuilder->cc($user->email2);
+                        $mailBuilder->send(new CancelPresentielTrainingEmail($user, $data)); 
+                    }
+
                     Activity::where('assigned_training_id', $assigned_training->id)->delete();
                     $assigned_training->user_form->delete();
                     UserTrainingController::destroy_related($assigned_training->user_training, $assigned_training);
-
+                    
                     return redirect()->route('presentiel.view', [$locale, $presentiel_id])->with('success', __('message.successfully_deleted'));
                 }
             }

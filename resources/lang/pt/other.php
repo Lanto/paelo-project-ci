@@ -70,4 +70,6 @@ return [
     'votre_compte_a_ete_cree_avec_succes' => 'Sua conta foi criada com sucesso',
     'watch_video' => 'Assistir ao vídeo',
     "all" => "Todos",
+    "nous_sommes_ravis_de_vous_revoir" => "Estamos felizes em vê-lo novamente",
+    "votre_compte_a_ete_reactive_avec_succes" => "A sua conta foi reativada com sucesso",
 ];

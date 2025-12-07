@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Department;
+use App\Models\Location;
 use App\Models\Presentiel;
+use App\Models\Subdepartment;
 use App\Models\Trainer;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -80,11 +83,17 @@ class CalendarController extends Controller
             }
             $training = $presentiel->training;
             $trainings[$training->id] = $training;
+            /*
             $departments[$training->department->id] = $training->department;
             $subdepartments[$training->subdepartment->id] = $training->subdepartment;
             $locations[$training->location->id] = $training->location;
+            */
             $trainers[$presentiel->trainer->id] = $presentiel->trainer;
         }
+        $departments = Department::where('company_id', $this->company->id)->get();
+        $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
+        $locations = Location::where('company_id', $this->company->id)->get();
+
         $data['parameters'] = $parameters;
         $data['presentiels'] = $presentiels;
         $data['event_list'] = json_encode($event_list);

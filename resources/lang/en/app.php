@@ -1284,4 +1284,11 @@ return [
     "online_training_and_evaluation" => "Online training and evaluation",
 	"interactive_apprentice_booklet" => "Interactive Apprentice Booklet",
 	"inspection_of_equipment_in_3d" => "3D Environment",
+    //Copy Training
+	"source_company" => "Source company",
+	"copy_trainings" => "Copy Trainings",
+	"destination_company" => "Destination company",
+	"get_trainings" => "Get Trainings",
+    "copy"=>"copy",
+
 ];

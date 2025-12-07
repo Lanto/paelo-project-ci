@@ -73,6 +73,7 @@ use App\Models\Evaluation;
 use App\Models\AssignedTraining;
 use App\Models\CompetencyCard;
 use App\Mail\TemporaryApproval;
+use App\Mail\UserReactivated;
 use App\Models\Logs;
 
 class UserController extends Controller
@@ -187,7 +188,7 @@ class UserController extends Controller
         // Gestion du tri
         $sortBy = request('sort_by', 'uid');
         $sortDir = request('sort_dir', 'asc');
-        $allowed = ['uid', 'fname', 'lname', 'username'];
+        $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','lockout','job_status','status','date_last_login'];
 
         if (!in_array($sortBy, $allowed)) $sortBy = 'uid';
         if (!in_array(strtolower($sortDir), ['asc', 'desc'])) $sortDir = 'asc';
@@ -1010,6 +1011,11 @@ class UserController extends Controller
             // check user has been actived (le statut 1 est le statut final "actif")
             if ($oldStatus != $newStatus && $newStatus == 1) {
                 LogService::logUserActivation($user, Auth::id());
+                $email = $user->email ?: $user->email2;
+                $email2 = $user->email2 ?: $user->email;
+                $mailBuilder = Mail::to($email);
+                $mailBuilder->cc($email2);
+                $mailBuilder->send(new UserReactivated($user));
             }
 
             // check user has been deactivated (le statut 0 est "inactif")
@@ -2351,6 +2357,14 @@ class UserController extends Controller
         $user->password_plain = $validatedData['new_password'];
         $user->security_question_id = $validatedData['security_question'];
         $user->security_answer = $validatedData['security_answer'];
+        if ($user->status != User::STATUS_ACTIVE)
+        {
+            $email = $user->email ?: $user->email2;
+            $email2 = $user->email2 ?: $user->email;
+            $mailBuilder = Mail::to($email);
+            $mailBuilder->cc($email2);
+            $mailBuilder->send(new UserReactivated($user));
+        }
         $user->status = User::STATUS_ACTIVE;
         $user->save();
 

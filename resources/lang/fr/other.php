@@ -71,4 +71,6 @@ return [
     "watch_video" => "Voir la vidéo",
     "cancel" => "Annuler",
     "all" => "Tous",
+    "nous_sommes_ravis_de_vous_revoir" => "Nous sommes heureux de vous revoir",
+    "votre_compte_a_ete_reactive_avec_succes" => "Votre compte a été réactivé avec succès",
 ];
