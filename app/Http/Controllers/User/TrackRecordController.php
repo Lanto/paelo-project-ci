@@ -1286,5 +1286,29 @@ class TrackRecordController extends Controller
             TrainingNotificationEmailJob::dispatch($notification, $user_training, $notify_on);
         }
     }
+    
+    public function download_document($locale, $user_training_id, $filename)
+    {
+        $user_training = UserTraining::find($user_training_id);
+        
+        if (!$user_training) {
+            abort(404);
+        }
 
+        $decodedFilename = rawurldecode($filename);
+        
+        $documents = unserialize($user_training->documents);
+        
+        if (!is_array($documents) || !isset($documents[$decodedFilename])) {
+            abort(404, __('message.file_not_found'));
+        }
+        
+        $filePath = $documents[$decodedFilename];
+        
+        if (!Storage::exists($filePath)) {
+            abort(404, __('message.file_not_found'));
+        }
+        
+        return Storage::download($filePath, $decodedFilename);
+    }
 }

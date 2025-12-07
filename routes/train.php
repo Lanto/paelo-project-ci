@@ -57,6 +57,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
             ->name('track-record.store.scorm');
         Route::get('/randomize/{track_record_id}', [TrackRecordController::class, 'randomize'])
             ->name('track-record.randomize');
+        Route::get('/{user_training_id}/download/{filename}', [TrackRecordController::class, 'download_document'])
+            ->name('track-record.download-document');
     });
 
     Route::prefix('users')->group(function () {

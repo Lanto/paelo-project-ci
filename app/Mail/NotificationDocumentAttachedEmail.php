@@ -3,10 +3,9 @@
 namespace App\Mail;
 
 use App\Models\Training;
-use App\Models\UserTraining;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Mail\Attachment;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -49,13 +48,27 @@ class NotificationDocumentAttachedEmail extends Mailable
      */
     public function content(): Content
     {
+        $documentUrls = [];
+        if (isset($this->data['documents']) && is_array($this->data['documents'])) {
+            foreach ($this->data['documents'] as $fileName => $filePath) {
+                if (isset($this->data['userTraining']) && $this->data['userTraining']->id) {
+                    $documentUrls[$fileName] = route('track-record.download-document', [
+                        'locale' => 'fr',
+                        'user_training_id' => $this->data['userTraining']->id,
+                        'filename' => rawurlencode($fileName)
+                    ]);
+                }
+            }
+        }
+        
         return new Content(
             view: 'emails.notification_document_attached',
             with: [
                 'user' => $this->user,
                 'userAssigned' => $this->userAssigned,
                 'training' => $this->training,
-                'documents' => $this->data['documents'],
+                'documents' => $this->data['documents'] ?? [],
+                'documentUrls' => $documentUrls,
             ],
         );
     }
@@ -67,6 +80,17 @@ class NotificationDocumentAttachedEmail extends Mailable
      */
     public function attachments(): array
     {
-        return [];
+        $attachments = [];
+        
+        if (isset($this->data['documents']) && is_array($this->data['documents'])) {
+            foreach ($this->data['documents'] as $fileName => $filePath) {
+                if (file_exists($filePath)) {
+                    $attachments[] = Attachment::fromPath($filePath)
+                        ->as($fileName);
+                }
+            }
+        }
+        
+        return $attachments;
     }
 }

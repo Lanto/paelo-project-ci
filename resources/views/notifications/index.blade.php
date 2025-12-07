@@ -11,7 +11,7 @@
                     <div class="mb-4 mb-md-0">
                         <h4 class="card-title">
                             <iconify-icon icon="material-symbols:notifications-active-outline"></iconify-icon>
-                            {{ __("app.notifications") }}
+                            {{ __("menus.scheduled_notifications") }}
                         </h4>
                         <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ $notifications->total() }}</b> {{ __('app.items') }}</div>
                     </div>

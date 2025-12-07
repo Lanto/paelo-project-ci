@@ -61,6 +61,7 @@ class TrainingNotificationEmailJob implements ShouldQueue
                     break;
                 case Notification::NOTIFY_ON_DOCUMENT_ATTACHED:
                     $data['documents'] = unserialize($userTraining->documents);
+                    $data['userTraining'] = $userTraining;
                     $mailBuilder->send(new NotificationDocumentAttachedEmail($user, $training, $userTraining->user, $data));
                     break;
                 default:
