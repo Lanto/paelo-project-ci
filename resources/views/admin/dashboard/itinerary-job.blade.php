@@ -497,7 +497,7 @@
                                         @foreach ($job_training_group_vals as $type_id => $categories)
                                             @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
                                             @foreach ($category_vals as $training)
-                                                <th class="text-center {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}" data-bs-toggle-tooltip="{{ __('menus.' . $category->code) }}">
+                                                <th class="text-center {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
                                                     {{ $training->name }}
                                                 </th>
                                                 @php $i++; @endphp

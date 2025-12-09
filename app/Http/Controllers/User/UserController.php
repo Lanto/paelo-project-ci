@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\TMController;
 use App\Http\Controllers\Training\UserTrainingController;
 use App\Mail\FriendlyReminderMail;
 use App\Mail\UserCreated;
@@ -412,6 +413,8 @@ class UserController extends Controller
 
         // Récupérer les parcours d'emploi de l'utilisateur
         $jobItineraries = $this->getJobItineraries($id);
+        $tmController = new TMController($request);
+        $data = $tmController->set_result('itinerary_job', [], $data, $id);
 
         return view('management.users.view', $data, compact(
             'user',
@@ -1299,7 +1302,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function traineeDetails($locale, $trainee_id)
+    public function traineeDetails(Request $request, $locale, $trainee_id)
     {
         $trainee = User::findOrFail($trainee_id);
 
@@ -1443,8 +1446,7 @@ class UserController extends Controller
             $isTrainer = true;
         }
 
-
-        return view('management.users.traineedetails', [
+        $data = [
             'trainee_id' => $trainee_id,
             'categories' => $categories,
             'trainings' => $trainings,
@@ -1463,7 +1465,12 @@ class UserController extends Controller
             'services' => $services,
             'users' => $users,
             'competencies' => $competencies
-        ]);
+        ];
+
+        $tmController = new TMController($request);
+        $data = $tmController->set_result('itinerary_job', [], $data, $trainee_id);
+
+        return view('management.users.traineedetails', $data);
     }
 
     public function deleteSupervisorInstructor(Request $request, $locale, $role, $user_id, $user_training_id)

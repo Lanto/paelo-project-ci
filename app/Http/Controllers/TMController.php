@@ -730,19 +730,27 @@ class TMController extends Controller
     /**
      * set_result
      */
-    protected function set_result($type, $request_data, $data)
+    public function set_result($type, $request_data, $data, $user_id = false)
     {
         $request_data = $this->set_request_data($request_data);
 
         $assigned_trainings_qb = $this->get_qb($type);
-
-        if (count($request_data))
+        
+        if ($user_id)
         {
+            $assigned_trainings_qb = $assigned_trainings_qb->where('assigned_training.user_id', $user_id);
             $assigned_trainings =  $assigned_trainings_qb->distinct('assigned_training.id')->get();
         }
         else 
         {
-            $assigned_trainings =  $assigned_trainings_qb->where('assigned_training.id', 0)->get();
+            if (count($request_data))
+            {
+                $assigned_trainings =  $assigned_trainings_qb->distinct('assigned_training.id')->get();
+            }
+            else 
+            {
+                $assigned_trainings =  $assigned_trainings_qb->where('assigned_training.id', 0)->get();
+            }
         }
 
         $job_training_groups_ids = [];
