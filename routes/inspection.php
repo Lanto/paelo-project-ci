@@ -3,6 +3,7 @@
 use App\Http\Controllers\Inspection\InspectionLevelController;
 use App\Http\Controllers\Inspection\InspectionLocationController;
 use App\Http\Controllers\Inspection\InspectionComponentController;
+use App\Http\Controllers\Inspection\InspectionDetailController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth', 'access')->group(function () {
@@ -36,6 +37,17 @@ Route::middleware('auth', 'access')->group(function () {
                         Route::put('/update/{inspectionComponent}', [InspectionComponentController::class, 'update'])->name('inspection-components.update');
                         Route::post('/store', [InspectionComponentController::class, 'store'])->name('inspection-components.store');
                         Route::delete('/destroy/{inspectionComponent}', [InspectionComponentController::class, 'destroy'])->name('inspection-components.destroy');
+
+                        // Routes pour les details
+                        Route::prefix('/{inspectionComponent}/details')->group(function () {
+                            Route::get('', [InspectionDetailController::class, 'index'])->name('inspection-details.index');
+                            Route::get('/create', [InspectionDetailController::class, 'create'])->name('inspection-details.create');
+                            Route::get('/show/{inspectionDetail}', [InspectionDetailController::class, 'show'])->name('inspection-details.show');
+                            Route::get('/edit/{inspectionDetail}', [InspectionDetailController::class, 'edit'])->name('inspection-details.edit');
+                            Route::put('/update/{inspectionDetail}', [InspectionDetailController::class, 'update'])->name('inspection-details.update');
+                            Route::post('/store', [InspectionDetailController::class, 'store'])->name('inspection-details.store');
+                            Route::delete('/destroy/{inspectionDetail}', [InspectionDetailController::class, 'destroy'])->name('inspection-details.destroy');
+                        });
                     });
                 });
             });

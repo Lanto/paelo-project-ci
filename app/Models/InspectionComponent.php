@@ -18,4 +18,9 @@ class InspectionComponent extends Model
     {
         return $this->belongsTo(InspectionLocation::class, 'location_id');
     }
+
+    public function details()
+    {
+        return $this->hasMany(InspectionDetail::class, 'component_id');
+    }
 }
