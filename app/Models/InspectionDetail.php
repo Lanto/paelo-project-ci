@@ -11,6 +11,7 @@ class InspectionDetail extends Model
 
     protected $fillable = [
         'details_name',
+        'is_conform',
         'component_id',
     ];
 
