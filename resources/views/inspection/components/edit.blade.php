@@ -12,10 +12,11 @@
                 <div class="card-body">
                     <section class="section">
                         <div class="mb-3">
-                            <p><strong>{{ __('inspection.table.location_name') }}:</strong> {{ $inspectionLocation->location_name }}</p>
+                            <p><strong>{{ __('inspection.table.inspection_name') }}:</strong> {{ $inspection->inspection_name }}</p>
                             <p><strong>{{ __('inspection.table.level_name') }}:</strong> {{ $inspectionLevel->level_name }}</p>
+                            <p><strong>{{ __('inspection.table.location_name') }}:</strong> {{ $inspectionLocation->location_name }}</p>
                         </div>
-                        <form action="{{ route('inspection-components.update', [$locale, $inspectionLevel, $inspectionLocation, $inspectionComponent]) }}" method="POST" enctype="multipart/form-data">
+                        <form action="{{ route('inspection-components.update', [$locale, $inspection, $inspectionLevel, $inspectionLocation, $inspectionComponent]) }}" method="POST" enctype="multipart/form-data">
                             @csrf
                             @method('PUT')
 
@@ -33,7 +34,7 @@
                             <div class="row">
                                 <div class="col-md-6">
                                     <button type="submit" class="btn btn-primary">{{ __('app.button.validate') }}</button>
-                                    <a href="{{ route('inspection-locations.show', [$locale, $inspectionLevel, $inspectionLocation]) }}" class="btn btn-secondary">{{ __('app.button.cancel') }}</a>
+                                    <a href="{{ route('inspection-locations.show', [$locale, $inspection, $inspectionLevel, $inspectionLocation]) }}" class="btn btn-secondary">{{ __('app.button.cancel') }}</a>
                                 </div>
                             </div>
                         </form>

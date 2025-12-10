@@ -11,7 +11,13 @@ class InspectionLevel extends Model
 
     protected $fillable = [
         'level_name',
+        'inspection_id',
     ];
+
+    public function inspection()
+    {
+        return $this->belongsTo(Inspection::class, 'inspection_id');
+    }
 
     public function locations()
     {

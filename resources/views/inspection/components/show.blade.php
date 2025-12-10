@@ -16,9 +16,10 @@
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <p><strong>{{ __('inspection.table.component_name') }}:</strong> {{ $inspectionComponent->component_name }}</p>
-                                        <p><strong>{{ __('inspection.table.location_name') }}:</strong> {{ $inspectionLocation->location_name }}</p>
+                                        <p><strong>{{ __('inspection.table.inspection_name') }}:</strong> {{ $inspection->inspection_name }}</p>
                                         <p><strong>{{ __('inspection.table.level_name') }}:</strong> {{ $inspectionLevel->level_name }}</p>
+                                        <p><strong>{{ __('inspection.table.location_name') }}:</strong> {{ $inspectionLocation->location_name }}</p>
+                                        <p><strong>{{ __('inspection.table.component_name') }}:</strong> {{ $inspectionComponent->component_name }}</p>
                                     </div>
                                 </div>
                             </div>
@@ -38,8 +39,8 @@
                                 <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ $inspectionDetails->total() }}</b> {{ __('inspection.detail_items') }}</div>
                             </div>
                             <div class="d-flex align-items-center justify-content-between gap-6 mb-2">
-                                <a href="{{ route('inspection-locations.show', [app()->getLocale(), $inspectionLevel, $inspectionLocation]) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
-                                <a href="{{ route('inspection-details.create', [$locale, $inspectionLevel, $inspectionLocation, $inspectionComponent]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <a href="{{ route('inspection-locations.show', [app()->getLocale(), $inspection, $inspectionLevel, $inspectionLocation]) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
+                                <a href="{{ route('inspection-details.create', [$locale, $inspection, $inspectionLevel, $inspectionLocation, $inspectionComponent]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                     <i class="ti ti-plus fs-4"></i>
                                     {{ __("app.button.add") }}
                                 </a>
@@ -64,13 +65,13 @@
                                         <td>{{ $inspectionComponent->component_name }}</td>
                                         <td>{{ $inspectionDetail->details_name }}</td>
                                         <td class="sticky-search-button">
-                                            <a href="{{ route('inspection-details.show', [$locale, $inspectionLevel, $inspectionLocation, $inspectionComponent, $inspectionDetail]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
+                                            <a href="{{ route('inspection-details.show', [$locale, $inspection, $inspectionLevel, $inspectionLocation, $inspectionComponent, $inspectionDetail]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                                 <i class="ti ti-eye fs-5"></i>
                                             </a>
-                                            <a href="{{ route('inspection-details.edit', [$locale, $inspectionLevel, $inspectionLocation, $inspectionComponent, $inspectionDetail]) }}" class="text-primary check" title="{{ __('app.button.title.edit') }}">
+                                            <a href="{{ route('inspection-details.edit', [$locale, $inspection, $inspectionLevel, $inspectionLocation, $inspectionComponent, $inspectionDetail]) }}" class="text-primary check" title="{{ __('app.button.title.edit') }}">
                                                 <i class="ti ti-edit fs-5 text-success"></i>
                                             </a>
-                                            <form action="{{ route('inspection-details.destroy', [$locale, $inspectionLevel, $inspectionLocation, $inspectionComponent, $inspectionDetail]) }}" method="POST" class="d-inline">
+                                            <form action="{{ route('inspection-details.destroy', [$locale, $inspection, $inspectionLevel, $inspectionLocation, $inspectionComponent, $inspectionDetail]) }}" method="POST" class="d-inline">
                                                 @csrf
                                                 @method('DELETE')
                                                 <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('inspection.message.confirm.delete_detail') }}')">

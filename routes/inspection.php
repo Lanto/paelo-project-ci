@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Inspection\InspectionController;
 use App\Http\Controllers\Inspection\InspectionLevelController;
 use App\Http\Controllers\Inspection\InspectionLocationController;
 use App\Http\Controllers\Inspection\InspectionComponentController;
@@ -9,7 +10,17 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('auth', 'access')->group(function () {
     Route::prefix('{locale}')->group(function () {
         Route::prefix('/inspections')->group(function () {
-            Route::prefix('/levels')->group(function () {
+            // Routes pour les inspections
+            Route::get('', [InspectionController::class, 'index'])->name('inspections.index');
+            Route::get('/create', [InspectionController::class, 'create'])->name('inspections.create');
+            Route::get('/show/{inspection}', [InspectionController::class, 'show'])->name('inspections.show');
+            Route::get('/edit/{inspection}', [InspectionController::class, 'edit'])->name('inspections.edit');
+            Route::put('/update/{inspection}', [InspectionController::class, 'update'])->name('inspections.update');
+            Route::post('/store', [InspectionController::class, 'store'])->name('inspections.store');
+            Route::delete('/destroy/{inspection}', [InspectionController::class, 'destroy'])->name('inspections.destroy');
+
+            // Routes pour les levels
+            Route::prefix('/{inspection}/levels')->group(function () {
                 Route::get('', [InspectionLevelController::class, 'index'])->name('inspection-levels.index');
                 Route::get('/create', [InspectionLevelController::class, 'create'])->name('inspection-levels.create');
                 Route::get('/show/{inspectionLevel}', [InspectionLevelController::class, 'show'])->name('inspection-levels.show');
