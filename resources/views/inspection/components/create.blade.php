@@ -1,0 +1,44 @@
+@extends('layouts.app-bo')
+@section('title', __('inspection.create_inspection_component'))
+@section('content')
+
+    <div class="main-content container-fluid">
+        <div class="page-title text-center">
+            <h3>{{ __('inspection.create_inspection_component') }}</h3>
+        </div>
+
+        <div class="col-md-12 col-lg-12 d-flex align-items-stretch">
+            <div class="card w-100">
+                <div class="card-body">
+                    <section class="section">
+                        <div class="mb-3">
+                            <p><strong>{{ __('inspection.table.location_name') }}:</strong> {{ $inspectionLocation->location_name }}</p>
+                            <p><strong>{{ __('inspection.table.level_name') }}:</strong> {{ $inspectionLevel->level_name }}</p>
+                        </div>
+                        <form action="{{ route('inspection-components.store', [$locale, $inspectionLevel, $inspectionLocation]) }}" method="POST" enctype="multipart/form-data">
+                            @csrf
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group mb-3">
+                                        <label for="component_name">{{ __('inspection.form.label.component_name') }}</label>
+                                        <input type="text" class="form-control" id="component_name" name="component_name" value="" required>
+                                        @error("component_name")
+                                        <div class="text-danger">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <button type="submit" class="btn btn-primary">{{ __('app.button.validate') }}</button>
+                                    <a href="{{ route('inspection-locations.show', [$locale, $inspectionLevel, $inspectionLocation]) }}" class="btn btn-secondary">{{ __('app.button.cancel') }}</a>
+                                </div>
+                            </div>
+                        </form>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+@endsection
+

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Inspection\InspectionLevelController;
 use App\Http\Controllers\Inspection\InspectionLocationController;
+use App\Http\Controllers\Inspection\InspectionComponentController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth', 'access')->group(function () {
@@ -25,6 +26,17 @@ Route::middleware('auth', 'access')->group(function () {
                     Route::put('/update/{inspectionLocation}', [InspectionLocationController::class, 'update'])->name('inspection-locations.update');
                     Route::post('/store', [InspectionLocationController::class, 'store'])->name('inspection-locations.store');
                     Route::delete('/destroy/{inspectionLocation}', [InspectionLocationController::class, 'destroy'])->name('inspection-locations.destroy');
+
+                    // Routes pour les components
+                    Route::prefix('/{inspectionLocation}/components')->group(function () {
+                        Route::get('', [InspectionComponentController::class, 'index'])->name('inspection-components.index');
+                        Route::get('/create', [InspectionComponentController::class, 'create'])->name('inspection-components.create');
+                        Route::get('/show/{inspectionComponent}', [InspectionComponentController::class, 'show'])->name('inspection-components.show');
+                        Route::get('/edit/{inspectionComponent}', [InspectionComponentController::class, 'edit'])->name('inspection-components.edit');
+                        Route::put('/update/{inspectionComponent}', [InspectionComponentController::class, 'update'])->name('inspection-components.update');
+                        Route::post('/store', [InspectionComponentController::class, 'store'])->name('inspection-components.store');
+                        Route::delete('/destroy/{inspectionComponent}', [InspectionComponentController::class, 'destroy'])->name('inspection-components.destroy');
+                    });
                 });
             });
         });
