@@ -48,7 +48,8 @@ class InspectionLevelController extends Controller
      */
     public function show($locale, InspectionLevel $inspectionLevel)
     {
-        return view('inspection.show', compact('inspectionLevel'));
+        $inspectionLocations = $inspectionLevel->locations()->latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
+        return view('inspection.show', compact('inspectionLevel', 'inspectionLocations'));
     }
 
     /**

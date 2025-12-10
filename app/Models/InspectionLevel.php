@@ -12,4 +12,9 @@ class InspectionLevel extends Model
     protected $fillable = [
         'level_name',
     ];
+
+    public function locations()
+    {
+        return $this->hasMany(InspectionLocation::class, 'level_id');
+    }
 }

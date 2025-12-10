@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Http\Controllers\Inspection;
+
+use App\Http\Controllers\Controller;
+use App\Models\InspectionLevel;
+use App\Models\InspectionLocation;
+use Illuminate\Http\Request;
+
+class InspectionLocationController extends Controller
+{
+    /**
+     * Display a listing of the resource.
+     */
+    public function index($locale, InspectionLevel $inspectionLevel)
+    {
+        $inspectionLocations = $inspectionLevel->locations()->latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
+        return view('inspection.locations.index', compact('inspectionLevel', 'inspectionLocations'));
+    }
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create($locale, InspectionLevel $inspectionLevel)
+    {
+        return view('inspection.locations.create', compact('inspectionLevel'));
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request, $locale, InspectionLevel $inspectionLevel)
+    {
+        $validatedData = $request->validate([
+            'location_name' => 'required|string|max:255',
+        ]);
+
+        if($validatedData) {
+            $inspectionLocation = new InspectionLocation();
+            $inspectionLocation->location_name = $validatedData['location_name'];
+            $inspectionLocation->level_id = $inspectionLevel->id;
+            $inspectionLocation->save();
+        }
+
+        return redirect()->route('inspection-levels.show', [$locale, $inspectionLevel])->with('success', __('inspection.location_create_success'));
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show($locale, InspectionLevel $inspectionLevel, InspectionLocation $inspectionLocation)
+    {
+        return view('inspection.locations.show', compact('inspectionLevel', 'inspectionLocation'));
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit($locale, InspectionLevel $inspectionLevel, InspectionLocation $inspectionLocation)
+    {
+        return view('inspection.locations.edit', compact('inspectionLevel', 'inspectionLocation'));
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, $locale, InspectionLevel $inspectionLevel, InspectionLocation $inspectionLocation)
+    {
+        $validatedData = $request->validate([
+            'location_name' => 'required|string|max:255',
+        ]);
+
+        if($validatedData) {
+            $inspectionLocation->location_name = $validatedData['location_name'];
+            $inspectionLocation->save();
+        }
+
+        return redirect()->route('inspection-levels.show', [$locale, $inspectionLevel])->with('success', __('inspection.location_update_success'));
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy($locale, InspectionLevel $inspectionLevel, InspectionLocation $inspectionLocation)
+    {
+        $inspectionLocation->delete();
+
+        return redirect()->route('inspection-levels.show', [$locale, $inspectionLevel])->with('success', __('inspection.location_delete_success'));
+    }
+}
