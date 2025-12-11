@@ -180,6 +180,7 @@ return [
     "type_of_answer" => "Type of Answer",
     "SingleChoice" => "Single Choice",
     "MultipleChoice" => "Multiple Choice",
+    "multiple" => "Multiple",
     "Reorder" => "Reorder",
     "Fill_in_the_blank" => "Fill in the blank",
     "Fill_in_a_number" => "Fill in a number",

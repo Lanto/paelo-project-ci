@@ -31,6 +31,7 @@ return [
     'Instructor' => 'Instructor',
     'Instructor Signature' => 'Firma del instructor',
     'MultipleChoice' => 'Opción múltiple',
+    'multiple' => 'Múltiple',
     'Next_Answers' => 'Siguiente (Respuestas)',
     'No' => 'No',
     'Not Completed' => 'No completado',

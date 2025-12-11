@@ -30,8 +30,14 @@
                     </div>
                     <br/>
                     <div class="mb-3">
-                        <label for="documents" class="form-label">{{ __('app.select_files') }}</label>
-                        <input class="form-control" id="documents" name="documents[]" type="file" placeholder="{{ __('app.select_files') }}" multiple />
+                        <label for="documents" class="form-label">
+                            {{ __('app.select_files') }}
+                            <span class="badge bg-info ms-2">{{ __('app.multiple') }}</span>
+                        </label>
+                        <input class="form-control" id="documents" name="documents[]" type="file" placeholder="{{ __('app.select_files') }}" multiple accept="*/*" />
+                        <small class="form-text text-muted d-block mt-2">
+                            <i class="ti ti-info-circle"></i> Vous pouvez sélectionner plusieurs fichiers en même temps (maintenez Ctrl ou Cmd pour sélectionner plusieurs fichiers)
+                        </small>
                     </div>
                     <div class="d-flex justify-content-end gap-2">
                         <a href="{{ route('assign-users.view', [$locale, $user_training->user_id]) }}" class="btn btn-light">

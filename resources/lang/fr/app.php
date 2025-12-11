@@ -180,6 +180,7 @@ return [
     "type_of_answer" => "Type de réponse",
     "SingleChoice" => "Choix unique",
     "MultipleChoice" => "Choix multiple",
+    "multiple" => "Multiple",
     "Reorder" => "Réorganiser",
     "Fill_in_the_blank" => "Remplir le trou",
     "Fill_in_a_number" => "Remplir par un chiffre",
