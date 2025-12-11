@@ -33,6 +33,8 @@ require __DIR__ . '/employer_documents.php';
 
 require __DIR__ . '/content.php';
 
+require __DIR__ . '/inspection.php';
+
 require __DIR__ . '/unblock-account.php';
 require __DIR__ . '/microsoft.php';
 

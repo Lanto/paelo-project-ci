@@ -1,0 +1,68 @@
+<?php
+
+use App\Http\Controllers\Inspection\InspectionController;
+use App\Http\Controllers\Inspection\InspectionLevelController;
+use App\Http\Controllers\Inspection\InspectionLocationController;
+use App\Http\Controllers\Inspection\InspectionComponentController;
+use App\Http\Controllers\Inspection\InspectionDetailController;
+use Illuminate\Support\Facades\Route;
+
+Route::middleware('auth', 'access')->group(function () {
+    Route::prefix('{locale}')->group(function () {
+        Route::prefix('/inspections')->group(function () {
+            // Routes pour les inspections
+            Route::get('', [InspectionController::class, 'index'])->name('inspections.index');
+            Route::get('/create', [InspectionController::class, 'create'])->name('inspections.create');
+            Route::get('/show/{inspection}', [InspectionController::class, 'show'])->name('inspections.show');
+            Route::get('/edit/{inspection}', [InspectionController::class, 'edit'])->name('inspections.edit');
+            Route::put('/update/{inspection}', [InspectionController::class, 'update'])->name('inspections.update');
+            Route::post('/store', [InspectionController::class, 'store'])->name('inspections.store');
+            Route::delete('/destroy/{inspection}', [InspectionController::class, 'destroy'])->name('inspections.destroy');
+
+            // Routes pour les levels
+            Route::prefix('/{inspection}/levels')->group(function () {
+                Route::get('', [InspectionLevelController::class, 'index'])->name('inspection-levels.index');
+                Route::get('/create', [InspectionLevelController::class, 'create'])->name('inspection-levels.create');
+                Route::get('/show/{inspectionLevel}', [InspectionLevelController::class, 'show'])->name('inspection-levels.show');
+                Route::get('/edit/{inspectionLevel}', [InspectionLevelController::class, 'edit'])->name('inspection-levels.edit');
+                Route::put('/update/{inspectionLevel}', [InspectionLevelController::class, 'update'])->name('inspection-levels.update');
+                Route::post('/store', [InspectionLevelController::class, 'store'])->name('inspection-levels.store');
+                Route::delete('/destroy/{inspectionLevel}', [InspectionLevelController::class, 'destroy'])->name('inspection-levels.destroy');
+
+                // Routes pour les locations
+                Route::prefix('/{inspectionLevel}/locations')->group(function () {
+                    Route::get('', [InspectionLocationController::class, 'index'])->name('inspection-locations.index');
+                    Route::get('/create', [InspectionLocationController::class, 'create'])->name('inspection-locations.create');
+                    Route::get('/show/{inspectionLocation}', [InspectionLocationController::class, 'show'])->name('inspection-locations.show');
+                    Route::get('/edit/{inspectionLocation}', [InspectionLocationController::class, 'edit'])->name('inspection-locations.edit');
+                    Route::put('/update/{inspectionLocation}', [InspectionLocationController::class, 'update'])->name('inspection-locations.update');
+                    Route::post('/store', [InspectionLocationController::class, 'store'])->name('inspection-locations.store');
+                    Route::delete('/destroy/{inspectionLocation}', [InspectionLocationController::class, 'destroy'])->name('inspection-locations.destroy');
+
+                    // Routes pour les components
+                    Route::prefix('/{inspectionLocation}/components')->group(function () {
+                        Route::get('', [InspectionComponentController::class, 'index'])->name('inspection-components.index');
+                        Route::get('/create', [InspectionComponentController::class, 'create'])->name('inspection-components.create');
+                        Route::get('/show/{inspectionComponent}', [InspectionComponentController::class, 'show'])->name('inspection-components.show');
+                        Route::get('/edit/{inspectionComponent}', [InspectionComponentController::class, 'edit'])->name('inspection-components.edit');
+                        Route::put('/update/{inspectionComponent}', [InspectionComponentController::class, 'update'])->name('inspection-components.update');
+                        Route::post('/store', [InspectionComponentController::class, 'store'])->name('inspection-components.store');
+                        Route::delete('/destroy/{inspectionComponent}', [InspectionComponentController::class, 'destroy'])->name('inspection-components.destroy');
+
+                        // Routes pour les details
+                        Route::prefix('/{inspectionComponent}/details')->group(function () {
+                            Route::get('', [InspectionDetailController::class, 'index'])->name('inspection-details.index');
+                            Route::get('/create', [InspectionDetailController::class, 'create'])->name('inspection-details.create');
+                            Route::get('/show/{inspectionDetail}', [InspectionDetailController::class, 'show'])->name('inspection-details.show');
+                            Route::get('/edit/{inspectionDetail}', [InspectionDetailController::class, 'edit'])->name('inspection-details.edit');
+                            Route::put('/update/{inspectionDetail}', [InspectionDetailController::class, 'update'])->name('inspection-details.update');
+                            Route::post('/store', [InspectionDetailController::class, 'store'])->name('inspection-details.store');
+                            Route::delete('/destroy/{inspectionDetail}', [InspectionDetailController::class, 'destroy'])->name('inspection-details.destroy');
+                        });
+                    });
+                });
+            });
+        });
+    });
+});
+
