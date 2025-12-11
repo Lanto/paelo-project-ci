@@ -36,6 +36,7 @@ class UserTraining extends Model
         'notification0',
         'prev_attestations',
         'documents',
+        'trainer_documents',
         'refresh_date',
         'platform_id',
         'training_group_id',

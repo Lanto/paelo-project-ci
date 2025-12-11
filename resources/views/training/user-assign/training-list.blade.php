@@ -80,6 +80,11 @@
                             <a href="{{ route('user-training.view', [$locale, $user_training->id]) }}" class="text-primary view" data-bs-toggle="tooltip" title="{{ __('app.view') }}">
                                 <i class="ti ti-eye fs-5"></i>
                             </a>
+                            @if ($is_assign && $category_id == 1)
+                                <a href="{{ route('user-training.upload', [$locale, $user_training->id]) }}" class="text-info" data-bs-toggle="tooltip" title="{{ __('app.upload_documents') }}">
+                                    <i class="ti ti-upload fs-5"></i>
+                                </a>
+                            @endif
                             @if (isset($platform_id) && $platform_id == 2 && $user_training->category_id == 1)
                                 <a href="{{ route('presentiel.view', [$locale, $user_training->training_id]) }}" class="text-success presentiel-view" data-bs-toggle="tooltip" title="{{ __('app.presentiel_view') }}">
                                     <i class="ti ti-device-desktop fs-5"></i>

@@ -801,6 +801,11 @@ class UserTrainingController extends Controller
                 $assigned_training_documents = $this->unserialize($assigned_training->documents);
                 $documents_added_by_trainer = array_merge($documents_added_by_trainer, $assigned_training_documents);
             }
+            // Ajouter les documents téléversés depuis trainer_documents
+            $trainer_documents = $this->unserialize($user_training->trainer_documents);
+            if (is_array($trainer_documents)) {
+                $documents_added_by_trainer = array_merge($documents_added_by_trainer, $trainer_documents);
+            }
             $data['documents_added_by_trainer'] = $documents_added_by_trainer;
             $documents = array_merge($documents, $documents_added_by_trainer);
 
@@ -3976,6 +3981,84 @@ class UserTrainingController extends Controller
         {
             $user_training->signature = $signature;
             $user_training->save();
+        }
+    }
+
+    /**
+     * upload
+     */
+    public function upload(Request $request, $locale)
+    {
+        $data = [];
+
+        $id = $request->id;
+
+        $user_training = UserTraining::find($id);
+
+        if (!$user_training) {
+            $this->not_found();
+        }
+
+        $this->check_company($user_training);
+
+        $data["user_training"] = $user_training;
+
+        return view('training.user-training.upload', $data);
+    }
+
+    /**
+     * store_upload
+     */
+    public function store_upload(Request $request, $locale)
+    {
+        $user_training_id = $request->input('user_training_id');
+        $user_training = UserTraining::find($user_training_id);
+
+        if ($user_training) {
+            $this->check_company($user_training);
+            
+            if ($request->hasFile('documents')) {
+                try {
+                    // S'assurer que les chemins sont initialisés
+                    $this->set_path();
+                    
+                    $file_paths = $this->store_files($request->file('documents'), 'documents');
+                    \Log::info('Fichiers téléversés:', ['file_paths' => $file_paths]);
+                    
+                    $existing_documents = $this->unserialize($user_training->trainer_documents);
+                    if (!is_array($existing_documents)) {
+                        $existing_documents = [];
+                    }
+                    
+                    $documents = array_merge($existing_documents, $file_paths);
+                    \Log::info('Documents combinés:', ['documents' => $documents]);
+                    
+                    $user_training->trainer_documents = serialize($documents);
+                    \Log::info('Avant sauvegarde - user_training->trainer_documents:', ['trainer_documents' => $user_training->trainer_documents]);
+                    
+                    if ($user_training->save()) {
+                        \Log::info('Sauvegarde réussie pour user_training ID: ' . $user_training_id);
+                        // Vérifier après sauvegarde
+                        $saved = UserTraining::find($user_training_id);
+                        \Log::info('Après sauvegarde - trainer_documents dans DB:', ['trainer_documents' => $saved->trainer_documents]);
+                        
+                        return redirect()->route('assign-users.view', [$locale, $user_training->user_id])->with('success', __('message.successfully_registered'));
+                    } else {
+                        \Log::error('Échec de la sauvegarde pour user_training ID: ' . $user_training_id);
+                        return redirect()->back()->with('error', __('message.error_deleting'));
+                    }
+                } catch (\Exception $e) {
+                    \Log::error('Erreur lors du téléversement de documents pour user_training ' . $user_training_id . ': ' . $e->getMessage());
+                    \Log::error('Stack trace: ' . $e->getTraceAsString());
+                    return redirect()->back()->with('error', __('message.error_deleting') . ': ' . $e->getMessage());
+                }
+            } else {
+                \Log::warning('Aucun fichier dans la requête pour user_training ID: ' . $user_training_id);
+                return redirect()->back()->with('error', __('app.no_results_found'));
+            }
+        } else {
+            \Log::error('UserTraining non trouvé avec ID: ' . $user_training_id);
+            $this->not_found();
         }
     }
 }
