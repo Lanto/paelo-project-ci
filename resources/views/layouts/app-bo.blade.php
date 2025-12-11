@@ -95,6 +95,7 @@
                 @include('layouts.footer')
             </div>
             @include('layouts.setting')
+            @include('layouts.guide')
         </div>
     </div>
 

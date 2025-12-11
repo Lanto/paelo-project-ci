@@ -164,6 +164,7 @@ body:not([data-bs-theme="dark"]) .light-logo {
         margin: 0 !important;
     }
 }
+
 </style>
 <aside class="left-sidebar with-vertical">
     <!-- ---------------------------------- -->
@@ -254,21 +255,25 @@ body:not([data-bs-theme="dark"]) .light-logo {
                 @endforeach
             </ul>
         </nav>
- <!-- item
-    <div class="sidebar-footer hide-menu">
-           
-            @if (optional(optional($user->role_user)->role)->name == 'Administrator')
-            <a href="{{ route('permission.index', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="Settings"><iconify-icon icon="solar:settings-linear"></iconify-icon></a>
-            @else
-            <a href="{{ route('profile.edit', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="Settings"><iconify-icon icon="solar:user-linear"></iconify-icon></a>
-            @endif
-           
-            <a href="{{ route('other.info', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('menus.info') }}"><iconify-icon icon="solar:info-circle-line-duotone"></iconify-icon></a>
-           
-            <a href="{{ $menus_top['logout'] }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('menus.logout') }}"><iconify-icon icon="solar:power-bold"></iconify-icon></a>
+        
+
+
+        <!-- item
+        <div class="sidebar-footer hide-menu">
+            
+                @if (optional(optional($user->role_user)->role)->name == 'Administrator')
+                <a href="{{ route('permission.index', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="Settings"><iconify-icon icon="solar:settings-linear"></iconify-icon></a>
+                @else
+                <a href="{{ route('profile.edit', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="Settings"><iconify-icon icon="solar:user-linear"></iconify-icon></a>
+                @endif
+            
+                <a href="{{ route('other.info', $locale) }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('menus.info') }}"><iconify-icon icon="solar:info-circle-line-duotone"></iconify-icon></a>
+            
+                <a href="{{ $menus_top['logout'] }}" class="link" data-bs-toggle="tooltip" data-bs-placement="top" title="{{ __('menus.logout') }}"><iconify-icon icon="solar:power-bold"></iconify-icon></a>
+            </div>
         </div>
+        !-->
     </div>
-    !-->
 </aside>
 
 <script>

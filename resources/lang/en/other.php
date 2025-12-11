@@ -73,4 +73,18 @@ return [
     "all"=>"All",
     "nous_sommes_ravis_de_vous_revoir" => "We are happy to see you again",
     "votre_compte_a_ete_reactive_avec_succes" => "Your account has been successfully reactivated",
+
+    "guides" => "Guides",
+    "view_list_and_add_a_new_guide" => "View the list and add a new guide",
+    "guide_name" => "Guide name",
+    "go_to_the_page" => "Go to the page",
+    "download" => "Download",
+    "open_the_file" => "Open the file",
+    "link_to" => "Link to",
+    "list_of_authorized_role" => "List of authorized roles",
+    "create_guide" => "Create a guide",
+    "concerned_role" => "Concerned roles",
+    "file" => "File",
+    "update_guide" => "Update a guide",
+    "photo" => "Photo",
 ];

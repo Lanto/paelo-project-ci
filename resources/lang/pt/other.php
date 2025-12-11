@@ -72,4 +72,18 @@ return [
     "all" => "Todos",
     "nous_sommes_ravis_de_vous_revoir" => "Estamos felizes em vê-lo novamente",
     "votre_compte_a_ete_reactive_avec_succes" => "A sua conta foi reativada com sucesso",
+
+    "guides" => "Guias",
+    "view_list_and_add_a_new_guide" => "Ver a lista e adicionar um novo guia",
+    "guide_name" => "Nome do guia",
+    "go_to_the_page" => "Ir para a página",
+    "download" => "Baixar",
+    "open_the_file" => "Abrir o arquivo",
+    "link_to" => "Vincular a",
+    "list_of_authorized_role" => "Lista de funções autorizadas",
+    "create_guide" => "Criar guia",
+    "concerned_role" => "Funções envolvidas",
+    "file" => "Arquivo",
+    "update_guide" => "Atualizar guia",
+    "photo" => "Foto",
 ];
