@@ -64,7 +64,7 @@
                 <div class="col-lg-4 col-md-4 col-sm-6 card-hover">
                     <div class="card" style="cursor: pointer;">
                         <div class="card-header text-bg-primary }}">
-                            <h6 class="mb-0 text-white card-title">{{ $guide->label }}</h6>
+                            <h5 class="mb-0 text-white">{{ $guide->label }}</h5>
                         </div>
                         <div class="h-200px">
                             @if ($guide->photoname)
@@ -78,19 +78,25 @@
                         </div>
                         <div class="card-footer text-center" style="min-height: 52px;">
                             @if ($guide->url)
-                            <a href="{{ $guide->url }}" class="btn btn-sm btn-warning">
-                                <i class="ti ti-browser fs-3"></i>
+                            <a href="{{ $guide->url }}" class="btn btn-sm btn-warning mb-1">
+                                <!-- <i class="ti ti-browser fs-3"></i> -->
                                 {{ __('other.go_to_the_page') }}
                             </a>
                             @endif
                             @if ($guide->filename)
-                            <a href="{{ route('guide.download', [$locale, $guide->id]) }}" class="btn btn-sm btn-success">
-                                <i class="ti ti-download fs-3"></i>
+                            <a href="{{ route('guide.download', [$locale, $guide->id]) }}" class="btn btn-sm btn-success mb-1">
+                                <!-- <i class="ti ti-download fs-3"></i> -->
                                 {{ __('other.download') }}
                             </a>
-                            <a href="{{ route('guide.media', [$locale, $guide->id]) }}" class="btn btn-sm btn-info" target="_blank">
-                                <i class="ti ti-file fs-3"></i>
+                            <a href="{{ route('guide.media', [$locale, 'filename', $guide->id]) }}" class="btn btn-sm btn-info mb-1" target="_blank">
+                                <!-- <i class="ti ti-file fs-3"></i> -->
                                 {{ __('other.open_the_file') }}
+                            </a>
+                            @endif
+                            @if ($guide->videoname)
+                            <a href="{{ route('guide.media', [$locale, 'videoname', $guide->id]) }}" class="btn btn-sm btn-secondary mb-1" target="_blank">
+                                <!-- <i class="ti ti-video fs-3"></i> -->
+                                {{ __('other.open_the_video') }}
                             </a>
                             @endif
                         </div>

@@ -49,7 +49,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('guide.store');
         Route::get('/download/{id}', [GuideController::class, 'download_filename'])
             ->name('guide.download');
-        Route::get('/media/{id}', [GuideController::class, 'media'])
+        Route::get('/media/{name}/{id}', [GuideController::class, 'media'])
             ->name('guide.media');
         Route::delete('/', [GuideController::class, 'destroy'])
             ->name('guide.destroy');

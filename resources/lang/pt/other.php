@@ -86,4 +86,5 @@ return [
     "file" => "Arquivo",
     "update_guide" => "Atualizar guia",
     "photo" => "Foto",
+    "open_the_video" => "Abrir o vídeo",
 ];

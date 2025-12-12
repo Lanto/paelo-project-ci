@@ -236,6 +236,7 @@ class GuideController extends Controller
     public function media(Request $request)
     {
         $id = $request->id;
+        $name = $request->name;
 
         $data = [];
 
@@ -248,21 +249,27 @@ class GuideController extends Controller
             }
             $data['guide'] = $guide;
         }
-        $ms_extensions = ['doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx'];
-        $filename = $this->unserialize($guide->filename);
+        
         $type = false;
-        foreach ($filename as $key => $val)
+        if ($name == 'filename')
         {
-            if (Storage::exists($val)) 
+            $names = $this->unserialize($guide->filename);
+            $type = 'file';
+        }
+        if ($name == 'videoname')
+        {
+            $names = $this->unserialize($guide->videoname);
+            $type = 'video';
+        }
+
+        foreach ($names as $key => $val)
+        {
+            if (Storage::exists($val))
             {
-                $type = 'media';
                 $data['name'] = $key;
                 $data['path'] = asset(Storage::url($val));
-                $extension = pathinfo(storage_path('app/files/myfile.docx'), PATHINFO_EXTENSION);
-                if (in_array(strtolower($extension), $ms_extensions))
-                {
-                    $type = 'media';
-                }
+                $extension = pathinfo(storage_path(Storage::url($val)), PATHINFO_EXTENSION);
+                $data['extension'] = $extension;
             }
         }
         $data['type'] = $type;
