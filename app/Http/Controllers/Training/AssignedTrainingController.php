@@ -56,13 +56,15 @@ class AssignedTrainingController extends Controller
         $trainer_id = $request->input('trainer_id');
 
         $assigned_training = AssignedTraining::find($id);
-        if ($assigned_training) {
+        if ($assigned_training) 
+        {
             $this->check_company($assigned_training);
 
             $assigned_training->trainer_id = $trainer_id;
             $user_training = $assigned_training->user_training;
 
-            foreach ($assigned_training->activities as $activity) {
+            foreach ($assigned_training->activities as $activity) 
+            {
                 $activity->status = 'Completed';
                 $activity->duration = $activity->activity_presentiel->duration * 60; // #conversion-time-v2 (to second)
                 $activity->save();

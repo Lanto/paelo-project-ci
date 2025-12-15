@@ -63,41 +63,41 @@
             @foreach ($guides as $guide) 
                 <div class="col-lg-4 col-md-4 col-sm-6 card-hover">
                     <div class="card" style="cursor: pointer;">
-                        <div class="card-header text-bg-primary }}">
+                        <div class="card-header text-bg-primary">
                             <h5 class="mb-0 text-white">{{ $guide->label }}</h5>
                         </div>
                         <div class="h-200px">
                             @if ($guide->photoname)
-                            @foreach(@unserialize($guide->photoname) ?: [] as $key => $val)
-                            <img class="card-img-top img-responsive w-100 h-200px" src="{{ Storage::url($val) }}">
-                            @endforeach
+                                @foreach(@unserialize($guide->photoname) ?: [] as $key => $val)
+                                <img class="card-img-top img-responsive w-100 h-200px" src="{{ Storage::url($val) }}">
+                                @endforeach
                             @else
-                            <img class="card-img-top img-responsive w-100 h-200px" src="{{ url('/assets/images/backgrounds/active-bg.png') }}">
+                                <img class="card-img-top img-responsive w-100 h-200px" src="{{ url('/assets/images/backgrounds/active-bg.png') }}">
                             @endif
                             <img class="logo-card" src="{{ url('/assets/images/logos/dark-logo.svg') }}">
                         </div>
-                        <div class="card-footer text-center" style="min-height: 52px;">
+                        <div class="card-footer text-center" style="min-height: 53px;">
                             @if ($guide->url)
-                            <a href="{{ $guide->url }}" class="btn btn-sm btn-warning mb-1">
-                                <!-- <i class="ti ti-browser fs-3"></i> -->
-                                {{ __('other.go_to_the_page') }}
-                            </a>
+                                <a href="{{ $guide->url }}" class="btn btn-sm btn-warning mb-1">
+                                    <!-- <i class="ti ti-browser fs-3"></i> -->
+                                    {{ __('other.go_to_the_page') }}
+                                </a>
                             @endif
                             @if ($guide->filename)
-                            <a href="{{ route('guide.download', [$locale, $guide->id]) }}" class="btn btn-sm btn-success mb-1">
-                                <!-- <i class="ti ti-download fs-3"></i> -->
-                                {{ __('other.download') }}
-                            </a>
-                            <a href="{{ route('guide.media', [$locale, 'filename', $guide->id]) }}" class="btn btn-sm btn-info mb-1" target="_blank">
-                                <!-- <i class="ti ti-file fs-3"></i> -->
-                                {{ __('other.open_the_file') }}
-                            </a>
+                                <a href="{{ route('guide.download', [$locale, $guide->id]) }}" class="btn btn-sm btn-success mb-1">
+                                    <!-- <i class="ti ti-download fs-3"></i> -->
+                                    {{ __('other.download') }}
+                                </a>
+                                <a href="{{ route('guide.media', [$locale, 'filename', $guide->id]) }}" class="btn btn-sm btn-info mb-1" target="_blank">
+                                    <!-- <i class="ti ti-file fs-3"></i> -->
+                                    {{ __('other.open_the_file') }}
+                                </a>
                             @endif
                             @if ($guide->videoname)
-                            <a href="{{ route('guide.media', [$locale, 'videoname', $guide->id]) }}" class="btn btn-sm btn-secondary mb-1" target="_blank">
-                                <!-- <i class="ti ti-video fs-3"></i> -->
-                                {{ __('other.open_the_video') }}
-                            </a>
+                                <a href="{{ route('guide.media', [$locale, 'videoname', $guide->id]) }}" class="btn btn-sm btn-secondary mb-1" target="_blank">
+                                    <!-- <i class="ti ti-video fs-3"></i> -->
+                                    {{ __('other.open_the_video') }}
+                                </a>
                             @endif
                         </div>
                     </div>

@@ -363,11 +363,11 @@ class UserController extends Controller
         $user_presentiel_trainings = $user->user_trainings()
             ->where('platform_id', 2)
             ->get();
-
+        
         // Pour les formations présentielles, nous devons récupérer les informations de formation différemment
         // car training_id pointe vers l'ID de la session présentiel, pas vers l'ID de la formation originale
         foreach ($user_presentiel_trainings as $user_training) {
-            /*
+            
             // Récupérer la session présentiel
             $presentiel = \App\Models\Presentiel::find($user_training->training_id);
             if ($presentiel) {
@@ -379,8 +379,8 @@ class UserController extends Controller
                     $user_training->training->duration = $this->sec_to_time($original_training->duration_pr + $original_training->duration_th);
                 }
             }
-            */
-            $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_th);
+            
+            // $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_th);
         }
 
         $data['user_forms_7'] = [];

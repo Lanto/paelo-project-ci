@@ -289,9 +289,9 @@ class PresentielController extends Controller
                 $presentiel = Presentiel::create($data);
                 if ($presentiel)
                 {
-                    $assigned_trainings = $this->create_assigned_training($presentiel, $trainees);
+                    $assigned_trainings = $this->create_assigned_training($presentiel, $trainees, true);
                     $activities_presentiel = $this->create_activities_presentiel($presentiel);
-                    $user_trainings = $this->create_user_training($presentiel, $trainees);
+                    // $user_trainings = $this->create_user_training($presentiel, $trainees);
 
                     foreach ($activities_presentiel as $activity_presentiel)
                     {
@@ -360,8 +360,8 @@ class PresentielController extends Controller
                 }
             }
 
-            $assigned_trainings = $this->create_assigned_training($presentiel, $trainee_id);
-            $user_trainings = $this->create_user_training($presentiel, $trainee_id);
+            $assigned_trainings = $this->create_assigned_training($presentiel, $trainee_id, true);
+            // $user_trainings = $this->create_user_training($presentiel, $trainee_id);
             $activities_presentiel = $presentiel->activities_presentiel;
             foreach ($activities_presentiel as $activity_presentiel)
             {
@@ -382,7 +382,7 @@ class PresentielController extends Controller
     /**
      * create_assigned_training
      */
-    public function create_assigned_training($presentiel, $trainees)
+    public function create_assigned_training($presentiel, $trainees, $add_user_training = false)
     {
         $assigned_trainings = [];
 
@@ -417,20 +417,44 @@ class PresentielController extends Controller
                 $assigned_training->save();
             }
 
+            if ($add_user_training)
+            {
+                $user_training = new UserTraining();
+                $user_training->platform_id = $presentiel->training->platform_id;
+                $user_training->name = $presentiel->training->name;
+                $user_training->fname = User::find($trainee_id)->fname;
+                $user_training->lname = User::find($trainee_id)->lname;
+                $user_training->category_id = $presentiel->training->category_id;
+                $user_training->training_id = $presentiel->id;
+                $user_training->user_id = $trainee_id;           
+                $user_training->attestation = 0;
+                $user_training->certification = 0;
+                $user_training->company_id = $presentiel->company_id;
+                $user_training->assigned_date = $presentiel->start_date;
+                $user_training->activate_on = $presentiel->start_date;
+                $user_training->due_date = $presentiel->end_date;
+                $user_training->save();
+
+                $assigned_training->user_training_id = $user_training->id;
+
+                $assigned_training->save();
+            }
+
             $assigned_trainings[$trainee_id] = $assigned_training;
         }
 
         return $assigned_trainings;
     }
 
+    /**
+     * create_user_training
+     */
     public function create_user_training($presentiel, $trainees)
     {
         $user_trainings = [];
 
-        
         foreach ($trainees as $trainee_id)
         {
-            
             $user_training = new UserTraining();
             $user_training->platform_id = $presentiel->training->platform_id;
             $user_training->name = $presentiel->training->name;
@@ -449,11 +473,9 @@ class PresentielController extends Controller
             $user_training->save();
 
             $user_trainings[$trainee_id] = $user_training;
-
         }
 
         return $user_trainings;
-       
     }
 
     /**
@@ -615,6 +637,8 @@ class PresentielController extends Controller
             }
             foreach ($presentiel->assigned_training as $assigned_training)
             {
+                $user_training = $assigned_training->user_training;
+                $user_training->delete();
                 $assigned_training->delete();
             }
             foreach ($presentiel->training_costs as $training_cost)

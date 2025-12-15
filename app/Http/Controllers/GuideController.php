@@ -18,18 +18,17 @@ class GuideController extends Controller
 
         $data = [];
 
-        $role_id = $this->user->role_user->role_id;
-
         $qb_guides = Guide::select('*');
-        if (!in_array($role_id, [1]))
-        {
-            $qb_guides = $qb_guides->where('role_id', $role_id);
-        }
         if ($label)
         {
             $qb_guides = $qb_guides->where('label', 'like', "%$label%");
         }
         $guides = $qb_guides->get();
+        $guides = $guides->filter(function ($guide) {
+            $role_id = $this->user->role_user->role_id;
+            $authorized_role = array_keys(@unserialize($guide->authorized_role) ?: []);
+            return in_array($role_id, $authorized_role);
+        });
 
         $data['guides'] = $guides;
         $data['label'] = $label;
@@ -126,9 +125,15 @@ class GuideController extends Controller
         $id = $request->input('id') ?? false;
         $label = $request->input('label') ?? false;
         $description = $request->input('description') ?? false;
-        $role_id = $request->input('role_id') ?? false;
+        $role_ids = $request->input('role_id') ?? [];
         $url = $request->input('url') ?? false;
-
+        $role_id = $this->user->role_user->role_id;
+        
+        // $role_ids[] = $role_id;
+        $roles = Role::whereIn('id', $role_ids)->get();
+        $authorized_role = [];
+        foreach ($roles as $role) $authorized_role[$role->id] = $role->name;
+        
         if ($id) 
         {
             $guide = Guide::find($id);
@@ -168,8 +173,7 @@ class GuideController extends Controller
                     $photoname_paths = $this->store_files($request->file('photoname'), 'images');
                     $guide->photoname = serialize($photoname_paths);
                 }
-                $role = Role::find($role_id);
-                $guide->authorized_role = serialize([$role->id => $role->name]);
+                $guide->authorized_role = serialize($authorized_role);
                 $guide->save();
             }
             else 
@@ -199,8 +203,7 @@ class GuideController extends Controller
                 $photoname_paths = $this->store_files($request->file('photoname'), 'images');
                 $guide->photoname = serialize($photoname_paths);
             }
-            $role = Role::find($role_id);
-            $guide->authorized_role = serialize([$role->id => $role->name]);
+            $guide->authorized_role = serialize($authorized_role);
             $guide->save();
         }
         return redirect()->route('guide.list', $locale)->with('success', __('message.successfully_registered'));

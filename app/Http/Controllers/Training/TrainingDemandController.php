@@ -598,7 +598,7 @@ class TrainingDemandController extends Controller
                 $presentiel = $training_demand->presentiel;
                 
                 $trainees = [$user->id];
-                $assigned_trainings = $presentielController->create_assigned_training($presentiel, $trainees);
+                $assigned_trainings = $presentielController->create_assigned_training($presentiel, $trainees, true);
 
                 $activities_presentiel = $presentiel->activities_presentiel;
                 foreach ($activities_presentiel as $activity_presentiel)

@@ -49,14 +49,14 @@
                             </div>
                         </div>
                         <div class="col-md-12">
-                            <div class="form-floating mb-3">
-                                <select class="form-select" id="role_id" name="role_id" aria-label="{{ __('other.concerned_role') }}" required>
+                            <div class="form mb-3">
+                                <label for="role_id">{{ __('other.concerned_role') }}</label>
+                                <select class="form-select select2" id="role_id" name="role_id[]" aria-label="{{ __('other.concerned_role') }}" multiple="multiple" required>
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($roles as $role)
-                                    <option value="{{ $role->id }}" {{ $role->id == ($guide->role_id ?? false) ? 'selected' : '' }}>{{ $role->name }}</option>
+                                    <option value="{{ $role->id }}" {{ in_array($role->id, array_keys(@unserialize($guide->authorized_role) ?: [])) || $role->id == 1 ? 'selected' : '' }}>{{ $role->name }}</option>
                                     @endforeach
                                 </select>
-                                <label for="role_id">{{ __('other.concerned_role') }}</label>
                             </div>
                         </div>
                         <div class="col-md-12">
