@@ -60,7 +60,7 @@ class PresentielController extends Controller
 
         $data['current_route_name'] = Route::currentRouteName();
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
-        $data['training_locations'] = TrainingLocation::where('company_id', 0)->get();
+        $data['training_locations'] = TrainingLocation::where('company_id', $this->company->id)->get();
         $data['followups'] = ["0" => __('app.no'), "1" => __('app.yes')];
         $data['search'] = $search;
         $data['presentiels'] = $presentiels;
@@ -98,7 +98,7 @@ class PresentielController extends Controller
         }
         $data['training_max_attendancy'] = $training_max_attendancy;
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
-        $data['training_locations'] = TrainingLocation::where('company_id', 0)->get();
+        $data['training_locations'] = TrainingLocation::where('company_id', $this->company->id)->get();
         $data['trainees'] = DB::table('users')
                             // ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
                             // ->whereIn('users_roles.role_id', [4])
