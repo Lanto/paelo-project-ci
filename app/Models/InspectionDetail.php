@@ -15,6 +15,9 @@ class InspectionDetail extends Model
         'component_id',
     ];
 
+    // Ne pas utiliser de cast boolean pour éviter les problèmes de conversion
+    // La valeur sera stockée comme 1 ou 0 dans la base de données
+
     public function component()
     {
         return $this->belongsTo(InspectionComponent::class, 'component_id');

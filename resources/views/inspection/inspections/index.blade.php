@@ -36,6 +36,9 @@
                                 <tr style="vertical-align: middle">
                                     <td>{{ $inspection->inspection_name }}</td>
                                     <td class="sticky-search-button">
+                                        <a href="{{ route('inspections.show-all-details', [$locale, 'inspection' => $inspection]) }}" class="text-primary view" title="{{ __('inspection.inspection_all_details') }}">
+                                            <i class="ti ti-list-check fs-5 text-info" title="{{ __('inspection.inspection_all_details') }}"></i>
+                                        </a>
                                         <a href="{{ route('inspections.show', [$locale, 'inspection' => $inspection]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                             <i class="ti ti-eye fs-5"></i>
                                         </a>
