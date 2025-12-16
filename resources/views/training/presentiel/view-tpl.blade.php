@@ -394,6 +394,7 @@
                     @if (!$is_modal)
                     @php
                     $action = route('presentiel.destroy-trainee', [$locale, $presentiel->id]);
+                    $action_cancel = route('presentiel.destroy-trainee', [$locale, $presentiel->id, 'cancel' => 1]);
                     $id = $assign_training->id;
                     $name = $assign_training->user->lname . ' ' . $assign_training->user->fname;
                     $message_question = __('message.confirmation_delete_item');
@@ -416,7 +417,7 @@
                             <i class="ti ti-trash fs-5 text-danger"></i>
                         </a>
                         @endif
-                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ addslashes($message_warning_cancel) }}', '{{ addslashes($message_question_cancel) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.cancel_and_delete') }}">
+                        <a href="#" onclick="set_data_delete('{{ $action_cancel }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ addslashes($message_warning_cancel) }}', '{{ addslashes($message_question_cancel) }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.cancel_and_delete') }}">
                             <i class="ti ti-circle-rectangle fs-5 text-secondary"></i>
                         </a>
                         <a href="#" class="text-warning add form-assigned-training-add-document" data-id="{{ $assign_training->id }}" data-user-name="{{ $assign_training->user->lname }} {{ $assign_training->user->fname }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-document-assigned-training" data-bs-toggle-tooltip="{{ __('app.add_documents') }}">

@@ -65,8 +65,9 @@ class AssignedTrainingController extends Controller
 
             foreach ($assigned_training->activities as $activity) 
             {
+                $activity->completed = 1;
                 $activity->status = 'Completed';
-                $activity->duration = $activity->activity_presentiel->duration * 60; // #conversion-time-v2 (to second)
+                $activity->duration =  $activity->activity_presentiel->duration * 60; // #conversion-time-v2 (to second)
                 $activity->save();
             }
 
@@ -94,7 +95,8 @@ class AssignedTrainingController extends Controller
                 
                 AppController::save_training($user_training, $assigned_training, $this->user->id, $attest_date);
 
-                foreach ($user_training->track_records as $track_record) {
+                foreach ($user_training->track_records as $track_record) 
+                {
                     $track_record = AppController::save_track_record($track_record);
                 }
 

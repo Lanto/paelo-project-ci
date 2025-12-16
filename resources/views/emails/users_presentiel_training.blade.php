@@ -41,8 +41,7 @@
             </div>
         </div>
 
-        <p style="margin: 15px 0 5px 0;"><strong>Lieu de la formation :</strong>
-        {{ $location ?? 'Non défini' }}</p>
+        <p style="margin: 15px 0 5px 0;"><strong>Lieu de la formation :</strong> {{ $training_location_name ?? 'Non défini' }}</p>
     </div>
 
     <div style="background-color: #fff3e0; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #f57c00;">

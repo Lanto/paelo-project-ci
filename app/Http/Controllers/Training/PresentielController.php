@@ -202,9 +202,8 @@ class PresentielController extends Controller
         $id = $request->input('id') ?? false; // modal
         $presentiel_id = $request->input('presentiel_id') ?? false; // view
         $trainees = $request->input('trainees');
-        $skipNotification = isset($request->do_not_send_notification_to_trainees) && $request->do_not_send_notification_to_trainees === 1 ? true : false;
-        $trainer = Trainer::find($request->input('trainer_id'))->select('fname', 'lname')->first();
-        $location = Location::find($request->input('training_location_id'))->name;
+        // $trainer = Trainer::find($request->input('trainer_id'))->select('fname', 'lname')->first();
+        // $training_location_name = TrainingLocation::find($request->input('training_location_id'))->name ?? '';
 
         if ($presentiel_id)
         {
@@ -246,6 +245,8 @@ class PresentielController extends Controller
             {
                 $data['company_id'] = $this->company->id;
             }
+            $do_not_send_notification_to_trainees = $data['do_not_send_notification_to_trainees'] ?? 0;
+            $do_not_send_notification_to_trainer = $data['do_not_send_notification_to_trainer'] ?? 0;
             unset($data['do_not_send_notification_to_trainees']);
             unset($data['do_not_send_notification_to_trainer']);
             $trainees = $data['trainees'] ?? [];
@@ -274,18 +275,6 @@ class PresentielController extends Controller
                 $data['show_to_calendar'] = !$dont_show_to_calendar;
                 $data['duration'] = $training->duration_th + $training->duration_pr;
 
-                $do_not_send_notification_to_trainees = $data['do_not_send_notification_to_trainees'] ?? 0;
-                if ($do_not_send_notification_to_trainees)
-                {
-
-                }
-
-                $do_not_send_notification_to_trainer = $data['do_not_send_notification_to_trainer'] ?? 0;
-                if ($do_not_send_notification_to_trainer)
-                {
-
-                }
-
                 $presentiel = Presentiel::create($data);
                 if ($presentiel)
                 {
@@ -305,23 +294,31 @@ class PresentielController extends Controller
                     {
 
                     }
+
+                    if (!$do_not_send_notification_to_trainees)
+                    {
+                        $trainer = $presentiel->trainer;
+                        $training_location_name = $presentiel->training_location->name ?? '';
+                        foreach ($trainees as $trainee)
+                        {
+                            $data = [
+                                'training_name' => $training->name,
+                                'trainer_name' => $trainer->fname . ' ' . $trainer->lname,
+                                'start_date' => $presentiel->start_date,
+                                'end_date' => $presentiel->end_date,
+                                'time_start' => $presentiel->time_start,
+                                'time_stop' => $presentiel->time_stop,
+                                'training_location_name' => $training_location_name,
+                            ];
+                            TrainingEmailPresentielJob::dispatch($trainee, $data);
+                        }
+                    }
+
+                    if (!$do_not_send_notification_to_trainer)
+                    {
+
+                    }
                 }
-
-                foreach ($trainees as $trainee)
-                {
-
-                    $data = [
-                        'training_name' => $training->name,
-                        'trainer_name' => $trainer->fname . ' ' . $trainer->lname,
-                        'start_date' => $presentiel->start_date,
-                        'end_date' => $presentiel->end_date,
-                        'time_start' => $presentiel->time_start,
-                        'time_stop' => $presentiel->time_stop,
-                        'location' => $location,
-                    ];
-                    TrainingEmailPresentielJob::dispatch($trainee, $data);
-                }
-
             }
 
             return redirect()->route('presentiel.list', $locale)->with('success', __('message.successfully_registered'));
@@ -335,6 +332,7 @@ class PresentielController extends Controller
     {
         $trainee_id = $request->input('trainee_id');
         $presentiel_id = $request->input('presentiel_id');
+        $skip_notification = $request->input('skip_notification');
         $presentiel = Presentiel::find($presentiel_id);
 
         if ($presentiel)
@@ -368,6 +366,26 @@ class PresentielController extends Controller
                 foreach ($assigned_trainings as $assigned_training)
                 {
                     $this->create_activity($activity_presentiel, $assigned_training);
+                }
+            }
+
+            if (!$skip_notification)
+            {
+                $training = $presentiel->training;
+                $trainer = $presentiel->trainer;
+                $training_location_name = $presentiel->training_location->name ?? '';
+                foreach ($trainee_id as $trainee)
+                {
+                    $data = [
+                        'training_name' => $training->name,
+                        'trainer_name' => $trainer->fname . ' ' . $trainer->lname,
+                        'start_date' => $presentiel->start_date,
+                        'end_date' => $presentiel->end_date,
+                        'time_start' => $presentiel->time_start,
+                        'time_stop' => $presentiel->time_stop,
+                        'training_location_name' => $training_location_name,
+                    ];
+                    TrainingEmailPresentielJob::dispatch($trainee, $data);
                 }
             }
         }
@@ -462,7 +480,7 @@ class PresentielController extends Controller
             $user_training->lname = User::find($trainee_id)->lname;
             $user_training->category_id = $presentiel->training->category_id;
             $user_training->training_id = $presentiel->id;
-            $user_training->user_id = $trainee_id;           
+            $user_training->user_id = $trainee_id;
             $user_training->attestation = 0;
             $user_training->certification = 0;
             $user_training->company_id = $presentiel->company_id;
@@ -662,6 +680,7 @@ class PresentielController extends Controller
     {
         $id = $request->id;
         $presentiel_id = $request->presentiel_id;
+        $cancel = $request->cancel ?? 0;
         $presentiel = Presentiel::find($presentiel_id);
 
         if ($presentiel)
@@ -687,7 +706,7 @@ class PresentielController extends Controller
                     $user = $assigned_training->user;
                     $email = $user->email ? $user->email : $user->email2;
                     $mailBuilder = null;
-                    if($email)
+                    if($email && $cancel)
                     {
                         $training = $assigned_training->training;
                         $data = ['training_name' => $training->name];
@@ -699,22 +718,37 @@ class PresentielController extends Controller
                     Activity::where('assigned_training_id', $assigned_training->id)->delete();
                     $assigned_training->user_form->delete();
                     UserTrainingController::destroy_related($assigned_training->user_training, $assigned_training);
-                    
-                    return redirect()->route('presentiel.view', [$locale, $presentiel_id])->with('success', __('message.successfully_deleted'));
                 }
             }
 
-            /*
-            $trainees = $this->unserialize($presentiel->trainees);
-            if (in_array($id, $trainees))
+            if ($id)
             {
-                $key = array_search($id, $trainees);
-                unset($trainees[$key]);
-                $presentiel->trainees = serialize($trainees);
-                $presentiel->save();
                 return redirect()->route('presentiel.view', [$locale, $presentiel_id])->with('success', __('message.successfully_deleted'));
             }
-            */
+            else 
+            {
+                foreach ($presentiel->activities_presentiel as $activity_presentiel)
+                {
+                    foreach ($activity_presentiel->activities as $activity)
+                    {
+                        $activity->delete();
+                    }
+                    $activity_presentiel->delete();
+                }
+                foreach ($presentiel->assigned_training as $assigned_training)
+                {
+                    $user_training = $assigned_training->user_training;
+                    $user_training->delete();
+                    $assigned_training->delete();
+                }
+                foreach ($presentiel->training_costs as $training_cost)
+                {
+                    $training_cost->delete();
+                }
+                $presentiel->delete();
+
+                return redirect()->route('presentiel.list', [$locale])->with('success', __('message.successfully_deleted'));
+            }
         }
         return redirect()->route('presentiel.view', [$locale, $presentiel_id])->with('error', __('message.error_deleting'));
     }

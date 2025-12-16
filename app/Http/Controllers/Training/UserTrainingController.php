@@ -771,7 +771,14 @@ class UserTrainingController extends Controller
 
             $documents = [];
 
+            $presentiel_documents = [];
+            foreach ($user_training->assigned_trainings as $assigned_training)
+            {
+                $presentiel_document = $this->unserialize($assigned_training->presentiel->documents ?? '');
+                $presentiel_documents = array_merge($presentiel_documents, $presentiel_document);
+            }
             $training_documents = $this->unserialize($user_training->training->documents);
+            $training_documents = array_merge($training_documents, $presentiel_documents);
             $data['training_documents'] = $training_documents;
             $documents = array_merge($documents, $training_documents);
 

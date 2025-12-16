@@ -185,15 +185,21 @@ class AppController extends Controller
             $score = $completed_info['score'];
             $duration = $completed_info['duration'];
 
+            $assigned_training_result = false;
+            foreach ($assigned_trainings as $assigned_training)
+            {
+                $assigned_training_result = $assigned_training->training->result;
+            }
+
             if ($score >= 80)
             {
-                if ($user_training->training->result == 1)
+                if ($user_training->training->result == 1 || $assigned_training_result == 1)
                 {
                     $user_training->attestation = $user_training->attestation + 1;
                     $user_training->attest_assigner = $user_id;
                     $user_training->attest_date = $date;
                 }
-                if ($user_training->training->result == 2)
+                if ($user_training->training->result == 2 || $assigned_training_result == 2)
                 {
                     $user_training->certification = $user_training->certification + 1;
                     $user_training->cert_assigner = $user_id;
@@ -224,11 +230,11 @@ class AppController extends Controller
             $user_training->progress = 100;
             $user_training->save();
 
-            if ($user_training->training->result == 1)
+            if ($user_training->training->result == 1 || $assigned_training_result == 1)
             {
                 LogService::logUserTrainingAttestation($user_training, $user_id);
             }
-            if ($user_training->training->result == 2)
+            if ($user_training->training->result == 2 || $assigned_training_result == 2)
             {
                 LogService::logUserTrainingCertification($user_training, $user_id);
             }
@@ -247,11 +253,11 @@ class AppController extends Controller
             {
                 if ($user_training)
                 {
-                    if ($user_training->training->result == 1)
+                    if ($user_training->training->result == 1 || $assigned_training->training->result == 1)
                     {
                         $assigned_training->attest_date = $date;
                     }
-                    if ($user_training->training->result == 2)
+                    if ($user_training->training->result == 2 || $assigned_training->training->result == 2)
                     {
                         $assigned_training->cert_date = $date;
                     }
@@ -282,9 +288,12 @@ class AppController extends Controller
 
                 foreach ($assigned_training->activities as $activity)
                 {
+                    if ($activity->completed != 1)
+                    {
+                        $activity->duration = $duration;
+                    }
                     $activity->completed = 1;
                     $activity->status = 'Completed';
-                    $activity->duration = $duration;
                     $activity->save();
                 }
             }
@@ -304,6 +313,17 @@ class AppController extends Controller
         if ($user_training)
         {
             $refresh = $user_training->training->refresh;
+            if (!$refresh)
+            {
+                if (count($assigned_trainings))
+                {
+                    $assigned_training = $assigned_trainings[0];
+                    if ($assigned_training)
+                    {
+                        $refresh = $assigned_training->training->refresh;
+                    }
+                }
+            }
         }
         else
         {
