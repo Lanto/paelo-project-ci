@@ -19,7 +19,7 @@
                         </div>
                     </div>
                     @php
-                    $action = route('presentiel.destroy-trainee', [$locale, $presentiel->id]);
+                    $action = route('presentiel.destroy-trainee', [$locale, $presentiel->id, 'cancel' => 1]);
                     $id = "";
                     $name = "";
                     $message_question_cancel = __('message.confirm_cancel_session_presentiel');

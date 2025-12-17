@@ -335,7 +335,7 @@
                     <td>0</td>
                     @if (!$is_modal)
                     @php
-                    $action = route('presentiel.destroy-trainee', [$locale, $presentiel->id]);
+                    $action = route('presentiel.destroy-trainee', [$locale, $presentiel->id, 'cancel' => 1]);
                     $id = $assign_training->id;
                     $name = $assign_training->user->lname . ' ' . $assign_training->user->fname;
                     $message_question = __('message.confirmation_delete_item');
