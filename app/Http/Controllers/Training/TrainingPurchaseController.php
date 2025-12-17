@@ -57,13 +57,10 @@ class TrainingPurchaseController extends Controller
 
         $stripe_customer_id = false;
         $stripe_type = false;
-        if ($this->user->company->stripe_customer_id)
-        {
+        if ($this->user->company->stripe_customer_id) {
             $stripe_customer_id = $this->user->company->stripe_customer_id;
             $stripe_type = 'company';
-        }
-        else if ($this->user->stripe_customer_id)
-        {
+        } else if ($this->user->stripe_customer_id) {
             $stripe_customer_id = $this->user->stripe_customer_id;
             $stripe_type = 'user';
         }
@@ -94,8 +91,7 @@ class TrainingPurchaseController extends Controller
         $data = $this->data;
 
         $qb_training_credit_usages = TrainingCreditUsage::select('*');
-        if (!$this->company->is_admin_paid_training)
-        {
+        if (!$this->company->is_admin_paid_training) {
             $qb_training_credit_usages->where('company_id', $this->company->id);
         }
         $qb_training_credit_usages = $qb_training_credit_usages->orderBy('date', 'desc')->orderBy('id', 'desc');
@@ -103,12 +99,12 @@ class TrainingPurchaseController extends Controller
 
         $company_ids = Company::where('is_admin_paid_training', 1)->pluck('id');
         $trainings = Training::select('id', 'name', 'prefix', 'cost')
-                            ->whereIn('company_id', $company_ids)
-                            ->where('active', 1)
-                            ->where('paid', 1)
-                            ->orderBy('name')
-                            ->orderBy('prefix')
-                            ->get();
+            ->whereIn('company_id', $company_ids)
+            ->where('active', 1)
+            ->where('paid', 1)
+            ->orderBy('name')
+            ->orderBy('prefix')
+            ->get();
         $data['training_credit_usages'] = $training_credit_usages;
         $data['trainings'] = $trainings;
 
@@ -122,16 +118,13 @@ class TrainingPurchaseController extends Controller
     {
         $id = $request->input('id');
         $training_credit_usage = TrainingCreditUsage::find($id);
-        if ($training_credit_usage)
-        {
+        if ($training_credit_usage) {
             $this->check_company($training_credit_usage);
 
             $training_credit_usage->delete();
 
             return redirect()->back()->with('success', __('message.successfully_deleted'));
-        }
-        else 
-        {
+        } else {
             $this->not_found();
         }
     }
@@ -144,8 +137,7 @@ class TrainingPurchaseController extends Controller
         $data = $this->data;
 
         $qb_training_credit_purchases = TrainingCreditPurchase::select('*');
-        if (!$this->company->is_admin_paid_training)
-        {
+        if (!$this->company->is_admin_paid_training) {
             $qb_training_credit_purchases->where('company_id', $this->company->id);
         }
         $qb_training_credit_purchases = $qb_training_credit_purchases->orderBy('date', 'desc')->orderBy('id', 'desc');
@@ -169,8 +161,7 @@ class TrainingPurchaseController extends Controller
         $name = $request->input('name');
         $amount = $request->input('amount');
         $message = $request->input('message');
-        if ($email_from && $email_to && $name && $amount && $message)
-        {
+        if ($email_from && $email_to && $name && $amount && $message) {
             $email_to = explode(',', $email_to);
             $data = [
                 'company_name' => $this->company->name,
@@ -182,9 +173,7 @@ class TrainingPurchaseController extends Controller
             ];
             dispatch(new TrainingPurchaseQuoteEmail($data));
             return redirect()->back()->with('success', __('app.request_quote_for_adding_credits_send'));
-        }
-        else 
-        {
+        } else {
             return redirect()->back()->with('error', __('app.error_sending_quote_request'));
         }
     }
@@ -192,6 +181,7 @@ class TrainingPurchaseController extends Controller
     /**
      * store_credit_purchase
      */
+
     public function store_credit_purchase(Request $request)
     {
         $amount_credit = $request->input('amount_credit') ?? 0;
@@ -200,30 +190,52 @@ class TrainingPurchaseController extends Controller
         $description = __('app.buy_credits') . " ($amount_credit)";
         $email = $this->user->email ?? $this->user->email2;
 
+        // On initialise la clé Stripe
         Stripe::setApiKey(env('STRIPE_SECRET'));
-        
-        try 
-        {
-            if (!$this->data['stripe_customer_id'])
-            {
+
+        try {
+            // 1. Récupération de l'ID actuel (depuis le constructeur ou la BDD)
+            $stripe_customer_id = $this->data['stripe_customer_id'];
+            $customer = null;
+
+            // 2. VÉRIFICATION : Si on a un ID, on vérifie s'il existe vraiment chez Stripe
+            if ($stripe_customer_id && !is_numeric($stripe_customer_id)) {
+                try {
+                    $customer = Customer::retrieve($stripe_customer_id);
+                } catch (\Stripe\Exception\InvalidRequestException $e) {
+                    // Si Stripe ne trouve pas l'ID (No such customer), on repart à zéro
+                    $stripe_customer_id = null;
+                }
+            } else {
+                $stripe_customer_id = null;
+            }
+
+            // 3. CRÉATION : Si pas d'ID ou ID invalide, on crée le client chez Stripe
+            if (!$stripe_customer_id) {
                 $customer = Customer::create([
                     'email' => $email,
                     'name' => $this->user->fname . ' ' . $this->user->lname,
-                    'metadata' => ['user_id' => $this->user->id ?? null]
+                    'metadata' => [
+                        'user_id' => $this->user->id,
+                        'company_id' => $this->company->id
+                    ]
                 ]);
                 $stripe_customer_id = $customer->id;
 
+                // 4. MISE À JOUR : On met à jour les DEUX tables (users et companies)
+                // Mise à jour User
                 $user = User::find($this->user->id);
                 $user->stripe_customer_id = $stripe_customer_id;
                 $user->save();
-            }
-            else 
-            {
-                $stripe_customer_id = $this->data['stripe_customer_id'];
+
+                // Mise à jour Company
+                $company = Company::find($this->company->id);
+                $company->stripe_customer_id = $stripe_customer_id;
+                $company->save();
             }
 
-            if ($amount_dollar && $stripe_customer_id)
-            {
+            // 5. CRÉATION DE LA FACTURE (Une fois qu'on est SÛR que l'ID est bon)
+            if ($amount_dollar && $stripe_customer_id) {
                 $invoice = Invoice::create([
                     'customer' => $stripe_customer_id,
                     'auto_advance' => true,
@@ -242,54 +254,36 @@ class TrainingPurchaseController extends Controller
 
                 $final_invoice = $invoice->finalizeInvoice();
 
-                if ($email)
-                {
+                if ($email) {
                     $invoice->sendInvoice();
                 }
 
-                $company_id = $this->company->id;
-                $user_id = $this->user->id;
-                $amount = $amount_dollar;
-                $credit = $amount_credit;
-                $date = date("Y-m-d");
-                $invoice_id = $final_invoice->id;
-                $invoice_number = $final_invoice->number;
-                $paid = $final_invoice->status == 'paid' ? 1 : 0;
-                $invoice_url = $final_invoice->invoice_url ?? $final_invoice->invoice_pdf;
-                $payment_url = $final_invoice->hosted_invoice_url;
-
+                // Enregistrement de l'achat dans votre table locale
                 $training_credit_purchase = new TrainingCreditPurchase();
-                $training_credit_purchase->company_id = $company_id;
-                $training_credit_purchase->user_id = $user_id;
-                $training_credit_purchase->amount = $amount;
-                $training_credit_purchase->credit = $credit;
-                $training_credit_purchase->date = $date;
-                $training_credit_purchase->invoice_id = $invoice_id;
-                $training_credit_purchase->invoice_number = $invoice_number;
-                $training_credit_purchase->paid = $paid;
-                $training_credit_purchase->invoice_url = $invoice_url;
-                $training_credit_purchase->payment_url = $payment_url;
+                $training_credit_purchase->company_id = $this->company->id;
+                $training_credit_purchase->user_id = $this->user->id;
+                $training_credit_purchase->amount = $amount_dollar;
+                $training_credit_purchase->credit = $amount_credit;
+                $training_credit_purchase->date = date("Y-m-d");
+                $training_credit_purchase->invoice_id = $final_invoice->id;
+                $training_credit_purchase->invoice_number = $final_invoice->number;
+                $training_credit_purchase->paid = $final_invoice->status == 'paid' ? 1 : 0;
+                $training_credit_purchase->invoice_url = $final_invoice->invoice_url ?? $final_invoice->invoice_pdf;
+                $training_credit_purchase->payment_url = $final_invoice->hosted_invoice_url;
                 $training_credit_purchase->save();
 
                 return redirect()->back()->with('success', __('message.successfully_registered'));
             }
-        }
-        catch (ApiConnectionException $e) 
-        {
-            // \Log::error('Stripe connection error: '.$e->getMessage());
+        } catch (ApiConnectionException $e) {
             return redirect()->back()->with('error', __('app.api_connection_exception'));
-        } 
-        catch (ApiErrorException $e) 
-        {
-            // \Log::error('Stripe API error: '.$e->getMessage());
+        } catch (ApiErrorException $e) {
+            // Optionnel : décommentez pour débugger en cas de nouvelle erreur
+            // \Log::error('Stripe Error: ' . $e->getMessage());
             return redirect()->back()->with('error', __('app.api_error_exception'));
-        } 
-        catch (\Exception $e) 
-        {
-            // \Log::error('Unexpected error: '.$e->getMessage());
+        } catch (\Exception $e) {
             return redirect()->back()->with('error', __('app.other_exception'));
         }
-        
+
         return redirect()->back()->with('error', __('app.error_registered'));
     }
 
@@ -303,12 +297,11 @@ class TrainingPurchaseController extends Controller
         $company_id = $request->input('company_id') ?? $this->company->id;
         $amount_dollar = $this->data['rate'] ? $amount_credit * $this->data['rate'] : 0;
         $file_path = null;
-        if ($request->hasFile('invoice_file')) 
-        {
+        if ($request->hasFile('invoice_file')) {
             $file_paths = $this->store_files($request->file('invoice_file'), 'documents');
             $file_path = reset($file_paths);
         }
-        
+
         $user_id = $this->user->id;
         $amount = $amount_dollar;
         $credit = $amount_credit;
@@ -342,10 +335,8 @@ class TrainingPurchaseController extends Controller
     {
         $id = $request->input('id');
         $training_credit_purchase = TrainingCreditPurchase::find($id);
-        if ($training_credit_purchase)
-        {
-            if (!$this->company->is_admin_paid_training)
-            {
+        if ($training_credit_purchase) {
+            if (!$this->company->is_admin_paid_training) {
                 $this->check_company($training_credit_purchase);
             }
 
@@ -353,9 +344,7 @@ class TrainingPurchaseController extends Controller
             $training_credit_purchase->save();
 
             return redirect()->back()->with('success', __('message.successfully_registered'));
-        }
-        else 
-        {
+        } else {
             $this->not_found();
         }
     }
@@ -367,22 +356,17 @@ class TrainingPurchaseController extends Controller
     {
         $id = $request->input('id');
         $training_credit_purchase = TrainingCreditPurchase::find($id);
-        if ($training_credit_purchase)
-        {
-            if (!$this->company->is_admin_paid_training)
-            {
+        if ($training_credit_purchase) {
+            if (!$this->company->is_admin_paid_training) {
                 $this->check_company($training_credit_purchase);
             }
-            if ($training_credit_purchase->invoice_url && !$training_credit_purchase->invoice_id)
-            {
+            if ($training_credit_purchase->invoice_url && !$training_credit_purchase->invoice_id) {
                 $this->delete_paths($training_credit_purchase->invoice_url);
             }
             $training_credit_purchase->delete();
 
             return redirect()->back()->with('success', __('message.successfully_deleted'));
-        }
-        else 
-        {
+        } else {
             $this->not_found();
         }
     }
@@ -397,8 +381,7 @@ class TrainingPurchaseController extends Controller
         $training_id = $request->training_id;
         $training = Training::find($training_id);
 
-        if ($training)
-        {
+        if ($training) {
             $request_data = $request->all();
             $parameters = $request_data;
             $parameters['role_id'] = $parameters['role_id'] ?? false;
@@ -414,8 +397,7 @@ class TrainingPurchaseController extends Controller
             $parameters['subjob_id'] = $parameters['subjob_id'] ?? false;
             $parameters['work_id'] = $parameters['work_id'] ?? false;
             $data['parameters'] = $parameters;
-            foreach ($parameters as $key => $val)
-            {
+            foreach ($parameters as $key => $val) {
                 $data[$key] = $val;
             }
             $this->set_request_data($request_data);
@@ -466,7 +448,7 @@ class TrainingPurchaseController extends Controller
             $sections = Section::where('company_id', $this->company->id)->get();
             $subjobs = Subjob::where('company_id', $this->company->id)->get();
             $works = Work::where('company_id', $this->company->id)->get();
-            
+
             $data['purchase_is_valid'] = $available_credit >= $used_credit;
             $data['used_credit'] = $used_credit;
             $data['users_in_group'] = $users_in_group;
@@ -495,9 +477,7 @@ class TrainingPurchaseController extends Controller
             $data['works'] = $works;
 
             return view('training.purchase.select-trainees', $data);
-        } 
-        else 
-        {
+        } else {
             $this->not_found();
         }
     }
@@ -514,14 +494,11 @@ class TrainingPurchaseController extends Controller
         $users_in_group = $request_data['users_in_group'] ?? [];
         $start_training_purchase = $request_data['start_training_purchase'] ?? false;
 
-        if ($training_id) 
-        {
+        if ($training_id) {
             $users_in_group_existing = session()->get("users_in_group_$training_id", []);
-            if ($start_training_purchase) 
-            {
+            if ($start_training_purchase) {
                 $training = Training::find($training_id);
-                if (!$training)
-                {
+                if (!$training) {
                     $this->not_found();
                 }
 
@@ -529,8 +506,7 @@ class TrainingPurchaseController extends Controller
                 $used_credit = $training->cost * $count_user_in_group;
                 $available_credit = $this->data['available_credit'];
                 $purchase_is_valid = $available_credit >= $used_credit;
-                if (!$purchase_is_valid)
-                {
+                if (!$purchase_is_valid) {
                     return redirect()->back()->with('warning', __('message.error_registered') . '. ' . __('app.no_enough_credit'));
                 }
 
@@ -543,27 +519,20 @@ class TrainingPurchaseController extends Controller
                 $training_credit_usage->credit = $training->cost * $count_user_in_group;
                 $training_credit_usage->queue = $count_user_in_group;
                 $training_credit_usage->save();
-                
-                if ($training_credit_usage)
-                {
+
+                if ($training_credit_usage) {
                     session()->forget("users_in_group_$training_id");
                 }
                 return redirect()->route('training-purchase.index', [$locale])->with('success_stay', __('message.live_reading_training_queued_assignment'));
-            } 
-            else if ($action == 'remove') 
-            {
+            } else if ($action == 'remove') {
                 $users_in_group_existing = array_diff($users_in_group_existing, $users_in_group);
-            } 
-            else if ($action == 'add') 
-            {
+            } else if ($action == 'add') {
                 $users_in_group_existing = array_merge($users_in_group_existing, $available_users);
             }
             session()->put("users_in_group_$training_id", $users_in_group_existing);
 
             return redirect()->route('training-purchase.select-trainees', ['locale' => $locale, 'training_id' => $training_id])->with('success', __('message.successfully_registered'));
-        } 
-        else 
-        {
+        } else {
             $this->not_found();
         }
     }
@@ -579,21 +548,15 @@ class TrainingPurchaseController extends Controller
         $sig_header = $request->header('Stripe-Signature');
         $event = null;
 
-        try 
-        {
+        try {
             $event = Webhook::constructEvent($payload, $sig_header, $endpoint_secret);
-        } 
-        catch(\UnexpectedValueException $e) 
-        {
+        } catch (\UnexpectedValueException $e) {
             return response()->json(['error' => 'Invalid payload'], 400);
-        } 
-        catch(\Stripe\Exception\SignatureVerificationException $e) 
-        {
+        } catch (\Stripe\Exception\SignatureVerificationException $e) {
             return response()->json(['error' => 'Invalid signature'], 400);
         }
 
-        switch ($event->type) 
-        {
+        switch ($event->type) {
             case 'invoice.payment_succeeded':
                 $invoice = $event->data->object;
                 $training_credit_purchase = TrainingCreditPurchase::where('invoice_id', $invoice->id)->first();
