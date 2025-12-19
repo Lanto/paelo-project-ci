@@ -5,6 +5,7 @@ use App\Http\Controllers\Inspection\InspectionLevelController;
 use App\Http\Controllers\Inspection\InspectionLocationController;
 use App\Http\Controllers\Inspection\InspectionComponentController;
 use App\Http\Controllers\Inspection\InspectionDetailController;
+use App\Http\Controllers\Inspection\InspectionNonConformityController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth', 'access')->group(function () {
@@ -22,6 +23,10 @@ Route::middleware('auth', 'access')->group(function () {
             
             // Route simplifiée pour mettre à jour le statut conforme (accepte POST avec _method=PUT)
             Route::match(['PUT', 'POST'], '/detail/{id}/update-conform-status', [InspectionDetailController::class, 'updateConformStatusSimple'])->name('inspection-details.update-conform-status-simple');
+            
+            // Routes pour les non-conformités
+            Route::get('/detail/{detailId}/non-conformity/form', [InspectionNonConformityController::class, 'showForm'])->name('inspection-non-conformity.form');
+            Route::post('/detail/{detailId}/non-conformity/store', [InspectionNonConformityController::class, 'store'])->name('inspection-non-conformity.store');
 
             // Routes pour les levels
             Route::prefix('/{inspection}/levels')->group(function () {

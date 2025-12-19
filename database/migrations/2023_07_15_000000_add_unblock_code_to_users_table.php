@@ -12,8 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('unblock_code')->nullable()->after('security_answer');
-            $table->timestamp('unblock_code_time')->nullable()->after('unblock_code');
+            if (!Schema::hasColumn('users', 'unblock_code')) {
+                $table->string('unblock_code')->nullable()->after('security_answer');
+            }
+            if (!Schema::hasColumn('users', 'unblock_code_time')) {
+                $table->timestamp('unblock_code_time')->nullable()->after('unblock_code');
+            }
         });
     }
 
@@ -23,8 +27,12 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn('unblock_code');
-            $table->dropColumn('unblock_code_time');
+            if (Schema::hasColumn('users', 'unblock_code')) {
+                $table->dropColumn('unblock_code');
+            }
+            if (Schema::hasColumn('users', 'unblock_code_time')) {
+                $table->dropColumn('unblock_code_time');
+            }
         });
     }
 }; 
