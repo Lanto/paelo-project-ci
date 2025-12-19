@@ -108,6 +108,27 @@
 
                     <div class="row mb-4">
                         <div class="col-md-12">
+                            <div class="form-floating mb-3">
+                                <select class="form-select select2 @error('theme_ids') is-invalid @enderror" id="theme_ids" name="theme_ids[]" multiple="multiple" aria-label="{{ __('meeting_reports.themes') }}">
+                                    @foreach ($themes as $theme)
+                                    <option value="{{ $theme->id }}" {{ in_array($theme->id, old('theme_ids', [])) ? 'selected' : '' }}>
+                                        {{ $theme->theme }}
+                                    </option>
+                                    @endforeach
+                                </select>
+                                <label for="theme_ids">{{ __('meeting_reports.themes') }}</label>
+                                @error('theme_ids')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                                @error('theme_ids.*')
+                                    <div class="invalid-feedback d-block">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-12">
                             <div class="mb-3">
                                 <label for="attachment" class="form-label">{{ __('meeting_reports.attachment') }}</label>
                                 <input type="file" class="form-control @error('attachment') is-invalid @enderror" id="attachment" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png">
@@ -155,6 +176,7 @@
                                 <th>{{ __('meeting_reports.meeting_activity') }}</th>
                                 <th>{{ __('meeting_reports.meeting_date') }}</th>
                                 <th>{{ __('meeting_reports.duration_minutes') }}</th>
+                                <th>{{ __('meeting_reports.themes') }}</th>
                                 <th>{{ __('meeting_reports.animator') }}</th>
                                 <th>{{ __('meeting_reports.participants') }}</th>
                                 <th>{{ __('meeting_reports.attachment') }}</th>
@@ -187,7 +209,13 @@
                                     <input type="text" class="form-control form-control-sm filter-column" placeholder="{{ __('app.search') }}..." data-column="4">
                                 </th>
                                 <th>
+                                    <input type="text" class="form-control form-control-sm filter-column" placeholder="{{ __('app.search') }}..." data-column="4">
+                                </th>
+                                <th>
                                     <input type="text" class="form-control form-control-sm filter-column" placeholder="{{ __('app.search') }}..." data-column="5">
+                                </th>
+                                <th>
+                                    <input type="text" class="form-control form-control-sm filter-column" placeholder="{{ __('app.search') }}..." data-column="6">
                                 </th>
                                 <th></th>
                                 <th></th>
@@ -200,6 +228,15 @@
                                     <td>{{ $report->activity->meeting_activity_name ?? '—' }}</td>
                                     <td>{{ \Carbon\Carbon::parse($report->meeting_date)->format('d/m/Y') }}</td>
                                     <td>{{ $report->duration_minutes }} {{ __('app.minutes') }}</td>
+                                    <td>
+                                        @if($report->themes->isNotEmpty())
+                                            @foreach($report->themes as $theme)
+                                                <span class="badge bg-success me-1">{{ $theme->theme }}</span>
+                                            @endforeach
+                                        @else
+                                            <span class="text-muted">—</span>
+                                        @endif
+                                    </td>
                                     <td>
                                         @if($report->creator)
                                             {{ $report->creator->lname }} {{ $report->creator->fname }}
@@ -251,6 +288,20 @@
 </div>
 
 <script>
+$(document).ready(function() {
+    // Initialize Select2 for themes
+    $('#theme_ids').select2({
+        placeholder: "{{ __('meeting_reports.select_themes') }}",
+        allowClear: true,
+        width: '100%',
+        language: {
+            noResults: function() {
+                return "{{ __('meeting_reports.no_themes_found') }}";
+            }
+        }
+    });
+});
+
 document.addEventListener('DOMContentLoaded', function() {
     const table = document.getElementById('meeting-reports-table');
     if (!table) return;
