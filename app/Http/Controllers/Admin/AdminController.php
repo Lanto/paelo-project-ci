@@ -11,8 +11,10 @@ use App\Models\Training;
 use App\Models\UserForm;
 use App\Models\UserReport;
 use App\Models\UserTraining;
+use Carbon\Carbon;
 use DateTime;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
@@ -35,12 +37,21 @@ class AdminController extends Controller
             ->select('logo', 'logo2') // logo pour dark-mode, logo2 pour light-mode
             ->first(); // Utilisez first() au lieu de get() car vous attendez un seul rÃ©sultat
 
+        $end_year = Carbon::now()->year;
+        $start_year = $end_year - 1;
 
-        $user_trainings = UserTraining::where('user_id', $this->user->id)->where('company_id', $this->company->id)->where('active', 1)->get();
+        $user_trainings = UserTraining::where('user_id', $this->user->id)
+                                    ->where('company_id', $this->company->id)
+                                    ->where('active', 1)
+                                    ->whereBetween(DB::raw('YEAR(created_at)'), [$start_year, $end_year])
+                                    ->get();
         $user_trainings_graph = $user_trainings;
         if (in_array($this->user->role_user->role_id, [1]))
         {
-            $user_trainings_graph = UserTraining::where('company_id', $this->company->id)->where('active', 1)->get();
+            $user_trainings_graph = UserTraining::where('company_id', $this->company->id)
+                                        ->where('active', 1)
+                                        ->whereBetween(DB::raw('YEAR(created_at)'), [$start_year, $end_year])
+                                        ->get();
         }
         
         $training_stats_graph = AdminController::training_stats_graph($user_trainings_graph);

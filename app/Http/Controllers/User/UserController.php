@@ -2364,7 +2364,7 @@ class UserController extends Controller
         $user->password_plain = $validatedData['new_password'];
         $user->security_question_id = $validatedData['security_question'];
         $user->security_answer = $validatedData['security_answer'];
-        if ($user->status != User::STATUS_ACTIVE)
+        if ($user->status != User::STATUS_ACTIVE && in_array($user->status, [User::STATUS_LOCKED, User::STATUS_INACTIVE]))
         {
             $email = $user->email ?: $user->email2;
             $email2 = $user->email2 ?: $user->email;
