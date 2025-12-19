@@ -101,14 +101,18 @@ class MeetingReportController extends Controller
                 ->with('error', __('meeting_reports.session_expired'));
         }
 
-        // Récupérer les utilisateurs sélectionnés depuis la session
+        // Récupérer les utilisateurs sélectionnés depuis la session (uniquement les superviseurs)
         $users_in_group_id = session()->get("users_in_group_meeting_report", []);
-        $users_in_group = User::select('id', 'lname', 'fname', 'ref', 'nas', 'uid')
-            ->whereIn('id', $users_in_group_id)
+        $users_in_group = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid')
+            ->join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users_roles.role_id', 2) // role_id 2 = Supervisor
+            ->whereIn('users.id', $users_in_group_id)
             ->get();
 
-        // Utilisateurs disponibles
-        $qb_available_users = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid');
+        // Utilisateurs disponibles - uniquement les superviseurs (role_id = 2)
+        $qb_available_users = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid')
+            ->join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users_roles.role_id', 2); // role_id 2 = Supervisor
         $qb_available_users = $qb_available_users->where('users.company_id', $this->company->id);
         $qb_available_users = $qb_available_users->where('users.status', '>=', 1);
         $qb_available_users = $qb_available_users->whereNotIn('users.id', $users_in_group_id);
