@@ -17,11 +17,14 @@ $app = Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) 
     {
-        // 1. On place SecureHeaders au TOUT DÉBUT de l'application (Global)
-        // Cela garantit que même si Laravel plante, les en-têtes sont là.
+        // 1. On place SecureHeaders au TOUT DÉBUT
         $middleware->prepend(SecureHeaders::class);
 
-        // 2. Vos alias existants
+        // 2. FORCE LA SÉCURITÉ DES COOKIES (HttpOnly sur XSRF-TOKEN)
+        // Cette méthode applique les réglages de config/session.php à tous les cookies
+        $middleware->statefulApi();
+
+        // 3. Vos alias existants
         $middleware->alias([
             'user' => UserMiddleware::class,
             'admin' => AdminMiddleware::class,
