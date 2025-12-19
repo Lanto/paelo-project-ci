@@ -28,6 +28,10 @@
                                 <i class="ti ti-list fs-4"></i>
                                 {{ __('meeting_activities.title') }}
                             </a>
+                            <a href="{{ route('meeting-themes.index', $locale) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-list fs-4"></i>
+                                {{ __('meeting_themes.title') }}
+                            </a>
                         </div>
                     </div>
                 </div>
