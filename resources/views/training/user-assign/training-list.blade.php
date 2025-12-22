@@ -63,7 +63,7 @@
                     // Définir la couleur de fond en fonction du statut
                     $tr_color = '';
                     $class_training = '';
-                    if ($user_training->attestation == 1 || $user_training->certification == 1) {
+                    if ($user_training->attestation >= 1 || $user_training->certification >= 1) {
                         $tr_color = '--bs-table-bg:rgb(14, 199, 29);  color: var(--bs-table-color, #f8f9fa); '; // Vert très doux pour complété
                     } elseif ($user_training->refresh_date && strtotime($user_training->refresh_date) < strtotime('today')) {
                         $tr_color = '--bs-table-bg:rgb(255, 198, 12);  color: var(--bs-table-color, #f8f9fa); '; // Jaune très doux pour expiré
@@ -183,7 +183,7 @@
                             {{ $user_training->certification ? $user_training->cert_date : '' }}
                         </td>
                         <td class="text-center">
-                            @if (!($user_training->attestation == 1 || $user_training->certification == 1) && $user_training->score() == 100)
+                            @if (!($user_training->attestation >= 1 || $user_training->certification >= 1) && $user_training->score() == 100)
                                 {{ 0 }}
                             @else
                                 {{ $user_training->score() }}

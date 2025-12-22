@@ -55,11 +55,8 @@ class SecureHeaders
             "font-src 'self' data: https://fonts.gstatic.com https://fonts.bunny.net https://cdnjs.cloudflare.com",
 
             // CONNEXIONS : Crucial pour AJAX (jQuery), Stripe, Analytics et Vite
-            "connect-src 'self' " .
-                "https://www.google-analytics.com " .
-                "https://stats.g.doubleclick.net " .
-                "https://api.stripe.com " .
-                (app()->isLocal() ? "ws://localhost:* http://localhost:*" : ""),
+            'script-src' => "'self' 'unsafe-inline' 'unsafe-eval' https://code.jquery.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.datatables.net https://www.googletagmanager.com https://js.stripe.com",
+            'connect-src' => "'self' https://www.google-analytics.com https://stats.g.doubleclick.net https://api.stripe.com",
 
             // IFRAMES : Votre aperçu Office + Stripe
             "frame-src 'self' https://view.officeapps.live.com https://js.stripe.com",

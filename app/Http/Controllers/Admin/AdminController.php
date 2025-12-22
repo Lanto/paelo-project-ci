@@ -46,6 +46,7 @@ class AdminController extends Controller
                                     ->whereBetween(DB::raw('YEAR(created_at)'), [$start_year, $end_year])
                                     ->get();
         $user_trainings_graph = $user_trainings;
+        /*
         if (in_array($this->user->role_user->role_id, [1]))
         {
             $user_trainings_graph = UserTraining::where('company_id', $this->company->id)
@@ -53,6 +54,7 @@ class AdminController extends Controller
                                         ->whereBetween(DB::raw('YEAR(created_at)'), [$start_year, $end_year])
                                         ->get();
         }
+        */
         
         $training_stats_graph = AdminController::training_stats_graph($user_trainings_graph);
 

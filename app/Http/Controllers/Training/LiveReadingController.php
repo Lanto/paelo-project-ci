@@ -405,6 +405,12 @@ class LiveReadingController extends Controller
                         }
                     }
 
+                    foreach ($user_training->user_training_modules as $user_training_module) {
+                        $user_training_module->completion_date = date('Y-m-d');
+                        $user_training_module->score = 100;
+                        $user_training_module->save();
+                    }
+
                     foreach ($user_training->track_records as $track_record) {
                         $track_record = AppController::save_track_record($track_record);
                     }
