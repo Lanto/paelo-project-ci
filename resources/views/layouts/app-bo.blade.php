@@ -49,15 +49,11 @@
     <link rel="stylesheet" href="{{ url ('assets/libs/@claviska/jquery-minicolors/jquery.minicolors.css') }}">
 
     <!-- Jquery -->
-    <script src="https://code.jquery.com/jquery-3.7.1.js" 
-        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4="
-        crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.js"></script>
    
 
     <!-- signature_pad -->
-    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js" 
-        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4="
-        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
 
     <!-- Title -->
     <title>{{ config('app.name', 'Paelo') }} - @yield('title')</title>
@@ -108,9 +104,7 @@
     @include('layouts.modal')
 
     <!-- Import Js pdf-->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfobject/2.2.7/pdfobject.min.js" 
-        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4="
-        crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfobject/2.2.7/pdfobject.min.js"></script>
 
     <!-- Import Js Files -->
      
@@ -123,9 +117,7 @@
     <script src="{{ url('assets/js/theme/sidebarmenu.js') }}"></script>
 
     <!-- Solar icons -->
-    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@1.0.8/dist/iconify-icon.min.js" 
-        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4="
-        crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/iconify-icon@1.0.8/dist/iconify-icon.min.js"></script>
     <script src="{{ url('assets/libs/apexcharts/dist/apexcharts.min.js') }}"></script>
     <!-- <script src="{{ url('assets/js/dashboards/dashboard.js') }}"></script> -->
 
@@ -162,9 +154,7 @@
     <!-- <script src="{{ url('assets/js/apps/calendar-init.js') }}"></script> -->
 
     <!-- jQuery UI -->
-    <script src="https://code.jquery.com/ui/1.13.3/jquery-ui.js" 
-        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4="
-        crossorigin="anonymous"></script>
+    <script src="https://code.jquery.com/ui/1.13.3/jquery-ui.js"></script>
 
     <!-- Color picker -->
     <script src="{{ url('assets/libs/jquery-asColor/dist/jquery-asColor.min.js') }}"></script>
@@ -199,9 +189,7 @@
             });
         });
     </script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/5.0.0/intro.min.js" 
-        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4="
-        crossorigin="anonymous"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/intro.js/5.0.0/intro.min.js"></script>
     <script>
         // Fonction pour démarrer le tutoriel
         function startIntro() {
@@ -282,9 +270,7 @@ $datatableTranslations = [
 </script>
     <script src="{{ url('assets/libs/datatables.net/js/jquery.dataTables.min.js') }}"></script>
     <script src="{{ url('assets/js/datatable/datatable-basic.init.js') }}"></script>
-    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js" 
-        integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4="
-        crossorigin="anonymous"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
 
 
 </body>
