@@ -92,4 +92,21 @@ return [
     'captcha_invalid' => 'El código de verificación es incorrecto.',
     'enter_captcha' => 'Ingrese el código de verificación',
     'click_to_refresh' => 'Haga clic en la imagen para actualizar el código',
+
+    //login migration
+    'welcome_title' => '🔄 ¡Bienvenido a la nueva versión de PAELO!',
+    'auto_redirect' => 'Ha sido redirigido automáticamente a nuestra nueva aplicación PAELO, tras la puesta en marcha oficial de la nueva plataforma. 🎉',
+    'action_required_title' => '⚠️ Acción requerida para acceder a su cuenta:',
+    'action_required_text' => 'Por favor, inicie sesión con las mismas credenciales que ya tenía.',
+    'how_to_connect_title' => '👉 Para conectarse:',
+    'step_1' => '1. Por favor, introduzca el código de su empresa. Si no tiene el código, contáctenos en support@paelo.ca',
+    'step_2' => '2. Utilice las mismas credenciales que ya usaba en la versión anterior de PAELO (nombre de usuario y contraseña).',
+    'step_3' => '3. Si ha olvidado su contraseña, haga clic en "¿Olvidó su contraseña?".',
+    'step_4' => '4. Si está completamente bloqueado en el proceso de inicio de sesión, contáctenos en support@paelo.ca',
+    'security_title' => '🔐 Importante:',
+    'security_text' => 'Este paso es obligatorio ya que, por razones de seguridad, PAELO nunca almacena las contraseñas completas de los usuarios. Por lo tanto, es técnicamente imposible transferir las contraseñas a la nueva plataforma.',
+    'reassurance_title' => '🗂️ No se preocupe:',
+    'reassurance_text' => 'Todos los demás datos (capacitaciones, progreso, grupos, etc.) han sido migrados correctamente. Debería encontrar todo su contenido e historial tal como en la antigua aplicación.',
+    'thanks' => '¡Gracias por su confianza y bienvenido a su nueva experiencia PAELO!',
+    'migration_alert' => "🔄 ¡Bienvenido a la nueva versión de PAELO!\n\nHa sido redirigido automáticamente a nuestra nueva aplicación PAELO, tras la puesta en marcha oficial de la nueva plataforma. 🎉\n\n⚠️ Acción requerida para acceder a su cuenta:\nPor favor, inicie sesión con las mismas credenciales que ya tenía anteriormente.\n\n👉 Para conectarse:\n1. Por favor, introduzca el código de su empresa. Si no tiene el código, contáctenos en support@paelo.ca\n2. Utilice las mismas credenciales que ya usaba en la versión anterior de PAELO (nombre de usuario y contraseña)\n3. Si ha olvidado su contraseña, haga clic en 'Olvidé mi contraseña'.\n4. Si está completamente bloqueado en el proceso de inicio de sesión, contáctenos en support@paelo.ca\n\n🔐 Importante:\nEste paso es obligatorio ya que, por razones de seguridad, PAELO nunca almacena las contraseñas completas de los usuarios. Por lo tanto, es técnicamente imposible transferir las contraseñas a la nueva plataforma.\n\n🗂️ No se preocupe:\nTodos los demás datos (capacitaciones, progreso, grupos, etc.) han sido migrados correctamente. Debería encontrar todo su contenido e historial tal como en la antigua aplicación.\n\n¡Gracias por su confianza y bienvenido a su nueva experiencia PAELO!",
 ];

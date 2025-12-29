@@ -92,4 +92,23 @@ return [
     'captcha_invalid' => 'The verification code is incorrect.',
     'enter_captcha' => 'Enter the verification code',
     'click_to_refresh' => 'Click on the image to refresh the code',
+
+    //login migration
+
+    'welcome_title' => '🔄 Welcome to the new version of PAELO!',
+    'auto_redirect' => 'You have been automatically redirected to our new PAELO application, following the official launch of the new platform. 🎉',
+    'action_required_title' => '⚠️ Action required to access your account:',
+    'action_required_text' => 'Please log in using the same credentials you had previously.',
+    'how_to_connect_title' => '👉 To log in:',
+    'step_1' => '1. Please enter your company code. If you do not have the code, please contact us at support@paelo.ca',
+    'step_2' => '2. Please use the same credentials you already used in the old version of PAELO (username and password).',
+    'step_3' => '3. If you have forgotten your password, please click on "Forgot Password".',
+    'step_4' => '4. If you are completely stuck in the login process, please contact us at support@paelo.ca',
+    'security_title' => '🔐 Important:',
+    'security_text' => 'This step is mandatory because, for security reasons, PAELO never stores full user passwords. It is therefore technically impossible to transfer passwords to the new platform.',
+    'reassurance_title' => '🗂️ Rest assured:',
+    'reassurance_text' => 'All other data (training, progress, groups, etc.) have been successfully migrated. You should find all your content and history just as in the previous application.',
+    'thanks' => 'Thank you for your trust and welcome to your new PAELO experience!',
+    'migration_alert' => "🔄 Welcome to the new version of PAELO!\n\nYou have been automatically redirected to our new PAELO application, following the official launch of the new platform. 🎉\n\n⚠️ Action required to access your account:\nPlease log in using the same credentials you had previously.\n\n👉 To log in:\n1. Please enter your company code. If you do not have the code, please contact us at support@paelo.ca\n2. Please use the same credentials you already used in the old version of PAELO (username and password)\n3. If you have forgotten your password, please click on 'Forgot Password'.\n4. If you are completely stuck in the login process, please contact us at support@paelo.ca\n\n🔐 Important:\nThis step is mandatory because, for security reasons, PAELO never stores full user passwords. It is therefore technically impossible to transfer passwords to the new platform.\n\n🗂️ Rest assured:\nAll other data (training, progress, groups, etc.) have been successfully migrated. You should find all your content and history just as in the previous application.\n\nThank you for your trust and welcome to your new PAELO experience!",
+
 ];

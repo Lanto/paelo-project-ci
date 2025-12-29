@@ -20,6 +20,9 @@
                             <iconify-icon icon="majesticons:users-line"></iconify-icon>
                             {{ __('menus.user_profiles') }}
                         </h4>
+                        <p class="text-muted">
+                            {{ __('users.active_users_count') }}  {{ app(\App\Http\Controllers\User\UserController::class)->countActiveUsers() }}
+                        </p>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         @if(auth()->user()->role_user->role_id != 2)
@@ -64,7 +67,7 @@
                 </div>
                 <form action="{{ route('users.index', [$locale, $is_temporary]) }}" method="GET" id="form-search">
                     <div class="mt-3 ms-2 me-2">
-                        {{ $users->withPath(route('users.index', ['locale' => $locale, 'is_temporary' => $is_temporary])); }}
+                        {{ $users->appends(request()->query())->withPath(route('users.index', ['locale' => $locale, 'is_temporary' => $is_temporary]))->links() }}
                     </div>
                     <div class="{{ $setting->table_div_class }}" id="table-users">
                         <table class="{{ $setting->table_class }}" id="table-users">
@@ -478,6 +481,9 @@
                                         </a>
                                         <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                             <i class="ti ti-search fs-4"></i>
+                                        </button>
+                                        <button class="btn bg-primary-subtle text-primary" type="submit" name="per_page" value="all" title="{{ __('app.all') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                            {{ __('app.all') }}
                                         </button>
                                     </th>
                                     <th><input type="text" class="form-control" id="matricule_id" name="matricule_id" /></th>

@@ -244,6 +244,9 @@ $randomBackground = session('background_image');
                             </div>
 
                             <br><br><br><br>
+                            <h3 class="text-bg-success">
+                            {{ __('users.active_users_count') }} <i> {{ app(\App\Http\Controllers\User\UserController::class)->countActiveUsers() }} </i>
+                            </h3>
                             <div class="hstack justify-content-between py-1">
 								<h5 class="mb-0 fw-medium text-center">
 									<span data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial">

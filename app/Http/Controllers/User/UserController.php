@@ -127,7 +127,18 @@ class UserController extends Controller
         $request_data['is_temporary'] = $is_temporary;
         $request_data = $this->set_request_data($request_data);
 
-        $users = $this->get_qb($is_temporary)->paginate($this->setting->paginate);
+        $qb = $this->get_qb($is_temporary);
+        $perPage = $request->input('per_page');
+
+        if ($perPage === 'all') {
+            // Paginate using the total count so all results are shown on a single page
+            $count = $qb->count();
+            $users = $qb->paginate($count ?: 1)->appends($request->except('page'));
+        } else {
+            $perPage = is_numeric($perPage) ? (int) $perPage : $this->setting->paginate;
+            $users = $qb->paginate($perPage)->appends($request->except('page'));
+        }
+
         $data['users'] = $users;
 
         $data['parameters'] = $parameters;
@@ -158,7 +169,9 @@ class UserController extends Controller
         if ($is_temporary == 1) {
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
         } else {
-            $users_qb = $users_qb->whereNotIn('users.status', [-2, -1]);
+            $users_qb = $users_qb
+                ->whereNotIn('status', [-10, -1, -2])
+                ->where('is_deleted', '!=', 1);
         }
 
         $this->set_qb('matricule_id', 'users.uid', 'like', $users_qb);
@@ -183,13 +196,24 @@ class UserController extends Controller
         $this->set_qb('procedure', 'users.is_procedure_resp', '=', $users_qb);
         $this->set_qb('minority', 'users.minority', '=', $users_qb);
         $this->set_qb('job_status', 'users.job_status', '=', $users_qb);
-        $this->set_qb('status', 'users.status', '=', $users_qb);
+        if (request()->filled('status')) {
+            $statusFilter = request('status');
+            if ($statusFilter === 'active') {
+                $users_qb->whereIn('users.status', [1, 3]);
+            } elseif ($statusFilter === 'inactive') {
+                $users_qb->where('users.status', 0);
+            }
+            // Si c'est un nombre (ex: pour compatibilité), on garde l'ancien comportement
+            elseif (is_numeric($statusFilter)) {
+                $users_qb->where('users.status', (int) $statusFilter);
+            }
+        }
         $this->set_qb('date_last_login', 'users.last_login_at', 'between', $users_qb);
 
         // Gestion du tri
         $sortBy = request('sort_by', 'uid');
         $sortDir = request('sort_dir', 'asc');
-        $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','lockout','job_status','status','date_last_login'];
+        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id', 'email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
 
         if (!in_array($sortBy, $allowed)) $sortBy = 'uid';
         if (!in_array(strtolower($sortDir), ['asc', 'desc'])) $sortDir = 'asc';
@@ -251,7 +275,10 @@ class UserController extends Controller
         $data['lockouts'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
-        $data['status'] = [0 => __('users.inactive'), 1 => __('users.active')];
+        $data['status'] = [
+            'inactive' => __('users.inactive'),
+            'active'   => __('users.active'),
+        ];
         $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
         $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
@@ -363,11 +390,11 @@ class UserController extends Controller
         $user_presentiel_trainings = $user->user_trainings()
             ->where('platform_id', 2)
             ->get();
-        
+
         // Pour les formations présentielles, nous devons récupérer les informations de formation différemment
         // car training_id pointe vers l'ID de la session présentiel, pas vers l'ID de la formation originale
         foreach ($user_presentiel_trainings as $user_training) {
-            
+
             // Récupérer la session présentiel
             $presentiel = \App\Models\Presentiel::find($user_training->training_id);
             if ($presentiel) {
@@ -379,7 +406,7 @@ class UserController extends Controller
                     $user_training->training->duration = $this->sec_to_time($original_training->duration_pr + $original_training->duration_th);
                 }
             }
-            
+
             // $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_th);
         }
 
@@ -2364,8 +2391,7 @@ class UserController extends Controller
         $user->password_plain = $validatedData['new_password'];
         $user->security_question_id = $validatedData['security_question'];
         $user->security_answer = $validatedData['security_answer'];
-        if ($user->status != User::STATUS_ACTIVE && in_array($user->status, [User::STATUS_LOCKED, User::STATUS_INACTIVE]))
-        {
+        if ($user->status != User::STATUS_ACTIVE && in_array($user->status, [User::STATUS_LOCKED, User::STATUS_INACTIVE])) {
             $email = $user->email ?: $user->email2;
             $email2 = $user->email2 ?: $user->email;
             $mailBuilder = Mail::to($email);
@@ -2719,14 +2745,10 @@ class UserController extends Controller
             'departments' => $departments,
             'employers' => $employers,
             'sections' => $sections,
-            'portofregistrys' => $portofregistrys,
-            'locations' => $locations,
-            'teams' => $teams,
-            'employeeCategories' => $employeeCategories,
-            'jobs' => $jobs,
-            'rols' => $rols,
-            'langues' => $langues,
-            'company' => $company
+            'works' => $works,
+            'roles' => $roles,
+            'companies' => $companies,
+            'approvers' => $approvers
         ]);
     }
 
@@ -3454,5 +3476,15 @@ class UserController extends Controller
     private function generateTemporaryPassword(): string
     {
         return $this->generateSecurePassword();
+    }
+
+    /**
+     * Count active users in the current company.
+     */
+    public function countActiveUsers()
+    {
+        return User::where('company_id', $this->company->id)
+            ->whereIn('status', [1, 3])
+            ->count();
     }
 }

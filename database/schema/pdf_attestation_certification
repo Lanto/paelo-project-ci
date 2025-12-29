@@ -1,0 +1,21 @@
+
+-- Alter table companies
+ALTER TABLE `companies` 
+    ADD `pdf_attestation` VARCHAR(100) NOT NULL DEFAULT 'pdf.user-training-attestation' AFTER `is_parent_company`, 
+    ADD `pdf_certification` VARCHAR(100) NOT NULL DEFAULT 'pdf.user-training-attestation' AFTER `pdf_attestation`;
+
+
+-- Mise à jour du PDF de Nemaska DEV
+UPDATE `companies` 
+SET 
+    `pdf_attestation` = 'pdf.user-training-attestation-nemaska', 
+    `pdf_certification` = 'pdf.user-training-attestation-nemaska' 
+WHERE `companies`.`id` = 66;
+
+
+-- Mise à jour du PDF de Nemaska PROD
+UPDATE `companies` 
+SET 
+    `pdf_attestation` = 'pdf.user-training-attestation-nemaska', 
+    `pdf_certification` = 'pdf.user-training-attestation-nemaska' 
+WHERE `companies`.`id` = 69;

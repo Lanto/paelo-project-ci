@@ -83,6 +83,9 @@
                                         <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                             <i class="ti ti-search fs-4"></i>
                                         </button>
+                                        <button class="btn bg-primary-subtle text-primary" type="submit" name="per_page" value="all" title="Tous" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                            Tous
+                                        </button>
                                     </th>
                                     <th>
                                         <select class="form-select" id="status" name="status" aria-label="{{ __('app.status') }}">

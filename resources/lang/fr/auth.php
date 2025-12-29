@@ -92,4 +92,21 @@ return [
     'captcha_invalid' => 'Le code de vérification est incorrect.',
     'enter_captcha' => 'Entrez le code de vérification',
     'click_to_refresh' => 'Cliquez sur l\'image pour rafraîchir le code',
+    // login message migration
+
+    'welcome_title' => '🔄 Bienvenue sur la nouvelle version de PAELO!',
+    'auto_redirect' => 'Vous avez été automatiquement redirigé vers notre nouvelle application PAELO, suite à la mise en service officielle de la nouvelle plateforme. 🎉',
+    'action_required_title' => '⚠️ Action requise pour accéder à votre compte :',
+    'action_required_text' => 'Veuillez vous connecter avec les mêmes identifiants que vous aviez.',
+    'how_to_connect_title' => '👉 Pour vous connecter :',
+    'step_1' => '1. Veuillez entrer le code de votre entreprise. Si vous n\'avez pas le code, veuillez nous contacter au support@paelo.ca',
+    'step_2' => '2. Veuillez utiliser les mêmes identifiants que vous avez déjà utilisés dans l\'ancienne version de PAELO (nom d\'utilisateur et mot de passe).',
+    'step_3' => '3. Si vous avez oublié votre mot de passe, veuillez cliquer sur "Mot de passe oublié".',
+    'step_4' => '4. Si vous êtes complètement bloqué dans le processus de connexion, veuillez nous contacter au support@paelo.ca',
+    'security_title' => '🔐 Important :',
+    'security_text' => 'Cette étape est obligatoire, car pour des raisons de sécurité, PAELO ne conserve jamais les mots de passe complets des utilisateurs. Il est donc techniquement impossible de transférer les mots de passe vers la nouvelle plateforme.',
+    'reassurance_title' => '🗂️ Rassurez-vous :',
+    'reassurance_text' => 'Toutes les autres données (formations, progression, groupes, etc.) ont bien été migrées. Vous devriez retrouver l\'ensemble de votre contenu et historique comme dans l\'ancienne application.',
+    'thanks' => 'Merci de votre confiance et bienvenue dans votre nouvelle expérience PAELO !',
+    'migration_alert' => "🔄 Bienvenue sur la nouvelle version de PAELO!\n\nVous avez été automatiquement redirigé vers notre nouvelle application PAELO, suite à la mise en service officielle de la nouvelle plateforme. 🎉\n\n⚠️ Action requise pour accéder à votre compte :\nVeuillez vous connecter avec les mêmes identifiants que vous aviez précédemment.\n\n👉 Pour vous connecter :\n1. Veuillez entrer le code de votre entreprise. Si vous n'avez pas le code, veuillez nous contacter au support@paelo.ca\n2. Veuillez utiliser les mêmes identifiants que vous avez déjà utilisés dans l'ancienne version de PAELO (nom d'utilisateur et mot de passe)\n3. Si vous avez oublié votre mot de passe, veuillez cliquer sur « Mot de passe oublié ».\n4. Si vous êtes complètement bloqué dans le processus de connexion, veuillez nous contacter au support@paelo.ca\n\n🔐 Important :\nCette étape est obligatoire, car pour des raisons de sécurité, PAELO ne conserve jamais les mots de passe complets des utilisateurs. Il est donc techniquement impossible de transférer les mots de passe vers la nouvelle plateforme.\n\n🗂️ Rassurez-vous :\nToutes les autres données (formations, progression, groupes, etc.) ont bien été migrées. Vous devriez retrouver l'ensemble de votre contenu et historique comme dans l'ancienne application.\n\nMerci de votre confiance et bienvenue dans votre nouvelle expérience PAELO!",
 ];

@@ -268,25 +268,30 @@
 {{-- Message de migration --}}
 @if($showMigrationMessage)
     <div class="alert alert-info migration-message" id="migrationMessage">
-        <h4>🔄 Bienvenue sur la nouvelle version de PAELO!</h4>
-        <p>Vous avez été automatiquement redirigé vers notre nouvelle application PAELO, suite à la mise en service officielle de la nouvelle plateforme. 🎉</p>
+
+        <h4>{{ __('auth.welcome_title') }}</h4>
+        <p>{{ __('auth.auto_redirect') }}</p>
         
-        <p><strong>⚠️ Action requise pour accéder à votre compte :</strong><br>
-        Avant de vous connecter pour la première fois, vous devez réinitialiser votre mot de passe.</p>
+        <p><strong>{{ __('auth.action_required_title') }}</strong><br>
+            {{ __('auth.action_required_text') }}
+        </p>
         
-        <p><strong>👉 Étapes à suivre :</strong><br>
-        Cliquez sur « J'ai oublié mon mot de passe »<br>
-        1. Sélectionnez votre compagnie<br>
-        2. Entrez votre nom d'utilisateur utilisé dans l'ancienne application<br>
-        3. Vous recevrez ensuite un lien de réinitialisation par courriel pour créer un nouveau mot de passe et accéder à votre compte.</p>
+        <p><strong>{{ __('auth.how_to_connect_title') }}</strong><br>
+            {{ __('auth.step_1') }}<br>
+            {{ __('auth.step_2') }}<br>
+            {{ __('auth.step_3') }}<br>
+            {{ __('auth.step_4') }}
+        </p>
         
-        <p><strong>🔐 Important :</strong><br>
-        Cette étape est obligatoire, car pour des raisons de sécurité, PAELO ne conserve jamais les mots de passe complets des utilisateurs. Il est donc techniquement impossible de transférer les mots de passe vers la nouvelle plateforme.</p>
+        <p><strong>{{ __('auth.security_title') }}</strong><br>
+            {{ __('auth.security_text') }}
+        </p>
         
-        <p><strong>🗂️ Rassurez-vous :</strong><br>
-        Toutes les autres données (formations, progression, groupes, etc.) ont bien été migrées. Vous devriez retrouver l'ensemble de votre contenu et historique comme dans l'ancienne application.</p>
+        <p><strong>{{ __('auth.reassurance_title') }}</strong><br>
+            {{ __('auth.reassurance_text') }}
+        </p>
         
-        <p>Merci de votre confiance et bienvenue dans votre nouvelle expérience PAELO!</p>
+        <p>{{ __('auth.thanks') }}</p>
     </div>
 @endif
 
@@ -294,8 +299,9 @@
 @if($showMigrationMessage)
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Afficher le popup avec le message complet
-        alert("🔄 Bienvenue sur la nouvelle version de PAELO!\n\nVous avez été automatiquement redirigé vers notre nouvelle application PAELO, suite à la mise en service officielle de la nouvelle plateforme. 🎉\n\n⚠️ Action requise pour accéder à votre compte :\nAvant de vous connecter pour la première fois, vous devez réinitialiser votre mot de passe.\n\n👉 Étapes à suivre :\nCliquez sur « J’ai oublié mon mot de passe »\n1-Sélectionnez votre compagnie\n2-Entrez votre nom d'utilisateur utilisé dans l'ancienne application\n3-Vous recevrez ensuite un lien de réinitialisation par courriel pour créer un nouveau mot de passe et accéder à votre compte.\n\n🔐 Important :\nCette étape est obligatoire, car pour des raisons de sécurité, PAELO ne conserve jamais les mots de passe complets des utilisateurs. Il est donc techniquement impossible de transférer les mots de passe vers la nouvelle plateforme.\n\n🗂️ Rassurez-vous : toutes les autres données (formations, progression, groupes, etc.) ont bien été migrées. Vous devriez retrouver l'ensemble de votre contenu et historique comme dans l'ancienne application.\n\nMerci de votre confiance et bienvenue dans votre nouvelle expérience PAELO!");
+        // Utilisation de guillemets simples pour la clé de traduction
+        const message = @json(__('auth.migration_alert')); 
+        alert(message);
     });
 </script>
 @endif

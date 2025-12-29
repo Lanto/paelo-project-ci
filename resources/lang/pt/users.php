@@ -10,6 +10,7 @@ return [
     'account_unblocked' => 'Conta desbloqueada',
     'actions' => 'Ações',
     'active' => 'Ativo',
+    'active_users_count' => 'Número de usuários ativos:',
     'activity' => 'Tipo de atividade',
     'address' => 'Endereço',
     'addvideo' => 'Adicionar um vídeo à biblioteca',

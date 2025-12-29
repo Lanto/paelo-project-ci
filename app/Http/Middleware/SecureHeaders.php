@@ -17,58 +17,48 @@ class SecureHeaders
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
         $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
-        
-        // Nouveaux en-têtes demandés
         $response->headers->set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), browsing-topics=()');
         $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none');
         $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
         $response->headers->set('Cross-Origin-Embedder-Policy', 'unsafe-none');
 
-        // --- 2. CONFIGURATION CSP EXHAUSTIVE ---
-        $csp = [
+        // --- 2. CONTENT SECURITY POLICY (CSP) ---
+        $cspDirectives = [
             "default-src 'self'",
-            
-            // SCRIPTS : Inclus tous vos CDNs + Google + Stripe + Support Vite (HMR)
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' " .
-                "https://code.jquery.com " .
-                "https://cdn.jsdelivr.net " .
-                "https://cdnjs.cloudflare.com " .
-                "https://cdn.datatables.net " .
-                "https://www.googletagmanager.com " .
-                "https://js.stripe.com " .
-                (app()->isLocal() ? "http://localhost:* ws://localhost:*" : ""), // Autorise Vite en local
-
-            // STYLES : Inclus Bunny Fonts, Google Fonts et vos CDNs
-            "style-src 'self' 'unsafe-inline' " .
-                "https://fonts.googleapis.com " .
-                "https://fonts.bunny.net " .
-                "https://code.jquery.com " .
-                "https://cdnjs.cloudflare.com " .
-                "https://cdn.jsdelivr.net " .
-                "https://cdn.datatables.net",
-
-            // IMAGES : Autorise les images en base64 (data:), Analytics et Stripe
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://code.jquery.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.datatables.net https://www.googletagmanager.com https://js.stripe.com",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net https://code.jquery.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.datatables.net",
             "img-src 'self' data: https://www.google-analytics.com https://*.stripe.com https://www.googletagmanager.com",
-
-            // POLICES : Google Fonts, Bunny et CDNs (pour FontAwesome si utilisé)
             "font-src 'self' data: https://fonts.gstatic.com https://fonts.bunny.net https://cdnjs.cloudflare.com",
-
-            // CONNEXIONS : Crucial pour AJAX (jQuery), Stripe, Analytics et Vite
-            'script-src' => "'self' 'unsafe-inline' 'unsafe-eval' https://code.jquery.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.datatables.net https://www.googletagmanager.com https://js.stripe.com",
-            'connect-src' => "'self' https://www.google-analytics.com https://stats.g.doubleclick.net https://api.stripe.com",
-
-            // IFRAMES : Votre aperçu Office + Stripe
-            "frame-src 'self' https://view.officeapps.live.com https://js.stripe.com",
-            
-            // Protection contre le clickjacking au niveau CSP
+            "frame-src 'self' https://view.officeapps.live.com https://js.stripe.com https://my.matterport.com",
             "frame-ancestors 'self'",
-            
-            // Empêche l'envoi de formulaires vers des domaines externes non autorisés
             "form-action 'self'",
         ];
 
-        $response->headers->set('Content-Security-Policy', implode('; ', $csp));
+        // Connect-src : indispensables pour Iconify, Stripe, GA, Signature Pad, etc.
+        $connectSrc = [
+            "'self'",
+            'https://www.google-analytics.com',
+            'https://stats.g.doubleclick.net',
+            'https://api.stripe.com',
+            'https://api.iconify.design',
+            'https://api.simplesvg.com',
+            'https://api.unisvg.com',
+            'https://cdn.jsdelivr.net',
+            'https://cdnjs.cloudflare.com',
+        ];
+
+        // En local : autorise Vite (HMR) et localhost
+        if (app()->isLocal()) {
+            $cspDirectives[1] .= ' http://localhost:* ws://localhost:*'; // script-src
+            $connectSrc[] = 'http://localhost:*';
+            $connectSrc[] = 'ws://localhost:*';
+        }
+
+        $cspDirectives[] = 'connect-src ' . implode(' ', $connectSrc);
+
+        // Assemblage final de la CSP
+        $response->headers->set('Content-Security-Policy', implode('; ', $cspDirectives));
 
         return $response;
     }

@@ -446,4 +446,5 @@ return [
     "overall" => "Global",
     "not_validated" => "No validado",
     "validated" => "Validado",
+    'active_users_count' => 'Número de usuarios activos:',
 ];

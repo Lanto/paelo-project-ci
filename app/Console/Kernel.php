@@ -21,6 +21,11 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:training-purchase-queue')
             ->everyMinute()
             ->sendOutputTo(storage_path('logs/training-purchase-queue.log'));
+        
+        // app/Commands/TrainingMajorUpdateQueue
+        $schedule->command('app:training-major-update-queue')
+            ->everyFiveMinutes()
+            ->sendOutputTo(storage_path('logs/training-major-update-queue.log'));
     }
 
     /**
