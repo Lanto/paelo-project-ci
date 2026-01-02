@@ -50,9 +50,13 @@ class Handler extends ExceptionHandler
         
         // This is an API route
         $middlewares = $request->route()?->middleware();
+        $middlewares = is_array($middlewares) ? $middlewares : [];
         if (in_array('api', $middlewares) && in_array('auth:sanctum', $middlewares)) 
         {
-            return ApiResponse::error('An internal server error occurred', null, 500);
+            if (!$exception instanceof AuthenticationException) 
+            {
+                return ApiResponse::error('An internal server error occurred', null, 500);
+            }
         }
 
         return parent::render($request, $exception);
@@ -65,6 +69,7 @@ class Handler extends ExceptionHandler
     {
         // This is an API route
         $middlewares = $request->route()?->middleware();
+        $middlewares = is_array($middlewares) ? $middlewares : [];
         if (in_array('api', $middlewares) && in_array('auth:sanctum', $middlewares)) 
         {
             if (!$request->bearerToken()) 

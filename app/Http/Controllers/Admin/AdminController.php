@@ -43,7 +43,7 @@ class AdminController extends Controller
         $user_trainings = UserTraining::where('user_id', $this->user->id)
                                     ->where('company_id', $this->company->id)
                                     ->where('active', 1)
-                                    ->whereBetween(DB::raw('YEAR(created_at)'), [$start_year, $end_year])
+                                    // ->whereBetween(DB::raw('YEAR(created_at)'), [$start_year, $end_year])
                                     ->get();
         $user_trainings_graph = $user_trainings;
         /*
@@ -115,7 +115,7 @@ class AdminController extends Controller
         foreach ($user_trainings as $user_training) 
         {
             $training = $user_training->training;
-            $completed_info = AppController::completed_info($user_training);
+            $completed_info = AppController::completed_info($user_training, true);
             $timespent += $completed_info['duration'];
             if (!$completed_info['duration']) 
             {
@@ -130,7 +130,7 @@ class AdminController extends Controller
         foreach ($user_trainings as $user_training) 
         {
             $training = $user_training->training;
-            $completed_info = AppController::completed_info($user_training);
+            $completed_info = AppController::completed_info($user_training, true);
             $completed = $completed_info['completed'];
             $duration = $completed_info['duration'];
             if ($training->category->id) 
@@ -322,72 +322,80 @@ class AdminController extends Controller
     /**
      * training_stats_graph
      */
-public static function training_stats_graph($user_trainings_graph)
-{
-    // Tableaux pour accumuler les stats, indexés par "Y-m" (ex: "2025-05")
-    $aggregated = [];
+    public static function training_stats_graph($user_trainings_graph)
+    {
+        // Tableaux pour accumuler les stats, indexés par "Y-m" (ex: "2025-05")
+        $aggregated = [];
 
-    foreach ($user_trainings_graph as $user_training) {
-        $assigned_date = new DateTime($user_training->assigned_date);
-        $year_month = $assigned_date->format('Y-m'); // Clé de tri fiable : ex "2025-05"
+        foreach ($user_trainings_graph as $user_training) 
+        {
+            $assigned_date = new DateTime($user_training->assigned_date);
+            $year_month = $assigned_date->format('Y-m'); // Clé de tri fiable : ex "2025-05"
 
-        // Initialisation
-        if (!isset($aggregated[$year_month])) {
-            $aggregated[$year_month] = [
-                'assigned' => 0,
-                'not_started' => 0,
-                'in_progress' => 0,
-                'completed' => 0,
-                'duration' => 0,
-                'display_date' => '', // sera rempli après le tri
-            ];
+            // Initialisation
+            if (!isset($aggregated[$year_month])) 
+            {
+                $aggregated[$year_month] = [
+                    'assigned' => 0,
+                    'not_started' => 0,
+                    'in_progress' => 0,
+                    'completed' => 0,
+                    'duration' => 0,
+                    'display_date' => '', // sera rempli après le tri
+                ];
+            }
+
+            $aggregated[$year_month]['assigned']++;
+
+            $completed_info = AppController::completed_info($user_training, true);
+            $completed = $completed_info['completed'];
+            $duration = $completed_info['duration'];
+
+            if ($completed) 
+            {
+                $aggregated[$year_month]['completed']++;
+            } 
+            elseif ($duration) 
+            {
+                $aggregated[$year_month]['in_progress']++;
+            } 
+            else 
+            {
+                $aggregated[$year_month]['not_started']++;
+            }
+
+            $aggregated[$year_month]['duration'] += $duration;
         }
 
-        $aggregated[$year_month]['assigned']++;
+        // 🔑 Trier par clé Y-m (ex: "2024-10", "2024-11", "2024-12", "2025-01", ...)
+        ksort($aggregated);
 
-        $completed_info = AppController::completed_info($user_training);
-        $completed = $completed_info['completed'];
-        $duration = $completed_info['duration'];
+        // Maintenant, construire le tableau final avec les dates traduites
+        $result = [
+            'date' => [],
+            'assigned' => [],
+            'not_started' => [],
+            'in_progress' => [],
+            'completed' => [],
+            'duration' => [],
+        ];
 
-        if ($completed) {
-            $aggregated[$year_month]['completed']++;
-        } elseif ($duration) {
-            $aggregated[$year_month]['in_progress']++;
-        } else {
-            $aggregated[$year_month]['not_started']++;
+        foreach ($aggregated as $year_month => $data) 
+        {
+            // Recréer une date pour obtenir le mois en anglais (clé de traduction)
+            [$year, $month_num] = explode('-', $year_month);
+            $month_en_short = date('M', mktime(0, 0, 0, (int)$month_num, 1)); // Ex: "May"
+            $month_translated = __('calendar.' . $month_en_short); // Ex: "mai" ou "May"
+            $display_date = $month_translated . ' ' . $year;
+
+            $result['date'][] = $display_date;
+            $result['assigned'][] = $data['assigned'];
+            $result['not_started'][] = $data['not_started'];
+            $result['in_progress'][] = $data['in_progress'];
+            $result['completed'][] = $data['completed'];
+            $result['duration'][] = $data['duration'];
         }
 
-        $aggregated[$year_month]['duration'] += $duration;
+        return $result;
     }
-
-    // 🔑 Trier par clé Y-m (ex: "2024-10", "2024-11", "2024-12", "2025-01", ...)
-    ksort($aggregated);
-
-    // Maintenant, construire le tableau final avec les dates traduites
-    $result = [
-        'date' => [],
-        'assigned' => [],
-        'not_started' => [],
-        'in_progress' => [],
-        'completed' => [],
-        'duration' => [],
-    ];
-
-    foreach ($aggregated as $year_month => $data) {
-        // Recréer une date pour obtenir le mois en anglais (clé de traduction)
-        [$year, $month_num] = explode('-', $year_month);
-        $month_en_short = date('M', mktime(0, 0, 0, (int)$month_num, 1)); // Ex: "May"
-        $month_translated = __('calendar.' . $month_en_short); // Ex: "mai" ou "May"
-        $display_date = $month_translated . ' ' . $year;
-
-        $result['date'][] = $display_date;
-        $result['assigned'][] = $data['assigned'];
-        $result['not_started'][] = $data['not_started'];
-        $result['in_progress'][] = $data['in_progress'];
-        $result['completed'][] = $data['completed'];
-        $result['duration'][] = $data['duration'];
-    }
-
-    return $result;
-}
 }

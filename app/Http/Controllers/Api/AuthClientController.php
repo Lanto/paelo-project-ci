@@ -606,11 +606,13 @@ class AuthClientController
                             $data_path = $images_path;
                         }
 
+                        /*
                         if (Storage::exists($pdf_path) && Storage::fileExists($pdf_path))
                         {
                             Storage::delete($pdf_path);
                         }
-
+                        */
+                        
                         $task->data_path = serialize($data_path);
                         $task->save();
                     }

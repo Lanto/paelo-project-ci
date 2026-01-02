@@ -55,7 +55,7 @@ class AppController extends Controller
     /**
      * completed_info
      */
-    public static function completed_info($user_training)
+    public static function completed_info($user_training, $is_user_training = false)
     {
         $completed = count($user_training->track_records) ? true : false;
         $timestamp = false;
@@ -160,6 +160,17 @@ class AppController extends Controller
             $completed = true;
         }
         
+        if ($is_user_training)
+        {
+            if ($user_training->training->result == 1 && $user_training->attestation &&  $user_training->attest_date)
+            {
+                $completed = true;
+            }
+            if ($user_training->training->result == 2 && $user_training->certification && $user_training->cert_date)
+            {
+                $completed = true;
+            }
+        }
         return ['completed' => $completed, 'date' => $date, 'duration' => $duration, 'score' => $score, 'progress' => $progress];
     }
 
