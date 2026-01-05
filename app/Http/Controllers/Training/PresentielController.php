@@ -332,7 +332,7 @@ class PresentielController extends Controller
     {
         $trainee_id = $request->input('trainee_id');
         $presentiel_id = $request->input('presentiel_id');
-        $skip_notification = $request->input('skip_notification');
+        $skip_notification = $request->input('skip_notification') ?? 0;
         $presentiel = Presentiel::find($presentiel_id);
 
         if ($presentiel)

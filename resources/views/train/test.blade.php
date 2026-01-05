@@ -139,9 +139,9 @@
                                             <img src="{{ asset('assets/images/booklet/apprenti.jpg') }}" class="role-icon me-2">
                                             <select name="trainee" id="trainee" class="form-control">
                                                 <option value="">{{ __('app.select') }}</option>
-                                                <option value="1"><iconify-icon icon="ph:check-bold"></iconify-icon>{{ __('app.i_read_the_task') }}</option>
-                                                <option value="2"><iconify-icon icon="ph:spinner-bold"></iconify-icon> {{ __('app.i_read_the_task_and_it_is_in_progress') }}</option>
-                                                <option value="3"><iconify-icon icon="ph:check-bold"></iconify-icon> {{ __('app.i_understand_and_have_mastered_the_task') }}</option>
+                                                <option value="1" {{ $track_record->trainee == 1 ? 'selected' : '' }}><iconify-icon icon="ph:check-bold"></iconify-icon>{{ __('app.i_read_the_task') }}</option>
+                                                <option value="2" {{ $track_record->trainee == 2 ? 'selected' : '' }}><iconify-icon icon="ph:spinner-bold"></iconify-icon> {{ __('app.i_read_the_task_and_it_is_in_progress') }}</option>
+                                                <option value="3" {{ $track_record->trainee == 3 ? 'selected' : '' }}><iconify-icon icon="ph:check-bold"></iconify-icon> {{ __('app.i_understand_and_have_mastered_the_task') }}</option>
                                             </select>
                                         </div>
                                     @elseif($isInstructor)

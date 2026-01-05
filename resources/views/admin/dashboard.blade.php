@@ -244,9 +244,11 @@ $randomBackground = session('background_image');
                             </div>
 
                             <br><br><br><br>
+                             @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5,4]))
                             <h3 class="text-bg-success">
                             {{ __('users.active_users_count') }} <i> {{ app(\App\Http\Controllers\User\UserController::class)->countActiveUsers() }} </i>
                             </h3>
+                            @endif
                             <div class="hstack justify-content-between py-1">
 								<h5 class="mb-0 fw-medium text-center">
 									<span data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial">

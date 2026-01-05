@@ -199,10 +199,16 @@ class TrainingController extends Controller
                 $logs = LogService::getLog(Logs::ACTION_TRAINING_DEACTIVATION, $training);
                 if ($training->active == 0)
                 {
-                    $log_inactive = $logs->last();
+                    // $log_inactive = $logs->last();
+                    $log_inactive = [];
+                    foreach ($logs as $log)
+                    {
+                        $log_inactive[$log->user_id] = trim($log->user->fname . ' ' . $log->user->lname);
+                    }
+                    
                     if ($log_inactive)
                     {
-                        $training->log_inactive = $log_inactive;
+                        $training->log_inactive = implode(', ', $log_inactive);
                     }
                 }
                 $data['training_' . $training->category_id][$i] = $training;
@@ -750,8 +756,9 @@ class TrainingController extends Controller
         {
             if ($training->active == 1)
             {
-                LogService::logTrainingDeactivation($training, Auth::id());
+                // LogService::logTrainingDeactivation($training, Auth::id());
             }
+            LogService::logTrainingDeactivation($training, Auth::id());
 
             $training->active = 0;
             $training->save();
@@ -784,6 +791,22 @@ class TrainingController extends Controller
         if ($training)
         {
             $logs = LogService::getLog(Logs::ACTION_TRAINING_DEACTIVATION, $training);
+            $count_logs = count($logs);
+            foreach ($logs as $log)
+            {
+                if ($this->user->id == $log->user_id || $this->user->username == 'strainer1')
+                {
+                    $log->delete();
+                    $count_logs--;
+                }
+            }
+
+            if ($count_logs > 0)
+            {
+                return redirect()->route('training.index', [$locale])->with('success', __('message.successfully_registered'));
+            }
+
+            /*
             if ($training->active == 0)
             {
                 $log_inactive = $logs->last();
@@ -795,6 +818,7 @@ class TrainingController extends Controller
                     }
                 }
             }
+            */
 
             $training->active = 1;
             $training->save();

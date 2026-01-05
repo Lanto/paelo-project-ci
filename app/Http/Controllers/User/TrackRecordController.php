@@ -300,6 +300,14 @@ class TrackRecordController extends Controller
             if (in_array($task->data_type, array('image', 'video', 'scorm', 'media')))
             {
                 $data_path = $this->unserialize($task->data_path);
+                if ($task->data_type == 'scorm' && count($data_path) == 1)
+                {
+                    $scorm_data_path = ScromController::get_data_path(reset($data_path));
+                    if ($scorm_data_path)
+                    {
+                        $data_path[] = $scorm_data_path;
+                    }
+                }
                 $data_path_name = array_keys($data_path);
                 $data_path_name = end($data_path_name);
                 $data_path = Storage::url(end($data_path));
