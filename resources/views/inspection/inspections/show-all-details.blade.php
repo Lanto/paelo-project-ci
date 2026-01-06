@@ -1164,17 +1164,41 @@
         .then(data => {
             console.log('Response data:', data);
             if (data && data.success) {
+                // Trouver la ligne du tableau correspondante
+                const detailRow = currentButton.closest('tr');
+                
                 // Mettre à jour l'icône et les classes
                 if (newStatus === 1) {
                     icon.classList.remove('ti-x', 'text-danger');
                     icon.classList.add('ti-check', 'text-success');
                     currentButton.classList.remove('non-conform');
                     currentButton.classList.add('conform');
+                    
+                    // Supprimer le bouton form car l'élément est maintenant conforme
+                    const formButton = detailRow.querySelector('.form-toggle-btn');
+                    if (formButton) {
+                        formButton.remove();
+                    }
                 } else {
                     icon.classList.remove('ti-check', 'text-success');
                     icon.classList.add('ti-x', 'text-danger');
                     currentButton.classList.remove('conform');
                     currentButton.classList.add('non-conform');
+                    
+                    // Ajouter le bouton form car l'élément est maintenant non conforme
+                    const formButton = detailRow.querySelector('.form-toggle-btn');
+                    if (!formButton) {
+                        const detailId = currentButton.getAttribute('data-detail-id');
+                        const buttonContainer = currentButton.parentElement;
+                        const newFormButton = document.createElement('button');
+                        newFormButton.type = 'button';
+                        newFormButton.className = 'btn btn-link p-0 form-toggle-btn';
+                        newFormButton.setAttribute('data-detail-id', detailId);
+                        newFormButton.setAttribute('onclick', 'openNonConformityFormFromButton(this)');
+                        newFormButton.setAttribute('title', '{{ __("inspection.fill_non_conformity_form") }}');
+                        newFormButton.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
+                        buttonContainer.appendChild(newFormButton);
+                    }
                 }
                 
                 // Fermer le modal
@@ -1557,7 +1581,7 @@
             statusButton.classList.remove('non-conform');
             statusButton.classList.add('conform');
             
-            // Supprimer le bouton form
+            // Supprimer le bouton form car l'élément est maintenant conforme
             const formButton = detailRow.querySelector('.form-toggle-btn');
             if (formButton) {
                 formButton.remove();
