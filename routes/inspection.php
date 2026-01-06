@@ -5,6 +5,7 @@ use App\Http\Controllers\Inspection\InspectionLevelController;
 use App\Http\Controllers\Inspection\InspectionLocationController;
 use App\Http\Controllers\Inspection\InspectionComponentController;
 use App\Http\Controllers\Inspection\InspectionDetailController;
+use App\Http\Controllers\Inspection\InspectionNonConformityController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth', 'access')->group(function () {
@@ -14,10 +15,18 @@ Route::middleware('auth', 'access')->group(function () {
             Route::get('', [InspectionController::class, 'index'])->name('inspections.index');
             Route::get('/create', [InspectionController::class, 'create'])->name('inspections.create');
             Route::get('/show/{inspection}', [InspectionController::class, 'show'])->name('inspections.show');
+            Route::get('/show-all-details/{inspection}', [InspectionController::class, 'showAllDetails'])->name('inspections.show-all-details');
             Route::get('/edit/{inspection}', [InspectionController::class, 'edit'])->name('inspections.edit');
             Route::put('/update/{inspection}', [InspectionController::class, 'update'])->name('inspections.update');
             Route::post('/store', [InspectionController::class, 'store'])->name('inspections.store');
             Route::delete('/destroy/{inspection}', [InspectionController::class, 'destroy'])->name('inspections.destroy');
+            
+            // Route simplifiée pour mettre à jour le statut conforme (accepte POST avec _method=PUT)
+            Route::match(['PUT', 'POST'], '/detail/{id}/update-conform-status', [InspectionDetailController::class, 'updateConformStatusSimple'])->name('inspection-details.update-conform-status-simple');
+            
+            // Routes pour les non-conformités
+            Route::get('/detail/{detailId}/non-conformity/form', [InspectionNonConformityController::class, 'showForm'])->name('inspection-non-conformity.form');
+            Route::post('/detail/{detailId}/non-conformity/store', [InspectionNonConformityController::class, 'store'])->name('inspection-non-conformity.store');
 
             // Routes pour les levels
             Route::prefix('/{inspection}/levels')->group(function () {
@@ -56,6 +65,7 @@ Route::middleware('auth', 'access')->group(function () {
                             Route::get('/show/{inspectionDetail}', [InspectionDetailController::class, 'show'])->name('inspection-details.show');
                             Route::get('/edit/{inspectionDetail}', [InspectionDetailController::class, 'edit'])->name('inspection-details.edit');
                             Route::put('/update/{inspectionDetail}', [InspectionDetailController::class, 'update'])->name('inspection-details.update');
+                            Route::put('/update-conform-status/{inspectionDetail}', [InspectionDetailController::class, 'updateConformStatus'])->name('inspection-details.update-conform-status');
                             Route::post('/store', [InspectionDetailController::class, 'store'])->name('inspection-details.store');
                             Route::delete('/destroy/{inspectionDetail}', [InspectionDetailController::class, 'destroy'])->name('inspection-details.destroy');
                         });

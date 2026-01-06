@@ -40,5 +40,10 @@ class MeetingReport extends Model
     {
         return $this->belongsTo(User::class, 'created_by');
     }
+
+    public function themes(): BelongsToMany
+    {
+        return $this->belongsToMany(MeetingTheme::class, 'meeting_report_theme')->withTimestamps();
+    }
 }
 

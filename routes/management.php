@@ -21,8 +21,9 @@ use App\Http\Controllers\CompetencyCards\CompetencyUserViewController;
 use App\Http\Controllers\Clasify_Organise\SubjobController;
 use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\MeetingActivityController;
-use App\Http\Controllers\Clasify_Organise\EquipmentController; 
+use App\Http\Controllers\Clasify_Organise\EquipmentController;
 
+use App\Http\Controllers\MeetingThemeController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -310,5 +311,15 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/meeting-activities/{meeting_activity}/edit', [MeetingActivityController::class, 'edit'])->name('meeting-activities.edit');
         Route::put('/management/meeting-activities/{meeting_activity}', [MeetingActivityController::class, 'update'])->name('meeting-activities.update');
         Route::delete('/management/meeting-activities/{meeting_activity}', [MeetingActivityController::class, 'destroy'])->name('meeting-activities.destroy');
+    });
+
+    // Meeting Themes simple CRUD
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/meeting-themes', [MeetingThemeController::class, 'index'])->name('meeting-themes.index');
+        Route::get('/management/meeting-themes/create', [MeetingThemeController::class, 'create'])->name('meeting-themes.create');
+        Route::post('/management/meeting-themes', [MeetingThemeController::class, 'store'])->name('meeting-themes.store');
+        Route::get('/management/meeting-themes/{meeting_theme}/edit', [MeetingThemeController::class, 'edit'])->name('meeting-themes.edit');
+        Route::put('/management/meeting-themes/{meeting_theme}', [MeetingThemeController::class, 'update'])->name('meeting-themes.update');
+        Route::delete('/management/meeting-themes/{meeting_theme}', [MeetingThemeController::class, 'destroy'])->name('meeting-themes.destroy');
     });
 });

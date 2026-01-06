@@ -5,7 +5,34 @@
     <div class="main-content container-fluid">
         <section>
             <div class="card">
+                <div class="card-header">
+                    <h4>{{ __('app.trainee_list') }}</h4>
+                </div>
                 <div class="card-body">
+                    <form method="GET" action="{{ route('users.mytrainees', $locale) }}" class="mb-3" id="filterForm">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="d-flex gap-2">
+                                    <div style="flex: 1;">
+                                        <select name="search" id="traineeFilter" class="form-control select2" style="width: 100%;">
+                                            <option value="">{{ __('app.select') }}</option>
+                                            @foreach($allTrainees as $trainee)
+                                                <option value="{{ $trainee->id }}" {{ ($search ?? '') == $trainee->id ? 'selected' : '' }}>
+                                                    {{ $trainee->fname }} {{ $trainee->lname }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    @if($search ?? '')
+                                        <a href="{{ route('users.mytrainees', $locale) }}" class="btn btn-secondary" style="white-space: nowrap;">
+                                            <iconify-icon icon="ph:x-bold"></iconify-icon>
+                                            {{ __('app.reset') }}
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </form>
                     <div class="table-responsive">
                         <table class="table table-hover">
                             <thead>
@@ -117,3 +144,29 @@
 
     @include('lib.training-confirm-dialog')
 @endsection
+
+@push('scripts')
+<script>
+    $(document).ready(function() {
+        // Initialize Select2
+        $('#traineeFilter').select2({
+            placeholder: '{{ __('app.search_by_name_or_family_name_or_matricule_id') }}',
+            allowClear: true,
+            width: '100%',
+            language: {
+                noResults: function() {
+                    return '{{ __('app.no_results_found') }}';
+                },
+                searching: function() {
+                    return '{{ __('app.search') }}...';
+                }
+            }
+        });
+
+        // Auto-submit on change
+        $('#traineeFilter').on('change', function() {
+            $('#filterForm').submit();
+        });
+    });
+</script>
+@endpush

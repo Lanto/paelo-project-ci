@@ -8,6 +8,7 @@ use App\Models\InspectionDetail;
 use App\Models\InspectionLevel;
 use App\Models\InspectionLocation;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class InspectionDetailController extends Controller
 {
@@ -78,6 +79,146 @@ class InspectionDetailController extends Controller
         }
 
         return redirect()->route('inspection-components.show', [$locale, $inspection, $inspectionLevel, $inspectionLocation, $inspectionComponent])->with('success', __('inspection.detail_update_success'));
+    }
+
+    /**
+     * Update the is_conform status via AJAX
+     */
+    public function updateConformStatus(Request $request, $locale, \App\Models\Inspection $inspection, InspectionLevel $inspectionLevel, InspectionLocation $inspectionLocation, InspectionComponent $inspectionComponent, InspectionDetail $inspectionDetail)
+    {
+        try {
+            // Convertir la chaîne "null" en null réel
+            $isConform = $request->input('is_conform');
+            
+            if ($isConform === 'null' || $isConform === null || $isConform === '') {
+                $inspectionDetail->is_conform = null;
+            } else {
+                $inspectionDetail->is_conform = (int) $isConform;
+            }
+            
+            $inspectionDetail->save();
+
+            return response()->json([
+                'success' => true,
+                'message' => __('inspection.detail_update_success'),
+                'is_conform' => $inspectionDetail->is_conform
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('inspection.error_updating'),
+                'error' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Update the is_conform status via AJAX - Route simplifiée
+     */
+    public function updateConformStatusSimple(Request $request, $locale, $id)
+    {
+        try {
+            // Valider la requête (accepter string ou integer)
+            $request->validate([
+                'is_conform' => 'nullable'
+            ]);
+            
+            \Log::info('Update conform status request', [
+                'id' => $id,
+                'is_conform' => $request->input('is_conform'),
+                'locale' => $locale
+            ]);
+            
+            // Récupérer le détail d'inspection
+            $inspectionDetail = InspectionDetail::findOrFail($id);
+            
+            // Récupérer toutes les données de la requête pour déboguer
+            $allInput = $request->all();
+            \Log::info('Request all input', $allInput);
+            
+            // Convertir la valeur en boolean ou null
+            $isConform = $request->input('is_conform');
+            
+            \Log::info('Before update', [
+                'current_value' => $inspectionDetail->is_conform,
+                'input_value' => $isConform,
+                'input_type' => gettype($isConform),
+                'input_raw' => var_export($isConform, true),
+                'all_input' => $allInput
+            ]);
+            
+            // Convertir en entier : 1 ou "1" ou true => 1, 0 ou "0" ou false => 0, sinon null
+            if ($isConform === 'null' || $isConform === null || $isConform === '' || $isConform === false) {
+                $valueToSave = null;
+            } else {
+                // Convertir en entier : 1/true/"1" => 1, 0/false/"0" => 0
+                // MySQL stocke boolean comme TINYINT(1), donc on enregistre directement 1 ou 0
+                $valueToSave = (int) ((bool) $isConform);
+            }
+            
+            \Log::info('Value to save', [
+                'value' => $valueToSave,
+                'type' => gettype($valueToSave)
+            ]);
+            
+            // Utiliser update() directement pour forcer la mise à jour avec la valeur brute
+            $updated = DB::table('inspection_details')
+                ->where('id', $id)
+                ->update(['is_conform' => $valueToSave]);
+            
+            \Log::info('DB update result', [
+                'rows_affected' => $updated,
+                'id' => $id
+            ]);
+            
+            // Vérifier directement depuis la base de données
+            $rawValue = DB::table('inspection_details')
+                ->where('id', $id)
+                ->value('is_conform');
+            
+            \Log::info('Raw value from DB', [
+                'raw_value' => $rawValue,
+                'raw_type' => gettype($rawValue)
+            ]);
+            
+            // Recharger le modèle depuis la base de données
+            $inspectionDetail->refresh();
+            
+            \Log::info('After update', [
+                'saved_value' => $inspectionDetail->is_conform,
+                'saved_type' => gettype($inspectionDetail->is_conform),
+                'raw_value' => $inspectionDetail->getRawOriginal('is_conform')
+            ]);
+
+            \Log::info('Update conform status success', [
+                'id' => $id,
+                'is_conform' => $inspectionDetail->is_conform
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => __('inspection.detail_update_success'),
+                'is_conform' => $inspectionDetail->is_conform
+            ]);
+        } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
+            \Log::error('Inspection detail not found', ['id' => $id]);
+            return response()->json([
+                'success' => false,
+                'message' => __('inspection.error_updating'),
+                'error' => 'Detail not found'
+            ], 404);
+        } catch (\Exception $e) {
+            \Log::error('Error updating inspection detail', [
+                'id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return response()->json([
+                'success' => false,
+                'message' => __('inspection.error_updating'),
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**
