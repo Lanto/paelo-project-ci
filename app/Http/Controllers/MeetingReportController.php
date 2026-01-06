@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Meeting;
 use App\Models\MeetingActivity;
 use App\Models\MeetingReport;
+use App\Models\MeetingTheme;
 use App\Models\User;
 use App\Models\Department;
 use App\Models\Subdepartment;
@@ -38,14 +39,15 @@ class MeetingReportController extends Controller
         $users_in_group_id = session()->get("users_in_group_meeting_report", []);
         $users_in_group_count = count($users_in_group_id);
 
-        // Récupérer les meetings et activités
+        // Récupérer les meetings, activités et thèmes
         $meetings = Meeting::orderBy('meeting_name')->get();
         $activities = MeetingActivity::orderBy('meeting_activity_name')->get();
+        $themes = MeetingTheme::orderBy('theme')->get();
 
         // Vérifier si l'utilisateur est superformateur (role_id = 1)
         $is_superformateur = $this->user->role_user && $this->user->role_user->role_id == 1;
 
-        $meeting_reports = MeetingReport::with(['meeting', 'activity', 'users', 'creator'])
+        $meeting_reports = MeetingReport::with(['meeting', 'activity', 'users', 'creator', 'themes'])
             ->where(function($query) {
                 $query->where('is_archived', 0)
                       ->orWhereNull('is_archived');
@@ -61,6 +63,7 @@ class MeetingReportController extends Controller
 
         $data['meetings'] = $meetings;
         $data['activities'] = $activities;
+        $data['themes'] = $themes;
         $data['category_id'] = $category_id;
         $data['users_in_group_count'] = $users_in_group_count;
         $data['meeting_reports'] = $meeting_reports;
@@ -98,14 +101,18 @@ class MeetingReportController extends Controller
                 ->with('error', __('meeting_reports.session_expired'));
         }
 
-        // Récupérer les utilisateurs sélectionnés depuis la session
+        // Récupérer les utilisateurs sélectionnés depuis la session (uniquement les superviseurs)
         $users_in_group_id = session()->get("users_in_group_meeting_report", []);
-        $users_in_group = User::select('id', 'lname', 'fname', 'ref', 'nas', 'uid')
-            ->whereIn('id', $users_in_group_id)
+        $users_in_group = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid')
+            ->join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users_roles.role_id', 2) // role_id 2 = Supervisor
+            ->whereIn('users.id', $users_in_group_id)
             ->get();
 
-        // Utilisateurs disponibles
-        $qb_available_users = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid');
+        // Utilisateurs disponibles - uniquement les superviseurs (role_id = 2)
+        $qb_available_users = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid')
+            ->join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users_roles.role_id', 2); // role_id 2 = Supervisor
         $qb_available_users = $qb_available_users->where('users.company_id', $this->company->id);
         $qb_available_users = $qb_available_users->where('users.status', '>=', 1);
         $qb_available_users = $qb_available_users->whereNotIn('users.id', $users_in_group_id);
@@ -193,6 +200,8 @@ class MeetingReportController extends Controller
             'meeting_date' => ['required', 'date'],
             'duration_minutes' => ['required', 'integer', 'min:0'],
             'attachment' => ['nullable', 'file', 'max:10240'], // 10MB max
+            'theme_ids' => ['nullable', 'array'],
+            'theme_ids.*' => ['exists:meeting_themes,id'],
         ]);
 
         // Gérer l'upload du fichier
@@ -213,6 +222,7 @@ class MeetingReportController extends Controller
             'meeting_date' => $validated['meeting_date'],
             'duration_minutes' => $validated['duration_minutes'],
             'attachment_path' => $attachment_path,
+            'theme_ids' => $validated['theme_ids'] ?? [],
             'category_id' => $request->category_id ?? 10000000,
         ]);
 
@@ -250,6 +260,11 @@ class MeetingReportController extends Controller
         // Attacher les utilisateurs au rapport
         if (!empty($users_in_group_id)) {
             $meeting_report->users()->attach($users_in_group_id);
+        }
+
+        // Attacher les thèmes au rapport
+        if (!empty($meeting_report_data['theme_ids'])) {
+            $meeting_report->themes()->attach($meeting_report_data['theme_ids']);
         }
 
         // Nettoyer la session

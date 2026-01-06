@@ -53,6 +53,62 @@ class InspectionController extends Controller
     }
 
     /**
+     * Display all inspection details in a hierarchical table
+     */
+    public function showAllDetails($locale, Inspection $inspection)
+    {
+        // Charger toutes les données hiérarchiques avec eager loading
+        // S'assurer de charger TOUS les niveaux même s'ils n'ont pas d'enfants
+        $inspection->load([
+            'levels' => function($query) {
+                $query->orderBy('id');
+            },
+            'levels.locations' => function($query) {
+                $query->orderBy('id');
+            },
+            'levels.locations.components' => function($query) {
+                $query->orderBy('id');
+            },
+            'levels.locations.components.details' => function($query) {
+                $query->orderBy('id');
+            }
+        ]);
+
+        // Compter le total : détails + locations sans détails + components sans détails + levels sans locations
+        $totalDetails = 0;
+        foreach ($inspection->levels as $level) {
+            $levelHasRows = false;
+            foreach ($level->locations as $location) {
+                $locationHasDetails = false;
+                foreach ($location->components as $component) {
+                    $detailCount = $component->details->count();
+                    if($detailCount > 0) {
+                        $locationHasDetails = true;
+                        $levelHasRows = true;
+                        $totalDetails += $detailCount;
+                    } else {
+                        // Compter les composants sans détails
+                        $totalDetails += 1;
+                        $locationHasDetails = true;
+                        $levelHasRows = true;
+                    }
+                }
+                // Si la location n'a pas de composants, la compter quand même
+                if($location->components->count() == 0) {
+                    $totalDetails += 1;
+                    $levelHasRows = true;
+                }
+            }
+            // Si le level n'a pas de locations, le compter quand même
+            if($level->locations->count() == 0) {
+                $totalDetails += 1;
+            }
+        }
+
+        return view('inspection.inspections.show-all-details', compact('inspection', 'totalDetails'));
+    }
+
+    /**
      * Show the form for editing the specified resource.
      */
     public function edit($locale, Inspection $inspection)

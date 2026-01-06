@@ -1239,6 +1239,15 @@ class TrackRecordController extends Controller
             $currentTaskName = 'next_task';
         }
 
+        // Déterminer la page d'origine pour le bouton arrêter
+        $from = $request->input('from', 'user-training.trainee');
+        $returnRoute = 'user-training.trainee';
+        $returnParams = [$locale, $track_record->user_training_id];
+        
+        if ($from === 'user-training.manage-trainee') {
+            $returnRoute = 'user-training.manage-trainee';
+        }
+
         if($request->isMethod('post')) {
             // if($isTrainee){
             //     $validated = $request->validate([
@@ -1273,13 +1282,14 @@ class TrackRecordController extends Controller
                 $track_record->comments3 = $request->comments3;
             }
             if($track_record->save() && $nextTask){
-                return redirect()->route('track-record.test', [$locale, $nextTask]);
+                $from = $request->input('from', 'user-training.trainee');
+                return redirect()->route('track-record.test', [$locale, $nextTask, 'from' => $from]);
             }else{
-                return redirect()->route('user-training.trainee', [$locale, $track_record->user_training_id]);
+                return redirect()->route($returnRoute, $returnParams);
             }
         }
 
-        return view('train.test', compact('track_record', 'isTrainee', 'isInstructor', 'isSupervisor', 'nextTask', 'prevTask', 'currentTaskName'));
+        return view('train.test', compact('track_record', 'isTrainee', 'isInstructor', 'isSupervisor', 'nextTask', 'prevTask', 'currentTaskName', 'returnRoute', 'returnParams'));
     }
 
     public function sendNotification($user_training, $notify_on)

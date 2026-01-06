@@ -57,6 +57,9 @@
 
     <!-- Title -->
     <title>{{ config('app.name', 'Paelo') }} - @yield('title')</title>
+    
+    <!-- Stack for additional styles -->
+    @stack('styles')
 </head>
 
 <body id="body" data-sidebartype="full">

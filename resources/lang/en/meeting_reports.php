@@ -23,5 +23,10 @@ return [
     'date_from' => 'Date from',
     'date_to' => 'Date to',
     'animator' => 'Animator',
+    'themes' => 'Themes',
+    'themes_hint' => 'Hold Ctrl (or Cmd on Mac) to select multiple themes',
+    'no_themes_available' => 'No themes available. Please create one first.',
+    'select_themes' => 'Select one or more themes...',
+    'no_themes_found' => 'No themes found',
 ];
 
