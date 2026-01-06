@@ -250,11 +250,11 @@
                             <th>{{ __('app.title') }}</th>
                             <th>{{ __('app.a') }}</th>
                             <th>{{ __('app.date') }}</th>
-                            @if($isInstructor || $isSupervisor)
+                            @if($isInstructor || $isSupervisor || $isTrainer || $isSuper_trainer)
                                 <th>{{ __('app.i') }}</th>
                                 <th>{{ __('app.instructor') }}</th>
                             @endif
-                            @if($isSupervisor)
+                            @if($isSupervisor || $isTrainer || $isSuper_trainer)
                                 <th>{{ __('app.s') }}</th>
                                 <th>{{ __('app.supervisor') }}</th>
                             @endif
@@ -330,7 +330,7 @@
                                             <small>{{ $trackrecord->trainee_date }}</small>
                                         @endif
                                     </td>
-                                    @if($isInstructor || $isSupervisor)
+                                    @if($isInstructor || $isSupervisor || $isTrainer || $isSuper_trainer)
                                         <td>
                                             @if ($trackrecord->instructor === 0)
                                                 <p><span class="fas fa-times text-danger"></span></p>
@@ -345,7 +345,7 @@
                                             @endif
                                         </td>
                                     @endif
-                                    @if($isSupervisor)
+                                    @if($isSupervisor || $isTrainer || $isSuper_trainer)
                                         <td>
                                             @if($trackrecord->supervisor === 0)
                                                 <p><span class="fas fa-times text-danger"></span></p>

@@ -914,12 +914,11 @@ class UserTrainingController extends Controller
         $isSuper_trainer = false;
         $isTrainer = false;
 
-        if($connected_user->role_user->role_id == 1){
+        if($connected_user->role_user && $connected_user->role_user->role_id === 1){
             $isSuper_trainer = true;
         }
 
-
-        if($connected_user->role_user->role_id == 5){
+        if($connected_user->role_user && $connected_user->role_user->role_id === 5){
             $isTrainer = true;
         }
 
@@ -996,12 +995,11 @@ class UserTrainingController extends Controller
         $isSuper_trainer = false;
         $isTrainer = false;
 
-        if($connected_user->role_user->role_id == 1){
+        if($connected_user->role_user && $connected_user->role_user->role_id === 1){
             $isSuper_trainer = true;
         }
 
-
-        if($connected_user->role_user->role_id == 5){
+        if($connected_user->role_user && $connected_user->role_user->role_id === 5){
             $isTrainer = true;
         }
 
