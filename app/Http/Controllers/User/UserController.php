@@ -1251,7 +1251,7 @@ class UserController extends Controller
         return view('management.users.select', ['model' => $model, 'role' => $role, 'userID' => $userID, 'userTrainingID' => $userTrainingID]);
     }
 
-    public function myTrainees($locale)
+    public function myTrainees($locale, Request $request)
     {
 
 
@@ -1288,32 +1288,73 @@ class UserController extends Controller
             $isContractor = true;
         }
 
+        // Récupérer le terme de recherche (ID de l'apprenti)
+        $search = $request->input('search', '');
+
+        // Récupérer tous les apprentis pour le select
         if ($isSupervisor) {
-            $trainees = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+            $allTrainees = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('supervisors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')  // Specify exactly which columns you want
-                ->groupBy('users.id', 'users.fname', 'users.lname') // Include all non-aggregated columns
+                ->select('users.id', 'users.fname', 'users.lname')
+                ->groupBy('users.id', 'users.fname', 'users.lname')
+                ->orderBy('users.lname')
                 ->get();
+            
+            $query = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+                ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('supervisors.user_id', $this->user->id)
+                ->select('users.id', 'users.fname', 'users.lname')
+                ->groupBy('users.id', 'users.fname', 'users.lname');
+            
+            if ($search) {
+                $query->where('users.id', $search);
+            }
+            
+            $trainees = $query->get();
         } else if ($isInstructor) {
-            $trainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
+            $allTrainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('instructors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')  // Specify exactly which columns you want
-                ->groupBy('users.id', 'users.fname', 'users.lname') // Include all non-aggregated columns
+                ->select('users.id', 'users.fname', 'users.lname')
+                ->groupBy('users.id', 'users.fname', 'users.lname')
+                ->orderBy('users.lname')
                 ->get();
+            
+            $query = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
+                ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('instructors.user_id', $this->user->id)
+                ->select('users.id', 'users.fname', 'users.lname')
+                ->groupBy('users.id', 'users.fname', 'users.lname');
+            
+            if ($search) {
+                $query->where('users.id', $search);
+            }
+            
+            $trainees = $query->get();
         } else {
-            $trainees = User::select('id', 'fname', 'lname')
+            $allTrainees = User::select('id', 'fname', 'lname')
                 ->where('company_id', $this->user->company_id)
                 ->orderBy('lname')
                 ->get();
+            
+            $query = User::select('id', 'fname', 'lname')
+                ->where('company_id', $this->user->company_id);
+            
+            if ($search) {
+                $query->where('id', $search);
+            }
+            
+            $trainees = $query->orderBy('lname')->get();
         }
 
 
         return view('management.users.mytrainees', [
             'trainees' => $trainees,
+            'allTrainees' => $allTrainees ?? collect(),
             'isSupervisor' => $isSupervisor,
-            'isInstructor' => $isInstructor
+            'isInstructor' => $isInstructor,
+            'search' => $search
         ]);
     }
 
