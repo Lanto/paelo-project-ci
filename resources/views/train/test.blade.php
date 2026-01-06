@@ -91,7 +91,7 @@
                         </div>
                         <div class="col-3 text-center mb-3">
                             @if($prevTask)
-                                <a href="{{ route('track-record.test', [$locale, $prevTask]) }}" id="prevtask" class="btn btn-primary me-2">
+                                <a href="{{ route('track-record.test', [$locale, $prevTask, 'from' => request()->input('from', 'user-training.trainee')]) }}" id="prevtask" class="btn btn-primary me-2">
                                     <iconify-icon icon="ph:arrow-left-bold"></iconify-icon>
                                 </a>
                             @else
@@ -114,14 +114,15 @@
                             <h3 class="task-title">{{ __('app.title') }}: {{ $track_record->task->title }}</h3>
                         </div>
                         <div class="col-3">
-                            <a href="{{ route('user-training.trainee', [$locale, $track_record->user_training_id]) }}" class="btn btn-danger float-start">
+                            <a href="{{ route($returnRoute, $returnParams) }}" class="btn btn-danger float-start">
                                 <iconify-icon icon="ph:x-bold"></iconify-icon> {{ __('app.stop') }}
                             </a>
                         </div>
                     </div>
 
-                    <form id="myForm" method="POST" action="{{ route('track-record.test', [$locale, $track_record]) }}">
+                    <form id="myForm" method="POST" action="{{ route('track-record.test', [$locale, $track_record, 'from' => request()->input('from', 'user-training.trainee')]) }}">
                         @csrf
+                        <input type="hidden" name="from" value="{{ request()->input('from', 'user-training.trainee') }}">
                         <div class="row mt-4">
                             <div class="col-7">
                                 @php 

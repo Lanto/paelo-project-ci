@@ -384,7 +384,7 @@
 
                                     </td>
                                     <td>
-                                        <a href="{{ route('track-record.test', [$locale, 'track_record' => $trackrecord]) }}">
+                                        <a href="{{ route('track-record.test', [$locale, 'track_record' => $trackrecord, 'from' => request()->route()->getName()]) }}">
                                             <iconify-icon icon="codicon:play" class="text-primary"></iconify-icon>
                                         </a>
                                     </td>
