@@ -49,6 +49,7 @@
                                     <th style="text-align:center; width:70px;">{{ __('app.primary') }}</th>
                                     <th>{{ __('app.first_name') }}</th>
                                     <th>{{ __('app.last_name') }}</th>
+                                    @if(request()->route()->getName() == 'user-training.manage-trainee')
                                     <th>
                                         @if($isSuper_trainer || $isTrainer)
                                         <a href="{{ route('users.select', [$locale, 'role' => 'Supervisor', 'userID' => auth()->user()->id, 'userTrainingID' => $id]) }}" class="btn btn-success btn-sm">
@@ -56,6 +57,7 @@
                                             </a>
                                         @endif
                                     </th>
+                                    @endif
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -79,6 +81,7 @@
                                         <td>
                                             {{ $supervisor->lname }}
                                         </td>
+                                        @if(request()->route()->getName() == 'user-training.manage-trainee')
                                         <td>
                                         @php
                                             $sup = App\Models\Supervisor::where('user_id', $supervisor->user_id)
@@ -117,6 +120,7 @@
                                                 @endif
                                             @endif
                                         </td>
+                                        @endif
                                     </tr>
                                 @endforeach
                                 </tbody>
@@ -130,6 +134,7 @@
                                     <th style="text-align:center; width:70px;">{{ __('app.primary') }}</th>
                                     <th>{{ __('app.first_name') }}</th>
                                     <th>{{ __('app.last_name') }}</th>
+                                    @if(request()->route()->getName() == 'user-training.manage-trainee')
                                     <th>
                                         @if($isSuper_trainer || $isTrainer)
                                         <a href="{{ route('users.select', [$locale, 'role' => 'Instructor', 'userID' => auth()->user()->id, 'userTrainingID' => $id]) }}" class="btn btn-success btn-sm">
@@ -137,6 +142,7 @@
                                         </a>
                                         @endif
                                     </th>
+                                    @endif
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -158,6 +164,7 @@
                                         <td>
                                             {{ $instructor->lname }}
                                         </td>
+                                        @if(request()->route()->getName() == 'user-training.manage-trainee')
                                         <td>
                                         @php
                                             $sup = App\Models\Instructor::where('user_id', $instructor->user_id)
@@ -196,6 +203,7 @@
                                                 @endif
                                             @endif
                                         </td>
+                                        @endif
                                     </tr>
                                 @endforeach
                                 </tbody>
