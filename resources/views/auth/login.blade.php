@@ -283,9 +283,7 @@
             {{ __('auth.step_4') }}
         </p>
         
-        <p><strong>{{ __('auth.security_title') }}</strong><br>
-            {{ __('auth.security_text') }}
-        </p>
+
         
         <p><strong>{{ __('auth.reassurance_title') }}</strong><br>
             {{ __('auth.reassurance_text') }}

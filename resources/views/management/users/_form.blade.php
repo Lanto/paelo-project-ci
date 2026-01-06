@@ -456,6 +456,7 @@ use Illuminate\Support\Facades\DB;
                         <div class="col-lg-4">
                             <div class="form-group field-users-status required">
                                 <label class="control-label" for="users-status">{{ __('users.status') }}</label>
+                                <input type="hidden" name="company_id" value="{{ $user->company_id }}">
                                 <select id="users-status" class="form-control input-lg @error('status') is-invalid @enderror" name="status" aria-required="true" required>
                                     <option value="">Select ...</option>
                                     <option value="-1" {{ old('status', $isEdit ? $user->status : '') == '-1' ? 'selected' : '' }}>{{ __('users.temporary') }}</option>

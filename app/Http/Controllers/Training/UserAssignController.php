@@ -53,7 +53,7 @@ class UserAssignController extends Controller
         // Exclure les utilisateurs supprimés (is_deleted = 1) et inactifs (status = 0)
         $users_qb = User::where('company_id', $this->company->id)
                          ->where('is_deleted', 0)
-                         ->whereIn('status', [1, 2, 3]);
+                         ->whereIn('status', [1, 2, 3,0]);
         if (auth()->user()->role_user->role->id == 6) {
                 $users_qb->where('employer_id', auth()->user()->employer_id);
         }

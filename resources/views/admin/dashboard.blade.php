@@ -253,10 +253,6 @@ $randomBackground = session('background_image');
 								<h5 class="mb-0 fw-medium text-center">
 									<span data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial">
 										<div class="p-1">
-											<i class="ti ti-world-www text-primary fs-5"></i>
-											{{ __('other.how_this_webpage_works') }}
-										</div>
-										<div class="p-1">
 											<i class="ti ti-info-circle text-info fs-5"></i>
 											{{ __('other.how_to_use_the_training_plateform') }}
 										</div>

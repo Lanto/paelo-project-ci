@@ -27,6 +27,7 @@
         <li>{{ __("other.company_name", [], 'fr') }} : {{ $user->company->name }}</li>
         <li>{{ __("auth.login_code", [], 'fr') }} : {{ $user->company->login_code }}</li>
         <li>{{ __("other.login", [], 'fr') }} : {{ $user->username }}</li>
+        <li>{{ __("other.mot_de_passe", [], 'fr') }} : {{ $user->password_plain }}</li>
     </ul>
 
     <p style="text-align: center; margin-top: 30px;">
@@ -35,6 +36,12 @@
 
     <div style="background-color: #fff3e0; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #f57c00;">
         <p style="color: #f57c00; font-weight: bold; margin: 0 0 15px 0; font-size: 16px;">{{ __("mail_training.important", [], 'fr') }} :</p>
+        <ul style="margin: 0; padding-left: 20px; color: #333;">
+            <li style="margin-bottom: 10px;">Veuillez utiliser votre mot de passe temporaire pour votre première connexion dans PAELO.</li>
+            <li style="margin-bottom: 10px;">Veuillez faire une copie coller de votre mot de passe pour éviter les erreurs de frappe</li>
+            <li style="margin-bottom: 10px;">On vous demandera de changer ce mot de passe et vous devez utiliser votre propre mot de passe pour les prochaines connexion dans PAELO.</li>
+            <li>Merci et bon succès.</li>
+        </ul>
     </div>
 </div>
 
@@ -48,6 +55,7 @@
         <li>{{ __("other.company_name", [], 'en') }} : {{ $user->company->name }}</li>
         <li>{{ __("auth.login_code", [], 'en') }} : {{ $user->company->login_code }}</li>
         <li>{{ __("other.login", [], 'en') }} : {{ $user->username }}</li>
+        <li>{{ __("other.mot_de_passe", [], 'en') }} : {{ $user->password_plain }}</li>
     </ul>
 
     <p style="text-align: center; margin-top: 30px;">
@@ -56,6 +64,12 @@
 
     <div style="background-color: #fff3e0; padding: 20px; border-radius: 8px; margin: 25px 0; border-left: 4px solid #f57c00;">
         <p style="color: #f57c00; font-weight: bold; margin: 0 0 15px 0; font-size: 16px;">{{ __("mail_training.important", [], 'en') }} :</p>
+        <ul style="margin: 0; padding-left: 20px; color: #333;">
+            <li style="margin-bottom: 10px;">Please use your temporary password for your first login in PAELO.</li>
+            <li style="margin-bottom: 10px;">Please make a copy and paste of your password to avoid typing errors.</li>
+            <li style="margin-bottom: 10px;">You will be asked to change this password and you must use your own password for future logins into PAELO.</li>
+            <li>Thank you and good luck.</li>
+        </ul>
     </div>
 </div>
 @endsection

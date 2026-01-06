@@ -1,0 +1,3491 @@
+<?php
+
+namespace App\Http\Controllers\User;
+
+use App\Http\Controllers\Controller;
+use App\Http\Controllers\TMController;
+use App\Http\Controllers\Training\UserTrainingController;
+use App\Mail\FriendlyReminderMail;
+use App\Mail\UserCreated;
+use App\Mail\ResetPassword;
+use App\Models\CompetencyUser;
+use App\Models\Instructor;
+use App\Models\Supervisor;
+use App\Models\UserTraining;
+use App\Models\TrainingService;
+use App\Models\User;
+use App\Models\Competency;
+use App\Models\PlaceOfBirth;
+use App\Models\Company;
+use App\Models\Trainer;
+use App\Models\Department;
+use App\Models\Location;
+use App\Models\WorkStatus;
+use App\Models\Subdepartment;
+use App\Models\Employer;
+use App\Models\Section;
+use App\Models\Team;
+use App\Models\EmployeCategory;
+use App\Models\Langs;
+use App\Models\PortOfRegistry;
+use App\Models\Role;
+use App\Models\RolesRoutes;
+use App\Models\Training;
+use App\Models\UsersRoles;
+use App\Models\Work;
+use App\Services\LogService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use App\Models\Category;
+use App\Models\Equipement;
+use App\Models\Form;
+use App\Models\Module;
+use App\Models\Platform;
+use App\Models\Report;
+use App\Models\RList;
+use App\Models\Signer;
+use App\Models\TrainingLevel;
+use App\Models\TrainingResult;
+use App\Models\JobTrainingGroup;
+use App\Models\ExternalTrainingFolder;
+use Illuminate\Auth\Events\Registered;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Mail\Mailables\Address;
+use Illuminate\Support\Facades\Session;
+use App\Models\Matricule;
+use Endroid\QrCode\Color\Color;
+use Endroid\QrCode\Encoding\Encoding;
+use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Label\Label;
+use Endroid\QrCode\Logo\Logo;
+use Endroid\QrCode\RoundBlockSizeMode;
+use Endroid\QrCode\Writer\PngWriter;
+use Endroid\QrCode\Writer\ValidationException;
+use App\Mail\ReinitializePasswordMail;
+use App\Models\Setting;
+use App\Models\Evaluation;
+use App\Models\AssignedTraining;
+use App\Models\CompetencyCard;
+use App\Mail\TemporaryApproval;
+use App\Mail\UserReactivated;
+use App\Models\Logs;
+
+class UserController extends Controller
+{
+    protected $data;
+
+    /**
+     * Display the dashboard view.
+     */
+    public function list()
+    {
+        $users = User::where('company_id', $this->user->company_id)->get();
+        return view('management.users.list', compact('users'));
+    }
+
+    /**
+     * List all users.
+     */
+    public function index(Request $request, $locale, $is_temporary = 0)
+    {
+        return $this->get_list($request, $locale, $is_temporary);
+    }
+
+    /**
+     * List all users temporary.
+     */
+    public function index_temporary(Request $request, $locale)
+    {
+        $is_temporary = 1;
+
+        return $this->get_list($request, $locale, $is_temporary);
+
+        $request->session()->put('management.users.list.is_temporary');
+    }
+
+    /**
+     * get_list
+     */
+    public function get_list(Request $request, $locale, $is_temporary = 0)
+    {
+        $data = $this->set_data();
+
+        $request_data = $request->all();
+        $parameters = $this->set_parameter($request_data);
+        $parameters['locale'] = $locale;
+
+        $request->session()->put('management.users.list.is_temporary', $is_temporary);
+        $data['is_temporary'] = $is_temporary;
+
+        $request_data['is_temporary'] = $is_temporary;
+        $request_data = $this->set_request_data($request_data);
+
+        $qb = $this->get_qb($is_temporary);
+        $perPage = $request->input('per_page');
+
+        if ($perPage === 'all') {
+            // Paginate using the total count so all results are shown on a single page
+            $count = $qb->count();
+            $users = $qb->paginate($count ?: 1)->appends($request->except('page'));
+        } else {
+            $perPage = is_numeric($perPage) ? (int) $perPage : $this->setting->paginate;
+            $users = $qb->paginate($perPage)->appends($request->except('page'));
+        }
+
+        $data['users'] = $users;
+
+        $data['parameters'] = $parameters;
+
+        if ($is_temporary == 1) {
+            $data['status'] = [-2 => __('users.pending'), -1 => __('users.authorized')];
+            return view('management.users.list-temporary', $data);
+        } else {
+            return view('management.users.index', $data);
+        }
+    }
+
+    /**
+     * get_qb
+     */
+    public function get_qb($is_temporary)
+    {
+        $users_qb = User::select('users.*');
+        $users_qb = $users_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id');
+        $users_qb = $users_qb->where('users.is_deleted', 0);
+        $users_qb = $users_qb->where('users.company_id', $this->company->id);
+
+        // Filtrer automatiquement par employeur pour le contracteur responsable (role_id = 6)
+        if (auth()->check() && auth()->user()->role_user && auth()->user()->role_user->role_id == 6) {
+            $users_qb = $users_qb->where('users.employer_id', auth()->user()->employer_id);
+        }
+
+        if ($is_temporary == 1) {
+            $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
+        } else {
+            $users_qb = $users_qb
+                ->whereNotIn('status', [-10, -1, -2])
+                ->where('is_deleted', '!=', 1);
+        }
+
+        $this->set_qb('matricule_id', 'users.uid', 'like', $users_qb);
+        $this->set_qb('fname', 'users.fname', 'like', $users_qb);
+        $this->set_qb('lname', 'users.lname', 'like', $users_qb);
+        $this->set_qb('username', 'users.username', 'like', $users_qb);
+        $this->set_qb('place_of_birth_id', 'users.place_of_birth_id', '=', $users_qb);
+        $this->set_qb('role_id', 'users_roles.role_id', '=', $users_qb);
+        $this->set_qb('work_id', 'users.work_id', '=', $users_qb);
+        $this->set_qb('email', 'users.email', 'like', $users_qb);
+        $this->set_qb('email2', 'users.email2', 'like', $users_qb);
+        $this->set_qb('lang', 'users.lang', '=', $users_qb);
+        $this->set_qb('sex', 'users.sex', '=', $users_qb);
+        $this->set_qb('datestart', 'users.datestart', 'between', $users_qb);
+        $this->set_qb('datestop', 'users.datestop', 'between', $users_qb);
+        $this->set_qb('department_id', 'users.department_id', '=', $users_qb);
+        $this->set_qb('subdepartment_id', 'users.subdepartment_id', '=', $users_qb);
+        $this->set_qb('location_id', 'users.location_id', '=', $users_qb);
+        $this->set_qb('employe_category_id', 'users.employe_category_id', '=', $users_qb);
+        $this->set_qb('employer_id', 'users.employer_id', '=', $users_qb);
+        $this->set_qb('lockout', 'users.is_lockout_resp', '=', $users_qb);
+        $this->set_qb('procedure', 'users.is_procedure_resp', '=', $users_qb);
+        $this->set_qb('minority', 'users.minority', '=', $users_qb);
+        $this->set_qb('job_status', 'users.job_status', '=', $users_qb);
+        if (request()->filled('status')) {
+            $statusFilter = request('status');
+            if ($statusFilter === 'active') {
+                $users_qb->whereIn('users.status', [1, 3]);
+            } elseif ($statusFilter === 'inactive') {
+                $users_qb->where('users.status', 0);
+            }
+            // Si c'est un nombre (ex: pour compatibilité), on garde l'ancien comportement
+            elseif (is_numeric($statusFilter)) {
+                $users_qb->where('users.status', (int) $statusFilter);
+            }
+        }
+        $this->set_qb('date_last_login', 'users.last_login_at', 'between', $users_qb);
+
+        // Gestion du tri
+        $sortBy = request('sort_by', 'uid');
+        $sortDir = request('sort_dir', 'asc');
+        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id', 'email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
+
+        if (!in_array($sortBy, $allowed)) $sortBy = 'uid';
+        if (!in_array(strtolower($sortDir), ['asc', 'desc'])) $sortDir = 'asc';
+
+        $users_qb->orderBy($sortBy, $sortDir);
+
+        return $users_qb;
+    }
+
+
+    /**
+     * set_parameter
+     */
+    public function set_parameter($parameters)
+    {
+        if (!array_key_exists('matricule_id', $parameters)) $parameters['matricule_id'] = '';
+        if (!array_key_exists('fname', $parameters)) $parameters['fname'] = '';
+        if (!array_key_exists('lname', $parameters)) $parameters['lname'] = '';
+        if (!array_key_exists('username', $parameters)) $parameters['username'] = '';
+        if (!array_key_exists('place_of_birth_id', $parameters)) $parameters['place_of_birth_id'] = '';
+        if (!array_key_exists('role_id', $parameters)) $parameters['role_id'] = '';
+        if (!array_key_exists('work_id', $parameters)) $parameters['work_id'] = '';
+        if (!array_key_exists('email', $parameters)) $parameters['email'] = '';
+        if (!array_key_exists('email2', $parameters)) $parameters['email2'] = '';
+        if (!array_key_exists('lang', $parameters)) $parameters['lang'] = '';
+        if (!array_key_exists('sex', $parameters)) $parameters['sex'] = '';
+        if (!array_key_exists('datestart', $parameters)) $parameters['datestart'] = '';
+        if (!array_key_exists('datestop', $parameters)) $parameters['datestop'] = '';
+        if (!array_key_exists('department_id', $parameters)) $parameters['department_id'] = '';
+        if (!array_key_exists('subdepartment_id', $parameters)) $parameters['subdepartment_id'] = '';
+        if (!array_key_exists('location_id', $parameters)) $parameters['location_id'] = '';
+        if (!array_key_exists('employe_category_id', $parameters)) $parameters['employe_category_id'] = '';
+        if (!array_key_exists('employer_id', $parameters)) $parameters['employer_id'] = '';
+        if (!array_key_exists('lockout', $parameters)) $parameters['lockout'] = '';
+        if (!array_key_exists('procedure', $parameters)) $parameters['procedure'] = '';
+        if (!array_key_exists('minority', $parameters)) $parameters['minority'] = '';
+        if (!array_key_exists('job_status', $parameters)) $parameters['job_status'] = '';
+        if (!array_key_exists('status', $parameters)) $parameters['status'] = '';
+        if (!array_key_exists('date_last_login', $parameters)) $parameters['date_last_login'] = '';
+
+        return $parameters;
+    }
+
+    /**
+     * set_data
+     */
+    public function set_data()
+    {
+        $data = [];
+
+        $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['roles'] = Role::where('status', 1)->get();
+        $data['langs'] = Langs::all();
+        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['departments'] = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['locations'] = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['employers'] = Employer::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['lockouts'] = [0 => __('app.no'), 1 => __('app.yes')];
+        $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
+        $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
+        $data['status'] = [
+            'inactive' => __('users.inactive'),
+            'active'   => __('users.active'),
+        ];
+        $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
+        $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $job_status = WorkStatus::where('company_id', $this->company->id)->get();
+        if ($job_status->isEmpty()) {
+            $job_status = WorkStatus::where('company_id', 1)->get();
+        }
+        $data['job_status'] = $job_status;
+
+        return $data;
+    }
+
+    /**
+     * View user details.
+     */
+    public function view(Request $request, $locale, $id)
+    {
+        $editor = Auth::user(); // l'utilisateur connecté (celui qui fait l'action)
+        $rols = [];
+        $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
+            ->where('company_id', $this->company->id)
+            ->where('user_id', $id)
+            ->get();
+        $competencies = Competency::where('company_id', $this->company->id)->get();
+        $UserRole = UsersRoles::all();
+        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $users = User::where('company_id', $this->company->id)->get();
+        $user = User::with(['user_forms.form'])->findOrFail($id);
+        $companies = Company::all();
+        $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
+        $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
+        $departments = Department::where('company_id', $this->company->id)->get();
+        $employers = Employer::where('company_id', $this->company->id)->get();
+        $sections = Section::where('company_id', $this->company->id)->get();
+        $portofregistrys = PortOfRegistry::where('company_id', $this->company->id)->get();
+        $locations = Location::where('company_id', $this->company->id)->get();
+        $teams = Team::where('company_id', $this->company->id)->get();
+        $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
+        $jobs = Work::where('company_id', $this->company->id)->get();
+        if ($editor && $editor->id == 1 && $editor->company_id == 1) {
+            $rols = Role::all();
+        } else {
+            $rols = Role::where('id', '!=', 7)->get();
+        }
+        $langues = Langs::all();
+        $documents = ExternalTrainingFolder::where('user_id', $id)->get();
+        // $trainings = $training_name = Training::where('company_id', $this->company->id)->get();
+        $is_temporary = $request->session()->get('management.users.list.is_temporary');
+        $data = array();
+        $job_training_groups = JobTrainingGroup::where('company_id', $this->company->id)->get();
+        $data['job_training_groups'] = $job_training_groups;
+        $trainers = Trainer::where('company_id', $this->company->id)->get();
+        $trainer_ids = [];
+        foreach ($trainers as $trainer) {
+            $trainer_ids[] = $trainer->id;
+        }
+        $data['trainers'] = $trainers;
+
+
+
+
+        $trainer_users = User::where('company_id', $this->company->id)->whereNotIn('id', $trainer_ids)->get();
+        $data['trainer_users'] = $trainer_users;
+        //TRAINING AFFICHAGE
+        $categories = Category::where('id', '<=', 6)->get();
+        foreach ($categories as $category) {
+            $data['training_' . $category->id] = array();
+        }
+
+        /*
+        $count_all_training = 0;
+        $count_disable_training = 0;
+        $count_paid_training = 0;
+        $count_immutable_training = 0;
+        $trainings = Training::where('company_id', $this->company->id)->get();
+        foreach ($trainings as $i => $training) {
+            $training->duration_th = $this->sec_to_time($training->duration_th);
+            $training->duration_pr = $this->sec_to_time($training->duration_pr);
+            $data['training_' . $training->category_id][$i] = $training;
+            $count_all_training++;
+            if ($training->disable) $count_disable_training++;
+            if ($training->paid) $count_paid_training++;
+            if ($training->is_immutable) $count_immutable_training++;
+        }
+
+        $data['count_all_training'] = $count_all_training;
+        $data['count_disable_training'] = $count_disable_training;
+        $data['count_paid_training'] = $count_paid_training;
+        $data['count_immutable_training'] = $count_immutable_training;
+
+        $data['forms_7'] = Form::where('company_id', $this->company->id)->where('category_id', 7)->get();
+
+        $data['forms_9'] = Form::where('company_id', $this->company->id)->where('category_id', 9)->get();
+
+        $data['reports'] = Report::where('company_id', $this->company->id)->get();
+        */
+        $categories = Category::where('id', '<=', 9)
+            ->orderBy('id', 'ASC')
+            ->get();
+        $data["categories"] = $categories;
+        foreach ($categories as $category) {
+            $data['user_trainings_' . $category->id] = [];
+        }
+        foreach ($user->user_trainings as $user_training) {
+            $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_pr);
+            $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
+        }
+
+        // Récupération des formations présentielles (platform_id = 2) depuis la même table
+        $user_presentiel_trainings = $user->user_trainings()
+            ->where('platform_id', 2)
+            ->get();
+
+        // Pour les formations présentielles, nous devons récupérer les informations de formation différemment
+        // car training_id pointe vers l'ID de la session présentiel, pas vers l'ID de la formation originale
+        foreach ($user_presentiel_trainings as $user_training) {
+
+            // Récupérer la session présentiel
+            $presentiel = \App\Models\Presentiel::find($user_training->training_id);
+            if ($presentiel) {
+                // Récupérer la formation originale
+                $original_training = \App\Models\Training::find($presentiel->training_id);
+                if ($original_training) {
+                    // Créer un objet training factice avec les bonnes informations
+                    $user_training->training = $original_training;
+                    $user_training->training->duration = $this->sec_to_time($original_training->duration_pr + $original_training->duration_th);
+                }
+            }
+
+            // $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_th);
+        }
+
+        $data['user_forms_7'] = [];
+        $data['user_forms_9'] = [];
+        foreach ($user->user_forms as $user_form) {
+            // Exclure les formulaires de rencontre complétés de l'affichage
+            if ($user_form->form->is_meeting == 1 && $user_form->completed == 1) {
+                continue;
+            }
+
+            if ($user_form->form->category_id == 7) {
+                $data['user_forms_7'][] = $user_form;
+            }
+            if ($user_form->form->category_id == 9) {
+                $data['user_forms_9'][] = $user_form;
+            }
+        }
+        $data['user_reports'] = $user->user_reports;
+        $data['is_assign'] = false;
+
+
+        // Récupération des statuts avec la logique corrigée
+        $job_status_collection = WorkStatus::where('company_id', $this->company->id)->get();
+        if ($job_status_collection->isEmpty()) {
+            // Charger tous les statuts de l'entreprise par défaut (company_id = 1)
+            $job_status = WorkStatus::where('company_id', 1)->get();
+        } else {
+            $job_status = $job_status_collection;
+        }
+
+        // Récupérer les parcours d'emploi de l'utilisateur
+        $jobItineraries = $this->getJobItineraries($id);
+        $tmController = new TMController($request);
+        $data = $tmController->set_result('itinerary_job', [], $data, $id);
+
+        return view('management.users.view', $data, compact(
+            'user',
+            'langues',
+            'rols',
+            'employeeCategories',
+            'teams',
+            'locations',
+            'subdepartments',
+            'departments',
+            'portofregistrys',
+            'companies',
+            'placeofbirths',
+            'employers',
+            'sections',
+            'jobs',
+            'is_temporary',
+            'trainers',
+            // 'trainings',
+            // 'training_name',
+            'competencies',
+            'competencyUsers',
+            'services',
+            'users',
+            'job_training_groups',
+            'documents',
+            'job_status',
+            'user_presentiel_trainings', // Ajout de la variable à la vue
+            'jobItineraries' // Ajout des parcours d'emploi
+        ));
+    }
+
+    /**
+     * Show the form for creating a new user.
+     */
+    public function create(Request $request)
+    {
+        $editor = Auth::user(); // l'utilisateur connecté (celui qui fait l'action)
+        $rols = [];
+        $companies = Company::all();
+        $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
+        $UserRole = UsersRoles::all();
+        $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
+        //$job_status = WorkStatus::where('company_id', $this->company->id)->get();
+        $departments = Department::where('company_id', $this->company->id)->get();
+        $employers = Employer::where('company_id', $this->company->id)->get();
+        $sections = Section::where('company_id', $this->company->id)->get();
+        $portofregistrys = PortOfRegistry::where('company_id', $this->company->id)->get();
+        $locations = Location::where('company_id', $this->company->id)->get();
+        $teams = Team::where('company_id', $this->company->id)->get();
+        $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
+        $jobs = Work::where('company_id', $this->company->id)->get();
+        if ($editor && $editor->id == 1 && $editor->company_id == 1) {
+            $rols = Role::all();
+        } else {
+            if ($this->user->username == 'strainer1') {
+                $rols = Role::where('id', '!=', 7)->get();
+            } else {
+                $rols = Role::whereNotIn('id', [7, 8])->get();
+            }
+        }
+
+        $langues = Langs::all();
+        //$is_temporary = $request->session()->get('management.users.list.is_temporary');
+        $is_temporary = $request->session()->get('management.users.list.is_temporary', 0); // Valeur par défaut 0
+
+        $company = Company::find($this->user->company_id);
+
+        // Récupération des statuts avec la logique corrigée
+        $job_status_collection = WorkStatus::where('company_id', $this->company->id)->get();
+        if ($job_status_collection->isEmpty()) {
+            // Charger tous les statuts de l'entreprise par défaut (company_id = 1)
+            $job_status = WorkStatus::where('company_id', 1)->get();
+        } else {
+            $job_status = $job_status_collection;
+        }
+
+
+        return view('management.users.create', compact(
+            'langues',
+            'rols',
+            'employeeCategories',
+            'teams',
+            'locations',
+            'subdepartments',
+            'departments',
+            'portofregistrys',
+            'companies',
+            'placeofbirths',
+            'employers',
+            'sections',
+            'jobs',
+            'is_temporary',
+            'job_status',
+            'company'
+        ));
+    }
+
+    /**
+     * Store a newly created user in the database.
+     */
+    public function store($locale, Request $request): RedirectResponse
+    {
+        $validatedData = $request->validate([
+            'uid' => 'nullable|string|max:64',
+            'fname' => 'nullable|string|max:60',
+            'lname' => 'nullable|string|max:60',
+            'username' => 'nullable|string|max:64',
+            'password' => 'nullable|string|max:64',
+            'name' => 'nullable|string|max:255',
+            'person_id' => 'nullable|string|max:255',
+            'remember_token' => 'nullable|string|max:100',
+            'role_id' => 'nullable|string|max:64',
+            'lang' => 'nullable|string|max:2',
+            'email' => 'nullable|string|email|max:64',
+            'email2' => 'nullable|string|email|max:64',
+            'company_id' => 'nullable|string|max:64',
+            'department_id' => 'nullable|string|max:64',
+            'datestart' => 'nullable|string|max:64',
+            'datestop' => 'nullable|string|max:64',
+            'work_id' => 'nullable|string|max:64',
+            'nas' => 'nullable|string|max:64',
+            'sex' => 'nullable|string|max:64',
+            'minority' => 'nullable|string|max:64',
+            'subdepartment_id' => 'nullable|string|max:64',
+            'employer_id' => 'nullable|string|max:64',
+            'status' => 'required|string|max:64',
+            'location_id' => 'nullable|string|max:64',
+            'job_status' => 'nullable|string|max:64',
+            'section_id' => 'nullable|string|max:64',
+            'dateofbirth' => 'nullable|string|max:64',
+            'employe_category_id' => 'nullable|string|max:64',
+            'place_of_birth_id' => 'nullable|string|max:64',
+            'port_attach_id' => 'nullable|string|max:64',
+            'adress' => 'nullable|string|max:64',
+            'phone_number' => 'nullable|string|max:64',
+            'emergency_contact' => 'nullable|string|max:64',
+            'emergency_phone_number' => 'nullable|string|max:64',
+            'iscontractor' => 'nullable|boolean',
+            'cross_id' => 'nullable|integer',
+            'is_deleted' => 'nullable|boolean',
+            'failed_logins' => 'nullable|integer',
+            'security_answer' => 'nullable|string|max:255',
+            'is_lockout_resp' => 'nullable|string|max:255',
+            'is_adminreq' => 'nullable|string|max:255',
+            'is_procedure_resp' => 'nullable|string|max:255',
+            'team_id' => 'nullable|string|max:255',
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
+        ]);
+
+        // ✅ 1. Vérifier qu'au moins un email est fourni (POUR TOUS)
+        if (!$request->email && !$request->email2) {
+            return redirect()->back()->withErrors([
+                'email' => __('users.email_or_email2_required'),
+                'email2' => __('users.email_or_email2_required'),
+            ])->withInput();
+        }
+
+        // ✅ 2. Vérification d’unicité des e-mails → SEULEMENT POUR company_id 66 ou 69
+        $companyId = $validatedData['company_id'] ?? null;
+        if ($companyId === '66' || $companyId === '69') {
+            $emailsToCheck = array_filter([$request->email, $request->email2]);
+            foreach ($emailsToCheck as $mail) {
+                $exists = User::where(function ($query) use ($mail) {
+                    $query->where('email', $mail)->orWhere('email2', $mail);
+                })->exists();
+
+                if ($exists) {
+                    return redirect()->back()
+                        ->withErrors(['email' => __('users.email_already_used', ['email' => $mail])])
+                        ->withInput();
+                }
+            }
+        }
+
+        // ✅ 3. Gestion de l’avatar
+        if ($request->hasFile('avatar')) {
+            $file_paths = $this->store_files($request->file('avatar'), 'images');
+            $validatedData['avatar'] = current($file_paths);
+        }
+
+        $validatedData['ref'] = hash('sha256', ($validatedData['username'] ?? '') . '-' . ($validatedData['company_id'] ?? ''));
+
+        DB::beginTransaction();
+
+        try {
+            // ✅ 4. Gestion du matricule
+            $matricule = Matricule::firstOrCreate(
+                ['company_id' => $this->company->id],
+                ['counter' => 1]
+            );
+
+            if (empty($validatedData['uid'])) {
+                $company_prefix = $this->getThreeFirstLetters($this->company->name);
+                $company_matric = str_pad($matricule->counter, 5, "0", STR_PAD_LEFT);
+                $validatedData['uid'] = $company_prefix . $company_matric;
+            }
+
+            unset($validatedData['role_id']);
+
+            $user = new User($validatedData);
+
+            // ✅ 5. Règle du statut : 66/69 → status = 1, sinon logique par défaut
+            if ($companyId === '66' || $companyId === '69') {
+                $user->status = 1;
+            } else {
+                $status = $user->status;
+                if (is_null($status) || $status === '' || $status == 1 || $status == '1') {
+                    $user->status = 3;
+                }
+            }
+
+            // ✅ Mot de passe en clair
+            if (!empty($validatedData['password'])) {
+                $user->password_plain = $validatedData['password'];
+            }
+            // Conserver le mot de passe en texte clair
+            if (!empty($validatedData['password'])) {
+                $user->password_plain = $validatedData['password'];
+            }
+
+            $user->save();
+
+            $role_id = $request->input('role_id');
+
+
+            if ($user) {
+                $matricule->counter = $matricule->counter + 1;
+                $matricule->save();
+            }
+
+            // ✅ 7. Assignation du rôle
+            UsersRoles::create([
+                'user_id' => $user->id,
+                'role_id' => $request->input('role_id'),
+            ]);
+
+            DB::commit();
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('User creation failed: ' . $e->getMessage());
+            return redirect()->back()->withErrors(['error' => __('users.creation_failed')]);
+        }
+
+        // ✅ 8. Envoi d’e-mail (si statut actif)
+        $emailToSend = $user->email ?: $user->email2;
+        if ($emailToSend && !in_array($user->status, [0, '0'])) {
+            Mail::to($emailToSend)->send(new UserCreated($user, $request->password, $emailToSend));
+        }
+
+
+        // Logger l'action
+        LogService::logUserCreation($user, Auth::id());
+
+        return redirect()->route('users.list', ['locale' => $locale, 'id' => 0])
+            ->with('success', __('users.user_created_successfully'));
+    }
+
+
+    /**
+     * Show the form for editing the specified user.
+     */
+    public function edit($locale, $id)
+    {
+
+        $editor = Auth::user(); // l'utilisateur connecté (celui qui fait l'action)
+        $rols = [];
+        $user = User::findOrFail($id);
+        $companies = Company::where('id', $this->company->id)->get();
+        $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
+        $UserRole = UsersRoles::all();
+        $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
+
+        // Récupération des statuts avec la logique corrigée
+        $job_status_collection = WorkStatus::where('company_id', $this->company->id)->get();
+
+        if ($job_status_collection->isEmpty()) {
+            // Charger tous les statuts de l'entreprise par défaut (company_id = 1)
+            $job_status = WorkStatus::where('company_id', 1)->get();
+
+            // Toujours inclure le statut actuel de l'utilisateur s'il existe
+            if ($user->job_status) {
+                $current_status = WorkStatus::find($user->job_status);
+                if ($current_status && !$job_status->contains('id', $user->job_status)) {
+                    $job_status->push($current_status);
+                }
+            }
+        } else {
+            $job_status = $job_status_collection;
+        }
+        $departments = Department::where('company_id', $this->company->id)->get();
+        $employers = Employer::where('company_id', $this->company->id)->get();
+        $sections = Section::where('company_id', $this->company->id)->get();
+        $portofregistrys = PortOfRegistry::where('company_id', $this->company->id)->get();
+        $locations = Location::where('company_id', $this->company->id)->get();
+        $teams = Team::where('company_id', $this->company->id)->get();
+        $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
+        $jobs = Work::where('company_id', $this->company->id)->get();
+        if ($editor && $editor->id == 1 && $editor->company_id == 1) {
+            $rols = Role::all();
+        } else {
+            if ($this->user->username == 'strainer1') {
+                $rols = Role::where('id', '!=', 7)->get();
+            } else {
+                $rols = Role::whereNotIn('id', [7, 8])->get();
+            }
+        }
+        $langues = Langs::all();
+        $is_temporary = 0;
+        $company = Company::find($this->user->company_id);
+
+        // Get the user's current role
+        $currentRole = UsersRoles::where('user_id', $user->id)->first();
+        $user->role_id = $currentRole ? $currentRole->role_id : null;
+
+        // Récupérer directement la valeur depuis la base de données pour s'assurer qu'elle existe
+        $password_plain_db = DB::table('users')->where('id', $id)->value('password_plain');
+        Log::info("Édition de l'utilisateur ID: {$id}");
+        Log::info("password_plain de l'objet user: " . ($user->password_plain ?: 'Non disponible'));
+        Log::info("password_plain directement de la DB: " . ($password_plain_db ?: 'Non disponible'));
+
+        // Si la valeur n'existe pas dans l'objet mais existe dans la DB, on la copie
+        if (!$user->password_plain && $password_plain_db) {
+            $user->password_plain = $password_plain_db;
+            Log::info("Password plain récupéré de la DB et copié dans l'objet user: " . $user->password_plain);
+        }
+
+        return view('management.users.edit', compact(
+            'user',
+            'langues',
+            'rols',
+            'employeeCategories',
+            'teams',
+            'locations',
+            'subdepartments',
+            'departments',
+            'portofregistrys',
+            'companies',
+            'placeofbirths',
+            'employers',
+            'sections',
+            'jobs',
+            'job_status',
+            'is_temporary',
+            'company'
+        ));
+    }
+
+    /**
+     * Update the specified user in the database.
+     */
+
+    /*
+    public function update(Request $request, $locale, $id)
+    {
+        $validatedData = $request->validate([
+            'uid' => 'nullable|string|max:64',
+            'fname' => 'nullable|string|max:60',
+            'lname' => 'nullable|string|max:60',
+            'username' => 'nullable|string|max:64',
+            'password' => 'nullable|string|max:64',
+            'name' => 'nullable|string|max:255',
+            'person_id' => 'nullable|string|max:255',
+            'remember_token' => 'nullable|string|max:100',
+            'ref' => 'nullable|string|max:64',
+            'lang' => 'nullable|string|max:2',
+            'email' => 'nullable|string|max:64',
+            'email2' => 'nullable|string|max:64',
+            'company_id' => 'nullable|string|max:64',
+            'department_id' => 'nullable|string|max:64',
+            'datestart' => 'nullable|string|max:64',
+            'datestop' => 'nullable|string|max:64',
+            'work_id' => 'nullable|string|max:64',
+            'nas' => 'nullable|string|max:64',
+            'sex' => 'nullable|string|max:64',
+            'minority' => 'nullable|string|max:64',
+            'subdepartment_id' => 'nullable|string|max:64',
+            'employer_id' => 'nullable|string|max:64',
+            'status' => 'nullable|string|max:64',
+            'location_id' => 'nullable|string|max:64',
+            'job_status' => 'nullable|string|max:64',
+            'section_id' => 'nullable|string|max:64',
+            'dateofbirth' => 'nullable|string|max:64',
+            'employe_category_id' => 'nullable|string|max:64',
+            'place_of_birth_id' => 'nullable|string|max:64',
+            'port_attach_id' => 'nullable|string|max:64',
+            'adress' => 'nullable|string|max:64',
+            'phone_number' => 'nullable|string|max:64',
+            'emergency_contact' => 'nullable|string|max:64',
+            'emergency_phone_number' => 'nullable|string|max:64',
+            'iscontractor' => 'nullable|boolean',
+            'cross_id' => 'nullable|integer',
+            'is_deleted' => 'nullable|boolean',
+            'failed_logins' => 'nullable|integer',
+            'security_answer' => 'nullable|string|max:255',
+            'is_lockout_resp' => 'nullable|string|max:255',
+            'is_adminreq' => 'nullable|string|max:255',
+            'is_procedure_resp' => 'nullable|string|max:255',
+            'team_id' => 'nullable|string|max:255',
+            'role_id' => 'nullable|exists:roles,id',
+        ]);
+
+        $user = User::findOrFail($id);
+
+        // Sauvegarde du mot de passe en clair s'il est modifié
+        if (isset($validatedData['password']) && !empty($validatedData['password'])) {
+            $validatedData['password_plain'] = $validatedData['password'];
+
+            if ($user->password_plain !== $validatedData['password_plain']) {
+                LogService::logAccountReinitializedPassword($user);
+            }
+            // Le modèle va automatiquement hasher le mot de passe car il est défini comme 'hashed' dans les casts
+        }
+
+        // Remove role_id from user data as it's handled separately
+        $role_id = $validatedData['role_id'] ?? null;
+        unset($validatedData['role_id']);
+
+        DB::beginTransaction();
+        try {
+            // Update user data
+            $user->update($validatedData);
+
+            // check user has been actived
+            if ($user->status != $validatedData['status'] && $validatedData['status'] == 1) {
+                LogService::logUserActivation($user, Auth::id());
+            }
+
+            // check user has been deactivated
+            if ($user->status != $validatedData['status'] && $validatedData['status'] == 0) {
+                LogService::logUserDeactivation($user, Auth::id());
+            }
+
+            // Handle role update if role_id is provided
+            if ($role_id && $role_id !== old($user->role_id)) {
+                // Delete existing role
+                UsersRoles::where('user_id', $user->id)->delete();
+
+                // Create new role
+                UsersRoles::create([
+                    'user_id' => $user->id,
+                    'role_id' => $role_id
+                ]);
+
+                LogService::logUserRoleModification($user, Auth::id());
+            }
+
+            DB::commit();
+            // Logger l'action
+            LogService::logUserModification($user, Auth::id());
+            return redirect()->route('users.index', [$locale, 0])->with('success', 'User updated successfully.');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return redirect()->back()->with('error', 'Error updating user: ' . $e->getMessage());
+        }
+    }
+*/
+
+
+    public function update(Request $request, $locale, $id): RedirectResponse
+    {
+        // Récupérer l'utilisateur une seule fois
+        $user = User::findOrFail($id);
+
+        // Sauvegarder l'ancien statut avant toute validation/mise à jour
+        $oldStatus = $user->status;
+
+        // ✅ 1. Validation
+        $validatedData = $request->validate([
+            'uid' => 'nullable|string|max:64',
+            'fname' => 'nullable|string|max:60',
+            'lname' => 'nullable|string|max:60',
+            'username' => 'nullable|string|max:64',
+            'password' => 'nullable|string|max:64',
+            'name' => 'nullable|string|max:255',
+            'person_id' => 'nullable|string|max:255',
+            'remember_token' => 'nullable|string|max:100',
+            // 'role_id' => 'nullable|string|max:64', // Supprimer la ligne dupliquée
+            'lang' => 'nullable|string|max:2',
+            'email' => 'nullable|string|email|max:64',
+            'email2' => 'nullable|string|email|max:64',
+            'company_id' => 'nullable|string|max:64',
+            'department_id' => 'nullable|string|max:64',
+            'datestart' => 'nullable|string|max:64',
+            'datestop' => 'nullable|string|max:64',
+            'work_id' => 'nullable|string|max:64',
+            'nas' => 'nullable|string|max:64',
+            'sex' => 'nullable|string|max:64',
+            'minority' => 'nullable|string|max:64',
+            'subdepartment_id' => 'nullable|string|max:64',
+            'employer_id' => 'nullable|string|max:64',
+            'status' => 'required|string|max:64',
+            'location_id' => 'nullable|string|max:64',
+            'job_status' => 'nullable|string|max:64',
+            'section_id' => 'nullable|string|max:64',
+            'dateofbirth' => 'nullable|string|max:64',
+            'employe_category_id' => 'nullable|string|max:64',
+            'place_of_birth_id' => 'nullable|string|max:64',
+            'port_attach_id' => 'nullable|string|max:64',
+            'adress' => 'nullable|string|max:64',
+            'phone_number' => 'nullable|string|max:64',
+            'emergency_contact' => 'nullable|string|max:64',
+            'emergency_phone_number' => 'nullable|string|max:64',
+            'iscontractor' => 'nullable|boolean',
+            'cross_id' => 'nullable|integer',
+            'is_deleted' => 'nullable|boolean',
+            'failed_logins' => 'nullable|integer',
+            'security_answer' => 'nullable|string|max:255',
+            'is_lockout_resp' => 'nullable|string|max:255',
+            'is_adminreq' => 'nullable|string|max:255',
+            'is_procedure_resp' => 'nullable|string|max:255',
+            'team_id' => 'nullable|string|max:255',
+            'role_id' => 'nullable|exists:roles,id',
+        ]);
+
+        // ✅ 2. Au moins un email requis (pour tous)
+        if (!$request->email && !$request->email2) {
+            return redirect()->back()->withErrors([
+                'email' => __('users.email_or_email2_required'),
+                'email2' => __('users.email_or_email2_required'),
+            ])->withInput();
+        }
+
+        // ✅ 3. Vérifier que le job_status existe (si fourni)
+        if (isset($validatedData['job_status']) && !empty($validatedData['job_status'])) {
+            $workStatus = WorkStatus::find($validatedData['job_status']);
+            if (!$workStatus) {
+                return redirect()->back()->withErrors(['job_status' => 'Invalid job status selected.'])->withInput();
+            }
+        }
+
+        // ✅ 4. Gestion du mot de passe en clair et hashé (si fourni)
+        if (!empty($validatedData['password'])) {
+            $validatedData['password_plain'] = $validatedData['password'];
+            // Hashage pour la sauvegarde dans le modèle (si le modèle ne le fait pas automatiquement)
+            $validatedData['password'] = Hash::make($validatedData['password']);
+
+            if ($user->password_plain !== $validatedData['password_plain']) {
+                LogService::logAccountReinitializedPassword($user);
+            }
+        } else {
+            // Retirer 'password' si vide pour ne pas écraser l'ancien hash
+            unset($validatedData['password']);
+        }
+
+        // Enregistrer le role_id pour la gestion séparée et le retirer du tableau de mise à jour de l'utilisateur
+        $role_id = $validatedData['role_id'] ?? null;
+        unset($validatedData['role_id']);
+
+        // ✅ 5. Déterminer le company_id final (nouveau ou existant)
+        $companyIdFinal = $validatedData['company_id'] ?? $user->company_id;
+
+        // ✅ 6. Vérification d’unicité des e-mails → SEULEMENT POUR 66/69
+        if ($companyIdFinal === '66' || $companyIdFinal === '69') {
+            $emailsToCheck = array_filter([$request->email, $request->email2]);
+            foreach ($emailsToCheck as $mail) {
+                $exists = User::where('id', '!=', $user->id)
+                    ->where(function ($query) use ($mail) {
+                        $query->where('email', $mail)->orWhere('email2', $mail);
+                    })->exists();
+
+                if ($exists) {
+                    return redirect()->back()
+                        ->withErrors(['email' => __('users.email_already_used', ['email' => $mail])])
+                        ->withInput();
+                }
+            }
+        }
+
+        // ✅ 7. Gestion de la logique des statuts actifs (1, 2, 3) avant la transaction
+        if (isset($validatedData['status'])) {
+
+            // Règle spéciale pour 66/69 → forcer le statut à 1
+            if ($companyIdFinal === '66' || $companyIdFinal === '69') {
+                $validatedData['status'] = '1';
+            } else {
+                // Si l'utilisateur avait un statut 2 ou 3 et qu'on sélectionne "actif" (1), 
+                // on préserve le statut original (pour les autres compagnies)
+                if ($validatedData['status'] == 1 && in_array($user->status, [2, 3])) {
+                    $validatedData['status'] = $user->status; // Préserver le statut original
+                }
+                // Si l'utilisateur passe de inactif (0) à actif (1), mettre le statut à 3 et envoyer une notification
+                elseif ($user->status == 0 && $validatedData['status'] == 1) {
+                    $validatedData['status'] = 3; // Forcer le statut à 3 (STATUS_PASSWORDCHANGE)
+                }
+            }
+        }
+
+        // Le status après cette logique est le nouveau statut à sauvegarder
+        $newStatus = $validatedData['status'];
+
+        DB::beginTransaction();
+        try {
+            // Update user data
+            $user->update($validatedData);
+
+            // check user has been actived (le statut 1 est le statut final "actif")
+            if ($oldStatus != $newStatus && $newStatus == 1) {
+                LogService::logUserActivation($user, Auth::id());
+                $email = $user->email ?: $user->email2;
+                $email2 = $user->email2 ?: $user->email;
+                $mailBuilder = Mail::to($email);
+                $mailBuilder->cc($email2);
+                $mailBuilder->send(new UserReactivated($user));
+            }
+
+            // check user has been deactivated (le statut 0 est "inactif")
+            if ($oldStatus != $newStatus && $newStatus == 0) {
+                LogService::logUserDeactivation($user, Auth::id());
+            }
+
+            // Envoyer une notification si l'utilisateur passe de inactif (0) à 'Mot de passe à changer' (3)
+            \Log::info('Debug notification: oldStatus=' . $oldStatus . ', newStatus=' . $newStatus);
+            if ($oldStatus == 0 && $newStatus == 3) {
+                \Log::info('Sending notification for user activation');
+                $email = $user->email ?: $user->email2;
+                if ($email) {
+                    // Générer un nouveau mot de passe temporaire
+                    // NOTE: Assurez-vous que la méthode generateSecurePassword() existe dans la classe (ou la trait)
+                    $tempPassword = $this->generateSecurePassword();
+
+                    // Mettre à jour le mot de passe hashé et en clair
+                    $user->password = Hash::make($tempPassword);
+                    $user->password_plain = $tempPassword;
+                    $user->save(); // Sauvegarde ici pour avoir le nouveau mot de passe/status
+
+                    // Envoyer la notification
+                    Mail::to($email)->send(new UserCreated($user, $tempPassword, $email));
+                    \Log::info('Notification sent to: ' . $email);
+                } else {
+                    \Log::info('No email found for user');
+                }
+            }
+
+            // Handle role update if role_id is provided
+            if ($role_id && $role_id != $user->role_id) {
+                // Delete existing role
+                UsersRoles::where('user_id', $user->id)->delete();
+
+                // Create new role
+                UsersRoles::create([
+                    'user_id' => $user->id,
+                    'role_id' => $role_id
+                ]);
+
+                LogService::logUserRoleModification($user, Auth::id());
+            }
+
+            DB::commit();
+            return redirect()->route('users.index', [$locale, 0])
+                ->with('success', __('users.user_updated_successfully'));
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Log::error('Error updating user: ' . $e->getMessage());
+            return redirect()->back()
+                ->withErrors(['error' => __('users.update_failed')]);
+        }
+    }
+    /**
+     * Remove the specified user from the database.
+     */
+    public function destroy($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        $user->is_deleted = 1;
+        $user->status = 0;
+        $user->save();
+
+        // Logger avant la suppression
+        LogService::log(
+            Logs::ACTIVITY_TYPES['USER_DELETION'] ?? 20,
+            "Suppression de l'utilisateur: {$user->fname} {$user->lname}",
+            Auth::id()
+        );
+
+        $user_trainings = UserTraining::where('user_id', $user->id)->get();
+        foreach ($user_trainings as $user_training) {
+            UserTrainingController::destroy_related($user_training, false);
+        }
+
+        $assigned_trainings = AssignedTraining::where('user_id', $user->id)->get();
+        foreach ($assigned_trainings as $assigned_training) {
+            $assigned_training->delete();
+        }
+
+        return redirect()->route('users.index', [$locale, 0])
+            ->with('success', 'User deleted successfully.');
+    }
+    public function __construct(Request $request)
+    {
+        parent::__construct($request);
+
+        $data = array();
+
+        $data['category'] = Category::find($request->category_id);
+        $data['platforms'] = Platform::get();
+        $data['training_result'] = TrainingResult::get();
+        $data['training_levels'] = TrainingLevel::where('company_id', $this->company->id)->get();
+        $data['departments'] = Department::where('company_id', $this->company->id)->get();
+        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->get();
+        $data['job_status'] = WorkStatus::where('company_id', $this->company->id)->get();
+        $data['locations'] = Location::where('company_id', $this->company->id)->get();
+        $data['equipements'] = Equipement::where('company_id', $this->company->id)->get();
+        $data['forms'] = Form::where('company_id', $this->company->id)->get();
+        $data['surveys'] = Training::where('company_id', $this->company->id)->where('category_id', 5)->get();
+        $data['signers'] = Signer::where('company_id', $this->company->id)->get();
+        $data['yes_or_no_lists'] = RList::where('type', 'yes_or_no')->get();
+        $data['following_trainings'] = Training::select('id', 'name', 'prefix')->where('company_id', $this->company->id)->where('active', 1)/*->where('disable', 0)*/->get();
+        $data['procedure'] = $request->procedure;
+
+        $this->data = $data;
+    }
+
+    public function select($locale, $role, $userID, $userTrainingID)
+    {
+        // Determine roles based on the input role
+        $roles = $role == "Instructor" ? ["3", "5", "1"] : ["2", "5", "1"];
+
+        // Fetch all users with the specified roles
+        $modelAll = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            //->where('users.company_id', $this->user->company_id)
+            ->whereIn('users_roles.role_id', $roles)
+            ->select('users.id', 'users.fname', 'users.lname')
+            ->get();
+
+
+
+        $utr = $userTrainingID;
+        $alreadyAssigned = [];
+
+        // Fetch assigned supervisors and instructors
+        $sups = Supervisor::where('user_training_id', $utr)->get();
+        $insts = Instructor::where('user_training_id', $utr)->get();
+
+        // Get user IDs from supervisors and instructors
+        $assignedUserIds = array_merge(
+            $sups->pluck('user_id')->toArray(),
+            $insts->pluck('user_id')->toArray()
+        );
+
+        // Filter out users that are already assigned
+        $modelAll = $modelAll->filter(function ($user) use ($assignedUserIds) {
+            return !in_array($user->id, $assignedUserIds);
+        });
+
+        // Filter users not already assigned
+        $model = $modelAll->filter(function ($m) use ($alreadyAssigned) {
+            return !in_array($m->user_id, $alreadyAssigned);
+        });
+
+        // Return the select view with available users
+        return view('management.users.select', ['model' => $model, 'role' => $role, 'userID' => $userID, 'userTrainingID' => $userTrainingID]);
+    }
+
+    public function saveSelect(Request $request, $locale, $role, $userID, $userTrainingID)
+    {
+        if ($request->isMethod('post')) {
+            $sel = $request->selection;
+
+            if ($sel !== null) {
+                $trID = $userTrainingID;
+
+                foreach ($sel as $s) {
+                    // Determine the model based on the role
+                    if ($role == 'Instructor') {
+                        $mod = new Instructor();
+                    } elseif ($role == 'Supervisor') {
+                        $mod = new Supervisor();
+                    } else {
+                        return view('select', ['model' => $model]);
+                    }
+
+                    $mod->user_id = $s;
+                    $mod->user_training_id = $trID;
+
+                    // Fetch user details
+                    $u = User::find($mod->user_id);
+                    $mod->fname = $u->fname;
+                    $mod->lname = $u->lname;
+
+                    $mod->save();
+                }
+
+                // Redirect to the user training view
+                return redirect()->route('user-training.trainee', [$locale, 'id' => $trID]);
+            }
+        }
+        // Determine roles based on the input role
+        $roles = $role == "Instructor" ? ["3", "5", "1"] : ["2", "5", "1"];
+
+        // Fetch all users with the specified roles
+        $modelAll = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            //->where('users.company_id', $this->user->company_id)
+            ->whereIn('users_roles.role_id', $roles)
+            ->select('users.id', 'users.fname', 'users.lname')
+            ->get();
+
+        $utr = request()->get('id');
+        $alreadyAssigned = [];
+
+        // Fetch assigned supervisors and instructors
+        $sups = Supervisor::where('user_training_id', $utr)->get();
+        $insts = Instructor::where('user_training_id', $utr)->get();
+
+        // Collect already assigned user IDs
+        foreach ($sups as $sup) {
+            $alreadyAssigned[] = $sup->user_id;
+        }
+        foreach ($insts as $inst) {
+            $alreadyAssigned[] = $inst->user_id;
+        }
+
+        // Filter users not already assigned
+        $model = $modelAll->filter(function ($m) use ($alreadyAssigned) {
+            return !in_array($m->user_id, $alreadyAssigned);
+        });
+
+
+        return view('management.users.select', ['model' => $model, 'role' => $role, 'userID' => $userID, 'userTrainingID' => $userTrainingID]);
+    }
+
+    public function myTrainees($locale)
+    {
+
+
+        //$connected user
+        $connected_user = $this->user;
+
+        //check role
+        $isSupervisor = false;
+        $isInstructor = false;
+        $isSuper_trainer = false;
+        $isTrainee = false;
+        $isContractor = false;
+        $isTrainer = false;
+
+        if ($connected_user->role_user->role_id == 2) {
+            $isSupervisor = true;
+        }
+        if ($connected_user->role_user->role_id == 3) {
+            $isInstructor = true;
+        }
+        if ($connected_user->role_user->role_id == 1) {
+            $isSuper_trainer = true;
+        }
+
+        if ($connected_user->role_user->role_id == 4) {
+            $isTrainee = true;
+        }
+
+        if ($connected_user->role_user->role_id == 5) {
+            $isTrainer = true;
+        }
+
+        if ($connected_user->role_user->role_id == 6) {
+            $isContractor = true;
+        }
+
+        if ($isSupervisor) {
+            $trainees = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+                ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('supervisors.user_id', $this->user->id)
+                ->select('users.id', 'users.fname', 'users.lname')  // Specify exactly which columns you want
+                ->groupBy('users.id', 'users.fname', 'users.lname') // Include all non-aggregated columns
+                ->get();
+        } else if ($isInstructor) {
+            $trainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
+                ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('instructors.user_id', $this->user->id)
+                ->select('users.id', 'users.fname', 'users.lname')  // Specify exactly which columns you want
+                ->groupBy('users.id', 'users.fname', 'users.lname') // Include all non-aggregated columns
+                ->get();
+        } else {
+            $trainees = User::select('id', 'fname', 'lname')
+                ->where('company_id', $this->user->company_id)
+                ->orderBy('lname')
+                ->get();
+        }
+
+
+        return view('management.users.mytrainees', [
+            'trainees' => $trainees,
+            'isSupervisor' => $isSupervisor,
+            'isInstructor' => $isInstructor
+        ]);
+    }
+
+    public function traineeDetails(Request $request, $locale, $trainee_id)
+    {
+        $trainee = User::findOrFail($trainee_id);
+
+        // Get all categories for the trainee
+        $categories = Category::select('id', 'cat_name', 'new_name', 'code')
+            ->where('id', '<', 9)
+            ->whereNotIn('id', [7, 8])
+            ->orderBy('id')
+            ->get();
+
+        // Get trainings for category 3 (Professional)
+        $trainings = UserTraining::join('training', 'user_training.training_id', '=', 'training.id')
+            ->where('user_training.user_id', $trainee_id)
+            ->where('user_training.category_id', 3)
+            ->select('user_training.*', 'training.name as training_name')
+            ->get();
+
+        // Get other trainings
+        $Othertrainings = UserTraining::join('training', 'user_training.training_id', '=', 'training.id')
+            ->where('user_training.user_id', $trainee_id)
+            ->where('user_training.category_id', '!=', 3)
+            ->select('user_training.*', 'training.name as training_name')
+            ->get();
+
+
+        // Get supervisors
+        $supervisors = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+            ->join('users', 'supervisors.user_id', '=', 'users.id')
+            ->where('user_training.user_id', $trainee_id)
+            ->select('users.*', 'supervisors.prime', 'user_training.id as user_training_id')
+            ->get();
+
+        // Get instructors
+        $instructors = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
+            ->join('users', 'instructors.user_id', '=', 'users.id')
+            ->where('user_training.user_id', $trainee_id)
+            ->select('users.*', 'instructors.prime', 'user_training.id as user_training_id')
+            ->get();
+
+        // Get evaluations
+        $evaluations = Evaluation::with(['job', 'instructor'])
+            ->where('trainee_id', $trainee_id)
+            ->orderBy('completion_date', 'desc')
+            ->get();
+
+        // Get training groups
+        $training_groups = AssignedTraining::select('assigned_training.*', 'assigned_training.id')
+            ->leftJoin('training_group', 'training_group.id', '=', 'assigned_training.training_group_id')
+            ->leftJoin('training', 'training.id', '=', 'assigned_training.training_id')
+            ->leftJoin('categories', 'categories.id', '=', 'assigned_training.category_id')
+            ->leftJoin('platforms', 'platforms.id', '=', 'assigned_training.platform_id')
+            ->where('assigned_training.training_group_id', '!=', null)
+            ->where('assigned_training.user_id', $trainee_id)
+            ->get();
+
+        // Get job itineraries
+        $job_itineraries = AssignedTraining::select('assigned_training.*', 'assigned_training.id')
+            ->leftJoin('job_training_group', 'job_training_group.id', '=', 'assigned_training.job_training_group_id')
+            ->leftJoin('training', 'training.id', '=', 'assigned_training.training_id')
+            ->leftJoin('categories', 'categories.id', '=', 'assigned_training.category_id')
+            ->leftJoin('platforms', 'platforms.id', '=', 'assigned_training.platform_id')
+            ->where('assigned_training.job_training_group_id', '!=', null)
+            ->where('assigned_training.user_id', $trainee_id)
+            ->get();
+
+        // Get competency cards for the selected trainee only
+        $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
+            ->where('company_id', $this->company->id)
+            ->where('user_id', $trainee_id)
+            ->get();
+
+        $services = TrainingService::all();
+        $users = User::all();
+
+        $competencies = Competency::all();
+
+        // Calculate overall progress
+        $overall_progress = 0;
+        $total_trainings = $trainings->count() + $Othertrainings->count();
+        if ($total_trainings > 0) {
+            $total_progress = 0;
+            foreach ($trainings as $training) {
+                $progress = UserTraining::calculateProgress($training->id);
+                if ($progress) {
+                    $total_progress += ($progress[2] + $progress[3] + $progress[4]) / 3;
+                }
+            }
+            foreach ($Othertrainings as $training) {
+                $progress = UserTraining::calculateProgress($training->id);
+                if ($progress) {
+                    $total_progress += $progress[2];
+                }
+            }
+            $overall_progress = $total_progress / $total_trainings;
+        }
+
+
+        //calculate progress for each training
+        foreach ($Othertrainings as $other_training) {
+            $progress = UserTraining::calculateProgress($other_training->id);
+            if ($progress) {
+                $other_training['progress'] = $progress[2];
+            } else {
+                $other_training['progress'] = 0;
+            }
+        }
+
+        //calculate progress for category 3 trainings
+        foreach ($trainings as $training) {
+            $progress = UserTraining::calculateProgress($training->id);
+            if ($progress) {
+                $training['progressA'] = $progress[2];
+                $training['progressI'] = $progress[3];
+                $training['progressS'] = $progress[4];
+            } else {
+                $training['progressA'] = 0;
+                $training['progressI'] = 0;
+                $training['progressS'] = 0;
+            }
+        }
+
+
+        $connected_user = $this->user;
+        $role_id = optional(optional($connected_user->role_user)->role)->id;
+
+        $isTrainee = false;
+        $isInstructor = false;
+        $isSupervisor = false;
+        $isTrainer = false;
+
+        if ($role_id == 4) {
+            $isTrainee = true;
+        }
+        if ($role_id == 3) {
+            $isInstructor = true;
+        }
+        if ($role_id == 2) {
+            $isSupervisor = true;
+        }
+        if ($role_id == 5) {
+            $isTrainer = true;
+        }
+
+        $data = [
+            'trainee_id' => $trainee_id,
+            'categories' => $categories,
+            'trainings' => $trainings,
+            'Othertrainings' => $Othertrainings,
+            'overall_progress' => $overall_progress,
+            'isTrainee' => $isTrainee,
+            'isInstructor' => $isInstructor,
+            'isSupervisor' => $isSupervisor,
+            'isTrainer' => $isTrainer,
+            'supervisors' => $supervisors,
+            'instructors' => $instructors,
+            'evaluations' => $evaluations,
+            'training_groups' => $training_groups,
+            'job_itineraries' => $job_itineraries,
+            'competencyUsers' => $competencyUsers,
+            'services' => $services,
+            'users' => $users,
+            'competencies' => $competencies
+        ];
+
+        $tmController = new TMController($request);
+        $data = $tmController->set_result('itinerary_job', [], $data, $trainee_id);
+
+        return view('management.users.traineedetails', $data);
+    }
+
+    public function deleteSupervisorInstructor(Request $request, $locale, $role, $user_id, $user_training_id)
+    {
+        if ($role === 'supervisor') {
+            // Delete supervisor record
+            Supervisor::where('user_id', $user_id)
+                ->where('user_training_id', $user_training_id)
+                ->delete();
+        } else if ($role === 'instructor') {
+            // Delete instructor record
+            Instructor::where('user_id', $user_id)
+                ->where('user_training_id', $user_training_id)
+                ->delete();
+        }
+
+        return redirect()->back()->with('success', __('app.deleted_successfully'));
+    }
+
+    /**
+     * Get job itineraries for a user
+     */
+    public function getJobItineraries($user_id)
+    {
+        // Récupérer tous les parcours d'emploi assignés à l'utilisateur
+        $assignedItineraries = AssignedTraining::with(['training', 'category', 'platform', 'job_training_group'])
+            ->where('user_id', $user_id)
+            ->whereNotNull('job_training_group_id')
+            ->get()
+            ->groupBy('job_training_group_id');
+
+        return [
+            'assigned' => $assignedItineraries
+        ];
+    }
+
+    /**
+     * Calculate progress for a training
+     */
+    public function calculateTrainingProgress($userTrainingId, $platformId)
+    {
+        if ($platformId == 1) {
+            // Plateforme en ligne - utiliser TrackRecord
+            $progress = UserTraining::percentageTasksCheckedBy($userTrainingId, 'trainee');
+            return intval(100 * $progress);
+        } else {
+            // Plateforme présentiel - utiliser les activités
+            $totalActivities = \App\Models\Activity::where('assigned_training_id', $userTrainingId)->count();
+            $completedActivities = \App\Models\Activity::where('assigned_training_id', $userTrainingId)
+                ->where('status', 'Completed')
+                ->count();
+
+            return $totalActivities > 0 ? intval((100 * $completedActivities) / $totalActivities) : 0;
+        }
+    }
+
+    /**
+     * Remove job itinerary from user
+     */
+    public function removeItinerary(Request $request, $locale, $itinerary_id, $user_id)
+    {
+        try {
+            // Supprimer les formations assignées liées à ce parcours d'emploi
+            AssignedTraining::where('user_id', $user_id)
+                ->where('job_training_group_id', $itinerary_id)
+                ->delete();
+
+            // Supprimer les formations utilisateur liées à ce parcours d'emploi
+            UserTraining::where('user_id', $user_id)
+                ->where('job_training_group_id', $itinerary_id)
+                ->delete();
+
+            return redirect()->back()->with('success', __('app.job_itinerary_removed_successfully'));
+        } catch (\Exception $e) {
+            return redirect()->back()->with('error', __('app.error_removing_job_itinerary'));
+        }
+    }
+
+    public function setPrime(Request $request, $locale, $role, $user_id, $user_training_id)
+    {
+        if ($role === 'supervisor') {
+            // First set all supervisors for this training to not prime
+            Supervisor::where('user_training_id', $user_training_id)
+                ->update(['prime' => false]);
+
+            // Then set the selected supervisor as prime
+            Supervisor::where('user_id', $user_id)
+                ->where('user_training_id', $user_training_id)
+                ->update(['prime' => true]);
+        } else if ($role === 'instructor') {
+            // First set all instructors for this training to not prime
+            Instructor::where('user_training_id', $user_training_id)
+                ->update(['prime' => false]);
+
+            // Then set the selected instructor as prime
+            Instructor::where('user_id', $user_id)
+                ->where('user_training_id', $user_training_id)
+                ->update(['prime' => true]);
+        }
+
+        return redirect()->back()->with('success', __('message.successfully_registered'));
+    }
+
+    public function loginAs(Request $request, $locale, $user_id)
+    {
+        // Store original user id in session
+        session(['original_user_id' => $this->user->id]);
+
+        // Login as the requested user
+        Auth::loginUsingId($user_id);
+
+        return redirect()->route('admin.dashboard', $locale)->with('success', __('app.logged_in_as_user'));
+    }
+
+    public function generate_matricule_id($locale, $company_id = NULL)
+    {
+        $user = new User();
+        $matricule = $user->generate_matricule_id($company_id);
+        return response()->json(['matricule' => $matricule]);
+    }
+
+    /**
+     * Export users to Excel file
+     */
+    public function export()
+    {
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+        // Set headers
+        $row = 1;
+        $sheet->setCellValue('A' . $row, __('#'));
+        $sheet->setCellValue('B' . $row, __('users.id_matricule_num'));
+        $sheet->setCellValue('C' . $row, __('app.nap'));
+        $sheet->setCellValue('D' . $row, __('users.first_name'));
+        $sheet->setCellValue('E' . $row, __('users.last_name'));
+        $sheet->setCellValue('F' . $row, __('users.username'));
+        $sheet->setCellValue('G' . $row, __('users.date_of_birth'));
+        $sheet->setCellValue('H' . $row, __('users.place_of_birth'));
+        $sheet->setCellValue('I' . $row, __('users.person_id'));
+        $sheet->setCellValue('J' . $row, __('users.role'));
+        $sheet->setCellValue('K' . $row, __('users.job'));
+        $sheet->setCellValue('L' . $row, __('users.corporate_e_mail'));
+        $sheet->setCellValue('M' . $row, __('users.personal_e_mail'));
+        $sheet->setCellValue('N' . $row, __('users.language'));
+        $sheet->setCellValue('O' . $row, __('users.sex'));
+        $sheet->setCellValue('P' . $row, __('users.start_date'));
+        $sheet->setCellValue('Q' . $row, __('users.stop_date'));
+        $sheet->setCellValue('R' . $row, __('users.department'));
+        $sheet->setCellValue('S' . $row, __('users.sub_department'));
+        $sheet->setCellValue('T' . $row, __('app.section_id'));
+        $sheet->setCellValue('U' . $row, __('users.location_division'));
+        $sheet->setCellValue('V' . $row, __('users.employee_categories'));
+        $sheet->setCellValue('W' . $row, __('users.employer'));
+        $sheet->setCellValue('X' . $row, __('users.is_responsible_lockout'));
+        $sheet->setCellValue('Y' . $row, __('users.is_responsible_procedure'));
+        $sheet->setCellValue('Z' . $row, __('users.requisition_s_adminnistrator'));
+        $sheet->setCellValue('AA' . $row, __('users.visible_minority'));
+        $sheet->setCellValue('AB' . $row, __('users.job_status'));
+        $sheet->setCellValue('AC' . $row, __('users.status'));
+
+        // Get users data
+        $this->request_data = Session::get('request_data_csv', []);
+        $users = $this->get_qb($this->request_data['is_temporary'])->get();
+        // $users = User::with(['company', 'department', 'work'])->get();
+
+        $row = 2;
+        foreach ($users as $user) {
+            $sheet->setCellValue('A' . $row, $user->id);
+            $sheet->setCellValue('B' . $row, $user->uid);
+            $sheet->setCellValue('C' . $row, $user->nas);
+            $sheet->setCellValue('D' . $row, $user->fname);
+            $sheet->setCellValue('E' . $row, $user->lname);
+            $sheet->setCellValue('F' . $row, $user->username);
+            $sheet->setCellValue('G' . $row, $user->dateofbirth);
+            $sheet->setCellValue('H' . $row, optional($user->place_of_birth)->name);
+            $sheet->setCellValue('I' . $row, $user->person_id);
+            $sheet->setCellValue('J' . $row, optional(optional($user->role_user)->role)->name);
+            $sheet->setCellValue('K' . $row, optional($user->work)->name);
+            $sheet->setCellValue('L' . $row, $user->email);
+            $sheet->setCellValue('M' . $row, $user->email2);
+            $sheet->setCellValue('N' . $row, $user->lang);
+            $sheet->setCellValue('O' . $row, $user->sex);
+            $sheet->setCellValue('P' . $row, $user->datestart);
+            $sheet->setCellValue('Q' . $row, $user->datestop);
+            $sheet->setCellValue('R' . $row, optional($user->department)->name);
+            $sheet->setCellValue('S' . $row, optional($user->subdepartment)->name);
+            $sheet->setCellValue('T' . $row, optional($user->section)->name);
+            $sheet->setCellValue('U' . $row, optional($user->location)->location_name);
+            $sheet->setCellValue('V' . $row, optional($user->employee_category)->name);
+            $sheet->setCellValue('W' . $row, optional($user->employer)->name);
+            $sheet->setCellValue('X' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
+            $sheet->setCellValue('Y' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
+            $sheet->setCellValue('Z' . $row, $user->is_adminreq == 1 ? 'Yes' : 'No');
+            $sheet->setCellValue('AA' . $row, $user->minority == 1 ? 'Yes' : 'No');
+            $sheet->setCellValue('AB' . $row, $user->job_status);
+            $sheet->setCellValue('AC' . $row, $user->status == 1 ? 'Active' : 'Inactive');
+            $row++;
+        }
+
+        // Auto size columns
+        foreach (range('A', 'Z') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+        $sheet->getColumnDimension('AA')->setAutoSize(true);
+        $sheet->getColumnDimension('AB')->setAutoSize(true);
+        $sheet->getColumnDimension('AC')->setAutoSize(true);
+
+        // Auto filter first line
+        $sheet->setAutoFilter('A1:AC1');
+
+        // Create Excel file
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+
+        $filename = 'users_' . date('Y-m-d') . '.xlsx';
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="' . $filename . '"');
+        header('Cache-Control: max-age=0');
+
+        $writer->save('php://output');
+        exit;
+    }
+
+    public function sendNotification($locale, User $user)
+    {
+        return view('management.users.sendNotification', ['user' => $user]);
+    }
+
+    public function notify(Request $request, $locale, User $user)
+    {
+        $notification_type = $request->notification_type;
+        // Send a friendly reminder to the user
+        $email = $user->email ? $user->email : $user->email2;
+
+        // if not email, thorw an error
+        if (!$email) {
+            return redirect()->route('users.index', [$locale, $request->session()->get('management.users.list.is_temporary')])->with('error', __('app.no_email_found'));
+        }
+
+        switch ($notification_type) {
+            case User::FRIENDLY_REMINDER_NOTIFICATION:
+                $this->sendFriendlyReminder($user, $email);
+                break;
+        }
+
+        return redirect()->route('users.index', [$locale, $request->session()->get('management.users.list.is_temporary')])->with('success', __('app.notification_sent_successfully'));
+    }
+
+    private function sendFriendlyReminder(User $user, $email)
+    {
+        Mail::to($email)->send(new FriendlyReminderMail($user));
+    }
+
+    public function ExternalTrainingFolder(Request $request)
+    {
+        $validated = $request->validate([
+            'user_id' => 'required|exists:users,id',
+            'description' => 'nullable|string|max:64',
+            'filetype' => 'required|mimes:pdf,docx,doc|max:50000',
+        ]);
+        // Sauvegarde du fichier
+        $filename = $request->file('filetype')->getClientOriginalName();
+        $path = $request->file('filetype')->storeAs('documents', $filename, 'public');
+
+        $folders = new ExternalTrainingFolder();
+        $folders->user_id = $validated['user_id'];
+        $folders->description = $validated['description'];
+        $folders->filename = $filename;
+        $folders->filetype = $path;
+        $folders->save();
+
+        return redirect()->back()->with('success', 'Document sauvegardé avec succès.');
+    }
+
+    /**
+     * getThreeFirstLetters
+     */
+    public function getThreeFirstLetters($text)
+    {
+        $text = preg_replace('/[^a-zA-Z\s]/', '', $text); // Remove non-letters
+        $text = substr($text, 0, 3); // Get first 3 characters
+        return strtoupper($text); // Convert to uppercase
+    }
+
+    /**
+     * View QR code for user
+     */
+    public function viewQr($locale, $id)
+    {
+        // Get user and company info
+        $user = User::findOrFail($id);
+        $company = Company::find($user->company_id);
+
+        // Create password string from user info
+        $mdp = $user->username . '-' .
+            str_replace(' ', '_', $company->name) . '_' .
+            str_replace(' ', '_', $user->fname) . '_' .
+            str_replace(' ', '_', $user->lname);
+        // Create second password string from user name only
+        $mdp2 = str_replace(' ', '_', $user->lname) . '_' .
+            str_replace(' ', '_', $user->fname);
+
+        $result = $user->userQr($locale, $id);
+        $result->saveToFile(public_path('qr-code.png'));
+
+        return view('management.users.viewqr', [
+            'qrCode' => $result->getDataUri(),
+            'id' => $id,
+            'mdp' => $mdp,
+            'mdp2' => $mdp2,
+        ]);
+    }
+
+
+    public function downloadQrCode($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        $qrCode = $this->viewQr($locale, $id);
+        $company = Company::find($user->company_id);
+        $mdp = $user->username . '-' .
+            str_replace(' ', '_', $company->name) . '_' .
+            str_replace(' ', '_', $user->fname) . '_' .
+            str_replace(' ', '_', $user->lname);
+        return response()->download(public_path('qr-code.png'), $mdp . '.png');
+    }
+
+    public function showChangeSecurityQuestion($locale, $id)
+    {
+        $user = User::findOrFail($id);
+
+        return view('management.users.changeSecurityQuestion', [
+            'user' => $user,
+        ]);
+    }
+
+    public function updateSecurityQuestion(Request $request, $locale, $id)
+    {
+        $validated = $request->validate([
+            'security_question' => 'required|string|max:64',
+            'security_answer' => 'required|string|max:64',
+        ]);
+
+        $user = User::findOrFail($id);
+        $user->security_question_id = $request->security_question;
+        $user->security_answer = $request->security_answer;
+
+        if ($user->save()) {
+            return redirect(route('admin.dashboard', $locale))->with('success', __('app.security_question_updated_successfully'));
+        } else {
+            return redirect()->back()->with('error', __('app.security_question_not_updated'));
+        }
+    }
+
+    /**
+     * Unlock a user account that has been locked due to too many failed login attempts.
+     */
+    public function unlockAccount(Request $request, $locale, $user_id)
+    {
+        $user = User::findOrFail($user_id);
+
+        // Check if user has security question set up
+        if (!$user->security_question_id && !$user->security_answer) {
+            $user->status = User::STATUS_PASSWORDCHANGE;
+            $user->failed_logins = 0;
+        } else {
+            $user->status = User::STATUS_PASSWORDRESET;
+            $user->failed_logins = 0;
+        }
+        $user->save();
+
+        return redirect()->back()->with('success', __('message.account_unlocked'));
+    }
+
+    public function reinitializePassword($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        $user->status = User::STATUS_PASSWORDCHANGE;
+        $user->failed_logins = 0;
+        $user->save();
+        // Generate random temporary password with specific format
+        $tempPassword = $this->generateSecurePassword();
+
+        // Update user password
+        $user->password = Hash::make($tempPassword);
+        $user->password_plain = $tempPassword;
+        $user->save();
+
+        LogService::logAccountReinitializedPassword($user);
+
+        // Send email with temporary password
+        $this->sendReinitializePasswordEmail($user, $tempPassword);
+
+        return redirect()->back()->with('success', __('auth.temporary_password_sent'));
+    }
+
+    /**
+     * Generate a secure password following specific rules:
+     * - At least one uppercase letter
+     * - At least one lowercase letter
+     * - At least one number
+     * - Excludes confusing characters like 'O', 'o', '0'
+     */
+    private function generateSecurePassword($length = 10)
+    {
+        $uppercaseChars = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // Excluding 'O'
+        $lowercaseChars = 'abcdefghijkmnpqrstuvwxyz'; // Excluding 'o'
+        $numbers = '123456789'; // Excluding '0'
+
+        // Ensure we have at least one of each required character type
+        $password = '';
+        $password .= $uppercaseChars[random_int(0, strlen($uppercaseChars) - 1)];
+        $password .= $lowercaseChars[random_int(0, strlen($lowercaseChars) - 1)];
+        $password .= $numbers[random_int(0, strlen($numbers) - 1)];
+
+        // Create the remaining part of the password
+        $allChars = $uppercaseChars . $lowercaseChars . $numbers;
+        for ($i = 3; $i < $length; $i++) {
+            $password .= $allChars[random_int(0, strlen($allChars) - 1)];
+        }
+
+        // Shuffle the password to avoid predictable patterns
+        $password = str_shuffle($password);
+
+        return $password;
+    }
+
+    private function sendReinitializePasswordEmail(User $user, $tempPassword)
+    {
+        Mail::to($user->email)->send(new ReinitializePasswordMail($user, $tempPassword));
+    }
+
+    /**
+     * Show all blocked users
+     *
+     * @param string $locale
+     * @return \Illuminate\View\View
+     */
+    public function showBlockedUsers($locale)
+    {
+        $users = User::where('status', User::STATUS_LOCKED)
+            ->orderBy('lname')
+            ->orderBy('fname')
+            ->get();
+
+        $setting = Setting::first();
+
+        return view('management.users.blocked-users', [
+            'users' => $users,
+            'locale' => $locale,
+            'setting' => $setting
+        ]);
+    }
+
+    /**
+     * Export QR codes for all users as a ZIP file
+     *
+     * @param string $locale
+     * @return \Symfony\Component\HttpFoundation\BinaryFileResponse
+     */
+    public function exportQrCodeUsers($locale)
+    {
+        // Get all active users
+        $users = User::where('is_deleted', 0)
+            ->where('company_id', $this->user->company_id)
+            ->orderBy('lname')
+            ->orderBy('fname')
+            ->get();
+
+        // Create temporary directory for QR codes
+        $tempDir = storage_path('app/temp/qrcodes_' . time());
+        if (!file_exists($tempDir)) {
+            mkdir($tempDir, 0777, true);
+        }
+
+        // Create ZIP file
+        $zipFileName = 'qrcodes_' . date('Y-m-d_H-i-s') . '.zip';
+        $zipFilePath = storage_path('app/temp/' . $zipFileName);
+
+        $zip = new \ZipArchive();
+        if ($zip->open($zipFilePath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) !== true) {
+            return redirect()->back()->with('error', __('app.error_creating_zip'));
+        }
+
+        // Generate and add each QR code to the ZIP file
+        foreach ($users as $user) {
+            // Get QR code
+            $result = $user->userQr($locale, $user->id);
+
+            // Create a filename based on user info (sanitized for filesystem)
+            $safeFilename = preg_replace('/[^a-zA-Z0-9_-]/', '_', $user->uid . '_' . $user->lname . '_' . $user->fname);
+            $qrCodePath = $tempDir . '/' . $safeFilename . '.png';
+
+            // Save QR code to temp directory
+            $result->saveToFile($qrCodePath);
+
+            // Add to ZIP file
+            $zip->addFile($qrCodePath, $safeFilename . '.png');
+        }
+
+        $zip->close();
+
+        // Clean up temporary files after download
+        register_shutdown_function(function () use ($tempDir, $zipFilePath) {
+            // Delete all PNG files in temp directory
+            foreach (glob($tempDir . '/*.png') as $file) {
+                @unlink($file);
+            }
+            // Remove temp directory
+            @rmdir($tempDir);
+            // Delete ZIP file
+            @unlink($zipFilePath);
+        });
+
+        // Return the ZIP file for download
+        return response()->download($zipFilePath, $zipFileName)->deleteFileAfterSend(true);
+    }
+
+    /**
+     * Enable all users
+     *
+     * @param string $locale
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function enableAllUsers($locale)
+    {
+        $updated = User::where('is_deleted', 0)
+            ->where('company_id', $this->user->company_id)
+            ->where('status', User::STATUS_INACTIVE)
+            ->update(['status' => User::STATUS_ACTIVE]);
+
+        LogService::logUserMassActivation($updated);
+
+        return redirect()->route('users.index', [$locale, 0])
+            ->with('success', __('users.all_users_enabled', ['count' => $updated]));
+    }
+
+    /**
+     * Disable all users
+     *
+     * @param string $locale
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function disableAllUsers($locale)
+    {
+        // Don't disable the current user
+        $updated = User::where('is_deleted', 0)
+            ->where('company_id', $this->user->company_id)
+            ->where('id', '!=', $this->user->id)
+            ->where('status', User::STATUS_ACTIVE)
+            ->update(['status' => User::STATUS_INACTIVE]);
+
+        LogService::logUserMassDeactivation($updated);
+
+        return redirect()->route('users.index', [$locale, 0])
+            ->with('success', __('users.all_users_disabled', ['count' => $updated]));
+    }
+
+    public function bulkEditSelect($locale)
+    {
+        $users = User::where('is_deleted', 0)
+            ->where('company_id', $this->user->company_id)
+            ->orderBy('lname')
+            ->orderBy('fname')
+            ->get();
+
+        return view('management.users.bulk-edit-select', [
+            'locale' => $locale,
+            'users' => $users,
+
+        ]);
+    }
+
+    public function bulkEdit(Request $request, $locale)
+    {
+        // Si c'est une requête POST, récupérer les IDs depuis la requête
+        if ($request->isMethod('post')) {
+            $selected_users = $request->input('user_ids', []);
+        } else {
+            // Si c'est une requête GET, récupérer les IDs depuis la session
+            $selected_users = session('selected_users', []);
+        }
+
+        // Get all necessary data for bulk editing filtered by user's company
+        $departments = Department::where('company_id', $this->user->company_id)->get();
+        $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
+        $locations = Location::where('company_id', $this->user->company_id)->get();
+        $teams = Team::where('company_id', $this->user->company_id)->get();
+        $employeeCategories = EmployeCategory::where('company_id', $this->user->company_id)->get();
+        $jobs = Work::where('company_id', $this->user->company_id)->get();
+        $sections = Section::where('company_id', $this->user->company_id)->get();
+        $employers = Employer::where('company_id', $this->user->company_id)->get();
+        $job_status = WorkStatus::where('company_id', $this->company->id)->get();
+        if ($job_status->isEmpty()) {
+            $job_status = WorkStatus::where('company_id', 1)->get();
+        }
+        $roles = Role::where('name', '!=', 'Administrator')->get(); // Exclude Administrator role
+
+        // Stocker les IDs sélectionnés en session
+        session(['selected_users' => $selected_users]);
+
+        return view('management.users.bulk-edit', [
+            'locale' => $locale,
+            'selected_users' => $selected_users,
+            'departments' => $departments,
+            'subdepartments' => $subdepartments,
+            'locations' => $locations,
+            'teams' => $teams,
+            'employeeCategories' => $employeeCategories,
+            'jobs' => $jobs,
+            'sections' => $sections,
+            'employers' => $employers,
+            'roles' => $roles,
+            'job_status' => $job_status
+        ]);
+    }
+
+    public function bulkEditStore(Request $request, $locale)
+    {
+        $validated = $request->validate([
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'exists:users,id',
+            'department_id' => 'nullable|exists:departments,id',
+            'subdepartment_id' => 'nullable|exists:subdepartments,id',
+            'location_id' => 'nullable|exists:locations,id',
+            'team_id' => 'nullable|exists:teams,id',
+            'employe_category_id' => 'nullable|exists:employe_categories,id',
+            'work_id' => 'nullable|exists:works,id',
+            'section_id' => 'nullable|exists:sections,id',
+            'employer_id' => 'nullable|exists:employers,id',
+            'role_id' => 'nullable|exists:roles,id',
+            'status' => 'nullable|in:0,1',
+        ]);
+
+        Log::info('Bulk edit request data:', $validated);
+
+        // Remove role_id from the update data for users table
+        $updateData = array_filter($validated, function ($value, $key) {
+            return $key !== 'user_ids' && $key !== 'role_id' && !is_null($value);
+        }, ARRAY_FILTER_USE_BOTH);
+
+        if (empty($updateData) && !array_key_exists('role_id', $validated)) {
+            return redirect()->back()->with('error', __('app.no_changes_selected'));
+        }
+
+        DB::beginTransaction();
+        try {
+            $updated = 0;
+            $emailsSent = 0;
+
+            // Check if status is being activated (status = 1)
+            $isActivating = array_key_exists('status', $validated) && $validated['status'] == 1;
+
+            Log::info('Debug activation:', [
+                'has_status' => array_key_exists('status', $validated),
+                'status_value' => $validated['status'] ?? 'NOT_SET',
+                'isActivating' => $isActivating
+            ]);
+
+            if ($isActivating) {
+                // Handle activation with temporary password and notification
+                $users = User::whereIn('id', $validated['user_ids'])
+                    ->where('company_id', $this->user->company_id)
+                    ->get();
+
+                foreach ($users as $user) {
+                    // Generate temporary password
+                    $temporaryPassword = $this->generateTemporaryPassword();
+
+                    // Update user with status 3 and temporary password
+                    $user->update([
+                        'status' => User::STATUS_PASSWORDCHANGE, // = 3
+                        'password' => bcrypt($temporaryPassword),
+                        'password_plain' => $temporaryPassword
+                    ]);
+
+                    // Note: Role assignment is now handled in the role updates section below
+
+                    // Send account creation notification with temporary password
+                    try {
+                        Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
+                        $emailsSent++;
+                    } catch (\Exception $e) {
+                        Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
+                    }
+
+                    $updated++;
+                }
+            } else {
+                // Update users if there are any changes (normal update)
+                if (!empty($updateData)) {
+                    $updated = User::whereIn('id', $validated['user_ids'])
+                        ->where('company_id', $this->user->company_id)
+                        ->update($updateData);
+                    Log::info('Updated users:', ['count' => $updated]);
+                }
+            }
+
+            if ($isActivating) {
+
+                // If activating users without specifying a role, assign default role (4)
+                Log::info('Activating users without role specified, assigning default role (4)');
+
+                $roleData = [];
+                foreach ($validated['user_ids'] as $userId) {
+                    // Check if user already has a role
+                    $hasRole = UsersRoles::where('user_id', $userId)->exists();
+                    if (!$hasRole) {
+                        $roleData[] = [
+                            'user_id' => $userId,
+                            'role_id' => 4,
+                            'created_at' => now(),
+                            'updated_at' => now()
+                        ];
+                    }
+                }
+
+                if (!empty($roleData)) {
+                    $inserted = UsersRoles::insert($roleData);
+                    Log::info('Inserted default roles for activated users:', ['count' => count($roleData)]);
+                }
+            } else {
+                // Handle role updates
+                // Only process role updates if role_id is provided AND has a valid non-empty value
+                // This ensures we don't modify roles when the field is left empty
+                if (
+                    isset($validated['role_id']) &&
+                    $validated['role_id'] !== null &&
+                    $validated['role_id'] !== '' &&
+                    $validated['role_id'] !== '0'
+                ) {
+                    Log::info('Processing role update. Role ID:', ['role_id' => $validated['role_id']]);
+
+                    // Delete existing roles for these users
+                    $deleted = UsersRoles::whereIn('user_id', $validated['user_ids'])->delete();
+                    Log::info('Deleted existing roles:', ['count' => $deleted]);
+
+                    // Insert new roles
+                    $roleData = [];
+                    foreach ($validated['user_ids'] as $userId) {
+                        $roleData[] = [
+                            'user_id' => $userId,
+                            'role_id' => $validated['role_id'],
+                            'created_at' => now(),
+                            'updated_at' => now()
+                        ];
+                    }
+                    $inserted = UsersRoles::insert($roleData);
+                    Log::info('Inserted new roles:', ['count' => count($roleData)]);
+                }
+            }
+            DB::commit();
+            Log::info('Bulk edit completed successfully');
+
+            $message = __('app.users_updated_successfully');
+            if ($isActivating && $emailsSent > 0) {
+                $message .= ' ' . __('app.emails_sent', ['count' => $emailsSent]);
+            }
+
+            return redirect()->route('users.index', [$locale, 0])
+                ->with('success', $message);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Error in bulk edit:', ['error' => $e->getMessage()]);
+            return redirect()->back()
+                ->with('error', __('app.error_updating_users') . ': ' . $e->getMessage());
+        }
+    }
+
+    public function showBulkEditStatus($locale)
+    {
+        return view('management.users.bulk-edit-status', [
+            'locale' => $locale
+        ]);
+    }
+
+    public function bulkEditStatus(Request $request, $locale)
+    {
+        if ($request->isMethod('get')) {
+            return view('management.users.bulk-edit-status', [
+                'locale' => $locale
+            ]);
+        }
+
+        $validated = $request->validate([
+            'matricules' => 'required|string',
+            'status' => 'required|in:0,1',
+            'send_notification' => 'sometimes|boolean',
+        ]);
+
+        // Split the comma-separated matricules into an array and trim whitespace
+        $matricules = array_map('trim', explode(',', $validated['matricules']));
+
+        // Find all users with the given matricules in the current company
+        $users = User::where('company_id', $this->user->company_id)
+            ->whereIn('uid', $matricules)
+            ->get();
+
+        if ($users->isEmpty()) {
+            return redirect()->back()->with('error', __('app.no_users_found'));
+        }
+
+        DB::beginTransaction();
+        try {
+            $updated = 0;
+            $emailsSent = 0;
+
+            foreach ($users as $user) {
+                // Si activation (status = 1), définir le statut à 3 (STATUS_PASSWORDCHANGE)
+                if ($validated['status'] == 1) {
+                    // Générer un mot de passe temporaire
+                    $temporaryPassword = $this->generateTemporaryPassword();
+
+                    // Mettre à jour l'utilisateur avec le nouveau statut et mot de passe
+                    $user->update([
+                        'status' => User::STATUS_PASSWORDCHANGE,
+                        'password' => bcrypt($temporaryPassword),
+                        'password_plain' => $temporaryPassword
+                    ]);
+
+                    // Vérifier si l'utilisateur a un rôle, sinon assigner le rôle par défaut (4)
+                    $hasRole = UsersRoles::where('user_id', $user->id)->exists();
+                    if (!$hasRole) {
+                        UsersRoles::create([
+                            'user_id' => $user->id,
+                            'role_id' => 4
+                        ]);
+                    }
+
+                    // Envoyer l'email de création de compte avec le mot de passe temporaire seulement si le checkbox est coché
+                    if (isset($validated['send_notification']) && $validated['send_notification']) {
+                        try {
+                            Mail::to($user->email)->send(new UserCreated($user, $temporaryPassword, $user->email));
+                            $emailsSent++;
+                        } catch (\Exception $e) {
+                            Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ': ' . $e->getMessage());
+                        }
+                    }
+                } else {
+                    // Si désactivation, utiliser le statut normal
+                    $user->update(['status' => $validated['status']]);
+                }
+
+                $updated++;
+            }
+
+            DB::commit();
+
+            LogService::logUserStatusUpdate($users, $validated['status']);
+
+            $message = __('app.users_status_updated', ['count' => $updated]);
+            if ($validated['status'] == 1 && isset($validated['send_notification']) && $validated['send_notification'] && $emailsSent > 0) {
+                $message .= ' ' . __('app.emails_sent', ['count' => $emailsSent]);
+            }
+
+            return redirect()->route('users.index', [$locale, 0])
+                ->with('success', $message);
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Erreur lors de la modification en masse des statuts: ' . $e->getMessage());
+            return redirect()->back()
+                ->with('error', __('app.error_updating_users') . ': ' . $e->getMessage());
+        }
+    }
+
+    public function changePassword($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        return view('management.users.changePassword', compact('user'));
+    }
+
+    public function updatePassword(Request $request, $locale, $id)
+    {
+        $validatedData = $request->validate([
+            'old_password' => 'required|string',
+            'new_password' => 'required|string|min:8',
+            'confirm_password' => 'required|same:new_password',
+            'security_question' => 'required',
+            'security_answer' => 'required|string'
+        ]);
+
+        $user = User::findOrFail($id);
+
+        // Vérifier l'ancien mot de passe
+        if (!Hash::check($validatedData['old_password'], $user->password)) {
+            return redirect()->back()->withErrors(['old_password' => __('auth.password_incorrect')]);
+        }
+
+        // Mettre à jour le mot de passe et les informations de sécurité
+        $user->password = Hash::make($validatedData['new_password']);
+        $user->password_plain = $validatedData['new_password'];
+        $user->security_question_id = $validatedData['security_question'];
+        $user->security_answer = $validatedData['security_answer'];
+        if ($user->status != User::STATUS_ACTIVE && in_array($user->status, [User::STATUS_LOCKED, User::STATUS_INACTIVE])) {
+            $email = $user->email ?: $user->email2;
+            $email2 = $user->email2 ?: $user->email;
+            $mailBuilder = Mail::to($email);
+            $mailBuilder->cc($email2);
+            $mailBuilder->send(new UserReactivated($user));
+        }
+        $user->status = User::STATUS_ACTIVE;
+        $user->save();
+
+        return redirect()->route('admin.dashboard', $locale)
+            ->with('success', __('auth.password_changed_successfully'));
+    }
+
+    /**
+     * Download all trainings for a user
+     */
+    public function downloadTrainings($locale, $id)
+    {
+        $user = User::findOrFail($id);
+
+        // Get all trainings for the user with their categories
+        $trainings = UserTraining::with(['training', 'training.category'])
+            ->where('user_id', $id)
+            ->get();
+
+        // Format trainings data
+        $formattedTrainings = [];
+        foreach ($trainings as $training) {
+            // Get category name
+            $categoryName = $training->training->category ? $training->training->category->cat_name : 'N/A';
+
+            // Format status
+            $status = '';
+            switch ($training->status) {
+                case 0:
+                    $status = __('app.not_started');
+                    break;
+                case 1:
+                    $status = __('app.in_progress');
+                    break;
+                case 2:
+                    $status = __('app.completed');
+                    break;
+                default:
+                    $status = 'N/A';
+            }
+
+            $formattedTrainings[] = [
+                'name' => $training->training->name,
+                'category' => $categoryName,
+                'status' => $status,
+                'progress' => $training->progress . '%',
+                'completion_date' => $training->completion_date ? date('Y-m-d', strtotime($training->completion_date)) : 'N/A'
+            ];
+        }
+
+        // Generate PDF
+        $pdf = new \Mpdf\Mpdf([
+            'mode' => 'utf-8',
+            'format' => 'A4-L',
+            'margin_left' => 10,
+            'margin_right' => 10,
+            'margin_top' => 10,
+            'margin_bottom' => 10,
+            'margin_header' => 5,
+            'margin_footer' => 5
+        ]);
+
+        // Set document properties
+        $pdf->SetTitle($user->fname . ' ' . $user->lname . ' - ' . __('app.trainings'));
+        $pdf->SetAuthor($user->company->name);
+        $pdf->SetCreator('Paelo System');
+
+        // Set header and footer
+        $pdf->SetHTMLHeader('
+            <div style="text-align: right; font-size: 10px;">
+                ' . $user->fname . ' ' . $user->lname . ' - ' . $user->company->name . ' ' . __('app.trainings') . '
+            </div>
+        ');
+        $pdf->SetHTMLFooter('
+            <div style="text-align: center; font-size: 10px;">
+                ' . date('M d, Y') . ' | {PAGENO}
+            </div>
+        ');
+
+        // Generate HTML content
+        $html = '
+        <style>
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-top: 20px;
+            }
+            th, td {
+                border: 1px solid #ddd;
+                padding: 8px;
+                text-align: left;
+            }
+            th {
+                background-color: #f5f5f5;
+                font-weight: bold;
+            }
+            tr:nth-child(even) {
+                background-color: #f9f9f9;
+            }
+        </style>
+        <table>
+            <thead>
+                <tr>
+                    <th>' . __('app.training_name') . '</th>
+                    <th>' . __('app.category') . '</th>
+                    <th>' . __('app.status') . '</th>
+                    <th>' . __('app.progress') . '</th>
+                    <th>' . __('app.completion_date') . '</th>
+                </tr>
+            </thead>
+            <tbody>';
+
+        foreach ($formattedTrainings as $training) {
+            $html .= '
+                <tr>
+                    <td>' . $training['name'] . '</td>
+                    <td>' . $training['category'] . '</td>
+                    <td>' . $training['status'] . '</td>
+                    <td>' . $training['progress'] . '</td>
+                    <td>' . $training['completion_date'] . '</td>
+                </tr>';
+        }
+
+        $html .= '
+            </tbody>
+        </table>';
+
+        // Write HTML to PDF
+        $pdf->WriteHTML($html);
+
+        // Output PDF
+        return $pdf->Output($user->fname . '_' . $user->lname . '_trainings.pdf', 'D');
+    }
+
+    public function employeeList($locale)
+    {
+        $employees = User::where('company_id', $this->user->company_id)
+            ->where('employer_id', $this->user->employer_id)
+            ->where('is_deleted', 0)
+            ->where('status', '!=', User::STATUS_TEMPORARY)
+            ->get();
+        return view('management.users.employee-list', compact('employees'));
+    }
+
+    public function deactivateEmployee($locale, $id)
+    {
+        $employee = User::findOrFail($id);
+        $employee->status = User::STATUS_INACTIVE;
+        $employee->save();
+        return redirect()->route('users.employee-list', $locale)->with('success', __('app.employee_deactivated'));
+    }
+
+    public function contractorcreate(Request $request)
+    {
+        // Get necessary data for the form
+        $companies = Company::all();
+        $placeofbirths = PlaceOfBirth::all();
+        $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
+        $departments = Department::where('company_id', $this->user->company_id)->get();
+        $employers = Employer::where('company_id', $this->user->company_id)->get();
+        $sections = Section::all();
+        $portofregistrys = PortOfRegistry::all();
+        $locations = Location::where('company_id', $this->user->company_id)->get();
+        $teams = Team::where('company_id', $this->user->company_id)->get();
+        $employeeCategories = EmployeCategory::all();
+        $jobs = Work::all();
+        $rols = Role::all();
+        $langues = Langs::all();
+        $company = Company::find($this->user->company_id);
+
+        if ($request->isMethod('post')) {
+            $validatedData = $request->validate([
+                'fname' => 'required|string|max:60',
+                'lname' => 'required|string|max:60',
+                'dateofbirth' => 'nullable|date',
+                'email' => 'nullable|email|max:64',
+                'email2' => 'nullable|email|max:64',
+                'department_id' => 'nullable|exists:departments,id',
+                'subdepartment_id' => 'nullable|exists:subdepartments,id',
+                'location_id' => 'nullable|exists:locations,id',
+                'employer_id' => 'nullable|exists:employers,id',
+                'section_id' => 'nullable|exists:sections,id',
+                'employe_category_id' => 'nullable|exists:employe_categories,id',
+                'work_id' => 'nullable|exists:works,id',
+                'team_id' => 'nullable|exists:teams,id',
+                'place_of_birth_id' => 'nullable|exists:place_of_births,id',
+                'port_attach_id' => 'nullable|exists:port_of_registries,id',
+                'lang' => 'nullable|string|max:2',
+                'sex' => 'nullable|string|max:1',
+                'person_id' => 'nullable|string|max:255',
+                'adress' => 'nullable|string|max:255',
+                'phone_number' => 'nullable|string|max:64',
+                'emergency_contact' => 'nullable|string|max:64',
+                'emergency_phone_number' => 'nullable|string|max:64',
+                'supervisor' => 'nullable|string|max:64',
+                'datestop' => 'nullable|date',
+                'datestart' => 'nullable|date',
+            ]);
+
+            // Validation personnalisée : au moins un email doit être rempli
+            if (empty($validatedData['email']) && empty($validatedData['email2'])) {
+                return redirect()->back()
+                    ->withInput()
+                    ->withErrors(['email_required' => __('app.at_least_one_email_required')]);
+            }
+
+            // Check if user already exists
+            $existsQuery = User::where([
+                'fname' => $validatedData['fname'],
+                'lname' => $validatedData['lname'],
+                'company_id' => $this->user->company_id
+            ]);
+
+            if (!empty($validatedData['dateofbirth'])) {
+                $existsQuery->where('dateofbirth', $validatedData['dateofbirth']);
+            }
+
+            $exists = $existsQuery->first();
+
+            if ($exists && !$request->has('exists')) {
+                return view('management.users.contractor-create', [
+                    'exists' => $exists,
+                    'companies' => $companies,
+                    'placeofbirths' => $placeofbirths,
+                    'subdepartments' => $subdepartments,
+                    'departments' => $departments,
+                    'employers' => $employers,
+                    'sections' => $sections,
+                    'portofregistrys' => $portofregistrys,
+                    'locations' => $locations,
+                    'teams' => $teams,
+                    'employeeCategories' => $employeeCategories,
+                    'jobs' => $jobs,
+                    'rols' => $rols,
+                    'langues' => $langues,
+                    'company' => $company
+                ]);
+            }
+
+            DB::beginTransaction();
+            try {
+                // Generate username
+                $username = strtolower($validatedData['lname']) . '.' . strtolower($validatedData['fname']);
+                $username = $this->removeAccents($username);
+                $username = str_replace(' ', '_', $username);
+
+                // Ensure unique username
+                $i = 2;
+                $baseUsername = $username;
+                while (User::where('username', $username)->exists()) {
+                    $username = $baseUsername . $i;
+                    $i++;
+                }
+
+                // Generate matricule
+                $matricule = Matricule::where('company_id', $this->user->company_id)->first();
+                if (!$matricule) {
+                    $matricule = new Matricule();
+                    $matricule->company_id = $this->user->company_id;
+                    $matricule->counter = 1;
+                }
+
+                $company_prefix = $this->getThreeFirstLetters($company->name);
+                $company_matric = str_pad($matricule->counter, 5, "0", STR_PAD_LEFT);
+                $uid = $company_prefix . $company_matric;
+
+                // Create user
+                $user = new User($validatedData);
+                $user->username = $username;
+                $user->uid = $uid;
+                $user->company_id = $this->user->company_id;
+                $user->employer_id = $this->user->employer_id;
+                $user->temporary_log = 1;
+                $user->ref = hash('sha256', $username . '-' . $user->company_id); // Add this line to generate ref
+
+                // Set status based on company settings
+                if ($company->temporary_profil == 1) {
+                    $user->status = User::STATUS_AUTHORIZED;
+                } elseif ($company->approbation_process == 1) {
+                    $user->status = User::STATUS_PASSWORDCHANGE;
+                } else {
+                    $user->status = User::STATUS_TEMPORARY;
+                }
+
+                // Generate and set password
+                $tempPassword = $this->generateSecurePassword();
+                $user->password = Hash::make($tempPassword);
+                $user->password_plain = $tempPassword;
+
+                $user->creator_id = $this->user->id;
+
+                $user->save();
+
+                // Update matricule counter
+                $matricule->counter = $matricule->counter + 1;
+                $matricule->save();
+
+                // Assign Trainee role
+                UsersRoles::create([
+                    'user_id' => $user->id,
+                    'role_id' => Role::where('name', 'Trainee')->first()->id
+                ]);
+
+                $email = $user->email ?: $user->email2;
+                $password = $tempPassword;
+                // Send notification emails if needed
+                if ($company->approbation_process == 1) {
+                    Mail::to($email)->send(new UserCreated($user, $password, $email));
+                }
+
+                DB::commit();
+
+                // Gestion des redirections selon le bouton cliqué
+                if ($request->has('submit_return') && $request->submit_return == 'submit-return') {
+                    return redirect()->route('users.contractorcreate', app()->getLocale())
+                        ->with('success', __('app.user_created_successfully'));
+                }
+                if ($request->has('submit_competency') && $request->submit_competency == 'submit-competency') {
+                    return redirect()->route('competencyuser.create', [
+                        'userID' => $user->id,
+                        'locale' => app()->getLocale(),
+                        'username' => $user->username
+                    ])->with('success', __('app.user_created_successfully'));
+                }
+
+                return redirect()->route('users.employee-list', app()->getLocale())
+                    ->with('success', __('app.user_created_successfully'));
+
+                // // Action par défaut (simple save) - reste sur la même page
+                // return redirect()->route('users.employee-list', app()->getLocale())
+                //     ->with('success', __('app.user_created_successfully'));
+
+            } catch (\Exception $e) {
+                DB::rollBack();
+                Log::error('Contractor creation failed: ' . $e->getMessage());
+                return redirect()->back()
+                    ->withErrors(['error' => 'Contractor creation failed: ' . $e->getMessage()]);
+            }
+        }
+
+        return view('management.users.contractor-create', [
+            'companies' => $companies,
+            'placeofbirths' => $placeofbirths,
+            'subdepartments' => $subdepartments,
+            'departments' => $departments,
+            'employers' => $employers,
+            'sections' => $sections,
+            'works' => $works,
+            'roles' => $roles,
+            'companies' => $companies,
+            'approvers' => $approvers
+        ]);
+    }
+
+    /**
+     * Remove accents from a string
+     */
+    private function removeAccents($string)
+    {
+        $a = ['À', 'Á', 'Â', 'Ã', 'Ä', 'Å', 'Æ', 'Ç', 'È', 'É', 'Ê', 'Ë', 'Ì', 'Í', 'Î', 'Ï', 'Ð', 'Ñ', 'Ò', 'Ó', 'Ô', 'Õ', 'Ö', 'Ø', 'Ù', 'Ú', 'Û', 'Ü', 'Ý', 'ß', 'à', 'á', 'â', 'ã', 'ä', 'å', 'æ', 'ç', 'è', 'é', 'ê', 'ë', 'ì', 'í', 'î', 'ï', 'ñ', 'ò', 'ó', 'ô', 'õ', 'ö', 'ø', 'ù', 'ú', 'û', 'ü', 'ý', 'ÿ', 'Ā', 'ā', 'Ă', 'ă', 'Ą', 'ą', 'Ć', 'ć', 'Ĉ', 'ĉ', 'Ċ', 'ċ', 'Č', 'č', 'Ď', 'ď', 'Đ', 'đ', 'Ē', 'ē', 'Ĕ', 'ĕ', 'Ė', 'ė', 'Ę', 'ę', 'Ě', 'ě', 'Ĝ', 'ĝ', 'Ğ', 'ğ', 'Ġ', 'ġ', 'Ģ', 'ģ', 'Ĥ', 'ĥ', 'Ħ', 'ħ', 'Ĩ', 'ĩ', 'Ī', 'ī', 'Ĭ', 'ĭ', 'Į', 'į', 'İ', 'ı', 'Ĳ', 'ĳ', 'Ĵ', 'ĵ', 'Ķ', 'ķ', 'Ĺ', 'ĺ', 'Ļ', 'ļ', 'Ľ', 'ľ', 'Ŀ', 'ŀ', 'Ł', 'ł', 'Ń', 'ń', 'Ņ', 'ņ', 'Ň', 'ň', 'ŉ', 'Ō', 'ō', 'Ŏ', 'ŏ', 'Ő', 'ő', 'Œ', 'œ', 'Ŕ', 'ŕ', 'Ŗ', 'ŗ', 'Ř', 'ř', 'Ś', 'ś', 'Ŝ', 'ŝ', 'Ş', 'ş', 'Š', 'š', 'Ţ', 'ţ', 'Ť', 'ť', 'Ŧ', 'ŧ', 'Ũ', 'ũ', 'Ū', 'ū', 'Ŭ', 'ŭ', 'Ů', 'ů', 'Ű', 'ű', 'Ų', 'ų', 'Ŵ', 'ŵ', 'Ŷ', 'ŷ', 'Ÿ', 'Ź', 'ź', 'Ż', 'ż', 'Ž', 'ž', 'ſ', 'ƒ', 'Ơ', 'ơ', 'Ư', 'ư', 'Ǎ', 'ǎ', 'Ǐ', 'ǐ', 'Ǒ', 'ǒ', 'Ǔ', 'ǔ', 'Ǖ', 'ǖ', 'Ǘ', 'ǘ', 'Ǚ', 'ǚ', 'Ǜ', 'ǜ', 'Ǻ', 'ǻ', 'Ǽ', 'ǽ', 'Ǿ', 'ǿ'];
+        $b = ['A', 'A', 'A', 'A', 'A', 'A', 'AE', 'C', 'E', 'E', 'E', 'E', 'I', 'I', 'I', 'I', 'D', 'N', 'O', 'O', 'O', 'O', 'O', 'O', 'U', 'U', 'U', 'U', 'Y', 's', 'a', 'a', 'a', 'a', 'a', 'a', 'ae', 'c', 'e', 'e', 'e', 'e', 'i', 'i', 'i', 'i', 'n', 'o', 'o', 'o', 'o', 'o', 'o', 'u', 'u', 'u', 'u', 'y', 'y', 'A', 'a', 'A', 'a', 'A', 'a', 'C', 'c', 'C', 'c', 'C', 'c', 'C', 'c', 'D', 'd', 'D', 'd', 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e', 'E', 'e', 'G', 'g', 'G', 'g', 'G', 'g', 'G', 'g', 'H', 'h', 'H', 'h', 'I', 'i', 'I', 'i', 'I', 'i', 'I', 'i', 'I', 'i', 'IJ', 'ij', 'J', 'j', 'K', 'k', 'L', 'l', 'L', 'l', 'L', 'l', 'L', 'l', 'l', 'l', 'N', 'n', 'N', 'n', 'N', 'n', 'n', 'O', 'o', 'O', 'o', 'O', 'o', 'OE', 'oe', 'R', 'r', 'R', 'r', 'R', 'r', 'S', 's', 'S', 's', 'S', 's', 'S', 's', 'T', 't', 'T', 't', 'T', 't', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'W', 'w', 'Y', 'y', 'Y', 'Z', 'z', 'Z', 'z', 'Z', 'z', 's', 'f', 'O', 'o', 'U', 'u', 'A', 'a', 'I', 'i', 'O', 'o', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'U', 'u', 'A', 'a', 'AE', 'ae', 'O', 'o'];
+        return str_replace($a, $b, $string);
+    }
+
+    /**
+     * Affiche la page d'approbation d'un utilisateur
+     */
+    public function approve($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        $modelAuth = UsersRoles::where('user_id', $id)->first();
+        $locations = Location::where('company_id', $this->user->company_id)->get();
+        $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
+        $departments = Department::where('company_id', $this->user->company_id)->get();
+        $employers = Employer::all();
+        $sections = Section::all();
+        $portofregistrys = PortOfRegistry::all();
+        $teams = Team::where('company_id', $this->user->company_id)->get();
+        $works = Work::all();
+        $companies = Company::all();
+
+
+        $approvers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users.company_id', $this->user->company_id)
+            ->where(function ($query) {
+                $query->where('users_roles.role_id', 1) // Super Trainer
+                    ->orWhere('users_roles.role_id', 5); // Trainer
+            })
+            ->select('users.id', 'users.fname', 'users.lname')
+            ->get()
+            ->mapWithKeys(function ($user) {
+                return [$user->id => $user->lname . ' ' . $user->fname];
+            });
+
+        return view('management.users.approve', [
+            'user' => $user,
+            'modelAuth' => $modelAuth,
+            'locations' => $locations,
+            'subdepartments' => $subdepartments,
+            'departments' => $departments,
+            'employers' => $employers,
+            'sections' => $sections,
+            'portofregistrys' => $portofregistrys,
+            'teams' => $teams,
+            'works' => $works,
+            'companies' => $companies,
+            'approvers' => $approvers
+        ]);
+    }
+
+    public function contractorEdit($locale, $id)
+    {
+        $user = User::findOrFail($id);
+        $locations = Location::where('company_id', $this->user->company_id)->get();
+        $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
+        $departments = Department::where('company_id', $this->user->company_id)->get();
+        $employers = Employer::all();
+        $sections = Section::all();
+        $works = Work::all();
+        $roles = Role::all();
+        $companies = Company::all();
+        $approvers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users.company_id', $this->user->company_id)
+            ->where(function ($query) {
+                $query->where('users_roles.role_id', 1) // Super Trainer
+                    ->orWhere('users_roles.role_id', 5); // Trainer
+            })
+            ->select('users.id', 'users.fname', 'users.lname')
+            ->get()
+            ->mapWithKeys(function ($user) {
+                return [$user->id => $user->lname . ' ' . $user->fname];
+            });
+
+        return view('management.users.contractor-edit', compact('user', 'locations', 'subdepartments', 'departments', 'employers', 'sections', 'works', 'roles', 'companies', 'approvers'));
+    }
+
+    /**
+     * Update user information as a contractor
+     *
+     * @param Request $request
+     * @param string $locale
+     * @param int $id
+     * @return \Illuminate\Http\RedirectResponse
+     */
+    public function contractorUpdate(Request $request, $locale, $id)
+    {
+        $validatedData = $request->validate([
+            'fname' => 'required|string|max:60',
+            'lname' => 'required|string|max:60',
+            'email' => 'nullable|email|max:64',
+            'email2' => 'nullable|email|max:64',
+            'lang' => 'nullable|string|max:2',
+            'sex' => 'nullable|string|max:1',
+            'dateofbirth' => 'nullable|date',
+            'adress' => 'nullable|string|max:255',
+            'phone_number' => 'nullable|string|max:64',
+            'emergency_contact' => 'nullable|string|max:64',
+            'emergency_phone_number' => 'nullable|string|max:64',
+            'datestart' => 'nullable|date',
+            'datestop' => 'nullable|date',
+            'position' => 'nullable|string|max:64',
+            'employer_id' => 'nullable|exists:employers,id',
+            'company_id' => 'nullable|exists:companies,id',
+            'supervisor' => 'nullable|string|max:64',
+            'location_id' => 'nullable|exists:locations,id',
+            'section_id' => 'nullable|exists:sections,id',
+            'work_id' => 'nullable|exists:works,id',
+            'role_id' => 'nullable|exists:roles,id',
+            'location_id' => 'nullable|exists:locations,id',
+            'subdepartment_id' => 'nullable|exists:subdepartments,id',
+            'department_id' => 'nullable|exists:departments,id',
+            'employer_id' => 'nullable|exists:employers,id',
+            'section_id' => 'nullable|exists:sections,id',
+            'work_id' => 'nullable|exists:works,id',
+            'authorizer' => 'nullable|exists:users,id',
+
+        ]);
+
+        $user = User::findOrFail($id);
+
+        DB::beginTransaction();
+        try {
+            // Update user data
+            $user->update($validatedData);
+
+            if ($user->save()) {
+                $company = Company::find($this->user->company_id);
+                if ($company->temporary_profil == 1) {
+                    if ($user->authorizer) {
+                        $approver = User::find($user->authorizer);
+                        if ($approver) {
+                            $approverEmail = $approver->email ?: $approver->email2;
+                            Mail::to($approverEmail)->send(new TemporaryApproval($user));
+                        }
+                    }
+                }
+            }
+
+            // Handle role update if role_id is provided
+            if (isset($validatedData['role_id'])) {
+                // Delete existing role
+                UsersRoles::where('user_id', $user->id)->delete();
+
+                // Create new role
+                UsersRoles::create([
+                    'user_id' => $user->id,
+                    'role_id' => $validatedData['role_id']
+                ]);
+            }
+
+            DB::commit();
+            return redirect()->route('users.approve', [$locale, $user->id])
+                ->with('success', __('users.update_success'));
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Contractor update failed: ' . $e->getMessage());
+            return redirect()->back()
+                ->with('error', __('users.update_error') . ': ' . $e->getMessage());
+        }
+    }
+
+    public function approved($locale, $id)
+    {
+        $user = User::findOrFail($id);
+
+        DB::beginTransaction();
+        try {
+            // Update user status and validation info
+            $user->status = User::STATUS_PASSWORDCHANGE;
+            $user->validator_id = $this->user->id;
+            $user->validate_date = now()->format('Y-m-d');
+
+            // Ensure user has a password_plain for notification
+            if (!$user->password_plain) {
+                $tempPassword = $this->generateSecurePassword();
+                $user->password = Hash::make($tempPassword);
+                $user->password_plain = $tempPassword;
+            }
+
+            $user->save();
+
+            // Send notification email to user (similar to account creation)
+            $email = $user->email ?: $user->email2;
+            if ($email) {
+                try {
+                    Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+                } catch (\Exception $e) {
+                    Log::error('Erreur envoi email pour utilisateur ' . $user->uid . ' lors de l\'approbation: ' . $e->getMessage());
+                    // Continue even if email fails
+                }
+            }
+
+            DB::commit();
+            return redirect()->route('users.index_temporary', $locale)
+                ->with('success', __('users.approval_success'));
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('User approval failed: ' . $e->getMessage());
+            return redirect()->back()
+                ->with('error', __('users.approval_error') . ': ' . $e->getMessage());
+        }
+    }
+
+    public function refuse($locale, $id)
+    {
+        $user = User::findOrFail($id);
+
+        DB::beginTransaction();
+        try {
+            // Mark user as deleted
+            $user->is_deleted = 1;
+            $user->save();
+
+            DB::commit();
+            return redirect()->route('users.index_temporary', $locale)
+                ->with('success', __('users.refuse_success'));
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('User refuse failed: ' . $e->getMessage());
+            return redirect()->back()
+                ->with('error', __('users.refuse_error') . ': ' . $e->getMessage());
+        }
+    }
+
+    public function authorize($locale, $id)
+    {
+        $user = User::findOrFail($id);
+
+        DB::beginTransaction();
+        try {
+            $user->status = User::STATUS_TEMPORARY;
+            $user->authorize_date = now()->format('Y-m-d');
+            $user->save();
+
+            DB::commit();
+            return redirect()->route('users.index_temporary', $locale)
+                ->with('success', __('users.authorize_success'));
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('User authorization failed: ' . $e->getMessage());
+            return redirect()->back()
+                ->with('error', __('users.authorize_error') . ': ' . $e->getMessage());
+        }
+    }
+
+    public function bulkDeactivate(Request $request, $locale)
+    {
+        $userIds = $request->input('user_ids');
+        $users = User::whereIn('id', $userIds ?? [])->get();
+
+
+
+        foreach ($users as $user) {
+            $user->status = User::STATUS_INACTIVE;
+            $user->save();
+        }
+
+        return redirect()->route('users.employee-list', $locale)
+            ->with('success', __('app.users_deactivated'));
+    }
+
+    public function temporary_log($locale)
+    {
+        $query = User::select('users.*')
+            ->leftJoin('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users_roles.role_id', '!=', 'Administrator')
+            ->where('users.temporary_log', 1);
+
+        $isAdmin  = $this->user->role_user->role_id == 7 ? true : false;
+        $isContractor = $this->user->role_user->role_id == 6 ? true : false;
+        if (!$isAdmin) {
+            $query->where('company_id', $this->user->company_id);
+        }
+
+        if ($isContractor) {
+            $query->where('employer_id', $this->user->employer_id);
+        }
+
+        $users = $query->orderBy('authorize_date', 'DESC')->get();
+
+        return view('management.users.temporary-log', [
+            'users' => $users,
+            'locale' => $locale
+        ]);
+    }
+
+    public function contractor_inventory($locale)
+    {
+        $user = CompetencyUser::all();
+
+        $competencyUsers = CompetencyUser::with(['user', 'company', 'service', 'competency'])
+            ->join('users', 'user_competencies.user_id', '=', 'users.id')
+            ->leftJoin('employers', 'users.employer_id', '=', 'employers.id')
+            ->select(
+                'user_competencies.*',
+                'users.fname',
+                'users.lname',
+                'employers.name as employer_name',
+                'users.company_id' // <-- ajout dans le select
+            )
+            ->where('users.company_id', $this->company->id) // <-- ajout du filtre
+            ->get();
+
+        return view('management.users.contractor-inventory', [
+            '_user' => $user,
+            'competencyUsers' => $competencyUsers
+        ]);
+    }
+
+    public function import()
+    {
+        return view('management.users.import');
+    }
+
+
+    public function importHandle($locale, Request $request): RedirectResponse
+    {
+
+        if ($request->hasFile('users_file')) {
+
+            $input = $request->input();
+            $notify_users = $request->input('send_notifications') ? true : false;
+
+            $model = [];
+            $match = [];
+
+            foreach ($input as $field => $value) {
+                if (substr($field, -7, 7) === "_exists") {
+                    if ($input[substr($field, 0, -7)] !== null) {
+                        $model[substr($field, 0, -7)] = strtolower($input[substr($field, 0, -7)]);
+                    }
+                }
+                if (substr($field, 0, 6) === "match_") {
+                    $match[substr($field, 6)] = substr($field, 6);
+                }
+            }
+
+            $data = $this->convertToNamedArray($this->handleFileUpload($request), $model);
+
+            [$inserted, $failure, $updated] = $this->handleUsersArray($data, $model, $match, $notify_users);
+        }
+
+        return redirect()->route('users.import', $locale)->with(
+            'success',
+            'Import completed. ' . $inserted . ' successfully imported. ' . $updated . ' successfully updated. ' . $failure . ' were not imported due to erros'
+        );
+    }
+
+
+    private function handleUsersArray(array $data, array $model, array $match, $notify_users): array
+    {
+        $inserted = 0;
+        $failure = 0;
+        $updated = 0;
+
+        foreach ($data as $d) {
+            $user_exists = false;
+
+            $user_data = [];
+
+            foreach ($model as $field => $field_name) {
+                if (array_key_exists($field, $d)) {
+                    $user_data[$field] = trim($d[$field]);
+                }
+            }
+
+            $user = null;
+
+            foreach ($match as $m) {
+                if (null === $user) {
+                    $user = User::where($m, trim($d[$m]));
+                } else {
+                    $user = $user->where($m, trim($d[$m]));
+                }
+            }
+
+            if (null !== $user) {
+                $user = $user->first();
+            }
+
+            $user_exists = (null !== $user);
+            if (!$user_exists) {
+                if ($this->addUser($user_data, $notify_users)) {
+                    $inserted++;
+                } else {
+                    $failure++;
+                }
+            } else {
+                if ($this->updateUser($user, $user_data, $notify_users)) {
+                    $updated++;
+                } else {
+                    $failure++;
+                }
+            }
+        }
+        return [$inserted, $failure, $updated];
+    }
+
+
+    private function addUser(array $user_data, $notify_users)
+    {
+
+        $user = new User();
+
+        $user->company_id = Auth::user()->company_id;
+
+        $valid = true;
+        $valid_emails = false;
+
+        $user->lname = $user_data['lname'];
+        $user->fname = $user_data['fname'];
+
+        if (!array_key_exists('uid', $user_data)) {
+            $user->setUid();
+        } else {
+            $user->uid = $user_data['uid'];
+        }
+
+        if (!array_key_exists('username', $user_data)) {
+            $user->setUsername($user_data['lname'], $user_data['fname']);
+        } else {
+            $user->username = $user_data['username'];
+        }
+
+        if (array_key_exists('corporate_e_mail', $user_data)) {
+            if ($user_data['corporate_e_mail'] === "" || $user_data['corporate_e_mail'] === null) return false;
+            $user->email = $user_data['corporate_e_mail'];
+        }
+
+        if (array_key_exists('personal_e_mail', $user_data)) {
+            if ($user_data['personal_e_mail'] === "" || $user_data['personal_e_mail'] === null) return false;
+            $user->email2 = $user_data['personal_e_mail'];
+        }
+
+        if (array_key_exists('status', $user_data)) {
+            $user->setStatus($user_data['status']);
+        } else {
+            $user->status = User::STATUS_INACTIVE;
+        }
+
+        if (array_key_exists('nas', $user_data)) {
+            if (is_numeric(trim($user_data['nas']))) {
+                $user->nas = str_pad(trim($user_data['nas']), 3, "0", STR_PAD_LEFT);
+            }
+        }
+
+        if (array_key_exists('phone_number', $user_data)) {
+            $user->phone_number = $user_data['phone_number'];
+        }
+
+        if (array_key_exists('person_id', $user_data)) {
+            $user->person_id = $user_data['person_id'];
+        }
+
+        if (array_key_exists('sex', $user_data)) {
+            $user->setSex($user_data['sex']);
+        }
+
+        if (array_key_exists('job_status', $user_data)) {
+            $user->setJobStatus($user_data['job_status']);
+        }
+
+        if (array_key_exists('dateofbirth', $user_data)) {
+            $user->setDate($user_data['dateofbirth'], 'dateofbirth');
+        }
+
+        if (array_key_exists('lang', $user_data)) {
+            $user->setLanguage($user_data['lang']);
+        }
+
+        if (array_key_exists('datestart', $user_data)) {
+            $user->setDate($user_data['datestart'], 'datestart');
+        }
+
+        if (array_key_exists('datestop', $user_data)) {
+            $user->setDate($user_data['datestop'], 'datestop');
+        }
+
+        if (array_key_exists('minority', $user_data)) {
+            $user->setMinority($user_data['minority']);
+        }
+
+        if (array_key_exists('department_id', $user_data)) {
+            $user->setField(Department::class, 'department_id', $user_data['department_id']);
+        }
+
+        if (array_key_exists('subdepartment_id', $user_data)) {
+            $user->setField(Subdepartment::class, 'subdepartment_id', $user_data['subdepartment_id']);
+        }
+
+        if (array_key_exists('location_id', $user_data)) {
+            $user->setField(Location::class, 'location_id', $user_data['location_id']);
+        }
+
+        if (array_key_exists('employer_id', $user_data)) {
+            $user->setField(Employer::class, 'employer_id', $user_data['employer_id']);
+        }
+
+        if (array_key_exists('section_id', $user_data)) {
+            $user->setField(Section::class, 'section_id', $user_data['section_id']);
+        }
+
+        if (array_key_exists('word_id', $user_data)) {
+            $user->setField(Work::class, 'word_id', $user_data['word_id']);
+        }
+
+        if (array_key_exists('team_id', $user_data)) {
+            $user->setField(Team::class, 'team_id', $user_data['team_id']);
+        }
+
+        if (array_key_exists('employe_category_id', $user_data)) {
+            $user->setField(EmployeCategory::class, 'employe_category_id', $user_data['employe_category_id']);
+        }
+
+        $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
+
+        $user->generateRandomPassword();
+        if (!$user->save()) return false;
+
+        $role_id = 4;
+
+        // Insérer l'entrée dans la table user_role
+        UsersRoles::create([
+            'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
+            'role_id' => $role_id,  // Récupérer l'ID du rôle du formulaire
+        ]);
+
+        // choose email and send email here with password
+
+        if ($notify_users && 3 === $user->status) {
+            $email = $user->email ? $user->email : $user->email2;
+            Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+        }
+
+        return true;
+    }
+
+    private function updateUser(User $user, array $user_data, $notify_users)
+    {
+        $old_status = $user->status;
+
+        $user->lname = $user_data['lname'];
+        $user->fname = $user_data['fname'];
+
+        if (!array_key_exists('uid', $user_data)) {
+            $user->setUid();
+        } else {
+            $user->uid = $user_data['uid'];
+        }
+
+        if (!array_key_exists('username', $user_data)) {
+            $user->setUsername($user_data['lname'], $user_data['fname']);
+        } else {
+            $user->username = $user_data['username'];
+        }
+
+        if (array_key_exists('corporate_e_mail', $user_data)) {
+            if ($user_data['corporate_e_mail'] === "" || $user_data['corporate_e_mail'] === null) return false;
+            $user->email = $user_data['corporate_e_mail'];
+        }
+
+        if (array_key_exists('personal_e_mail', $user_data)) {
+            if ($user_data['personal_e_mail'] === "" || $user_data['personal_e_mail'] === null) return false;
+            $user->email2 = $user_data['personal_e_mail'];
+        }
+
+        if (array_key_exists('status', $user_data)) {
+            $user->setStatus($user_data['status']);
+            if ($old_status === 0 && $user->status === 3) {
+                $user->generateRandomPassword();
+            }
+        } else {
+            $user->status = User::STATUS_INACTIVE;
+        }
+
+        if (array_key_exists('nas', $user_data)) {
+            if (is_numeric(trim($user_data['nas']))) {
+                $user->nas = str_pad(trim($user_data['nas']), 3, "0", STR_PAD_LEFT);
+            }
+        }
+
+        if (array_key_exists('phone_number', $user_data)) {
+            $user->phone_number = $user_data['phone_number'];
+        }
+
+        if (array_key_exists('person_id', $user_data)) {
+            $user->person_id = $user_data['person_id'];
+        }
+
+        if (array_key_exists('sex', $user_data)) {
+            $user->setSex($user_data['sex']);
+        }
+
+        if (array_key_exists('job_status', $user_data)) {
+            $user->setJobStatus($user_data['job_status']);
+        }
+
+        if (array_key_exists('dateofbirth', $user_data)) {
+            $user->setDate($user_data['dateofbirth'], 'dateofbirth');
+        }
+
+        if (array_key_exists('lang', $user_data)) {
+            $user->setLanguage($user_data['lang']);
+        }
+
+        if (array_key_exists('datestart', $user_data)) {
+            $user->setDate($user_data['datestart'], 'datestart');
+        }
+
+        if (array_key_exists('datestop', $user_data)) {
+            $user->setDate($user_data['datestop'], 'datestop');
+        }
+
+        if (array_key_exists('minority', $user_data)) {
+            $user->setMinority($user_data['minority']);
+        }
+
+        if (array_key_exists('department_id', $user_data)) {
+            $user->setField(Department::class, 'department_id', $user_data['department_id']);
+        }
+
+        if (array_key_exists('subdepartment_id', $user_data)) {
+            $user->setField(Subdepartment::class, 'subdepartment_id', $user_data['subdepartment_id']);
+        }
+
+        if (array_key_exists('location_id', $user_data)) {
+            $user->setField(Location::class, 'location_id', $user_data['location_id']);
+        }
+
+        if (array_key_exists('employer_id', $user_data)) {
+            $user->setField(Employer::class, 'employer_id', $user_data['employer_id']);
+        }
+
+        if (array_key_exists('section_id', $user_data)) {
+            $user->setField(Section::class, 'section_id', $user_data['section_id']);
+        }
+
+        if (array_key_exists('word_id', $user_data)) {
+            $user->setField(Work::class, 'word_id', $user_data['word_id']);
+        }
+
+        if (array_key_exists('team_id', $user_data)) {
+            $user->setField(Team::class, 'team_id', $user_data['team_id']);
+        }
+
+        if (array_key_exists('employe_category_id', $user_data)) {
+            $user->setField(EmployeCategory::class, 'employe_category_id', $user_data['employe_category_id']);
+        }
+
+        $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
+
+        if (!$user->update()) return false;
+
+        if ($notify_users && 0 === $old_status && 3 === $user->status) {
+            $email = $user->email ? $user->email : $user->email2;
+            Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+        }
+
+        return true;
+    }
+
+
+
+    private function handleFileUpload(Request $request): array
+    {
+        $sheet_name = $request->input('worksheet');
+        $extension =  $request->file('users_file')->clientExtension();
+        $path = $request->file('users_file')->store('documents', 'public');
+        $filePath = Storage::path("public/" . $path);
+
+        if ($extension == 'xlsx') {
+            $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xlsx();
+        } elseif ($extension == 'xls') {
+            $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xls();
+        }
+
+        $reader->setReadDataOnly(true);
+        $reader->setLoadSheetsOnly([$sheet_name]);
+        $datasheet = $reader->load($filePath);
+        $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
+        $data = $sheet->toArray();
+
+        return $data;
+    }
+
+
+    private function convertToNamedArray(array $data, $model): array
+    {
+        $index = null;
+        $keys = array_shift($data);
+        $keys = array_map('strtolower', $keys);
+
+        $new_keys = [];
+        foreach ($keys as $k) {
+            // if($k === "") continue;
+            $new_keys[] = array_search($k, $model);
+        }
+
+        //to declare new set of array
+        $named = [];
+        // to loop the remaining array
+        foreach ($data as $ln => $vals) {
+            $vals = array_map('trim', $vals);
+            $key = !is_null($index) ? $vals[$index] : $ln;
+            $named[strtolower($key)] = array_combine($new_keys, $vals);
+        }
+
+        return $named;
+    }
+
+    /**
+     * Génère un mot de passe temporaire sécurisé suivant la norme établie
+     *
+     * @return string
+     */
+    private function generateTemporaryPassword(): string
+    {
+        return $this->generateSecurePassword();
+    }
+
+    /**
+     * Count active users in the current company.
+     */
+    public function countActiveUsers()
+    {
+        return User::where('company_id', $this->company->id)
+            ->whereIn('status', [1, 3,0])
+            ->where('is_deleted', '!=', 1)
+            ->count();
+    }
+}

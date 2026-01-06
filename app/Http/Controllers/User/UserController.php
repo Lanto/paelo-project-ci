@@ -1011,24 +1011,32 @@ class UserController extends Controller
             }
         }
 
-        // ✅ 7. Gestion de la logique des statuts actifs (1, 2, 3) avant la transaction
-        if (isset($validatedData['status'])) {
 
-            // Règle spéciale pour 66/69 → forcer le statut à 1
+        // ✅ 7. Gestion fiable du statut (string-safe)
+        $oldStatusStr = (string) $user->status;
+        $newStatusRequested = (string) ($validatedData['status'] ?? '');
+        $companyIdFinal = (string) ($validatedData['company_id'] ?? $user->company_id);
+
+        if ($newStatusRequested === '1') {
             if ($companyIdFinal === '66' || $companyIdFinal === '69') {
+                // 66/69 : activation directe
                 $validatedData['status'] = '1';
             } else {
-                // Si l'utilisateur avait un statut 2 ou 3 et qu'on sélectionne "actif" (1), 
-                // on préserve le statut original (pour les autres compagnies)
-                if ($validatedData['status'] == 1 && in_array($user->status, [2, 3])) {
-                    $validatedData['status'] = $user->status; // Préserver le statut original
-                }
-                // Si l'utilisateur passe de inactif (0) à actif (1), mettre le statut à 3 et envoyer une notification
-                elseif ($user->status == 0 && $validatedData['status'] == 1) {
-                    $validatedData['status'] = 3; // Forcer le statut à 3 (STATUS_PASSWORDCHANGE)
+                // Autres compagnies :
+                if ($oldStatusStr === '0') {
+                    // Réactivation → passer à 3
+                    $validatedData['status'] = '3';
+                } elseif (in_array($oldStatusStr, ['2', '3'])) {
+                    // Ne pas forcer à 1 si déjà en attente
+                    $validatedData['status'] = $oldStatusStr;
+                } else {
+                    // Déjà actif (1) ou autre → on peut mettre 1
+                    $validatedData['status'] = '1';
                 }
             }
         }
+        // Si newStatusRequested N'EST PAS '1', on garde la valeur demandée (ex: '0', '-10', etc.)
+        // → donc pas besoin de else
 
         // Le status après cette logique est le nouveau statut à sauvegarder
         $newStatus = $validatedData['status'];
@@ -3484,7 +3492,7 @@ class UserController extends Controller
     public function countActiveUsers()
     {
         return User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3,0])
+            ->whereIn('status', [1, 3, -10])
             ->where('is_deleted', '!=', 1)
             ->count();
     }
