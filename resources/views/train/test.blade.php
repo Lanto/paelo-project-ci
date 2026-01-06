@@ -90,9 +90,15 @@
                             </div>
                         </div>
                         <div class="col-3 text-center mb-3">
-                            <a id="prevtask" class="btn btn-primary me-2">
-                                <iconify-icon icon="ph:arrow-left-bold"></iconify-icon>
-                            </a>
+                            @if($prevTask)
+                                <a href="{{ route('track-record.test', [$locale, $prevTask]) }}" id="prevtask" class="btn btn-primary me-2">
+                                    <iconify-icon icon="ph:arrow-left-bold"></iconify-icon>
+                                </a>
+                            @else
+                                <a id="prevtask" class="btn btn-primary me-2 disabled" style="pointer-events: none; opacity: 0.5;">
+                                    <iconify-icon icon="ph:arrow-left-bold"></iconify-icon>
+                                </a>
+                            @endif
                             <button type="submit" form="myForm" class="btn btn-primary">
                                 <iconify-icon icon="ph:arrow-right-bold"></iconify-icon>
                             </button>
@@ -139,9 +145,9 @@
                                             <img src="{{ asset('assets/images/booklet/apprenti.jpg') }}" class="role-icon me-2">
                                             <select name="trainee" id="trainee" class="form-control">
                                                 <option value="">{{ __('app.select') }}</option>
-                                                <option value="1"><iconify-icon icon="ph:check-bold"></iconify-icon>{{ __('app.i_read_the_task') }}</option>
-                                                <option value="2"><iconify-icon icon="ph:spinner-bold"></iconify-icon> {{ __('app.i_read_the_task_and_it_is_in_progress') }}</option>
-                                                <option value="3"><iconify-icon icon="ph:check-bold"></iconify-icon> {{ __('app.i_understand_and_have_mastered_the_task') }}</option>
+                                                <option value="1" {{ old('trainee', $track_record->trainee) == 1 ? 'selected' : '' }}><iconify-icon icon="ph:check-bold"></iconify-icon>{{ __('app.i_read_the_task') }}</option>
+                                                <option value="2" {{ old('trainee', $track_record->trainee) == 2 ? 'selected' : '' }}><iconify-icon icon="ph:spinner-bold"></iconify-icon> {{ __('app.i_read_the_task_and_it_is_in_progress') }}</option>
+                                                <option value="3" {{ old('trainee', $track_record->trainee) == 3 ? 'selected' : '' }}><iconify-icon icon="ph:check-bold"></iconify-icon> {{ __('app.i_understand_and_have_mastered_the_task') }}</option>
                                             </select>
                                         </div>
                                     @elseif($isInstructor)
@@ -182,7 +188,7 @@
                                         <div class="d-flex align-items-center">
                                             <img src="{{ asset('assets/images/booklet/instructor.jpg') }}" class="role-icon me-2">
                                             <div class="checkbox-wrapper">
-                                                <input type="checkbox" name="instructor" value="1" {{ old('instructor') ? 'checked' : '' }} {{($isInstructor && $track_record->trainee == 3) ? '' : 'disabled' }}>
+                                                <input type="checkbox" name="instructor" value="1" {{ old('instructor', $track_record->instructor) == 1 ? 'checked' : '' }} {{($isInstructor && $track_record->trainee == 3) ? '' : 'disabled' }}>
                                                 <label class="role-label">{{ __('app.the_trainee_can_perform_the_task_autonomously_and_safely') }}</label>
                                             </div>
                                         </div>
@@ -193,7 +199,7 @@
                                         <div class="d-flex align-items-center">
                                             <img src="{{ asset('assets/images/booklet/supervisor.jpg') }}" class="role-icon me-2">
                                             <div class="checkbox-wrapper">
-                                                <input type="checkbox" name="supervisor" value="1" {{ old('supervisor') ? 'checked' : '' }} {{($isSupervisor && $track_record->instructor == 1) ? '' : 'disabled' }}>
+                                                <input type="checkbox" name="supervisor" value="1" {{ old('supervisor', $track_record->supervisor) == 1 ? 'checked' : '' }} {{($isSupervisor && $track_record->instructor == 1) ? '' : 'disabled' }}>
                                                 <label class="role-label">{{ __('app.the_trainee_has_mastered_the_task') }}</label>
                                             </div>
                                         </div>
@@ -205,11 +211,11 @@
                         <div class="comments-section">
                             <label class="form-label fw-bold">{{ __('app.comments') }}</label>
                             @if ($isInstructor)
-                                <textarea name="comments2" rows="6" class="form-control mt-2">{{ old('comments2') }}</textarea>
+                                <textarea name="comments2" rows="6" class="form-control mt-2">{{ old('comments2', $track_record->comments2) }}</textarea>
                             @elseif ($isSupervisor)
-                                <textarea name="comments3" rows="6" class="form-control mt-2">{{ old('comments3') }}</textarea>
+                                <textarea name="comments3" rows="6" class="form-control mt-2">{{ old('comments3', $track_record->comments3) }}</textarea>
                             @else
-                                <textarea name="comments" rows="6" class="form-control mt-2">{{ old('comments') }}</textarea>
+                                <textarea name="comments" rows="6" class="form-control mt-2">{{ old('comments', $track_record->comments) }}</textarea>
                             @endif
                         </div>
                     </form>
