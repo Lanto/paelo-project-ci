@@ -142,4 +142,19 @@ class InspectionController extends Controller
 
         return redirect()->route('inspections.index', app()->getLocale())->with('success', __('inspection.inspection_delete_success'));
     }
+
+    /**
+     * Display inspections assigned to the current user
+     */
+    public function userInspections($locale)
+    {
+        $user = auth()->user();
+        $user_inspections = \App\Models\UserInspection::where('user_id', $user->id)
+            ->where('company_id', $this->company->id)
+            ->with('inspection')
+            ->orderBy('assigned_date', 'desc')
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
+
+        return view('inspection.user-inspections.index', compact('user_inspections'));
+    }
 }
