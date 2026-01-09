@@ -434,12 +434,15 @@ class User extends Authenticatable
 
         $user = User::findOrFail($id);
 
+        // Utiliser le matricule (uid) au lieu de l'ID utilisateur
+        $matricule = $user->uid ? $user->uid : $user->id;
+
         if ($user->nas && $user->nas != '') {
-            $code = $user->id . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' .
+            $code = $matricule . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' .
                 str_replace($accents, $nonAccents, $user->fname) . ' (' .
                 str_pad($user->nas, 3, "0", STR_PAD_LEFT) . ')';
         } else {
-            $code = $user->id . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' .
+            $code = $matricule . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' .
                 str_replace($accents, $nonAccents, $user->fname);
         }
 
