@@ -47,6 +47,8 @@ return [
     'video_watching_reminder' => 'Rappel de visionnage de vidéos (durée en minutes - Sélectionnez 0 pour désactiver)',
     'meeting_tile_preferences' => 'Préférences pour la tuile réunion',
     'meeting_tile_visible' => 'Tuile réunion visible',
+    'tiles_preferences' => 'Préférences des tuiles',
+    'inspection_tile_visible' => 'Tuile inspections visible',
     'visible_fields' => 'Champs visibles',
     'visible_in_results_page' => 'Visible dans la page des résultats',
     'visible_in_supervisor_dashboard' => 'Visible dans le tableau de bord du superviseur',

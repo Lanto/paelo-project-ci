@@ -47,6 +47,8 @@ return [
     'video_watching_reminder' => 'Lembrete de visualização de vídeo (Tempo em minutos - Selecione 0 para desativar)',
     'meeting_tile_preferences' => 'Preferências para o mosaico de reunião',
     'meeting_tile_visible' => 'Mosaico de reunião visível',
+    'tiles_preferences' => 'Preferências de mosaicos',
+    'inspection_tile_visible' => 'Mosaico de inspeções visível',
     'visible_fields' => 'Campos visíveis',
     'visible_in_results_page' => 'Visível na página de resultados',
     'visible_in_supervisor_dashboard' => 'Visível no painel do supervisor',
