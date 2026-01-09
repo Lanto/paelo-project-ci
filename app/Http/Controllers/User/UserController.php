@@ -1213,8 +1213,8 @@ class UserController extends Controller
                     $mod->save();
                 }
 
-                // Redirect to the user training view
-                return redirect()->route('user-training.trainee', [$locale, 'id' => $trID]);
+                // Redirect to the user training manage view
+                return redirect()->route('user-training.manage-trainee', [$locale, 'id' => $trID]);
             }
         }
         // Determine roles based on the input role

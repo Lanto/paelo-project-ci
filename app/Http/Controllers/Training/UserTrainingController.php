@@ -923,7 +923,7 @@ class UserTrainingController extends Controller
         }
 
         if ($model !== null) {
-            return view('training.user-training.trainee', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisorList, 'id' => $id, 'instructors' => $instructorsList, 'isSupervisor' => $isSupervisor, 'isInstructor' => $isInstructor, 'isSuper_trainer' => $isSuper_trainer, 'isTrainee' => $isTrainee, 'isTrainer' => $isTrainer, 'chartData' => $chartData, 'moduleChartData' => $moduleChartData]);
+            return view('training.user-training.trainee-view', ['model' => $model, 'trackRecords' => $trackRecords, 'supervisors' => $supervisorList, 'id' => $id, 'instructors' => $instructorsList, 'isSupervisor' => $isSupervisor, 'isInstructor' => $isInstructor, 'isSuper_trainer' => $isSuper_trainer, 'isTrainee' => $isTrainee, 'isTrainer' => $isTrainer, 'chartData' => $chartData, 'moduleChartData' => $moduleChartData]);
         }
 
     }
