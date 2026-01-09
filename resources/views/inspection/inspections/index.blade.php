@@ -16,6 +16,10 @@
                             <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($inspections) }}</b> {{ __('inspection.inspection_items') }}</div>
                         </div>
                         <div class="d-flex align-items-center justify-content-between gap-6 mb-2">
+                            <a href="{{ route('inspection-assign-users.list', [$locale]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-user-check fs-4"></i>
+                                {{ __("inspection.assign_to_users") }}
+                            </a>
                             <a href="{{ route('inspections.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <i class="ti ti-plus fs-4"></i>
                                 {{ __("app.button.add") }}

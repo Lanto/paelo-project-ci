@@ -6,6 +6,7 @@ use App\Http\Controllers\Inspection\InspectionLocationController;
 use App\Http\Controllers\Inspection\InspectionComponentController;
 use App\Http\Controllers\Inspection\InspectionDetailController;
 use App\Http\Controllers\Inspection\InspectionNonConformityController;
+use App\Http\Controllers\Inspection\InspectionAssignController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth', 'access')->group(function () {
@@ -73,6 +74,17 @@ Route::middleware('auth', 'access')->group(function () {
                 });
             });
         });
+
+        // Routes pour l'assignation des inspections aux utilisateurs
+        Route::prefix('inspection-assign-users')->group(function () {
+            Route::get('/', [InspectionAssignController::class, 'users'])->name('inspection-assign-users.list');
+            Route::get('/view', [InspectionAssignController::class, 'view'])->name('inspection-assign-users.view');
+            Route::post('/store', [InspectionAssignController::class, 'store'])->name('inspection-assign-users.store');
+            Route::delete('/destroy/{id}', [InspectionAssignController::class, 'destroy'])->name('inspection-assign-users.destroy');
+        });
+
+        // Route pour afficher les inspections assignées à l'utilisateur connecté
+        Route::get('/user-inspections', [InspectionController::class, 'userInspections'])->name('user-inspections.index');
     });
 });
 
