@@ -193,8 +193,11 @@ class TMController extends Controller
             }
             foreach ($user->user_trainings as $user_training) 
             {
-                $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_pr);
-                $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
+                if ($user_training->training->platform_id != 2) 
+                {
+                    $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_pr);
+                    $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
+                }
             }
 
             $user_presentiel_trainings = $user->user_trainings()->where('platform_id', 2)->get();
