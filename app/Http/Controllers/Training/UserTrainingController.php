@@ -51,6 +51,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 use Symfony\Component\Mailer\Test\Constraint\EmailIsQueued;
 use App\Models\Group;
+use App\Models\UserTrainingJob;
 use App\Services\LogService;
 use Illuminate\Support\Facades\Auth;
 use App\Models\UserTrainingQueue;
@@ -353,6 +354,19 @@ class UserTrainingController extends Controller
                 $job_itinerary = JobTrainingGroup::find($line_id);
                 $trainings = $job_itinerary->trainings;
                 $data_user_training['job_training_group_id'] = $job_itinerary->id;
+
+                $user_training_job = UserTrainingJob::where('user_id', $user->id)
+                    ->where('job_training_group_id', $job_itinerary->id)
+                    ->first();
+                if (!$user_training_job)
+                {
+                    $user_training_job = new UserTrainingJob();
+                    $user_training_job->user_id = $user->id;
+                    $user_training_job->company_id = $this->company->id;
+                    $user_training_job->job_training_group_id = $job_itinerary->id;
+                    $user_training_job->date = $start_date;
+                    $user_training_job->save();
+                }
             }
             if ($type == 'department')
             {
@@ -379,6 +393,11 @@ class UserTrainingController extends Controller
                 $user_trainings = UserTraining::select('id')->where('user_id', $user->id)->where('training_id', $training->id)->get();
                 if (!count($user_trainings))
                 {
+                    if ($type == 'job_itinerary' && $training->platform_id == 2)
+                    {
+                        continue;
+                    }
+
                     list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training);
                     if ($survey)
                     {
@@ -925,11 +944,12 @@ class UserTrainingController extends Controller
         $isSuper_trainer = false;
         $isTrainer = false;
 
-        if($connected_user->role_user && $connected_user->role_user->role_id === 1){
+        if($connected_user->role_user->role_id == 1){
             $isSuper_trainer = true;
         }
 
-        if($connected_user->role_user && $connected_user->role_user->role_id === 5){
+
+        if($connected_user->role_user->role_id == 5){
             $isTrainer = true;
         }
 
@@ -1006,11 +1026,12 @@ class UserTrainingController extends Controller
         $isSuper_trainer = false;
         $isTrainer = false;
 
-        if($connected_user->role_user && $connected_user->role_user->role_id === 1){
+        if($connected_user->role_user->role_id == 1){
             $isSuper_trainer = true;
         }
 
-        if($connected_user->role_user && $connected_user->role_user->role_id === 5){
+
+        if($connected_user->role_user->role_id == 5){
             $isTrainer = true;
         }
 

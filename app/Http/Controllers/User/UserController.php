@@ -76,6 +76,7 @@ use App\Models\CompetencyCard;
 use App\Mail\TemporaryApproval;
 use App\Mail\UserReactivated;
 use App\Models\Logs;
+use App\Models\UserTrainingJob;
 
 class UserController extends Controller
 {
@@ -170,7 +171,7 @@ class UserController extends Controller
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
         } else {
             $users_qb = $users_qb
-                ->whereNotIn('status', [-10, -1, -2])
+                ->whereNotIn('status', [-1, -2])
                 ->where('is_deleted', '!=', 1);
         }
 
@@ -382,8 +383,10 @@ class UserController extends Controller
             $data['user_trainings_' . $category->id] = [];
         }
         foreach ($user->user_trainings as $user_training) {
-            $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_pr);
-            $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
+            if ($user_training->training->platform_id != 2) {
+                $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_pr);
+                $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
+            }
         }
 
         // Récupération des formations présentielles (platform_id = 2) depuis la même table
@@ -442,6 +445,28 @@ class UserController extends Controller
         $jobItineraries = $this->getJobItineraries($id);
         $tmController = new TMController($request);
         $data = $tmController->set_result('itinerary_job', [], $data, $id);
+        $result_job_training_groups = $data['result_job_training_groups'];
+        $user_training_jobs = UserTrainingJob::where('user_id', $user->id)->get();
+        foreach ($user_training_jobs as $user_training_job)
+        {
+            $job_training_group = $user_training_job->job_training_group;
+            $job_training_group_id = $job_training_group->id;
+            if (!array_key_exists($job_training_group_id, $result_job_training_groups))
+            {
+                $vals_categories = [];
+                foreach ($job_training_group->trainings as $training)
+                {
+                    $type_id = $training->category_id . '|' . $training->platform_id;
+                    $vals_categories[$type_id]['name'] = __('menus.' . $training->category->code) . ' | ' . $training->platform->type;
+                    $vals_categories[$type_id]['vals'][] = $training;
+                }
+                $result_job_training_groups[$job_training_group_id] = [
+                    'name' => $user_training_job->job_training_group->name,
+                    'vals' => $vals_categories
+                ];
+            }
+        }
+        $data['result_job_training_groups'] = $result_job_training_groups;
 
         return view('management.users.view', $data, compact(
             'user',
@@ -900,7 +925,8 @@ class UserController extends Controller
     }
 */
 
-    public function update(Request $request, $locale, $id)
+
+    public function update(Request $request, $locale, $id): RedirectResponse
     {
         // Récupérer l'utilisateur une seule fois
         $user = User::findOrFail($id);
@@ -970,7 +996,6 @@ class UserController extends Controller
             if (!$workStatus) {
                 return redirect()->back()->withErrors(['job_status' => 'Invalid job status selected.'])->withInput();
             }
-            // Le job_status est valide
         }
 
         // ✅ 4. Gestion du mot de passe en clair et hashé (si fourni)
@@ -1271,7 +1296,7 @@ class UserController extends Controller
         return view('management.users.select', ['model' => $model, 'role' => $role, 'userID' => $userID, 'userTrainingID' => $userTrainingID]);
     }
 
-    public function myTrainees($locale, Request $request)
+    public function myTrainees($locale)
     {
 
 
@@ -1308,73 +1333,32 @@ class UserController extends Controller
             $isContractor = true;
         }
 
-        // Récupérer le terme de recherche (ID de l'apprenti)
-        $search = $request->input('search', '');
-
-        // Récupérer tous les apprentis pour le select
         if ($isSupervisor) {
-            $allTrainees = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+            $trainees = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('supervisors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')
-                ->groupBy('users.id', 'users.fname', 'users.lname')
-                ->orderBy('users.lname')
+                ->select('users.id', 'users.fname', 'users.lname')  // Specify exactly which columns you want
+                ->groupBy('users.id', 'users.fname', 'users.lname') // Include all non-aggregated columns
                 ->get();
-
-            $query = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
-                ->join('users', 'user_training.user_id', '=', 'users.id')
-                ->where('supervisors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')
-                ->groupBy('users.id', 'users.fname', 'users.lname');
-
-            if ($search) {
-                $query->where('users.id', $search);
-            }
-
-            $trainees = $query->get();
         } else if ($isInstructor) {
-            $allTrainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
+            $trainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('instructors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')
-                ->groupBy('users.id', 'users.fname', 'users.lname')
-                ->orderBy('users.lname')
+                ->select('users.id', 'users.fname', 'users.lname')  // Specify exactly which columns you want
+                ->groupBy('users.id', 'users.fname', 'users.lname') // Include all non-aggregated columns
                 ->get();
-
-            $query = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
-                ->join('users', 'user_training.user_id', '=', 'users.id')
-                ->where('instructors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')
-                ->groupBy('users.id', 'users.fname', 'users.lname');
-
-            if ($search) {
-                $query->where('users.id', $search);
-            }
-
-            $trainees = $query->get();
         } else {
-            $allTrainees = User::select('id', 'fname', 'lname')
+            $trainees = User::select('id', 'fname', 'lname')
                 ->where('company_id', $this->user->company_id)
                 ->orderBy('lname')
                 ->get();
-
-            $query = User::select('id', 'fname', 'lname')
-                ->where('company_id', $this->user->company_id);
-
-            if ($search) {
-                $query->where('id', $search);
-            }
-
-            $trainees = $query->orderBy('lname')->get();
         }
 
 
         return view('management.users.mytrainees', [
             'trainees' => $trainees,
-            'allTrainees' => $allTrainees ?? collect(),
             'isSupervisor' => $isSupervisor,
-            'isInstructor' => $isInstructor,
-            'search' => $search
+            'isInstructor' => $isInstructor
         ]);
     }
 

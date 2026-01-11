@@ -37,6 +37,7 @@ use App\Models\TrainingModule;
 use App\Models\TrainingSigner;
 use App\Services\LogService;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -458,7 +459,17 @@ class TrainingController extends Controller
                 }
                 */
             }
-            $training->update($data);
+
+            try 
+            {
+                $training->update($data);
+            } 
+            catch (QueryException $e)
+            {
+                $platform = Platform::find($data['platform_id']);
+                $attribute = ($platform->type ?? '') . ' - ' . $data['name'];
+                return Controller::query_exception($e, $attribute);
+            }
             
             // Mettre à jour tous les modules associés à ce training si is_immutable a changé
             if (array_key_exists('is_immutable', $data)) {
@@ -484,7 +495,16 @@ class TrainingController extends Controller
             $data['contractor_assign'] = intval($data['contractor_assign'] ?? '0');
             $data['is_immutable'] = intval($data['is_immutable'] ?? '0');
             
-            $training = Training::create($data);
+            try 
+            {
+                $training = Training::create($data);
+            } 
+            catch (QueryException $e)
+            {
+                $platform = Platform::find($data['platform_id']);
+                $attribute = ($platform->type ?? '') . ' - ' . $data['name'];
+                return Controller::query_exception($e, $attribute);
+            }
             $category_id = $request->category_id;
             if ($category_id == 2 && $training)
             {

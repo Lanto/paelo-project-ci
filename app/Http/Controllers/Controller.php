@@ -543,4 +543,18 @@ abstract class Controller
         }
         return serialize($new_path);
     }
+
+    /**
+     * query_exception
+     */
+    protected static function query_exception($e, $attribute)
+    {
+        if ($e->errorInfo[1] == 1062) 
+        {
+            $replace = ['attribute' => $attribute];
+            return redirect()->back()->withInput()->with('error_stay', __('validation.exist_unique', $replace));
+        }
+        
+        return redirect()->back()->withInput()->with('error_stay', __('message.error_registered'));
+    }
 }

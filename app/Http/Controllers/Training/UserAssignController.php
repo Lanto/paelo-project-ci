@@ -104,8 +104,11 @@ class UserAssignController extends Controller
             $data["categories"] = $categories;
             foreach ($user->user_trainings as $user_training)
             {
-                $user_training->training->duration = $this->minute_to_time($user_training->training->duration_th + $user_training->training->duration_pr); // #conversion-time (sec_to_time)
-                $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
+                if ($user_training->training->platform_id != 2) 
+                {
+                    $user_training->training->duration = $this->minute_to_time($user_training->training->duration_th + $user_training->training->duration_pr); // #conversion-time (sec_to_time)
+                    $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
+                }
             }
 
             $data['user_forms_7'] = [];

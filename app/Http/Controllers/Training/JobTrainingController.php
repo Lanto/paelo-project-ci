@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\JobTrainingGroup;
 use App\Models\Training;
 use App\Services\LogService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -49,13 +50,30 @@ class JobTrainingController extends Controller
         if ($job_training_group) 
         {
             $this->check_company($job_training_group);
-            $job_training_group->update($data);
+
+            try 
+            {
+                $job_training_group->update($data);
+            } 
+            catch (QueryException $e)
+            {
+                $attribute =  $data['prefix'] . ' - ' . $data['name'];
+                return Controller::query_exception($e, $attribute);
+            }
 
             LogService::logJobTrainingModification($job_training_group, Auth::id());
         }
         else
         {
-            $job_training_group = JobTrainingGroup::create($data);
+            try 
+            {
+                $job_training_group = JobTrainingGroup::create($data);
+            } 
+            catch (QueryException $e)
+            {
+                $attribute =  $data['prefix'] . ' - ' . $data['name'];
+                return Controller::query_exception($e, $attribute);
+            }
         }
         
         return redirect()->route('job-training.list', [$locale])->with('success', __('message.successfully_registered'));

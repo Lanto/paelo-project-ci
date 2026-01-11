@@ -24,7 +24,7 @@ Route::middleware('auth:sanctum')->get('/user', function (Request $request)
 
 Route::post('/stripe/webhook', [APIController::class, 'stripe_webhook']);
 
-Route::prefix('v1')->group(function () 
+Route::prefix('v2')->group(function () 
 {
     Route::post('/users/get-token', [AuthClientController::class, 'token'])->name('api.users.token');
 

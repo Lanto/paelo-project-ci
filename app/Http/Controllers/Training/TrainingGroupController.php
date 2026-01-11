@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Training;
 use App\Models\TrainingGroup;
 use App\Services\LogService;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -53,7 +54,16 @@ class TrainingGroupController extends Controller
             $training_group->name = $name;
             $training_group->prefix = $prefix;
             $training_group->description = $description;
-            $training_group->save();
+
+            try
+            {
+                $training_group->save();
+            } 
+            catch (QueryException $e)
+            {
+                $attribute =  $prefix . ' - ' . $name;
+                return Controller::query_exception($e, $attribute);
+            }
 
             LogService::logTrainingGroupModification($training_group, Auth::id());
         }
@@ -65,7 +75,17 @@ class TrainingGroupController extends Controller
                 'description' => $description,
                 'company_id' => $this->company->id
             );
-            $training_group = TrainingGroup::create($data);
+
+            try
+            {
+                $training_group = TrainingGroup::create($data);
+            } 
+            catch (QueryException $e)
+            {
+                $attribute =  $data['prefix'] . ' - ' . $data['name'];
+                return Controller::query_exception($e, $attribute);
+            }
+
             if ($training_group_existing_id && $training_group)
             {
                 $training_group_existing = TrainingGroup::find($training_group_existing_id);

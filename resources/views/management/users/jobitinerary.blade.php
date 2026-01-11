@@ -15,34 +15,34 @@
                         </div>
                         <div class="{{ $setting->table_div_class }}" id="table-wrapper">
                             <table class="table mb-0 display text-nowrap table-bordered table-wrapper">
-                                <thead class="{{ $setting->table_thead_class }}">
+                                <tbody class="{{ $setting->table_tbody_class }}">
                                     @php $i = 0; @endphp
                                     @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
                                     @php $job_training_group_name = $job_training_group_data['name']; $job_training_group_vals = $job_training_group_data['vals']; $j = count($job_training_group_vals); @endphp
                                     <tr>
-                                        <th class="align-middle text-center fs-5 {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}">
+                                        <th class="align-middle text-center fs-5 {{ match($i%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}" width="25">
                                             {{ $job_training_group_name }}
                                         </th>
-                                        <th class="align-middle text-center fs-5 {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}">
+                                        <th class="align-middle text-center fs-5 {{ match($i%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}">
                                             <table class="table mb-0 display text-nowrap table-bordered table-wrapper">
-                                                <thead class="{{ $setting->table_thead_class }}">
+                                                <tbody class="{{ $setting->table_tbody_class }}">
                                                     @php $k = 0; @endphp
                                                     @foreach ($job_training_group_vals as $type_id => $categories)
                                                     @php $category_name = $categories['name']; $category_vals = $categories['vals']; $k++; @endphp
                                                     <tr>
-                                                        <th class="align-middle text-center fs-5 {{ match($k%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}">
+                                                        <th class="align-middle text-center fs-5 {{ match($k%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}" width="25">
                                                             {{ $category_name }}
                                                         </th>
-                                                        <th class="align-middle text-center fs-5 {{ match($k%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}">
+                                                        <th class="align-middle text-center fs-5 {{ match($k%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}">
                                                             <table class="table mb-0 display text-nowrap table-bordered table-wrapper">
                                                                 <thead class="{{ $setting->table_thead_class }}">
                                                                     @php $l = 0; $line_user = $result_users[$user->id]; @endphp
                                                                     @foreach ($category_vals as $training)
+                                                                    @php $state = $result_itinerary_job[$user->id][$job_training_group_id][$type_id][$training->id] ?? false; @endphp
                                                                     <tr>
-                                                                        <th class="align-middle text-center {{ match($l%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
+                                                                        <th class="align-middle text-center {{ $state ? $state['color'] : 'bg-light' }} {{ match($l%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
                                                                             {{ $training->name }}
                                                                         </th>
-                                                                        @php $state = $result_itinerary_job[$user->id][$job_training_group_id][$type_id][$training->id] ?? false; @endphp
                                                                         @if ($state)
                                                                         <th width="80" class="align-middle text-center {{ $state['color'] }}"
                                                                             data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}">
@@ -59,13 +59,13 @@
                                                         </th>
                                                     </tr>
                                                     @endforeach
-                                                </thead>
+                                                </tbody>
                                             </table>
                                         </th>
                                     </tr>
                                     @php $i++; @endphp
                                     @endforeach
-                                </thead>
+                                </tbody>
                             </table>
                             <br>
                             <table class="table mb-0 display text-nowrap table-bordered table-wrapper d-none">
