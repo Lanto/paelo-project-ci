@@ -173,7 +173,7 @@ class UserController extends Controller
         } else {
             $users_qb = $users_qb
                 ->whereNotIn('status', [-1, -2])
-                ->where('is_deleted', '!=', 1);
+                ->where('is_deleted',  1); 
         }
 
         $this->set_qb('matricule_id', 'users.uid', 'like', $users_qb);
@@ -3744,7 +3744,7 @@ class UserController extends Controller
     public function countActiveUsers()
     {
         return User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3])
+            ->whereNotIn('status', [-1, -2])
             ->where('is_deleted', '!=', 1)
             ->count();
     }
