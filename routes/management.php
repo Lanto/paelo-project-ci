@@ -86,6 +86,7 @@ Route::middleware('auth', 'access')->group(function () {
         Route::post('/management/users/bulk-deactivate', [UserController::class, 'bulkDeactivate'])->name('users.bulk-deactivate');
         Route::get('/management/users/temporary-log', [UserController::class, 'temporary_log'])->name('users.temporary-log');
         Route::get('/management/users/contractor-inventory', [UserController::class, 'contractor_inventory'])->name('users.contractor-inventory');
+        Route::get('/management/users/blocked/export', [UserController::class, 'exportBlockedUsers'])->name('users.exportBlocked');
     });
 
 
