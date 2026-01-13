@@ -6,15 +6,50 @@
     <section class="section">
         <div class="card inspection-card">
             <div class="card-body">
+                <!-- Tableau horizontal des détails de l'inspection -->
+                @if($userInspection)
+                <div class="mb-5 inspection-details-panel">
+                    <div class="inspection-details-header">
+                        <div class="d-flex align-items-center">
+                            <i class="ti ti-user me-2"></i>
+                            <span>{{ __('inspection.inspection_details') }}</span>
+                        </div>
+                    </div>
+                    <div class="inspection-details-body">
+                        <table class="inspection-details-table">
+                            <tbody>
+                                <tr>
+                                    <td class="detail-label">{{ __('inspection.responsible') }}</td>
+                                    <td class="detail-value">
+                                        @if($userInspection->user)
+                                            {{ $userInspection->user->fname }} {{ $userInspection->user->lname }}
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="detail-label">{{ __('inspection.assigned_date') }}</td>
+                                    <td class="detail-value">
+                                        {{ $userInspection->assigned_date ? $userInspection->assigned_date->format('Y-m-d') : '-' }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="detail-label">{{ __('inspection.inspections') }}</td>
+                                    <td class="detail-value">{{ $inspection->inspection_name }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                @endif
+
                 <div class="d-md-flex align-items-center justify-content-between mb-4">
                     <div class="mb-4 mb-md-0">
                         <h4 class="card-title">
                             <iconify-icon icon="material-symbols-light:inspection-outline"></iconify-icon>
                             {{ __('inspection.inspection_all_details') }}
                         </h4>
-                        <div class="mb-3 card-subtitle">
-                            <strong>{{ __('inspection.inspections') }}:</strong> {{ $inspection->inspection_name }}
-                        </div>
                         <div class="mb-3 card-subtitle">
                             {{ __('app.Total') }} <b>{{ $totalDetails }}</b> {{ __('inspection.elements') }}
                         </div>
@@ -447,6 +482,67 @@
     /* Design neutre pour hommes de chantier */
     body {
         background: #f5f5f5;
+    }
+
+    /* Panneau de détails de l'inspection - style comme l'image */
+    .inspection-details-panel {
+        background: white;
+        border-radius: 4px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .inspection-details-header {
+        background: #6c757d;
+        color: white;
+        padding: 12px 16px;
+        font-weight: 600;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .inspection-details-header i {
+        font-size: 1.1rem;
+    }
+
+    .inspection-details-body {
+        background: white;
+        padding: 0;
+    }
+
+    .inspection-details-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+    .inspection-details-table tr {
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .inspection-details-table tr:last-child {
+        border-bottom: none;
+    }
+
+    .inspection-details-table .detail-label {
+        padding: 12px 16px;
+        background: white;
+        color: #424242;
+        font-weight: 500;
+        font-size: 0.95rem;
+        width: 30%;
+        vertical-align: middle;
+        border-right: 1px solid #e0e0e0;
+    }
+
+    .inspection-details-table .detail-value {
+        padding: 12px 16px;
+        background: white;
+        color: #212121;
+        font-size: 0.95rem;
+        vertical-align: middle;
     }
 
     /* Card principale - style moderne */

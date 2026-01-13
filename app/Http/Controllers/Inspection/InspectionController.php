@@ -81,6 +81,7 @@ class InspectionController extends Controller
         if ($user) {
             $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
                 ->where('inspection_id', $inspection->id)
+                ->with('user')
                 ->first();
             $isCompleted = $userInspection && $userInspection->status === 'Completed';
         }
@@ -139,7 +140,7 @@ class InspectionController extends Controller
             }
         }
 
-        return view('inspection.inspections.show-all-details', compact('inspection', 'totalDetails', 'isCompleted'));
+        return view('inspection.inspections.show-all-details', compact('inspection', 'totalDetails', 'isCompleted', 'userInspection'));
     }
 
     /**
