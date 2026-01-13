@@ -142,5 +142,8 @@ return [
     'inspection_marked_uncompleted' => 'Inspection marquée comme non complétée',
     'user_not_authenticated' => 'Utilisateur non authentifié',
     'inspection_not_assigned' => 'Inspection non assignée',
+    'view_completed_inspection' => 'Voir l\'inspection complétée',
+    'non_conformity_details' => 'Détails de non-conformité',
+    'view_image' => 'Voir l\'image',
 ];
 

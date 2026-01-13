@@ -74,12 +74,18 @@
                                 <td>{{ $user_inspection->inspection->inspection_name }}</td>
                                 <td>{{ $user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-' }}</td>
                                 <td class="sticky-search-button">
-                                    <a href="{{ route('inspections.show-all-details', [$locale, 'inspection' => $user_inspection->inspection]) }}" class="text-primary view" title="{{ __('inspection.inspection_all_details') }}">
-                                        <i class="ti ti-list-check fs-5 text-info" title="{{ __('inspection.inspection_all_details') }}"></i>
-                                    </a>
-                                    <a href="{{ route('inspections.show', [$locale, 'inspection' => $user_inspection->inspection]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
-                                        <i class="ti ti-eye fs-5"></i>
-                                    </a>
+                                    @if($user_inspection->status == 'Completed')
+                                        <a href="{{ route('user-inspections.view-completed', [$locale, 'userInspection' => $user_inspection->id]) }}" class="text-primary view" title="{{ __('inspection.view_completed_inspection') }}">
+                                            <i class="ti ti-eye fs-5"></i>
+                                        </a>
+                                    @else
+                                        <a href="{{ route('inspections.show-all-details', [$locale, 'inspection' => $user_inspection->inspection]) }}" class="text-primary view" title="{{ __('inspection.inspection_all_details') }}">
+                                            <i class="ti ti-list-check fs-5 text-info" title="{{ __('inspection.inspection_all_details') }}"></i>
+                                        </a>
+                                        <a href="{{ route('inspections.show', [$locale, 'inspection' => $user_inspection->inspection]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
+                                            <i class="ti ti-eye fs-5"></i>
+                                        </a>
+                                    @endif
                                 </td>
                             </tr>
                             @empty

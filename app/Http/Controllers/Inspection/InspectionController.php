@@ -314,6 +314,73 @@ class InspectionController extends Controller
     }
 
     /**
+     * Afficher les détails d'une inspection complétée en mode visionnage
+     */
+    public function viewCompletedInspection($locale, $userInspectionId)
+    {
+        $user = auth()->user();
+        if (!$user) {
+            abort(401);
+        }
+
+        // Récupérer l'inspection de l'utilisateur
+        $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
+            ->where('id', $userInspectionId)
+            ->where('status', 'Completed')
+            ->with(['inspection' => function($query) {
+                $query->with([
+                    'levels.locations.components.details.nonConformity.responsible',
+                    'levels.locations.components.details.nonConformity.resolvedBy'
+                ]);
+            }])
+            ->firstOrFail();
+
+        $inspection = $userInspection->inspection;
+
+        // Charger toutes les données hiérarchiques
+        $inspection->load([
+            'levels' => function($query) {
+                $query->orderBy('id');
+            },
+            'levels.locations' => function($query) {
+                $query->orderBy('id');
+            },
+            'levels.locations.components' => function($query) {
+                $query->orderBy('id');
+            },
+            'levels.locations.components.details' => function($query) {
+                $query->orderBy('id');
+            },
+            'levels.locations.components.details.nonConformity' => function($query) {
+                $query->with(['responsible', 'resolvedBy']);
+            }
+        ]);
+
+        // Compter le total de détails
+        $totalDetails = 0;
+        foreach ($inspection->levels as $level) {
+            foreach ($level->locations as $location) {
+                foreach ($location->components as $component) {
+                    $detailCount = $component->details->count();
+                    if($detailCount > 0) {
+                        $totalDetails += $detailCount;
+                    } else {
+                        $totalDetails += 1;
+                    }
+                }
+                if($location->components->count() == 0) {
+                    $totalDetails += 1;
+                }
+            }
+            if($level->locations->count() == 0) {
+                $totalDetails += 1;
+            }
+        }
+
+        return view('inspection.user-inspections.view-completed', compact('inspection', 'userInspection', 'totalDetails'));
+    }
+
+    /**
      * Créer une nouvelle inspection vierge après complétion
      */
     private function createNewBlankInspection($user, $inspection, $completedUserInspection)

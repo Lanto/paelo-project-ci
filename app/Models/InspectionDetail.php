@@ -22,4 +22,9 @@ class InspectionDetail extends Model
     {
         return $this->belongsTo(InspectionComponent::class, 'component_id');
     }
+
+    public function nonConformity()
+    {
+        return $this->hasOne(InspectionNonConformity::class, 'inspection_detail_id');
+    }
 }
