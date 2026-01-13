@@ -12,8 +12,8 @@
                 <div class="card-body">
                     <section class="section">
                         <div class="mb-3">
-                            <p><strong>{{ __('inspection.table.inspection_name') }}:</strong> {{ $inspection->inspection_name }}</p>
-                            <p><strong>{{ __('inspection.table.level_name') }}:</strong> {{ $inspectionLevel->level_name }}</p>
+                            <p><strong>{{ __('inspection.inspections') }}:</strong> {{ $inspection->inspection_name }}</p>
+                            <p><strong>{{ __('inspection.level') }}:</strong> {{ $inspectionLevel->level_name }}</p>
                         </div>
                         <form action="{{ route('inspection-locations.update', [$locale, $inspection, $inspectionLevel, $inspectionLocation]) }}" method="POST" enctype="multipart/form-data">
                             @csrf

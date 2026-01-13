@@ -22,7 +22,7 @@
                             </a>
                             <a href="{{ route('inspections.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <i class="ti ti-plus fs-4"></i>
-                                {{ __("app.button.add") }}
+                                {{ __("inspection.add_inspection") }}
                             </a>
                         </div>
                     </div>
@@ -31,7 +31,7 @@
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>                               
                                 
-                                <th>{{ __("inspection.table.inspection_name") }}</th>
+                                <th>{{ __("inspection.inspections") }}</th>
                                 <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                             </thead>
@@ -40,9 +40,6 @@
                                 <tr style="vertical-align: middle">
                                     <td>{{ $inspection->inspection_name }}</td>
                                     <td class="sticky-search-button">
-                                        <a href="{{ route('inspections.show-all-details', [$locale, 'inspection' => $inspection]) }}" class="text-primary view" title="{{ __('inspection.inspection_all_details') }}">
-                                            <i class="ti ti-list-check fs-5 text-info" title="{{ __('inspection.inspection_all_details') }}"></i>
-                                        </a>
                                         <a href="{{ route('inspections.show', [$locale, 'inspection' => $inspection]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                             <i class="ti ti-eye fs-5"></i>
                                         </a>

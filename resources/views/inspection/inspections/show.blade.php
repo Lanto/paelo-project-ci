@@ -16,7 +16,7 @@
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <p><strong>{{ __('inspection.table.inspection_name') }}:</strong> {{ $inspection->inspection_name }}</p>
+                                        <p><strong>{{ __('inspection.inspections') }}:</strong> {{ $inspection->inspection_name }}</p>
                                     </div>
                                 </div>
                             </div>
@@ -39,7 +39,7 @@
                                 <a href="{{ route('inspections.index', app()->getLocale()) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
                                 <a href="{{ route('inspection-levels.create', [$locale, $inspection]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                     <i class="ti ti-plus fs-4"></i>
-                                    {{ __("app.button.add") }}
+                                    {{ __("inspection.add_level") }}
                                 </a>
                             </div>
                         </div>
@@ -47,8 +47,8 @@
                             <table class="{{ $setting->table_class }}">
                                 <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
-                                    <th>{{ __("inspection.table.inspection_name") }}</th>
-                                    <th>{{ __("inspection.table.level_name") }}</th>
+                                    <th>{{ __("inspection.inspections") }}</th>
+                                    <th>{{ __("inspection.level") }}</th>
                                     <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                                 </tr>
                                 </thead>

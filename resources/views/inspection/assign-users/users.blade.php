@@ -3,8 +3,15 @@
 @section('content')
 
 <div class="main-content container-fluid">
-    <div class="mb-3 mb-md-0 text-center">
-        <h4 class="fs-6 mb-4">{{ __('inspection.assign_inspections_by_users') }}</h4>
+    <div class="mb-3 mb-md-0 d-flex align-items-center justify-content-between">
+        <div class="text-center flex-grow-1">
+            <h4 class="fs-6 mb-4">{{ __('inspection.assign_inspections_by_users') }}</h4>
+        </div>
+        <div>
+            <a href="{{ route('inspections.index', [$locale]) }}" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                {{ __("app.back") }}
+            </a>
+        </div>
     </div>
     <section class="section">
         <div class="card">

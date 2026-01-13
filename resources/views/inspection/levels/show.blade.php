@@ -1,5 +1,5 @@
 @extends('layouts.app-bo')
-@section('title', __('inspection.inspection_level_details'))
+@section('title', __('inspection.inspection_details'))
 
 @section('content')
 <div class="main-content container-fluid">
@@ -7,7 +7,7 @@
         <div class="card">
             <div class="card-body">
                 <div class="page-title text-center mb-4">
-                    <h3>{{ __('inspection.inspection_level_details') }}</h3>
+                    <h3>{{ __('inspection.inspection_details') }}</h3>
                 </div>
 
                 <div class="row">
@@ -16,8 +16,8 @@
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <p><strong>{{ __('inspection.table.inspection_name') }}:</strong> {{ $inspection->inspection_name }}</p>
-                                        <p><strong>{{ __('inspection.table.level_name') }}:</strong> {{ $inspectionLevel->level_name }}</p>
+                                        <p><strong>{{ __('inspection.inspections') }}:</strong> {{ $inspection->inspection_name }}</p>
+                                        <p><strong>{{ __('inspection.level') }}:</strong> {{ $inspectionLevel->level_name }}</p>
                                     </div>
                                 </div>
                             </div>
@@ -40,7 +40,7 @@
                                 <a href="{{ route('inspections.show', [app()->getLocale(), $inspection]) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
                                 <a href="{{ route('inspection-locations.create', [$locale, $inspection, $inspectionLevel]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                     <i class="ti ti-plus fs-4"></i>
-                                    {{ __("app.button.add") }}
+                                    {{ __("inspection.add_location") }}
                                 </a>
                             </div>
                         </div>
@@ -48,16 +48,18 @@
                             <table class="{{ $setting->table_class }}">
                                 <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
+                                    <th>{{ __("inspection.inspections") }}</th>
+                                    <th>{{ __("inspection.level") }}</th>
                                     <th>{{ __("inspection.table.location_name") }}</th>
-                                    <th>{{ __("inspection.table.level_name") }}</th>
                                     <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                                 </tr>
                                 </thead>
                                 <tbody class="{{ $setting->table_tbody_class }}">
                                 @forelse ($inspectionLocations as $inspectionLocation)
                                     <tr style="vertical-align: middle">
-                                        <td>{{ $inspectionLocation->location_name }}</td>
+                                        <td>{{ $inspection->inspection_name }}</td>
                                         <td>{{ $inspectionLevel->level_name }}</td>
+                                        <td>{{ $inspectionLocation->location_name }}</td>
                                         <td class="sticky-search-button">
                                             <a href="{{ route('inspection-locations.show', [$locale, $inspection, $inspectionLevel, $inspectionLocation]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                                 <i class="ti ti-eye fs-5"></i>
@@ -76,7 +78,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="3" class="text-center">{{ __('inspection.no_locations') }}</td>
+                                        <td colspan="4" class="text-center">{{ __('inspection.no_locations') }}</td>
                                     </tr>
                                 @endforelse
                                 </tbody>

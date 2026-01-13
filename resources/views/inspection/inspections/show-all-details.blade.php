@@ -13,17 +13,21 @@
                             {{ __('inspection.inspection_all_details') }}
                         </h4>
                         <div class="mb-3 card-subtitle">
-                            <strong>{{ __('inspection.table.inspection_name') }}:</strong> {{ $inspection->inspection_name }}
+                            <strong>{{ __('inspection.inspections') }}:</strong> {{ $inspection->inspection_name }}
                         </div>
                         <div class="mb-3 card-subtitle">
                             {{ __('app.Total') }} <b>{{ $totalDetails }}</b> {{ __('inspection.elements') }}
                         </div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6 mb-2">
-                        <a href="{{ route('inspections.index', app()->getLocale()) }}" class="btn btn-secondary">
+                        <a href="{{ route('user-inspections.index', $locale) }}" class="btn btn-secondary">
                             <i class="ti ti-arrow-left fs-4"></i>
                             {{ __('app.button.back_to_list') }}
                         </a>
+                        <button type="button" class="btn btn-secondary" onclick="saveAllChanges()">
+                            <i class="ti ti-device-floppy fs-4"></i>
+                            {{ __('app.save') }}
+                        </button>
                     </div>
                 </div>
 
@@ -31,7 +35,7 @@
                     <table class="table inspection-table">
                         <thead>
                             <tr>
-                                <th style="width: 20%;">{{ __('inspection.table.level_name') }}</th>
+                                <th style="width: 20%;">{{ __('inspection.level') }}</th>
                                 <th style="width: 20%;">{{ __('inspection.table.location_name') }}</th>
                                 <th style="width: 20%;">{{ __('inspection.table.component_name') }}</th>
                                 <th style="width: 30%;">{{ __('inspection.table.details_name') }}</th>
@@ -220,6 +224,18 @@
                             @endif
                         </tbody>
                     </table>
+                </div>
+                
+                <!-- Checkbox de complétion en bas -->
+                <div class="mt-4 pt-4 border-top">
+                    <div class="d-flex align-items-center justify-content-center">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="inspectionCompleted" onchange="handleInspectionCompletion(this)" {{ $isCompleted ?? false ? 'checked' : '' }} style="width: 20px; height: 20px;">
+                            <label class="form-check-label ms-2" for="inspectionCompleted" style="font-size: 1.1rem; font-weight: 500;">
+                                {{ __('inspection.i_finished_inspection_all_conform') }}
+                            </label>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -428,9 +444,9 @@
 
 @push('styles')
 <style>
-    /* Design moderne avec structure hiérarchique */
+    /* Design neutre pour hommes de chantier */
     body {
-        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        background: #f5f5f5;
     }
 
     /* Card principale - style moderne */
@@ -464,14 +480,14 @@
         width: 100%;
     }
 
-    /* En-tête vert comme dans l'image Excel */
+    /* En-tête gris neutre */
     .inspection-table thead th {
-        background: #4caf50;
+        background: #6c757d;
         color: white;
         font-weight: 600;
         font-size: 0.95rem;
         padding: 18px 24px;
-        border: 1px solid #45a049;
+        border: 1px solid #5a6268;
         text-align: center;
         vertical-align: middle;
         position: sticky;
@@ -524,311 +540,131 @@
         text-align: center;
     }
 
-    /* Styles par niveau - chaque niveau a le même fond pour toutes ses lignes */
+    /* Styles par niveau - tons neutres gris */
     
-    /* Niveau 0 - Fond bleu ciel doux */
-    .level-0 td {
-        background: #e8f4fd !important;
-        border-color: #b8d4f0 !important;
+    /* Tous les niveaux - fond gris clair uniforme */
+    .level-0 td,
+    .level-1 td,
+    .level-2 td,
+    .level-3 td,
+    .level-4 td,
+    .level-5 td,
+    .level-6 td,
+    .level-7 td,
+    .level-8 td,
+    .level-9 td,
+    .level-10 td,
+    .level-11 td,
+    .level-12 td,
+    .level-13 td,
+    .level-14 td {
+        background: #f8f9fa !important;
+        border-color: #dee2e6 !important;
     }
     
     .level-0 .level-name,
     .level-0 .location-name,
     .level-0 .component-name,
-    .level-0 .task-name {
-        background: #e8f4fd !important;
-    }
-    
-    .level-0 .level-name {
-        border-left: 4px solid #3498db !important;
-        font-weight: 700;
-        font-size: 1.1rem;
-        color: #21618c;
-        vertical-align: middle;
-        text-align: center;
-        padding: 20px 24px !important;
-    }
-    
-    .level-0:hover td {
-        background: #d1e7f5 !important;
-    }
-
-    /* Niveau 1 - Fond vert menthe doux */
-    .level-1 td {
-        background: #e8f8f5 !important;
-        border-color: #a8e6cf !important;
-    }
-    
+    .level-0 .task-name,
     .level-1 .level-name,
     .level-1 .location-name,
     .level-1 .component-name,
-    .level-1 .task-name {
-        background: #e8f8f5 !important;
-    }
-    
-    .level-1 .level-name {
-        border-left: 4px solid #1abc9c !important;
-        font-weight: 700;
-        font-size: 1.1rem;
-        color: #138d75;
-        vertical-align: middle;
-        text-align: center;
-        padding: 20px 24px !important;
-    }
-    
-    .level-1:hover td {
-        background: #d1f2eb !important;
-    }
-
-    /* Niveau 2 - Fond lavande doux */
-    .level-2 td {
-        background: #f4ecf7 !important;
-        border-color: #d7bde2 !important;
-    }
-    
+    .level-1 .task-name,
     .level-2 .level-name,
     .level-2 .location-name,
     .level-2 .component-name,
-    .level-2 .task-name {
-        background: #f4ecf7 !important;
-    }
-    
-    .level-2 .level-name {
-        border-left: 4px solid #9b59b6 !important;
-        font-weight: 700;
-        font-size: 1.1rem;
-        color: #6c3483;
-        vertical-align: middle;
-        text-align: center;
-        padding: 20px 24px !important;
-    }
-    
-    .level-2:hover td {
-        background: #ebdef5 !important;
-    }
-
-    /* Niveau 3 - Fond pêche doux */
-    .level-3 td {
-        background: #fef5e7 !important;
-        border-color: #fad7a0 !important;
-    }
-    
+    .level-2 .task-name,
     .level-3 .level-name,
     .level-3 .location-name,
     .level-3 .component-name,
-    .level-3 .task-name {
-        background: #fef5e7 !important;
-    }
-    
-    .level-3 .level-name {
-        border-left: 4px solid #f39c12 !important;
-        font-weight: 700;
-        font-size: 1.1rem;
-        color: #b9770e;
-        vertical-align: middle;
-        text-align: center;
-        padding: 20px 24px !important;
-    }
-    
-    .level-3:hover td {
-        background: #fdebd0 !important;
-    }
-
-    /* Niveau 4 - Fond saumon doux */
-    .level-4 td {
-        background: #fdeaea !important;
-        border-color: #f5b7b1 !important;
-    }
-    
+    .level-3 .task-name,
     .level-4 .level-name,
     .level-4 .location-name,
     .level-4 .component-name,
-    .level-4 .task-name {
-        background: #fdeaea !important;
-    }
-    
-    .level-4 .level-name {
-        border-left: 4px solid #e74c3c !important;
-        font-weight: 700;
-        font-size: 1.1rem;
-        color: #a93226;
-        vertical-align: middle;
-        text-align: center;
-        padding: 20px 24px !important;
-    }
-    
-    .level-4:hover td {
-        background: #fadbd8 !important;
-    }
-
-    /* Niveau 5+ - Répétition bleu ciel */
-    .level-5 td,
-    .level-10 td {
-        background: #e8f4fd !important;
-        border-color: #b8d4f0 !important;
-    }
-    
+    .level-4 .task-name,
     .level-5 .level-name,
     .level-5 .location-name,
     .level-5 .component-name,
     .level-5 .task-name,
-    .level-10 .level-name,
-    .level-10 .location-name,
-    .level-10 .component-name,
-    .level-10 .task-name {
-        background: #e8f4fd !important;
-    }
-    
-    .level-5 .level-name,
-    .level-10 .level-name {
-        border-left: 4px solid #3498db !important;
-        font-weight: 700;
-        font-size: 1.1rem;
-        color: #21618c;
-        vertical-align: middle;
-        text-align: center;
-        padding: 20px 24px !important;
-    }
-    
-    .level-5:hover td,
-    .level-10:hover td {
-        background: #d1e7f5 !important;
-    }
-
-    /* Niveau 6+ - Répétition vert menthe */
-    .level-6 td,
-    .level-11 td {
-        background: #e8f8f5 !important;
-        border-color: #a8e6cf !important;
-    }
-    
     .level-6 .level-name,
     .level-6 .location-name,
     .level-6 .component-name,
     .level-6 .task-name,
-    .level-11 .level-name,
-    .level-11 .location-name,
-    .level-11 .component-name,
-    .level-11 .task-name {
-        background: #e8f8f5 !important;
-    }
-    
-    .level-6 .level-name,
-    .level-11 .level-name {
-        border-left: 4px solid #1abc9c !important;
-        font-weight: 700;
-        font-size: 1.1rem;
-        color: #138d75;
-        vertical-align: middle;
-        text-align: center;
-        padding: 20px 24px !important;
-    }
-    
-    .level-6:hover td,
-    .level-11:hover td {
-        background: #d1f2eb !important;
-    }
-
-    /* Niveau 7+ - Répétition lavande */
-    .level-7 td,
-    .level-12 td {
-        background: #f4ecf7 !important;
-        border-color: #d7bde2 !important;
-    }
-    
     .level-7 .level-name,
     .level-7 .location-name,
     .level-7 .component-name,
     .level-7 .task-name,
-    .level-12 .level-name,
-    .level-12 .location-name,
-    .level-12 .component-name,
-    .level-12 .task-name {
-        background: #f4ecf7 !important;
-    }
-    
-    .level-7 .level-name,
-    .level-12 .level-name {
-        border-left: 4px solid #9b59b6 !important;
-        font-weight: 700;
-        font-size: 1.1rem;
-        color: #6c3483;
-        vertical-align: middle;
-        text-align: center;
-        padding: 20px 24px !important;
-    }
-    
-    .level-7:hover td,
-    .level-12:hover td {
-        background: #ebdef5 !important;
-    }
-
-    /* Niveau 8+ - Répétition pêche */
-    .level-8 td,
-    .level-13 td {
-        background: #fef5e7 !important;
-        border-color: #fad7a0 !important;
-    }
-    
     .level-8 .level-name,
     .level-8 .location-name,
     .level-8 .component-name,
     .level-8 .task-name,
-    .level-13 .level-name,
-    .level-13 .location-name,
-    .level-13 .component-name,
-    .level-13 .task-name {
-        background: #fef5e7 !important;
-    }
-    
-    .level-8 .level-name,
-    .level-13 .level-name {
-        border-left: 4px solid #f39c12 !important;
-        font-weight: 700;
-        font-size: 1.1rem;
-        color: #b9770e;
-        vertical-align: middle;
-        text-align: center;
-        padding: 20px 24px !important;
-    }
-    
-    .level-8:hover td,
-    .level-13:hover td {
-        background: #fdebd0 !important;
-    }
-
-    /* Niveau 9+ - Répétition saumon */
-    .level-9 td,
-    .level-14 td {
-        background: #fdeaea !important;
-        border-color: #f5b7b1 !important;
-    }
-    
     .level-9 .level-name,
     .level-9 .location-name,
     .level-9 .component-name,
     .level-9 .task-name,
+    .level-10 .level-name,
+    .level-10 .location-name,
+    .level-10 .component-name,
+    .level-10 .task-name,
+    .level-11 .level-name,
+    .level-11 .location-name,
+    .level-11 .component-name,
+    .level-11 .task-name,
+    .level-12 .level-name,
+    .level-12 .location-name,
+    .level-12 .component-name,
+    .level-12 .task-name,
+    .level-13 .level-name,
+    .level-13 .location-name,
+    .level-13 .component-name,
+    .level-13 .task-name,
     .level-14 .level-name,
     .level-14 .location-name,
     .level-14 .component-name,
     .level-14 .task-name {
-        background: #fdeaea !important;
+        background: #f8f9fa !important;
     }
     
+    .level-0 .level-name,
+    .level-1 .level-name,
+    .level-2 .level-name,
+    .level-3 .level-name,
+    .level-4 .level-name,
+    .level-5 .level-name,
+    .level-6 .level-name,
+    .level-7 .level-name,
+    .level-8 .level-name,
     .level-9 .level-name,
+    .level-10 .level-name,
+    .level-11 .level-name,
+    .level-12 .level-name,
+    .level-13 .level-name,
     .level-14 .level-name {
-        border-left: 4px solid #e74c3c !important;
+        border-left: 4px solid #6c757d !important;
         font-weight: 700;
         font-size: 1.1rem;
-        color: #a93226;
+        color: #343a40;
         vertical-align: middle;
         text-align: center;
         padding: 20px 24px !important;
     }
     
+    .level-0:hover td,
+    .level-1:hover td,
+    .level-2:hover td,
+    .level-3:hover td,
+    .level-4:hover td,
+    .level-5:hover td,
+    .level-6:hover td,
+    .level-7:hover td,
+    .level-8:hover td,
     .level-9:hover td,
+    .level-10:hover td,
+    .level-11:hover td,
+    .level-12:hover td,
+    .level-13:hover td,
     .level-14:hover td {
-        background: #fadbd8 !important;
+        background: #e9ecef !important;
     }
 
     /* Colonne Conform - toujours fond blanc pour la visibilité des boutons */
@@ -886,23 +722,23 @@
     }
 
     .status-toggle-btn.conform {
-        background: #4caf50;
-        border-color: #45a049;
+        background: #6c757d;
+        border-color: #5a6268;
     }
 
     .status-toggle-btn.conform:hover {
-        background: #45a049;
-        box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+        background: #5a6268;
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.4);
     }
 
     .status-toggle-btn.non-conform {
-        background: #f44336;
-        border-color: #d32f2f;
+        background: #495057;
+        border-color: #343a40;
     }
 
     .status-toggle-btn.non-conform:hover {
-        background: #d32f2f;
-        box-shadow: 0 4px 12px rgba(244, 67, 54, 0.4);
+        background: #343a40;
+        box-shadow: 0 4px 12px rgba(73, 80, 87, 0.4);
     }
 
     .status-toggle-btn i {
@@ -921,8 +757,8 @@
         width: 44px;
         height: 44px;
         border-radius: 8px;
-        background: #2196f3;
-        border: 2px solid #1976d2;
+        background: #6c757d;
+        border: 2px solid #5a6268;
         cursor: pointer;
         transition: all 0.2s ease;
         margin-left: 8px;
@@ -930,9 +766,9 @@
     }
 
     .form-toggle-btn:hover {
-        background: #1976d2;
+        background: #5a6268;
         transform: scale(1.1);
-        box-shadow: 0 4px 12px rgba(33, 150, 243, 0.4);
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.4);
     }
 
     .form-toggle-btn i {
@@ -1530,9 +1366,13 @@
                     modal.hide();
                 }
 
-                // Mettre à jour le statut dans le tableau si résolu
+                // Mettre à jour le statut dans le tableau selon is_conform
+                // Si is_conform = 1 (résolu), mettre à jour à conforme
+                // Si is_conform = 0 (non résolu), mettre à jour à non conforme
                 if (data.is_conform === 1) {
                     updateConformStatusAfterSave(1);
+                } else if (data.is_conform === 0) {
+                    updateConformStatusAfterSave(0);
                 }
 
                 // Afficher un message de succès
@@ -1586,7 +1426,112 @@
             if (formButton) {
                 formButton.remove();
             }
+        } else if (newStatus === 0) {
+            // Mettre à jour à non conforme
+            icon.classList.remove('ti-check');
+            icon.classList.add('ti-x');
+            statusButton.classList.remove('conform');
+            statusButton.classList.add('non-conform');
+            
+            // S'assurer que le bouton form existe pour permettre l'édition de la non-conformité
+            let formButton = detailRow.querySelector('.form-toggle-btn');
+            if (!formButton) {
+                // Créer le bouton form s'il n'existe pas
+                const actionsCell = detailRow.querySelector('td:last-child');
+                if (actionsCell) {
+                    formButton = document.createElement('button');
+                    formButton.className = 'btn btn-sm btn-warning form-toggle-btn';
+                    formButton.setAttribute('onclick', `loadNonConformityForm(${detailId})`);
+                    formButton.innerHTML = '<i class="ti ti-file-text"></i>';
+                    formButton.title = '{{ __("inspection.fill_non_conformity_form") }}';
+                    actionsCell.appendChild(formButton);
+                }
+            }
         }
+    }
+
+    // Fonction pour gérer le checkbox de complétion de l'inspection
+    function handleInspectionCompletion(checkbox) {
+        const completed = checkbox.checked;
+        const inspectionId = {{ $inspection->id }};
+        const locale = '{{ $locale }}';
+        
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        if (!csrfToken) {
+            alert('{{ __("inspection.error_saving") }}');
+            checkbox.checked = !completed; // Revenir à l'état précédent
+            return;
+        }
+
+        // Désactiver le checkbox pendant la requête
+        checkbox.disabled = true;
+
+        const url = '{{ route("inspections.complete", [":locale", ":inspection"]) }}'
+            .replace(':locale', locale)
+            .replace(':inspection', inspectionId);
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                completed: completed
+            })
+        })
+        .then(async response => {
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: 'Error' }));
+                throw new Error(errorData.message || 'Error');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Afficher un message de succès
+                if (completed) {
+                    alert('{{ __("inspection.inspection_marked_completed") }}');
+                } else {
+                    alert('{{ __("inspection.inspection_marked_uncompleted") }}');
+                }
+            } else {
+                alert(data.message || '{{ __("inspection.error_saving") }}');
+                checkbox.checked = !completed; // Revenir à l'état précédent
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert(error.message || '{{ __("inspection.error_saving") }}');
+            checkbox.checked = !completed; // Revenir à l'état précédent
+        })
+        .finally(() => {
+            // Réactiver le checkbox
+            checkbox.disabled = false;
+        });
+    }
+
+    // Fonction pour sauvegarder tous les changements
+    function saveAllChanges() {
+        // Les changements sont déjà sauvegardés automatiquement via AJAX
+        // Cette fonction affiche un message de confirmation et redirige
+        const saveButton = event.target.closest('button');
+        const originalText = saveButton.innerHTML;
+        
+        saveButton.disabled = true;
+        saveButton.innerHTML = '<i class="ti ti-check fs-4"></i> Enregistré';
+        saveButton.classList.remove('btn-success');
+        saveButton.classList.add('btn-info');
+        
+        // Afficher un message de confirmation
+        alert('{{ __("inspection.all_changes_saved") }}');
+        
+        // Rediriger vers la page des inspections utilisateur après 1 seconde
+        setTimeout(() => {
+            window.location.href = '{{ route("user-inspections.index", $locale) }}';
+        }, 1000);
     }
 </script>
 @endpush

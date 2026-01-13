@@ -14,9 +14,6 @@
                         <div class="mb-3 card-subtitle"><b> {{ __('users.id_matricule_num') }} : </b> {{ $user->uid }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('users.view', [$locale, $user->id]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                            {{ __('app.go_to_user_folder') }}
-                        </a>
                         <button type="button" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#assignInspectionModal">
                             <i class="ti ti-plus fs-4"></i>
                             {{ __('inspection.assign_inspection') }}
@@ -36,7 +33,7 @@
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th>{{ __('inspection.inspection_name') }}</th>
+                                <th>{{ __('inspection.inspections') }}</th>
                                 <th>{{ __('inspection.assigned_date') }}</th>
                                 <th>{{ __('inspection.status') }}</th>
                                 <th class="table-actions">{{ __("app.actions") }}</th>
@@ -61,9 +58,6 @@
                                     </span>
                                 </td>
                                 <td class="sticky-search-button">
-                                    <a href="{{ route('inspections.show-all-details', [$locale, 'inspection' => $user_inspection->inspection]) }}" class="text-primary view" title="{{ __('inspection.inspection_all_details') }}">
-                                        <i class="ti ti-list-check fs-5 text-info"></i>
-                                    </a>
                                     <form action="{{ route('inspection-assign-users.destroy', [$locale, $user_inspection->id]) }}" method="POST" class="d-inline">
                                         @csrf
                                         @method('DELETE')
