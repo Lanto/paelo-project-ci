@@ -7,6 +7,7 @@ use App\Models\InspectionComponent;
 use App\Models\InspectionDetail;
 use App\Models\InspectionLevel;
 use App\Models\InspectionLocation;
+use App\Models\UserInspection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -42,6 +43,7 @@ class InspectionDetailController extends Controller
             $inspectionDetail = new InspectionDetail();
             $inspectionDetail->details_name = $validatedData['details_name'];
             $inspectionDetail->component_id = $inspectionComponent->id;
+            $inspectionDetail->is_conform = 1; // Par défaut à 1 (conforme)
             $inspectionDetail->save();
         }
 
@@ -195,6 +197,9 @@ class InspectionDetailController extends Controller
                 'is_conform' => $inspectionDetail->is_conform
             ]);
 
+            // Ne plus créer automatiquement une copie vierge
+            // La création se fera uniquement lorsque l'utilisateur coche le checkbox
+
             return response()->json([
                 'success' => true,
                 'message' => __('inspection.detail_update_success'),
@@ -218,6 +223,114 @@ class InspectionDetailController extends Controller
                 'message' => __('inspection.error_updating'),
                 'error' => $e->getMessage()
             ], 500);
+        }
+    }
+
+    /**
+     * Vérifier si l'inspection est complétée et créer une nouvelle version vierge si nécessaire
+     */
+    private function checkAndCreateNewInspectionVersion(InspectionDetail $inspectionDetail)
+    {
+        try {
+            // Récupérer l'inspection depuis le détail (via component -> location -> level -> inspection)
+            $component = $inspectionDetail->component;
+            if (!$component) {
+                return;
+            }
+
+            $location = $component->location;
+            if (!$location) {
+                return;
+            }
+
+            $level = $location->level;
+            if (!$level) {
+                return;
+            }
+
+            $inspection = $level->inspection;
+            if (!$inspection) {
+                return;
+            }
+
+            // Récupérer tous les détails de l'inspection
+            $allDetails = InspectionDetail::whereHas('component.location.level', function($query) use ($inspection) {
+                $query->where('inspection_id', $inspection->id);
+            })->get();
+
+            // Si aucun détail n'existe, ne pas considérer comme complétée
+            if ($allDetails->isEmpty()) {
+                return;
+            }
+
+            // Vérifier si tous les détails ont un is_conform défini (non null)
+            $allCompleted = true;
+            foreach ($allDetails as $detail) {
+                if ($detail->is_conform === null) {
+                    $allCompleted = false;
+                    break;
+                }
+            }
+
+            // Si tous les détails sont complétés
+            if ($allCompleted) {
+                $user = auth()->user();
+                if (!$user) {
+                    return;
+                }
+
+                // Trouver le UserInspection actif (non complété) pour cet utilisateur et cette inspection
+                $companyId = isset($this->company) && $this->company ? $this->company->id : $user->company_id;
+                $userInspection = UserInspection::where('user_id', $user->id)
+                    ->where('inspection_id', $inspection->id)
+                    ->where('status', '!=', 'Completed')
+                    ->where('company_id', $companyId)
+                    ->first();
+
+                if ($userInspection) {
+                    // Marquer l'inspection actuelle comme complétée
+                    $userInspection->status = 'Completed';
+                    $userInspection->save();
+
+                    \Log::info('User inspection marked as completed', [
+                        'user_inspection_id' => $userInspection->id,
+                        'user_id' => $user->id,
+                        'inspection_id' => $inspection->id
+                    ]);
+
+                    // Créer une nouvelle UserInspection vierge
+                    $newUserInspection = new UserInspection();
+                    $newUserInspection->user_id = $user->id;
+                    $newUserInspection->inspection_id = $inspection->id;
+                    $newUserInspection->assigned_date = now();
+                    $newUserInspection->status = 'Assigned';
+                    $newUserInspection->company_id = $companyId;
+                    $newUserInspection->save();
+
+                    \Log::info('New blank user inspection created', [
+                        'user_inspection_id' => $newUserInspection->id,
+                        'user_id' => $user->id,
+                        'inspection_id' => $inspection->id
+                    ]);
+
+                    // Réinitialiser tous les détails pour la nouvelle version (par défaut à 1 = conforme)
+                    foreach ($allDetails as $detail) {
+                        $detail->is_conform = 1;
+                        $detail->save();
+                    }
+
+                    \Log::info('All inspection details reset for new version', [
+                        'inspection_id' => $inspection->id,
+                        'details_count' => $allDetails->count()
+                    ]);
+                }
+            }
+        } catch (\Exception $e) {
+            \Log::error('Error checking and creating new inspection version', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            // Ne pas faire échouer la requête si cette vérification échoue
         }
     }
 

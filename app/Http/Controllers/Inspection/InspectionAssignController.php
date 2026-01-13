@@ -58,7 +58,7 @@ class InspectionAssignController extends Controller
         if ($user) {
             $this->check_company($user);
             $data["user"] = $user;
-            $data["user_inspections"] = $user->user_inspections()->with('inspection')->get();
+            $data["user_inspections"] = $user->user_inspections()->with('inspection')->where('status', '!=', 'Completed')->get();
             $data["locale"] = $locale;
 
             $data['is_assign'] = true;
