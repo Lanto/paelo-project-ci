@@ -136,10 +136,19 @@
                 {{ __("app.back") }}
             </a>
             @elseif (isset($user_form) && $user_form)
-            <a href="{{ route('assign-users.view', [$locale, $user_form->user_id]) }}" class="btn btn-secondary btn-sm">
-                <i class="ti ti-arrow-back-up"></i>
-                {{ __("app.back") }}
-            </a>
+                @if (isset($form) && $form->is_supervisor == 1)
+                {{-- Pour les formulaires de superviseur, retourner vers le dashboard --}}
+                <a href="{{ route('train-user.index', [$locale, $user_form->category_id]) }}" class="btn btn-secondary btn-sm">
+                    <i class="ti ti-arrow-back-up"></i>
+                    {{ __("app.back") }}
+                </a>
+                @else
+                {{-- Pour les autres formulaires, retourner vers la page d'assignation --}}
+                <a href="{{ route('assign-users.view', [$locale, $user_form->user_id]) }}" class="btn btn-secondary btn-sm">
+                    <i class="ti ti-arrow-back-up"></i>
+                    {{ __("app.back") }}
+                </a>
+                @endif
             @else
             <a href="{{ url()->previous() }}" class="btn btn-secondary btn-sm">
                 <i class="ti ti-arrow-back-up"></i>

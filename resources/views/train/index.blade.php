@@ -432,21 +432,6 @@
                                             </tr>
                                         </thead>
                                         <tbody class="{{ $setting->table_tbody_class }}">
-                                            @if ($is_supervisor)
-                                            @foreach ($supervisor_forms as $form)
-                                            <tr>
-                                                <td class="text-center">
-
-                                                </td>
-                                                <td>{{ $form->name }}</td>
-                                                <td class="table-actions">
-                                                    <a href="{{ route('user-form.fill', [$locale, $form->id]) }}">
-                                                        <i class="ti ti-player-play fs-6 text-primary"></i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            @endforeach
-                                            @endif
                                             @foreach ($supervisor_user_forms as $user_form)
                                             <tr>
                                                 <td class="text-center" width="25%">
@@ -471,7 +456,7 @@
                                                 </td>
                                             </tr>
                                             @endforeach
-                                            @if (!count($supervisor_forms) && !count($supervisor_user_forms))
+                                            @if (!count($supervisor_user_forms))
                                             <tr>
                                                 <td colspan="3">
                                                     {{ __('app.no_results_found') }}
