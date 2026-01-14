@@ -163,7 +163,7 @@ class LiveReadingController extends Controller
 
             $qb_available_users = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid');
             $qb_available_users = $qb_available_users->where('users.company_id', $this->company->id);
-            $qb_available_users = $qb_available_users->where('users.status', '>=', 1);
+            $qb_available_users = $qb_available_users->whereIn('users.status', [1, 3, -10])->where('users.is_deleted', 0);
             $qb_available_users = $qb_available_users->whereNotIn('users.id', $users_in_group_id);
             $qb_available_users = $department_id ? $qb_available_users->where('users.department_id', $department_id) : $qb_available_users;
             $qb_available_users = $subdepartment_id ? $qb_available_users->where('users.subdepartment_id', $subdepartment_id) : $qb_available_users;

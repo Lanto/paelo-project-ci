@@ -155,7 +155,7 @@ class TrainController extends Controller
                     $user_training->track_record_duration_second = $track_record_duration;
                     $user_training->track_record_duration = $this->sec_to_time_full($track_record_duration);
                     // $completed_info = $this->completed_info($user_training);
-                    $completed_info = AppController::completed_info($user_training);
+                    $completed_info = AppController::completed_info($user_training, true);
                     $user_training->is_completed = $completed_info['completed'];
                     $user_training->score = $completed_info['score'];
                     $user_training->date = $completed_info['date'];

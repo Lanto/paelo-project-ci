@@ -303,8 +303,7 @@ class AssignedTrainingController extends Controller
         if (auth()->check() && auth()->user()->role_user && auth()->user()->role_user->role_id == 6) {
             // Pour le contracteur responsable, filtrer par son employeur
             $data['users'] = User::where('company_id', $this->company->id)
-                ->whereIn('status', [1, 2, 3])
-                ->where('is_deleted', 0)
+                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
                 ->where('employer_id', auth()->user()->employer_id)
                 ->select('id', 'lname', 'fname', 'ref', 'uid')
                 ->get();
@@ -314,8 +313,8 @@ class AssignedTrainingController extends Controller
         } else {
             // Pour les autres rôles, afficher toutes les données
             $data['users'] = User::where('company_id', $this->company->id)
-                ->where('is_deleted', 0)
-                ->whereIn('status', [1, 2, 3])->select('id', 'lname', 'fname', 'ref', 'uid')->get();
+                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+                ->select('id', 'lname', 'fname', 'ref', 'uid')->get();
             $data['employers'] = Employer::where('company_id', $this->company->id)->get();
         }
 

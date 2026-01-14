@@ -172,8 +172,8 @@ class UserController extends Controller
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
         } else {
             $users_qb = $users_qb
-                ->whereNotIn('status', [-1, -2])
-                ->where('is_deleted',  1); 
+                ->whereNotIn('status', [-1, -2/*,0*/]);
+               
         }
 
         $this->set_qb('matricule_id', 'users.uid', 'like', $users_qb);
@@ -201,7 +201,7 @@ class UserController extends Controller
         if (request()->filled('status')) {
             $statusFilter = request('status');
             if ($statusFilter === 'active') {
-                $users_qb->whereIn('users.status', [1, 3])
+                $users_qb->whereIn('users.status', [1, 3,-10])
                     ->where('is_deleted', '!=', 1);
             } elseif ($statusFilter === 'inactive') {
                 $users_qb->whereNotIn('status', [1, 3])
@@ -1696,8 +1696,126 @@ class UserController extends Controller
     /**
      * Export users to Excel file
      */
-    public function export()
-    {
+    public function export(string $locale)
+{
+        // 1. Construire la requête avec filtres actifs
+        $query = User::with([
+            'department',
+            'subdepartment',
+            'section',
+            'location',
+            'employee_category',
+            'employer',
+            'work',
+            'place_of_birth',
+            'role_user.role'
+        ])
+            ->where('users.is_deleted', 0)
+            ->where('users.company_id', $this->company->id);
+
+        // Filtre rôle 6 (contracteur responsable)
+        if (auth()->check() && optional(auth()->user()->role_user)->role_id == 6) {
+            $query->where('users.employer_id', auth()->user()->employer_id);
+        }
+
+        // Appliquer les filtres manuels (comme dans ton interface)
+        if (request()->filled('matricule_id')) {
+            $query->where('users.uid', 'LIKE', '%' . request('matricule_id') . '%');
+        }
+        if (request()->filled('fname')) {
+            $query->where('users.fname', 'LIKE', '%' . request('fname') . '%');
+        }
+        if (request()->filled('lname')) {
+            $query->where('users.lname', 'LIKE', '%' . request('lname') . '%');
+        }
+        if (request()->filled('username')) {
+            $query->where('users.username', 'LIKE', '%' . request('username') . '%');
+        }
+        if (request()->filled('email')) {
+            $query->where('users.email', 'LIKE', '%' . request('email') . '%');
+        }
+        if (request()->filled('email2')) {
+            $query->where('users.email2', 'LIKE', '%' . request('email2') . '%');
+        }
+        if (request()->filled('department_id')) {
+            $query->where('users.department_id', request('department_id'));
+        }
+        if (request()->filled('subdepartment_id')) {
+            $query->where('users.subdepartment_id', request('subdepartment_id'));
+        }
+        if (request()->filled('role_id')) {
+            $query->whereHas('role_user', fn($q) => $q->where('role_id', request('role_id')));
+        }
+        if (request()->filled('work_id')) {
+            $query->where('users.work_id', request('work_id'));
+        }
+        if (request()->filled('sex')) {
+            $query->where('users.sex', request('sex'));
+        }
+        if (request()->filled('lang')) {
+            $query->where('users.lang', request('lang'));
+        }
+        if (request()->filled('job_status')) {
+            $query->where('users.job_status', request('job_status'));
+        }
+        if (request()->filled('employer_id')) {
+            $query->where('users.employer_id', request('employer_id'));
+        }
+        if (request()->filled('lockout')) {
+            $query->where('users.is_lockout_resp', request('lockout'));
+        }
+        if (request()->filled('procedure')) {
+            $query->where('users.is_procedure_resp', request('procedure'));
+        }
+        if (request()->filled('minority')) {
+            $query->where('users.minority', request('minority'));
+        }
+        if (request()->filled('place_of_birth_id')) {
+            $query->where('users.place_of_birth_id', request('place_of_birth_id'));
+        }
+        if (request()->filled('employe_category_id')) {
+            $query->where('users.employe_category_id', request('employe_category_id'));
+        }
+        if (request()->filled('location_id')) {
+            $query->where('users.location_id', request('location_id'));
+        }
+
+        // Filtres de date (format: start|end)
+        if (request()->filled('datestart')) {
+            $dates = explode('|', request('datestart'));
+            if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                $query->whereBetween('users.datestart', [$dates[0], $dates[1]]);
+            }
+        }
+        if (request()->filled('datestop')) {
+            $dates = explode('|', request('datestop'));
+            if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                $query->whereBetween('users.datestop', [$dates[0], $dates[1]]);
+            }
+        }
+        if (request()->filled('date_last_login')) {
+            $dates = explode('|', request('date_last_login'));
+            if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                $query->whereBetween('users.last_login_at', [$dates[0], $dates[1]]);
+            }
+        }
+
+        // Filtre status
+        if (request()->filled('status')) {
+            $statusFilter = request('status');
+            if ($statusFilter === 'active') {
+                $query->whereIn('users.status', [1, 3]);
+            } elseif ($statusFilter === 'inactive') {
+                $query->whereNotIn('users.status', [1, 3]);
+            } elseif (is_numeric($statusFilter)) {
+                $query->where('users.status', (int) $statusFilter);
+            }
+        }
+
+        // 2. Récupérer les utilisateurs filtrés
+        $users = $query->get();
+
+        // 3. Générer le fichier Excel — STYLE IDENTIQUE À TON CODE
         $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
 
@@ -1727,48 +1845,45 @@ class UserController extends Controller
         $sheet->setCellValue('V' . $row, __('users.employee_categories'));
         $sheet->setCellValue('W' . $row, __('users.employer'));
         $sheet->setCellValue('X' . $row, __('users.is_responsible_lockout'));
-        $sheet->setCellValue('Y' . $row, __('users.is_responsible_procedure'));
+        $sheet->setCellValue('Y' . $row, __('users.is_responsible_procedure')); // ✅ Titre OK
         $sheet->setCellValue('Z' . $row, __('users.requisition_s_adminnistrator'));
         $sheet->setCellValue('AA' . $row, __('users.visible_minority'));
         $sheet->setCellValue('AB' . $row, __('users.job_status'));
         $sheet->setCellValue('AC' . $row, __('users.status'));
 
-        // Get users data
-        $this->request_data = Session::get('request_data_csv', []);
-        $users = $this->get_qb($this->request_data['is_temporary'])->get();
-        // $users = User::with(['company', 'department', 'work'])->get();
-
+        // Remplir les données
         $row = 2;
         foreach ($users as $user) {
             $sheet->setCellValue('A' . $row, $user->id);
-            $sheet->setCellValue('B' . $row, $user->uid);
-            $sheet->setCellValue('C' . $row, $user->nas);
-            $sheet->setCellValue('D' . $row, $user->fname);
-            $sheet->setCellValue('E' . $row, $user->lname);
-            $sheet->setCellValue('F' . $row, $user->username);
-            $sheet->setCellValue('G' . $row, $user->dateofbirth);
-            $sheet->setCellValue('H' . $row, optional($user->place_of_birth)->name);
-            $sheet->setCellValue('I' . $row, $user->person_id);
-            $sheet->setCellValue('J' . $row, optional(optional($user->role_user)->role)->name);
-            $sheet->setCellValue('K' . $row, optional($user->work)->name);
-            $sheet->setCellValue('L' . $row, $user->email);
-            $sheet->setCellValue('M' . $row, $user->email2);
-            $sheet->setCellValue('N' . $row, $user->lang);
-            $sheet->setCellValue('O' . $row, $user->sex);
-            $sheet->setCellValue('P' . $row, $user->datestart);
-            $sheet->setCellValue('Q' . $row, $user->datestop);
-            $sheet->setCellValue('R' . $row, optional($user->department)->name);
-            $sheet->setCellValue('S' . $row, optional($user->subdepartment)->name);
-            $sheet->setCellValue('T' . $row, optional($user->section)->name);
-            $sheet->setCellValue('U' . $row, optional($user->location)->location_name);
-            $sheet->setCellValue('V' . $row, optional($user->employee_category)->name);
-            $sheet->setCellValue('W' . $row, optional($user->employer)->name);
+            $sheet->setCellValue('B' . $row, $user->uid ?? '');
+            $sheet->setCellValue('C' . $row, $user->nas ?? '');
+            $sheet->setCellValue('D' . $row, $user->fname ?? '');
+            $sheet->setCellValue('E' . $row, $user->lname ?? '');
+            $sheet->setCellValue('F' . $row, $user->username ?? '');
+            $sheet->setCellValue('G' . $row, $user->dateofbirth ?? '');
+            $sheet->setCellValue('H' . $row, optional($user->place_of_birth)->name ?? '');
+            $sheet->setCellValue('I' . $row, $user->person_id ?? '');
+            $sheet->setCellValue('J' . $row, optional($user->role_user?->role)->name ?? '');
+            $sheet->setCellValue('K' . $row, optional($user->work)->name ?? '');
+            $sheet->setCellValue('L' . $row, $user->email ?? '');
+            $sheet->setCellValue('M' . $row, $user->email2 ?? '');
+            $sheet->setCellValue('N' . $row, $user->lang ?? '');
+            $sheet->setCellValue('O' . $row, $user->sex ?? '');
+            $sheet->setCellValue('P' . $row, $user->datestart ?? '');
+            $sheet->setCellValue('Q' . $row, $user->datestop ?? '');
+            $sheet->setCellValue('R' . $row, optional($user->department)->name ?? '');
+            $sheet->setCellValue('S' . $row, optional($user->subdepartment)->name ?? '');
+            $sheet->setCellValue('T' . $row, optional($user->section)->name ?? '');
+            $sheet->setCellValue('U' . $row, optional($user->location)->location_name ?? '');
+            $sheet->setCellValue('V' . $row, optional($user->employee_category)->name ?? '');
+            $sheet->setCellValue('W' . $row, optional($user->employer)->name ?? '');
             $sheet->setCellValue('X' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
-            $sheet->setCellValue('Y' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
+            $sheet->setCellValue('Y' . $row, $user->is_procedure_resp == 1 ? 'Yes' : 'No'); // ✅ CORRIGÉ (était is_lockout_resp)
             $sheet->setCellValue('Z' . $row, $user->is_adminreq == 1 ? 'Yes' : 'No');
             $sheet->setCellValue('AA' . $row, $user->minority == 1 ? 'Yes' : 'No');
-            $sheet->setCellValue('AB' . $row, $user->job_status);
-            $sheet->setCellValue('AC' . $row, $user->status == 1 ? 'Active' : 'Inactive');
+            $sheet->setCellValue('AB' . $row, $user->job_status ?? '');
+            $sheet->setCellValue('AC' . $row, in_array($user->status, [1, 3]) ? 'Active' : 'Inactive');
+
             $row++;
         }
 
@@ -1785,8 +1900,7 @@ class UserController extends Controller
 
         // Create Excel file
         $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
-
-        $filename = 'users_' . date('Y-m-d') . '.xlsx';
+        $filename = 'users_' . date('Y-m-d_H-i-s') . '.xlsx';
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="' . $filename . '"');
@@ -1794,7 +1908,7 @@ class UserController extends Controller
 
         $writer->save('php://output');
         exit;
-    }
+}
 
     public function exportBlockedUsers(string $locale)
     {
@@ -3744,8 +3858,24 @@ class UserController extends Controller
     public function countActiveUsers()
     {
         return User::where('company_id', $this->company->id)
-            ->whereNotIn('status', [-1, -2])
-            ->where('is_deleted', '!=', 1)
+            ->whereIn('users.status', [1, 3,-10])
+            ->where('users.is_deleted', 0)
+            ->count();
+    }
+
+    public function getMaxUsersLimit()
+    {
+        return $this->company->max_users ?? 0;
+    }
+    
+    /**
+     * countAllUsers
+     */
+    public function countAllUsers()
+    {
+        return User::where('company_id', $this->company->id)
+            ->whereIn('users.status', [1, 3,-10, 0])
+            ->where('users.is_deleted', 0)
             ->count();
     }
 }

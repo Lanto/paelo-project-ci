@@ -447,4 +447,8 @@ return [
     "not_validated" => "No validado",
     "validated" => "Validado",
     'active_users_count' => 'Número de usuarios activos:',
+
+    'active_users' => 'usuarios activos',
+    'out_of' => 'de',
+    'total_allowed' => 'permitidos',
 ];

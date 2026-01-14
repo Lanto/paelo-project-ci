@@ -117,8 +117,9 @@ class AdminController extends Controller
         {
             $training = $user_training->training;
             $completed_info = AppController::completed_info($user_training, true);
+            $completed = $completed_info['completed'];
             $timespent += $completed_info['duration'];
-            if (!$completed_info['duration']) 
+            if (!$completed_info['duration'] && !$completed) 
             {
                 if ($training->category->id) 
                 {
