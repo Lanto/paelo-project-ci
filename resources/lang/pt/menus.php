@@ -142,4 +142,5 @@ return [
     'white_list_ips' => 'Lista branca de IPs',
     'work_card' => 'Cartão de trabalho',
     'import' => 'Importar',
+    'inspections' => 'Inspeções',
 ];

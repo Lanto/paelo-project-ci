@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth', 'access')->group(function () {
     Route::prefix('{locale}')->group(function () {
-        Route::prefix('/inspections')->group(function () {
+        Route::prefix('inspections')->group(function () {
             // Routes pour les inspections
             Route::get('', [InspectionController::class, 'index'])->name('inspections.index');
             Route::get('/create', [InspectionController::class, 'create'])->name('inspections.create');

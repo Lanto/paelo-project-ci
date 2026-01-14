@@ -149,4 +149,5 @@ return [
     "code_qr_equipment" => "Code QR équipement",
 	"statistics" => "Statistiques",
 	"history" => "Historique",
+	"inspections" => "Inspections",
 ];
