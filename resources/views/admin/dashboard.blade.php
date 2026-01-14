@@ -507,6 +507,40 @@ $randomBackground = session('background_image');
                 </div>
             </div>
             @endforeach
+            
+            <!-- Tuile pour les inspections -->
+            @if ($company->inspection_tile_visible == 1)
+            <div class="col-sm-6 col-xxl-4">
+                <div class="card overflow-hidden rounded-2 border">
+                    <div class="position-relative">
+                        <a href="{{ route('user-inspections.index', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                            <img src="{{ Storage::url('images/inspections-tile.jpg') }}" class="card-img-top rounded-0" alt="{{ __('inspection.inspections') }}" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'200\'%3E%3Crect fill=\'%23e0e0e0\' width=\'400\' height=\'200\'/%3E%3Ctext fill=\'%23999\' font-family=\'sans-serif\' font-size=\'20\' x=\'50%25\' y=\'50%25\' text-anchor=\'middle\' dominant-baseline=\'middle\'%3E{{ __('inspection.inspections') }}%3C/text%3E%3C/svg%3E';">
+                        </a>
+                        @php
+                        $inspection_legend = $inspections_stats_display['legend'];
+                        $inspection_icon = $inspections_stats_display['icon'];
+                        $inspection_value = $inspections_stats_display['value'];
+                        @endphp
+                        <a href="javascript:void(0)" class="text-bg-{{ $inspection_legend }} rounded-5 p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3">
+                            <i class="ti ti-{{ $inspection_icon }} fs-4" style="padding-top: 3px;"></i>&nbsp;{{ $inspection_value }}
+                        </a>
+                    </div>
+                    <div class="card-body pt-3 p-4">
+                        <h6 class="fw-semibold fs-4">{{ __('inspection.inspections') }}</h6>
+                        <a href="{{ route('user-inspections.index', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
+                                @if ($inspections_pending)
+                                <span class="text-warning">
+                                    {{ __('app.pending') }} : {{ $inspections_pending }}
+                                </span>
+                                @endif
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            @endif
        
         </div>
 <!--

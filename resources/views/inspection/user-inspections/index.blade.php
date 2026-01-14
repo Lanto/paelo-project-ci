@@ -1,0 +1,104 @@
+@extends('layouts.app-bo')
+@section('title', __('inspection.my_inspections'))
+@section('content')
+
+<div class="main-content container-fluid">
+    <section class="section">
+        <!-- Tableau des inspections vierges -->
+        <div class="card mb-4" id="user-inspections-blank">
+            <div class="card-body">
+                <div class="d-md-flex align-items-center justify-content-between">
+                    <div class="mb-4 mb-md-0">
+                        <h4 class="card-title">
+                            <iconify-icon icon="material-symbols-light:inspection-outline"></iconify-icon>
+                            {{ __("inspection.blank_inspections") }}
+                        </h4>
+                        <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ $blank_inspections->count() }}</b> {{ __('inspection.inspection_items') }}</div>
+                    </div>
+                </div>
+                <div class="{{ $setting->table_div_class }}">
+                    <table class="{{ $setting->table_class }}">
+                        <thead class="{{ $setting->table_thead_class }}">
+                            <tr>
+                                <th>{{ __("inspection.inspections") }}</th>
+                                <th>{{ __("inspection.assigned_date") }}</th>
+                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
+                            </tr>
+                        </thead>
+                        <tbody class="{{ $setting->table_tbody_class }}">
+                            @forelse ($blank_inspections as $user_inspection)
+                            <tr style="vertical-align: middle">
+                                <td>{{ $user_inspection->inspection->inspection_name }}</td>
+                                <td>{{ $user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-' }}</td>
+                                <td class="sticky-search-button">
+                                    <a href="{{ route('inspections.show-all-details', [$locale, 'inspection' => $user_inspection->inspection]) }}" class="text-primary view" title="{{ __('inspection.inspection_all_details') }}">
+                                        <i class="ti ti-list-check fs-5 text-info" title="{{ __('inspection.inspection_all_details') }}"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="3" class="text-center">{{ __('inspection.no_blank_inspections') }}</td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tableau des inspections à compléter -->
+        <div class="card" id="user-inspections-to-complete">
+            <div class="card-body">
+                <div class="d-md-flex align-items-center justify-content-between">
+                    <div class="mb-4 mb-md-0">
+                        <h4 class="card-title">
+                            <iconify-icon icon="material-symbols-light:inspection-outline"></iconify-icon>
+                            {{ __("inspection.inspections_to_complete") }}
+                        </h4>
+                        <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ $inspections_to_complete->count() }}</b> {{ __('inspection.inspection_items') }}</div>
+                    </div>
+                </div>
+                <div class="{{ $setting->table_div_class }}">
+                    <table class="{{ $setting->table_class }}">
+                        <thead class="{{ $setting->table_thead_class }}">
+                            <tr>
+                                <th>{{ __("inspection.inspections") }}</th>
+                                <th>{{ __("inspection.assigned_date") }}</th>
+                                <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
+                            </tr>
+                        </thead>
+                        <tbody class="{{ $setting->table_tbody_class }}">
+                            @forelse ($inspections_to_complete as $user_inspection)
+                            <tr style="vertical-align: middle">
+                                <td>{{ $user_inspection->inspection->inspection_name }}</td>
+                                <td>{{ $user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-' }}</td>
+                                <td class="sticky-search-button">
+                                    @if($user_inspection->status == 'Completed')
+                                        <a href="{{ route('user-inspections.view-completed', [$locale, 'userInspection' => $user_inspection->id]) }}" class="text-primary view" title="{{ __('inspection.view_completed_inspection') }}">
+                                            <i class="ti ti-eye fs-5"></i>
+                                        </a>
+                                    @else
+                                        <a href="{{ route('inspections.show-all-details', [$locale, 'inspection' => $user_inspection->inspection]) }}" class="text-primary view" title="{{ __('inspection.inspection_all_details') }}">
+                                            <i class="ti ti-list-check fs-5 text-info" title="{{ __('inspection.inspection_all_details') }}"></i>
+                                        </a>
+                                        <a href="{{ route('inspections.show', [$locale, 'inspection' => $user_inspection->inspection]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
+                                            <i class="ti ti-eye fs-5"></i>
+                                        </a>
+                                    @endif
+                                </td>
+                            </tr>
+                            @empty
+                            <tr>
+                                <td colspan="3" class="text-center">{{ __('inspection.no_inspections_to_complete') }}</td>
+                            </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+@endsection
+

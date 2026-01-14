@@ -60,13 +60,27 @@ class TrainController extends Controller
                                     ->where('user_forms.completed', 1)
                                     ->where('user_forms.is_archived', 0)
                                     ->get();
+                // Formulaires de superviseur assignés à l'utilisateur (affichés dans "Formulaire original")
+                // Inclut :
+                // 1. Les formulaires assignés qui n'ont jamais été sauvegardés (answers NULL ou vide)
+                // 2. Les formulaires assignés qui ont été soumis (is_submitted = 1)
+                // EXCLUT les formulaires sauvegardés mais non soumis (brouillons) - ceux-ci vont dans le 2ème tableau
+                // IMPORTANT: On utilise innerJoin pour s'assurer qu'on ne récupère que les formulaires qui existent dans user_forms
                 $supervisor_user_forms = UserForm::select('user_forms.*')
-                                    ->leftJoin('forms', 'forms.id', '=', 'user_forms.form_id')
+                                    ->join('forms', 'forms.id', '=', 'user_forms.form_id')
                                     ->where('user_forms.user_id', $this->user->id)
                                     ->where('user_forms.category_id', $category_id)
                                     ->where('user_forms.active', 1)
                                     ->where('forms.is_supervisor', 1)
-                                    ->where('user_forms.is_submitted', 1)
+                                    ->where(function($query) {
+                                        // Formulaires jamais sauvegardés (answers NULL ou vide)
+                                        $query->where(function($q) {
+                                            $q->whereNull('user_forms.answers')
+                                              ->orWhere('user_forms.answers', '');
+                                        })
+                                        // OU formulaires soumis (même s'ils ont des answers)
+                                        ->orWhere('user_forms.is_submitted', 1);
+                                    })
                                     ->get();
                 $supervisor_forms = [];
                 $users_supervisor_user_forms = [];
@@ -74,18 +88,44 @@ class TrainController extends Controller
                 if (in_array($this->user->role_user->role->id, [1, 2]))
                 {
                     $is_supervisor = true;
-                    $supervisor_forms = Form::where('company_id', $this->company->id)
+                    // Récupérer les IDs des formulaires déjà assignés à l'utilisateur
+                    $assigned_form_ids = UserForm::where('user_id', $this->user->id)
+                                                ->where('category_id', $category_id)
+                                                ->where('active', 1)
+                                                ->pluck('form_id')
+                                                ->toArray();
+                    // Formulaires de superviseur disponibles mais NON assignés à l'utilisateur
+                    // (pour permettre aux superviseurs de créer de nouveaux formulaires)
+                    $supervisor_forms_query = Form::where('company_id', $this->company->id)
                                             ->where('category_id', $category_id)
-                                            ->where('is_supervisor', 1)
-                                            ->get();
-                    $users_supervisor_user_forms = UserForm::select('user_forms.*')
-                                                ->leftJoin('forms', 'forms.id', '=', 'user_forms.form_id')
+                                            ->where('is_supervisor', 1);
+                    // Exclure les formulaires déjà assignés
+                    if (count($assigned_form_ids) > 0) {
+                        $supervisor_forms_query->whereNotIn('id', $assigned_form_ids);
+                    }
+                    $supervisor_forms = $supervisor_forms_query->get();
+                    // Formulaires de superviseur sauvegardés mais NON SOUMIS (affichés dans "Formulaire de l'utilisateur pas encore soumis")
+                    // Inclut les formulaires assignés qui ont été sauvegardés (answers non vide) mais non soumis
+                    // ET les formulaires créés directement par le superviseur via fill
+                    // IMPORTANT: On utilise innerJoin pour s'assurer qu'on ne récupère que les formulaires qui existent dans user_forms
+                    $supervisor_user_forms_ids = $supervisor_user_forms->pluck('id')->toArray();
+                    $users_supervisor_user_forms_query = UserForm::select('user_forms.*')
+                                                ->join('forms', 'forms.id', '=', 'user_forms.form_id')
                                                 ->where('user_forms.user_id', $this->user->id)
                                                 ->where('user_forms.category_id', $category_id)
                                                 ->where('user_forms.active', 1)
                                                 ->where('forms.is_supervisor', 1)
-                                                ->where('user_forms.is_submitted', 0)
-                                                ->get();
+                                                ->where(function($query) {
+                                                    $query->where('user_forms.is_submitted', 0)
+                                                          ->orWhereNull('user_forms.is_submitted');
+                                                })
+                                                ->whereNotNull('user_forms.answers')
+                                                ->where('user_forms.answers', '!=', '');
+                    // Exclure les formulaires qui sont déjà dans supervisor_user_forms
+                    if (count($supervisor_user_forms_ids) > 0) {
+                        $users_supervisor_user_forms_query->whereNotIn('user_forms.id', $supervisor_user_forms_ids);
+                    }
+                    $users_supervisor_user_forms = $users_supervisor_user_forms_query->get();
                 }
                 $data['is_supervisor'] = $is_supervisor;
                 $data['user_forms'] = $user_forms;

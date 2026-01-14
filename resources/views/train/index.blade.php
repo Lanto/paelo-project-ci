@@ -440,21 +440,6 @@
                                             </tr>
                                         </thead>
                                         <tbody class="{{ $setting->table_tbody_class }}">
-                                            @if ($is_supervisor)
-                                            @foreach ($supervisor_forms as $form)
-                                            <tr>
-                                                <td class="text-center">
-
-                                                </td>
-                                                <td>{{ $form->name }}</td>
-                                                <td class="table-actions">
-                                                    <a href="{{ route('user-form.fill', [$locale, $form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
-                                                        <i class="ti ti-player-play fs-6 text-primary"></i>
-                                                    </a>
-                                                </td>
-                                            </tr>
-                                            @endforeach
-                                            @endif
                                             @foreach ($supervisor_user_forms as $user_form)
                                             <tr>
                                                 <td class="text-center" width="25%">
@@ -479,7 +464,7 @@
                                                 </td>
                                             </tr>
                                             @endforeach
-                                            @if (!count($supervisor_forms) && !count($supervisor_user_forms))
+                                            @if (!count($supervisor_user_forms))
                                             <tr>
                                                 <td colspan="3">
                                                     {{ __('app.no_results_found') }}
@@ -505,6 +490,22 @@
                                         </thead>
                                         <tbody class="{{ $setting->table_tbody_class }}">
                                             @foreach ($users_supervisor_user_forms as $user_form)
+                                            @php
+                                                // Récupérer l'utilisateur sélectionné dans le formulaire (assigned_to_user)
+                                                $selected_user = null;
+                                                if ($user_form->answers) {
+                                                    $answers = unserialize($user_form->answers);
+                                                    $assigned_to_user_field = $user_form->form->assigned_to_user->first();
+                                                    if ($assigned_to_user_field && isset($answers[$assigned_to_user_field->field])) {
+                                                        $selected_user_id = $answers[$assigned_to_user_field->field];
+                                                        if ($selected_user_id) {
+                                                            $selected_user = \App\Models\User::find($selected_user_id);
+                                                        }
+                                                    }
+                                                }
+                                                // Si aucun utilisateur n'est sélectionné, afficher l'utilisateur assigné
+                                                $display_user = $selected_user ?? $user_form->user;
+                                            @endphp
                                             <tr>
                                                 <td class="text-center">
                                                     @if ($user_form->completed)
@@ -515,7 +516,7 @@
                                                     @endif
                                                 </td>
                                                 <td>{{ $user_form->form->name }}</td>
-                                                <td>{{ $user_form->user->fname }} {{ $user_form->user->lname }}</td>
+                                                <td>{{ $display_user->fname }} {{ $display_user->lname }}</td>
                                                 <td class="table-actions">
                                                     <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                                         <i class="ti ti-player-play fs-6 text-primary"></i>

@@ -29,7 +29,6 @@
                                             <i class="ti ti-check-circle fs-4 text-success me-2"></i>
                                             <div class="flex-grow-1">
                                                 <div class="small text-success">{{ __('users.completed_trainings') }}</div>
-                                                <div class="h4 mb-0 text-success">{{ 0 }}</div>
                                             </div>
                                         </div>
                                     </div>
@@ -38,7 +37,6 @@
                                             <i class="ti ti-alert-circle fs-4 text-danger me-2"></i>
                                             <div class="flex-grow-1">
                                                 <div class="small text-danger">{{ __('users.not_completed_trainings') }}</div>
-                                                <div class="h4 mb-0 text-danger">{{ 0 }}</div>
                                             </div>
                                         </div>
                                     </div>
@@ -47,7 +45,6 @@
                                             <i class="ti ti-clock-exclamation fs-4 text-warning me-2"></i>
                                             <div class="flex-grow-1">
                                                 <div class="small text-warning">{{ __('users.expired_trainings') }}</div>
-                                                <div class="h4 mb-0 text-warning">{{ 0 }}</div>
                                             </div>
                                         </div>
                                     </div>

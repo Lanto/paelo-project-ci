@@ -180,7 +180,7 @@ class InspectionNonConformityController extends Controller
         ]);
         
         // Si le problème est résolu (checkbox "Resolved" cochée), mettre à jour is_conform à 1 (conforme)
-        // Sinon, laisser is_conform à 0 (non-conforme) - ne pas changer si déjà non-conforme
+        // Sinon, mettre is_conform à 0 (non-conforme) car on vient de créer/modifier une non-conformité
         if ($nonConformity->resolved) {
             $detail->is_conform = 1;
             $detail->save();
@@ -189,8 +189,16 @@ class InspectionNonConformityController extends Controller
                 'is_conform' => $detail->is_conform,
                 'resolved' => $nonConformity->resolved
             ]);
+        } else {
+            // Si on sauvegarde une non-conformité (non résolue), le détail doit être marqué comme non conforme
+            $detail->is_conform = 0;
+            $detail->save();
+            \Log::info('Detail marked as non-conform because non-conformity saved', [
+                'detail_id' => $detail->id,
+                'is_conform' => $detail->is_conform,
+                'resolved' => $nonConformity->resolved
+            ]);
         }
-        // Note: Si resolved = false, on ne change pas is_conform car il est déjà non-conforme
         
         return response()->json([
             'success' => true,

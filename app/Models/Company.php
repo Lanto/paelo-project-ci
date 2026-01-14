@@ -38,7 +38,8 @@ class Company extends Model
         'approbation_process',
         'login_code',
         'is_parent_company',
-        'meeting_tile_visible'
+        'meeting_tile_visible',
+        'inspection_tile_visible'
     ];
 
      /**

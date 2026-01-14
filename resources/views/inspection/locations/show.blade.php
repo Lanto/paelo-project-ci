@@ -16,8 +16,8 @@
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <p><strong>{{ __('inspection.table.inspection_name') }}:</strong> {{ $inspection->inspection_name }}</p>
-                                        <p><strong>{{ __('inspection.table.level_name') }}:</strong> {{ $inspectionLevel->level_name }}</p>
+                                        <p><strong>{{ __('inspection.inspections') }}:</strong> {{ $inspection->inspection_name }}</p>
+                                        <p><strong>{{ __('inspection.level') }}:</strong> {{ $inspectionLevel->level_name }}</p>
                                         <p><strong>{{ __('inspection.table.location_name') }}:</strong> {{ $inspectionLocation->location_name }}</p>
                                     </div>
                                 </div>
@@ -41,7 +41,7 @@
                                 <a href="{{ route('inspection-levels.show', [app()->getLocale(), $inspection, $inspectionLevel]) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
                                 <a href="{{ route('inspection-components.create', [$locale, $inspection, $inspectionLevel, $inspectionLocation]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                     <i class="ti ti-plus fs-4"></i>
-                                    {{ __("app.button.add") }}
+                                    {{ __("inspection.add_component") }}
                                 </a>
                             </div>
                         </div>
@@ -49,7 +49,8 @@
                             <table class="{{ $setting->table_class }}">
                                 <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
-                                    <th>{{ __("inspection.table.level_name") }}</th>
+                                    <th>{{ __("inspection.inspections") }}</th>
+                                    <th>{{ __("inspection.level") }}</th>
                                     <th>{{ __("inspection.table.location_name") }}</th>
                                     <th>{{ __("inspection.table.component_name") }}</th>
                                     <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
@@ -58,6 +59,7 @@
                                 <tbody class="{{ $setting->table_tbody_class }}">
                                 @forelse ($inspectionComponents as $inspectionComponent)
                                     <tr style="vertical-align: middle">
+                                        <td>{{ $inspection->inspection_name }}</td>
                                         <td>{{ $inspectionLevel->level_name }}</td>
                                         <td>{{ $inspectionLocation->location_name }}</td>
                                         <td>{{ $inspectionComponent->component_name }}</td>
@@ -79,7 +81,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="text-center">{{ __('inspection.no_components') }}</td>
+                                        <td colspan="5" class="text-center">{{ __('inspection.no_components') }}</td>
                                     </tr>
                                 @endforelse
                                 </tbody>

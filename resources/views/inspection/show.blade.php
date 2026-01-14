@@ -16,7 +16,7 @@
                             <div class="card-body">
                                 <div class="row">
                                     <div class="col-md-12">
-                                        <p><strong>{{ __('inspection.table.level_name') }}:</strong> {{ $inspectionLevel->level_name }}</p>
+                                        <p><strong>{{ __('inspection.level') }}:</strong> {{ $inspectionLevel->level_name }}</p>
                                     </div>
                                 </div>
                             </div>
@@ -50,7 +50,7 @@
                                 <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
                                     <th>{{ __("inspection.table.location_name") }}</th>
-                                    <th>{{ __("inspection.table.level_name") }}</th>
+                                    <th>{{ __("inspection.level") }}</th>
                                     <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                                 </tr>
                                 </thead>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Inspection\InspectionLocationController;
 use App\Http\Controllers\Inspection\InspectionComponentController;
 use App\Http\Controllers\Inspection\InspectionDetailController;
 use App\Http\Controllers\Inspection\InspectionNonConformityController;
+use App\Http\Controllers\Inspection\InspectionAssignController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth', 'access')->group(function () {
@@ -16,6 +17,7 @@ Route::middleware('auth', 'access')->group(function () {
             Route::get('/create', [InspectionController::class, 'create'])->name('inspections.create');
             Route::get('/show/{inspection}', [InspectionController::class, 'show'])->name('inspections.show');
             Route::get('/show-all-details/{inspection}', [InspectionController::class, 'showAllDetails'])->name('inspections.show-all-details');
+            Route::post('/complete/{inspection}', [InspectionController::class, 'completeInspection'])->name('inspections.complete');
             Route::get('/edit/{inspection}', [InspectionController::class, 'edit'])->name('inspections.edit');
             Route::put('/update/{inspection}', [InspectionController::class, 'update'])->name('inspections.update');
             Route::post('/store', [InspectionController::class, 'store'])->name('inspections.store');
@@ -73,6 +75,18 @@ Route::middleware('auth', 'access')->group(function () {
                 });
             });
         });
+
+        // Routes pour l'assignation des inspections aux utilisateurs
+        Route::prefix('inspection-assign-users')->group(function () {
+            Route::get('/', [InspectionAssignController::class, 'users'])->name('inspection-assign-users.list');
+            Route::get('/view', [InspectionAssignController::class, 'view'])->name('inspection-assign-users.view');
+            Route::post('/store', [InspectionAssignController::class, 'store'])->name('inspection-assign-users.store');
+            Route::delete('/destroy/{id}', [InspectionAssignController::class, 'destroy'])->name('inspection-assign-users.destroy');
+        });
+
+        // Route pour afficher les inspections assignées à l'utilisateur connecté
+        Route::get('/user-inspections', [InspectionController::class, 'userInspections'])->name('user-inspections.index');
+        Route::get('/user-inspections/view-completed/{userInspection}', [InspectionController::class, 'viewCompletedInspection'])->name('user-inspections.view-completed');
     });
 });
 

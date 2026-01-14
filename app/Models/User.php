@@ -404,6 +404,28 @@ class User extends Authenticatable
         return $this->hasMany(UserTraining::class, 'user_id', 'id')->orderBy('category_id');
     }
 
+    /**
+     * Get the user_inspections
+     * 
+     * @return UserInspection Object
+     */
+    public function user_inspections()
+    {
+        return $this->hasMany(UserInspection::class, 'user_id', 'id');
+    }
+
+    /**
+     * Get the inspections assigned to this user
+     * 
+     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany
+     */
+    public function inspections()
+    {
+        return $this->belongsToMany(Inspection::class, 'user_inspections', 'user_id', 'inspection_id')
+                    ->withPivot('assigned_date', 'status', 'company_id')
+                    ->withTimestamps();
+    }
+
     public function generate_matricule_id($company_id = NULL)
     {
         if (!$company_id) {
@@ -449,12 +471,15 @@ class User extends Authenticatable
 
         $user = User::findOrFail($id);
 
+        // Utiliser le matricule (uid) au lieu de l'ID utilisateur
+        $matricule = $user->uid ? $user->uid : $user->id;
+
         if ($user->nas && $user->nas != '') {
-            $code = $user->id . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' .
+            $code = $matricule . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' .
                 str_replace($accents, $nonAccents, $user->fname) . ' (' .
                 str_pad($user->nas, 3, "0", STR_PAD_LEFT) . ')';
         } else {
-            $code = $user->id . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' .
+            $code = $matricule . '_' . str_replace($accents, $nonAccents, $user->lname) . ', ' .
                 str_replace($accents, $nonAccents, $user->fname);
         }
 

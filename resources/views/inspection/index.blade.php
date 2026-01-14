@@ -18,7 +18,7 @@
                         <div class="d-flex align-items-center justify-content-between gap-6 mb-2">
                             <a href="{{ route('inspection-levels.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <i class="ti ti-plus fs-4"></i>
-                                {{ __("app.button.add") }}
+                                {{ __("inspection.add_level") }}
                             </a>
                         </div>
                     </div>
@@ -26,7 +26,7 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th>{{ __("inspection.table.level_name") }}</th>                                
+                                <th>{{ __("inspection.level") }}</th>                                
                                 <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                             </thead>

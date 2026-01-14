@@ -489,6 +489,14 @@ class UserFormController extends Controller
                 }
                 $data_user_form['answers'] = serialize($answers);
                 
+                // Vérifier si le formulaire était vierge avant la sauvegarde (pour les formulaires de superviseur)
+                $was_empty = false;
+                if ($user_form && $form->is_supervisor == 1)
+                {
+                    $existing_answers = $user_form->answers;
+                    $was_empty = (empty($existing_answers) || is_null($existing_answers));
+                }
+                
                 if ($user_form)
                 {
                     $user_form->update($data_user_form);
@@ -496,6 +504,35 @@ class UserFormController extends Controller
                 else
                 {
                     $user_form = UserForm::create($data_user_form);
+                }
+                
+                // Pour les formulaires de superviseur assignés, créer une copie vierge après la première sauvegarde
+                if ($form->is_supervisor == 1 && $was_empty && !$is_submitted)
+                {
+                    // Vérifier si une copie vierge n'existe pas déjà
+                    $existing_original = UserForm::where('user_id', $user_id)
+                        ->where('form_id', $form_id)
+                        ->where('category_id', $form->category_id)
+                        ->where('active', 1)
+                        ->where(function($query) {
+                            $query->whereNull('answers')
+                                  ->orWhere('answers', '');
+                        })
+                        ->where('id', '!=', $user_form->id)
+                        ->first();
+                    
+                    // Si aucune copie vierge n'existe, en créer une
+                    if (!$existing_original)
+                    {
+                        UserForm::create([
+                            'user_id' => $user_id,
+                            'form_id' => $form_id,
+                            'category_id' => $form->category_id,
+                            'active' => 1,
+                            'completed' => 0,
+                            'is_submitted' => 0
+                        ]);
+                    }
                 }
                 
                 // Pour les formulaires de rencontre, créer une copie vierge après complétion
@@ -573,11 +610,10 @@ class UserFormController extends Controller
             $this->check_company($user_form);
 
             $user_id = $user_form->user_id;
-            $category_id = $user_form->category_id;
 
             $user_form->delete();
             
-            return redirect()->route('train-user.index', [$locale, $category_id])->with('success', __('message.successfully_deleted'));
+            return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_deleted'));
         } 
         else 
         {

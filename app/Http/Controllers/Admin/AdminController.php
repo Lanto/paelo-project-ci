@@ -12,6 +12,7 @@ use App\Models\UserForm;
 use App\Models\UserReport;
 use App\Models\UserTraining;
 use Carbon\Carbon;
+use App\Models\UserInspection;
 use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -55,7 +56,7 @@ class AdminController extends Controller
                                         ->get();
         }
         */
-        
+
         $training_stats_graph = AdminController::training_stats_graph($user_trainings_graph);
 
         $online_training_and_evaluation = 0;
@@ -241,6 +242,59 @@ class AdminController extends Controller
         $categories_stats_brute = $categories_stats;
         $categories_stats = $categories_stats_new;
 
+        // Statistiques des inspections assignées à l'utilisateur
+        $user_inspections = UserInspection::where('user_id', $this->user->id)
+            ->where('company_id', $this->company->id)
+            ->with('inspection')
+            ->get();
+
+        $inspections_stats = [
+            'all' => $user_inspections->count(),
+            'completed' => $user_inspections->where('status', 'Completed')->count(),
+            'in_progress' => $user_inspections->where('status', 'In Progress')->count(),
+            'not_started' => $user_inspections->where('status', 'Assigned')->count(),
+        ];
+
+        $inspections_stats_display = [];
+        $all = $inspections_stats['all'];
+        $not_started = $inspections_stats['not_started'];
+        $in_progress = $inspections_stats['in_progress'];
+        $completed = $inspections_stats['completed'];
+
+        if ($all == 0) {
+            $inspections_stats_display = [
+                'legend' => 'primary',
+                'icon' => 'circle-check',
+                'value' => $all
+            ];
+        } else if ($all == $not_started) {
+            $inspections_stats_display = [
+                'legend' => 'danger',
+                'icon' => 'circle-minus',
+                'value' => $not_started
+            ];
+        } else if ($all == $completed) {
+            $inspections_stats_display = [
+                'legend' => 'success',
+                'icon' => 'circle-check',
+                'value' => $completed
+            ];
+        } else if ($in_progress != 0) {
+            $inspections_stats_display = [
+                'legend' => 'warning',
+                'icon' => 'alert-circle',
+                'value' => $in_progress
+            ];
+        } else {
+            $inspections_stats_display = [
+                'legend' => 'primary',
+                'icon' => 'circle-check',
+                'value' => 0
+            ];
+        }
+
+        $inspections_pending = $inspections_stats['in_progress'] + $inspections_stats['not_started'];
+
         $nothing_assigned_category = 0;
         $nothing_assigned_training = 0;
         $not_started_category = 0;
@@ -298,7 +352,11 @@ class AdminController extends Controller
             'mdp2',
             'qrCode',
             'company',
-            'training_stats_graph'
+            'training_stats_graph',
+            'user_inspections',
+            'inspections_stats',
+            'inspections_stats_display',
+            'inspections_pending'
         );
         return view('admin.dashboard', $data);
     }
@@ -327,13 +385,13 @@ class AdminController extends Controller
         // Tableaux pour accumuler les stats, indexés par "Y-m" (ex: "2025-05")
         $aggregated = [];
 
-        foreach ($user_trainings_graph as $user_training) 
+        foreach ($user_trainings_graph as $user_training)
         {
             $assigned_date = new DateTime($user_training->assigned_date);
             $year_month = $assigned_date->format('Y-m'); // Clé de tri fiable : ex "2025-05"
 
             // Initialisation
-            if (!isset($aggregated[$year_month])) 
+            if (!isset($aggregated[$year_month]))
             {
                 $aggregated[$year_month] = [
                     'assigned' => 0,
@@ -351,14 +409,14 @@ class AdminController extends Controller
             $completed = $completed_info['completed'];
             $duration = $completed_info['duration'];
 
-            if ($completed) 
+            if ($completed)
             {
                 $aggregated[$year_month]['completed']++;
-            } 
-            elseif ($duration) 
+            }
+            elseif ($duration)
             {
                 $aggregated[$year_month]['in_progress']++;
-            } 
+            }
             else 
             {
                 $aggregated[$year_month]['not_started']++;
@@ -380,7 +438,7 @@ class AdminController extends Controller
             'duration' => [],
         ];
 
-        foreach ($aggregated as $year_month => $data) 
+        foreach ($aggregated as $year_month => $data)
         {
             // Recréer une date pour obtenir le mois en anglais (clé de traduction)
             [$year, $month_num] = explode('-', $year_month);
