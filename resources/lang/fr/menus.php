@@ -152,4 +152,5 @@ return [
 	"scheduled_notifications" => "Programmer une notification",
 	"training_copy" => "Copier Formation",
 
+	"inspections" => "Inspections",
 ];

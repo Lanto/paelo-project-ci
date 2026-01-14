@@ -11,24 +11,24 @@ class InspectionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index($locale)
     {
         $inspections = Inspection::latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
-        return view('inspection.inspections.index', compact('inspections'));
+        return view('inspection.inspections.index', compact('inspections', 'locale'));
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create($locale)
     {
-        return view('inspection.inspections.create');
+        return view('inspection.inspections.create', compact('locale'));
     }
 
     /**
      * Store a newly created resource in storage.
      */
-    public function store(Request $request)
+    public function store(Request $request, $locale)
     {
         $validatedData = $request->validate([
             'inspection_name' => 'required|string|max:255',
@@ -40,7 +40,7 @@ class InspectionController extends Controller
             $inspection->save();
         }
 
-        return redirect()->route('inspections.index', app()->getLocale())->with('success', __('inspection.inspection_create_success'));
+        return redirect()->route('inspections.index', $locale)->with('success', __('inspection.inspection_create_success'));
     }
 
     /**
