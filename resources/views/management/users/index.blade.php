@@ -20,14 +20,11 @@
                             <iconify-icon icon="majesticons:users-line"></iconify-icon>
                             {{ __('menus.user_profiles') }}
                         </h4>
-                        
-                    @php
+                  @php
                         $active = app(\App\Http\Controllers\User\UserController::class)->countActiveUsers();
                         $max = app(\App\Http\Controllers\User\UserController::class)->getMaxUsersLimit();
-                        $all = app(\App\Http\Controllers\User\UserController::class)->countAllUsers();
                     @endphp
-
-                    <p class="text-muted">{{ $active }} {{ __('users.active_users') }} {{ __('users.out_of') }} {{ $all }} </p>
+                    <p class="text-muted">{{ $active }} {{ __('users.active_users') }} {{ __('users.out_of') }} {{ $max }}</p>
                                         </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         @if(auth()->user()->role_user->role_id != 2)
