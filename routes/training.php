@@ -287,8 +287,11 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.attestation-module');
         Route::post('/save-signature', [UserTrainingController::class, 'save_signature'])
             ->name('user-training.save-signature');
-        Route::get('/upload', [UserTrainingController::class, 'upload'])
+      
+        Route::get('/upload/{id}', [UserTrainingController::class, 'upload'])
             ->name('user-training.upload');
+        Route::post('/store-upload', [UserTrainingController::class, 'store_upload'])
+            ->name('user-training.upload.store');
     });
 
     Route::prefix('user-form')->group(function ()

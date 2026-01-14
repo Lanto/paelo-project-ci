@@ -257,6 +257,9 @@
     table td {
         vertical-align: top;
     }
+    table thead.table-dark th {
+        color: white !important;
+    }
 </style>
 @endpush
 @endsection
