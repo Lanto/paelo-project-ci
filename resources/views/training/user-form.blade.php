@@ -136,7 +136,7 @@
                 {{ __("app.back") }}
             </a>
             @elseif (isset($user_form) && $user_form)
-            <a href="{{ route('train-user.index', [$locale, $user_form->category_id]) }}" class="btn btn-secondary btn-sm">
+            <a href="{{ route('assign-users.view', [$locale, $user_form->user_id]) }}" class="btn btn-secondary btn-sm">
                 <i class="ti ti-arrow-back-up"></i>
                 {{ __("app.back") }}
             </a>

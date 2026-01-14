@@ -573,11 +573,10 @@ class UserFormController extends Controller
             $this->check_company($user_form);
 
             $user_id = $user_form->user_id;
-            $category_id = $user_form->category_id;
 
             $user_form->delete();
             
-            return redirect()->route('train-user.index', [$locale, $category_id])->with('success', __('message.successfully_deleted'));
+            return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_deleted'));
         } 
         else 
         {
