@@ -248,8 +248,7 @@ class ApsmTrainingEmail extends Mailable
         
         switch ($companyName) {
             case 'nemaska lithium':
-                $ccAddresses[] = new Address('nathalie.st-louis@nemaskalithium.com', 'Nathalie St-Louis');
-                $ccAddresses[] = new Address('alexandra.laplante@nemaskalithium.com', 'Alexandra Laplante');
+                $ccAddresses[] = new Address('formation@nemaskalithium.com', 'Nemaska Lithium');
                 \Log::info('Responsables Nemaska Lithium ajoutés en CC');
                 break;
                 
