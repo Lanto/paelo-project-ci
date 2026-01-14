@@ -896,7 +896,7 @@ class TMController extends Controller
     {
         $data = [];
 
-        $data['users'] = User::where('company_id', $this->company->id)->where('is_deleted', 0)->whereIn('status', [1, 2, 3])->select('id', 'lname', 'fname', 'ref', 'uid')->get();
+        $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 3, -10])->where('is_deleted', 0)->select('id', 'lname', 'fname', 'ref', 'uid')->get();
         $data['employers'] = Employer::where('company_id', $this->company->id)->get();
         $data['roles'] = Role::where('status', 1)->get();
         $data['departments'] = Department::where('company_id', $this->company->id)->get();

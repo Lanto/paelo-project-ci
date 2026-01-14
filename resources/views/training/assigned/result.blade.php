@@ -262,8 +262,8 @@
                                     <th>
                                         <select class="form-select" id="job_status" name="job_status" aria-label="{{ __('users.job_status') }}">
                                             <option value="">&nbsp;</option>
-                                            @foreach ($jobs_status as $key => $val)
-                                            <option value="{{ $key }}">{{ $val }}</option>
+                                            @foreach ($jobs_status as $job_status)
+                                            <option value="{{ $job_status->id }}">{{ __('app.'.$job_status->name) }}</option>
                                             @endforeach
                                         </select>
                                     </th>
@@ -357,6 +357,7 @@
                                 $name = $assigned_training->training->name;
                                 $message_question = __('message.confirmation_delete_item');
                                 $message_warning = '';
+                                $job_status = isset($jobs_status[$assigned_training->user->job_status]) ? $jobs_status[$assigned_training->user->job_status] : false
                                 @endphp
                                 <tr>
                                     <td class="table-reference" style="display: none;">{{ $assigned_training->id }}</td>
@@ -455,7 +456,7 @@
                                     <td>{{ $assigned_training->user->dateofbirth }}</td>
                                     @endif
                                     <td>{{ $assigned_training->user->employee_category->name ?? '' }}</td>
-                                    <td>{{ $jobs_status[$assigned_training->user->job_status] ?? '' }}</td>
+                                    <td>{{ isset($job_status->name) ? __('app.' . $job_status->name) : '' }}</td>
                                     <td class="text-center">{!! $assigned_training->user->minority ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>
                                     <td>{{ $sexes[$assigned_training->user->sex] ?? '' }}</td>
                                     <td class="text-center">{!! $assigned_training->user->status ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>

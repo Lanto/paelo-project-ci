@@ -93,7 +93,7 @@ class TrainingReportController extends Controller
         $this->data['users'] = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid')
                                 ->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id')
                                 ->where('users.company_id', $this->company->id)
-                                ->where('users.status', 1)
+                                ->whereIn('users.status', [1, 3, -10])->where('users.is_deleted', 0)
                                 ->whereIn('users_roles.role_id', [1])
                                 ->get();
         

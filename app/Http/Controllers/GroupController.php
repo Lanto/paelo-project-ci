@@ -139,7 +139,7 @@ class GroupController extends Controller
 
         // Build query for available users with filters
         $availableUsersQuery = \App\Models\User::where('company_id', Auth::user()->company_id)
-            ->whereIn('status', [1, 3])
+            ->whereIn('status', [1, 3, -10])->where('is_deleted', 0)
             ->whereNotIn('id', $group->users->pluck('id'));
 
         // Apply filters

@@ -245,8 +245,13 @@ $randomBackground = session('background_image');
 
                             <br><br><br><br>
                              @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5,4]))
-                            <h3 class="text-bg-success">
-                            {{ __('users.active_users_count') }} <i> {{ app(\App\Http\Controllers\User\UserController::class)->countActiveUsers() }} </i>
+                            <h3 class="text-bg-success">&nbsp;
+                                              @php
+                        $active = app(\App\Http\Controllers\User\UserController::class)->countActiveUsers();
+                        $max = app(\App\Http\Controllers\User\UserController::class)->getMaxUsersLimit();
+                    @endphp
+
+                   {{ $active }} {{ __('users.active_users') }} {{ __('users.out_of') }} {{ $max }}
                             </h3>
                             @endif
                             <div class="hstack justify-content-between py-1">

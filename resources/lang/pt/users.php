@@ -448,4 +448,7 @@ return [
     "overall" => "Geral",
     "not_validated" => "Não validado",
     "validated" => "Validado",
+    'active_users' => 'usuários ativos',
+    'out_of' => 'de',
+    'total_allowed' => 'permitidos',
 ];

@@ -1007,7 +1007,7 @@ class TrainingController extends Controller
 
         $users = User::where('company_id', $this->company->id)
             ->where('username', '!=', 'admin')
-            ->where('status', '>', 0)
+            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
             ->whereNotIn('id', $liveMembers);
 
         if ($search) {

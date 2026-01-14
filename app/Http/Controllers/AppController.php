@@ -171,6 +171,13 @@ class AppController extends Controller
                 $completed = true;
             }
         }
+
+        if ($score < 80)
+        {
+            $date = false;
+            $completed = false;
+        }
+        
         return ['completed' => $completed, 'date' => $date, 'duration' => $duration, 'score' => $score, 'progress' => $progress];
     }
 

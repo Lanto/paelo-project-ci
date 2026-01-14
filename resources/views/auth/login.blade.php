@@ -128,7 +128,7 @@
                     <i data-feather="key"></i>
                 </div>
                 <x-input-label for="input_code" :value="__('auth.login_code')" />
-                <x-text-input id="input_code" class="block mt-1 w-full form-control" type="text" name="input_code" :value="old('input_code')" required autofocus autocomplete="off" />
+                <x-text-input id="input_code" class="block mt-1 w-full form-control" type="text" name="input_code" :value="old('input_code')" required autofocus autocomplete="organization" />
                 <x-input-error :messages="$errors->get('code')" class="mt-2 form-control" />
 
             </div>
