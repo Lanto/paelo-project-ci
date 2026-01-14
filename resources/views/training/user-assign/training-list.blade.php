@@ -139,7 +139,7 @@
                                     @endif
                                 @endif
                             @endif
-                            @if ($is_assign && $category_id == 1)
+                            @if ($is_assign && in_array($category_id, array(1, 3)))
                                 <a href="{{ route('user-training.upload', [$locale, $user_training->id]) }}" class="text-info" data-bs-toggle="tooltip" title="{{ __('app.upload_documents') }}">
                                     <i class="ti ti-upload fs-5"></i>
                                 </a>
