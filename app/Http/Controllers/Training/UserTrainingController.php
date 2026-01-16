@@ -313,7 +313,7 @@ class UserTrainingController extends Controller
             $this->not_found();
         }
         if($trainings[0]->category_id == 3){
-            return redirect()->route('user-training.trainee', [$locale, $user_training_ids[0]])->with('success', __('message.successfully_registered'));
+            return redirect()->route('user-training.view', [$locale, $user_training_ids[0]])->with('success', __('message.successfully_registered'));
         }
         return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_registered'));
     }
