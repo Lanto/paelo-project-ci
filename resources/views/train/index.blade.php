@@ -101,9 +101,11 @@
                         <div class="mb-3 card-subtitle">{{ __("menus.$category->code") }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
+                        @if($category_id != 7)
                         <a href="#" class="btn bg-primary-subtle text-primary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-category-tutorial-video" id="watch-training-tutorial">
                             {{ __("app.watch_the_training_tutorial") }}
                         </a>
+                        @endif
                         <a href="{{ route('admin.dashboard', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __("app.back") }}
                         </a>
@@ -599,6 +601,7 @@
 </div>
 
 <!-- Modal dialog video -->
+@if($category_id != 7)
 <div id="modal-dialog-category-tutorial-video" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-category-tutorial-video-label" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content">
@@ -641,6 +644,7 @@
         </div>
     </div>
 </div>
+@endif
 
 <!-- Javascript -->
 <script type="text/javascript">
@@ -693,22 +697,24 @@
     });
 </script>
 
-@if (!session()->get("do_not_show_again", 0))
-<script type="text/javascript">
-    $(function() {
-        $("#modal-dialog-category-tutorial-video").modal("show");
-        var video = $("#category-tutorial-video").get(0);
-        video.play();
-    });
-</script>
-@else
-<script type="text/javascript">
-    $(function() {
-        var video = $("#category-tutorial-video").get(0);
-        video.pause();
-        video.currentTime = 0;
-    });
-</script>
+@if ($category_id != 7)
+    @if (!session()->get("do_not_show_again", 0))
+    <script type="text/javascript">
+        $(function() {
+            $("#modal-dialog-category-tutorial-video").modal("show");
+            var video = $("#category-tutorial-video").get(0);
+            video.play();
+        });
+    </script>
+    @else
+    <script type="text/javascript">
+        $(function() {
+            var video = $("#category-tutorial-video").get(0);
+            video.pause();
+            video.currentTime = 0;
+        });
+    </script>
+    @endif
 @endif
 
 @endsection
