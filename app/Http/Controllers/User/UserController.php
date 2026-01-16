@@ -1146,13 +1146,18 @@ class UserController extends Controller
     public function select($locale, $role, $userID, $userTrainingID)
     {
         // Determine roles based on the input role
-        $roles = $role == "Instructor" ? ["3", "5", "1"] : ["2", "5", "1"];
+        // Pour Supervisor : inclure superformateur (1), superviseur (2), formateur (3), formateur (5)
+        // Pour Instructor : inclure superformateur (1), formateur (3), formateur (5)
+        $roles = $role == "Instructor" ? ["1", "2", "3", "5"] : ["2", "5", "1"];
 
         // Fetch all users with the specified roles
         $modelAll = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
             //->where('users.company_id', $this->user->company_id)
             ->whereIn('users_roles.role_id', $roles)
+            ->where('users.is_deleted', 0)
+            ->where('users.company_id', $this->company->id)
             ->select('users.id', 'users.fname', 'users.lname')
+            ->distinct()
             ->get();
 
 
@@ -1218,13 +1223,17 @@ class UserController extends Controller
             }
         }
         // Determine roles based on the input role
-        $roles = $role == "Instructor" ? ["3", "5", "1"] : ["2", "5", "1"];
+        // Pour Supervisor : inclure superformateur (1), superviseur (2), formateur (3), formateur (5)
+        // Pour Instructor : inclure superformateur (1), formateur (3), formateur (5)
+        $roles = $role == "Instructor" ? ["3", "5", "1"] : ["1", "2", "3", "5"];
 
         // Fetch all users with the specified roles
         $modelAll = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
             //->where('users.company_id', $this->user->company_id)
             ->whereIn('users_roles.role_id', $roles)
+            ->where('users.is_deleted', 0)
             ->select('users.id', 'users.fname', 'users.lname')
+            ->distinct()
             ->get();
 
         $utr = request()->get('id');
