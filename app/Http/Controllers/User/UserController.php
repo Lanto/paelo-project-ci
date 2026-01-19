@@ -1806,7 +1806,7 @@ class UserController extends Controller
             if ($statusFilter === 'active') {
                 $query->whereIn('users.status', [1, 3,-10]);
             } elseif ($statusFilter === 'inactive') {
-                $query->whereNotIn('users.status', [1, 3,-10]);
+                $query->whereNotIn('users.status', [1, 3,-10,-1,-2]);
             } elseif (is_numeric($statusFilter)) {
                 $query->where('users.status', (int) $statusFilter);
             }
