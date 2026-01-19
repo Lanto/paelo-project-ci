@@ -8,10 +8,6 @@
             <div class="card-body">
                 <div class="d-md-flex align-items-center justify-content-between mb-4">
                     <div class="mb-4 mb-md-0">
-                        <h4 class="card-title">
-                            <iconify-icon icon="material-symbols-light:inspection-outline"></iconify-icon>
-                            {{ __('inspection.view_completed_inspection') }}
-                        </h4>
                         <div class="mb-3 card-subtitle">
                             <strong>{{ __('inspection.inspections') }}:</strong> {{ $inspection->inspection_name }}
                         </div>
@@ -256,6 +252,10 @@
     }
     table td {
         vertical-align: top;
+    }
+    table thead th {
+        color: white !important;
+        text-align: center !important;
     }
 </style>
 @endpush
