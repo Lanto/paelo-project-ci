@@ -1291,5 +1291,8 @@ return [
 	"destination_company" => "Destination company",
 	"get_trainings" => "Get Trainings",
     "copy"=>"copy",
+    "completed_by_trainee"=>"completed by the apprentice",
+    "completed_by_instructor"=>"completed by the instructor",
+    "completed_by_supervisor"=>"completed by the supervisor",
 
 ];

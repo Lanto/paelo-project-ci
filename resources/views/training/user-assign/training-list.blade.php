@@ -167,7 +167,7 @@
                             @endif
                         </td>
                         <td>
-                            <div class="text-center">
+                            <div class="text-center" data-bs-toggle-tooltip="{{ $user_training->attestation ? implode(', ', (@unserialize($user_training->prev_attestations ?: '')) ?: []) : '' }}">
                             @for ($i = 0; $i < $user_training->attestation; $i++)
                                 <i class="ti ti-star fs-5"></i>
                             @endfor
@@ -175,7 +175,7 @@
                             {{ $user_training->attestation ? $user_training->attest_date : '' }}
                         </td>
                         <td>
-                            <div class="text-center">
+                            <div class="text-center" data-bs-toggle-tooltip="{{ $user_training->certification ? implode(', ', (@unserialize($user_training->prev_attestations ?: '')) ?: []) : '' }}">
                             @for ($i = 0; $i < $user_training->certification; $i++)
                                 <i class="ti ti-circle-check fs-5"></i>
                             @endfor

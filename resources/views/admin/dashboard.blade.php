@@ -795,5 +795,22 @@ $randomBackground = session('background_image');
             seconds.toString().padStart(2, '0')
         ].join(':');
     }
+
+    @if ($showTutorial)
+    $(document).ready(function() {
+        var videoPlayed = localStorage.getItem('videoPlayed');
+
+        if (!videoPlayed) {
+            $('#tutorialModal').modal('show');
+            localStorage.setItem('videoPlayed', true);
+        }
+
+        $("#button-tutorial-video").click(function() {
+            var video = $("#tutorial-video").get(0);
+            video.pause();
+            video.currentTime = 0;
+        });
+    });
+    @endif
 </script>
 @endsection

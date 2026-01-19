@@ -189,7 +189,7 @@
                                             <i class="ti ti-star fs-5 text-primary"></i>
                                         </a>
                                         @if ($live_reading->trainer_id == $user->id && $track_records[$live_reading->id])
-                                        <a href="{{ route('training.live-reading.resume', [$locale, $live_reading->id]) }}" class="text-success" data-bs-toggle-tooltip="{{ __('title.preview') }}">
+                                        <a href="{{ route('training.live-reading.resume', [$locale, $live_reading->id]) }}" class="text-success" data-bs-toggle-tooltip="{{ __('app.continue') }}">
                                             <i class="ti ti-player-track-next fs-5 text-success"></i>
                                         </a>
                                         @endif

@@ -32,6 +32,7 @@ use App\Models\Team;
 use App\Models\Trainer;
 use App\Models\TrainingService;
 use App\Models\User;
+use App\Models\UserTrainingJob;
 use App\Models\Work;
 use App\Models\WorkStatus;
 use Illuminate\Http\Request;
@@ -841,6 +842,14 @@ class TMController extends Controller
             foreach ($job_training_groups as $job_training_group)
             {
                 $job_training_group_id = $job_training_group->id;
+
+                $user_training_job = UserTrainingJob::where('user_id', $user_id)
+                    ->where('job_training_group_id', $job_training_group_id)->first();
+                if ($user_id && !$user_training_job)
+                {
+                    continue;
+                }
+
                 $new_job_training_groups[$job_training_group_id] = [
                     'name' => $job_training_group->name,
                     'vals' => []

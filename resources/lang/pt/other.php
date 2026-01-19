@@ -87,4 +87,5 @@ return [
     "update_guide" => "Atualizar guia",
     "photo" => "Foto",
     "open_the_video" => "Abrir o vídeo",
+    "minimumInputLength" => "Por favor, insira pelo menos 3 caracteres",
 ];

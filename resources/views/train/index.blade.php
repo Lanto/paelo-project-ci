@@ -221,10 +221,13 @@
                                         </div>
                                     </div>
                                     <div class="col-md-5">
-                                        <div>
+                                        @if ($category->id != 3 )
+                                             <div>
                                             <b>{{ __('app.time_taken') }} : </b>
                                             <span>{{ $user_training->track_record_duration }}</span>
                                         </div>
+                                        @endif
+                                       
                                         <div>
                                             @if (!$user_training->track_record_duration_second)
                                                 @if ($user_training->is_completed)
@@ -707,6 +710,21 @@
         $("#modal-dialog-category-tutorial-video").modal("show");
         var video = $("#category-tutorial-video").get(0);
         video.play();
+
+        // When the modal is closed, update the session
+        $("#modal-dialog-category-tutorial-video").on("hidden.bs.modal", function() {
+            $.ajax({
+                url: '{{ route("train-user.do_not_show_again", [$locale]) }}',
+                type: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    do_not_show_again: 1
+                },
+                success: function() {
+                    console.log("Session updated: do_not_show_again set to true");
+                }
+            });
+        });
     });
 </script>
 @else

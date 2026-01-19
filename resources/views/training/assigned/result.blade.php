@@ -122,11 +122,12 @@
                                     <th>
                                         <input type="text" class="form-control" id="matricule_id" name="matricule_id" />
                                     </th>
-                                    <th>
-                                        <select class="form-select select2" id="user_id" name="user_id" aria-label="{{ __('app.user_id') }}">
-                                            <option value="">&nbsp;</option>
+                                    <th class="no-label">
+                                        <select class="form-select select2 ajax-users-select2" id="user_id" name="user_id" aria-label="{{ __('app.user_id') }}">
                                             @foreach ($users as $user)
-                                            <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }}</option>
+                                                @if ($user->id == ($parameters['user_id'] ?? 0))
+                                                    <option value="{{ $user->id }}" selected>{{ $user->fullnames }}</option>
+                                                @endif
                                             @endforeach
                                         </select>
                                     </th>

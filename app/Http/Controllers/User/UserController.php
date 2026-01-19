@@ -1804,9 +1804,9 @@ class UserController extends Controller
         if (request()->filled('status')) {
             $statusFilter = request('status');
             if ($statusFilter === 'active') {
-                $query->whereIn('users.status', [1, 3]);
+                $query->whereIn('users.status', [1, 3,-10]);
             } elseif ($statusFilter === 'inactive') {
-                $query->whereNotIn('users.status', [1, 3]);
+                $query->whereNotIn('users.status', [1, 3,-10]);
             } elseif (is_numeric($statusFilter)) {
                 $query->where('users.status', (int) $statusFilter);
             }
@@ -3877,5 +3877,38 @@ class UserController extends Controller
             ->whereIn('users.status', [1, 3,-10, 0])
             ->where('users.is_deleted', 0)
             ->count();
+    }
+
+    /**
+     * ajax_search
+     */
+    public function ajax_search(Request $request)
+    {
+        $search = $request->search;
+        $ids = $request->ids;
+
+        $users_qb = User::select('id', 'lname', 'fname', 'uid', 'nas')
+            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+            ->where(function ($query) use ($search)
+            {
+                $query->where('lname', 'LIKE', "%$search%")
+                    ->Orwhere('fname', 'LIKE', "%$search%")
+                    ->Orwhere('uid', 'LIKE', "%$search%")
+                    ->Orwhere('nas', 'LIKE', "%$search%");
+            });
+        if ($ids)
+        {
+            $users_qb = $users_qb->OrWhereIn('id', $ids);
+        }
+        $users = $users_qb->limit(10)->get();
+
+        return response()->json(
+            $users->map(function ($user) {
+                return [
+                    'id' => $user->id,
+                    'text' => $user->fullnames
+                ];
+            })
+        );
     }
 }

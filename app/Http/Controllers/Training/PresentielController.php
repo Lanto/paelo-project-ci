@@ -99,16 +99,18 @@ class PresentielController extends Controller
         $data['training_max_attendancy'] = $training_max_attendancy;
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
         $data['training_locations'] = TrainingLocation::where('company_id', $this->company->id)->get();
+        /*
         $data['trainees'] = DB::table('users')
                             // ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
                             // ->whereIn('users_roles.role_id', [4])
-                            ->where('users.status', '=', 1)
+                            ->whereIn('users.status', [1, 3,-10])
                             ->where('users.company_id', $this->company->id)
                             ->select(['users.id', 'users.fname', 'users.lname', 'users.uid'])
                             ->orderBy('users.fname', 'asc')
                             ->orderBy('users.lname', 'asc')
                             ->orderBy('users.id', 'asc')
                             ->get();
+        */
         $data['intervals'] = [
             1 => __('app.every_month'),
             2 => __('app.every_two_weeks'),
@@ -174,21 +176,24 @@ class PresentielController extends Controller
 
         // $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
         $data['training_locations'] = TrainingLocation::where('company_id', 0)->orWhere('company_id', $this->company->id)->get();
+        /*
         $data['trainees'] = DB::table('users')
                             // ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
                             // ->whereIn('users_roles.role_id', [4])
-                            ->where('users.status', '=', 1)
+                            ->whereIn('users.status', [1, 3,-10])
                             ->where('users.company_id', $this->company->id)
                             ->select(['users.id', 'users.fname', 'users.lname', 'users.ref', 'users.uid'])
                             ->orderBy('users.fname', 'asc')
                             ->orderBy('users.lname', 'asc')
                             ->orderBy('users.id', 'asc')
                             ->get();
+        */
         $data['selected_trainees'] = [];
         foreach ($data['assigned_training'] as $assign_training)
         {
             $data['selected_trainees'][$assign_training->user_id] = $assign_training->user_id;
         }
+        $data['selected_trainees'] = User::whereIn('id', $data['selected_trainees'])->get();
         $data['form'] = Form::where('training_id', $presentiel->training_id)->where('presentiel', 1)->first();
 
         return view('training.presentiel.view', $data);
@@ -338,6 +343,10 @@ class PresentielController extends Controller
         if ($presentiel)
         {
             $this->check_company($presentiel);
+
+            $presentiel->trainees = serialize($trainee_id);
+            $presentiel->save();
+            
             foreach ($presentiel->assigned_training as $assign_training)
             {
                 $user_id = $assign_training->user_id;

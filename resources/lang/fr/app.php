@@ -1312,4 +1312,8 @@ return [
     "get_trainings"       => "Obtenir les formations",
     "copy"                => "copier",
 
+    "completed_by_trainee"=>"complété par l'apprenti",
+    "completed_by_instructor"=>"complété par l'instructeur",
+    "completed_by_supervisor"=>"complété par le superviseur",
+
 ];

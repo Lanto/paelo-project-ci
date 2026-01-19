@@ -221,4 +221,14 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
                 ->name('dashboard.user-detail');
         });
     });
+
+    // Ajax
+    Route::prefix('{locale}')->group(function () 
+    {
+        Route::prefix('ajax')->group(function ()
+        {
+            Route::get('/users/search', [UserController::class, 'ajax_search'])
+                ->name('ajax.users.search');
+        });
+    });
 });

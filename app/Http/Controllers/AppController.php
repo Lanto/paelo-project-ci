@@ -57,6 +57,11 @@ class AppController extends Controller
      */
     public static function completed_info($user_training, $is_user_training = false)
     {
+        $assigned_training_result = false;
+        foreach ($user_training->assigned_trainings as $assigned_training)
+        {
+            $assigned_training_result = $assigned_training->training->result;
+        }
         $completed = count($user_training->track_records) ? true : false;
         $timestamp = false;
         $tot_progress = count($user_training->track_records);
@@ -130,15 +135,15 @@ class AppController extends Controller
         {
             $date = date("Y-m-d", $timestamp);
         }
-        if ($user_training->training->result == 1 && $user_training->attestation && $user_training->attest_date)
+        if (($user_training->training->result == 1 || $assigned_training_result == 1) && $user_training->attestation && $user_training->attest_date)
         {
             $date = $user_training->attest_date;
         }
-        else if ($user_training->training->result == 2 && $user_training->certification && $user_training->cert_date)
+        else if (($user_training->training->result == 2 || $assigned_training_result == 2) && $user_training->certification && $user_training->cert_date)
         {
             $date = $user_training->cert_date;
         }
-
+        
         if ($tot_progress == 0)
         {
             if ($date)
@@ -223,6 +228,11 @@ class AppController extends Controller
                     $user_training->cert_assigner = $user_id;
                     $user_training->cert_date = $date;
                 }
+
+                $prev_attestations = @unserialize($user_training->prev_attestations);
+                $prev_attestations = $prev_attestations ?: [];
+                $prev_attestations[] = $date;
+                $user_training->prev_attestations = serialize($prev_attestations);
 
                 $user_training = AppController::set_result_trainer($user_training);
             }

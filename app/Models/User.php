@@ -751,11 +751,32 @@ class User extends Authenticatable
     {
         return trim($this->fname . ' ' . $this->lname);
     }
+
+    /**
+     * getLangCodeAttribute
+     */
     public function getLangCodeAttribute()
-{
-    if (is_numeric($this->lang)) {
-        return \App\Models\Langs::where('id', $this->lang)->value('code') ?? 'fr';
+    {
+        if (is_numeric($this->lang)) {
+            return \App\Models\Langs::where('id', $this->lang)->value('code') ?? 'fr';
+        }
+        return \App\Models\Langs::where('code', $this->lang)->value('code') ?? 'fr';
     }
-    return \App\Models\Langs::where('code', $this->lang)->value('code') ?? 'fr';
-}
+
+    /**
+     * getFullNamesAttribute
+     */
+    public function getFullNamesAttribute()
+    {
+        $names = $this->fname;
+
+        if ($names && $this->lname) $names .= ', ' . $this->lname;
+        else if ($this->lname) $names .= $this->lname;
+
+        if ($this->uid) $names .= ' [' . $this->uid . ']';
+        
+        if ($this->nas) $names .= ' - ' . $this->nas;
+
+        return trim($names);
+    }
 }

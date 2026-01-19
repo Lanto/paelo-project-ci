@@ -11,7 +11,6 @@
                                     {{ __("app.job_itineraries") }}
                                 </h4>
                             </div>
-
                         </div>
                         <div class="{{ $setting->table_div_class }}" id="table-wrapper">
                             <table class="table mb-0 display text-nowrap table-bordered table-wrapper">

@@ -58,10 +58,11 @@
                         </div>
                         <div class="col-md-4">
                             <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="user_id" name="user_id" aria-label="{{ __('app.user_id') }}">
-                                    <option value="">{{ __('app.select') }} ...</option>
+                                <select class="form-select select2 ajax-users-select2" id="user_id" name="user_id" aria-label="{{ __('app.user_id') }}">
                                     @foreach ($users as $user)
-                                    <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} ({{ $user->uid }})</option>
+                                        @if ($user->id == ($parameters['user_id'] ?? 0))
+                                            <option value="{{ $user->id }}" selected>{{ $user->fullnames }}</option>
+                                        @endif
                                     @endforeach
                                 </select>
                                 <label for="user_id">{{ __('app.name') }}</label>

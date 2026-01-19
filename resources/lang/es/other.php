@@ -87,4 +87,5 @@ return [
     "update_guide" => "Actualizar una guía",
     "photo" => "Foto",
     "open_the_video" => "Abrir el video",
+    "minimumInputLength" => "Bitte geben Sie mindestens 3 Zeichen ein",
 ];

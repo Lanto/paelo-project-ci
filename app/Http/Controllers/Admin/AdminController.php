@@ -327,11 +327,19 @@ class AdminController extends Controller
                 str_replace(' ', '_', $user->fname);
 
 
+        // Check if user is new (status between -3 and 1)
+        $showTutorial = false;
+        if (auth()->check() && auth()->user()->status >= -3 && auth()->user()->status <= 1) {
+            $showTutorial = true;
+        }
+
+      
         $data = compact(
             'categories',
             'categories_stats',
             'categories_stats_brute',
             'tutorial_video',
+            'showTutorial',
             'nothing_assigned_category',
             'nothing_assigned_training',
             'not_started_category',

@@ -155,12 +155,21 @@ class AssignedTrainingController extends Controller
         $assigned_training_id = $request->assigned_training_id;
 
         $assigned_training = AssignedTraining::find($assigned_training_id);
-        if ($assigned_training) {
+        if ($assigned_training) 
+        {
             $this->check_company($assigned_training);
 
             $assigned_training->attest_date = null;
+            $assigned_training->cert_date = null;
             $assigned_training->save();
-        } else {
+
+            $user_training = $assigned_training->user_training;
+            $user_training->attest_date = null;
+            $user_training->cert_date = null;
+            $user_training->save();
+        } 
+        else 
+        {
             $this->not_found();
         }
         return redirect()->route('presentiel.view', [$locale, $presentiel_id])->with('success', __('message.successfully_registered'));

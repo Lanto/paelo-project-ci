@@ -42,15 +42,15 @@ class LiveReadingController extends Controller
 
         if ($category_id) {
             $trainer_id = $this->user->id;
-            $qb_trainings = Training::select('training.id', 'training.name', 'training.prefix')
+            $qb_trainings = Training::select('training.id', 'training.name', 'training.prefix', DB::raw('IFNULL(MIN(live_readings.completed), 1) AS min_completed'))
                 ->leftJoin('live_readings', 'live_readings.training_id', '=', 'training.id')
                 ->where(function ($query) use ($trainer_id) {
                     $query->where(function ($query) use ($trainer_id) {
                         $query->where('live_readings.trainer_id', '=', $trainer_id)
-                            ->where('live_readings.completed', 1);
+                            /*->where('live_readings.completed', 1)*/;
                     })
-                        ->orWhere('live_readings.trainer_id', '!=', $trainer_id)
-                        ->orWhereNull('live_readings.id');
+                    ->orWhere('live_readings.trainer_id', '!=', $trainer_id)
+                    ->orWhereNull('live_readings.id');
                 })
                 ->where('training.company_id', $this->company->id)
                 ->where('training.active', 1)
@@ -58,7 +58,8 @@ class LiveReadingController extends Controller
                 ->where('training.paid', 0)
                 ->groupBy('training.id', 'training.name', 'training.prefix')
                 ->orderBy('training.name')
-                ->orderBy('training.prefix');
+                ->orderBy('training.prefix')
+                ->having('min_completed', 1);
 
             switch ($category_id) {
                 case 1:
@@ -226,13 +227,15 @@ class LiveReadingController extends Controller
                 $live_reading->completed = 0;
                 $live_reading->duration = 0;
 
-                $user_training = UserTraining::where('user_id', $this->user->id)->where('training_id', $training_id)->first();
-                if ($user_training) {
+                $user_training = UserTraining::where('user_id', $live_reading->trainer_id)->where('training_id', $live_reading->training_id)->first();
+                if ($user_training) 
+                {
                     $user_training->activate_on = $start_date;
                     $user_training->due_date = $end_date;
                     $user_training->save();
 
-                    foreach ($user_training->track_records as $track_record) {
+                    foreach ($user_training->track_records as $track_record) 
+                    {
                         $track_record->answer_points = -1;
                         $track_record->last_stop = 0;
                         $track_record->duration = 0;
@@ -242,49 +245,67 @@ class LiveReadingController extends Controller
                     }
 
                     $assigned_training = AssignedTraining::where('user_training_id', $user_training->id)->first();
-                    if ($assigned_training) {
+                    if ($assigned_training) 
+                    {
                         $assigned_training->start_date = $start_date;
                         $assigned_training->due_date = $end_date;
                         $assigned_training->status = 'In Progress';
                         $assigned_training->training_passed = 0;
                         $assigned_training->save();
-                    } else {
+                    } 
+                    else 
+                    {
                         $userTrainingController = new UserTrainingController($request);
                         list($user_training, $assigned_training) = $userTrainingController->store_template($training, $user, $start_date, $end_date, $trainer, [], $user_training);
                     }
-                } else {
+                } 
+                else 
+                {
                     $userTrainingController = new UserTrainingController($request);
                     list($user_training, $assigned_training) = $userTrainingController->store_template($training, $user, $start_date, $end_date, $trainer);
                 }
 
                 $live_reading->save();
-                if ($live_reading) {
+                if ($live_reading) 
+                {
                     session()->forget("users_in_group_$training_id");
 
                     session()->put('live_reading_id', $live_reading->id);
                     $resume = $this->redirect_live_reading($locale);
-                    if ($resume) {
+                    if ($resume) 
+                    {
                         return $resume;
                     }
                 }
                 return redirect()->route('training.live-reading.index', [$locale])->with('success', __('message.successfully_registered'));
-            } else if ($group_id) {
+            } 
+            else if ($group_id) 
+            {
                 $group = Group::find($group_id);
                 $user_ids = [];
-                foreach ($group->users as $user_grp) {
+                foreach ($group->users as $user_grp) 
+                {
                     $user_ids[] = $user_grp->id;
                 }
                 $users_in_group_existing = array_merge($users_in_group_existing, $user_ids);
-            } else if ($action == 'remove') {
+            } 
+            else if ($action == 'remove') 
+            {
                 $users_in_group_existing = array_diff($users_in_group_existing, $users_in_group);
-            } else if ($action == 'add') {
+            } 
+            else if ($action == 'add') 
+            {
                 $users_in_group_existing = array_merge($users_in_group_existing, $available_users);
-            } else if ($result_qrcode) {
+            } 
+            else if ($result_qrcode) 
+            {
                 $result_qrcode_list = explode('_', $result_qrcode);
-                if (count($result_qrcode_list)) {
+                if (count($result_qrcode_list)) 
+                {
                     $result_id = trim($result_qrcode_list[0]);
                     $user_qrcode = User::select('id')->where('uid', $result_id)->orWhere('id', $result_id)->first();
-                    if ($user_qrcode && $user_qrcode->id) {
+                    if ($user_qrcode && $user_qrcode->id) 
+                    {
                         $users_in_group_existing[] = $user_qrcode->id;
                     }
                 }
@@ -292,7 +313,9 @@ class LiveReadingController extends Controller
             session()->put("users_in_group_$training_id", $users_in_group_existing);
 
             return redirect()->route('training.live-reading.select-trainees', ['locale' => $locale, 'training_id' => $training_id])->with('success', __('message.successfully_registered'));
-        } else {
+        } 
+        else 
+        {
             $this->not_found();
         }
     }

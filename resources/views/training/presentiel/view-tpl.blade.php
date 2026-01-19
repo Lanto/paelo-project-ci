@@ -403,7 +403,7 @@
                     $message_warning_cancel = __('message.confirm_cancel_session_presentiel_message');
                     @endphp
                     <td class="table-actions sticky-search-button">
-                        @if ($assign_training->attest_date)
+                        @if ($assign_training->attest_date || $assign_training->cert_date)
                         <a href="{{ route('assigned-training.attestation-remove', [$locale, $presentiel->id, $assign_training->id]) }}" class="text-primary edit form-tra-edit" data-bs-toggle-tooltip="{{ __('title.attestation') }}">
                             <i class="ti ti-star fs-5 text-success"></i>
                         </a>
