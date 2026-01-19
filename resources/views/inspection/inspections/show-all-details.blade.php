@@ -1489,9 +1489,6 @@
                 } else if (data.is_conform === 0) {
                     updateConformStatusAfterSave(0);
                 }
-
-                // Afficher un message de succès
-                alert(data.message || '{{ __("inspection.non_conformity_saved") }}');
             } else {
                 alert(data.message || '{{ __("inspection.error_saving") }}');
             }
