@@ -1123,10 +1123,11 @@
                     
                     // Ajouter le bouton form car l'élément est maintenant non conforme
                     const formButton = detailRow.querySelector('.form-toggle-btn');
+                    let newFormButton = null;
                     if (!formButton) {
                         const detailId = currentButton.getAttribute('data-detail-id');
                         const buttonContainer = currentButton.parentElement;
-                        const newFormButton = document.createElement('button');
+                        newFormButton = document.createElement('button');
                         newFormButton.type = 'button';
                         newFormButton.className = 'btn btn-link p-0 form-toggle-btn';
                         newFormButton.setAttribute('data-detail-id', detailId);
@@ -1135,6 +1136,20 @@
                         newFormButton.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
                         buttonContainer.appendChild(newFormButton);
                     }
+                    
+                    // Fermer le modal de statut
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('conformStatusModal'));
+                    if (modal) {
+                        modal.hide();
+                    }
+                    
+                    // Ouvrir automatiquement le formulaire de non-conformité après un court délai
+                    setTimeout(() => {
+                        const buttonToUse = formButton || newFormButton;
+                        if (buttonToUse) {
+                            openNonConformityFormFromButton(buttonToUse);
+                        }
+                    }, 300);
                 }
                 
                 // Fermer le modal
