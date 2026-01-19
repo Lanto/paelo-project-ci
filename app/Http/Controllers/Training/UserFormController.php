@@ -253,7 +253,9 @@ class UserFormController extends Controller
                 $data['form_fields'][$i] = $form_field;
             }
 
-            $assign_users = User::where("company_id", $this->company->id)->get();
+            $assign_users = User::where("company_id", $this->company->id)
+                                ->where('is_deleted', 0)
+                                ->get();
             $data['assign_users'] = $assign_users;
             $data['form_images'] = $form->images;
         }
