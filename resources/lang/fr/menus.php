@@ -151,6 +151,5 @@ return [
 	"history" => "Historique",
 	"scheduled_notifications" => "Programmer une notification",
 	"training_copy" => "Copier Formation",
-
-	"inspections" => "Inspections",
+	"inspections" => "Rapports d'inspections",
 ];
