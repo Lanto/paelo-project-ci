@@ -227,7 +227,7 @@ class UserTrainingController extends Controller
             // Récupérer tous les utilisateurs du département
             $users = User::where('company_id', $this->company->id)
                 ->where('department_id', $department_id)
-                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+                ->whereIn('status', [1, 2, 3])
                 ->orderBy('fname', 'ASC')
                 ->orderBy('lname', 'ASC')
                 ->get();
@@ -314,7 +314,7 @@ class UserTrainingController extends Controller
             $this->not_found();
         }
         if($trainings[0]->category_id == 3){
-            return redirect()->route('user-training.trainee', [$locale, $user_training_ids[0]])->with('success', __('message.successfully_registered'));
+            return redirect()->route('user-training.view', [$locale, $user_training_ids[0]])->with('success', __('message.successfully_registered'));
         }
         return redirect()->route('assign-users.view', [$locale, $user_id])->with('success', __('message.successfully_registered'));
     }
@@ -647,14 +647,20 @@ class UserTrainingController extends Controller
 
             $supervisors = User::select('users.id', 'users.fname', 'users.lname')
                             ->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id')
-                            ->where('users_roles.role_id', 2)
+                            ->whereIn('users_roles.role_id', [1, 2, 5])
                             ->where('users.company_id', $this->company->id)
+                            ->where('users.status', 1)
+                            ->where('users.is_deleted', 0)
+                            ->distinct()
                             ->whereIn('users.status', [1, 3, -10, 0])->where('users.is_deleted', 0)
                             ->get();
             $instructors = User::select('users.id', 'users.fname', 'users.lname')
                             ->leftJoin('users_roles', 'users_roles.user_id', '=', 'users.id')
-                            ->where('users_roles.role_id', 3)
+                            ->whereIn('users_roles.role_id', [1, 2, 3, 5])
                             ->where('users.company_id', $this->company->id)
+                            ->where('users.status', 1)
+                            ->where('users.is_deleted', 0)
+                            ->distinct()
                             ->whereIn('users.status', [1, 3, -10, 0])->where('users.is_deleted', 0)
                             ->get();
             $data['supervisors'] = $supervisors;
@@ -1489,7 +1495,7 @@ class UserTrainingController extends Controller
         if ($user_training)
         {
             $this->check_company($user_training);
-            
+
             foreach($user_training->track_records as $track_record)
             {
                 if ($user_training->training->category_id == 2)
@@ -1509,10 +1515,10 @@ class UserTrainingController extends Controller
                 $user_training_module->score = 100;
                 $user_training_module->save();
             }
-            
+
             $user_training = UserTraining::find($id);
             AppController::save_training($user_training, $user_training->assigned_trainings, $this->user->id, $date);
-      
+
             // Envoyer une notification si c'est une formation APSM (préfixe commençant par APSM-F)
             // Vérifier si l'attestation ou la certification a été ajoutée
             if ($user_training->training && $user_training->training->prefix && str_starts_with($user_training->training->prefix, 'APSM-F')) {

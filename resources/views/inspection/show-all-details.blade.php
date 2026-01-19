@@ -1,0 +1,1644 @@
+@extends('layouts.app-bo')
+@section('title', __('inspection.inspection_all_details'))
+
+@section('content')
+<div class="main-content container-fluid">
+    <section class="section">
+        <!-- Nom du rapport d'inspection en grand -->
+        <div class="mb-4">
+            <h1 class="display-5 fw-bold text-center mb-3">{{ $inspection->inspection_name }}</h1>
+        </div>
+        <div class="card inspection-card">
+            <div class="card-body">
+                <!-- Tableau horizontal des détails de l'inspection -->
+                @if($userInspection)
+                <div class="mb-5 inspection-details-panel">
+                    <div class="inspection-details-header">
+                        <div class="d-flex align-items-center">
+                            <i class="ti ti-user me-2"></i>
+                            <span>{{ __('inspection.inspection_details') }}</span>
+                        </div>
+                    </div>
+                    <div class="inspection-details-body">
+                        <table class="inspection-details-table">
+                            <tbody>
+                                <tr>
+                                    <td class="detail-label">{{ __('inspection.responsible') }}</td>
+                                    <td class="detail-value">
+                                        @if($userInspection->user)
+                                            {{ $userInspection->user->fname }} {{ $userInspection->user->lname }}
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="detail-label">{{ __('inspection.assigned_date') }}</td>
+                                    <td class="detail-value">
+                                        {{ $userInspection->assigned_date ? $userInspection->assigned_date->format('Y-m-d') : '-' }}
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="detail-label">{{ __('inspection.inspections') }}</td>
+                                    <td class="detail-value">{{ $inspection->inspection_name }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                @endif
+
+                <div class="d-md-flex align-items-center justify-content-between mb-4">
+                    <div class="mb-4 mb-md-0">
+                        <h4 class="card-title">
+                            <iconify-icon icon="material-symbols-light:inspection-outline"></iconify-icon>
+                            {{ __('inspection.inspection_all_details') }}
+                        </h4>
+                        <div class="mb-3 card-subtitle">
+                            {{ __('app.Total') }} <b>{{ $totalDetails }}</b> {{ __('inspection.elements') }}
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between gap-6 mb-2">
+                        <a href="{{ route('user-inspections.index', $locale) }}" class="btn btn-secondary">
+                            <i class="ti ti-arrow-left fs-4"></i>
+                            {{ __('app.button.back_to_list') }}
+                        </a>
+                    </div>
+                </div>
+
+                <div class="table-responsive inspection-table-wrapper">
+                    <table class="table inspection-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 20%;">{{ __('inspection.level') }}</th>
+                                <th style="width: 20%;">{{ __('inspection.table.location_name') }}</th>
+                                <th style="width: 20%;">{{ __('inspection.table.component_name') }}</th>
+                                <th style="width: 30%;">{{ __('inspection.table.details_name') }}</th>
+                                <th class="text-center" style="width: 10%;">{{ __('inspection.table.conform') }}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($inspection->levels as $levelIndex => $level)
+                                @php
+                                    // Calculer le nombre total de lignes pour ce level
+                                    $levelRowCount = 0;
+                                    foreach($level->locations as $location) {
+                                        foreach($location->components as $component) {
+                                            $detailCount = count($component->details);
+                                            $levelRowCount += ($detailCount > 0 ? $detailCount : 1);
+                                        }
+                                        if(count($location->components) == 0) {
+                                            $levelRowCount += 1;
+                                        }
+                                    }
+                                    if($levelRowCount == 0) $levelRowCount = 1;
+                                    
+                                    $levelRowDisplayed = false;
+                                @endphp
+                                
+                                @foreach($level->locations as $locationIndex => $location)
+                                    @php
+                                        // Calculer le nombre de lignes pour cette location
+                                        $locationRowCount = 0;
+                                        foreach($location->components as $component) {
+                                            $detailCount = count($component->details);
+                                            $locationRowCount += ($detailCount > 0 ? $detailCount : 1);
+                                        }
+                                        if($locationRowCount == 0) $locationRowCount = 1;
+                                        
+                                        $locationRowDisplayed = false;
+                                    @endphp
+                                    
+                                    @foreach($location->components as $componentIndex => $component)
+                                        @php
+                                            $detailCount = count($component->details);
+                                            $componentRowCount = ($detailCount > 0 ? $detailCount : 1);
+                                        @endphp
+                                        
+                                        @if($detailCount > 0)
+                                            @foreach($component->details as $detailIndex => $detail)
+                                                <tr class="row-level-5 level-{{ $levelIndex }}" data-detail-id="{{ $detail->id }}">
+                                                    @if(!$levelRowDisplayed && $locationIndex == 0 && $componentIndex == 0 && $detailIndex == 0)
+                                                        <td class="level-name row-level-2" rowspan="{{ $levelRowCount }}">
+                                                            <strong>{{ $level->level_name }}</strong>
+                                                        </td>
+                                                        @php $levelRowDisplayed = true; @endphp
+                                                    @endif
+                                                    
+                                                    @if(!$locationRowDisplayed && $componentIndex == 0 && $detailIndex == 0)
+                                                        <td class="location-name row-level-3" rowspan="{{ $locationRowCount }}">
+                                                            <strong>{{ $location->location_name }}</strong>
+                                                        </td>
+                                                        @php $locationRowDisplayed = true; @endphp
+                                                    @endif
+                                                    
+                                                    @if($detailIndex == 0)
+                                                        <td class="component-name row-level-4" rowspan="{{ $componentRowCount }}">
+                                                            <strong>{{ $component->component_name }}</strong>
+                                                        </td>
+                                                    @endif
+                                                    
+                                                    <td class="task-name">
+                                                        <strong>{{ $detail->details_name }}</strong>
+                                                    </td>
+                                                    <td class="text-center">
+                                                        @php
+                                                            $isConform = $detail->is_conform == 1 || $detail->is_conform === true || $detail->is_conform === '1';
+                                                        @endphp
+                                                        <div class="d-flex align-items-center justify-content-center gap-2">
+                                                            <button 
+                                                                type="button" 
+                                                                class="btn btn-link p-0 status-toggle-btn{{ $isConform ? ' conform' : ' non-conform' }}" 
+                                                                data-detail-id="{{ $detail->id }}"
+                                                                onclick="toggleConformStatus(this)"
+                                                                title="{{ __('inspection.table.conform') }}">
+                                                                @if($isConform)
+                                                                    <i class="ti ti-check fs-4"></i>
+                                                                @else
+                                                                    <i class="ti ti-x fs-4"></i>
+                                                                @endif
+                                                            </button>
+                                                            @if(!$isConform)
+                                                                <button 
+                                                                    type="button" 
+                                                                    class="btn btn-link p-0 form-toggle-btn"
+                                                                    data-detail-id="{{ $detail->id }}"
+                                                                    onclick="openNonConformityFormFromButton(this)"
+                                                                    title="{{ __('inspection.fill_non_conformity_form') }}">
+                                                                    <i class="ti ti-file-text fs-4"></i>
+                                                                </button>
+                                                            @endif
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        @else
+                                            <tr class="row-level-4 level-{{ $levelIndex }}">
+                                                @if(!$levelRowDisplayed && $locationIndex == 0 && $componentIndex == 0)
+                                                    <td class="level-name row-level-2" rowspan="{{ $levelRowCount }}">
+                                                        <strong>{{ $level->level_name }}</strong>
+                                                    </td>
+                                                    @php $levelRowDisplayed = true; @endphp
+                                                @endif
+                                                
+                                                @if(!$locationRowDisplayed && $componentIndex == 0)
+                                                    <td class="location-name row-level-3" rowspan="{{ $locationRowCount }}">
+                                                        <strong>{{ $location->location_name }}</strong>
+                                                    </td>
+                                                    @php $locationRowDisplayed = true; @endphp
+                                                @endif
+                                                
+                                                <td class="component-name">
+                                                    <strong>{{ $component->component_name }}</strong>
+                                                </td>
+                                                <td class="text-center">
+                                                    <span class="text-muted">-</span>
+                                                </td>
+                                                <td class="text-center">
+                                                    <span class="text-muted">-</span>
+                                                </td>
+                                            </tr>
+                                        @endif
+                                    @endforeach
+                                    
+                                    @if(count($location->components) == 0)
+                                        <tr class="row-level-3 level-{{ $levelIndex }}">
+                                            @if(!$levelRowDisplayed && $locationIndex == 0)
+                                                <td class="level-name row-level-2" rowspan="{{ $levelRowCount }}">
+                                                    <strong>{{ $level->level_name }}</strong>
+                                                </td>
+                                                @php $levelRowDisplayed = true; @endphp
+                                            @endif
+                                            
+                                            <td class="location-name">
+                                                <strong>{{ $location->location_name }}</strong>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="text-muted">-</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="text-muted">-</span>
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="text-muted">-</span>
+                                            </td>
+                                        </tr>
+                                    @endif
+                                @endforeach
+                                
+                                @if(count($level->locations) == 0)
+                                    <tr class="row-level-2 level-{{ $levelIndex }}">
+                                        <td class="level-name">
+                                            <strong>{{ $level->level_name }}</strong>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="text-muted">-</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="text-muted">-</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="text-muted">-</span>
+                                        </td>
+                                        <td class="text-center">
+                                            <span class="text-muted">-</span>
+                                        </td>
+                                    </tr>
+                                @endif
+                            @endforeach
+                            
+                            @if($totalDetails === 0)
+                                <tr>
+                                    <td colspan="5" class="text-center py-4">
+                                        <div class="text-muted">
+                                            <i class="ti ti-inbox fs-1"></i>
+                                            <p class="mt-2">{{ __('inspection.no_details') }}</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            @endif
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Checkbox de complétion en bas -->
+                <div class="mt-4 pt-4 border-top">
+                    <div class="d-flex align-items-center justify-content-center">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="inspectionCompleted" onchange="handleInspectionCompletion(this)" {{ $isCompleted ?? false ? 'checked' : '' }} style="width: 20px; height: 20px;">
+                            <label class="form-check-label ms-2" for="inspectionCompleted" style="font-size: 1.1rem; font-weight: 500;">
+                                {{ __('inspection.i_finished_inspection_all_conform') }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Modal pour choisir le statut conforme/non conforme -->
+<div class="modal fade" id="conformStatusModal" tabindex="-1" aria-labelledby="conformStatusModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="conformStatusModalLabel">
+                    <i class="ti ti-check fs-4 me-2"></i>
+                    {{ __('inspection.select_status') }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body text-center">
+                <p class="mb-4">{{ __('inspection.table.conform') }} : <strong id="modalDetailName"></strong></p>
+                <div class="d-flex justify-content-center gap-3">
+                    <button type="button" class="btn btn-success btn-lg px-5" onclick="updateConformStatus(1)" id="btnConform">
+                        <i class="ti ti-check me-2"></i>
+                        {{ __('inspection.table.conform') }}
+                    </button>
+                    <button type="button" class="btn btn-danger btn-lg px-5" onclick="updateConformStatus(0)" id="btnNonConform">
+                        <i class="ti ti-x me-2"></i>
+                        {{ __('inspection.table.non_conform') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour le formulaire de non-conformité -->
+<div class="modal fade" id="nonConformityModal" tabindex="-1" aria-labelledby="nonConformityModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="nonConformityModalLabel">
+                    {{ __('inspection.report_entry') }}
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form id="nonConformityForm" enctype="multipart/form-data">
+                    @csrf
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="card bg-primary bg-opacity-10 h-100">
+                                <div class="card-body d-flex flex-column justify-content-center">
+                                    <label class="form-label text-muted small">{{ __('inspection.level') }}:</label>
+                                    <span id="auto_level_name" class="fw-semibold text-primary"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-primary bg-opacity-10 h-100">
+                                <div class="card-body d-flex flex-column justify-content-center">
+                                    <label class="form-label text-muted small">{{ __('inspection.location') }}:</label>
+                                    <span id="auto_location_name" class="fw-semibold text-primary"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <div class="card bg-primary bg-opacity-10 h-100">
+                                <div class="card-body d-flex flex-column justify-content-center">
+                                    <label class="form-label text-muted small">{{ __('inspection.component') }}:</label>
+                                    <span id="auto_component_name" class="fw-semibold text-primary"></span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-info bg-opacity-10 h-100">
+                                <div class="card-body d-flex flex-column justify-content-center">
+                                    <label class="form-label text-muted small">{{ __('inspection.table.details_name') }}:</label>
+                                    <span id="auto_detail_name" class="fw-bold text-info"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <label for="description" class="form-label">{{ __('inspection.description_comment') }}</label>
+                        <textarea class="form-control" id="description" name="description" rows="4"></textarea>
+                    </div>
+                    <!-- Dates -->
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="observation_date" class="form-label">{{ __('inspection.observation_date') }}</label>
+                            <input type="date" class="form-control" id="observation_date" name="observation_date">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="deadline_date" class="form-label">{{ __('inspection.deadline_date') }}</label>
+                            <input type="date" class="form-control" id="deadline_date" name="deadline_date">
+                        </div>
+                    </div>
+                    <!-- Responsable -->
+                    <div class="mb-3">
+                        <label for="responsible_id" class="form-label">{{ __('inspection.responsible') }}</label>
+                        <select class="form-select" id="responsible_id" name="responsible_id">
+                            <option value="">{{ __('app.select') }}</option>
+                        </select>
+                    </div>
+                    <!-- Image non-conforme -->
+                    <div class="mb-4">
+                        <h6 class="mb-3">{{ __('inspection.non_conform_image') }}</h6>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div id="non_conform_image_preview" class="border rounded p-2 mb-3" style="min-height: 150px; display: none;">
+                                    <img id="non_conform_image_display" src="" alt="" class="img-fluid" style="max-height: 150px;">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="non_conform_image_option" id="has_non_conform_image" value="1" checked>
+                                        <label class="form-check-label" for="has_non_conform_image">
+                                            {{ __('inspection.i_uploaded_non_conform_image') }}
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="non_conform_image_option" id="no_non_conform_image" value="0">
+                                        <label class="form-check-label" for="no_non_conform_image">
+                                            {{ __('inspection.no_images_to_upload') }}
+                                        </label>
+                                    </div>
+                                </div>
+                                <div id="non_conform_image_upload">
+                                    <label for="non_conform_image" class="form-label">{{ __('inspection.upload_image') }}</label>
+                                    <input type="file" class="form-control" id="non_conform_image" name="non_conform_image" accept="image/*">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Checkbox Résolu -->
+                    <div class="mb-3">
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="resolved" name="resolved" onchange="toggleResolutionSection()">
+                            <label class="form-check-label" for="resolved">
+                                {{ __('inspection.resolved') }}
+                            </label>
+                        </div>
+                    </div>
+                    <!-- Image résolue (masquée par défaut) -->
+                    <div id="resolved_image_section" class="mb-4" style="display: none;">
+                        <h6 class="mb-3">{{ __('inspection.resolved_image') }}</h6>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div id="resolved_image_preview" class="border rounded p-2 mb-3" style="min-height: 150px; display: none;">
+                                    <img id="resolved_image_display" src="" alt="" class="img-fluid" style="max-height: 150px;">
+                                </div>
+                            </div>
+                            <div class="col-md-8">
+                                <div class="mb-3">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="resolved_image_option" id="has_resolved_image" value="1">
+                                        <label class="form-check-label" for="has_resolved_image">
+                                            {{ __('inspection.i_uploaded_resolved_image') }}
+                                        </label>
+                                    </div>
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="resolved_image_option" id="no_resolved_image" value="0" checked>
+                                        <label class="form-check-label" for="no_resolved_image">
+                                            {{ __('inspection.no_images_to_upload') }}
+                                        </label>
+                                    </div>
+                                </div>
+                                <div id="resolved_image_upload" style="display: none;">
+                                    <label for="resolved_image" class="form-label">{{ __('inspection.upload_image') }}</label>
+                                    <input type="file" class="form-control" id="resolved_image" name="resolved_image" accept="image/*">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Section de résolution (masquée par défaut) -->
+                    <div id="resolution_section" style="display: none;">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label for="resolved_by_id" class="form-label">{{ __('inspection.resolved_by') }}</label>
+                                <select class="form-select" id="resolved_by_id" name="resolved_by_id">
+                                    <option value="">{{ __('app.select') }}</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="resolution_date" class="form-label">{{ __('inspection.resolution_date') }}</label>
+                                <input type="date" class="form-control" id="resolution_date" name="resolution_date">
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label for="resolution_comments" class="form-label">{{ __('inspection.resolve_comments') }}</label>
+                            <textarea class="form-control" id="resolution_comments" name="resolution_comments" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="d-flex justify-content-end gap-2 mt-4">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('app.cancel') }}</button>
+                        <button type="button" class="btn btn-success" onclick="saveNonConformity()">{{ __('app.save') }}</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@push('styles')
+<style>
+    /* Design neutre pour hommes de chantier */
+    body {
+        background: #f5f5f5;
+    }
+
+    /* Panneau de détails de l'inspection - style comme l'image */
+    .inspection-details-panel {
+        background: white;
+        border-radius: 4px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+    }
+
+    .inspection-details-header {
+        background: #6c757d;
+        color: white;
+        padding: 12px 16px;
+        font-weight: 600;
+        font-size: 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .inspection-details-header i {
+        font-size: 1.1rem;
+    }
+
+    .inspection-details-body {
+        background: white;
+        padding: 0;
+    }
+
+    .inspection-details-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+    .inspection-details-table tr {
+        border-bottom: 1px solid #e0e0e0;
+    }
+
+    .inspection-details-table tr:last-child {
+        border-bottom: none;
+    }
+
+    .inspection-details-table .detail-label {
+        padding: 12px 16px;
+        background: white;
+        color: #424242;
+        font-weight: 500;
+        font-size: 0.95rem;
+        width: 30%;
+        vertical-align: middle;
+        border-right: 1px solid #e0e0e0;
+    }
+
+    .inspection-details-table .detail-value {
+        padding: 12px 16px;
+        background: white;
+        color: #212121;
+        font-size: 0.95rem;
+        vertical-align: middle;
+    }
+
+    /* Card principale - style moderne */
+    .inspection-card {
+        border: none;
+        border-radius: 20px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        overflow: hidden;
+        background: white;
+        position: relative;
+        margin: 20px 0;
+    }
+
+    .inspection-card::before {
+        display: none;
+    }
+
+    /* Wrapper du tableau - style moderne */
+    .inspection-table-wrapper {
+        border-radius: 16px;
+        overflow: hidden;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        background: white;
+        border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+
+    .inspection-table {
+        margin-bottom: 0;
+        background: white;
+        border-collapse: collapse;
+        width: 100%;
+    }
+
+    /* En-tête gris neutre */
+    .inspection-table thead th {
+        background: #6c757d;
+        color: white;
+        font-weight: 600;
+        font-size: 0.95rem;
+        padding: 18px 24px;
+        border: 1px solid #5a6268;
+        text-align: center;
+        vertical-align: middle;
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .inspection-table thead th:first-child {
+        border-left: none;
+    }
+
+    .inspection-table thead th:last-child {
+        border-right: none;
+    }
+
+    .inspection-table thead th:first-child {
+        border-top-left-radius: 16px;
+        padding-left: 28px;
+    }
+
+    .inspection-table thead th:last-child {
+        border-top-right-radius: 16px;
+        padding-right: 28px;
+    }
+
+    /* Corps du tableau - style avec bordures */
+    .inspection-table tbody td {
+        padding: 16px 24px;
+        vertical-align: middle;
+        border: 1px solid #e0e0e0;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+        background: white;
+        text-align: center;
+    }
+
+    .inspection-table tbody td:first-child {
+        border-left: none;
+    }
+
+    .inspection-table tbody td:last-child {
+        border-right: none;
+        width: 120px;
+    }
+
+    /* Cellules avec rowspan - alignement centré */
+    .inspection-table tbody td[rowspan] {
+        vertical-align: middle;
+        text-align: center;
+    }
+
+    /* Styles par niveau - tons neutres gris */
+    
+    /* Tous les niveaux - fond gris clair uniforme */
+    .level-0 td,
+    .level-1 td,
+    .level-2 td,
+    .level-3 td,
+    .level-4 td,
+    .level-5 td,
+    .level-6 td,
+    .level-7 td,
+    .level-8 td,
+    .level-9 td,
+    .level-10 td,
+    .level-11 td,
+    .level-12 td,
+    .level-13 td,
+    .level-14 td {
+        background: #f8f9fa !important;
+        border-color: #dee2e6 !important;
+    }
+    
+    .level-0 .level-name,
+    .level-0 .location-name,
+    .level-0 .component-name,
+    .level-0 .task-name,
+    .level-1 .level-name,
+    .level-1 .location-name,
+    .level-1 .component-name,
+    .level-1 .task-name,
+    .level-2 .level-name,
+    .level-2 .location-name,
+    .level-2 .component-name,
+    .level-2 .task-name,
+    .level-3 .level-name,
+    .level-3 .location-name,
+    .level-3 .component-name,
+    .level-3 .task-name,
+    .level-4 .level-name,
+    .level-4 .location-name,
+    .level-4 .component-name,
+    .level-4 .task-name,
+    .level-5 .level-name,
+    .level-5 .location-name,
+    .level-5 .component-name,
+    .level-5 .task-name,
+    .level-6 .level-name,
+    .level-6 .location-name,
+    .level-6 .component-name,
+    .level-6 .task-name,
+    .level-7 .level-name,
+    .level-7 .location-name,
+    .level-7 .component-name,
+    .level-7 .task-name,
+    .level-8 .level-name,
+    .level-8 .location-name,
+    .level-8 .component-name,
+    .level-8 .task-name,
+    .level-9 .level-name,
+    .level-9 .location-name,
+    .level-9 .component-name,
+    .level-9 .task-name,
+    .level-10 .level-name,
+    .level-10 .location-name,
+    .level-10 .component-name,
+    .level-10 .task-name,
+    .level-11 .level-name,
+    .level-11 .location-name,
+    .level-11 .component-name,
+    .level-11 .task-name,
+    .level-12 .level-name,
+    .level-12 .location-name,
+    .level-12 .component-name,
+    .level-12 .task-name,
+    .level-13 .level-name,
+    .level-13 .location-name,
+    .level-13 .component-name,
+    .level-13 .task-name,
+    .level-14 .level-name,
+    .level-14 .location-name,
+    .level-14 .component-name,
+    .level-14 .task-name {
+        background: #f8f9fa !important;
+    }
+    
+    .level-0 .level-name,
+    .level-1 .level-name,
+    .level-2 .level-name,
+    .level-3 .level-name,
+    .level-4 .level-name,
+    .level-5 .level-name,
+    .level-6 .level-name,
+    .level-7 .level-name,
+    .level-8 .level-name,
+    .level-9 .level-name,
+    .level-10 .level-name,
+    .level-11 .level-name,
+    .level-12 .level-name,
+    .level-13 .level-name,
+    .level-14 .level-name {
+        border-left: 4px solid #6c757d !important;
+        font-weight: 700;
+        font-size: 1.1rem;
+        color: #343a40;
+        vertical-align: middle;
+        text-align: center;
+        padding: 20px 24px !important;
+    }
+    
+    .level-0:hover td,
+    .level-1:hover td,
+    .level-2:hover td,
+    .level-3:hover td,
+    .level-4:hover td,
+    .level-5:hover td,
+    .level-6:hover td,
+    .level-7:hover td,
+    .level-8:hover td,
+    .level-9:hover td,
+    .level-10:hover td,
+    .level-11:hover td,
+    .level-12:hover td,
+    .level-13:hover td,
+    .level-14:hover td {
+        background: #e9ecef !important;
+    }
+
+    /* Colonne Conform - toujours fond blanc pour la visibilité des boutons */
+    .inspection-table tbody td:last-child {
+        background: white !important;
+    }
+
+    /* Styles généraux pour les noms de location et component */
+    .location-name {
+        font-weight: 700;
+        font-size: 1.05rem;
+        vertical-align: middle;
+        text-align: center;
+        padding: 18px 24px !important;
+    }
+
+    .component-name {
+        font-weight: 600;
+        font-size: 1rem;
+        vertical-align: middle;
+        text-align: center;
+        padding: 16px 24px !important;
+    }
+
+    .task-name {
+        font-weight: 500;
+        font-size: 0.95rem;
+        color: #424242;
+        line-height: 1.6;
+        text-align: center;
+    }
+
+    .task-name strong {
+        font-weight: 600;
+    }
+
+    /* Bouton de statut - style moderne et simple */
+    .status-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        transition: all 0.2s ease;
+        border: 2px solid transparent;
+        position: relative;
+        cursor: pointer;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .status-toggle-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .status-toggle-btn.conform {
+        background: #6c757d;
+        border-color: #5a6268;
+    }
+
+    .status-toggle-btn.conform:hover {
+        background: #5a6268;
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.4);
+    }
+
+    .status-toggle-btn.non-conform {
+        background: #495057;
+        border-color: #343a40;
+    }
+
+    .status-toggle-btn.non-conform:hover {
+        background: #343a40;
+        box-shadow: 0 4px 12px rgba(73, 80, 87, 0.4);
+    }
+
+    .status-toggle-btn i {
+        font-weight: 700;
+        font-size: 1.3rem;
+        transition: all 0.2s ease;
+        position: relative;
+        z-index: 1;
+        color: white !important;
+    }
+
+    .form-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 8px;
+        background: #6c757d;
+        border: 2px solid #5a6268;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        margin-left: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .form-toggle-btn:hover {
+        background: #5a6268;
+        transform: scale(1.1);
+        box-shadow: 0 4px 12px rgba(108, 117, 125, 0.4);
+    }
+
+    .form-toggle-btn i {
+        font-weight: 700;
+        font-size: 1.3rem;
+        transition: all 0.2s ease;
+        position: relative;
+        z-index: 1;
+        color: white !important;
+    }
+
+    /* Animations subtiles */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+        to {
+            opacity: 1;
+        }
+    }
+
+    .inspection-table tbody tr {
+        animation: fadeIn 0.3s ease-out;
+        animation-fill-mode: both;
+    }
+
+    .inspection-table tbody tr:nth-child(1) { animation-delay: 0.02s; }
+    .inspection-table tbody tr:nth-child(2) { animation-delay: 0.04s; }
+    .inspection-table tbody tr:nth-child(3) { animation-delay: 0.06s; }
+    .inspection-table tbody tr:nth-child(4) { animation-delay: 0.08s; }
+    .inspection-table tbody tr:nth-child(5) { animation-delay: 0.1s; }
+    .inspection-table tbody tr:nth-child(n+6) { animation-delay: 0.12s; }
+
+    /* Card header amélioré */
+    .card-title {
+        font-weight: 700;
+        color: #1e293b;
+        font-size: 1.5rem;
+        letter-spacing: -0.02em;
+    }
+
+    .card-subtitle {
+        color: #64748b;
+        font-size: 0.9375rem;
+        font-weight: 500;
+    }
+
+    /* Scrollbar moderne */
+    .inspection-table-wrapper::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    .inspection-table-wrapper::-webkit-scrollbar-track {
+        background: #f5f5f5;
+        border-radius: 4px;
+    }
+
+    .inspection-table-wrapper::-webkit-scrollbar-thumb {
+        background: #9e9e9e;
+        border-radius: 4px;
+        transition: background 0.3s;
+    }
+
+    .inspection-table-wrapper::-webkit-scrollbar-thumb:hover {
+        background: #757575;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .inspection-table-wrapper {
+            overflow-x: auto;
+        }
+        
+        .inspection-table {
+            min-width: 800px;
+        }
+
+        .inspection-table thead th,
+        .inspection-table tbody td {
+            padding: 12px 16px;
+        }
+
+        .row-level-1 .task-name { font-size: 1.1rem; }
+        .row-level-2 .task-name { font-size: 1rem; }
+        .row-level-3 .task-name { font-size: 0.95rem; }
+        .row-level-4 .task-name { font-size: 0.9rem; }
+        .row-level-5 .task-name { font-size: 0.85rem; }
+    }
+
+    /* Effets de focus et accessibilité */
+    .status-toggle-btn:focus-visible {
+        outline: 2px solid #2196f3;
+        outline-offset: 2px;
+    }
+
+    /* Amélioration de la lisibilité */
+    .inspection-table tbody tr:focus-within {
+        background: #e3f2fd !important;
+    }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+    let currentDetailId = null;
+    let currentButton = null;
+    let currentDetailName = '';
+
+    // Ouvrir le modal au lieu de basculer directement
+    function toggleConformStatus(button) {
+        const detailId = button.getAttribute('data-detail-id');
+        const detailRow = button.closest('tr');
+        const detailNameCell = detailRow.querySelector('.task-name strong');
+        
+        if (!detailId) {
+            console.error('Missing detail ID');
+            alert('{{ __("inspection.error_updating") }}');
+            return;
+        }
+        
+        // Stocker les informations pour la mise à jour
+        currentDetailId = detailId;
+        currentButton = button;
+        currentDetailName = detailNameCell ? detailNameCell.textContent.trim() : '';
+        
+        // Afficher le nom du détail dans le modal
+        document.getElementById('modalDetailName').textContent = currentDetailName;
+        
+        // Ouvrir le modal
+        const modal = new bootstrap.Modal(document.getElementById('conformStatusModal'));
+        modal.show();
+    }
+
+    // Mettre à jour le statut conforme/non conforme
+    function updateConformStatus(newStatus) {
+        if (!currentDetailId || !currentButton) {
+            console.error('Missing detail ID or button');
+            alert('{{ __("inspection.error_updating") }}');
+            return;
+        }
+        
+        // Récupérer le token CSRF depuis le meta tag
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        if (!csrfToken) {
+            console.error('CSRF token not found');
+            alert('{{ __("inspection.error_updating") }}');
+            return;
+        }
+        
+        // S'assurer que newStatus est bien 1 ou 0 (pas null ou undefined)
+        const statusValue = newStatus === 1 || newStatus === true ? 1 : 0;
+        
+        console.log('updateConformStatus called', {
+            newStatus: newStatus,
+            statusValue: statusValue,
+            type: typeof statusValue
+        });
+        
+        const icon = currentButton.querySelector('i');
+        
+        // Utiliser URLSearchParams pour envoyer les données (plus fiable que FormData avec PUT)
+        const params = new URLSearchParams();
+        params.append('_token', csrfToken);
+        params.append('_method', 'PUT');
+        params.append('is_conform', statusValue.toString());
+        
+        // Utiliser la route simplifiée qui ne nécessite que l'ID du détail
+        const url = '{{ route("inspection-details.update-conform-status-simple", [":locale", ":id"]) }}'
+            .replace(':locale', '{{ app()->getLocale() }}')
+            .replace(':id', currentDetailId);
+        
+        console.log('Updating status:', {
+            detailId: currentDetailId, 
+            newStatus: newStatus, 
+            statusValue: statusValue,
+            statusValueType: typeof statusValue,
+            params: params.toString(),
+            url: url
+        });
+        
+        // Désactiver les boutons du modal
+        const modalButtons = document.querySelectorAll('#conformStatusModal .btn');
+        modalButtons.forEach(btn => {
+            btn.disabled = true;
+            btn.style.opacity = '0.6';
+        });
+        
+        // Utiliser POST avec URLSearchParams pour que Laravel reçoive correctement les données
+        fetch(url, {
+            method: 'POST',
+            body: params,
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRF-TOKEN': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+        .then(async response => {
+            console.log('Response status:', response.status);
+            const contentType = response.headers.get('content-type');
+            
+            if (!response.ok) {
+                let errorText = '';
+                try {
+                    if (contentType && contentType.includes('application/json')) {
+                        const errorData = await response.json();
+                        errorText = errorData.message || errorData.error || 'Unknown error';
+                        console.error('Error response JSON:', errorData);
+                    } else {
+                        errorText = await response.text();
+                        console.error('Error response text:', errorText);
+                    }
+                } catch (e) {
+                    errorText = 'HTTP error! status: ' + response.status;
+                }
+                throw new Error(errorText);
+            }
+            
+            if (contentType && contentType.includes('application/json')) {
+                return response.json();
+            } else {
+                const text = await response.text();
+                console.warn('Non-JSON response:', text);
+                throw new Error('Expected JSON response but got: ' + contentType);
+            }
+        })
+        .then(data => {
+            console.log('Response data:', data);
+            if (data && data.success) {
+                // Trouver la ligne du tableau correspondante
+                const detailRow = currentButton.closest('tr');
+                
+                // Mettre à jour l'icône et les classes
+                if (newStatus === 1) {
+                    icon.classList.remove('ti-x', 'text-danger');
+                    icon.classList.add('ti-check', 'text-success');
+                    currentButton.classList.remove('non-conform');
+                    currentButton.classList.add('conform');
+                    
+                    // Supprimer le bouton form car l'élément est maintenant conforme
+                    const formButton = detailRow.querySelector('.form-toggle-btn');
+                    if (formButton) {
+                        formButton.remove();
+                    }
+                } else {
+                    icon.classList.remove('ti-check', 'text-success');
+                    icon.classList.add('ti-x', 'text-danger');
+                    currentButton.classList.remove('conform');
+                    currentButton.classList.add('non-conform');
+                    
+                    // Ajouter le bouton form car l'élément est maintenant non conforme
+                    const formButton = detailRow.querySelector('.form-toggle-btn');
+                    let newFormButton = null;
+                    if (!formButton) {
+                        const detailId = currentButton.getAttribute('data-detail-id');
+                        const buttonContainer = currentButton.parentElement;
+                        newFormButton = document.createElement('button');
+                        newFormButton.type = 'button';
+                        newFormButton.className = 'btn btn-link p-0 form-toggle-btn';
+                        newFormButton.setAttribute('data-detail-id', detailId);
+                        newFormButton.setAttribute('onclick', 'openNonConformityFormFromButton(this)');
+                        newFormButton.setAttribute('title', '{{ __("inspection.fill_non_conformity_form") }}');
+                        newFormButton.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
+                        buttonContainer.appendChild(newFormButton);
+                    }
+                    
+                    // Fermer le modal de statut
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('conformStatusModal'));
+                    if (modal) {
+                        modal.hide();
+                    }
+                    
+                    // Ouvrir automatiquement le formulaire de non-conformité après un court délai
+                    setTimeout(() => {
+                        const buttonToUse = formButton || newFormButton;
+                        if (buttonToUse) {
+                            openNonConformityFormFromButton(buttonToUse);
+                        }
+                    }, 300);
+                }
+                
+                // Fermer le modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('conformStatusModal'));
+                if (modal) {
+                    modal.hide();
+                }
+            } else {
+                console.error('Error response:', data);
+                const errorMessage = data?.message || data?.error || '{{ __("inspection.error_updating") }}';
+                alert(errorMessage);
+            }
+        })
+        .catch(error => {
+            console.error('Fetch error:', error);
+            const errorMessage = error.message || '{{ __("inspection.error_updating") }}';
+            alert(errorMessage);
+        })
+        .finally(() => {
+            // Réactiver les boutons du modal
+            modalButtons.forEach(btn => {
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            });
+            
+            // Réinitialiser les variables
+            currentDetailId = null;
+            currentButton = null;
+            currentDetailName = '';
+        });
+    }
+
+    // Ouvrir le formulaire de non-conformité depuis le bouton
+    function openNonConformityFormFromButton(button) {
+        const detailId = button.getAttribute('data-detail-id');
+        if (!detailId) {
+            console.error('Missing detail ID');
+            alert('{{ __("inspection.error_loading_form") }}');
+            return;
+        }
+
+        // Récupérer le token CSRF
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        if (!csrfToken) {
+            console.error('CSRF token not found');
+            alert('{{ __("inspection.error_loading_form") }}');
+            return;
+        }
+
+        // Charger les données du formulaire
+        const url = '{{ route("inspection-non-conformity.form", [":locale", ":detailId"]) }}'
+            .replace(':locale', '{{ app()->getLocale() }}')
+            .replace(':detailId', detailId);
+
+        fetch(url, {
+            method: 'GET',
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+        .then(async response => {
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: 'Error loading form' }));
+                throw new Error(errorData.message || 'Error loading form');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Remplir les champs auto-remplis
+                document.getElementById('auto_level_name').textContent = data.levelName || '-';
+                document.getElementById('auto_location_name').textContent = data.locationName || '-';
+                document.getElementById('auto_component_name').textContent = data.componentName || '-';
+                document.getElementById('auto_detail_name').textContent = data.detailName || '-';
+
+                // Remplir les champs du formulaire si des données existent
+                if (data.nonConformity) {
+                    const nc = data.nonConformity;
+                    document.getElementById('description').value = nc.description || '';
+                    document.getElementById('observation_date').value = nc.observation_date || '';
+                    document.getElementById('deadline_date').value = nc.deadline_date || '';
+                    document.getElementById('responsible_id').value = nc.responsible_id || '';
+                    document.getElementById('resolved').checked = nc.resolved || false;
+                    document.getElementById('resolved_by_id').value = nc.resolved_by_id || '';
+                    document.getElementById('resolution_date').value = nc.resolution_date || '';
+                    document.getElementById('resolution_comments').value = nc.resolution_comments || '';
+
+                    // Afficher les images existantes si elles existent
+                    if (nc.non_conform_image) {
+                        const imageUrl = '{{ asset("storage") }}/' + nc.non_conform_image;
+                        document.getElementById('non_conform_image_display').src = imageUrl;
+                        document.getElementById('non_conform_image_preview').style.display = 'block';
+                        document.getElementById('has_non_conform_image').checked = true;
+                        document.getElementById('no_non_conform_image').checked = false;
+                        document.getElementById('non_conform_image_upload').style.display = 'block';
+                    }
+
+                    if (nc.resolved_image) {
+                        const imageUrl = '{{ asset("storage") }}/' + nc.resolved_image;
+                        document.getElementById('resolved_image_display').src = imageUrl;
+                        document.getElementById('resolved_image_preview').style.display = 'block';
+                        document.getElementById('has_resolved_image').checked = true;
+                        document.getElementById('no_resolved_image').checked = false;
+                        document.getElementById('resolved_image_upload').style.display = 'block';
+                    }
+
+                    // Afficher/masquer les sections de résolution
+                    toggleResolutionSection();
+                } else {
+                    // Réinitialiser le formulaire
+                    document.getElementById('nonConformityForm').reset();
+                    document.getElementById('non_conform_image_preview').style.display = 'none';
+                    document.getElementById('resolved_image_preview').style.display = 'none';
+                    document.getElementById('resolved_image_upload').style.display = 'none';
+                    document.getElementById('resolved_image_section').style.display = 'none';
+                    document.getElementById('resolution_section').style.display = 'none';
+                    document.getElementById('has_non_conform_image').checked = true;
+                    document.getElementById('no_non_conform_image').checked = false;
+                    document.getElementById('has_resolved_image').checked = false;
+                    document.getElementById('no_resolved_image').checked = true;
+                }
+
+                // Remplir les dropdowns d'utilisateurs
+                const responsibleSelect = document.getElementById('responsible_id');
+                const resolvedBySelect = document.getElementById('resolved_by_id');
+                
+                // Vider les options existantes (sauf la première)
+                while (responsibleSelect.options.length > 1) {
+                    responsibleSelect.remove(1);
+                }
+                while (resolvedBySelect.options.length > 1) {
+                    resolvedBySelect.remove(1);
+                }
+
+                // Ajouter les utilisateurs
+                if (data.users) {
+                    data.users.forEach(user => {
+                        const option1 = new Option(`${user.fname} ${user.lname}`, user.id);
+                        const option2 = new Option(`${user.fname} ${user.lname}`, user.id);
+                        responsibleSelect.add(option1);
+                        resolvedBySelect.add(option2);
+                    });
+                }
+
+                // Stocker le detailId pour la sauvegarde
+                document.getElementById('nonConformityForm').setAttribute('data-detail-id', detailId);
+
+                // Ouvrir le modal
+                const modal = new bootstrap.Modal(document.getElementById('nonConformityModal'));
+                modal.show();
+            } else {
+                alert(data.message || '{{ __("inspection.error_loading_form") }}');
+            }
+        })
+        .catch(error => {
+            console.error('Error loading form:', error);
+            alert(error.message || '{{ __("inspection.error_loading_form") }}');
+        });
+    }
+
+    // Basculer l'affichage de la section de résolution
+    function toggleResolutionSection() {
+        const resolvedCheckbox = document.getElementById('resolved');
+        const resolvedImageSection = document.getElementById('resolved_image_section');
+        const resolutionSection = document.getElementById('resolution_section');
+
+        if (resolvedCheckbox.checked) {
+            resolvedImageSection.style.display = 'block';
+            resolutionSection.style.display = 'block';
+        } else {
+            resolvedImageSection.style.display = 'none';
+            resolutionSection.style.display = 'none';
+        }
+    }
+
+    // Gérer l'affichage/masquage de l'upload d'image non-conforme
+    document.addEventListener('DOMContentLoaded', function() {
+        const nonConformImageOption = document.querySelectorAll('input[name="non_conform_image_option"]');
+        const nonConformImageUpload = document.getElementById('non_conform_image_upload');
+        
+        nonConformImageOption.forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === '1' && this.id === 'has_non_conform_image') {
+                    nonConformImageUpload.style.display = 'block';
+                } else if (this.value === '0' && this.id === 'no_non_conform_image') {
+                    nonConformImageUpload.style.display = 'none';
+                    document.getElementById('non_conform_image').value = '';
+                    document.getElementById('non_conform_image_preview').style.display = 'none';
+                }
+            });
+        });
+
+        // Gérer l'affichage/masquage de l'upload d'image résolue
+        const resolvedImageOption = document.querySelectorAll('input[name="resolved_image_option"]');
+        const resolvedImageUpload = document.getElementById('resolved_image_upload');
+        
+        resolvedImageOption.forEach(radio => {
+            radio.addEventListener('change', function() {
+                if (this.value === '1' && this.id === 'has_resolved_image') {
+                    resolvedImageUpload.style.display = 'block';
+                } else if (this.value === '0' && this.id === 'no_resolved_image') {
+                    resolvedImageUpload.style.display = 'none';
+                    document.getElementById('resolved_image').value = '';
+                    document.getElementById('resolved_image_preview').style.display = 'none';
+                }
+            });
+        });
+
+        // Prévisualisation des images
+        const nonConformImageInput = document.getElementById('non_conform_image');
+        if (nonConformImageInput) {
+            nonConformImageInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('non_conform_image_display').src = e.target.result;
+                        document.getElementById('non_conform_image_preview').style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+
+        const resolvedImageInput = document.getElementById('resolved_image');
+        if (resolvedImageInput) {
+            resolvedImageInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        document.getElementById('resolved_image_display').src = e.target.result;
+                        document.getElementById('resolved_image_preview').style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        }
+    });
+
+    // Sauvegarder le formulaire de non-conformité
+    function saveNonConformity() {
+        const form = document.getElementById('nonConformityForm');
+        const detailId = form.getAttribute('data-detail-id');
+        
+        if (!detailId) {
+            console.error('Missing detail ID');
+            return;
+        }
+
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        if (!csrfToken) {
+            console.error('CSRF token not found');
+            return;
+        }
+
+        // Créer FormData
+        const formData = new FormData();
+        formData.append('_token', csrfToken);
+        
+        // Ajouter les champs du formulaire
+        formData.append('description', document.getElementById('description').value || '');
+        formData.append('observation_date', document.getElementById('observation_date').value || '');
+        formData.append('deadline_date', document.getElementById('deadline_date').value || '');
+        formData.append('responsible_id', document.getElementById('responsible_id').value || '');
+        
+        // Gérer l'image non-conforme
+        const nonConformImageOption = document.querySelector('input[name="non_conform_image_option"]:checked');
+        if (nonConformImageOption && nonConformImageOption.value === '1') {
+            const nonConformImageFile = document.getElementById('non_conform_image').files[0];
+            if (nonConformImageFile) {
+                formData.append('non_conform_image', nonConformImageFile);
+            }
+        }
+
+        // Checkbox résolu
+        const resolvedCheckbox = document.getElementById('resolved');
+        formData.append('resolved', resolvedCheckbox.checked ? '1' : '0');
+
+        // Si résolu, ajouter les champs de résolution
+        if (resolvedCheckbox.checked) {
+            formData.append('resolved_by_id', document.getElementById('resolved_by_id').value || '');
+            formData.append('resolution_date', document.getElementById('resolution_date').value || '');
+            formData.append('resolution_comments', document.getElementById('resolution_comments').value || '');
+            
+            // Gérer l'image résolue
+            const resolvedImageOption = document.querySelector('input[name="resolved_image_option"]:checked');
+            if (resolvedImageOption && resolvedImageOption.value === '1') {
+                const resolvedImageFile = document.getElementById('resolved_image').files[0];
+                if (resolvedImageFile) {
+                    formData.append('resolved_image', resolvedImageFile);
+                }
+            }
+        }
+
+        // Désactiver le bouton de sauvegarde
+        const saveButton = form.querySelector('button[onclick="saveNonConformity()"]');
+        saveButton.disabled = true;
+        saveButton.textContent = '{{ __("app.saving") }}...';
+
+        // Envoyer la requête
+        const url = '{{ route("inspection-non-conformity.store", [":locale", ":detailId"]) }}'
+            .replace(':locale', '{{ app()->getLocale() }}')
+            .replace(':detailId', detailId);
+
+        fetch(url, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRF-TOKEN': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            }
+        })
+        .then(async response => {
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: 'Error saving' }));
+                throw new Error(errorData.message || 'Error saving');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Fermer le modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('nonConformityModal'));
+                if (modal) {
+                    modal.hide();
+                }
+
+                // Mettre à jour le statut dans le tableau selon is_conform
+                // Si is_conform = 1 (résolu), mettre à jour à conforme
+                // Si is_conform = 0 (non résolu), mettre à jour à non conforme
+                if (data.is_conform === 1) {
+                    updateConformStatusAfterSave(1);
+                } else if (data.is_conform === 0) {
+                    updateConformStatusAfterSave(0);
+                }
+            } else {
+                // Ne pas afficher d'alerte, juste logger l'erreur
+                console.error('Error saving:', data.message || '{{ __("inspection.error_saving") }}');
+            }
+        })
+        .catch(error => {
+            console.error('Error saving:', error);
+            // Ne pas afficher d'alerte, juste logger l'erreur
+        })
+        .finally(() => {
+            // Réactiver le bouton
+            saveButton.disabled = false;
+            saveButton.textContent = '{{ __("app.save") }}';
+        });
+    }
+
+    // Mettre à jour le statut après sauvegarde
+    function updateConformStatusAfterSave(newStatus) {
+        const form = document.getElementById('nonConformityForm');
+        const detailId = form.getAttribute('data-detail-id');
+        
+        if (!detailId) {
+            return;
+        }
+
+        // Trouver la ligne du tableau correspondante
+        const detailRow = document.querySelector(`tr[data-detail-id="${detailId}"]`);
+        if (!detailRow) {
+            return;
+        }
+
+        const statusButton = detailRow.querySelector('.status-toggle-btn');
+        if (!statusButton) {
+            return;
+        }
+
+        const icon = statusButton.querySelector('i');
+        
+        // Mettre à jour l'icône et les classes
+        if (newStatus === 1) {
+            icon.classList.remove('ti-x');
+            icon.classList.add('ti-check');
+            statusButton.classList.remove('non-conform');
+            statusButton.classList.add('conform');
+            
+            // Supprimer le bouton form car l'élément est maintenant conforme
+            const formButton = detailRow.querySelector('.form-toggle-btn');
+            if (formButton) {
+                formButton.remove();
+            }
+        } else if (newStatus === 0) {
+            // Mettre à jour à non conforme
+            icon.classList.remove('ti-check');
+            icon.classList.add('ti-x');
+            statusButton.classList.remove('conform');
+            statusButton.classList.add('non-conform');
+            
+            // S'assurer que le bouton form existe pour permettre l'édition de la non-conformité
+            let formButton = detailRow.querySelector('.form-toggle-btn');
+            if (!formButton) {
+                // Créer le bouton form s'il n'existe pas
+                const actionsCell = detailRow.querySelector('td:last-child');
+                if (actionsCell) {
+                    formButton = document.createElement('button');
+                    formButton.className = 'btn btn-sm btn-warning form-toggle-btn';
+                    formButton.setAttribute('onclick', `loadNonConformityForm(${detailId})`);
+                    formButton.innerHTML = '<i class="ti ti-file-text"></i>';
+                    formButton.title = '{{ __("inspection.fill_non_conformity_form") }}';
+                    actionsCell.appendChild(formButton);
+                }
+            }
+        }
+    }
+
+    // Fonction pour gérer le checkbox de complétion de l'inspection
+    function handleInspectionCompletion(checkbox) {
+        const completed = checkbox.checked;
+        const inspectionId = {{ $inspection->id }};
+        const locale = '{{ $locale }}';
+        
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+        if (!csrfToken) {
+            alert('{{ __("inspection.error_saving") }}');
+            checkbox.checked = !completed; // Revenir à l'état précédent
+            return;
+        }
+
+        // Désactiver le checkbox pendant la requête
+        checkbox.disabled = true;
+
+        const url = '{{ route("inspections.complete", [":locale", ":inspection"]) }}'
+            .replace(':locale', locale)
+            .replace(':inspection', inspectionId);
+
+        fetch(url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': csrfToken,
+                'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+                completed: completed
+            })
+        })
+        .then(async response => {
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: 'Error' }));
+                throw new Error(errorData.message || 'Error');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Si la case est cochée, rediriger vers la page des inspections avec un message de succès
+                if (completed) {
+                    const redirectUrl = '{{ route("user-inspections.index", [$locale]) }}?success=' + encodeURIComponent('{{ __("inspection.inspection_marked_completed") }}');
+                    window.location.href = redirectUrl;
+                } else {
+                    // Si on décoche, juste réactiver le checkbox
+                    checkbox.disabled = false;
+                }
+            } else {
+                console.error('Error:', data.message || '{{ __("inspection.error_saving") }}');
+                checkbox.checked = !completed; // Revenir à l'état précédent
+                checkbox.disabled = false;
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            checkbox.checked = !completed; // Revenir à l'état précédent
+            checkbox.disabled = false;
+        });
+    }
+
+    // Fonction pour sauvegarder tous les changements
+    function saveAllChanges() {
+        // Les changements sont déjà sauvegardés automatiquement via AJAX
+        // Cette fonction affiche un message de confirmation et redirige
+        const saveButton = event.target.closest('button');
+        const originalText = saveButton.innerHTML;
+        
+        saveButton.disabled = true;
+        saveButton.innerHTML = '<i class="ti ti-check fs-4"></i> Enregistré';
+        saveButton.classList.remove('btn-success');
+        saveButton.classList.add('btn-info');
+        
+        // Rediriger vers la page des inspections utilisateur après 1 seconde
+        setTimeout(() => {
+            window.location.href = '{{ route("user-inspections.index", $locale) }}';
+        }, 1000);
+    }
+</script>
+@endpush
+@endsection
+

@@ -703,38 +703,39 @@
         });
     });
 </script>
+@if ($category_id != 7)
+    @if (!session()->get("do_not_show_again", 0))
+    <script type="text/javascript">
+        $(function() {
+            $("#modal-dialog-category-tutorial-video").modal("show");
+            var video = $("#category-tutorial-video").get(0);
+            video.play();
 
-@if (!session()->get("do_not_show_again", 0))
-<script type="text/javascript">
-    $(function() {
-        $("#modal-dialog-category-tutorial-video").modal("show");
-        var video = $("#category-tutorial-video").get(0);
-        video.play();
-
-        // When the modal is closed, update the session
-        $("#modal-dialog-category-tutorial-video").on("hidden.bs.modal", function() {
-            $.ajax({
-                url: '{{ route("train-user.do_not_show_again", [$locale]) }}',
-                type: 'POST',
-                data: {
-                    _token: '{{ csrf_token() }}',
-                    do_not_show_again: 1
-                },
-                success: function() {
-                    console.log("Session updated: do_not_show_again set to true");
-                }
+            // When the modal is closed, update the session
+            $("#modal-dialog-category-tutorial-video").on("hidden.bs.modal", function() {
+                $.ajax({
+                    url: '{{ route("train-user.do_not_show_again", [$locale]) }}',
+                    type: 'POST',
+                    data: {
+                        _token: '{{ csrf_token() }}',
+                        do_not_show_again: 1
+                    },
+                    success: function() {
+                        console.log("Session updated: do_not_show_again set to true");
+                    }
+                });
             });
         });
-    });
-</script>
-@else
-<script type="text/javascript">
-    $(function() {
-        var video = $("#category-tutorial-video").get(0);
-        video.pause();
-        video.currentTime = 0;
-    });
-</script>
+    </script>
+    @else
+    <script type="text/javascript">
+        $(function() {
+            var video = $("#category-tutorial-video").get(0);
+            video.pause();
+            video.currentTime = 0;
+        });
+    </script>
+    @endif
 @endif
 
 @endsection

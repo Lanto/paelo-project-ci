@@ -4,6 +4,21 @@
 
 <div class="main-content container-fluid">
     <section class="section">
+        @if(request()->has('success'))
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="ti ti-check fs-4 me-2"></i>
+            {{ request()->get('success') }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        @endif
+        @if(Auth::user()->username == 'strainer1')
+        <div class="mb-4">
+            <a href="{{ route('inspections.index', [$locale]) }}" class="btn btn-primary d-inline-flex align-items-center gap-1 fs-3 py-2 px-9">
+                <i class="ti ti-file-text fs-4"></i>
+                {{ __('inspection.inspection_reports_management') }}
+            </a>
+        </div>
+        @endif
         <!-- Tableau des inspections vierges -->
         <div class="card mb-4" id="user-inspections-blank">
             <div class="card-body">

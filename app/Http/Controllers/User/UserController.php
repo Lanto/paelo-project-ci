@@ -1191,13 +1191,18 @@ class UserController extends Controller
     public function select($locale, $role, $userID, $userTrainingID)
     {
         // Determine roles based on the input role
-        $roles = $role == "Instructor" ? ["3", "5", "1"] : ["2", "5", "1"];
+        // Pour Supervisor : inclure superformateur (1), superviseur (2), formateur (3), formateur (5)
+        // Pour Instructor : inclure superformateur (1), formateur (3), formateur (5)
+        $roles = $role == "Instructor" ? ["1", "2", "3", "5"] : ["2", "5", "1"];
 
         // Fetch all users with the specified roles
         $modelAll = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
             //->where('users.company_id', $this->user->company_id)
             ->whereIn('users_roles.role_id', $roles)
+            ->where('users.is_deleted', 0)
+            ->where('users.company_id', $this->company->id)
             ->select('users.id', 'users.fname', 'users.lname')
+            ->distinct()
             ->get();
 
 
@@ -1263,13 +1268,17 @@ class UserController extends Controller
             }
         }
         // Determine roles based on the input role
-        $roles = $role == "Instructor" ? ["3", "5", "1"] : ["2", "5", "1"];
+        // Pour Supervisor : inclure superformateur (1), superviseur (2), formateur (3), formateur (5)
+        // Pour Instructor : inclure superformateur (1), formateur (3), formateur (5)
+        $roles = $role == "Instructor" ? ["3", "5", "1"] : ["1", "2", "3", "5"];
 
         // Fetch all users with the specified roles
         $modelAll = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
             //->where('users.company_id', $this->user->company_id)
             ->whereIn('users_roles.role_id', $roles)
+            ->where('users.is_deleted', 0)
             ->select('users.id', 'users.fname', 'users.lname')
+            ->distinct()
             ->get();
 
         $utr = request()->get('id');
@@ -3877,38 +3886,5 @@ class UserController extends Controller
             ->whereIn('users.status', [1, 3,-10, 0])
             ->where('users.is_deleted', 0)
             ->count();
-    }
-
-    /**
-     * ajax_search
-     */
-    public function ajax_search(Request $request)
-    {
-        $search = $request->search;
-        $ids = $request->ids;
-
-        $users_qb = User::select('id', 'lname', 'fname', 'uid', 'nas')
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
-            ->where(function ($query) use ($search)
-            {
-                $query->where('lname', 'LIKE', "%$search%")
-                    ->Orwhere('fname', 'LIKE', "%$search%")
-                    ->Orwhere('uid', 'LIKE', "%$search%")
-                    ->Orwhere('nas', 'LIKE', "%$search%");
-            });
-        if ($ids)
-        {
-            $users_qb = $users_qb->OrWhereIn('id', $ids);
-        }
-        $users = $users_qb->limit(10)->get();
-
-        return response()->json(
-            $users->map(function ($user) {
-                return [
-                    'id' => $user->id,
-                    'text' => $user->fullnames
-                ];
-            })
-        );
     }
 }
