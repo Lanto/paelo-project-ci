@@ -63,10 +63,6 @@
                             <i class="ti ti-arrow-left fs-4"></i>
                             {{ __('app.button.back_to_list') }}
                         </a>
-                        <button type="button" class="btn btn-secondary" onclick="saveAllChanges()">
-                            <i class="ti ti-device-floppy fs-4"></i>
-                            {{ __('app.save') }}
-                        </button>
                     </div>
                 </div>
 
@@ -1398,13 +1394,13 @@
         const detailId = form.getAttribute('data-detail-id');
         
         if (!detailId) {
-            alert('{{ __("inspection.error_saving") }}');
+            console.error('Missing detail ID');
             return;
         }
 
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
         if (!csrfToken) {
-            alert('{{ __("inspection.error_saving") }}');
+            console.error('CSRF token not found');
             return;
         }
 
@@ -1490,12 +1486,13 @@
                     updateConformStatusAfterSave(0);
                 }
             } else {
-                alert(data.message || '{{ __("inspection.error_saving") }}');
+                // Ne pas afficher d'alerte, juste logger l'erreur
+                console.error('Error saving:', data.message || '{{ __("inspection.error_saving") }}');
             }
         })
         .catch(error => {
             console.error('Error saving:', error);
-            alert(error.message || '{{ __("inspection.error_saving") }}');
+            // Ne pas afficher d'alerte, juste logger l'erreur
         })
         .finally(() => {
             // Réactiver le bouton
@@ -1603,24 +1600,23 @@
         })
         .then(data => {
             if (data.success) {
-                // Afficher un message de succès
+                // Si la case est cochée, rediriger vers la page des inspections avec un message de succès
                 if (completed) {
-                    alert('{{ __("inspection.inspection_marked_completed") }}');
+                    const redirectUrl = '{{ route("user-inspections.index", [$locale]) }}?success=' + encodeURIComponent('{{ __("inspection.inspection_marked_completed") }}');
+                    window.location.href = redirectUrl;
                 } else {
-                    alert('{{ __("inspection.inspection_marked_uncompleted") }}');
+                    // Si on décoche, juste réactiver le checkbox
+                    checkbox.disabled = false;
                 }
             } else {
-                alert(data.message || '{{ __("inspection.error_saving") }}');
+                console.error('Error:', data.message || '{{ __("inspection.error_saving") }}');
                 checkbox.checked = !completed; // Revenir à l'état précédent
+                checkbox.disabled = false;
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert(error.message || '{{ __("inspection.error_saving") }}');
             checkbox.checked = !completed; // Revenir à l'état précédent
-        })
-        .finally(() => {
-            // Réactiver le checkbox
             checkbox.disabled = false;
         });
     }
@@ -1636,9 +1632,6 @@
         saveButton.innerHTML = '<i class="ti ti-check fs-4"></i> Enregistré';
         saveButton.classList.remove('btn-success');
         saveButton.classList.add('btn-info');
-        
-        // Afficher un message de confirmation
-        alert('{{ __("inspection.all_changes_saved") }}');
         
         // Rediriger vers la page des inspections utilisateur après 1 seconde
         setTimeout(() => {
