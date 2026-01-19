@@ -147,5 +147,6 @@ return [
     'non_conformity_details' => 'Détails de non-conformité',
     'view_image' => 'Voir l\'image',
     'inspection_reports_management' => 'Gestion des rapports d\'inspections',
+    
 ];
 
