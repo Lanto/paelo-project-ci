@@ -4,6 +4,10 @@
 @section('content')
 <div class="main-content container-fluid">
     <section class="section">
+        <!-- Nom du rapport d'inspection en grand -->
+        <div class="mb-4">
+            <h1 class="display-5 fw-bold text-center mb-3">{{ $inspection->inspection_name }}</h1>
+        </div>
         <div class="card inspection-card">
             <div class="card-body">
                 <!-- Tableau horizontal des détails de l'inspection -->
@@ -59,10 +63,6 @@
                             <i class="ti ti-arrow-left fs-4"></i>
                             {{ __('app.button.back_to_list') }}
                         </a>
-                        <button type="button" class="btn btn-secondary" onclick="saveAllChanges()">
-                            <i class="ti ti-device-floppy fs-4"></i>
-                            {{ __('app.save') }}
-                        </button>
                     </div>
                 </div>
 
@@ -1119,10 +1119,11 @@
                     
                     // Ajouter le bouton form car l'élément est maintenant non conforme
                     const formButton = detailRow.querySelector('.form-toggle-btn');
+                    let newFormButton = null;
                     if (!formButton) {
                         const detailId = currentButton.getAttribute('data-detail-id');
                         const buttonContainer = currentButton.parentElement;
-                        const newFormButton = document.createElement('button');
+                        newFormButton = document.createElement('button');
                         newFormButton.type = 'button';
                         newFormButton.className = 'btn btn-link p-0 form-toggle-btn';
                         newFormButton.setAttribute('data-detail-id', detailId);
@@ -1131,6 +1132,20 @@
                         newFormButton.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
                         buttonContainer.appendChild(newFormButton);
                     }
+                    
+                    // Fermer le modal de statut
+                    const modal = bootstrap.Modal.getInstance(document.getElementById('conformStatusModal'));
+                    if (modal) {
+                        modal.hide();
+                    }
+                    
+                    // Ouvrir automatiquement le formulaire de non-conformité après un court délai
+                    setTimeout(() => {
+                        const buttonToUse = formButton || newFormButton;
+                        if (buttonToUse) {
+                            openNonConformityFormFromButton(buttonToUse);
+                        }
+                    }, 300);
                 }
                 
                 // Fermer le modal
@@ -1379,13 +1394,13 @@
         const detailId = form.getAttribute('data-detail-id');
         
         if (!detailId) {
-            alert('{{ __("inspection.error_saving") }}');
+            console.error('Missing detail ID');
             return;
         }
 
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
         if (!csrfToken) {
-            alert('{{ __("inspection.error_saving") }}');
+            console.error('CSRF token not found');
             return;
         }
 
@@ -1470,16 +1485,14 @@
                 } else if (data.is_conform === 0) {
                     updateConformStatusAfterSave(0);
                 }
-
-                // Afficher un message de succès
-                alert(data.message || '{{ __("inspection.non_conformity_saved") }}');
             } else {
-                alert(data.message || '{{ __("inspection.error_saving") }}');
+                // Ne pas afficher d'alerte, juste logger l'erreur
+                console.error('Error saving:', data.message || '{{ __("inspection.error_saving") }}');
             }
         })
         .catch(error => {
             console.error('Error saving:', error);
-            alert(error.message || '{{ __("inspection.error_saving") }}');
+            // Ne pas afficher d'alerte, juste logger l'erreur
         })
         .finally(() => {
             // Réactiver le bouton
@@ -1587,24 +1600,23 @@
         })
         .then(data => {
             if (data.success) {
-                // Afficher un message de succès
+                // Si la case est cochée, rediriger vers la page des inspections avec un message de succès
                 if (completed) {
-                    alert('{{ __("inspection.inspection_marked_completed") }}');
+                    const redirectUrl = '{{ route("user-inspections.index", [$locale]) }}?success=' + encodeURIComponent('{{ __("inspection.inspection_marked_completed") }}');
+                    window.location.href = redirectUrl;
                 } else {
-                    alert('{{ __("inspection.inspection_marked_uncompleted") }}');
+                    // Si on décoche, juste réactiver le checkbox
+                    checkbox.disabled = false;
                 }
             } else {
-                alert(data.message || '{{ __("inspection.error_saving") }}');
+                console.error('Error:', data.message || '{{ __("inspection.error_saving") }}');
                 checkbox.checked = !completed; // Revenir à l'état précédent
+                checkbox.disabled = false;
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            alert(error.message || '{{ __("inspection.error_saving") }}');
             checkbox.checked = !completed; // Revenir à l'état précédent
-        })
-        .finally(() => {
-            // Réactiver le checkbox
             checkbox.disabled = false;
         });
     }
@@ -1620,9 +1632,6 @@
         saveButton.innerHTML = '<i class="ti ti-check fs-4"></i> Enregistré';
         saveButton.classList.remove('btn-success');
         saveButton.classList.add('btn-info');
-        
-        // Afficher un message de confirmation
-        alert('{{ __("inspection.all_changes_saved") }}');
         
         // Rediriger vers la page des inspections utilisateur après 1 seconde
         setTimeout(() => {
