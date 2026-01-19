@@ -4,6 +4,10 @@
 @section('content')
 <div class="main-content container-fluid">
     <section class="section">
+        <!-- Nom du rapport d'inspection en grand -->
+        <div class="mb-4">
+            <h1 class="display-5 fw-bold text-center mb-3">{{ $inspection->inspection_name }}</h1>
+        </div>
         <div class="card inspection-card">
             <div class="card-body">
                 <!-- Tableau horizontal des détails de l'inspection -->
