@@ -74,7 +74,7 @@ class TrainingSubReportController extends Controller
 
         if ($request->training_report_id || $request->id)
         {
-            $this->data['categories'] = Category::whereIn("id", [1, 2, 3, 4, 5, 6, 7, 8, 9, 100])
+            $this->data['categories'] = Category::whereIn("id", [1, 2, 3, 4, 5, 6, 7, 9, 100])
                                             ->get();
 
             $this->data['trainings'] = Training::select('id', 'name', 'prefix', 'image', 'disable', 'category_id', 'platform_id')

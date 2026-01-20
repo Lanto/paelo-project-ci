@@ -222,15 +222,15 @@
         @endphp
         @include("training.form-list")
 
-        <!-- reports -->
-        @php
+        <!-- reports - Masqué car category_id = 8 -->
+        {{-- @php
         $category_id = 8;
         $training_name = "reports";
         $training_iconify_icon = "mdi:report-multiple";
         $reports = $reports;
         $training_button_create = "create";
         @endphp
-        @include("training.report-list")
+        @include("training.report-list") --}}
 
         <!-- work_card -->
         @php

@@ -349,6 +349,7 @@ class UserController extends Controller
         $data['reports'] = Report::where('company_id', $this->company->id)->get();
         */
         $categories = Category::where('id', '<=', 9)
+            ->where('id', '!=', 8)
             ->orderBy('id', 'ASC')
             ->get();
         $data["categories"] = $categories;

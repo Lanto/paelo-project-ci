@@ -89,6 +89,7 @@ class UserAssignController extends Controller
             $data["user"] = $user;
 
             $categories = Category::where('id', '<=', 9)
+                            ->where('id', '!=', 8)
                             ->orderBy('id', 'ASC')
                             ->get();
             foreach ($categories as $category)
@@ -141,8 +142,9 @@ class UserAssignController extends Controller
     {
         $data = array();
 
-        // Récupérer toutes les catégories pour les dropdowns
+        // Récupérer toutes les catégories pour les dropdowns (exclure category_id = 8)
         $categories = Category::where('id', '<=', 9)
+            ->where('id', '!=', 8)
             ->orderBy('id', 'ASC')
             ->get();
 
