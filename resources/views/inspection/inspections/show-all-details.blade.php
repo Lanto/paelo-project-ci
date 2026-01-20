@@ -265,8 +265,8 @@
                 <div class="mt-4 pt-4 border-top">
                     <div class="d-flex align-items-center justify-content-center">
                         <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="inspectionCompleted" onchange="handleInspectionCompletion(this)" {{ $isCompleted ?? false ? 'checked' : '' }} style="width: 20px; height: 20px;">
-                            <label class="form-check-label ms-2" for="inspectionCompleted" style="font-size: 1.1rem; font-weight: 500;">
+                            <input class="form-check-input" type="checkbox" id="inspectionCompleted" onchange="handleInspectionCompletion(this)" {{ $isCompleted ?? false ? 'checked' : '' }} style="width: 30px; height: 30px; cursor: pointer;">
+                            <label class="form-check-label ms-3" for="inspectionCompleted" style="font-size: 1.2rem; font-weight: 500; cursor: pointer;">
                                 {{ __('inspection.i_finished_inspection_all_conform') }}
                             </label>
                         </div>
@@ -965,6 +965,24 @@
     .inspection-table tbody tr:focus-within {
         background: #e3f2fd !important;
     }
+
+    /* Style pour la case à cocher de complétion */
+    #inspectionCompleted {
+        transition: all 0.3s ease;
+    }
+
+    #inspectionCompleted:disabled {
+        opacity: 0.5;
+        cursor: not-allowed !important;
+    }
+
+    #inspectionCompleted:not(:disabled):hover {
+        transform: scale(1.1);
+    }
+
+    .form-check-label:hover {
+        cursor: pointer;
+    }
 </style>
 @endpush
 
@@ -1153,6 +1171,9 @@
                 if (modal) {
                     modal.hide();
                 }
+                
+                // Mettre à jour l'état de la case à cocher après changement de statut
+                updateCompletionCheckboxState();
             } else {
                 console.error('Error response:', data);
                 const errorMessage = data?.message || data?.error || '{{ __("inspection.error_updating") }}';
@@ -1325,6 +1346,12 @@
 
     // Gérer l'affichage/masquage de l'upload d'image non-conforme
     document.addEventListener('DOMContentLoaded', function() {
+        // Vérifier l'état de la case à cocher au chargement de la page
+        // Utiliser un petit délai pour s'assurer que le DOM est complètement rendu
+        setTimeout(function() {
+            updateCompletionCheckboxState();
+        }, 100);
+        
         const nonConformImageOption = document.querySelectorAll('input[name="non_conform_image_option"]');
         const nonConformImageUpload = document.getElementById('non_conform_image_upload');
         
@@ -1480,10 +1507,13 @@
                 // Mettre à jour le statut dans le tableau selon is_conform
                 // Si is_conform = 1 (résolu), mettre à jour à conforme
                 // Si is_conform = 0 (non résolu), mettre à jour à non conforme
-                if (data.is_conform === 1) {
+                if (data.is_conform === 1 || data.is_conform === '1') {
                     updateConformStatusAfterSave(1);
-                } else if (data.is_conform === 0) {
+                } else if (data.is_conform === 0 || data.is_conform === '0') {
                     updateConformStatusAfterSave(0);
+                } else {
+                    // Si is_conform n'est pas défini, mettre à jour quand même l'état de la case
+                    updateCompletionCheckboxState();
                 }
             } else {
                 // Ne pas afficher d'alerte, juste logger l'erreur
@@ -1545,22 +1575,98 @@
             // S'assurer que le bouton form existe pour permettre l'édition de la non-conformité
             let formButton = detailRow.querySelector('.form-toggle-btn');
             if (!formButton) {
-                // Créer le bouton form s'il n'existe pas
-                const actionsCell = detailRow.querySelector('td:last-child');
-                if (actionsCell) {
+                // Créer le bouton form s'il n'existe pas avec les bonnes classes
+                // Chercher le conteneur flex qui contient le bouton status
+                const buttonContainer = statusButton.parentElement;
+                if (buttonContainer && buttonContainer.classList.contains('d-flex')) {
                     formButton = document.createElement('button');
-                    formButton.className = 'btn btn-sm btn-warning form-toggle-btn';
-                    formButton.setAttribute('onclick', `loadNonConformityForm(${detailId})`);
-                    formButton.innerHTML = '<i class="ti ti-file-text"></i>';
-                    formButton.title = '{{ __("inspection.fill_non_conformity_form") }}';
-                    actionsCell.appendChild(formButton);
+                    formButton.type = 'button';
+                    formButton.className = 'btn btn-link p-0 form-toggle-btn';
+                    formButton.setAttribute('data-detail-id', detailId);
+                    formButton.setAttribute('onclick', 'openNonConformityFormFromButton(this)');
+                    formButton.setAttribute('title', '{{ __("inspection.fill_non_conformity_form") }}');
+                    formButton.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
+                    buttonContainer.appendChild(formButton);
                 }
             }
+        }
+        
+        // Mettre à jour l'état de la case à cocher après changement de statut
+        updateCompletionCheckboxState();
+    }
+
+    // Fonction pour vérifier si tous les détails sont conformes
+    function checkAllDetailsConform() {
+        const allDetailRows = document.querySelectorAll('tr[data-detail-id]');
+        
+        // S'il n'y a aucun détail, retourner false (on ne peut pas compléter sans détails)
+        if (allDetailRows.length === 0) {
+            return false;
+        }
+        
+        let allConform = true;
+        
+        for (const row of allDetailRows) {
+            const statusButton = row.querySelector('.status-toggle-btn');
+            if (!statusButton) {
+                // Si une ligne avec data-detail-id n'a pas de bouton, considérer comme non conforme
+                allConform = false;
+                break;
+            }
+            
+            // Vérifier si le bouton a la classe "conform" (et pas "non-conform")
+            const hasConformClass = statusButton.classList.contains('conform');
+            const hasNonConformClass = statusButton.classList.contains('non-conform');
+            
+            // Si le bouton n'a pas la classe "conform" OU a la classe "non-conform", c'est non conforme
+            if (!hasConformClass || hasNonConformClass) {
+                allConform = false;
+                break;
+            }
+        }
+        
+        return allConform;
+    }
+
+    // Fonction pour mettre à jour l'état de la case à cocher selon la conformité
+    function updateCompletionCheckboxState() {
+        const checkbox = document.getElementById('inspectionCompleted');
+        if (!checkbox) {
+            console.log('Checkbox non trouvée');
+            return;
+        }
+        
+        const allConform = checkAllDetailsConform();
+        console.log('updateCompletionCheckboxState - allConform:', allConform);
+        
+        if (allConform) {
+            checkbox.disabled = false;
+            checkbox.style.opacity = '1';
+            checkbox.style.cursor = 'pointer';
+            checkbox.title = '';
+            console.log('Checkbox activée');
+        } else {
+            checkbox.disabled = true;
+            checkbox.style.opacity = '0.5';
+            checkbox.style.cursor = 'not-allowed';
+            checkbox.title = '{{ __("inspection.all_details_must_be_conform") }}';
+            // S'assurer que la case n'est pas cochée si tous ne sont pas conformes
+            if (checkbox.checked) {
+                checkbox.checked = false;
+            }
+            console.log('Checkbox désactivée');
         }
     }
 
     // Fonction pour gérer le checkbox de complétion de l'inspection
     function handleInspectionCompletion(checkbox) {
+        // Vérifier à nouveau que tous sont conformes avant de permettre la complétion
+        if (!checkAllDetailsConform()) {
+            alert('{{ __("inspection.all_details_must_be_conform") }}');
+            checkbox.checked = false;
+            return;
+        }
+        
         const completed = checkbox.checked;
         const inspectionId = {{ $inspection->id }};
         const locale = '{{ $locale }}';
@@ -1605,19 +1711,19 @@
                     const redirectUrl = '{{ route("user-inspections.index", [$locale]) }}?success=' + encodeURIComponent('{{ __("inspection.inspection_marked_completed") }}');
                     window.location.href = redirectUrl;
                 } else {
-                    // Si on décoche, juste réactiver le checkbox
-                    checkbox.disabled = false;
+                    // Si on décoche, réactiver le checkbox et vérifier l'état
+                    updateCompletionCheckboxState();
                 }
             } else {
                 console.error('Error:', data.message || '{{ __("inspection.error_saving") }}');
                 checkbox.checked = !completed; // Revenir à l'état précédent
-                checkbox.disabled = false;
+                updateCompletionCheckboxState();
             }
         })
         .catch(error => {
             console.error('Error:', error);
             checkbox.checked = !completed; // Revenir à l'état précédent
-            checkbox.disabled = false;
+            updateCompletionCheckboxState();
         });
     }
 
