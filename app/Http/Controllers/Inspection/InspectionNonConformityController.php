@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\InspectionDetail;
 use App\Models\InspectionNonConformity;
 use App\Models\User;
+use App\Models\UserInspection;
+use App\Models\UserInspectionDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Log;
@@ -37,8 +39,31 @@ class InspectionNonConformityController extends Controller
                 }
             }
             
-            // Récupérer la non-conformité existante si elle existe
-            $nonConformity = InspectionNonConformity::where('inspection_detail_id', $detailId)->first();
+            // Récupérer la UserInspection actuelle (non complétée) pour cet utilisateur et cette inspection
+            $user = auth()->user();
+            $userInspection = null;
+            if ($user && $detail->component && $detail->component->location && $detail->component->location->level) {
+                $inspectionId = $detail->component->location->level->inspection_id;
+                $companyId = $this->company->id ?? $user->company_id;
+                $userInspection = UserInspection::where('user_id', $user->id)
+                    ->where('inspection_id', $inspectionId)
+                    ->where('status', '!=', 'Completed')
+                    ->where('company_id', $companyId)
+                    ->first();
+            }
+            
+            // Récupérer la non-conformité existante si elle existe pour cette UserInspection
+            $nonConformity = null;
+            if ($userInspection) {
+                $nonConformity = InspectionNonConformity::where('inspection_detail_id', $detailId)
+                    ->where('user_inspection_id', $userInspection->id)
+                    ->first();
+            } else {
+                // Fallback pour compatibilité avec les anciennes données (sans user_inspection_id)
+                $nonConformity = InspectionNonConformity::where('inspection_detail_id', $detailId)
+                    ->whereNull('user_inspection_id')
+                    ->first();
+            }
             
             // Formater les dates pour les champs input type="date" (format YYYY-MM-DD)
             if ($nonConformity) {
@@ -123,9 +148,30 @@ class InspectionNonConformityController extends Controller
         $locationName = $detail->component->location->location_name ?? '';
         $componentName = $detail->component->component_name ?? '';
         
-        // Récupérer ou créer la non-conformité
+        // Récupérer la UserInspection actuelle (non complétée) pour cet utilisateur et cette inspection
+        $user = auth()->user();
+        $userInspection = null;
+        if ($user && $detail->component && $detail->component->location && $detail->component->location->level) {
+            $inspectionId = $detail->component->location->level->inspection_id;
+            $companyId = $this->company->id ?? $user->company_id;
+            $userInspection = UserInspection::where('user_id', $user->id)
+                ->where('inspection_id', $inspectionId)
+                ->where('status', '!=', 'Completed')
+                ->where('company_id', $companyId)
+                ->first();
+        }
+        
+        if (!$userInspection) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Aucune inspection active trouvée pour cet utilisateur',
+            ], 400);
+        }
+        
+        // Récupérer ou créer la non-conformité pour cette UserInspection
         $nonConformity = InspectionNonConformity::firstOrNew([
-            'inspection_detail_id' => $detailId
+            'inspection_detail_id' => $detailId,
+            'user_inspection_id' => $userInspection->id
         ]);
         
         // Convertir les chaînes vides en null pour les champs nullable
@@ -179,32 +225,44 @@ class InspectionNonConformityController extends Controller
             'data' => $nonConformity->toArray()
         ]);
         
+        // Récupérer la UserInspection depuis la non-conformité
+        $userInspection = $nonConformity->userInspection;
+        
+        if (!$userInspection) {
+            return response()->json([
+                'success' => false,
+                'message' => 'UserInspection introuvable',
+            ], 404);
+        }
+        
         // Si le problème est résolu (checkbox "Resolved" cochée), mettre à jour is_conform à 1 (conforme)
         // Sinon, mettre is_conform à 0 (non-conforme) car on vient de créer/modifier une non-conformité
-        if ($nonConformity->resolved) {
-            $detail->is_conform = 1;
-            $detail->save();
-            \Log::info('Detail marked as conform because resolved', [
-                'detail_id' => $detail->id,
-                'is_conform' => $detail->is_conform,
-                'resolved' => $nonConformity->resolved
-            ]);
-        } else {
-            // Si on sauvegarde une non-conformité (non résolue), le détail doit être marqué comme non conforme
-            $detail->is_conform = 0;
-            $detail->save();
-            \Log::info('Detail marked as non-conform because non-conformity saved', [
-                'detail_id' => $detail->id,
-                'is_conform' => $detail->is_conform,
-                'resolved' => $nonConformity->resolved
-            ]);
-        }
+        $isConformValue = $nonConformity->resolved ? 1 : 0;
+        
+        // Créer ou mettre à jour le UserInspectionDetail
+        $userInspectionDetail = UserInspectionDetail::updateOrCreate(
+            [
+                'user_inspection_id' => $userInspection->id,
+                'inspection_detail_id' => $detail->id,
+            ],
+            [
+                'is_conform' => $isConformValue,
+            ]
+        );
+        
+        \Log::info('User inspection detail updated', [
+            'user_inspection_detail_id' => $userInspectionDetail->id,
+            'user_inspection_id' => $userInspection->id,
+            'detail_id' => $detail->id,
+            'is_conform' => $userInspectionDetail->is_conform,
+            'resolved' => $nonConformity->resolved
+        ]);
         
         return response()->json([
             'success' => true,
             'message' => __('inspection.non_conformity_saved'),
             'nonConformity' => $nonConformity,
-            'is_conform' => $detail->is_conform
+            'is_conform' => $userInspectionDetail->is_conform
         ]);
         } catch (\Exception $e) {
             \Log::error('Error saving non-conformity: ' . $e->getMessage(), [
