@@ -143,7 +143,10 @@
                                                     </td>
                                                     <td class="text-center">
                                                         @php
-                                                            $isConform = $detail->is_conform == 1 || $detail->is_conform === true || $detail->is_conform === '1';
+                                                            // Récupérer la valeur is_conform depuis userInspectionDetailsMap
+                                                            $userInspectionDetail = isset($userInspectionDetailsMap[$detail->id]) ? $userInspectionDetailsMap[$detail->id] : null;
+                                                            $isConformValue = $userInspectionDetail ? ($userInspectionDetail['is_conform'] ?? 1) : 1;
+                                                            $isConform = $isConformValue == 1 || $isConformValue === true || $isConformValue === '1';
                                                         @endphp
                                                         <div class="d-flex align-items-center justify-content-center gap-2">
                                                             <button 
@@ -1244,14 +1247,38 @@
                 document.getElementById('auto_component_name').textContent = data.componentName || '-';
                 document.getElementById('auto_detail_name').textContent = data.detailName || '-';
 
-                // Remplir les champs du formulaire si des données existent
+                // Remplir les dropdowns d'utilisateurs D'ABORD
+                const responsibleSelect = document.getElementById('responsible_id');
+                const resolvedBySelect = document.getElementById('resolved_by_id');
+                
+                // Vider les options existantes (sauf la première)
+                while (responsibleSelect.options.length > 1) {
+                    responsibleSelect.remove(1);
+                }
+                while (resolvedBySelect.options.length > 1) {
+                    resolvedBySelect.remove(1);
+                }
+
+                // Ajouter les utilisateurs
+                if (data.users) {
+                    data.users.forEach(user => {
+                        const option1 = new Option(`${user.fname} ${user.lname}`, user.id);
+                        const option2 = new Option(`${user.fname} ${user.lname}`, user.id);
+                        responsibleSelect.add(option1);
+                        resolvedBySelect.add(option2);
+                    });
+                }
+
+                // Remplir les champs du formulaire si des données existent (APRÈS avoir rempli les selects)
                 if (data.nonConformity) {
                     const nc = data.nonConformity;
                     document.getElementById('description').value = nc.description || '';
                     document.getElementById('observation_date').value = nc.observation_date || '';
                     document.getElementById('deadline_date').value = nc.deadline_date || '';
+                    // Définir la valeur du responsable APRÈS avoir rempli les options
                     document.getElementById('responsible_id').value = nc.responsible_id || '';
                     document.getElementById('resolved').checked = nc.resolved || false;
+                    // Définir la valeur du résolu par APRÈS avoir rempli les options
                     document.getElementById('resolved_by_id').value = nc.resolved_by_id || '';
                     document.getElementById('resolution_date').value = nc.resolution_date || '';
                     document.getElementById('resolution_comments').value = nc.resolution_comments || '';
@@ -1289,28 +1316,6 @@
                     document.getElementById('no_non_conform_image').checked = false;
                     document.getElementById('has_resolved_image').checked = false;
                     document.getElementById('no_resolved_image').checked = true;
-                }
-
-                // Remplir les dropdowns d'utilisateurs
-                const responsibleSelect = document.getElementById('responsible_id');
-                const resolvedBySelect = document.getElementById('resolved_by_id');
-                
-                // Vider les options existantes (sauf la première)
-                while (responsibleSelect.options.length > 1) {
-                    responsibleSelect.remove(1);
-                }
-                while (resolvedBySelect.options.length > 1) {
-                    resolvedBySelect.remove(1);
-                }
-
-                // Ajouter les utilisateurs
-                if (data.users) {
-                    data.users.forEach(user => {
-                        const option1 = new Option(`${user.fname} ${user.lname}`, user.id);
-                        const option2 = new Option(`${user.fname} ${user.lname}`, user.id);
-                        responsibleSelect.add(option1);
-                        resolvedBySelect.add(option2);
-                    });
                 }
 
                 // Stocker le detailId pour la sauvegarde
