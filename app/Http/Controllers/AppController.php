@@ -229,10 +229,16 @@ class AppController extends Controller
                     $user_training->cert_date = $date;
                 }
 
-                $prev_attestations = @unserialize($user_training->prev_attestations);
-                $prev_attestations = $prev_attestations ?: [];
-                $prev_attestations[] = $date;
-                $user_training->prev_attestations = serialize($prev_attestations);
+                if ($user_training->user_id != $user_id)
+                {
+                    $prev_attestations = [];
+                    if ($user_training->prev_attestations)
+                    {
+                        $prev_attestations = @unserialize($user_training->prev_attestations);
+                    }
+                    $prev_attestations[] = $date;
+                    $user_training->prev_attestations = serialize($prev_attestations);
+                }
 
                 $user_training = AppController::set_result_trainer($user_training);
             }

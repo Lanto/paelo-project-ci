@@ -1153,4 +1153,6 @@ return [
     "get_trainings"       => "Obtener entrenamientos",
     "copy"                => "copiar",
 
+    "minimum" => "Mínimo",
+    "maximum" => "Máximo",
 ];

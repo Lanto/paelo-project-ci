@@ -1295,4 +1295,6 @@ return [
     "completed_by_instructor"=>"completed by the instructor",
     "completed_by_supervisor"=>"completed by the supervisor",
 
+    "minimum" => "Minimum",
+    "maximum" => "Maximum",
 ];

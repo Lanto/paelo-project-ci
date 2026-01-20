@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Schema;
 use App\Exceptions\Handler;
+use App\Models\User;
+use App\Observers\UserObserver;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use SocialiteProviders\Manager\SocialiteWasCalled;
 use SocialiteProviders\Azure\Provider as AzureProvider;
@@ -211,5 +213,8 @@ class AppServiceProvider extends ServiceProvider
             $event->extendSocialite('azure', AzureProvider::class); 
         });
         Schema::defaultStringLength(191);
+
+        // Register the User Observer
+        User::observe(UserObserver::class);
     }
 }

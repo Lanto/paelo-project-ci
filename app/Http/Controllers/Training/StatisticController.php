@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Models\AssignedTraining;
 use App\Models\Category;
 use App\Models\Training;
+use App\Models\UserActivity;
 use App\Models\UserTraining;
 use App\Models\UserTrainingGroup;
 use App\Models\UserTrainingJob;
@@ -177,6 +178,7 @@ class StatisticController extends Controller
         $data = array();
         
         $period = $request->period ?? $request->input('period');
+        $period = $period ?: 'last_1_month';
         $start_date = $request->start_date ?? $request->input('start_date');
         $end_date = $request->end_date ?? $request->input('end_date');
         $period_calcul = str_replace('last_', '-', $period);
@@ -184,18 +186,15 @@ class StatisticController extends Controller
         $period_calcul = str_replace('_month', ' month', $period_calcul);
         $date = date('Y-m-d', strtotime($period_calcul));
         
-        $start_date = $start_date ?? $date;
-        $end_date = $end_date ?? date('Y-m-d');
+        $start_date = $start_date ?: $date;
+        $end_date = $end_date ?: date('Y-m-d');
         $start = new DateTime($start_date);
         $end = new DateTime($end_date);
         $diff = $start->diff($end);
         $days = $diff->days;
-
-        $user_trainings = UserTraining::select('user_training.assigned_date', 'user_training.active AS ', 'user_training.reassigned AS temporary', DB::raw('COUNT(*) AS count'))
-                            ->where('user_training.company_id', $this->company->id)
-                            ->where('user_training.assigned_date' , '>=', $date)
-                            ->groupBy('user_training.assigned_date', 'user_training.active', 'temporary')
-                            ->orderBy('user_training.assigned_date', 'asc')
+        
+        $user_activities = UserActivity::where('company_id', $this->company->id)
+                            ->whereBetween('date', [$start_date, $end_date])
                             ->get();
         
         $list_date = [];
@@ -203,23 +202,23 @@ class StatisticController extends Controller
         $count_active = [];
         $count_inactive = [];
         $count_temporary = [];
-        foreach ($user_trainings as $user_training)
+        foreach ($user_activities as $user_activity)
         {
-            $assigned_date = $user_training->assigned_date;
-            $active = $user_training->active;
-            $temporary = $user_training->temporary;
-            $count = $user_training->count;
+            $date = $user_activity->date;
+            $active = $user_activity->active ?: 0;
+            $inactive = $user_activity->inactive ?: 0;
+            $temporary = $user_activity->temporary ?: 0;
 
-            if (!array_key_exists($assigned_date, $count_total)) $count_total[$assigned_date] = 0;
-            if (!array_key_exists($assigned_date, $count_temporary)) $count_temporary[$assigned_date] = 0;
-            if (!array_key_exists($assigned_date, $count_active)) $count_active[$assigned_date] = 0;
-            if (!array_key_exists($assigned_date, $count_inactive)) $count_inactive[$assigned_date] = 0;
+            if (!array_key_exists($date, $count_total)) $count_total[$date] = 0;
+            if (!array_key_exists($date, $count_temporary)) $count_temporary[$date] = 0;
+            if (!array_key_exists($date, $count_active)) $count_active[$date] = 0;
+            if (!array_key_exists($date, $count_inactive)) $count_inactive[$date] = 0;
 
-            $list_date[$assigned_date] = $assigned_date;
-            $count_total[$assigned_date] += $count;
-            if ($temporary) $count_temporary[$assigned_date] += $count;
-            else if ($active) $count_active[$assigned_date] += $count;
-            else $count_inactive[$assigned_date] += $count;
+            $list_date[$date] = $date;
+            $count_total[$date] = $active + $inactive + $temporary;
+            $count_active[$date] = $active;
+            $count_inactive[$date] += $inactive;
+            $count_temporary[$date] += $temporary;
         }
 
         $data['period'] = $period ?? 'last_1_month';

@@ -847,7 +847,10 @@ class TMController extends Controller
                     ->where('job_training_group_id', $job_training_group_id)->first();
                 if ($user_id && !$user_training_job)
                 {
-                    continue;
+                    if (!count($request_data))
+                    {
+                        continue;
+                    }
                 }
 
                 $new_job_training_groups[$job_training_group_id] = [
