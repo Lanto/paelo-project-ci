@@ -30,4 +30,19 @@ class UserInspectionDetail extends Model
     {
         return $this->belongsTo(InspectionDetail::class, 'inspection_detail_id');
     }
+
+    /**
+     * The "booted" method of the model.
+     */
+    protected static function booted()
+    {
+        // Mettre à jour updated_at de UserInspection quand UserInspectionDetail est modifié
+        static::saved(function ($userInspectionDetail) {
+            $userInspectionDetail->userInspection->touch();
+        });
+
+        static::deleted(function ($userInspectionDetail) {
+            $userInspectionDetail->userInspection->touch();
+        });
+    }
 }
