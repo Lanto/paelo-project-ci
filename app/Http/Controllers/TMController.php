@@ -873,6 +873,43 @@ class TMController extends Controller
             }
             $job_training_groups = $new_job_training_groups;
             $result_stats['job_training_group'] = count($job_training_groups);
+            
+            // Supprimer les utilisateurs qui ne font pas partis
+            $exist_job_training_group_ids = [];
+            foreach ($result_itinerary_job as $user_id => $itinerary_jobs)
+            {
+                foreach ($itinerary_jobs as $job_training_group_id => $itinerary_job)
+                {
+                    $user_training_job = UserTrainingJob::where('user_id', $user_id)
+                                        ->where('job_training_group_id', $job_training_group_id)
+                                        ->first();
+                    if (!$user_training_job)
+                    {
+                        unset($result_itinerary_job[$user_id][$job_training_group_id]);
+                    }
+                    else 
+                    {
+                        $exist_job_training_group_ids[$job_training_group_id] = $job_training_group_id;
+                    }
+                }
+                if (!count($result_itinerary_job[$user_id]))
+                {
+                    unset($result_itinerary_job[$user_id]);
+                    unset($result[$user_id]);
+                    unset($users[$user_id]);
+                }
+            }
+
+            // Supprimer les itineraires par poste qui ne font pas partis
+            foreach ($job_training_groups as $job_training_group_id => $job_training_group)
+            {
+                if (!in_array($job_training_group_id, $exist_job_training_group_ids))
+                {
+                    unset($job_training_groups[$job_training_group_id]);
+                }
+            }
+
+            // dd($job_training_groups);
 
             $data['result_itinerary_job'] = $result_itinerary_job;
             $data['result_job_training_groups'] = $job_training_groups;

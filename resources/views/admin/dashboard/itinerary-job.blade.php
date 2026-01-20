@@ -13,6 +13,9 @@
         right: 25px;
         z-index: 10;
     }
+    #table-wrapper th, #table-wrapper td {
+        vertical-align: middle;
+    }
 </style>
 <div class="main-content container-fluid">
     <section class="section">
@@ -436,10 +439,11 @@
                                     @php $i = 0; @endphp
                                     @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
                                     @php $job_training_group_name = $job_training_group_data['name']; $job_training_group_vals = $job_training_group_data['vals']; $j = count($job_training_group_vals); @endphp
+                                        @php $colspan = 0; @endphp
                                         @foreach ($job_training_group_vals as $type_id => $categories)
-                                            @php $category_name = $categories['name']; $category_vals = $categories['vals']; $j++; @endphp
+                                            @php $category_name = $categories['name']; $category_vals = $categories['vals']; $j++; $colspan += count($category_vals); @endphp
                                         @endforeach
-                                        <th colspan="{{ $j }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}">
+                                        <th colspan="{{ $colspan }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-danger', 1 => 'table-warning', 2 => 'table-success'} }}">
                                             {{ $job_training_group_name }}
                                         </th>
                                     @php $i++; @endphp
@@ -456,7 +460,7 @@
                                         @php $job_training_group_vals = $job_training_group_data['vals'] ?? []; @endphp
                                         @foreach ($job_training_group_vals as $type_id => $categories)
                                             @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
-                                            <th colspan="{{ count($category_vals) }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}">
+                                            <th colspan="{{ count($category_vals) }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-danger', 1 => 'table-warning', 2 => 'table-success'} }}">
                                                 {{ $category_name }}
                                             </th>
                                             @php $i++; @endphp
@@ -497,7 +501,7 @@
                                         @foreach ($job_training_group_vals as $type_id => $categories)
                                             @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
                                             @foreach ($category_vals as $training)
-                                                <th class="text-center {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
+                                                <th class="text-center {{ match($i%3) {0 => 'table-danger', 1 => 'table-warning', 2 => 'table-success'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
                                                     {{ $training->name }}
                                                 </th>
                                                 @php $i++; @endphp
