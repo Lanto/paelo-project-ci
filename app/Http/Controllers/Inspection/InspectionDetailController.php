@@ -46,8 +46,17 @@ class InspectionDetailController extends Controller
             $inspectionDetail = new InspectionDetail();
             $inspectionDetail->details_name = $validatedData['details_name'];
             $inspectionDetail->component_id = $inspectionComponent->id;
-            $inspectionDetail->is_conform = 1; // Par défaut à 1 (conforme)
             $inspectionDetail->save();
+            
+            // Créer des UserInspectionDetail pour toutes les UserInspection existantes de cette inspection
+            $userInspections = UserInspection::where('inspection_id', $inspection->id)->get();
+            foreach ($userInspections as $userInspection) {
+                UserInspectionDetail::create([
+                    'user_inspection_id' => $userInspection->id,
+                    'inspection_detail_id' => $inspectionDetail->id,
+                    'is_conform' => 1, // Par défaut conforme
+                ]);
+            }
         }
 
         return redirect()->route('inspection-components.show', [$locale, $inspection, $inspectionLevel, $inspectionLocation, $inspectionComponent])->with('success', __('inspection.detail_create_success'));
