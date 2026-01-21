@@ -103,6 +103,9 @@
                                                                 </button>
                                                                 <ul class="dropdown-menu" aria-labelledby="dropdown_select_solo_training_group">
                                                                     @foreach ($categories as $category)
+                                                                        @if ($category->id == 8)
+                                                                            @continue
+                                                                        @endif
                                                                     <li>
                                                                         {{-- @if (in_array($category->id, array(7, 9)))
                                                                         <a href="{{ route('user-form.create', [app()->getLocale(), 'user_id', $category->id]) }}" class="dropdown-item">
@@ -382,13 +385,12 @@
                                                                 </button>
                                                                 <ul class="dropdown-menu" aria-labelledby="dropdown_select_solo_training_filters">
                                                                     @foreach ($categories as $category)
+                                                                        @if ($category->id == 8)
+                                                                            @continue
+                                                                        @endif
                                                                     <li>
                                                                         @if (in_array($category->id, array(7, 9)))
                                                                         <a href="{{ route('user-form.create', [app()->getLocale(), 'user_id', $category->id]) }}" class="dropdown-item">
-                                                                            {{ __('menus.' . $category->code)}}
-                                                                        </a>
-                                                                        @elseif (in_array($category->id, array(8)))
-                                                                        <a href="{{ route('user-report.create', [app()->getLocale(), 'user_id', $category->id]) }}" class="dropdown-item">
                                                                             {{ __('menus.' . $category->code)}}
                                                                         </a>
                                                                         @else

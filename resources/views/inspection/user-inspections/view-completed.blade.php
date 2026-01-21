@@ -104,7 +104,12 @@
                                                     @endif
                                                     <td>{{ $detail->details_name }}</td>
                                                     <td class="text-center">
-                                                        @if($detail->is_conform == 1)
+                                                        @php
+                                                            // Récupérer la valeur is_conform depuis userInspectionDetailsMap
+                                                            $isConformValue = isset($userInspectionDetailsMap[$detail->id]) ? $userInspectionDetailsMap[$detail->id] : 1;
+                                                            $isConform = $isConformValue == 1 || $isConformValue === true || $isConformValue === '1';
+                                                        @endphp
+                                                        @if($isConform)
                                                             <span class="badge bg-secondary">
                                                                 <i class="ti ti-check"></i> {{ __('inspection.table.conform') }}
                                                             </span>
@@ -115,11 +120,28 @@
                                                         @endif
                                                     </td>
                                                     <td>
+                                                        @php
+                                                            // Récupérer la valeur is_conform depuis userInspectionDetailsMap
+                                                            $isConformValue = isset($userInspectionDetailsMap[$detail->id]) ? $userInspectionDetailsMap[$detail->id] : 1;
+                                                            $isConform = $isConformValue == 1 || $isConformValue === true || $isConformValue === '1';
+                                                        @endphp
                                                         @if($detail->nonConformity)
                                                             @php
                                                                 $nonConformity = $detail->nonConformity;
+                                                                // Vérifier si le formulaire contient des données réelles
+                                                                $hasRealData = $nonConformity->description 
+                                                                    || $nonConformity->observation_date 
+                                                                    || $nonConformity->deadline_date 
+                                                                    || $nonConformity->responsible_id 
+                                                                    || $nonConformity->non_conform_image
+                                                                    || $nonConformity->resolved
+                                                                    || $nonConformity->resolution_date
+                                                                    || $nonConformity->resolved_by_id
+                                                                    || $nonConformity->resolution_comments
+                                                                    || $nonConformity->resolved_image;
                                                             @endphp
-                                                            <div class="non-conformity-details">
+                                                            @if($hasRealData || !$isConform)
+                                                                <div class="non-conformity-details">
                                                                 @if($nonConformity->description)
                                                                     <p><strong>{{ __('inspection.description_comment') }}:</strong> {{ $nonConformity->description }}</p>
                                                                 @endif
@@ -165,6 +187,9 @@
                                                                     <p class="text-warning"><strong>{{ __('inspection.resolved') }}:</strong> <span class="text-danger">{{ __('app.no') }}</span></p>
                                                                 @endif
                                                             </div>
+                                                            @else
+                                                                <span class="text-muted">-</span>
+                                                            @endif
                                                         @else
                                                             <span class="text-muted">-</span>
                                                         @endif
@@ -190,9 +215,7 @@
                                                 </td>
                                                 <td class="text-center"><span class="text-muted">-</span></td>
                                                 <td class="text-center">
-                                                    <span class="badge bg-secondary">
-                                                        <i class="ti ti-check"></i> {{ __('inspection.table.conform') }}
-                                                    </span>
+                                                    <span class="text-muted">-</span>
                                                 </td>
                                                 <td><span class="text-muted">-</span></td>
                                             </tr>

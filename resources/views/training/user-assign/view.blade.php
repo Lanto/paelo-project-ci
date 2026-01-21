@@ -23,13 +23,12 @@
                             </button>
                             <ul class="dropdown-menu" aria-labelledby="dropdown_select_solo_training">
                                 @foreach ($categories as $category)
+                                    @if ($category->id == 8)
+                                        @continue
+                                    @endif
                                 <li>
                                     @if (in_array($category->id, array(7, 9)))
                                     <a href="{{ route('user-form.create', [$locale, $user->id, $category->id]) }}" class="dropdown-item">
-                                        {{ __('menus.' . $category->code)}}
-                                    </a>
-                                    @elseif (in_array($category->id, array(8)))
-                                    <a href="{{ route('user-report.create', [$locale, $user->id, $category->id]) }}" class="dropdown-item">
                                         {{ __('menus.' . $category->code)}}
                                     </a>
                                     @else
@@ -139,14 +138,14 @@
         @endphp
         @include("training.user-assign.form-list")
 
-        <!-- reports -->
-        @php
+        <!-- reports - Masqué car category_id = 8 -->
+        {{-- @php
         $category_id = 8;
         $training_name = "reports";
         $training_iconify_icon = "mdi:report-multiple";
         $user_reports = $user_reports;
         @endphp
-        @include("training.user-assign.report-list")
+        @include("training.user-assign.report-list") --}}
 
         <!-- work_card -->
         @php

@@ -135,14 +135,14 @@
                 @endphp
                 @include("training.user-assign.form-list")
 
-                <!-- reports -->
-                @php
+                <!-- reports - Masqué car category_id = 8 -->
+                {{-- @php
                 $category_id = 8;
                 $training_name = "reports";
                 $training_iconify_icon = "mdi:report-multiple";
                 $user_reports = $user_reports;
                 @endphp
-                @include("training.user-assign.report-list")
+                @include("training.user-assign.report-list") --}}
 
                 <!-- work_card -->
                 @php

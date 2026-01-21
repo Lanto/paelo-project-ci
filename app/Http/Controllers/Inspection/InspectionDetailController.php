@@ -7,9 +7,12 @@ use App\Models\InspectionComponent;
 use App\Models\InspectionDetail;
 use App\Models\InspectionLevel;
 use App\Models\InspectionLocation;
+use App\Models\InspectionNonConformity;
 use App\Models\UserInspection;
+use App\Models\UserInspectionDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 
 class InspectionDetailController extends Controller
 {
@@ -132,78 +135,72 @@ class InspectionDetailController extends Controller
             ]);
             
             // Récupérer le détail d'inspection
-            $inspectionDetail = InspectionDetail::findOrFail($id);
+            $inspectionDetail = InspectionDetail::with(['component.location.level'])->findOrFail($id);
             
-            // Récupérer toutes les données de la requête pour déboguer
-            $allInput = $request->all();
-            \Log::info('Request all input', $allInput);
+            // Récupérer la UserInspection actuelle (non complétée) pour cet utilisateur et cette inspection
+            $user = auth()->user();
+            if (!$user) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Utilisateur non authentifié',
+                ], 401);
+            }
+            
+            $inspectionId = $inspectionDetail->component->location->level->inspection_id ?? null;
+            if (!$inspectionId) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Inspection introuvable',
+                ], 404);
+            }
+            
+            $companyId = isset($this->company) && $this->company ? $this->company->id : $user->company_id;
+            $userInspection = UserInspection::where('user_id', $user->id)
+                ->where('inspection_id', $inspectionId)
+                ->where('status', '!=', 'Completed')
+                ->where('company_id', $companyId)
+                ->first();
+            
+            if (!$userInspection) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Aucune inspection active trouvée pour cet utilisateur',
+                ], 404);
+            }
             
             // Convertir la valeur en boolean ou null
             $isConform = $request->input('is_conform');
-            
-            \Log::info('Before update', [
-                'current_value' => $inspectionDetail->is_conform,
-                'input_value' => $isConform,
-                'input_type' => gettype($isConform),
-                'input_raw' => var_export($isConform, true),
-                'all_input' => $allInput
-            ]);
             
             // Convertir en entier : 1 ou "1" ou true => 1, 0 ou "0" ou false => 0, sinon null
             if ($isConform === 'null' || $isConform === null || $isConform === '' || $isConform === false) {
                 $valueToSave = null;
             } else {
                 // Convertir en entier : 1/true/"1" => 1, 0/false/"0" => 0
-                // MySQL stocke boolean comme TINYINT(1), donc on enregistre directement 1 ou 0
                 $valueToSave = (int) ((bool) $isConform);
             }
             
-            \Log::info('Value to save', [
-                'value' => $valueToSave,
-                'type' => gettype($valueToSave)
-            ]);
+            // Créer ou mettre à jour le UserInspectionDetail
+            $userInspectionDetail = UserInspectionDetail::updateOrCreate(
+                [
+                    'user_inspection_id' => $userInspection->id,
+                    'inspection_detail_id' => $id,
+                ],
+                [
+                    'is_conform' => $valueToSave,
+                ]
+            );
             
-            // Utiliser update() directement pour forcer la mise à jour avec la valeur brute
-            $updated = DB::table('inspection_details')
-                ->where('id', $id)
-                ->update(['is_conform' => $valueToSave]);
-            
-            \Log::info('DB update result', [
-                'rows_affected' => $updated,
-                'id' => $id
-            ]);
-            
-            // Vérifier directement depuis la base de données
-            $rawValue = DB::table('inspection_details')
-                ->where('id', $id)
-                ->value('is_conform');
-            
-            \Log::info('Raw value from DB', [
-                'raw_value' => $rawValue,
-                'raw_type' => gettype($rawValue)
-            ]);
-            
-            // Recharger le modèle depuis la base de données
-            $inspectionDetail->refresh();
-            
-            \Log::info('After update', [
-                'saved_value' => $inspectionDetail->is_conform,
-                'saved_type' => gettype($inspectionDetail->is_conform),
-                'raw_value' => $inspectionDetail->getRawOriginal('is_conform')
-            ]);
-
             \Log::info('Update conform status success', [
-                'id' => $id,
-                'is_conform' => $inspectionDetail->is_conform
+                'user_inspection_detail_id' => $userInspectionDetail->id,
+                'user_inspection_id' => $userInspection->id,
+                'inspection_detail_id' => $id,
+                'is_conform' => $userInspectionDetail->is_conform
             ]);
-
-            // Ne plus créer automatiquement une copie vierge
-            // La création se fera uniquement lorsque l'utilisateur coche le checkbox
 
             return response()->json([
                 'success' => true,
                 'message' => __('inspection.detail_update_success'),
-                'is_conform' => $inspectionDetail->is_conform
+                'is_conform' => $userInspectionDetail->is_conform
             ]);
         } catch (\Illuminate\Database\Eloquent\ModelNotFoundException $e) {
             \Log::error('Inspection detail not found', ['id' => $id]);
@@ -311,6 +308,32 @@ class InspectionDetailController extends Controller
                         'user_inspection_id' => $newUserInspection->id,
                         'user_id' => $user->id,
                         'inspection_id' => $inspection->id
+                    ]);
+
+                    // Créer de nouveaux formulaires de non-conformité vierges pour chaque détail
+                    // Les anciens formulaires restent liés à l'ancienne UserInspection (complétée) pour l'historique
+                    $createdCount = 0;
+                    foreach ($allDetails as $detail) {
+                        // Vérifier si un formulaire vierge existe déjà pour cette nouvelle UserInspection
+                        $existingNonConformity = InspectionNonConformity::where('inspection_detail_id', $detail->id)
+                            ->where('user_inspection_id', $newUserInspection->id)
+                            ->first();
+                        
+                        // Si aucun formulaire n'existe pour cette nouvelle UserInspection, en créer un vierge
+                        if (!$existingNonConformity) {
+                            $newNonConformity = new InspectionNonConformity();
+                            $newNonConformity->inspection_detail_id = $detail->id;
+                            $newNonConformity->user_inspection_id = $newUserInspection->id;
+                            // Tous les autres champs restent null (vierge)
+                            $newNonConformity->save();
+                            $createdCount++;
+                        }
+                    }
+
+                    \Log::info('New blank non-conformity forms created for new blank version', [
+                        'inspection_id' => $inspection->id,
+                        'user_inspection_id' => $newUserInspection->id,
+                        'created_count' => $createdCount
                     ]);
 
                     // Réinitialiser tous les détails pour la nouvelle version (par défaut à 1 = conforme)

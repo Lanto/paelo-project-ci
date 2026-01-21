@@ -36,7 +36,7 @@
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
                                 <th>{{ __("inspection.inspections") }}</th>
-                                <th>{{ __("inspection.assigned_date") }}</th>
+                                <th>{{ __('inspection.last_modified_date') }}</th>
                                 <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                         </thead>
@@ -44,7 +44,7 @@
                             @forelse ($blank_inspections as $user_inspection)
                             <tr style="vertical-align: middle">
                                 <td>{{ $user_inspection->inspection->inspection_name }}</td>
-                                <td>{{ $user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-' }}</td>
+                                <td>{{ $user_inspection->updated_at ? $user_inspection->updated_at->format('Y-m-d') : ($user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-') }}</td>
                                 <td class="sticky-search-button">
                                     <a href="{{ route('inspections.show-all-details', [$locale, 'inspection' => $user_inspection->inspection]) }}" class="text-primary view" title="{{ __('inspection.inspection_all_details') }}">
                                         <i class="ti ti-list-check fs-5 text-info" title="{{ __('inspection.inspection_all_details') }}"></i>
@@ -79,7 +79,7 @@
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
                                 <th>{{ __("inspection.inspections") }}</th>
-                                <th>{{ __("inspection.assigned_date") }}</th>
+                                <th>{{ __('inspection.last_modified_date') }}</th>
                                 <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                         </thead>
@@ -87,7 +87,7 @@
                             @forelse ($inspections_to_complete as $user_inspection)
                             <tr style="vertical-align: middle">
                                 <td>{{ $user_inspection->inspection->inspection_name }}</td>
-                                <td>{{ $user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-' }}</td>
+                                <td>{{ $user_inspection->updated_at ? $user_inspection->updated_at->format('Y-m-d') : ($user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-') }}</td>
                                 <td class="sticky-search-button">
                                     @if($user_inspection->status == 'Completed')
                                         <a href="{{ route('user-inspections.view-completed', [$locale, 'userInspection' => $user_inspection->id]) }}" class="text-primary view" title="{{ __('inspection.view_completed_inspection') }}">

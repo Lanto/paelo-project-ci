@@ -11,12 +11,8 @@ class InspectionDetail extends Model
 
     protected $fillable = [
         'details_name',
-        'is_conform',
         'component_id',
     ];
-
-    // Ne pas utiliser de cast boolean pour éviter les problèmes de conversion
-    // La valeur sera stockée comme 1 ou 0 dans la base de données
 
     public function component()
     {
@@ -26,5 +22,23 @@ class InspectionDetail extends Model
     public function nonConformity()
     {
         return $this->hasOne(InspectionNonConformity::class, 'inspection_detail_id');
+    }
+
+    /**
+     * Get user inspection details (relation many-to-many through pivot)
+     */
+    public function userInspectionDetails()
+    {
+        return $this->hasMany(UserInspectionDetail::class, 'inspection_detail_id');
+    }
+
+    /**
+     * Get user inspection detail for a specific user inspection
+     */
+    public function getUserInspectionDetail($userInspectionId)
+    {
+        return $this->userInspectionDetails()
+            ->where('user_inspection_id', $userInspectionId)
+            ->first();
     }
 }

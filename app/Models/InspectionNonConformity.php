@@ -10,6 +10,7 @@ class InspectionNonConformity extends Model
     protected $table = 'inspection_non_conformities';
     protected $fillable = [
         'inspection_detail_id',
+        'user_inspection_id',
         'description',
         'observation_date',
         'deadline_date',
@@ -55,5 +56,13 @@ class InspectionNonConformity extends Model
     public function resolvedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'resolved_by_id');
+    }
+
+    /**
+     * Get the user inspection
+     */
+    public function userInspection(): BelongsTo
+    {
+        return $this->belongsTo(UserInspection::class, 'user_inspection_id');
     }
 }

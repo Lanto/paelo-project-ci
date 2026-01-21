@@ -147,6 +147,8 @@ return [
     'non_conformity_details' => 'Détails de non-conformité',
     'view_image' => 'Voir l\'image',
     'inspection_reports_management' => 'Gestion des rapports d\'inspections',
+    'all_details_must_be_conform' => 'Tous les éléments doivent être conformes avant de pouvoir finaliser l\'inspection',
+    'last_modified_date' => 'Date d\'inspection',
 
 ];
 

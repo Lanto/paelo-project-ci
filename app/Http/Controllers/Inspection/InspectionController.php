@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Inspection;
 
 use App\Http\Controllers\Controller;
 use App\Models\Inspection;
+use App\Models\InspectionNonConformity;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class InspectionController extends Controller
 {
@@ -78,35 +80,57 @@ class InspectionController extends Controller
         $user = auth()->user();
         $isCompleted = false;
         $userInspection = null;
+        $userInspectionDetailsMap = [];
+        
         if ($user) {
+            $companyId = isset($this->company) && $this->company ? $this->company->id : $user->company_id;
+            
+            // Récupérer la UserInspection active (non complétée) ou la dernière complétée
             $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
                 ->where('inspection_id', $inspection->id)
+                ->where('company_id', $companyId)
                 ->with('user')
+                ->orderBy('status', 'asc') // 'Assigned' avant 'Completed'
+                ->orderBy('id', 'desc')
                 ->first();
+            
             $isCompleted = $userInspection && $userInspection->status === 'Completed';
-        }
-
-        // Si l'inspection n'est pas complétée, initialiser tous les détails à is_conform = 1 par défaut
-        if (!$isCompleted) {
-            foreach ($inspection->levels as $level) {
-                foreach ($level->locations as $location) {
-                    foreach ($location->components as $component) {
-                        foreach ($component->details as $detail) {
-                            // Si le détail n'a pas encore de valeur is_conform, le mettre à 1 par défaut
-                            if ($detail->is_conform === null) {
-                                $detail->is_conform = 1;
-                                $detail->save();
+            
+            // Si une UserInspection existe, charger les UserInspectionDetail
+            if ($userInspection) {
+                $userInspectionDetails = \App\Models\UserInspectionDetail::where('user_inspection_id', $userInspection->id)
+                    ->get()
+                    ->keyBy('inspection_detail_id');
+                
+                $userInspectionDetailsMap = $userInspectionDetails->toArray();
+                
+                // Si l'inspection n'est pas complétée, créer les UserInspectionDetail manquants avec is_conform = 1 par défaut
+                if (!$isCompleted) {
+                    foreach ($inspection->levels as $level) {
+                        foreach ($level->locations as $location) {
+                            foreach ($location->components as $component) {
+                                foreach ($component->details as $detail) {
+                                    // Si le UserInspectionDetail n'existe pas encore, le créer avec is_conform = 1 par défaut
+                                    if (!isset($userInspectionDetailsMap[$detail->id])) {
+                                        \App\Models\UserInspectionDetail::create([
+                                            'user_inspection_id' => $userInspection->id,
+                                            'inspection_detail_id' => $detail->id,
+                                            'is_conform' => 1,
+                                        ]);
+                                        // Ajouter à la map pour éviter les doublons
+                                        $userInspectionDetailsMap[$detail->id] = [
+                                            'id' => null,
+                                            'user_inspection_id' => $userInspection->id,
+                                            'inspection_detail_id' => $detail->id,
+                                            'is_conform' => 1,
+                                        ];
+                                    }
+                                }
                             }
                         }
                     }
                 }
             }
-            // Recharger les détails après la mise à jour
-            $inspection->load([
-                'levels.locations.components.details' => function($query) {
-                    $query->orderBy('id');
-                }
-            ]);
         }
 
         // Compter le total : détails + locations sans détails + components sans détails + levels sans locations
@@ -140,7 +164,7 @@ class InspectionController extends Controller
             }
         }
 
-        return view('inspection.inspections.show-all-details', compact('inspection', 'totalDetails', 'isCompleted', 'userInspection'));
+        return view('inspection.inspections.show-all-details', compact('inspection', 'totalDetails', 'isCompleted', 'userInspection', 'userInspectionDetailsMap'));
     }
 
     /**
@@ -289,11 +313,20 @@ class InspectionController extends Controller
             // Si on décoche, remettre à "Assigned" ou "In Progress" selon le contexte
             // On vérifie s'il y a des modifications (is_conform != 1 pour au moins un détail)
             $hasModifications = false;
+            
+            // Charger les UserInspectionDetail pour cette UserInspection
+            $userInspectionDetails = \App\Models\UserInspectionDetail::where('user_inspection_id', $userInspection->id)
+                ->get()
+                ->keyBy('inspection_detail_id');
+            
             foreach ($inspection->levels as $level) {
                 foreach ($level->locations as $location) {
                     foreach ($location->components as $component) {
                         foreach ($component->details as $detail) {
-                            if ($detail->is_conform !== 1) {
+                            $userInspectionDetail = $userInspectionDetails->get($detail->id);
+                            $isConform = $userInspectionDetail ? ($userInspectionDetail->is_conform ?? 1) : 1;
+                            
+                            if ($isConform !== 1) {
                                 $hasModifications = true;
                                 break 4;
                             }
@@ -328,12 +361,7 @@ class InspectionController extends Controller
         $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
             ->where('id', $userInspectionId)
             ->where('status', 'Completed')
-            ->with(['inspection' => function($query) {
-                $query->with([
-                    'levels.locations.components.details.nonConformity.responsible',
-                    'levels.locations.components.details.nonConformity.resolvedBy'
-                ]);
-            }])
+            ->with('user')
             ->firstOrFail();
 
         $inspection = $userInspection->inspection;
@@ -352,10 +380,21 @@ class InspectionController extends Controller
             'levels.locations.components.details' => function($query) {
                 $query->orderBy('id');
             },
-            'levels.locations.components.details.nonConformity' => function($query) {
-                $query->with(['responsible', 'resolvedBy']);
+            'levels.locations.components.details.nonConformity' => function($query) use ($userInspection) {
+                $query->where('user_inspection_id', $userInspection->id)
+                    ->with(['responsible', 'resolvedBy']);
             }
         ]);
+
+        // Charger les UserInspectionDetail pour cette UserInspection
+        $userInspectionDetails = \App\Models\UserInspectionDetail::where('user_inspection_id', $userInspection->id)
+            ->get()
+            ->keyBy('inspection_detail_id');
+        
+        $userInspectionDetailsMap = [];
+        foreach ($userInspectionDetails as $detailId => $userInspectionDetail) {
+            $userInspectionDetailsMap[$detailId] = $userInspectionDetail->is_conform ?? 1;
+        }
 
         // Compter le total de détails
         $totalDetails = 0;
@@ -378,7 +417,7 @@ class InspectionController extends Controller
             }
         }
 
-        return view('inspection.user-inspections.view-completed', compact('inspection', 'userInspection', 'totalDetails'));
+        return view('inspection.user-inspections.view-completed', compact('inspection', 'userInspection', 'totalDetails', 'userInspectionDetailsMap'));
     }
 
     /**
@@ -416,15 +455,56 @@ class InspectionController extends Controller
                 'completed_user_inspection_id' => $completedUserInspection->id
             ]);
 
-            // Réinitialiser tous les détails pour la nouvelle version (par défaut à 1 = conforme)
+            // Créer de nouveaux formulaires de non-conformité vierges pour chaque détail
+            // Les anciens formulaires restent liés à l'ancienne UserInspection (complétée) pour l'historique
+            $createdCount = 0;
             foreach ($allDetails as $detail) {
-                $detail->is_conform = 1;
-                $detail->save();
+                // Vérifier si un formulaire vierge existe déjà pour cette nouvelle UserInspection
+                $existingNonConformity = InspectionNonConformity::where('inspection_detail_id', $detail->id)
+                    ->where('user_inspection_id', $newUserInspection->id)
+                    ->first();
+                
+                // Si aucun formulaire n'existe pour cette nouvelle UserInspection, en créer un vierge
+                if (!$existingNonConformity) {
+                    $newNonConformity = new InspectionNonConformity();
+                    $newNonConformity->inspection_detail_id = $detail->id;
+                    $newNonConformity->user_inspection_id = $newUserInspection->id;
+                    // Tous les autres champs restent null (vierge)
+                    $newNonConformity->save();
+                    $createdCount++;
+                }
             }
 
-            \Log::info('All inspection details reset for new blank version', [
+            \Log::info('New blank non-conformity forms created for new blank version', [
                 'inspection_id' => $inspection->id,
-                'details_count' => $allDetails->count()
+                'user_inspection_id' => $newUserInspection->id,
+                'created_count' => $createdCount
+            ]);
+
+            // Créer les UserInspectionDetail pour la nouvelle version (par défaut à 1 = conforme)
+            $userInspectionDetailsCount = 0;
+            foreach ($allDetails as $detail) {
+                // Vérifier si le UserInspectionDetail existe déjà
+                $existingUserInspectionDetail = \App\Models\UserInspectionDetail::where('user_inspection_id', $newUserInspection->id)
+                    ->where('inspection_detail_id', $detail->id)
+                    ->first();
+                
+                // Si n'existe pas, créer avec is_conform = 1 par défaut
+                if (!$existingUserInspectionDetail) {
+                    \App\Models\UserInspectionDetail::create([
+                        'user_inspection_id' => $newUserInspection->id,
+                        'inspection_detail_id' => $detail->id,
+                        'is_conform' => 1,
+                    ]);
+                    $userInspectionDetailsCount++;
+                }
+            }
+
+            \Log::info('User inspection details created for new blank version', [
+                'inspection_id' => $inspection->id,
+                'user_inspection_id' => $newUserInspection->id,
+                'details_count' => $allDetails->count(),
+                'created_count' => $userInspectionDetailsCount
             ]);
         } catch (\Exception $e) {
             \Log::error('Error creating new blank inspection', [

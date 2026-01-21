@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class UserInspection extends Model
 {
@@ -42,6 +43,16 @@ class UserInspection extends Model
     public function inspection(): BelongsTo
     {
         return $this->belongsTo(Inspection::class, 'inspection_id');
+    }
+
+    /**
+     * Get user inspection details
+     * 
+     * @return HasMany
+     */
+    public function userInspectionDetails(): HasMany
+    {
+        return $this->hasMany(UserInspectionDetail::class, 'user_inspection_id');
     }
 }
 
