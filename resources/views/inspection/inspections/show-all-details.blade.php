@@ -33,9 +33,9 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td class="detail-label">{{ __('inspection.assigned_date') }}</td>
+                                    <td class="detail-label">{{ __('inspection.last_modified_date') }}</td>
                                     <td class="detail-value">
-                                        {{ $userInspection->assigned_date ? $userInspection->assigned_date->format('Y-m-d') : '-' }}
+                                        {{ $userInspection->updated_at ? $userInspection->updated_at->format('Y-m-d') : '-' }}
                                     </td>
                                 </tr>
                                 <tr>

@@ -100,7 +100,7 @@ return [
 	"video_library" => "Vidéothèque",
 	"lockout_sheets" => "Fiches de consignation",
 	"form" => "Formulaire",
-	"reports" => "Rapports d'inspection",
+	"reports" => "Rapport d'inspection",
 	"work_card" => "Carte de travail",
 	"daily_goals" => "Objectifs journaliers",
 	"interactive_survey" => "Sondage interactif",
@@ -149,5 +149,5 @@ return [
     "code_qr_equipment" => "Code QR équipement",
 	"statistics" => "Statistiques",
 	"history" => "Historique",
-	"inspections" => "Rapports d'inspections",
+	"inspections" => "Rapport d'inspection",
 ];
