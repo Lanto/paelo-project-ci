@@ -10,6 +10,11 @@ return [
         'back_to_list' => 'Retour à la liste',
         'validate' => 'Valider',
         'cancel' => 'Annuler',
+        'title' => [
+            'show' => 'Voir',
+            'edit' => 'Modifier',
+            'delete' => 'Supprimer',
+        ],
     ],
     "training" => "Nom de la formation",
     "trainings" => "Nom des formations",

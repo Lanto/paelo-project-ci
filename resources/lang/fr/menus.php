@@ -100,7 +100,7 @@ return [
 	"video_library" => "Vidéothèque",
 	"lockout_sheets" => "Fiches de consignation",
 	"form" => "Formulaire",
-	"reports" => "Rapports d'inspection",
+	"reports" => "Rapport d'inspection",
 	"work_card" => "Carte de travail",
 	"daily_goals" => "Objectifs journaliers",
 	"interactive_survey" => "Sondage interactif",
@@ -152,4 +152,5 @@ return [
 	"scheduled_notifications" => "Programmer une notification",
 	"training_copy" => "Copier Formation",
 	"inspections" => "Rapports d'inspections",
+	"inspections" => "Rapport d'inspection",
 ];

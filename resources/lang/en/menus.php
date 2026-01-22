@@ -182,7 +182,7 @@ return [
     "competency_name" => "Competency Name",
     "competency_update" => "Update Competency",
     "formation_assignier" => "Assign Trainings",
-	"works_status" => "Job status",
+    "works_status" => "Job status",
     "code_qr_equipment" => "QR Code equipment",
     "inspections" => "Inspections",
     "works_status" => "Job  Status",
@@ -193,4 +193,5 @@ return [
     "code_qr_equipment" => "QR Codes Equipment",
     "scheduled_notifications" => "Schedule a notification",
     "training_copy" => "Training Copy",
+    "reports" => "Inspection report",
 ];
