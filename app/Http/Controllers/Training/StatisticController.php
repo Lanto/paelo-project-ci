@@ -195,6 +195,7 @@ class StatisticController extends Controller
         
         $user_activities = UserActivity::where('company_id', $this->company->id)
                             ->whereBetween('date', [$start_date, $end_date])
+                            ->orderBy('date', 'asc')
                             ->get();
         
         $list_date = [];
