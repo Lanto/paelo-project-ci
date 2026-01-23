@@ -75,16 +75,29 @@
                     </h4>
                     <div class="row" id="data-path-row">
                         <div class="col-md-12 text-center" id="data-path-col">
-                            @if ($task->data_type == 'image' && $data_path_name)
+                            @php
+                                use App\Helper\FileHelper;
+                                
+                                // Détecter le type réel du fichier au lieu d'utiliser data_type
+                                $realFileType = null;
+                                if (!empty($data_path) && $task->data_type != 'url' && $task->data_type != 'scorm') {
+                                    $realFileType = FileHelper::detectFileType($data_path);
+                                }
+                                // Utiliser le type détecté si disponible, sinon utiliser data_type
+                                $displayType = $realFileType ?: $task->data_type;
+                            @endphp
+                            
+                            @if ($displayType === 'image' && $data_path_name)
                             <img src="{{ $data_path }}" style="max-width:70%;height:auto;" title="{{ $data_path_name }}">
                             @endif
-                            @if ($task->data_type == 'video' && $data_path_name)
+                            
+                            @if ($displayType === 'video' && $data_path_name)
                             <div class="text-center">
                                 <video id="task-video"
                                     src="{{ $data_path }}"
                                     title="{{ $data_path_name }}"
                                     autoplay controls disablePictureInPicture
-                                    controlslist="nodownload {{ $company->task_video_restrict_fstforward || $track_record->user_training->training->task_video_restrict_fstforward ? 'noplaybackrate' : '' }}"
+                                    controlslist="nodownload {{ (isset($company) && $company->task_video_restrict_fstforward) || ($track_record->user_training->training->task_video_restrict_fstforward ?? false) ? 'noplaybackrate' : '' }}"
                                     style="width:75%;height:auto;margin:auto;display:block;">
                                     {{ __('message.your_browser_does_not_support_the_video_tag') }}
                                 </video>
@@ -100,7 +113,7 @@
                                             if (typeof bouton !== 'undefined') bouton.disabled = true;
                                         });
                                         
-                                        <?php if ($company->task_video_restrict_fstforward || $track_record->user_training->training->task_video_restrict_fstforward) { ?>
+                                        <?php if ((isset($company) && $company->task_video_restrict_fstforward) || ($track_record->user_training->training->task_video_restrict_fstforward ?? false)) { ?>
                                         let lastTime = 0;
                                         task_video.addEventListener("timeupdate", () => {
                                             if (task_video.currentTime > lastTime + 1) {
@@ -114,12 +127,48 @@
                                 </script>
                             </div>
                             @endif
+                            
                             @if ($task->data_type == 'media' && $track_record->user_training->training->platform_id == 5)
                             <iframe width="100%" height="600px" frameborder="0" title="{{ $task->name }}"
                                 src="https://view.officeapps.live.com/op/embed.aspx?src={{ $data_path }}"
                                 allowfullscreen>
                             </iframe>
                             @endif
+                            
+                            @if ($task->data_type == 'media' && $track_record->user_training->training->platform_id != 5 && $displayType != 'image' && $displayType != 'video' && $displayType != 'pdf')
+                            @php
+                                // Pour media avec plusieurs images, désérialiser et afficher toutes
+                                $mediaPaths = [];
+                                if (!empty($task->data_path)) {
+                                    $unserialized = @unserialize($task->data_path);
+                                    if ($unserialized !== false && is_array($unserialized)) {
+                                        foreach ($unserialized as $key => $val) {
+                                            $keyFormatted = $key;
+                                            if (strpos($keyFormatted, 'page-') === 0) {
+                                                $keyFormatted = str_replace('page-', '', $keyFormatted);
+                                            }
+                                            if (strlen($keyFormatted) == 5) {
+                                                $keyFormatted = str_pad($keyFormatted, 6, '0', STR_PAD_LEFT);
+                                            }
+                                            $mediaPaths[$keyFormatted] = Storage::url($val);
+                                        }
+                                        ksort($mediaPaths);
+                                    }
+                                }
+                            @endphp
+                            @if (!empty($mediaPaths))
+                                <div class="image-container">
+                                    @foreach ($mediaPaths as $mediaKey => $mediaVal)
+                                    <div class="mb-3">
+                                        <img src="{{ $mediaVal }}" style="max-width:70%;height:auto;" alt="{{ $task->title }}">
+                                    </div>
+                                    @endforeach
+                                </div>
+                            @elseif ($data_path)
+                                <img src="{{ $data_path }}" style="max-width:70%;height:auto;" alt="{{ $task->title }}">
+                            @endif
+                            @endif
+                            
                             @if ($task->data_type == 'url' && $data_path)
                             <div class="embed-responsive embed-responsive-16by9">
                                 @if (strpos($data_path, 'iframe') !== false)
@@ -138,6 +187,7 @@
                                 @endif
                             </div>
                             @endif
+                            
                             @if ($task->data_type == 'scorm' && $data_path)
                             <script>
                                 let version = parseInt("{{ $scorm_manifest['version'] }}");

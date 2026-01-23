@@ -126,17 +126,54 @@
                         <div class="row mt-4">
                             <div class="col-7">
                                 @php 
+                                    use App\Helper\FileHelper;
+                                    
                                     $path = $track_record->task->data_type =='url' ? [$track_record->task->data_path] : unserialize($track_record->task->data_path);                                         
                                     $src = reset($path);
                                     $src = Storage::url($src);
+                                    
+                                    // Détecter le type réel du fichier au lieu d'utiliser data_type
+                                    $realFileType = FileHelper::detectFileType($src);
+                                    // Utiliser le type détecté si disponible, sinon utiliser data_type
+                                    $displayType = $realFileType ?: $track_record->data_type;
                                 @endphp
                                 
-                                @if ($track_record->data_type === 'image')
+                                @if ($displayType === 'image')
                                     <img src="{{ $src }}" class="img-responsive rounded" style="width:100%;">
-                                @elseif ($track_record->data_type === 'video')
-                                    <video src="{{ $src }}" id="task-video" {{ $company->task_video_restrict_fstforward || $track_record->user_training->training->task_video_restrict_fstforward ? '' : 'controls' }} autoplay="" class="rounded" style="width:100%;"></video>
-                                @elseif ($track_record->data_type === 'pdf')
+                                @elseif ($displayType === 'video')
+                                    <video src="{{ $src }}" id="task-video" {{ (isset($company) && $company->task_video_restrict_fstforward) || ($track_record->user_training->training->task_video_restrict_fstforward ?? false) ? '' : 'controls' }} autoplay="" class="rounded" style="width:100%;"></video>
+                                @elseif ($displayType === 'pdf' || $track_record->data_type === 'pdf')
                                     <iframe src="{{ $src }}" width="100%" height="500px" class="rounded"></iframe>
+                                @elseif ($track_record->data_type === 'media')
+                                    {{-- Cas media : afficher toutes les images --}}
+                                    @php
+                                        $mediaPaths = [];
+                                        $unserialized = unserialize($track_record->task->data_path);
+                                        if (is_array($unserialized)) {
+                                            foreach ($unserialized as $key => $val) {
+                                                $keyFormatted = $key;
+                                                if (strpos($keyFormatted, 'page-') === 0) {
+                                                    $keyFormatted = str_replace('page-', '', $keyFormatted);
+                                                }
+                                                if (strlen($keyFormatted) == 5) {
+                                                    $keyFormatted = str_pad($keyFormatted, 6, '0', STR_PAD_LEFT);
+                                                }
+                                                $mediaPaths[$keyFormatted] = Storage::url($val);
+                                            }
+                                            ksort($mediaPaths);
+                                        }
+                                    @endphp
+                                    @if (!empty($mediaPaths))
+                                        <div class="image-container">
+                                            @foreach ($mediaPaths as $mediaKey => $mediaVal)
+                                            <div class="mb-3">
+                                                <img src="{{ $mediaVal }}" class="img-responsive rounded" style="width:100%;height:auto;" alt="{{ $track_record->task->title ?? '' }}">
+                                            </div>
+                                            @endforeach
+                                        </div>
+                                    @else
+                                        <img src="{{ $src }}" class="img-responsive rounded" style="width:100%;">
+                                    @endif
                                 @endif
                             </div>
                             <div class="col-5">
