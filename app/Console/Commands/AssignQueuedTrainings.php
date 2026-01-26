@@ -197,6 +197,7 @@ class AssignQueuedTrainings extends Command
                             try {
                                 $userTrainingGroup = new UserTrainingGroupModel();
                                 $userTrainingGroup->user_id = $queue->user_id;
+                                $userTrainingGroup->company_id = $queue->company_id;
                                 $userTrainingGroup->training_group_id = $queue->training_group_id;
                                 $userTrainingGroup->date = $queue->date_start;
                                 $userTrainingGroup->save();
