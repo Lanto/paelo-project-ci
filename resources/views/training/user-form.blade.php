@@ -229,7 +229,6 @@
                                 </div>
                                 <hr />
                                 @endif
-                            @endif
 
                         <div class="niobec-form-content">
                             @foreach ($form_fields as $i => $form_field)
@@ -240,8 +239,6 @@
                             @endif
                             @endforeach
                         </div>
-
-                        @if (!$is_view)
                         <div class="form-actions">
                             <div class="text-center">
                                 @if (isset($fill) || $form->is_supervisor)
