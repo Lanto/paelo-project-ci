@@ -189,6 +189,8 @@ class FormController extends Controller
 
         $form = Form::with(['images' => function ($query) {
             $query->orderBy('order');
+        }, 'form_fields' => function ($query) {
+            $query->orderBy('order');
         }])->find($request->id);
         $data['form'] = $form;
         if ($form) 
@@ -197,8 +199,16 @@ class FormController extends Controller
             
             $data['category'] = $form->category;
             $data['form_fields'] = [];
-            foreach ($form->form_fields as $i => $form_field)
+            // Utiliser un tableau pour éviter les doublons basés sur l'ID
+            $seen_ids = [];
+            foreach ($form->form_fields as $form_field)
             {
+                // Éviter les doublons en vérifiant l'ID
+                if (in_array($form_field->id, $seen_ids)) {
+                    continue;
+                }
+                $seen_ids[] = $form_field->id;
+                
                 if ($form_field->type == 5)
                 {
                     $content = explode("|", $form_field->content);
@@ -206,8 +216,10 @@ class FormController extends Controller
                     unset($content[0]);
                     $form_field->list = $content;
                 }
-                $data['form_fields'][$i] = $form_field;
+                $data['form_fields'][] = $form_field;
             }
+            // Réindexer le tableau pour éviter les problèmes d'indexation
+            $data['form_fields'] = array_values($data['form_fields']);
 
             $assign_users = User::where("company_id", $this->company->id)->get();
             $data['assign_users'] = $assign_users;

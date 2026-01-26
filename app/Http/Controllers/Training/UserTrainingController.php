@@ -3320,7 +3320,7 @@ class UserTrainingController extends Controller
     }
 
     /**
-     * group training for user group, ok
+     * group training for user group, ok2
      */
     public function storeUserTrainingGroup(Request $request, $locale)
     {
