@@ -1,3 +1,16 @@
+@php
+$is_visible_training_list = App\Helper\TableView::is_visible_training('visible_folder');
+$col_training_visible = 0;
+foreach ($is_visible_training_list as $var => $val)
+{
+    $str = '$' . $var . ' = ' . $val . ';';
+    eval($str);
+    if ($val)
+    {
+        $col_training_visible++;
+    }
+}
+@endphp
 <div class="card" id="{{ $training_name }}">
     <div class="card-body">
         <div class="d-md-flex align-items-center justify-content-between">
@@ -30,9 +43,11 @@
                         <th>{{ __("app.prefix") }}</th>
                         <th>{{ __("app.revision") }}</th>
                         <th>{{ __("app.name") }}</th>
-                        @if (!$is_assign)
+                        {{-- @if (!$is_assign) --}}
+                        @if ($is_visible_equipement_id)
                         <th>{{ __("app.equipement") }}</th>
                         @endif
+                        {{-- @endif --}}
                         <th class="text-center">{{ __("app.time_taken") }}</th>
                         <!-- <th>{{ __("app.refresh_date") }}</th> -->
                         @if ($category_id == 1)
@@ -194,9 +209,11 @@
                         <td>{{ $user_training->training->prefix }}</td>
                         <td>{{ $user_training->training->rev }}</td>
                         <td>{{ $user_training->training->name }}</td>
-                        @if (!$is_assign)
-                        <td class="text-center">{{ $user_training->training->equipement->name }}</td>
-                        @endif
+                        {{-- @if (!$is_assign) --}}
+                            @if ($is_visible_equipement_id)
+                            <td class="text-center">{{ $user_training->training->equipement->name }}</td>
+                            @endif
+                        {{-- @endif --}}
                         <td class="text-center">{{ App\Helper\Times::sec_to_time_full($user_training->duration()) }}</td>
                         <!-- <td>{{ $user_training->refresh_date ? $user_training->refresh_date : '-' }}</td> -->
                         @if ($category_id == 1)

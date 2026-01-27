@@ -550,7 +550,7 @@
                                         @foreach ($job_training_group_vals as $type_id => $categories)
                                             @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
                                             @foreach ($category_vals as $training_id => $training)
-                                                @php $state = $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] ?? false; @endphp
+                                                @php $state = $result_trainings_vals[$user_id][$type_id][$training->id] ?? false; @endphp
                                                 @if ($state)
                                                 <td class="text-center {{ $state['color'] }}" 
                                                     data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}">

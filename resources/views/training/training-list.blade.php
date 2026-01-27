@@ -1,3 +1,16 @@
+@php
+$is_visible_training_list = App\Helper\TableView::is_visible_training('visible_trainings');
+$col_training_visible = 0;
+foreach ($is_visible_training_list as $var => $val)
+{
+    $str = '$' . $var . ' = ' . $val . ';';
+    eval($str);
+    if ($val)
+    {
+        $col_training_visible++;
+    }
+}
+@endphp
 <div class="card" id="{{ $training_name }}">
     <div class="card-body">
         <div class="d-md-flex align-items-center justify-content-between">
@@ -63,7 +76,9 @@
                             <th>{{ __("app.prefix") }}</th>
                             <th>{{ __("app.revision") }}</th>
                             <th>{{ __("app.training_name") }}</th>
+                            @if ($is_visible_equipement_id)
                             <th>{{ __("app.equipment") }}</th>
+                            @endif
                             <th>{{ __("app.duration_theory_practice") }}</th>
                             <th>{{ __("app.credits") }}</th>
                             <th>{{ __("app.paid_training") }}</th>
@@ -125,9 +140,11 @@
                             <th>
                                 <input type="text" class="form-control" id="name-{{ $category_id }}" name="name" />
                             </th>
+                            @if ($is_visible_equipement_id)
                             <th>
                                 
                             </th>
+                            @endif
                             <th>
                                 
                             </th>
@@ -236,7 +253,9 @@
                             <td>{{ $training->prefix }}</td>
                             <td>{{ $training->rev }}</td>
                             <td>{{ $training->name }}</td>
+                            @if ($is_visible_equipement_id)
                             <td>{{ $training->equipement->name }}</td>
+                            @endif
                             <td>{{ $training->duration_th }} / {{ $training->duration_pr }}</td>
                             <td class="text-center">{{ $training->cost }}</td>
                             <td class="text-center">

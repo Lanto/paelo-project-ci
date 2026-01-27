@@ -796,6 +796,7 @@ class TMController extends Controller
             'users' => [],
             'trainings' => []
         ];
+        $result_trainings_vals = [];
         foreach ($users as $user_id => $user)
         {
             $result_stats['users'][$user_id] = $user_id;
@@ -829,6 +830,7 @@ class TMController extends Controller
                     }
                     $result[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
                     $result_itinerary_job[$user_id][$assigned_training->job_training_group_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
+                    $result_trainings_vals[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
                     $result_stats['trainings'][$training_id] = $training_id;
                 }
             }
@@ -909,8 +911,53 @@ class TMController extends Controller
                 }
             }
 
-            // dd($job_training_groups);
+            $req_job_training_group_prefix_id = $request_data['job_training_group_prefix_id'] ?? false;
+            $req_job_training_group_id = $request_data['job_training_group_id'] ?? false;
+            if (!count($request_data) || (!$req_job_training_group_prefix_id && !$req_job_training_group_id))
+            {
+                foreach ($result_itinerary_job as $user_id => $itinerary_job)
+                {
+                    $user_training_jobs = UserTrainingJob::where('user_id', $user->id)->get();
+                    foreach ($user_training_jobs as $user_training_job) 
+                    {
+                        $job_training_group = $user_training_job->job_training_group;
+                        $job_training_group_id = $job_training_group->id;
+                        if (!array_key_exists($job_training_group_id, $job_training_groups)) 
+                        {
+                            $vals_categories = [];
+                            foreach ($job_training_group->trainings as $training) 
+                            {
+                                $type_id = $training->category_id . '|' . $training->platform_id;
+                                $vals_categories[$type_id]['name'] = __('menus.' . $training->category->code) . ' | ' . $training->platform->type;
+                                $vals_categories[$type_id]['vals'][] = $training;
+                            }
+                            $job_training_groups[$job_training_group_id] = [
+                                'name' => $user_training_job->job_training_group->name,
+                                'vals' => $vals_categories
+                            ];
+                            
+                            $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] = $result_trainings_vals[$user_id][$type_id][$training->id] ?? false;
+                        }
+                    }
+                }
+            }
+            
+            // dd($result_trainings_vals);
+            foreach ($result_itinerary_job as $user_id => $itinerary_job)
+            {
+                foreach ($itinerary_job as $job_training_group_id => $categories)
+                {
+                    foreach ($categories as $type_id => $trainings)
+                    {
+                        foreach ($trainings as $training_id => $vals)
+                        {
+                            $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] = $result_trainings_vals[$user_id][$type_id][$training_id] ?? false;
+                        }
+                    }
+                }
+            }
 
+            $data['result_trainings_vals'] = $result_trainings_vals;
             $data['result_itinerary_job'] = $result_itinerary_job;
             $data['result_job_training_groups'] = $job_training_groups;
 

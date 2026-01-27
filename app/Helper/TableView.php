@@ -2,6 +2,10 @@
 
 namespace App\Helper;
 
+use App\Models\AdminView;
+use App\Models\AdminViewTraining;
+use Illuminate\Support\Facades\Auth;
+
 class TableView {
 
     /**
@@ -29,6 +33,54 @@ class TableView {
         $result = '<a href="' . $route . '"> ' . $label . ' ' . $sort_icon . '</a>';
 
         return $result;
+    }
+
+    /**
+     * is_visible
+     */
+    public static function is_visible($visible_name, $column_name=false)
+    {
+        $user = Auth::user();
+        $admin_views = AdminView::where('company_id', $user->company->id)->get()->keyBy('column_name')->toArray();
+        
+        if ($column_name)
+        {
+            $is_visible = $admin_views[$column_name][$visible_name] ?? 0;
+            return $is_visible;
+        }
+        else 
+        {
+            $list_admin_views = [];
+            foreach ($admin_views as $admin_view)
+            {
+                $list_admin_views['is_visible_' . $admin_view['column_name']] = $admin_view[$visible_name];
+            }
+            return $list_admin_views;
+        }
+    }
+
+    /**
+     * is_visible_training
+     */
+    public static function is_visible_training($visible_name, $column_name=false)
+    {
+        $user = Auth::user();
+        $admin_view_trainings = AdminViewTraining::where('company_id', $user->company->id)->get()->keyBy('column_name')->toArray();
+
+        if ($column_name)
+        {
+            $is_visible = $admin_view_trainings[$column_name][$visible_name] ?? 0;
+            return $is_visible;
+        }
+        else 
+        {
+            $list_admin_view_trainings = [];
+            foreach ($admin_view_trainings as $admin_view_training)
+            {
+                $list_admin_view_trainings['is_visible_' . $admin_view_training['column_name']] = $admin_view_training[$visible_name];
+            }
+            return $list_admin_view_trainings;
+        }
     }
 }
 

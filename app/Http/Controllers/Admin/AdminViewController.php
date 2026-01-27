@@ -7,6 +7,7 @@ use App\Models\AdminView;
 use App\Models\AdminViewTraining;
 use App\Models\RList;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AdminViewController extends Controller
 {
@@ -60,8 +61,8 @@ class AdminViewController extends Controller
         $preference_for_temporary_profiles_tab_name = $active_tab == "preference_for_temporary_profiles" ? "active" : "";
         $meeting_preferences_tab_name = $active_tab == "meeting_preferences" ? "active" : "";
         
-
-        
+        $disabled_columns = ['fname', 'lname', 'uid'];
+        $disabled_columns_full = array_merge($disabled_columns, ['username']);
 
         $data = compact(
             'admin_views', 
@@ -78,7 +79,9 @@ class AdminViewController extends Controller
             'video_preferences_tab_name',
             'training_demand_preferences_tab_name',
             'preference_for_temporary_profiles_tab_name',
-            'meeting_preferences_tab_name'
+            'meeting_preferences_tab_name',
+            'disabled_columns',
+            'disabled_columns_full'
         );
         return view('admin.view.index', $data);
     }
@@ -102,9 +105,9 @@ class AdminViewController extends Controller
         }
         $admin_view->$name = $is_checked;
         $admin_view->save();
-
-        //temporary_profil
-        $company = auth()->user()->company;
+        
+        // temporary_profil
+        $company = $this->company;
         $company->temporary_profil = $request->temporary_profil;
         $company->approbation_process = $request->approbation_process;
         $company->save();
@@ -158,7 +161,7 @@ class AdminViewController extends Controller
     {
         $request_data = $request->all();
         unset($request_data['_token']);
-        $company = auth()->user()->company;
+        $company = $this->company;
         $company->temporary_profil = $request->temporary_profil;
         $company->approbation_process = $request->approbation_process;
         $company->save();

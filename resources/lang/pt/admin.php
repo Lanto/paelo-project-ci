@@ -57,6 +57,8 @@ return [
     'visible_in_users_grid' => 'Visível na grelha de utilizadores',
     'visible_in_view_edit_trainings' => 'Visível em ver/editar formações',
     'work_id' => 'Emprego',
+    'nap' => 'NAS',
+    'port_attach_id' => 'Anexo do porto',
 
     "roles" => "Papéis",
     "create_role" => "Criar Papel",

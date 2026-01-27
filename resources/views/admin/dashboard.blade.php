@@ -608,6 +608,7 @@ $randomBackground = session('background_image');
                 <h4 class="modal-title text-white" id="modal-dialog-tutorial-video-label">
                     {{ __('message.tutorial_video') }}
                 </h4>
+                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="text-center">
@@ -616,7 +617,6 @@ $randomBackground = session('background_image');
                         src="{{ $tutorial_video }}"
                         title="{{ __('message.tutorial_video') }}"
                         controls
-                        autoplay
                         controlslist="nodownload"
                         style="width:100%;height:auto;margin:auto;display:block;">
                         {{ __('message.your_browser_does_not_support_the_video_tag') }}
@@ -627,10 +627,22 @@ $randomBackground = session('background_image');
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" id="button-tutorial-video" data-bs-dismiss="modal">
-                    <i class="ti ti-player-skip-forward fs-4"></i>
-                    {{ __('message.skip') }}
-                </button>
+                <div class="row w-100 align-items-center">
+                    <div class="col-md-6 text-start">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="do_not_show_again" value="1">
+                            <label class="form-check-label" for="do_not_show_again">
+                                {{ __('app.do_not_show_again') }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <button type="button" class="btn btn-secondary" id="button-tutorial-video" data-bs-dismiss="modal">
+                            <i class="ti ti-player-skip-forward fs-4 me-1"></i>
+                            {{ __('message.skip') }}
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -668,7 +680,7 @@ $randomBackground = session('background_image');
 
 <!-- Javascript -->
 <script type="text/javascript">
-    $(function() {
+    /*$(function() {
         $("#watch-tutorial").click(function() {
             var video = $("#tutorial-video").get(0);
             video.play();
@@ -682,7 +694,7 @@ $randomBackground = session('background_image');
 
         training_chart_area_spline();
     });
-
+*/
     // training_chart_area_spline
     function training_chart_area_spline() {
         const bsPrimary = getComputedStyle(document.documentElement).getPropertyValue('--bs-primary').trim();
@@ -776,21 +788,61 @@ $randomBackground = session('background_image');
         ].join(':');
     }
 
-    @if ($showTutorial)
-    $(document).ready(function() {
-        var videoPlayed = localStorage.getItem('videoPlayed');
-
-        if (!videoPlayed) {
-            $('#tutorialModal').modal('show');
-            localStorage.setItem('videoPlayed', true);
-        }
-
-        $("#button-tutorial-video").click(function() {
+ $(function() {
+        // Gestion du bouton "Regarder le tutoriel" (clic manuel)
+        $("#watch-tutorial").click(function(e) {
+            e.preventDefault();
+            $("#modal-dialog-tutorial-video").modal("show");
             var video = $("#tutorial-video").get(0);
-            video.pause();
-            video.currentTime = 0;
+            if (video && video.paused) {
+                video.play();
+            }
         });
+
+        // Gestion de la fermeture du modal (bouton skip ou croix)
+        $("#button-tutorial-video, [data-bs-dismiss='modal']").on('click', function() {
+            var video = $("#tutorial-video").get(0);
+            if (video) {
+                video.pause();
+                video.currentTime = 0;
+            }
+        });
+
+        // Sauvegarde de la préférence "Ne plus afficher" dans localStorage
+        $("#do_not_show_again").on('change', function() {
+            localStorage.setItem('dashboard_video_hidden', $(this).is(':checked') ? '1' : '0');
+        });
+
+        training_chart_area_spline();
     });
-    @endif
+
+    // === LOGIQUE D'AFFICHAGE AUTOMATIQUE ===
+    @php
+    // Marquer le dashboard comme visité dans la session
+    $firstVisit = !session()->has('dashboard_visited');
+    session()->put('dashboard_visited', true);
+    @endphp
+
+    $(document).ready(function() {
+        // Vérifier si on doit afficher le tutoriel automatiquement
+        var isFirstVisit = {{ $firstVisit ? 'true' : 'false' }};
+        var hideVideo = localStorage.getItem('dashboard_video_hidden') === '1';
+        
+        // Afficher AUTOMATIQUEMENT uniquement si :
+        // 1. C'est la première visite de la session ET
+        // 2. L'utilisateur n'a pas coché "ne plus afficher"
+        if (isFirstVisit && !hideVideo) {
+            setTimeout(function() {
+                $("#modal-dialog-tutorial-video").modal("show");
+                var video = $("#tutorial-video").get(0);
+                if (video) {
+                    video.play().catch(function(e) {
+                        console.log("Lecture automatique bloquée par le navigateur - l'utilisateur doit interagir");
+                    });
+                }
+            }, 500);
+        }
+    });
+ 
 </script>
 @endsection
