@@ -89,6 +89,7 @@
                                     <th>{{ __('users.location_division') }}</th>
                                     <th>{{ __('users.employee_categories') }}</th>
                                     <th>{{ __('users.employer') }}</th>
+                                    <th>{{ __('users.team') }}</th>
                                     <th>{{ __('users.is_responsible_lockout') }}</th>
                                     <th>{{ __('users.is_responsible_procedure') }}</th>
                                     <th>{{ __('users.requisition_s_adminnistrator') }}</th>
@@ -205,6 +206,14 @@
                                             <option value="">&nbsp;</option>
                                             @foreach ($employers as $employer)
                                             <option value="{{ $employer->id }}">{{ $employer->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th>
+                                        <select class="form-select select2" id="team_id" name="team_id" aria-label="{{ __('users.team') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($teams as $team)
+                                            <option value="{{ $team->id }}">{{ $team->name }}</option>
                                             @endforeach
                                         </select>
                                     </th>
@@ -366,6 +375,7 @@
                                     <td>{{ optional(($user->location))->name }}</td>
                                     <td>{{ optional(($user->employee_category))->name }}</td>
                                     <td>{{ optional(($user->employer))->name }}</td>
+                                    <td>{{ optional(($user->team))->name }}</td>
                                     <td><span class="badge {{ $user->is_lockout_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_lockout_resp == 1 ? __('app.Yes') : __('app.No') }}</span></td>
                                     <td><span class="badge {{ $user->is_lockout_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_lockout_resp == 1 ? __('app.Yes') : __('app.No') }}</span></td>
                                     <td><span class="badge {{ $user->is_adminreq == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_adminreq == 1 ? __('app.Yes') : __('app.No') }}</span></td>

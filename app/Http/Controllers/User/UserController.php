@@ -127,7 +127,7 @@ class UserController extends Controller
         $request_data['is_temporary'] = $is_temporary;
         $request_data = $this->set_request_data($request_data);
 
-        $users = $this->get_qb($is_temporary)->paginate($this->setting->paginate);
+        $users = $this->get_qb($is_temporary)->with('team')->paginate($this->setting->paginate);
         $data['users'] = $users;
 
         $data['parameters'] = $parameters;
@@ -180,6 +180,7 @@ class UserController extends Controller
         $this->set_qb('location_id', 'users.location_id', '=', $users_qb);
         $this->set_qb('employe_category_id', 'users.employe_category_id', '=', $users_qb);
         $this->set_qb('employer_id', 'users.employer_id', '=', $users_qb);
+        $this->set_qb('team_id', 'users.team_id', '=', $users_qb);
         $this->set_qb('lockout', 'users.is_lockout_resp', '=', $users_qb);
         $this->set_qb('procedure', 'users.is_procedure_resp', '=', $users_qb);
         $this->set_qb('minority', 'users.minority', '=', $users_qb);
@@ -190,7 +191,7 @@ class UserController extends Controller
         // Gestion du tri
         $sortBy = request('sort_by', 'uid');
         $sortDir = request('sort_dir', 'asc');
-        $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','lockout','job_status','status','date_last_login'];
+        $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','employer_id','team_id','lockout','job_status','status','date_last_login'];
 
         if (!in_array($sortBy, $allowed)) $sortBy = 'uid';
         if (!in_array(strtolower($sortDir), ['asc', 'desc'])) $sortDir = 'asc';
@@ -255,6 +256,7 @@ class UserController extends Controller
         $data['status'] = [0 => __('users.inactive'), 1 => __('users.active')];
         $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
         $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
         if ($job_status->isEmpty()) {
             $job_status = WorkStatus::where('company_id', 1)->get();
