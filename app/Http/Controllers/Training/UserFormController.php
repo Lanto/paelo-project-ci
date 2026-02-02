@@ -233,7 +233,8 @@ class UserFormController extends Controller
 
             if ($user_form)
             {
-                $user_form->answers = $this->unserialize($user_form->answers);
+                $unserialized_answers = $this->unserialize($user_form->answers);
+                $user_form->answers = is_array($unserialized_answers) ? $unserialized_answers : [];
                 $data['user_form'] = $user_form;
             }
             $data['assigned_training'] = isset($assigned_training) ? $assigned_training : false;

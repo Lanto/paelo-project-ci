@@ -5,7 +5,14 @@
     $required = (!$is_presentation_field && $form_field->required) ? 'required' : ''; 
 @endphp
 @php $disabled = isset($is_view) && $is_view == true ? 'disabled' : ''; @endphp
-@php $answer = isset($user_form) && array_key_exists($form_field->field, $user_form->answers) ? $user_form->answers[$form_field->field] : '' @endphp
+{{-- @php $answer = isset($user_form) && array_key_exists($form_field->field, $user_form->answers) ? $user_form->answers[$form_field->field] : '' @endphp --}}
+@php 
+    $answer = '';
+    if (isset($user_form) && $user_form && is_array($user_form->answers) && array_key_exists($form_field->field, $user_form->answers)) {
+        $answer = $user_form->answers[$form_field->field];
+    }
+@endphp
+
 @if ($is_presentation_field)
     <input type="hidden" name="{{ $form_field->field }}" value="{{ $answer }}"/>
 @endif
@@ -34,7 +41,13 @@
             <select class="form-select-style" name="{{ $form_field->field }}" {{ $required }} {{ $disabled }}>
                 <option value=""></option>
                 @foreach ($form_field->list as $value)
-                    @php $selected = $answer == $value ? 'selected' : ''; @endphp;
+                    {{-- @php $selected = $answer == $value ? 'selected' : ''; @endphp; --}}
+                    @php 
+                        $selected = '';
+                        if (trim($answer) == trim($value) || $answer === $value) {
+                            $selected = 'selected';
+                        }
+                    @endphp
                     <option value="{{ $value }}" {{ $selected }}>{{ $value }}</option>
                 @endforeach
             </select>
