@@ -229,7 +229,7 @@ class AppController extends Controller
                     $user_training->cert_date = $date;
                 }
 
-                if ($user_training->user_id != $user_id)
+                if ($user_training->user_id != $user_id || !in_array($user_training->user->role_user->role_id, [1, 2, 5]))
                 {
                     $prev_attestations = [];
                     if ($user_training->prev_attestations)

@@ -37,7 +37,7 @@
                                                                 <thead class="{{ $setting->table_thead_class }}">
                                                                     @php $l = 0; $line_user = $result_users[$user->id]; @endphp
                                                                     @foreach ($category_vals as $training)
-                                                                    @php $state = $result_itinerary_job[$user->id][$job_training_group_id][$type_id][$training->id] ?? false; @endphp
+                                                                    @php $state = $result_itinerary_job[$user->id][$job_training_group_id][$type_id][$training->id] ?? ($result_trainings_vals[$user->id][$type_id][$training->id] ?? false); @endphp
                                                                     <tr>
                                                                         <th class="align-middle text-center {{ $state ? $state['color'] : 'bg-light' }} {{ match($l%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
                                                                             {{ $training->name }}

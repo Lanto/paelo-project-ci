@@ -107,4 +107,6 @@ return [
     "assign_attestation_for_module" => "Attribuer l’attestation au module",
     "message_processing" => "Traitement en cours…",
     "create_a_procedure" => "Créer une procédure",
+    "confirmation_user_training_delete" => "Veuillez noter qu'une fois que vous aurez confirmé, ces informations seront définitivement supprimées et ne pourront pas être récupérées.",
+    "confirmation_user_training_reassign" => "Veuillez noter qu’une fois la confirmation effectuée, toutes les formations sélectionnées seront réattribuées !",
 ];

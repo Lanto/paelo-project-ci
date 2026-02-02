@@ -159,7 +159,7 @@ foreach ($is_visible_list as $var => $val)
                                     </th>
 
                                     {{-- Nom d’utilisateur --}}
-                                    @if ($is_visible_username)
+                                    @if($is_visible_username)
                                     <th>
                                         <a href="{{ route('users.index', array_merge([
                                             'locale' => $locale,

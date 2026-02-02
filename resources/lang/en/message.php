@@ -107,4 +107,6 @@ return [
     "assign_attestation_for_module" => "Assign attestation for module",
     "message_processing" => "Processing ...",
     "create_a_procedure" => "Create a procedure",
+    "confirmation_user_training_delete" => "Please note that once you confirm, this information will be permanently deleted and cannot be recovered.",
+    "confirmation_user_training_reassign" => "Please note that once confirmed, all selected trainings will be reassigned!",
 ];

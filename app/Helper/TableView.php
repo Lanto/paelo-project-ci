@@ -43,6 +43,19 @@ class TableView {
         $user = Auth::user();
         $admin_views = AdminView::where('company_id', $user->company->id)->get()->keyBy('column_name')->toArray();
         
+        if (!count($admin_views))
+        {
+            $default_admin_views = AdminView::whereNull('company_id')->get();
+            foreach ($default_admin_views as $default_admin_view)
+            {
+                $admin_view = $default_admin_view->replicate();
+                $admin_view->company_id = $user->company->id;
+                $admin_view->save();
+            }
+
+            $admin_views = AdminView::where('company_id', $user->company->id)->get()->keyBy('column_name')->toArray();
+        }
+        
         if ($column_name)
         {
             $is_visible = $admin_views[$column_name][$visible_name] ?? 0;
@@ -66,6 +79,19 @@ class TableView {
     {
         $user = Auth::user();
         $admin_view_trainings = AdminViewTraining::where('company_id', $user->company->id)->get()->keyBy('column_name')->toArray();
+
+        if (!count($admin_view_trainings))
+        {
+            $default_admin_view_trainings = AdminViewTraining::whereNull('company_id')->get();
+            foreach ($default_admin_view_trainings as $default_admin_view_training)
+            {
+                $admin_view_training = $default_admin_view_training->replicate();
+                $admin_view_training->company_id = $user->company->id;
+                $admin_view_training->save();
+            }
+
+            $admin_view_trainings = AdminViewTraining::where('company_id', $user->company->id)->get()->keyBy('column_name')->toArray();
+        }
 
         if ($column_name)
         {
