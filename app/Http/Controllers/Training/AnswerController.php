@@ -171,6 +171,10 @@ class AnswerController extends Controller
         {
             $data["correct"] = 1;
         }
+        if ($task->answer_type == 1)
+        {
+            $data["feedback"] = $request->feedback;
+        }
 
         $answer = Answer::find($id);
 

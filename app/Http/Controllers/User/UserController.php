@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\User;
 
+use Illuminate\Support\Facades\View;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\TMController;
 use App\Http\Controllers\Training\UserTrainingController;
@@ -77,6 +78,7 @@ use App\Models\CompetencyCard;
 use App\Mail\TemporaryApproval;
 use App\Mail\UserReactivated;
 use App\Models\Logs;
+use App\Models\UserTrainingJob;
 
 class UserController extends Controller
 {
@@ -128,6 +130,18 @@ class UserController extends Controller
         $request_data['is_temporary'] = $is_temporary;
         $request_data = $this->set_request_data($request_data);
 
+        $qb = $this->get_qb($is_temporary);
+        $perPage = $request->input('per_page');
+
+        if ($perPage === 'all') {
+            // Paginate using the total count so all results are shown on a single page
+            $count = $qb->count();
+            $users = $qb->paginate($count ?: 1)->appends($request->except('page'));
+        } else {
+            $perPage = is_numeric($perPage) ? (int) $perPage : $this->setting->paginate;
+            $users = $qb->paginate($perPage)->appends($request->except('page'));
+        }
+
         $users = $this->get_qb($is_temporary)->with(['team', 'section', 'subjob'])->paginate($this->setting->paginate);
         $data['users'] = $users;
 
@@ -156,11 +170,12 @@ class UserController extends Controller
             $users_qb = $users_qb->where('users.employer_id', auth()->user()->employer_id);
         }
 
-        if ($is_temporary == 1)
-        {
+        if ($is_temporary == 1) {
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
         } else {
-            $users_qb = $users_qb->whereNotIn('users.status', [-2, -1]);
+            $users_qb = $users_qb
+                ->whereNotIn('status', [-1, -2/*,0*/]);
+
         }
 
         $this->set_qb('matricule_id', 'users.uid', 'like', $users_qb);
@@ -188,13 +203,27 @@ class UserController extends Controller
         $this->set_qb('procedure', 'users.is_procedure_resp', '=', $users_qb);
         $this->set_qb('minority', 'users.minority', '=', $users_qb);
         $this->set_qb('job_status', 'users.job_status', '=', $users_qb);
-        $this->set_qb('status', 'users.status', '=', $users_qb);
+        if (request()->filled('status')) {
+            $statusFilter = request('status');
+            if ($statusFilter === 'active') {
+                $users_qb->whereIn('users.status', [1, 3,-10])
+                    ->where('is_deleted', '!=', 1);
+            } elseif ($statusFilter === 'inactive') {
+                $users_qb->whereNotIn('status', [1, 3])
+                    ->where('is_deleted', '!=', 1);
+            }
+            // Si c'est un nombre (ex: pour compatibilité), on garde l'ancien comportement
+            elseif (is_numeric($statusFilter)) {
+                $users_qb->where('users.status', (int) $statusFilter);
+            }
+        }
         $this->set_qb('date_last_login', 'users.last_login_at', 'between', $users_qb);
 
         // Gestion du tri
         $sortBy = request('sort_by', 'uid');
         $sortDir = request('sort_dir', 'asc');
         $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','employer_id','team_id','lockout','job_status','status','date_last_login'];
+        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id', 'email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
 
         if (!in_array($sortBy, $allowed)) $sortBy = 'uid';
         if (!in_array(strtolower($sortDir), ['asc', 'desc'])) $sortDir = 'asc';
@@ -259,7 +288,10 @@ class UserController extends Controller
         $data['lockouts'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
-        $data['status'] = [0 => __('users.inactive'), 1 => __('users.active')];
+        $data['status'] = [
+            'inactive' => __('users.inactive'),
+            'active'   => __('users.active'),
+        ];
         $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
         $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
@@ -366,42 +398,36 @@ class UserController extends Controller
         foreach ($categories as $category) {
             $data['user_trainings_' . $category->id] = [];
         }
-
-        // Séparer les formations LMS (platform_id != 2) et présentielles (platform_id = 2)
-        $user_presentiel_trainings = [];
-
         foreach ($user->user_trainings as $user_training) {
-            if ($user_training->platform_id == 2) {
-                // Pour les formations présentielles, training_id pointe vers l'ID du présentiel
-                // On les traitera séparément
-                $user_presentiel_trainings[] = $user_training;
-            } else {
-                // Pour les formations LMS, training_id pointe directement vers l'ID de la formation
-                if ($user_training->training) {
-                    $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_pr);
-                    $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
-                }
+            if ($user_training->training->platform_id != 2) {
+                $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_pr);
+                $data['user_trainings_' . $user_training->training->category_id][] = $user_training;
             }
         }
 
-        // Pour les formations présentielles, récupérer la formation originale depuis le présentiel
+        // Récupération des formations présentielles (platform_id = 2) depuis la même table
+        $user_presentiel_trainings = $user->user_trainings()
+            ->where('platform_id', 2)
+            ->get();
+
+        // Pour les formations présentielles, nous devons récupérer les informations de formation différemment
+        // car training_id pointe vers l'ID de la session présentiel, pas vers l'ID de la formation originale
         foreach ($user_presentiel_trainings as $user_training) {
-            // Récupérer la session présentiel (training_id contient l'ID du présentiel)
+
+            // Récupérer la session présentiel
             $presentiel = \App\Models\Presentiel::find($user_training->training_id);
             if ($presentiel) {
-                // Récupérer la formation originale depuis le présentiel
+                // Récupérer la formation originale
                 $original_training = \App\Models\Training::find($presentiel->training_id);
                 if ($original_training) {
-                    // Remplacer l'objet training par la formation originale
-                    $user_training->unsetRelation('training');
-                    $user_training->setRelation('training', $original_training);
+                    // Créer un objet training factice avec les bonnes informations
+                    $user_training->training = $original_training;
                     $user_training->training->duration = $this->sec_to_time($original_training->duration_pr + $original_training->duration_th);
                 }
             }
-        }
 
-        // Convertir en collection pour la vue
-        $data['user_presentiel_trainings'] = collect($user_presentiel_trainings);
+            // $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_th);
+        }
 
         $data['user_forms_7'] = [];
         $data['user_forms_9'] = [];
@@ -435,6 +461,25 @@ class UserController extends Controller
         $jobItineraries = $this->getJobItineraries($id);
         $tmController = new TMController($request);
         $data = $tmController->set_result('itinerary_job', [], $data, $id);
+        $result_job_training_groups = $data['result_job_training_groups'];
+        $user_training_jobs = UserTrainingJob::where('user_id', $user->id)->get();
+        foreach ($user_training_jobs as $user_training_job) {
+            $job_training_group = $user_training_job->job_training_group;
+            $job_training_group_id = $job_training_group->id;
+            if (!array_key_exists($job_training_group_id, $result_job_training_groups)) {
+                $vals_categories = [];
+                foreach ($job_training_group->trainings as $training) {
+                    $type_id = $training->category_id . '|' . $training->platform_id;
+                    $vals_categories[$type_id]['name'] = __('menus.' . $training->category->code) . ' | ' . $training->platform->type;
+                    $vals_categories[$type_id]['vals'][] = $training;
+                }
+                $result_job_training_groups[$job_training_group_id] = [
+                    'name' => $user_training_job->job_training_group->name,
+                    'vals' => $vals_categories
+                ];
+            }
+        }
+        $data['result_job_training_groups'] = $result_job_training_groups;
 
         return view('management.users.view', $data, compact(
             'user',
@@ -613,44 +658,38 @@ class UserController extends Controller
         // ✅ 3. Gestion de l’avatar
         if ($request->hasFile('avatar')) {
             $file_paths = $this->store_files($request->file('avatar'), 'images');
-            reset($file_paths);
-            $filename = key($file_paths);
-            $filepath = current($file_paths);
-            $validatedData['avatar'] = $filepath;
+            $validatedData['avatar'] = current($file_paths);
         }
 
-        $validatedData['ref'] = hash('sha256', $validatedData['username'] . '-' . $validatedData['company_id']);
+        $validatedData['ref'] = hash('sha256', ($validatedData['username'] ?? '') . '-' . ($validatedData['company_id'] ?? ''));
 
         DB::beginTransaction();
 
         try {
+            // ✅ 4. Gestion du matricule
+            $matricule = Matricule::firstOrCreate(
+                ['company_id' => $this->company->id],
+                ['counter' => 1]
+            );
 
-            $matricule = Matricule::where('company_id', $this->company->id)->first();
-            if (!$matricule) {
-                $matricule = new Matricule();
-                $matricule->id = $this->company->id;
-                $matricule->company_id = $this->company->id;
-                $matricule->counter = 1;
-                $matricule->save();
-            }
-            if (!$validatedData['uid']) {
+            if (empty($validatedData['uid'])) {
                 $company_prefix = $this->getThreeFirstLetters($this->company->name);
                 $company_matric = str_pad($matricule->counter, 5, "0", STR_PAD_LEFT);
-                $uid = $company_prefix . "" . $company_matric;
-                $validatedData['uid'] = $uid;
+                $validatedData['uid'] = $company_prefix . $company_matric;
             }
-
 
             unset($validatedData['role_id']);
 
-
-            // Créer l'utilisateur et obtenir son ID
             $user = new User($validatedData);
 
-            // Set default status if empty or active
-            // Note: empty() returns true for "0", so we need to check for null/empty string specifically
-            if (is_null($user->status) || $user->status === '' || $user->status == 1 || $user->status == '1') {
-                $user->status = 3; // Set to 3 if empty or active
+            // ✅ 5. Règle du statut : 66/69 → status = 1, sinon logique par défaut
+            if ($companyId === '66' || $companyId === '69') {
+                $user->status = 1;
+            } else {
+                $status = $user->status;
+                if (is_null($status) || $status === '' || $status == 1 || $status == '1') {
+                    $user->status = 3;
+                }
             }
 
             // ✅ Mot de passe en clair
@@ -672,32 +711,31 @@ class UserController extends Controller
                 $matricule->save();
             }
 
-            // Insérer l'entrée dans la table user_role
+            // ✅ 7. Assignation du rôle
             UsersRoles::create([
-                'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
-                'role_id' => $role_id,  // Récupérer l'ID du rôle du formulaire
+                'user_id' => $user->id,
+                'role_id' => $request->input('role_id'),
             ]);
+
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
             Log::error('User creation failed: ' . $e->getMessage());
-            return redirect()->back()->withErrors(['error' => 'User creation failed: ' . $e->getMessage()]);
+            return redirect()->back()->withErrors(['error' => __('users.creation_failed')]);
         }
 
-        // choose email and send email here with password
-        if (isset($user) && $user) {
-            $email = $user->email ? $user->email : $user->email2;
+        // ✅ 8. Envoi d’e-mail (si statut actif)
+        $emailToSend = $user->email ?: $user->email2;
+        if ($emailToSend && !in_array($user->status, [0, '0'])) {
+            Mail::to($emailToSend)->send(new UserCreated($user, $request->password, $emailToSend));
         }
 
-        // Ne pas envoyer de notification si l'utilisateur est inactif
-        if ($user->status != 0 && $user->status != '0') {
-            Mail::to($email)->send(new UserCreated($user, $request->password, $email));
-        }
 
         // Logger l'action
         LogService::logUserCreation($user, Auth::id());
 
-        return redirect()->route('users.list', ['locale' => $locale, 'id' => 0])->with('success', 'User created successfully.');
+        return redirect()->route('users.list', ['locale' => $locale, 'id' => 0])
+            ->with('success', __('users.user_created_successfully'));
     }
 
 
@@ -900,7 +938,8 @@ class UserController extends Controller
     }
 */
 
-    public function update(Request $request, $locale, $id)
+
+    public function update(Request $request, $locale, $id): RedirectResponse
     {
         // Récupérer l'utilisateur une seule fois
         $user = User::findOrFail($id);
@@ -1010,24 +1049,32 @@ class UserController extends Controller
             }
         }
 
-        // ✅ 7. Gestion de la logique des statuts actifs (1, 2, 3) avant la transaction
-        if (isset($validatedData['status'])) {
 
-            // Règle spéciale pour 66/69 → forcer le statut à 1
+        // ✅ 7. Gestion fiable du statut (string-safe)
+        $oldStatusStr = (string) $user->status;
+        $newStatusRequested = (string) ($validatedData['status'] ?? '');
+        $companyIdFinal = (string) ($validatedData['company_id'] ?? $user->company_id);
+
+        if ($newStatusRequested === '1') {
             if ($companyIdFinal === '66' || $companyIdFinal === '69') {
+                // 66/69 : activation directe
                 $validatedData['status'] = '1';
             } else {
-                // Si l'utilisateur avait un statut 2 ou 3 et qu'on sélectionne "actif" (1), 
-                // on préserve le statut original (pour les autres compagnies)
-                if ($validatedData['status'] == 1 && in_array($user->status, [2, 3])) {
-                    $validatedData['status'] = $user->status; // Préserver le statut original
-                }
-                // Si l'utilisateur passe de inactif (0) à actif (1), mettre le statut à 3 et envoyer une notification
-                elseif ($user->status == 0 && $validatedData['status'] == 1) {
-                    $validatedData['status'] = 3; // Forcer le statut à 3 (STATUS_PASSWORDCHANGE)
+                // Autres compagnies :
+                if ($oldStatusStr === '0') {
+                    // Réactivation → passer à 3
+                    $validatedData['status'] = '3';
+                } elseif (in_array($oldStatusStr, ['2', '3'])) {
+                    // Ne pas forcer à 1 si déjà en attente
+                    $validatedData['status'] = $oldStatusStr;
+                } else {
+                    // Déjà actif (1) ou autre → on peut mettre 1
+                    $validatedData['status'] = '1';
                 }
             }
         }
+        // Si newStatusRequested N'EST PAS '1', on garde la valeur demandée (ex: '0', '-10', etc.)
+        // → donc pas besoin de else
 
         // Le status après cette logique est le nouveau statut à sauvegarder
         $newStatus = $validatedData['status'];
@@ -1320,17 +1367,17 @@ class UserController extends Controller
                 ->groupBy('users.id', 'users.fname', 'users.lname')
                 ->orderBy('users.lname')
                 ->get();
-            
+
             $query = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('supervisors.user_id', $this->user->id)
                 ->select('users.id', 'users.fname', 'users.lname')
                 ->groupBy('users.id', 'users.fname', 'users.lname');
-            
+
             if ($search) {
                 $query->where('users.id', $search);
             }
-            
+
             $trainees = $query->get();
         } else if ($isInstructor) {
             $allTrainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
@@ -1340,31 +1387,31 @@ class UserController extends Controller
                 ->groupBy('users.id', 'users.fname', 'users.lname')
                 ->orderBy('users.lname')
                 ->get();
-            
+
             $query = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('instructors.user_id', $this->user->id)
                 ->select('users.id', 'users.fname', 'users.lname')
                 ->groupBy('users.id', 'users.fname', 'users.lname');
-            
+
             if ($search) {
                 $query->where('users.id', $search);
             }
-            
+
             $trainees = $query->get();
         } else {
             $allTrainees = User::select('id', 'fname', 'lname')
                 ->where('company_id', $this->user->company_id)
                 ->orderBy('lname')
                 ->get();
-            
+
             $query = User::select('id', 'fname', 'lname')
                 ->where('company_id', $this->user->company_id);
-            
+
             if ($search) {
                 $query->where('id', $search);
             }
-            
+
             $trainees = $query->orderBy('lname')->get();
         }
 
@@ -1671,8 +1718,126 @@ class UserController extends Controller
     /**
      * Export users to Excel file
      */
-    public function export()
-    {
+    public function export(string $locale)
+{
+        // 1. Construire la requête avec filtres actifs
+        $query = User::with([
+            'department',
+            'subdepartment',
+            'section',
+            'location',
+            'employee_category',
+            'employer',
+            'work',
+            'place_of_birth',
+            'role_user.role'
+        ])
+            ->where('users.is_deleted', 0)
+            ->where('users.company_id', $this->company->id);
+
+        // Filtre rôle 6 (contracteur responsable)
+        if (auth()->check() && optional(auth()->user()->role_user)->role_id == 6) {
+            $query->where('users.employer_id', auth()->user()->employer_id);
+        }
+
+        // Appliquer les filtres manuels (comme dans ton interface)
+        if (request()->filled('matricule_id')) {
+            $query->where('users.uid', 'LIKE', '%' . request('matricule_id') . '%');
+        }
+        if (request()->filled('fname')) {
+            $query->where('users.fname', 'LIKE', '%' . request('fname') . '%');
+        }
+        if (request()->filled('lname')) {
+            $query->where('users.lname', 'LIKE', '%' . request('lname') . '%');
+        }
+        if (request()->filled('username')) {
+            $query->where('users.username', 'LIKE', '%' . request('username') . '%');
+        }
+        if (request()->filled('email')) {
+            $query->where('users.email', 'LIKE', '%' . request('email') . '%');
+        }
+        if (request()->filled('email2')) {
+            $query->where('users.email2', 'LIKE', '%' . request('email2') . '%');
+        }
+        if (request()->filled('department_id')) {
+            $query->where('users.department_id', request('department_id'));
+        }
+        if (request()->filled('subdepartment_id')) {
+            $query->where('users.subdepartment_id', request('subdepartment_id'));
+        }
+        if (request()->filled('role_id')) {
+            $query->whereHas('role_user', fn($q) => $q->where('role_id', request('role_id')));
+        }
+        if (request()->filled('work_id')) {
+            $query->where('users.work_id', request('work_id'));
+        }
+        if (request()->filled('sex')) {
+            $query->where('users.sex', request('sex'));
+        }
+        if (request()->filled('lang')) {
+            $query->where('users.lang', request('lang'));
+        }
+        if (request()->filled('job_status')) {
+            $query->where('users.job_status', request('job_status'));
+        }
+        if (request()->filled('employer_id')) {
+            $query->where('users.employer_id', request('employer_id'));
+        }
+        if (request()->filled('lockout')) {
+            $query->where('users.is_lockout_resp', request('lockout'));
+        }
+        if (request()->filled('procedure')) {
+            $query->where('users.is_procedure_resp', request('procedure'));
+        }
+        if (request()->filled('minority')) {
+            $query->where('users.minority', request('minority'));
+        }
+        if (request()->filled('place_of_birth_id')) {
+            $query->where('users.place_of_birth_id', request('place_of_birth_id'));
+        }
+        if (request()->filled('employe_category_id')) {
+            $query->where('users.employe_category_id', request('employe_category_id'));
+        }
+        if (request()->filled('location_id')) {
+            $query->where('users.location_id', request('location_id'));
+        }
+
+        // Filtres de date (format: start|end)
+        if (request()->filled('datestart')) {
+            $dates = explode('|', request('datestart'));
+            if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                $query->whereBetween('users.datestart', [$dates[0], $dates[1]]);
+            }
+        }
+        if (request()->filled('datestop')) {
+            $dates = explode('|', request('datestop'));
+            if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                $query->whereBetween('users.datestop', [$dates[0], $dates[1]]);
+            }
+        }
+        if (request()->filled('date_last_login')) {
+            $dates = explode('|', request('date_last_login'));
+            if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                $query->whereBetween('users.last_login_at', [$dates[0], $dates[1]]);
+            }
+        }
+
+        // Filtre status
+        if (request()->filled('status')) {
+            $statusFilter = request('status');
+            if ($statusFilter === 'active') {
+                $query->whereIn('users.status', [1, 3,-10]);
+            } elseif ($statusFilter === 'inactive') {
+                $query->whereNotIn('users.status', [1, 3,-10,-1,-2]);
+            } elseif (is_numeric($statusFilter)) {
+                $query->where('users.status', (int) $statusFilter);
+            }
+        }
+
+        // 2. Récupérer les utilisateurs filtrés
+        $users = $query->get();
+
+        // 3. Générer le fichier Excel — STYLE IDENTIQUE À TON CODE
         $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
 
@@ -1702,48 +1867,45 @@ class UserController extends Controller
         $sheet->setCellValue('V' . $row, __('users.employee_categories'));
         $sheet->setCellValue('W' . $row, __('users.employer'));
         $sheet->setCellValue('X' . $row, __('users.is_responsible_lockout'));
-        $sheet->setCellValue('Y' . $row, __('users.is_responsible_procedure'));
+        $sheet->setCellValue('Y' . $row, __('users.is_responsible_procedure')); // ✅ Titre OK
         $sheet->setCellValue('Z' . $row, __('users.requisition_s_adminnistrator'));
         $sheet->setCellValue('AA' . $row, __('users.visible_minority'));
         $sheet->setCellValue('AB' . $row, __('users.job_status'));
         $sheet->setCellValue('AC' . $row, __('users.status'));
 
-        // Get users data
-        $this->request_data = Session::get('request_data_csv', []);
-        $users = $this->get_qb($this->request_data['is_temporary'])->get();
-        // $users = User::with(['company', 'department', 'work'])->get();
-
+        // Remplir les données
         $row = 2;
         foreach ($users as $user) {
             $sheet->setCellValue('A' . $row, $user->id);
-            $sheet->setCellValue('B' . $row, $user->uid);
-            $sheet->setCellValue('C' . $row, $user->nas);
-            $sheet->setCellValue('D' . $row, $user->fname);
-            $sheet->setCellValue('E' . $row, $user->lname);
-            $sheet->setCellValue('F' . $row, $user->username);
-            $sheet->setCellValue('G' . $row, $user->dateofbirth);
-            $sheet->setCellValue('H' . $row, optional($user->place_of_birth)->name);
-            $sheet->setCellValue('I' . $row, $user->person_id);
-            $sheet->setCellValue('J' . $row, optional(optional($user->role_user)->role)->name);
-            $sheet->setCellValue('K' . $row, optional($user->work)->name);
-            $sheet->setCellValue('L' . $row, $user->email);
-            $sheet->setCellValue('M' . $row, $user->email2);
-            $sheet->setCellValue('N' . $row, $user->lang);
-            $sheet->setCellValue('O' . $row, $user->sex);
-            $sheet->setCellValue('P' . $row, $user->datestart);
-            $sheet->setCellValue('Q' . $row, $user->datestop);
-            $sheet->setCellValue('R' . $row, optional($user->department)->name);
-            $sheet->setCellValue('S' . $row, optional($user->subdepartment)->name);
-            $sheet->setCellValue('T' . $row, optional($user->section)->name);
-            $sheet->setCellValue('U' . $row, optional($user->location)->location_name);
-            $sheet->setCellValue('V' . $row, optional($user->employee_category)->name);
-            $sheet->setCellValue('W' . $row, optional($user->employer)->name);
+            $sheet->setCellValue('B' . $row, $user->uid ?? '');
+            $sheet->setCellValue('C' . $row, $user->nas ?? '');
+            $sheet->setCellValue('D' . $row, $user->fname ?? '');
+            $sheet->setCellValue('E' . $row, $user->lname ?? '');
+            $sheet->setCellValue('F' . $row, $user->username ?? '');
+            $sheet->setCellValue('G' . $row, $user->dateofbirth ?? '');
+            $sheet->setCellValue('H' . $row, optional($user->place_of_birth)->name ?? '');
+            $sheet->setCellValue('I' . $row, $user->person_id ?? '');
+            $sheet->setCellValue('J' . $row, optional($user->role_user?->role)->name ?? '');
+            $sheet->setCellValue('K' . $row, optional($user->work)->name ?? '');
+            $sheet->setCellValue('L' . $row, $user->email ?? '');
+            $sheet->setCellValue('M' . $row, $user->email2 ?? '');
+            $sheet->setCellValue('N' . $row, $user->lang ?? '');
+            $sheet->setCellValue('O' . $row, $user->sex ?? '');
+            $sheet->setCellValue('P' . $row, $user->datestart ?? '');
+            $sheet->setCellValue('Q' . $row, $user->datestop ?? '');
+            $sheet->setCellValue('R' . $row, optional($user->department)->name ?? '');
+            $sheet->setCellValue('S' . $row, optional($user->subdepartment)->name ?? '');
+            $sheet->setCellValue('T' . $row, optional($user->section)->name ?? '');
+            $sheet->setCellValue('U' . $row, optional($user->location)->location_name ?? '');
+            $sheet->setCellValue('V' . $row, optional($user->employee_category)->name ?? '');
+            $sheet->setCellValue('W' . $row, optional($user->employer)->name ?? '');
             $sheet->setCellValue('X' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
-            $sheet->setCellValue('Y' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
+            $sheet->setCellValue('Y' . $row, $user->is_procedure_resp == 1 ? 'Yes' : 'No'); // ✅ CORRIGÉ (était is_lockout_resp)
             $sheet->setCellValue('Z' . $row, $user->is_adminreq == 1 ? 'Yes' : 'No');
             $sheet->setCellValue('AA' . $row, $user->minority == 1 ? 'Yes' : 'No');
-            $sheet->setCellValue('AB' . $row, $user->job_status);
-            $sheet->setCellValue('AC' . $row, $user->status == 1 ? 'Active' : 'Inactive');
+            $sheet->setCellValue('AB' . $row, $user->job_status ?? '');
+            $sheet->setCellValue('AC' . $row, in_array($user->status, [1, 3]) ? 'Active' : 'Inactive');
+
             $row++;
         }
 
@@ -1760,8 +1922,7 @@ class UserController extends Controller
 
         // Create Excel file
         $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
-
-        $filename = 'users_' . date('Y-m-d') . '.xlsx';
+        $filename = 'users_' . date('Y-m-d_H-i-s') . '.xlsx';
 
         header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
         header('Content-Disposition: attachment;filename="' . $filename . '"');
@@ -1769,6 +1930,131 @@ class UserController extends Controller
 
         $writer->save('php://output');
         exit;
+}
+
+    public function exportBlockedUsers(string $locale)
+    {
+        // Neutraliser temporairement 'status' pour éviter conflit avec get_qb()
+        $originalStatus = request()->get('status');
+        request()->merge(['status' => null]);
+
+        try {
+            // Obtenir le Query Builder comme dans showBlockedUsers
+            $qb = $this->get_qb(request('is_temporary', 0));
+
+            // Forcer les utilisateurs bloqués ET non supprimés
+            $qb->where('users.status', -10)
+                ->where('users.is_deleted', 0);
+
+            $users = $qb->get();
+
+            // --- Génération du fichier Excel (copie de export() mais avec ces users) ---
+            $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+
+            // En-têtes (identiques à export())
+            $headers = [
+                __('#'),
+                __('users.id_matricule_num'),
+                __('app.nap'),
+                __('users.first_name'),
+                __('users.last_name'),
+                __('users.username'),
+                __('users.date_of_birth'),
+                __('users.place_of_birth'),
+                __('users.person_id'),
+                __('users.role'),
+                __('users.job'),
+                __('users.corporate_e_mail'),
+                __('users.personal_e_mail'),
+                __('users.language'),
+                __('users.sex'),
+                __('users.start_date'),
+                __('users.stop_date'),
+                __('users.department'),
+                __('users.sub_department'),
+                __('app.section_id'),
+                __('users.location_division'),
+                __('users.employee_categories'),
+                __('users.employer'),
+                __('users.is_responsible_lockout'),
+                __('users.is_responsible_procedure'),
+                __('users.requisition_s_adminnistrator'),
+                __('users.visible_minority'),
+                __('users.job_status'),
+                __('users.status'),
+            ];
+
+            $col = 'A';
+            foreach ($headers as $header) {
+                $sheet->setCellValue($col . '1', $header);
+                $col++;
+            }
+
+            // Données
+            $row = 2;
+            foreach ($users as $user) {
+                $sheet->setCellValue('A' . $row, $user->id);
+                $sheet->setCellValue('B' . $row, $user->uid);
+                $sheet->setCellValue('C' . $row, $user->nas ?? '');
+                $sheet->setCellValue('D' . $row, $user->fname ?? '');
+                $sheet->setCellValue('E' . $row, $user->lname ?? '');
+                $sheet->setCellValue('F' . $row, $user->username ?? '');
+                $sheet->setCellValue('G' . $row, $user->dateofbirth ?? '');
+                $sheet->setCellValue('H' . $row, optional($user->place_of_birth)->name ?? '');
+                $sheet->setCellValue('I' . $row, $user->person_id ?? '');
+                $sheet->setCellValue('J' . $row, optional($user->role_user?->role)->name ?? '');
+                $sheet->setCellValue('K' . $row, optional($user->work)->name ?? '');
+                $sheet->setCellValue('L' . $row, $user->email ?? '');
+                $sheet->setCellValue('M' . $row, $user->email2 ?? '');
+                $sheet->setCellValue('N' . $row, $user->lang ?? '');
+                $sheet->setCellValue('O' . $row, $user->sex ?? '');
+                $sheet->setCellValue('P' . $row, $user->datestart ?? '');
+                $sheet->setCellValue('Q' . $row, $user->datestop ?? '');
+                $sheet->setCellValue('R' . $row, optional($user->department)->name ?? '');
+                $sheet->setCellValue('S' . $row, optional($user->subdepartment)->name ?? '');
+                $sheet->setCellValue('T' . $row, optional($user->section)->name ?? '');
+                $sheet->setCellValue('U' . $row, optional($user->location)->location_name ?? '');
+                $sheet->setCellValue('V' . $row, optional($user->employee_category)->name ?? '');
+                $sheet->setCellValue('W' . $row, optional($user->employer)->name ?? '');
+                $sheet->setCellValue('X' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
+                $sheet->setCellValue('Y' . $row, $user->is_procedure_resp == 1 ? 'Yes' : 'No'); // ⚠️ corrigé
+                $sheet->setCellValue('Z' . $row, $user->is_adminreq == 1 ? 'Yes' : 'No');
+                $sheet->setCellValue('AA' . $row, $user->minority == 1 ? 'Yes' : 'No');
+                $sheet->setCellValue('AB' . $row, $user->job_status ?? '');
+                $sheet->setCellValue('AC' . $row, 'Blocked'); // ou 'Inactive'
+
+                $row++;
+            }
+
+            // Ajustement colonnes
+            foreach (range('A', 'Z') as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+            foreach (['AA', 'AB', 'AC'] as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+
+            $sheet->setAutoFilter('A1:AC1');
+
+            // Téléchargement
+            $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+            $filename = 'blocked_users_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
+
+            header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+            header('Content-Disposition: attachment;filename="' . $filename . '"');
+            header('Cache-Control: max-age=0');
+
+            $writer->save('php://output');
+            exit;
+        } finally {
+            // Restaurer l'état initial de request()
+            if ($originalStatus !== null) {
+                request()->merge(['status' => $originalStatus]);
+            } else {
+                request()->replace(request()->except('status'));
+            }
+        }
     }
 
     public function sendNotification($locale, User $user)
@@ -1985,22 +2271,83 @@ class UserController extends Controller
      * @param string $locale
      * @return \Illuminate\View\View
      */
-    public function showBlockedUsers($locale)
+    public function showBlockedUsers(string $locale)
     {
-        $users = User::where('status', User::STATUS_LOCKED)
-            ->orderBy('lname')
-            ->orderBy('fname')
-            ->get();
+        // Commencer la requête
+        $query = User::with(['department', 'subdepartment']) // eager loading pour éviter N+1
+            ->where('users.status', -10)
+            ->where('users.is_deleted', 0)
+            ->where('users.company_id', $this->company->id);
 
+        // 🔍 Appliquer les filtres manuels depuis request()
+        if (request()->filled('matricule_id')) {
+            $query->where('users.uid', 'LIKE', '%' . request('matricule_id') . '%');
+        }
+        if (request()->filled('fname')) {
+            $query->where('users.fname', 'LIKE', '%' . request('fname') . '%');
+        }
+        if (request()->filled('lname')) {
+            $query->where('users.lname', 'LIKE', '%' . request('lname') . '%');
+        }
+        if (request()->filled('username')) {
+            $query->where('users.username', 'LIKE', '%' . request('username') . '%');
+        }
+        if (request()->filled('email')) {
+            $query->where('users.email', 'LIKE', '%' . request('email') . '%');
+        }
+        if (request()->filled('department_id')) {
+            $query->where('users.department_id', request('department_id'));
+        }
+        if (request()->filled('subdepartment_id')) {
+            $query->where('users.subdepartment_id', request('subdepartment_id'));
+        }
+        if (request()->filled('date_last_login')) {
+            $dates = explode('|', request('date_last_login'));
+            if (count($dates) === 2 && $dates[0] && $dates[1]) {
+                $query->whereBetween('users.last_login_at', [$dates[0], $dates[1]]);
+            }
+        }
+
+        // 🔀 Tri
+        $allowedSortColumns = [
+            'uid',
+            'fname',
+            'lname',
+            'username',
+            'email',
+            'department_id',
+            'subdepartment_id',
+            'date_last_login'
+        ];
+
+        $sortBy = in_array(request('sort_by'), $allowedSortColumns) ? request('sort_by') : 'uid';
+        $sortDir = in_array(strtolower(request('sort_dir')), ['asc', 'desc']) ? strtolower(request('sort_dir')) : 'asc';
+
+        // Mapper les noms de tri aux colonnes réelles si nécessaire
+        $sortColumn = match ($sortBy) {
+            'date_last_login' => 'last_login_at',
+            default => $sortBy,
+        };
+
+        $query->orderBy($sortColumn, $sortDir);
+
+        // 📄 Pagination
+        $users = $query->paginate(25)->appends(request()->query());
+
+        // 🏢 Chargement des listes déroulantes (filtrées par company)
+        $companyId = $this->company->id;
+        $departments = Department::where('company_id', $companyId)->orderBy('name')->get();
+        $subdepartments = SubDepartment::where('company_id', $companyId)->orderBy('name')->get();
         $setting = Setting::first();
 
-        return view('management.users.blocked-users', [
-            'users' => $users,
-            'locale' => $locale,
-            'setting' => $setting
-        ]);
+        return view('management.users.blocked-users', compact(
+            'users',
+            'locale',
+            'setting',
+            'departments',
+            'subdepartments'
+        ));
     }
-
     /**
      * Export QR codes for all users as a ZIP file
      *
@@ -2440,8 +2787,7 @@ class UserController extends Controller
         $user->password_plain = $validatedData['new_password'];
         $user->security_question_id = $validatedData['security_question'];
         $user->security_answer = $validatedData['security_answer'];
-        if ($user->status != User::STATUS_ACTIVE)
-        {
+        if ($user->status != User::STATUS_ACTIVE && in_array($user->status, [User::STATUS_LOCKED, User::STATUS_INACTIVE])) {
             $email = $user->email ?: $user->email2;
             $email2 = $user->email2 ?: $user->email;
             $mailBuilder = Mail::to($email);
@@ -2795,14 +3141,10 @@ class UserController extends Controller
             'departments' => $departments,
             'employers' => $employers,
             'sections' => $sections,
-            'portofregistrys' => $portofregistrys,
-            'locations' => $locations,
-            'teams' => $teams,
-            'employeeCategories' => $employeeCategories,
-            'jobs' => $jobs,
-            'rols' => $rols,
-            'langues' => $langues,
-            'company' => $company
+            'works' => $works,
+            'roles' => $roles,
+            'companies' => $companies,
+            'approvers' => $approvers
         ]);
     }
 
@@ -3530,5 +3872,64 @@ class UserController extends Controller
     private function generateTemporaryPassword(): string
     {
         return $this->generateSecurePassword();
+    }
+
+    /**
+     * Count active users in the current company.
+     */
+    public function countActiveUsers()
+    {
+        return User::where('company_id', $this->company->id)
+            ->whereIn('users.status', [1, 3,-10])
+            ->where('users.is_deleted', 0)
+            ->count();
+    }
+
+    public function getMaxUsersLimit()
+    {
+        return $this->company->max_users ?? 0;
+    }
+
+    /**
+     * countAllUsers
+     */
+    public function countAllUsers()
+    {
+        return User::where('company_id', $this->company->id)
+            ->whereIn('users.status', [1, 3,-10, 0])
+            ->where('users.is_deleted', 0)
+            ->count();
+    }
+     /**
+     * ajax_search
+     */
+    public function ajax_search(Request $request)
+    {
+        $search = $request->search;
+        $ids = $request->ids;
+
+        $users_qb = User::select('id', 'lname', 'fname', 'uid', 'nas')
+            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+            ->where(function ($query) use ($search)
+            {
+                $query->where('lname', 'LIKE', "%$search%")
+                    ->Orwhere('fname', 'LIKE', "%$search%")
+                    ->Orwhere('uid', 'LIKE', "%$search%")
+                    ->Orwhere('nas', 'LIKE', "%$search%");
+            });
+        if ($ids)
+        {
+            $users_qb = $users_qb->OrWhereIn('id', $ids);
+        }
+        $users = $users_qb->limit(10)->get();
+
+        return response()->json(
+            $users->map(function ($user) {
+                return [
+                    'id' => $user->id,
+                    'text' => $user->fullnames
+                ];
+            })
+        );
     }
 }

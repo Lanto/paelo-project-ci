@@ -154,4 +154,5 @@ return [
     'uppercase' => 'O campo :attribute deve estar em maiúsculas.',
     'url' => 'O campo :attribute deve ser um URL válido.',
     'uuid' => 'O campo :attribute deve ser um UUID válido.',
+    'exist_unique' => 'A combinação ":attribute" já está em uso.',
 ];

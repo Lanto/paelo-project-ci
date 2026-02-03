@@ -10,6 +10,7 @@ return [
     'account_unblocked' => 'Conta desbloqueada',
     'actions' => 'Ações',
     'active' => 'Ativo',
+    'active_users_count' => 'Número de usuários ativos:',
     'activity' => 'Tipo de atividade',
     'address' => 'Endereço',
     'addvideo' => 'Adicionar um vídeo à biblioteca',
@@ -447,4 +448,7 @@ return [
     "overall" => "Geral",
     "not_validated" => "Não validado",
     "validated" => "Validado",
+    'active_users' => 'usuários ativos',
+    'out_of' => 'de',
+    'total_allowed' => 'permitidos',
 ];

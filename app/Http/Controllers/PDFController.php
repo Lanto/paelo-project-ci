@@ -10,6 +10,7 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Jobs\ConvertPdfPage;
+use App\Models\Trainer;
 use Imagick;
 use mikehaertl\pdftk\Pdf as Pdftk;
 
@@ -58,7 +59,7 @@ class PDFController extends Controller
         if (!$user_training) {
             return $this->not_found();
         }
-
+        
         // Sécurité : s'assurer que l'utilisateur a accès à cette formation
         $this->check_company($user_training);
 
@@ -78,6 +79,17 @@ class PDFController extends Controller
         $title = $this->user->fname . " " . $this->user->lname . " - " . $training->name;
         $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
 
+        // Trainer via trainer_name & trainer_title
+        $trainer = $this->get_trainer($user_training);
+        $trainer_name = $trainer['trainer_name'];
+        $trainer_title = $trainer['trainer_title'];
+
+        // Date d'attestation via attest_date
+        $attest_date = $user_training->attest_date ?? '';
+
+        // Date d'expiration de la formation via due_date
+        $due_date = $user_training->due_date ?? '';
+
         // ✅ Données passées à la vue
         $data = [
             'user_training' => $user_training,
@@ -87,6 +99,10 @@ class PDFController extends Controller
             'logo_path' => $logo_path,
             'user' => $this->user,
             'company' => $this->company,
+            'trainer_name' => $trainer_name,
+            'trainer_title' => $trainer_title,
+            'attest_date' => $attest_date,
+            'due_date' => $due_date,
         ];
 
         // Vérifier si c'est APSM-FI-25 qui nécessite la fonction spéciale
@@ -117,8 +133,13 @@ class PDFController extends Controller
             }
             $pdf = Pdf::loadView('pdf.user-training-attestation-apsm', $data);
         } else {
-            // Utiliser la vue normale pour toutes les autres formations
-            $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
+            if ($training->company->pdf_attestation) {
+                // Charger la vue dans la table companies
+                $pdf = Pdf::loadView($training->company->pdf_attestation, $data);
+            } else {
+                // Utiliser la vue normale pour toutes les autres formations
+                $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
+            }
         }
 
         $pdf->setPaper('letter', 'landscape');
@@ -213,12 +234,31 @@ class PDFController extends Controller
             $title = $this->user->fname . " " . $this->user->lname . " - " . $user_training->training->name;
             $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
 
+            // Trainer via trainer_name
+            $trainer_name = $this->get_trainer_name($user_training);
+
+            // Date de certification via cert_date
+            $cert_date = $user_training->cert_date ?? '';
+
+            // Date d'expiration de la formation via due_date
+            $due_date = $user_training->due_date ?? '';
+            
             $data['user_training'] = $user_training;
             $data['training'] = $user_training->training;
             $data['title'] = $title;
             $data['logo_path'] = $logo_path;
+            $data['trainer_name'] = $trainer_name;
+            $data['cert_date'] = $cert_date;
+            $data['due_date'] = $due_date;
 
-            $pdf = Pdf::loadView('pdf.user-training-certification', $data);
+            $training = $user_training->training;
+            if ($training->company->pdf_certification) {
+                // Charger la vue dans la table companies
+                $pdf = Pdf::loadView($training->company->pdf_certification, $data);
+            } else {
+                // Utiliser la vue normale pour toutes les autres formations
+                $pdf = Pdf::loadView('pdf.user-training-certification', $data);
+            }
             $pdf->setPaper('letter', 'landscape');
 
             return $pdf->stream("$title.pdf");
@@ -385,5 +425,42 @@ class PDFController extends Controller
         }
 
         return $pdf_file;
+    }
+
+    /**
+     * get_trainer
+     */
+    protected function get_trainer($user_training)
+    {
+        $assigned_trainings = $user_training->assigned_trainings;
+        $training = $user_training->training;
+
+        $trainer = false;
+        $trainer_title = false;
+        $trainer_name = '';
+        foreach ($assigned_trainings as $assigned_training)
+        {
+            if ($assigned_training->trainer_id)
+            {
+                $trainer = $assigned_training->trainer;
+                $trainer_name = trim(($trainer->lname ?? '') . ' ' . ($trainer->fname ?? ''));
+            }
+        }
+        if (!$trainer_name)
+        {
+            $trainer = Trainer::where('company_id', $this->company->id)->where('lname', $training->platform->type ?? '')->first();
+            $trainer_name = trim(($trainer->lname ?? '') . ' ' . ($trainer->fname ?? ''));
+        }
+        if ($trainer)
+        {
+            if ($trainer->user_id)
+            {
+                $trainer_title = $trainer->user->role_user->role->name ?? false;
+            }
+        }
+
+        $trainer_title = $trainer_title ?: 'trainer';
+
+        return ['trainer_name' => $trainer_name, 'trainer_title' => $trainer_title];
     }
 }

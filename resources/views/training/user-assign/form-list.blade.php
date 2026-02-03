@@ -37,23 +37,23 @@
                     @endphp
                     <tr>
                         <td class="table-actions">
-                            <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}" class="text-primary view">
+                            <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}" class="text-primary view" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                 <i class="ti ti-eye fs-5"></i>
                             </a>
-                            <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                            <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                 <i class="ti ti-trash fs-5"></i>
                             </a>
                             @if ($user_form->active)
-                            <a href="{{ route('user-form.disable', [$locale, $user_form->id]) }}" class="text-primary edit" title="{{ __('app.disable') }}">
+                            <a href="{{ route('user-form.disable', [$locale, $user_form->id]) }}" class="text-warning edit" title="{{ __('app.disable') }}">
                                 <i class="ti ti-player-pause fs-5"></i>
                             </a>
                             @else
-                            <a href="{{ route('user-form.enable', [$locale, $user_form->id]) }}" class="text-primary edit" title="{{ __('app.enable') }}">
+                            <a href="{{ route('user-form.enable', [$locale, $user_form->id]) }}" class="text-warning edit" title="{{ __('app.enable') }}">
                                 <i class="ti ti-player-play fs-5"></i>
                             </a>
                             @endif
                             @if ($user_form->completed)
-                            <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" class="text-primary edit" title="{{ __('app.print') }}" target="_blank">
+                            <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" class="text-info edit" title="{{ __('app.print') }}" target="_blank">
                                 <i class="ti ti-printer fs-5"></i>
                             </a>
                             @endif
@@ -62,6 +62,13 @@
                         <td>{{ $user_form->form->name }}</td>
                     </tr>
                     @endforeach
+                    @if (!count($user_forms))
+                    <tr>
+                        <td colspan="3">
+                            {{ __('app.no_results_found') }}
+                        </td>
+                    </tr>
+                    @endif
                 </tbody>
             </table>
         </div>

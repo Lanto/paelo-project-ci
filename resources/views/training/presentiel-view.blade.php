@@ -302,11 +302,9 @@
                                 <label for="trainee_id">{{ __('app.trainees')}} : </label>
                             </div>
                             <div class="form-floating mb-3">
-                                <select class="form-select select2" name="trainee_id[]" id="trainee_id" aria-label="{{ __('app.trainer') }}" multiple>
-                                    <!-- <option>{{ __('app.select') }} {{ __('app.trainees') }} ...</option> -->
-                                    @foreach ($trainees as $trainee)
-                                    @php $selected = in_array($trainee->id, $selected_trainees) ? 'selected' : ''; @endphp
-                                    <option value="{{ $trainee->id }}" {{ $selected }}>[{{ $trainee->ref}}] {{ $trainee->fname}} {{ $trainee->lname}}</option>
+                                <select class="form-select ajax-users-select2-multiple" data-dropdown-parent="#modal-dialog-trainee" name="trainee_id[]" id="trainee_id" aria-label="{{ __('app.trainer') }}" multiple>
+                                    @foreach ($selected_trainees as $trainee)
+                                    <option value="{{ $trainee->id }}" selected>{{ $trainee->fullnames }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -403,7 +401,7 @@
                 data: {
                     id: id,
                     model: 'Activity',
-                    duration: 'second',
+                    duration: 'second', // #conversion-time
                 },
                 dataType: 'json',
                 success: function(activity) {

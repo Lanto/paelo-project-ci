@@ -110,7 +110,7 @@ class UserGroupController extends Controller
 
             $qb_available_users = User::select('id', 'lname', 'fname', 'ref', 'nas', 'uid');
             $qb_available_users = $qb_available_users->where('company_id', $this->company->id);
-            $qb_available_users = $qb_available_users->whereIn('status', [1, 2, 3]);
+            $qb_available_users = $qb_available_users->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
             $qb_available_users = $qb_available_users->whereNotIn('id', $users_in_group_id);
             $qb_available_users = $department_id ? $qb_available_users->where('department_id', $department_id) : $qb_available_users;
             $qb_available_users = $subdepartment_id ? $qb_available_users->where('subdepartment_id', $subdepartment_id) : $qb_available_users;

@@ -62,11 +62,11 @@
                                 </td>
                                 <td>{{ $user_form->form->name }}</td>
                                 <td class="table-actions">
-                                    <a href="{{ route('user-form.edit-form-id', ['locale' => $locale, 'user_form_id' => $user_form->id]) }}" class="text-primary check">
+                                    <a href="{{ route('user-form.edit-form-id', ['locale' => $locale, 'user_form_id' => $user_form->id]) }}" class="text-primary check" data-bs-toggle-tooltip="{{ __('title.preview') }}">
                                         <i class="ti ti-player-play fs-5 text-primary"></i>
                                     </a>
                                     @if ($presentiel)
-                                    <a href="{{ route('user-form.edit-form-presentiel', ['locale' => $locale, 'presentiel_id' => $presentiel->id, 'user_id' => $user_form->user->id]) }}" class="text-primary activity-edit">
+                                    <a href="{{ route('user-form.edit-form-presentiel', ['locale' => $locale, 'presentiel_id' => $presentiel->id, 'user_id' => $user_form->user->id]) }}" class="text-primary activity-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                         <i class="ti ti-edit fs-5"></i>
                                     </a>
                                     @endif

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\User\TrackRecordController;
+use App\Models\Answer;
 use App\Models\Category;
 use App\Models\Company;
 use App\Models\Department;
@@ -29,14 +30,21 @@ use Illuminate\Support\Facades\Storage;
 use App\Models\LiveReading;
 use App\Models\User;
 use App\Models\Groups;
+use App\Models\Logs;
+use App\Models\Task;
 use App\Models\TrainingLog;
 use App\Models\TrainingModule;
 use App\Models\TrainingSigner;
+use App\Services\LogService;
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use PhpParser\Node\Expr\Cast\Double;
+use Illuminate\Support\Facades\Input;
+use Illuminate\Support\Facades\Redirect;
 
 class TrainingController extends Controller
 {
@@ -53,7 +61,7 @@ class TrainingController extends Controller
         $data = array();
         
         $data['category'] = Category::find($request->category_id);
-        $data['platforms'] = $request->category_id == 1 ? Platform::get() : Platform::where("id", 1)->get();
+        $data['platforms'] = $request->category_id == 1 ? Platform::whereIn("id", [1, 2, 3, 5])->get() : Platform::where("id", 1)->get();
         $data['training_result'] = TrainingResult::get();
         $data['training_levels'] = TrainingLevel::where('company_id', $this->company->id)->get();
         $data['departments'] = Department::where('company_id', $this->company->id)->get();
@@ -100,7 +108,7 @@ class TrainingController extends Controller
         $is_archived = $request->is_archived ?? 0;
         $data['is_archived'] = $is_archived;
 
-        $page_number = $request->page_number ?? 10;
+        $page_number = $request->page_number ?? $this->setting->paginate;
         $data['page_numbers'] = [10 => '10', 25 => '25', 50 => '50', 100 => '100', 200 => '200', 500 => '500'];
         $data['page_number'] = $page_number;
 
@@ -189,6 +197,21 @@ class TrainingController extends Controller
             {
                 $training->duration_th = $this->minute_to_time($training->duration_th); // #conversion-time (sec_to_time)
                 $training->duration_pr = $this->minute_to_time($training->duration_pr); // #conversion-time (sec_to_time)
+                $logs = LogService::getLog(Logs::ACTION_TRAINING_DEACTIVATION, $training);
+                if ($training->active == 0)
+                {
+                    // $log_inactive = $logs->last();
+                    $log_inactive = [];
+                    foreach ($logs as $log)
+                    {
+                        $log_inactive[$log->user_id] = trim($log->user->fname . ' ' . $log->user->lname);
+                    }
+                    
+                    if ($log_inactive)
+                    {
+                        $training->log_inactive = implode(', ', $log_inactive);
+                    }
+                }
                 $data['training_' . $training->category_id][$i] = $training;
                 /*
                 $count_all_training++;
@@ -436,7 +459,17 @@ class TrainingController extends Controller
                 }
                 */
             }
-            $training->update($data);
+
+            try 
+            {
+                $training->update($data);
+            } 
+            catch (QueryException $e)
+            {
+                $platform = Platform::find($data['platform_id']);
+                $attribute = ($platform->type ?? '') . ' - ' . $data['name'];
+                return Controller::query_exception($e, $attribute);
+            }
             
             // Mettre à jour tous les modules associés à ce training si is_immutable a changé
             if (array_key_exists('is_immutable', $data)) {
@@ -462,7 +495,16 @@ class TrainingController extends Controller
             $data['contractor_assign'] = intval($data['contractor_assign'] ?? '0');
             $data['is_immutable'] = intval($data['is_immutable'] ?? '0');
             
-            $training = Training::create($data);
+            try 
+            {
+                $training = Training::create($data);
+            } 
+            catch (QueryException $e)
+            {
+                $platform = Platform::find($data['platform_id']);
+                $attribute = ($platform->type ?? '') . ' - ' . $data['name'];
+                return Controller::query_exception($e, $attribute);
+            }
             $category_id = $request->category_id;
             if ($category_id == 2 && $training)
             {
@@ -562,7 +604,6 @@ class TrainingController extends Controller
             foreach ($training->user_trainings as $user_training)
             {
                 UserTrainingController::destroy_related($user_training, false);
-                // $user_training->delete();
             }
 
             foreach ($training->assigned_trainings as $assigned_training)
@@ -733,9 +774,15 @@ class TrainingController extends Controller
         
         if ($training)
         {
+            if ($training->active == 1)
+            {
+                // LogService::logTrainingDeactivation($training, Auth::id());
+            }
+            LogService::logTrainingDeactivation($training, Auth::id());
+
             $training->active = 0;
             $training->save();
-
+            
             foreach ($training->user_trainings as $user_training)
             {
                 if ($user_training->progress != 100)
@@ -763,6 +810,36 @@ class TrainingController extends Controller
         
         if ($training)
         {
+            $logs = LogService::getLog(Logs::ACTION_TRAINING_DEACTIVATION, $training);
+            $count_logs = count($logs);
+            foreach ($logs as $log)
+            {
+                if ($this->user->id == $log->user_id || $this->user->username == 'strainer1')
+                {
+                    $log->delete();
+                    $count_logs--;
+                }
+            }
+
+            if ($count_logs > 0)
+            {
+                return redirect()->route('training.index', [$locale])->with('success', __('message.successfully_registered'));
+            }
+
+            /*
+            if ($training->active == 0)
+            {
+                $log_inactive = $logs->last();
+                if ($log_inactive)
+                {
+                    if ($log_inactive->user_id != $this->user->id && $this->user->username != 'strainer1')
+                    {
+                        return redirect()->route('training.index', [$locale])->with('warning', __('message.no_permission'));
+                    }
+                }
+            }
+            */
+
             $training->active = 1;
             $training->save();
 
@@ -930,7 +1007,7 @@ class TrainingController extends Controller
 
         $users = User::where('company_id', $this->company->id)
             ->where('username', '!=', 'admin')
-            ->where('status', '>', 0)
+            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
             ->whereNotIn('id', $liveMembers);
 
         if ($search) {
@@ -1093,7 +1170,7 @@ class TrainingController extends Controller
     }
 
     /**
-     * create_track_record
+     * create_track_record_preview
      */
     protected function create_track_record_preview($training, $module, $task)
     {
@@ -1121,7 +1198,7 @@ class TrainingController extends Controller
         $track_record->module = $module;
         $track_record->task = $task;
         $track_record->user_training = $user_training;
-        $track_record->id = ($training->id . $module->id . $task->id) * -1;
+        $track_record->id = (/*$training->id . $module->id . */$task->id) * -1;
 
         $track_record_answers = [];
         foreach ($task->answers as $answer)
@@ -1607,5 +1684,242 @@ class TrainingController extends Controller
         }
                 
         return $named;
+    }
+
+
+    public function copy():View {
+        $companies = Company::all()->sortBy("name");
+
+        return view('training.copy', compact('companies'));
+    }
+
+
+    public function getTrainings(Request $request): Collection{
+        $company_id = intval($request->query('company_id'));
+        
+        $trainings = [];
+        
+        $trainings = Training::where(['company_id' => $company_id])
+                     ->orderBy('category_id')->orderBy('name')
+                     ->get(['id', 'name', 'category_id', 'prefix']);
+
+        return $trainings;
+    }
+
+
+    public function copyHandle(Request $request, $locale) : RedirectResponse {
+        $src_company = intval($request->post('source'));
+        $dst_company = intval($request->post('destination'));
+        $trainings = $request->post('training_id');
+
+        $training_ids = $this->createTrainingRecords($trainings, $src_company, $dst_company);
+
+        $module_ids = $this->createModuleRecords($training_ids, $src_company, $dst_company);
+
+        $task_ids = $this->createTaskRecords($module_ids, $src_company, $dst_company);
+
+        return redirect()->route('training.copy', [$locale])->with('success', __('message.successfully_registered'));
+    }
+
+
+private function createTrainingRecords(array $trainings, $src_company, $dst_company) : array {
+    $src_company_path = md5("PAELO*" . $src_company . "-Company/2024");
+    $dst_company_path = md5("PAELO*" . $dst_company . "-Company/2024");
+    $training_ids = [];
+
+    foreach($trainings as $training_id){
+        $src_training = Training::where(['id' => $training_id])->first();
+        $dst_training = new Training();
+
+        foreach($src_training->getAttributes() as $key => $value){
+            switch ($key) {
+                case 'id':
+                    continue 2; // <-- continue la boucle foreach externe
+                case 'company_id':
+                    $dst_training->company_id = $dst_company;
+                    continue 2;
+                case 'image':
+                    if($src_training->image != NULL){
+                        $array = unserialize($src_training->image);
+                        if(!empty($array)){
+                            $name = array_key_first($array);
+                            $path = $array[$name];
+                            $new_path = str_replace($src_company_path, $dst_company_path, $path);
+                            if(is_file($path) && !is_file($new_path)){
+                                Storage::copy($path, $new_path);
+                            }
+                            $image[$name] = $new_path;
+                            $dst_training->image = serialize($image);
+                        } else {
+                            $dst_training->{$key} = $src_training->{$key};    
+                        }
+                    } else {
+                        $dst_training->{$key} = $src_training->{$key};    
+                    }
+                    continue 2;
+                case 'documents':
+                    if($src_training->documents != NULL){
+                        $array = unserialize($src_training->documents);
+                        if(!empty($array)){
+                            $documents = [];
+                            foreach($array as $name => $path){
+                                $new_path = str_replace($src_company_path, $dst_company_path, $path);
+                                if(is_file($path) && !is_file($new_path)){
+                                    Storage::copy($path, $new_path);
+                                }
+                                $documents[$name] = $new_path;
+                            }
+                            $dst_training->documents = serialize($documents);
+                        } else {
+                            $dst_training->{$key} = $src_training->{$key};    
+                        }
+                    } else {
+                        $dst_training->{$key} = $src_training->{$key};    
+                    }
+                    continue 2;
+                default:
+                    $dst_training->{$key} = $src_training->{$key};
+                    break;
+            }
+        }
+
+        $dst_training->save();
+        $training_ids[$training_id] = $dst_training->id;
+    }
+
+    return $training_ids;
+}
+
+
+    private function createModuleRecords(array $training_ids, $src_company, $dst_company) : array {
+        $module_ids = [];
+
+        foreach($training_ids as $src_training_id => $dst_training_id){
+            
+            $training_modules = TrainingModule::where(['training_id' => $src_training_id])->get();
+            foreach($training_modules as $src_training_module) {
+                $src_module = Module::where(['id' => $src_training_module->module_id])->first();
+                $dst_module = new Module();
+                foreach($src_module->getAttributes() as $key => $value){
+                    if($key == 'id') continue;
+                    if($key == 'company_id'){
+                        $dst_module->company_id = $dst_company;
+                        continue;
+                    }
+                    $dst_module->{$key} = $src_module->{$key};
+                }
+                $dst_module->save();
+                $module_ids[$src_module->id] = $dst_module->id;
+                $dst_training_module = new TrainingModule();
+                $dst_training_module->training_id = $dst_training_id;
+                $dst_training_module->module_id = $dst_module->id;
+                $dst_training_module->order = $src_training_module->order;
+                $dst_training_module->save();
+            }
+        }
+        return $module_ids;
+    }
+
+
+private function createTaskRecords(array $module_ids, $src_company, $dst_company) : array {
+    $src_company_path = md5("PAELO*" . $src_company . "-Company/2024");
+    $dst_company_path = md5("PAELO*" . $dst_company . "-Company/2024");
+
+    $task_ids = [];
+
+    foreach($module_ids as $src_module_id => $dst_module_id){
+        $src_tasks = Task::where(['module_id' => $src_module_id])->get();
+        foreach ($src_tasks as $src_task){
+            $dst_task = new Task();
+            $image = [];
+            foreach($src_task->getAttributes() as $key => $value){
+                switch ($key) {
+                    case 'id':
+                        continue 2; // continue la boucle foreach externe
+
+                    case 'company_id':
+                        $dst_task->company_id = $dst_company;
+                        continue 2;
+
+                    case 'data_path':
+                        if($src_task->data_path != NULL){
+                            $array = unserialize($src_task->data_path);
+                            if(!empty($array)){
+                                $name = array_key_first($array);
+                                $path = $array[$name];
+                                $new_path = str_replace($src_company_path, $dst_company_path, $path);
+                                if(is_file($path) && !is_file($new_path)){
+                                    Storage::copy($path, $new_path);
+                                }
+                                $image[$name] = $new_path;
+                                $dst_task->data_path = serialize($image);
+                            } else {
+                                $dst_task->{$key} = $src_task->{$key};    
+                            }
+                        } else {
+                            $dst_task->{$key} = $src_task->{$key};    
+                        }
+                        continue 2;
+
+                    case 'documents':
+                        if($src_task->documents != NULL){
+                            $array = unserialize($src_task->documents);
+                            if(!empty($array)){
+                                $documents = [];
+                                foreach($array as $name => $path){
+                                    $new_path = str_replace($src_company_path, $dst_company_path, $path);
+                                    if(is_file($path) && !is_file($new_path)){
+                                        Storage::copy($path, $new_path);
+                                    }
+                                    $documents[$name] = $new_path;
+                                }
+                                $dst_task->documents = serialize($documents);
+                            } else {
+                                $dst_task->{$key} = $src_task->{$key};    
+                            }
+                        } else {
+                            $dst_task->{$key} = $src_task->{$key};    
+                        }
+                        continue 2;
+
+                    default:
+                        $dst_task->{$key} = $src_task->{$key};
+                        break;
+                }
+            }
+
+            $dst_task->save();
+            $task_ids[$src_task->id] = $src_task->id;
+            $this->createAnswerRecords($src_task->id, $dst_task->id, $src_company, $dst_company);
+        }
+    }
+
+    return $task_ids;
+}
+
+
+    private function createAnswerRecords($src_task_id, $dst_task_id, $src_company, $dst_company){
+        $src_company_path = md5("PAELO*" . $src_company . "-Company/2024");
+        $dst_company_path = md5("PAELO*" . $dst_company . "-Company/2024");
+
+        $src_answers = Answer::where(['task_id' => $src_task_id])->get();
+
+        foreach ($src_answers as $answer) {
+            $dst_answer = new Answer([
+                'task_id' => $dst_task_id,
+                'answer' => $answer->answer,
+                'correct' => $answer->correct,
+                'feedback' => $answer->feedback,
+                'filename' => $answer->filename,
+            ]);
+            if($answer->filepath != NULL && is_file($answer->filepath)){
+                $new_path = str_replace($src_company_path, $dst_company_path, $answer->filepath);
+                if(is_file($answer->filepath) && !is_file($new_path)){
+                    Storage::copy($answer->filepath, $new_path);
+                }               
+            }
+            $dst_answer->save();
+        }
+
     }
 }

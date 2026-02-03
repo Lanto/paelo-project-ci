@@ -1,0 +1,129 @@
+@extends('layouts.app-bo')
+@section('title', __('app.notifications'))
+
+@section('content')
+
+<div class="main-content container-fluid">
+    <section class="section">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-md-flex align-items-center justify-content-between">
+                    <div class="mb-4 mb-md-0">
+                        <h4 class="card-title">
+                            <iconify-icon icon="material-symbols:notifications-active-outline"></iconify-icon>
+                            {{ __("menus.scheduled_notifications") }}
+                        </h4>
+                        <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ $notifications->total() }}</b> {{ __('app.items') }}</div>
+                    </div>
+                    <div class="d-flex align-items-center justify-content-between gap-6">
+                        <a href="{{ route('notifications.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            <i class="ti ti-plus fs-4"></i>
+                            {{ __("app.create") }}
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Pagination au-dessus -->
+                <div class="mt-3">
+                    {{ $notifications->appends(request()->query())->links() }}
+                </div>
+
+                <!-- Tableau -->
+                <div class="{{ $setting->table_div_class }}">
+                    <table class="{{ $setting->table_class }}">
+                        <thead class="{{ $setting->table_thead_class }}">
+                            <tr>
+                                <th class="table-reference">#</th>
+                                <th>{{ __('app.user') }}</th>
+                                <th>{{ __('app.category') }}</th>
+                                <th>{{ __('app.employer') }}</th>
+                                <th>{{ __('app.department') }}</th>
+                                <th>{{ __('app.training') }}</th>
+                                <th>{{ __('app.notify_on') }}</th>
+                                <th>{{ __('app.attachments') }}</th>
+                                <th class="table-actions sticky-search-button">{{ __('app.actions') }}</th>
+                            </tr>
+                        </thead>
+                        <thead class="thead-light">
+                            <tr>
+                                <th class="table-reference"></th>
+                                <th><input type="text" class="form-control" placeholder="{{ __('app.search') }}" /></th>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th></th>
+                                <th class="table-actions sticky-search-button">
+                                    <a class="btn bg-danger-subtle text-danger" href="{{ route('notifications.index', [$locale]) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                        <i class="ti ti-filter-off fs-4"></i>
+                                    </a>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody class="{{ $setting->table_tbody_class }}">
+                            @foreach ($notifications as $notification)
+                            @php
+                                $action = route('notifications.destroy', [$locale, $notification->id]);
+                                $id = $notification->id;
+                                $name = $notification->user ? $notification->user->full_name : 'N/A';
+                                $message_question = __('message.confirmation_delete_item');
+                                $message_warning = '';
+                            @endphp
+                            <tr>
+                                <td class="table-reference">{{ $notification->id }}</td>
+                                <td>{{ $notification->user ? $notification->user->fullname : 'N/A' }}</td>
+                                <td>{{ $notification->category ? $notification->category->new_name : 'N/A' }}</td>
+                                <td>{{ $notification->employer_id > 0 ? ($notification->employer ? $notification->employer->name : 'N/A') : __('app.all') }}</td>
+                                <td>{{ $notification->department_id > 0 ? ($notification->department ? $notification->department->name : 'N/A') : __('app.all') }}</td>
+                                <td>{{ $notification->training ? $notification->training->name : 'N/A' }}</td>
+                                <td>
+                                    @if($notification->notify_on == 1)
+                                        <span class="badge bg-success">{{ __('app.notify_on_completed') }}</span>
+                                    @elseif($notification->notify_on == 2)
+                                        <span class="badge bg-info">{{ __('app.notify_on_document_attached') }}</span>
+                                    @endif
+                                </td>
+                                <td>
+                                    @if($notification->attachments == 0)
+                                        <span class="badge bg-secondary">{{ __('app.none') }}</span>
+                                    @elseif($notification->attachments == 1)
+                                        <span class="badge bg-primary">{{ __('app.attestation') }}</span>
+                                    @elseif($notification->attachments == 2)
+                                        <span class="badge bg-warning">{{ __('app.attestation_answers') }}</span>
+                                    @elseif($notification->attachments == 4)
+                                        <span class="badge bg-info">{{ __('app.documents') }}</span>
+                                    @endif
+                                </td>
+                                <td class="table-actions sticky-search-button">
+                                    <a href="{{ route('notifications.edit', [$locale, 'notification' => $notification]) }}" class="text-primary" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ __('title.edit') }}">
+                                        <i class="ti ti-edit fs-5"></i>
+                                    </a>
+                                    <a href="javascript:void(0)" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle="tooltip" data-bs-placement="bottom" title="{{ __('title.delete') }}">
+                                        <i class="ti ti-trash fs-5 text-danger"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            @endforeach
+                            @if (!count($notifications))
+                            <tr>
+                                <td colspan="9">
+                                    {{ __('app.no_results_found') }}
+                                </td>
+                            </tr>
+                            @endif
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination en-dessous -->
+                <div class="mt-3">
+                    {{ $notifications->appends(request()->query())->links() }}
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@endsection
+

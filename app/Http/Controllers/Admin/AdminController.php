@@ -11,9 +11,11 @@ use App\Models\Training;
 use App\Models\UserForm;
 use App\Models\UserReport;
 use App\Models\UserTraining;
+use Carbon\Carbon;
 use App\Models\UserInspection;
 use DateTime;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 
 class AdminController extends Controller
@@ -34,16 +36,27 @@ class AdminController extends Controller
             ->get();
         $company = Company::where('id', $this->company->id)
             ->select('logo', 'logo2') // logo pour dark-mode, logo2 pour light-mode
-            ->first(); // Utilisez first() au lieu de get() car vous attendez un seul résultat
+            ->first(); // Utilisez first() au lieu de get() car vous attendez un seul rÃ©sultat
 
+        $end_year = Carbon::now()->year;
+        $start_year = $end_year - 1;
 
-        $user_trainings = UserTraining::where('user_id', $this->user->id)->where('company_id', $this->company->id)->where('active', 1)->get();
+        $user_trainings = UserTraining::where('user_id', $this->user->id)
+                                    ->where('company_id', $this->company->id)
+                                    ->where('active', 1)
+                                    // ->whereBetween(DB::raw('YEAR(created_at)'), [$start_year, $end_year])
+                                    ->get();
         $user_trainings_graph = $user_trainings;
+        /*
         if (in_array($this->user->role_user->role_id, [1]))
         {
-            $user_trainings_graph = UserTraining::where('company_id', $this->company->id)->where('active', 1)->get();
+            $user_trainings_graph = UserTraining::where('company_id', $this->company->id)
+                                        ->where('active', 1)
+                                        ->whereBetween(DB::raw('YEAR(created_at)'), [$start_year, $end_year])
+                                        ->get();
         }
-        
+        */
+
         $training_stats_graph = AdminController::training_stats_graph($user_trainings_graph);
 
         $online_training_and_evaluation = 0;
@@ -103,9 +116,10 @@ class AdminController extends Controller
         foreach ($user_trainings as $user_training) 
         {
             $training = $user_training->training;
-            $completed_info = AppController::completed_info($user_training);
+            $completed_info = AppController::completed_info($user_training, true);
+            $completed = $completed_info['completed'];
             $timespent += $completed_info['duration'];
-            if (!$completed_info['duration']) 
+            if (!$completed_info['duration'] && !$completed) 
             {
                 if ($training->category->id) 
                 {
@@ -118,7 +132,7 @@ class AdminController extends Controller
         foreach ($user_trainings as $user_training) 
         {
             $training = $user_training->training;
-            $completed_info = AppController::completed_info($user_training);
+            $completed_info = AppController::completed_info($user_training, true);
             $completed = $completed_info['completed'];
             $duration = $completed_info['duration'];
             if ($training->category->id) 
@@ -234,20 +248,20 @@ class AdminController extends Controller
             ->where('company_id', $this->company->id)
             ->with('inspection')
             ->get();
-        
+
         $inspections_stats = [
             'all' => $user_inspections->count(),
             'completed' => $user_inspections->where('status', 'Completed')->count(),
             'in_progress' => $user_inspections->where('status', 'In Progress')->count(),
             'not_started' => $user_inspections->where('status', 'Assigned')->count(),
         ];
-        
+
         $inspections_stats_display = [];
         $all = $inspections_stats['all'];
         $not_started = $inspections_stats['not_started'];
         $in_progress = $inspections_stats['in_progress'];
         $completed = $inspections_stats['completed'];
-        
+
         if ($all == 0) {
             $inspections_stats_display = [
                 'legend' => 'primary',
@@ -279,7 +293,7 @@ class AdminController extends Controller
                 'value' => 0
             ];
         }
-        
+
         $inspections_pending = $inspections_stats['in_progress'] + $inspections_stats['not_started'];
 
         $nothing_assigned_category = 0;
@@ -313,11 +327,19 @@ class AdminController extends Controller
                 str_replace(' ', '_', $user->fname);
 
 
+        // Check if user is new (status between -3 and 1)
+        $showTutorial = false;
+        if (auth()->check() && auth()->user()->status >= -3 && auth()->user()->status <= 1) {
+            $showTutorial = true;
+        }
+
+      
         $data = compact(
             'categories',
             'categories_stats',
             'categories_stats_brute',
             'tutorial_video',
+            'showTutorial',
             'nothing_assigned_category',
             'nothing_assigned_training',
             'not_started_category',
@@ -369,71 +391,78 @@ class AdminController extends Controller
      */
     public static function training_stats_graph($user_trainings_graph)
     {
-        $training_stats_graph = [];
-        if (!isset($training_stats_graph['date'])) $training_stats_graph['date'] = [];
-        if (!isset($training_stats_graph['assigned'])) $training_stats_graph['assigned'] = [];
-        if (!isset($training_stats_graph['not_started'])) $training_stats_graph['not_started'] = [];
-        if (!isset($training_stats_graph['in_progress'])) $training_stats_graph['in_progress'] = [];
-        if (!isset($training_stats_graph['completed'])) $training_stats_graph['completed'] = [];
-        if (!isset($training_stats_graph['duration'])) $training_stats_graph['duration'] = [];
+        // Tableaux pour accumuler les stats, indexés par "Y-m" (ex: "2025-05")
+        $aggregated = [];
+
         foreach ($user_trainings_graph as $user_training)
         {
-            $assigned_date = $user_training->assigned_date;
-            $completed_info = AppController::completed_info($user_training);
-            $completed = $completed_info['completed'];
-            $duration = $completed_info['duration'];
-            $assigned_date = new DateTime($assigned_date);
-            $assigned_year  = $assigned_date->format("Y");
-            $assigned_month  = __('calendar.' . $assigned_date->format("M"));
-            $assigned_date = $assigned_month . " " . $assigned_year;
-            if (!isset($training_stats_graph['date']))
+            $assigned_date = new DateTime($user_training->assigned_date);
+            $year_month = $assigned_date->format('Y-m'); // Clé de tri fiable : ex "2025-05"
+
+            // Initialisation
+            if (!isset($aggregated[$year_month]))
             {
-                $training_stats_graph['date'] = [];
-            }
-            if (!isset($training_stats_graph['assigned'][$assigned_date]))
-            {
-                $training_stats_graph['assigned'][$assigned_date] = 0;
-            }
-            if (!isset($training_stats_graph['not_started'][$assigned_date]))
-            {
-                $training_stats_graph['not_started'][$assigned_date] = 0;
-            }
-            if (!isset($training_stats_graph['in_progress'][$assigned_date]))
-            {
-                $training_stats_graph['in_progress'][$assigned_date] = 0;
-            }
-            if (!isset($training_stats_graph['completed'][$assigned_date]))
-            {
-                $training_stats_graph['completed'][$assigned_date] = 0;
-            }
-            if (!isset($training_stats_graph['duration'][$assigned_date]))
-            {
-                $training_stats_graph['duration'][$assigned_date] = 0;
+                $aggregated[$year_month] = [
+                    'assigned' => 0,
+                    'not_started' => 0,
+                    'in_progress' => 0,
+                    'completed' => 0,
+                    'duration' => 0,
+                    'display_date' => '', // sera rempli après le tri
+                ];
             }
 
-            $training_stats_graph['date'][$assigned_date] = $assigned_date;
-            $training_stats_graph['assigned'][$assigned_date] += 1;
+            $aggregated[$year_month]['assigned']++;
+
+            $completed_info = AppController::completed_info($user_training, true);
+            $completed = $completed_info['completed'];
+            $duration = $completed_info['duration'];
+
             if ($completed)
             {
-                $training_stats_graph['completed'][$assigned_date] += 1;
+                $aggregated[$year_month]['completed']++;
             }
-            else if ($duration)
+            elseif ($duration)
             {
-                $training_stats_graph['in_progress'][$assigned_date] += 1;
+                $aggregated[$year_month]['in_progress']++;
             }
             else 
             {
-                $training_stats_graph['not_started'][$assigned_date] += 1;
+                $aggregated[$year_month]['not_started']++;
             }
-            $training_stats_graph['duration'][$assigned_date] += $duration;
-        }
-        $training_stats_graph['date'] = array_values($training_stats_graph['date']);
-        $training_stats_graph['assigned'] = array_values($training_stats_graph['assigned']);
-        $training_stats_graph['not_started'] = array_values($training_stats_graph['not_started']);
-        $training_stats_graph['in_progress'] = array_values($training_stats_graph['in_progress']);
-        $training_stats_graph['completed'] = array_values($training_stats_graph['completed']);
-        $training_stats_graph['duration'] = array_values($training_stats_graph['duration']);
 
-        return $training_stats_graph;
+            $aggregated[$year_month]['duration'] += $duration;
+        }
+
+        // 🔑 Trier par clé Y-m (ex: "2024-10", "2024-11", "2024-12", "2025-01", ...)
+        ksort($aggregated);
+
+        // Maintenant, construire le tableau final avec les dates traduites
+        $result = [
+            'date' => [],
+            'assigned' => [],
+            'not_started' => [],
+            'in_progress' => [],
+            'completed' => [],
+            'duration' => [],
+        ];
+
+        foreach ($aggregated as $year_month => $data)
+        {
+            // Recréer une date pour obtenir le mois en anglais (clé de traduction)
+            [$year, $month_num] = explode('-', $year_month);
+            $month_en_short = date('M', mktime(0, 0, 0, (int)$month_num, 1)); // Ex: "May"
+            $month_translated = __('calendar.' . $month_en_short); // Ex: "mai" ou "May"
+            $display_date = $month_translated . ' ' . $year;
+
+            $result['date'][] = $display_date;
+            $result['assigned'][] = $data['assigned'];
+            $result['not_started'][] = $data['not_started'];
+            $result['in_progress'][] = $data['in_progress'];
+            $result['completed'][] = $data['completed'];
+            $result['duration'][] = $data['duration'];
+        }
+
+        return $result;
     }
 }

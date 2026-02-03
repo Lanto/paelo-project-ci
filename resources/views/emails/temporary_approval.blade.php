@@ -1,11 +1,10 @@
 @extends('emails.base')
 
+@section('header-title')
+    Autorisation de profil temporaire / Temporary Profile Authorization
+@endsection
+
 @section('content')
-
-
-<div class="header">
-    <h1>{{ __('Temporary Profile Authorization / Autorisation de profil temporaire') }}</h1>
-</div>
 
 <div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     <p>{{ __('Bonjour,') }}</p>
@@ -35,9 +34,5 @@
     </p>
 
     <p>{{ __('Thank you') }}</p>
-</div>
-
-<div class="footer">
-    <p>© {{ date('Y') }} {{ config('app.name') }}. {{ __('All rights reserved / Tous droits réservés.') }}</p>
 </div>
 @endsection 

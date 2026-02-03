@@ -36,6 +36,7 @@ require __DIR__ . '/content.php';
 require __DIR__ . '/inspection.php';
 
 require __DIR__ . '/unblock-account.php';
+require __DIR__ . '/microsoft.php';
 
 // Route publique pour accéder aux fichiers de contenu via QR code (avec token de sécurité)
 Route::get('{locale}/content/{content}/file', [App\Http\Controllers\ContentController::class, 'publicFileAccess'])->name('content.public.file');

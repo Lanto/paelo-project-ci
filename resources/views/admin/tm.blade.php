@@ -1,7 +1,7 @@
 @extends('layouts.app-bo')
 
 
-@section('title', __('other.dashboard'))
+@section('title', __('menus.dashboard'))
 
 @section('content')
 <div class="main-content container-fluid">
@@ -32,13 +32,17 @@
                     <div class="card-body p-4">
                         <div class="d-flex align-items-end justify-content-between mb-3">
                             <div>
-                                <h4 class="card-title">{{ $users_trainings }}</h4>
-                                <p class="card-subtitle"><a href="{{ route('assign-users.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                        {{ __('menus.assign_training') }}
-
-                                    </a></p>
+                              
+                                <p class="card-subtitle">
+                                    @if (in_array(auth()->user()->role_user->role_id, [1, 2, 5]))
+                                    <a href="{{ route('dashboard.supervisor', [$locale]) }}" class="btn btn-info m-1">
+                                        <i class="ti ti-dashboard fs-4"></i>
+                                        {{ __('app.supervisor_dashboard') }}
+                                    </a>
+                                    @endif
+                                </p>
                             </div>
-                            <span class="text-danger fw-normal">{{ ($users_trainings*1)/100 }} %</span>
+                         
                         </div>
                         <div id="widgest-chart-2" class="ms-n2"></div>
                     </div>
@@ -51,14 +55,18 @@
                     <div class="card-body">
                         <div class="d-flex align-items-end justify-content-between">
                             <div>
-                                <h4 class="card-title">{{$presentiels}}</h4>
-                                <p class="card-subtitle"><a href="{{ route('presentiel.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                        {{ __('menus.assign_presentiel') }}
-
-                                    </a></p>
-                                <p class="card-subtitle"></p>
+                  
+                                <p class="card-subtitle">
+                                 @if (in_array(auth()->user()->role_user->role_id, [1, 2, 5]))
+                                    <a href="{{ route('dashboard.itinerary-job', [$locale]) }}" class="btn btn-success m-1">
+                                        <i class="ti ti-gauge fs-4"></i>
+                                        {{ __('app.itinerary_job_dashboard') }} <br>({{ __('app.training_matrix') }})
+                                    </a>
+                                    @endif
+                                </p>
+                                
                             </div>
-                            <span class="text-success fw-normal">{{ ($presentiels*1)/100 }} %</span>
+                          
                         </div>
                     </div>
                     <div id="widgest-chart-3"></div>
@@ -81,6 +89,27 @@
                     </div>
                 </div>
             </div>
+        @endif
+        @if (in_array(auth()->user()->role_user->role_id, [1, 2, 5]))
+        <!--
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body text-center">
+                    @if (in_array(auth()->user()->role_user->role_id, [1, 2, 5]))
+                    <a href="{{ route('dashboard.supervisor', [$locale]) }}" class="btn btn-info m-1">
+                        <i class="ti ti-dashboard fs-4"></i>
+                        {{ __('app.supervisor_dashboard') }}
+                    </a>
+                    @endif
+                    @if (in_array(auth()->user()->role_user->role_id, [1, 2, 5]))
+                    <a href="{{ route('dashboard.itinerary-job', [$locale]) }}" class="btn btn-success m-1">
+                        <i class="ti ti-gauge fs-4"></i>
+                        {{ __('app.itinerary_job_dashboard') }} ({{ __('app.training_matrix') }})
+                    </a>
+                    @endif
+                </div>
+            </div>
+        </div>-->
         @endif
         @if(auth()->user()->role_user->role_id != 3)
         <div class="col-12">

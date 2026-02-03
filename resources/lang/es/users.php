@@ -201,7 +201,7 @@ return [
     'location_division' => 'División-Ubicación',
     'location_id' => 'Lugar-División',
     'login' => 'Iniciar sesión',
-    'login_as' => 'Conectar como',
+    'login_as' => 'Iniciar sesión como',
     'login_failure' => 'Error de conexión',
     'logout' => 'Cerrar sesión',
     'male' => 'Hombre',
@@ -446,4 +446,9 @@ return [
     "overall" => "Global",
     "not_validated" => "No validado",
     "validated" => "Validado",
+    'active_users_count' => 'Número de usuarios activos:',
+
+    'active_users' => 'usuarios activos',
+    'out_of' => 'de',
+    'total_allowed' => 'permitidos',
 ];

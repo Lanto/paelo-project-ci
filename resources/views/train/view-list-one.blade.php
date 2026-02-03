@@ -100,7 +100,7 @@
                                 @if ($theory_completed)
                                     @if ($track_record->answer_points == -1)
                                         @if (!$track_record->user_training->training->disable || !$is_completed)
-                                        <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
+                                        <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                             <i class="ti ti-circle-caret-right fs-7 text-primary"></i>
                                         </a>
                                         @endif
@@ -108,7 +108,7 @@
                                 @endif
                             @else
                                 @if (!$track_record->user_training->training->disable || !$is_completed)
-                                <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}">
+                                <a href="{{ route('track-record.exam', [$locale, $track_record->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                     <i class="ti ti-player-play fs-6 text-primary"></i>
                                 </a>
                                 @endif
@@ -135,6 +135,13 @@
             @endforeach
             @endforeach
             @endforeach
+            @if (!count($user_training->track_records))
+            <tr>
+                <td colspan="6">
+                    {{ __('app.no_results_found') }}
+                </td>
+            </tr>
+            @endif
         </tbody>
     </table>
 </div>

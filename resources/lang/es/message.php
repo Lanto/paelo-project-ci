@@ -105,4 +105,6 @@ return [
     "assign_attestation_for_module" => "Asignar atestación para módulo",
     "message_processing" => "Procesando ...",
     "create_a_procedure" => "Crear un procedimiento",
+    "confirmation_user_training_delete" => "Tenga en cuenta que, una vez confirmada, esta información se eliminará de forma permanente y no podrá recuperarse.",
+    "confirmation_user_training_reassign" => "Tenga en cuenta que, una vez confirmada, todas las formaciones seleccionadas serán reasignadas.",
 ];

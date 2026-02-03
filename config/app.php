@@ -65,7 +65,8 @@ return [
     |
     */
 
-    'timezone' => env('APP_TIMEZONE', 'UTC'),
+    /*'timezone' => env('APP_TIMEZONE', 'UTC'),*/
+    'timezone' => env('APP_TIMEZONE', 'America/Montreal'),
 
     /*
     |--------------------------------------------------------------------------
@@ -77,6 +78,7 @@ return [
     | set to any locale for which you plan to have translation strings.
     |
     */
+    'max_request_size' => 520480, // Taille en KB, ajustez selon vos besoins.
 
     'locale' => env('APP_LOCALE', 'en'),
 
@@ -122,4 +124,5 @@ return [
         'driver' => env('APP_MAINTENANCE_DRIVER', 'file'),
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
+
 ];

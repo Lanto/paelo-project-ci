@@ -39,10 +39,12 @@
                     <div class="row">
                         <div class="col-md-4">
                             <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="applicant_id" name="applicant_id" aria-label="{{ __('app.applicant_1st_level') }}" disabled>
+                                <select class="form-select select2 ajax-users-select2" id="applicant_id" name="applicant_id" aria-label="{{ __('app.applicant_1st_level') }}" disabled>
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($users as $user)
-                                    <option value="{{ $user->id }}" @if (Auth::user()->id == $user->id) selected @endif>{{ $user->lname }}, {{ $user->fname }}</option>
+                                        @if (Auth::user()->id == $user->id)
+                                            <option value="{{ $user->id }}" selected>{{ $user->fullnames }}</option>
+                                        @endif
                                     @endforeach
                                 </select>
                                 <label for="applicant_id">{{ __('app.applicant_1st_level') }}</label>
@@ -65,10 +67,8 @@
                         <div class="col-md-12">
                             <div class="form mb-3">
                                 <label for="user_ids">{{ __('users.users') }}</label>
-                                <select class="form-select select2" id="user_ids" name="user_ids[]" aria-label="{{ __('users.users') }}" multiple="multiple">
-                                    @foreach ($users as $user)
-                                    <option value="{{ $user->id }}">{{ $user->lname }}, {{ $user->fname }} [{{ $user->uid }}] @if ($user->nas) [{{ $user->nas }}] @endif</option>
-                                    @endforeach
+                                <select class="form-select select2 ajax-users-select2-multiple" id="user_ids" name="user_ids[]" aria-label="{{ __('users.users') }}" multiple="multiple">
+                                    
                                 </select>
                                 <div id="error-user_ids" class="alert alert-danger mt-1" style="display: none;">{{ __('app.field_required') }}</div>
                             </div>

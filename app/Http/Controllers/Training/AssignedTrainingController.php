@@ -31,6 +31,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
 use App\Mail\ApsmTrainingEmail;
+use Illuminate\Support\Facades\Storage;
 
 class AssignedTrainingController extends Controller
 {
@@ -55,22 +56,47 @@ class AssignedTrainingController extends Controller
         $trainer_id = $request->input('trainer_id');
 
         $assigned_training = AssignedTraining::find($id);
-        if ($assigned_training) {
+        if ($assigned_training) 
+        {
             $this->check_company($assigned_training);
 
             $assigned_training->trainer_id = $trainer_id;
             $user_training = $assigned_training->user_training;
 
-            foreach ($assigned_training->activities as $activity) {
+            foreach ($assigned_training->activities as $activity) 
+            {
+                $activity->completed = 1;
                 $activity->status = 'Completed';
-                $activity->duration = $activity->activity_presentiel->duration;
+                $activity->duration =  $activity->activity_presentiel->duration * 60; // #conversion-time-v2 (to second)
                 $activity->save();
             }
 
-            if ($user_training) {
+            if ($user_training) 
+            {
+                foreach($user_training->track_records as $track_record)
+                {
+                    if ($user_training->training->category_id == 2)
+                    {
+                        $track_record->trainee = 1;
+                    }
+                    else
+                    {
+                        $track_record->answer_points = $track_record->task->id;
+                    }
+                    $track_record->save();
+                }
+
+                foreach ($user_training->user_training_modules as $user_training_module)
+                {
+                    $user_training_module->completion_date = date('Y-m-d');
+                    $user_training_module->score = 100;
+                    $user_training_module->save();
+                }
+                
                 AppController::save_training($user_training, $assigned_training, $this->user->id, $attest_date);
 
-                foreach ($user_training->track_records as $track_record) {
+                foreach ($user_training->track_records as $track_record) 
+                {
                     $track_record = AppController::save_track_record($track_record);
                 }
 
@@ -129,12 +155,21 @@ class AssignedTrainingController extends Controller
         $assigned_training_id = $request->assigned_training_id;
 
         $assigned_training = AssignedTraining::find($assigned_training_id);
-        if ($assigned_training) {
+        if ($assigned_training) 
+        {
             $this->check_company($assigned_training);
 
             $assigned_training->attest_date = null;
+            $assigned_training->cert_date = null;
             $assigned_training->save();
-        } else {
+
+            $user_training = $assigned_training->user_training;
+            $user_training->attest_date = null;
+            $user_training->cert_date = null;
+            $user_training->save();
+        } 
+        else 
+        {
             $this->not_found();
         }
         return redirect()->route('presentiel.view', [$locale, $presentiel_id])->with('success', __('message.successfully_registered'));
@@ -205,6 +240,9 @@ class AssignedTrainingController extends Controller
 
         $assigned_trainings_qb = AssignedTraining::select('assigned_training.*');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users', 'users.id', '=', 'assigned_training.user_id');
+        // Exclure les utilisateurs marqués comme supprimés et inactifs (status = 0)
+        $assigned_trainings_qb = $assigned_trainings_qb->where('users.is_deleted', 0)
+                                                       ->where('users.status', '!=', 0);
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'assigned_training.user_id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training', 'training.id', '=', 'assigned_training.training_id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('activities', 'activities.assigned_training_id', '=', 'assigned_training.id');
@@ -274,7 +312,7 @@ class AssignedTrainingController extends Controller
         if (auth()->check() && auth()->user()->role_user && auth()->user()->role_user->role_id == 6) {
             // Pour le contracteur responsable, filtrer par son employeur
             $data['users'] = User::where('company_id', $this->company->id)
-                ->whereIn('status', [1, 2, 3])
+                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
                 ->where('employer_id', auth()->user()->employer_id)
                 ->select('id', 'lname', 'fname', 'ref', 'uid')
                 ->get();
@@ -283,7 +321,9 @@ class AssignedTrainingController extends Controller
                 ->get();
         } else {
             // Pour les autres rôles, afficher toutes les données
-            $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 2, 3])->select('id', 'lname', 'fname', 'ref', 'uid')->get();
+            $data['users'] = User::where('company_id', $this->company->id)
+                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+                ->select('id', 'lname', 'fname', 'ref', 'uid')->get();
             $data['employers'] = Employer::where('company_id', $this->company->id)->get();
         }
 
@@ -456,7 +496,10 @@ class AssignedTrainingController extends Controller
             }
 
             $assigned_training->save();
-            $user_training->save();
+            if ($user_training && isset($user_training->category_id))
+            {
+                $user_training->save();
+            }
 
             return redirect()->route('assigned-training.result', $parameters)->with('success', __('message.successfully_registered'));
         } else {
@@ -494,20 +537,34 @@ class AssignedTrainingController extends Controller
     public function store_upload(Request $request, $locale)
     {
         $assigned_training_id = $request->input('assigned_training_id');
+        $is_modal_dialog = $request->input('is_modal_dialog') ?? false;
         $assigned_training = AssignedTraining::find($assigned_training_id);
 
-        if ($assigned_training) {
-            if ($request->hasFile('documents')) {
+        if ($assigned_training) 
+        {
+            $old_documents = $this->unserialize($assigned_training->documents);
+            if ($request->hasFile('documents')) 
+            {
                 $file_paths = $this->store_files($request->file('documents'), 'documents');
-                $assigned_training->documents = serialize($file_paths);
+                $new_documents = array_merge($old_documents, $file_paths);
+                $assigned_training->documents = serialize($new_documents);
                 $assigned_training->save();
             }
 
-            $parameters = Session::get('assigned_training_filter', []);
-            $parameters['locale'] = $locale;
+            if ($is_modal_dialog)
+            {
+                return redirect()->back()->with('success', __('message.successfully_registered'));
+            }
+            else 
+            {
+                $parameters = Session::get('assigned_training_filter', []);
+                $parameters['locale'] = $locale;
 
-            return redirect()->route('assigned-training.result', $parameters)->with('success', __('message.successfully_registered'));
-        } else {
+                return redirect()->route('assigned-training.result', $parameters)->with('success', __('message.successfully_registered'));
+            }
+        } 
+        else 
+        {
             $this->not_found();
         }
     }
@@ -617,7 +674,7 @@ class AssignedTrainingController extends Controller
                 $this->user->role_user->role->id == 1 ? $assigned_training->user->place_of_birth->name : '',
                 $this->user->role_user->role->id == 1 ? $assigned_training->user->dateofbirth : '',
                 $ref_data["minorities"][$assigned_training->user->minority] ?? '',
-                $this->user->role_user->role->id == 1 ? $ref_data['sexes'][$assigned_training->user->sex] : '',
+                $this->user->role_user->role->id == 1 ? ($ref_data['sexes'][$assigned_training->user->sex] ?? '') : '',
                 $assigned_training->user->datestart ?? '',
                 $assigned_training->user->datestop ?? '',
                 $ref_data['lockouts'][$assigned_training->user->is_lockout_resp] ?? '',
@@ -838,5 +895,86 @@ class AssignedTrainingController extends Controller
             'vals' => $vals,
             'maps' => $maps
         ];
+    }
+
+    /**
+     * documents
+     */
+    public function documents(Request $request, $locale)
+    {
+        $assigned_training_id = $request->id;
+        $assigned_training = AssignedTraining::find($assigned_training_id);
+
+        if ($assigned_training) 
+        {
+            $documents = $this->unserialize($assigned_training->documents);
+            Session::put('downloads', $documents);
+            $result_html = '';
+            foreach ($documents as $document_name => $document_path)
+            {
+                $link_path = route('other.download', [$locale, $document_name]);
+                $action = route('assigned-training.document.delete', [$locale, $document_name]);
+                $id = $assigned_training->id;
+                $name = $document_name;
+                $message_question = __('message.training_confirm_delete_file');
+                $message_warning = '';
+                $action = "set_data_delete('" .  $action . "', '" .  $id . "', '" .  addslashes($name) . "', '" .  $message_warning . "', '" .  $message_question . "')";
+                $result_html .= '
+                    <div class="row m-2">
+                        <div class="col-md-9">
+                            <a href="' . $link_path . '">' . $document_name . '</a>
+                        </div>
+                        <div class="col-md-3 text-end">
+                            <a href="' .  $link_path . '" class="text-primary edit" data-bs-toggle-tooltip="' . __('app.download') . '">
+                                <i class="ti ti-download fs-5"></i>
+                            </a>
+                            <!--
+                            <a href="#" onclick="' . $action . '" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="'.  __('title.delete') .'">
+                                <i class="ti ti-trash fs-5"></i>
+                            </a>
+                            -->
+                            <a href="javascript:void()" onclick="delete_document(\''. $document_name . '\', ' . $id .')" class="text-danger delete" data-bs-toggle-tooltip="'.  __('title.delete') .'">
+                                <i class="ti ti-trash fs-5"></i>
+                            </a>
+                        </div>
+                    </div>
+                ';
+            }
+
+            return $result_html;
+        } 
+        else 
+        {
+            $this->not_found();
+        }
+    }
+
+    /**
+     * delete_document
+     */
+    public function delete_document(Request $request, $locale)
+    {
+        $assigned_training_id = $request->id;
+        $filename = $request->filename;
+        $assigned_training = AssignedTraining::find($assigned_training_id);
+
+        if ($assigned_training)
+        {
+            $this->check_company($assigned_training);
+
+            $documents = $this->unserialize($assigned_training->documents);
+
+            if (array_key_exists($filename, $documents))
+            {
+                if (Storage::exists($documents[$filename]))
+                {
+                    Storage::delete($documents[$filename]);
+                }
+                unset($documents[$filename]);
+                $assigned_training->update(["documents" => serialize($documents)]);
+            }
+        }
+
+        return $this->documents($request, $locale);
     }
 }

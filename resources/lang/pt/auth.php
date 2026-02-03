@@ -92,4 +92,22 @@ return [
     'captcha_invalid' => 'O código de verificação está incorreto.',
     'enter_captcha' => 'Digite o código de verificação',
     'click_to_refresh' => 'Clique na imagem para atualizar o código',
+
+    //login migration
+
+    'welcome_title' => '🔄 Bem-vindo à nova versão do PAELO!',
+    'auto_redirect' => 'Você foi redirecionado automaticamente para o nosso novo aplicativo PAELO, após o lançamento oficial da nova plataforma. 🎉',
+    'action_required_title' => '⚠️ Ação necessária para acessar sua conta:',
+    'action_required_text' => 'Por favor, faça o login com as mesmas credenciais que você já possuía.',
+    'how_to_connect_title' => '👉 Para se conectar:',
+    'step_1' => '1. Por favor, insira o código da sua empresa. Se não tiver o código, entre em contato conosco em support@paelo.ca',
+    'step_2' => '2. Por favor, use as mesmas credenciais que você já usava na versão antiga do PAELO (nome de usuário e senha).',
+    'step_3' => '3. Se esqueceu sua senha, clique em "Esqueci minha senha".',
+    'step_4' => '4. Se estiver totalmente bloqueado no processo de login, entre em contato conosco em support@paelo.ca',
+    'security_title' => '🔐 Importante:',
+    'security_text' => 'Esta etapa é obrigatória porque, por motivos de segurança, o PAELO nunca armazena as senhas completas dos usuários. Portanto, é tecnicamente impossível transferir as senhas para a nova plataforma.',
+    'reassurance_title' => '🗂️ Fique tranquilo:',
+    'reassurance_text' => 'Todos os outros dados (treinamentos, progresso, grupos, etc.) foram migrados com sucesso. Você deverá encontrar todo o seu conteúdo e histórico como no aplicativo antigo.',
+    'thanks' => 'Obrigado pela sua confiança e bem-vindo à sua nova experiência PAELO!',
+    'migration_alert' => "🔄 Bem-vindo à nova versão do PAELO!\n\nVocê foi redirecionado automaticamente para o nosso novo aplicativo PAELO, após o lançamento oficial da nova plataforma. 🎉\n\n⚠️ Ação necessária para acessar sua conta:\nPor favor, faça o login com as mesmas credenciais que você já possuía.\n\n👉 Para se conectar:\n1. Por favor, insira o código da sua empresa. Se não tiver o código, entre em contato conosco em support@paelo.ca\n2. Por favor, use as mesmas credenciais que você já usava na versão antiga do PAELO (nome de usuário e senha)\n3. Se esqueceu sua senha, clique em 'Esqueci minha senha'.\n4. Se estiver totalmente bloqueado no processo de login, entre em contato conosco em support@paelo.ca\n\n🔐 Importante:\nEsta etapa é obrigatória porque, por motivos de segurança, o PAELO nunca armazena as senhas completas dos usuários. Portanto, é tecnicamente impossível transferir as senhas para a nova plataforma.\n\n🗂️ Fique tranquilo:\nTodos os outros dados (treinamentos, progresso, grupos, etc.) foram migrados com sucesso. Você encontrará todo o seu conteúdo e histórico como no aplicativo antigo.\n\nObrigado pela sua confiança e bem-vindo à sua nova experiência PAELO!",
 ];

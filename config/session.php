@@ -214,4 +214,33 @@ return [
 
     'partitioned' => env('SESSION_PARTITIONED_COOKIE', false),
 
+    /*
+    |--------------------------------------------------------------------------
+    | HTTPS Only Cookies
+    |--------------------------------------------------------------------------
+    | On force 'true' par défaut pour s'assurer que le cookie ne circule 
+    | que sur HTTPS (indispensable pour apps.paelo.ca).
+    */
+
+    'secure' => env('SESSION_SECURE_COOKIE', true),
+
+    /*
+    |--------------------------------------------------------------------------
+    | HTTP Access Only
+    |--------------------------------------------------------------------------
+    | C'est ici que se règle votre problème. On s'assure que c'est à 'true'.
+    | Cela empêche JavaScript d'accéder au cookie de session.
+    */
+
+    'http_only' => env('SESSION_HTTP_ONLY', true),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Same-Site Cookies
+    |--------------------------------------------------------------------------
+    | 'lax' est un bon équilibre, 'strict' est encore plus sécurisé.
+    */
+
+    'same_site' => env('SESSION_SAME_SITE', 'lax'),
+
 ];

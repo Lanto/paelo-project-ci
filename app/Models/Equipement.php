@@ -7,7 +7,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Equipement extends Model
 {
-    use HasFactory;
-
     protected $table = 'equipements';
+
+    protected $fillable = [
+        'name',
+        'company_id',
+    ];
+
+    public function company()
+    {
+        return $this->belongsTo(Company::class);
+    }
 }

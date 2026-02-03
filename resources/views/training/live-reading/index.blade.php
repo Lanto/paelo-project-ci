@@ -185,19 +185,19 @@
                                         @endforeach</td>
                                     <td class="table-actions sticky-search-button">
                                         @if (!$live_reading->completed) 
-                                        <a href="{{ route('training.live-reading.attestation', [$locale, $live_reading->id]) }}" class="text-primary">
+                                        <a href="{{ route('training.live-reading.attestation', [$locale, $live_reading->id]) }}" class="text-primary" data-bs-toggle-tooltip="{{ __('title.attestation') }}">
                                             <i class="ti ti-star fs-5 text-primary"></i>
                                         </a>
                                         @if ($live_reading->trainer_id == $user->id && $track_records[$live_reading->id])
-                                        <a href="{{ route('training.live-reading.resume', [$locale, $live_reading->id]) }}" class="text-success">
+                                        <a href="{{ route('training.live-reading.resume', [$locale, $live_reading->id]) }}" class="text-success" data-bs-toggle-tooltip="{{ __('app.continue') }}">
                                             <i class="ti ti-player-track-next fs-5 text-success"></i>
                                         </a>
                                         @endif
-                                        <a href="javascript:void(0)" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                        <a href="javascript:void(0)" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                             <i class="ti ti-trash fs-5 text-danger"></i>
                                         </a>
                                         @else
-                                        <a href="{{ route('training.live-reading.upload', [$locale, $live_reading->id]) }}" class="text-primary">
+                                        <a href="{{ route('training.live-reading.upload', [$locale, $live_reading->id]) }}" class="text-primary" data-bs-toggle-tooltip="{{ __('app.upload') }}">
                                             <i class="ti ti-files fs-5 text-primary"></i>
                                         </a>
                                         @endif

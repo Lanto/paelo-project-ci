@@ -110,17 +110,24 @@ use Illuminate\Support\Facades\DB;
                                 @endif
 
                                 <!-- Champ de mot de passe -->
-                                <input type="text" id="users-password" class="form-control input-lg @error('password') is-invalid @enderror" name="password" maxlength="64" autocomplete="new-password" aria-required="true" aria-invalid="false" value="{{ $password_value }}" {{ $isEdit ? 'readonly' : '' }}>
+                                <input type="password" id="users-password"
+                                    class="form-control input-lg @error('password') is-invalid @enderror"
+                                    name="password" maxlength="64" autocomplete="new-password"
+                                    aria-required="true" aria-invalid="false"
+                                    value="{{ $password_value }}" {{ $isEdit ? 'readonly' : '' }}>
+
                                 @error('password')
                                 <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
+
                                 <div class="mt-2">
-                                    <input type="checkbox" id="reveal-password"> <label for="reveal-password">{{ __('users.show_password') }}</label>
+                                    <input type="checkbox" id="reveal-password">
+                                    <label for="reveal-password">{{ __('users.show_password') }}</label>
                                 </div>
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="row mb-3">
                         <div class="col-lg-4">
                             <div class="form-group field-dateofbirth_field">
@@ -174,9 +181,20 @@ use Illuminate\Support\Facades\DB;
                         <div class="col-lg-4">
                             <div class="form-group field-users-email2">
                                 <label class="control-label" for="users-email2">{{ __('users.personal_e_mail') }}</label>
-                                <input type="text" id="users-email2" class="form-control input-lg @error('email2') is-invalid @enderror" name="email2" maxlength="50" value="{{ old('email2', $isEdit ? $user->email2 : '') }}">
+                                <input 
+                                    type="text" 
+                                    id="users-email2" 
+                                    class="form-control input-lg @error('email2') is-invalid @enderror" 
+                                    name="email2" 
+                                    maxlength="50" 
+                                    value="{{ old('email2', $isEdit ? $user->email2 : '') }}"
+                                    @if(isset($company_id) && $company_id == 66)
+                                        readonly
+                                        {{-- ou disabled si tu ne veux pas l’envoyer --}}
+                                    @endif
+                                >
                                 @error('email2')
-                                <div class="help-block help-block-error">{{ $message }}</div>
+                                    <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
@@ -295,7 +313,7 @@ use Illuminate\Support\Facades\DB;
                     </div>
 
                     <hr>
-                    
+
                     <div class="row mb-3">
 
                         <div class="col-lg-4">
@@ -438,6 +456,7 @@ use Illuminate\Support\Facades\DB;
                         <div class="col-lg-4">
                             <div class="form-group field-users-status required">
                                 <label class="control-label" for="users-status">{{ __('users.status') }}</label>
+                                <input type="hidden" name="company_id" value="{{ $user->company_id }}">
                                 <select id="users-status" class="form-control input-lg @error('status') is-invalid @enderror" name="status" aria-required="true" required>
                                     <option value="">Select ...</option>
                                     <option value="-1" {{ old('status', $isEdit ? $user->status : '') == '-1' ? 'selected' : '' }}>{{ __('users.temporary') }}</option>
@@ -496,7 +515,7 @@ use Illuminate\Support\Facades\DB;
                         </div>
                         <div class="col-lg-4">
                         </div>
-                        <div class="col-lg-4 mt-4">
+                        <div class="col-lg-4 mt-4 d-none">
                             <div class="form-group field-users-isadminreq has-success">
                                 <div class="checkbox">
                                     <label class="checkbox-label" for="users-isadminreq">
@@ -545,8 +564,46 @@ use Illuminate\Support\Facades\DB;
                             <button type="submit" class="btn btn-success"> {{ __('app.save') }}</button>
                         </div>
                     </div>
-                </div>
-            </form>
+        </div>
+        </form>
         </section>
     </div>
 </div>
+<script>
+    const passwordInput = document.getElementById('users-password');
+    const revealCheckbox = document.getElementById('reveal-password');
+
+    revealCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+            passwordInput.type = 'text';
+        } else {
+            passwordInput.type = 'password';
+        }
+    });
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const companySelect = document.querySelector('select[name="company_id"]');
+    const email2Input = document.getElementById('users-email2');
+
+    function toggleEmail2() {
+        if (companySelect && email2Input) {
+            // Désactiver email2 si company_id est 66 ou 69
+            if (companySelect.value === '66' || companySelect.value === '69') {
+                email2Input.setAttribute('readonly', true);
+                email2Input.style.backgroundColor = '#eee';
+                email2Input.style.cursor = 'not-allowed';
+            } else {
+                email2Input.removeAttribute('readonly');
+                email2Input.style.backgroundColor = '';
+                email2Input.style.cursor = '';
+            }
+        }
+    }
+
+    if (companySelect) {
+        toggleEmail2(); // Appliquer au chargement de la page
+        companySelect.addEventListener('change', toggleEmail2); // Réagir au changement
+    }
+});
+</script>

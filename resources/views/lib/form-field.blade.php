@@ -1,8 +1,8 @@
-@php 
+@php
     // Les champs de type 1, 2, 11, 12, 13, 14, 15 sont des champs de présentation, pas de saisie
     // Ils ne doivent jamais être required car ce sont des inputs hidden
     $is_presentation_field = in_array($form_field->type, array(1, 2, 11, 12, 13, 14, 15));
-    $required = (!$is_presentation_field && $form_field->required) ? 'required' : ''; 
+    $required = (!$is_presentation_field && $form_field->required) ? 'required' : '';
 @endphp
 @php $disabled = isset($is_view) && $is_view == true ? 'disabled' : ''; @endphp
 {{-- @php $answer = isset($user_form) && array_key_exists($form_field->field, $user_form->answers) ? $user_form->answers[$form_field->field] : '' @endphp --}}
@@ -160,7 +160,7 @@
                 </div>
             @endif
             <div class="form-field-label">{{ $form_field->field }}</div>
-            
+
             <!-- Barre d'outils pour basculer entre texte et dessin -->
             <div class="mb-2 d-flex gap-2 flex-wrap">
                 <button type="button" class="btn btn-sm btn-outline-primary" onclick="switchToTextMode('{{ $field_id }}', '{{ $canvas_id }}')">
@@ -173,10 +173,10 @@
                     <i class="ti ti-eraser"></i> Effacer
                 </button>
             </div>
-            
+
             <!-- Textarea pour le texte -->
             <textarea id="{{ $field_id }}" class="form-textarea" name="{{ $form_field->field }}" rows="{{ $rows }}" {{ $required }} {{ $disabled }}>{{ $answer }}</textarea>
-            
+
             <!-- Canvas pour le dessin/écriture au stylet -->
             <div id="canvas-container-{{ $canvas_id }}" style="display: none; margin-top: 10px; position: relative;">
                 <div style="border: 2px solid #ddd; border-radius: 4px; background: white; padding: 5px;">
@@ -190,13 +190,13 @@
             <!-- Le nom du champ utilise un underscore pour éviter la conversion en espace par le contrôleur -->
             <input type="hidden" id="{{ $canvas_id }}_data" name="{{ str_replace(' ', '_', $form_field->field) }}_drawing" value="{{ $drawing_answer }}">
         </div>
-        
+
         <style>
             #{{ $canvas_id }} {
                 touch-action: none;
             }
         </style>
-        
+
         <script>
             (function() {
                 const canvasId = '{{ $canvas_id }}';
@@ -205,44 +205,44 @@
                 let canvas, ctx;
                 let lastX = 0;
                 let lastY = 0;
-                
+
                 function initCanvas() {
                     canvas = document.getElementById(canvasId);
                     if (!canvas) return;
-                    
+
                     ctx = canvas.getContext('2d');
-                    
+
                     // Définir la taille du canvas de manière responsive
                     function resizeCanvas() {
                         const container = canvas.parentElement;
                         const containerWidth = container.offsetWidth;
                         const displayWidth = containerWidth > 0 ? containerWidth : 800;
                         const displayHeight = 400;
-                        
+
                         // Ajuster la taille d'affichage
                         canvas.style.width = displayWidth + 'px';
                         canvas.style.height = displayHeight + 'px';
-                        
+
                         // Définir la résolution interne (pour qualité)
                         const scale = window.devicePixelRatio || 1;
                         canvas.width = displayWidth * scale;
                         canvas.height = displayHeight * scale;
-                        
+
                         // Ajuster le contexte pour la haute résolution
                         ctx.scale(scale, scale);
-                        
+
                         // Style du pinceau (ajusté pour le scale)
                         ctx.strokeStyle = '#000000';
                         ctx.lineWidth = 2;
                         ctx.lineCap = 'round';
                         ctx.lineJoin = 'round';
                     }
-                    
+
                     resizeCanvas();
-                    
+
                     // Recalculer la taille si la fenêtre change
                     window.addEventListener('resize', resizeCanvas);
-                    
+
                     // Charger une image sauvegardée si elle existe
                     const savedData = document.getElementById(canvasId + '_data').value;
                     if (savedData) {
@@ -252,20 +252,20 @@
                         };
                         img.src = savedData;
                     }
-                    
+
                     // Gestionnaires d'événements pour souris
                     canvas.addEventListener('mousedown', startDrawing);
                     canvas.addEventListener('mousemove', draw);
                     canvas.addEventListener('mouseup', stopDrawing);
                     canvas.addEventListener('mouseout', stopDrawing);
-                    
+
                     // Gestionnaires d'événements pour tactile (stylet/touch)
                     canvas.addEventListener('touchstart', handleTouch, { passive: false });
                     canvas.addEventListener('touchmove', handleTouch, { passive: false });
                     canvas.addEventListener('touchend', stopDrawing);
                     canvas.addEventListener('touchcancel', stopDrawing);
                 }
-                
+
                 function getCoordinates(e) {
                     const rect = canvas.getBoundingClientRect();
                     const scaleX = canvas.width / rect.width;
@@ -275,7 +275,7 @@
                         y: (e.clientY - rect.top) * scaleY
                     };
                 }
-                
+
                 function getTouchCoordinates(touch) {
                     const rect = canvas.getBoundingClientRect();
                     const scaleX = canvas.width / rect.width;
@@ -285,38 +285,38 @@
                         y: (touch.clientY - rect.top) * scaleY
                     };
                 }
-                
+
                 function startDrawing(e) {
                     isDrawing = true;
                     const coords = getCoordinates(e);
                     lastX = coords.x;
                     lastY = coords.y;
                 }
-                
+
                 function draw(e) {
                     if (!isDrawing) return;
-                    
+
                     const coords = getCoordinates(e);
                     const currentX = coords.x;
                     const currentY = coords.y;
-                    
+
                     ctx.beginPath();
                     ctx.moveTo(lastX, lastY);
                     ctx.lineTo(currentX, currentY);
                     ctx.stroke();
-                    
+
                     lastX = currentX;
                     lastY = currentY;
-                    
+
                     // Sauvegarder le dessin
                     saveDrawing();
                 }
-                
+
                 function handleTouch(e) {
                     e.preventDefault();
                     const touch = e.touches[0] || e.changedTouches[0];
                     const coords = getTouchCoordinates(touch);
-                    
+
                     if (e.type === 'touchstart') {
                         isDrawing = true;
                         lastX = coords.x;
@@ -331,11 +331,11 @@
                         saveDrawing();
                     }
                 }
-                
+
                 function stopDrawing() {
                     isDrawing = false;
                 }
-                
+
                 function saveDrawing() {
                     if (!canvas) return;
                     const dataURL = canvas.toDataURL('image/png');
@@ -349,12 +349,12 @@
                         }
                     }
                 }
-                
+
                 // Fonction pour gérer l'attribut required selon la visibilité du textarea
                 function manageRequiredAttributeForField(fieldId) {
                     const textarea = document.getElementById(fieldId);
                     if (!textarea) return;
-                    
+
                     if (textarea.style.display === 'none' && textarea.hasAttribute('required')) {
                         // Sauvegarder l'état required et le retirer si masqué
                         textarea.setAttribute('data-required', 'true');
@@ -365,13 +365,13 @@
                         textarea.removeAttribute('data-required');
                     }
                 }
-                
+
                 // Fonctions globales
                 window.switchToTextMode = function(fieldId, canvasId) {
                     const textarea = document.getElementById(fieldId);
                     const drawingInput = document.getElementById(canvasId + '_data');
                     const canvasEl = document.getElementById(canvasId);
-                    
+
                     if (textarea) {
                         textarea.style.display = 'block';
                         // Remettre l'attribut required si le champ était requis initialement
@@ -380,7 +380,7 @@
                             textarea.removeAttribute('data-required');
                         }
                     }
-                    
+
                     // Vider le champ de dessin quand on passe en mode texte
                     if (drawingInput) {
                         drawingInput.value = '';
@@ -389,16 +389,16 @@
                         const ctxEl = canvasEl.getContext('2d');
                         ctxEl.clearRect(0, 0, canvasEl.width, canvasEl.height);
                     }
-                    
+
                     document.getElementById('canvas-container-' + canvasId).style.display = 'none';
                     document.getElementById('btn-clear-' + canvasId).style.display = 'none';
                     const btnInsert = document.getElementById('btn-insert-' + canvasId);
                     if (btnInsert) btnInsert.style.display = 'none';
                 };
-                
+
                 window.switchToDrawMode = function(fieldId, canvasId) {
                     const textarea = document.getElementById(fieldId);
-                    
+
                     if (textarea) {
                         // Vider le textarea quand on passe en mode dessin
                         textarea.value = '';
@@ -409,7 +409,7 @@
                         }
                         textarea.style.display = 'none';
                     }
-                    
+
                     document.getElementById('canvas-container-' + canvasId).style.display = 'block';
                     document.getElementById('btn-clear-' + canvasId).style.display = 'inline-block';
                     const btnInsert = document.getElementById('btn-insert-' + canvasId);
@@ -420,7 +420,7 @@
                         setTimeout(initCanvas, 100);
                     }
                 };
-                
+
                 window.clearCanvas = function(canvasId) {
                     const canvasEl = document.getElementById(canvasId);
                     if (canvasEl) {
@@ -429,8 +429,8 @@
                         document.getElementById(canvasId + '_data').value = '';
                     }
                 };
-                
-                
+
+
                 // Sauvegarder automatiquement le dessin avant la soumission du formulaire
                 function ensureDrawingSaved() {
                     const canvasEl = document.getElementById(canvasId);
@@ -442,7 +442,7 @@
                         }
                     }
                 }
-                
+
                 // Intercepter la soumission du formulaire pour sauvegarder le dessin
                 const form = document.getElementById(canvasId)?.closest('form');
                 if (form) {
@@ -451,11 +451,11 @@
                         const textarea = document.getElementById(textareaId);
                         const drawingInput = document.getElementById(canvasId + '_data');
                         const canvasContainer = document.getElementById('canvas-container-' + canvasId);
-                        
+
                         // Vérifier quel mode est actif
                         const isTextMode = textarea && textarea.style.display !== 'none';
                         const isDrawMode = canvasContainer && canvasContainer.style.display !== 'none';
-                        
+
                         if (isTextMode) {
                             // Mode texte : vider le champ de dessin
                             if (drawingInput) {
@@ -474,13 +474,13 @@
                                 textarea.disabled = true;
                             }
                         }
-                        
+
                         // Retirer l'attribut required de tous les textareas masqués pour éviter l'erreur de validation
                         if (textarea && textarea.style.display === 'none' && textarea.hasAttribute('required')) {
                             textarea.setAttribute('data-required', 'true');
                             textarea.removeAttribute('required');
                         }
-                        
+
                         // Retirer aussi l'attribut required de tous les autres textareas masqués dans le formulaire
                         const allTextareas = form.querySelectorAll('textarea[required]');
                         allTextareas.forEach(function(ta) {
@@ -490,14 +490,14 @@
                             }
                         });
                     };
-                    
+
                     // Vérifier si l'événement a déjà été ajouté
                     if (!form.hasAttribute('data-submit-handler-added-' + canvasId)) {
                         form.addEventListener('submit', submitHandler, false);
                         form.setAttribute('data-submit-handler-added-' + canvasId, 'true');
                     }
                 }
-                
+
                 // Sauvegarder aussi quand on quitte le mode dessin
                 const originalSwitchToTextMode = window.switchToTextMode;
                 window.switchToTextMode = function(fieldId, canvasIdParam) {
@@ -519,7 +519,7 @@
                         const textarea = document.getElementById(fieldId);
                         const drawingInput = document.getElementById(canvasIdParam + '_data');
                         const canvasEl = document.getElementById(canvasIdParam);
-                        
+
                         if (textarea) {
                             textarea.style.display = 'block';
                             // Remettre l'attribut required si le champ était requis initialement
@@ -528,7 +528,7 @@
                                 textarea.removeAttribute('data-required');
                             }
                         }
-                        
+
                         // Vider le champ de dessin
                         if (drawingInput) {
                             drawingInput.value = '';
@@ -537,34 +537,34 @@
                             const ctxEl = canvasEl.getContext('2d');
                             ctxEl.clearRect(0, 0, canvasEl.width, canvasEl.height);
                         }
-                        
+
                         document.getElementById('canvas-container-' + canvasIdParam).style.display = 'none';
                         document.getElementById('btn-clear-' + canvasIdParam).style.display = 'none';
                         const btnInsert = document.getElementById('btn-insert-' + canvasIdParam);
                         if (btnInsert) btnInsert.style.display = 'none';
                     }
                 };
-                
+
                 // Initialiser le canvas au chargement si nécessaire
                 if (document.getElementById(canvasId)) {
                     setTimeout(initCanvas, 100);
                 }
-                
+
                 // Vérifier au chargement si le textarea est masqué et retirer required si nécessaire
                 // Et déterminer quel mode initialiser selon le type de réponse
                 function checkAndManageRequiredOnLoad() {
                     const textarea = document.getElementById(textareaId);
                     const drawingInput = document.getElementById(canvasId + '_data');
-                    
+
                     if (textarea && textarea.style.display === 'none' && textarea.hasAttribute('required')) {
                         textarea.setAttribute('data-required', 'true');
                         textarea.removeAttribute('required');
                     }
-                    
+
                     // Vérifier le type de réponse pour initialiser le bon mode
                     const textValue = textarea ? textarea.value.trim() : '';
                     const drawingValue = drawingInput ? drawingInput.value.trim() : '';
-                    
+
                     // Si c'est une image (data URL), passer en mode dessin
                     if (textValue.startsWith('data:image/')) {
                         // C'est une image dans le textarea, passer en mode dessin
@@ -626,7 +626,7 @@
                         }
                     }
                 }
-                
+
                 if (document.readyState === 'loading') {
                     document.addEventListener('DOMContentLoaded', checkAndManageRequiredOnLoad);
                 } else {
@@ -690,7 +690,7 @@
                 const file = input.files[0];
                 const preview = document.getElementById(previewId);
                 const placeholder = document.getElementById(placeholderId);
-                
+
                 if (file) {
                     const reader = new FileReader();
                     reader.onload = function(e) {
@@ -705,12 +705,12 @@
                     if (placeholder) placeholder.style.display = 'block';
                 }
             }
-            
+
             function removeImage(fieldName) {
                 const input = document.getElementById('image_' + fieldName);
                 const preview = document.getElementById('preview_' + fieldName);
                 const placeholder = document.getElementById('placeholder_' + fieldName);
-                
+
                 if (input) input.value = '';
                 if (preview) {
                     preview.src = '';

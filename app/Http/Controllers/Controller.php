@@ -79,7 +79,7 @@ abstract class Controller
         {
             $user_id = Auth::user()->id;
             $user_setting = new UserSetting([
-                'id' => $user_id,
+                // 'id' => $user_id,
                 'user_id' => $user_id,
                 'layout' => 'vertical',
                 'sidebar_type' => 'full',
@@ -307,24 +307,36 @@ abstract class Controller
     /**
      * delete paths
      */
-    public function delete_paths($paths)
-    {
-        $results = [];
-        if (!is_array($paths)) {
-            $paths = [$paths];
-        }
-        foreach ($paths as $path) {
-            $result = "not_found";
-            if (Storage::exists($path) && Storage::fileExists($path)) {
-                $result = Storage::delete($path);
+        public function delete_paths($paths)
+        {
+            $results = [];
+        
+            // S'assurer que $paths est bien un tableau
+            if (!is_array($paths)) {
+                $paths = [$paths];
             }
-            if (Storage::exists($path) && Storage::directoryExists($path)) {
-                $result = Storage::deleteDirectory($path);
+        
+            // Filtrer : garder uniquement les chaînes non vides
+            $paths = array_filter($paths, function ($path) {
+                return is_string($path) && $path !== '';
+            });
+        
+            foreach ($paths as $path) {
+                $result = "not_found";
+        
+                if (Storage::exists($path)) {
+                    if (Storage::fileExists($path)) {
+                        $result = Storage::delete($path);
+                    } elseif (Storage::directoryExists($path)) {
+                        $result = Storage::deleteDirectory($path);
+                    }
+                }
+        
+                $results[$path] = $result;
             }
-            $results[$path] = $result;
+        
+            return $results;
         }
-        return $results;
-    }
 
     /**
      * File Download
@@ -459,7 +471,7 @@ abstract class Controller
     {
         $path_type = $this->path_type($source, $disk);
         $suffix = 'C' . $destination_company_id;
-
+        
         if ($path_type == 'file')
         {
             $pathinfo = pathinfo($source);
@@ -542,5 +554,19 @@ abstract class Controller
             $new_path[$key] = $new_val;
         }
         return serialize($new_path);
+    }
+
+    /**
+     * query_exception
+     */
+    protected static function query_exception($e, $attribute)
+    {
+        if ($e->errorInfo[1] == 1062) 
+        {
+            $replace = ['attribute' => $attribute];
+            return redirect()->back()->withInput()->with('error_stay', __('validation.exist_unique', $replace));
+        }
+        
+        return redirect()->back()->withInput()->with('error_stay', __('message.error_registered'));
     }
 }

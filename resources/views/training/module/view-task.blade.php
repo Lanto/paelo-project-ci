@@ -31,7 +31,7 @@
                                 src="{{ $data_path }}"
                                 title="{{ $data_path_name }}"
                                 autoplay controls disablePictureInPicture
-                                controlslist="nodownload {{ $company->task_video_restrict_fstforward || $training->task_video_restrict_fstforward ? 'noplaybackrate' : '' }}"
+                                controlslist="nodownload {{ ($company->task_video_restrict_fstforward || $training->task_video_restrict_fstforward) && $training->category_id == 1 ? 'noplaybackrate' : '' }}"
                                 style="width:75%;height:auto;margin:auto;display:block;">
                                 {{ __('message.your_browser_does_not_support_the_video_tag') }}
                             </video>
@@ -39,7 +39,7 @@
                                 document.addEventListener("DOMContentLoaded", function() {
                                     const task_video = document.getElementById("task-video");
                                     
-                                    <?php if ($company->task_video_restrict_fstforward || $training->task_video_restrict_fstforward) { ?>
+                                    <?php if (($company->task_video_restrict_fstforward || $training->task_video_restrict_fstforward) && $training->category_id == 1) { ?>
                                     let lastTime = 0;
                                     task_video.addEventListener("timeupdate", () => {
                                         if (task_video.currentTime > lastTime + 1) {
@@ -149,10 +149,10 @@
                                 <td>{{ $answer->filename }}</td>
                                 <!-- 
                                 <td class="table-actions">
-                                    <a href="{{ route('answer.edit', [$locale, $training->id, $module->id, $task->id, $answer->id]) }}" class="text-primary edit form-answer-edit">
+                                    <a href="{{ route('answer.edit', [$locale, $training->id, $module->id, $task->id, $answer->id]) }}" class="text-primary edit form-answer-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                         <i class="ti ti-edit fs-5"></i>
                                     </a>
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $title }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $title }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                         <i class="ti ti-trash fs-5"></i>
                                     </a>
                                 </td>

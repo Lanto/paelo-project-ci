@@ -149,5 +149,8 @@ return [
     "code_qr_equipment" => "Code QR équipement",
 	"statistics" => "Statistiques",
 	"history" => "Historique",
+	"scheduled_notifications" => "Programmer une notification",
+	"training_copy" => "Copier Formation",
+	"inspections" => "Rapports d'inspections",
 	"inspections" => "Rapport d'inspection",
 ];

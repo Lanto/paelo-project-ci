@@ -7,11 +7,15 @@
 </footer>
 
 <style>
+
     .footer {
         position: fixed;
         bottom: 0;
         width: 100%;
         z-index: 1000;
+        flex: 1;
+        transition: opacity 0.3s ease;
+        opacity: 0;
 
     }
     a.no-style {
@@ -22,5 +26,14 @@
     a.no-style:hover {
         color: #000; /* couleur au survol, ici noir */
     }
+    
 
 </style>
+<script>
+    window.addEventListener('scroll', () => {
+  const footer = document.querySelector('.footer');
+  const scrollBottom = window.innerHeight + window.scrollY >= document.body.offsetHeight;
+  footer.style.opacity = scrollBottom ? 1 : 0;
+});
+
+</script>

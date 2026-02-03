@@ -206,7 +206,7 @@
                     @php $i = 0; @endphp
                     @foreach ($training_statistic as $key => $val)
                     @php $color = $color_training_statistic[$i]; @endphp
-                    <div class="mt-4 mb-4">
+                    <div class="mt-4 mb-4" data-bs-toggle-tooltip="{{ __('menus.assign_trainings') }}">
                         <button type="button" class="btn d-flex bg-{{ $color }}-subtle w-100 d-block text-{{ $color }}">
                             <span>{{ $key }}</span>
                             <span class="badge ms-auto text-bg-{{ $color }}">{{ $val }}</span>
@@ -238,11 +238,11 @@
                                     <div class="col-md-7 d-flex align-items-center" style="height: 200px;">
                                         <img
                                             src="{{ $company_line && $company_line->logo ? Storage::url($company_line->logo) : url('assets/images/logos/dark-logo.svg') }}"
-                                            alt="Logo"
+                                            alt="Logo" style="max-height: 200px;"
                                             class="dark-logo grp-company" />
                                         <img
                                             src="{{ $company_line && $company_line->logo2 ? Storage::url($company_line->logo2) : url('assets/images/logos/light-logo.svg') }}"
-                                            alt="Logo"
+                                            alt="Logo" style="max-height: 200px;"
                                             class="light-logo grp-company" />
                                     </div>
                                     <div class="col-md-5 text-start d-flex align-items-center">

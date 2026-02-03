@@ -1,7 +1,28 @@
 @extends('layouts.app-bo')
 @section('title', __("menus.user_profiles"))
 @section('content')
+<style>
 
+    .scrool-btn {
+        position: fixed;
+        bottom: 85px;
+        right: 25px;
+        z-index: 10;
+    }
+</style>
+@php 
+$is_visible_list = App\Helper\TableView::is_visible('visible_users');
+$col_user_visible = 0;
+foreach ($is_visible_list as $var => $val)
+{
+    $str = '$' . $var . ' = ' . $val . ';';
+    eval($str);
+    if ($val)
+    {
+        $col_user_visible++;
+    }
+}
+@endphp
 <div class="main-content container-fluid">
     <section class="section">
         <div class="card">
@@ -12,6 +33,11 @@
                             <iconify-icon icon="majesticons:users-line"></iconify-icon>
                             {{ __('menus.user_profiles') }}
                         </h4>
+                        @php
+                            $active = app(\App\Http\Controllers\User\UserController::class)->countActiveUsers();
+                            $max = app(\App\Http\Controllers\User\UserController::class)->getMaxUsersLimit();
+                        @endphp
+                        <p class="text-muted">{{ $active }} {{ __('users.active_users') }} {{ __('users.out_of') }} {{ $max }}</p>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         @if(auth()->user()->role_user->role_id != 2)
@@ -41,10 +67,11 @@
                             </div>
                             @endif
 
-                            <a href="{{ route('users.export', $locale) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                                <i class="ti ti-file-export fs-4"></i>
-                                {{ __('app.export') }}
-                            </a>
+                        <a href="{{ route('users.export', array_merge([$locale], request()->query())) }}" 
+                        class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            <i class="ti ti-file-export fs-4"></i>
+                            {{ __('app.export') }}
+                        </a>
                             <a href="{{ route('users.create', $locale) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <i class="ti ti-plus fs-4"></i>
                                 {{ __('users.create_users') }}
@@ -56,52 +83,456 @@
                 </div>
                 <form action="{{ route('users.index', [$locale, $is_temporary]) }}" method="GET" id="form-search">
                     <div class="mt-3 ms-2 me-2">
-                        {{ $users->appends(request()->query())->links() }}
+                        @if ($users->hasPages())
+                            {{ $users->appends(request()->query())->withPath(route('users.index', ['locale' => $locale, 'is_temporary' => $is_temporary]))->links() }}
+                        @else
+                            <div class="mb-3 text-muted">
+                                {{ __('pagination.Showing') }} {{ $users->firstItem() }} 
+                                {{ __('pagination.to') }} {{ $users->lastItem() }}
+                                {{ __('pagination.of') }} {{ $users->total() }} {{ __('pagination.results') }}
+                            </div>
+                            @endif
                     </div>
-                    <div class="{{ $setting->table_div_class }}">
+                    <div class="{{ $setting->table_div_class }}" id="table-users">
                         <table class="{{ $setting->table_class }}" id="table-users">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
-                                    <th class="sticky-search-button table-actions">{{ __('users.actions') }}</th>
-                                    <th class="sticky-search-button">{{ __('users.id_matricule_num') }}</th>
-                                    <th class="sticky-search-button">{{ __('users.first_name') }}</th>
-                                    <th class="sticky-search-button">{{ __('users.last_name') }}</th>
-                                    <th>{{ __('users.username') }}</th>
-                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
-                                    <th>{{ __('users.date_of_birth') }}</th>
-                                    <th>{{ __('users.place_of_birth') }}</th>
+                                    <th>{{ __('users.actions') }}</th>
+                                    {{-- ID (numéro de matricule) --}}
+                                    <th class="sticky-search-button">
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'uid',
+                                            'sort_dir' => (request('sort_by') === 'uid' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.id_matricule_num') }}
+                                            @if(request('sort_by') === 'uid')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
+                                    {{-- Prénom --}}
+                                    <th class="sticky-search-button">
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'fname',
+                                            'sort_dir' => (request('sort_by') === 'fname' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.first_name') }}
+                                            @if(request('sort_by') === 'fname')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
+                                    {{-- Nom de famille --}}
+                                    <th class="sticky-search-button">
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'lname',
+                                            'sort_dir' => (request('sort_by') === 'lname' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.last_name') }}
+                                            @if(request('sort_by') === 'lname')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+
+                                    {{-- Nom d’utilisateur --}}
+                                    @if($is_visible_username)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'username',
+                                            'sort_dir' => (request('sort_by') === 'username' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.username') }}
+                                            @if(request('sort_by') === 'username')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
                                     @endif
-                                    <th>{{ __('users.person_id') }}</th>
-                                    <th>{{ __('users.role') }}</th>
-                                    <th>{{ __('users.job') }}</th>
+                                    
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
-                                    <th>{{ __('users.corporate_e_mail') }}</th>
-                                    <th>{{ __('users.personal_e_mail') }}</th>
+                                    @if ($is_visible_dateofbirth)<th>{{ __('users.date_of_birth') }}</th>@endif
+                                    @if ($is_visible_place_of_birth_id)<th>{{ __('users.place_of_birth') }}</th>@endif
                                     @endif
-                                    <th>{{ __('users.language') }}</th>
+                                    @if ($is_visible_person_id)<th>{{ __('users.person_id') }}</th>@endif
+
+                                    {{-- Rôle (role_id) --}}
+                                    @if ($is_visible_role)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'role_id',
+                                            'sort_dir' => (request('sort_by') === 'role_id' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.role') }}
+                                            @if(request('sort_by') === 'role_id')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+
+                                    {{-- Poste (work_id) --}}
+                                    @if ($is_visible_work_id)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'work_id',
+                                            'sort_dir' => (request('sort_by') === 'work_id' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.job') }}
+                                            @if(request('sort_by') === 'work_id')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
-                                    <th>{{ __('users.sex') }}</th>
+                                    {{-- E-mail d'entreprise (email) --}}
+                                    @if ($is_visible_email)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'email',
+                                            'sort_dir' => (request('sort_by') === 'email' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.corporate_e_mail') }}
+                                            @if(request('sort_by') === 'email')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
                                     @endif
-                                    <th>{{ __('users.start_date') }}</th>
-                                    <th>{{ __('users.stop_date') }}</th>
-                                    <th>{{ __('users.department') }}</th>
-                                    <th>{{ __('users.sub_department') }}</th>
+
+                                    {{-- E-mail personnel (email2) --}}
+                                    @if ($is_visible_email2)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'email2',
+                                            'sort_dir' => (request('sort_by') === 'email2' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.personal_e_mail') }}
+                                            @if(request('sort_by') === 'email2')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+                                    @endif
+
+                                    {{-- Langue (lang) --}}
+                                    @if ($is_visible_lang)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'lang',
+                                            'sort_dir' => (request('sort_by') === 'lang' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.language') }}
+                                            @if(request('sort_by') === 'lang')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+
+                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    {{-- Sexe (sex) --}}
+                                    @if ($is_visible_sex)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'sex',
+                                            'sort_dir' => (request('sort_by') === 'sex' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.sex') }}
+                                            @if(request('sort_by') === 'sex')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+                                    @endif
+
+                                    {{-- Date de début (datestart) --}}
+                                    @if ($is_visible_datestart)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'datestart',
+                                            'sort_dir' => (request('sort_by') === 'datestart' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.start_date') }}
+                                            @if(request('sort_by') === 'datestart')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+
+                                    {{-- Date de fin (datestop) --}}
+                                    @if ($is_visible_datestop)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'datestop',
+                                            'sort_dir' => (request('sort_by') === 'datestop' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.stop_date') }}
+                                            @if(request('sort_by') === 'datestop')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+
+                                    {{-- Département (department_id) --}}
+                                    @if ($is_visible_department_id)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'department_id',
+                                            'sort_dir' => (request('sort_by') === 'department_id' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.department') }}
+                                            @if(request('sort_by') === 'department_id')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+
+                                    {{-- Sous-département (subdepartment_id) --}}
+                                    @if ($is_visible_subdepartment_id)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'subdepartment_id',
+                                            'sort_dir' => (request('sort_by') === 'subdepartment_id' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.sub_department') }}
+                                            @if(request('sort_by') === 'subdepartment_id')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+
+                                    @if ($is_visible_location_id)
                                     <th>{{ __('users.location_division') }}</th>
-                                    <th>{{ __('users.employee_categories') }}</th>
-                                    <th>{{ __('users.employer') }}</th>
-                                    <th>{{ __('users.team') }}</th>
-                                    @if(Auth::user()->role_user->role_id == 2)
-                                    <th>{{ __('app.section') }}</th>
-                                    <th>{{ __('users.sub_posts') }}</th>
-                                    @else
-                                    <th>{{ __('users.is_responsible_lockout') }}</th>
-                                    <th>{{ __('users.is_responsible_procedure') }}</th>
-                                    <th>{{ __('users.requisition_s_adminnistrator') }}</th>
                                     @endif
+
+                                    {{-- Catégorie d'employé (employe_category_id) --}}
+                                    @if ($is_visible_employe_category_id)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'employe_category_id',
+                                            'sort_dir' => (request('sort_by') === 'employe_category_id' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.employee_categories') }}
+                                            @if(request('sort_by') === 'employe_category_id')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+
+                                    @if ($is_visible_employer_id)
+                                    <th>{{ __('users.employer') }}</th>
+                                    @endif
+
+                                    {{-- Cadenassage (lockout) --}}
+                                    @if ($is_visible_is_lockout_resp)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'lockout',
+                                            'sort_dir' => (request('sort_by') === 'lockout' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.is_responsible_lockout') }}
+                                            @if(request('sort_by') === 'lockout')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+
+                                    @if ($is_visible_is_procedure_resp)
+                                    <th>{{ __('users.is_responsible_procedure') }}</th>
+                                    @endif 
+                                    <th>{{ __('users.requisition_s_adminnistrator') }}</th>
+                                    @if ($is_visible_minority)
                                     <th>{{ __('users.visible_minority') }}</th>
-                                    <th>{{ __('users.job_status') }}</th>
-                                    <th>{{ __('users.status') }}</th>
-                                    <th>{{ __('users.last_login') }}</th>
+                                    @endif
+
+                                    {{-- Statut d'emploi (job_status) --}}
+                                    @if ($is_visible_job_status)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'job_status',
+                                            'sort_dir' => (request('sort_by') === 'job_status' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.job_status') }}
+                                            @if(request('sort_by') === 'job_status')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+
+                                    {{-- Statut (status) --}}
+                                    @if ($is_visible_status)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'status',
+                                            'sort_dir' => (request('sort_by') === 'status' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.status') }}
+                                            @if(request('sort_by') === 'status')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+
+                                    {{-- Dernière connexion (date_last_login) --}}
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'date_last_login',
+                                            'sort_dir' => (request('sort_by') === 'date_last_login' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.last_login') }}
+                                            @if(request('sort_by') === 'date_last_login')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
                                 </tr>
                             </thead>
                             <thead class="thead-light">
@@ -113,13 +544,21 @@
                                         <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                             <i class="ti ti-search fs-4"></i>
                                         </button>
+                                        <button class="btn bg-primary-subtle text-primary" type="submit" name="per_page" value="all" title="{{ __('app.all') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                            {{ __('app.all') }}
+                                        </button>
                                     </th>
                                     <th><input type="text" class="form-control" id="matricule_id" name="matricule_id" /></th>
                                     <th><input type="text" class="form-control" id="fname" name="fname" /></th>
                                     <th><input type="text" class="form-control" id="lname" name="lname" /></th>
+                                    @if ($is_visible_username)
                                     <th><input type="text" class="form-control" id="username" name="username" /></th>
+                                    @endif
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    @if ($is_visible_dateofbirth)
                                     <th></th>
+                                    @endif
+                                    @if ($is_visible_place_of_birth_id)
                                     <th>
                                         <select class="form-select select2" id="place_of_birth_id" name="place_of_birth_id" aria-label="{{ __('users.place_of_birth_id') }}">
                                             <option value="">&nbsp;</option>
@@ -129,7 +568,11 @@
                                         </select>
                                     </th>
                                     @endif
+                                    @endif
+                                    @if ($is_visible_person_id)
                                     <th></th>
+                                    @endif
+                                    @if ($is_visible_role)
                                     <th>
                                         <select class="form-select select2" id="role_id" name="role_id" aria-label="{{ __('users.role') }}">
                                             <option value="">&nbsp;</option>
@@ -138,6 +581,8 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
+                                    @if ($is_visible_work_id)
                                     <th>
                                         <select class="form-select select2" id="work_id" name="work_id" aria-label="{{ __('users.work') }}">
                                             <option value="">&nbsp;</option>
@@ -146,10 +591,16 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    @if ($is_visible_email)
                                     <th><input type="text" class="form-control" id="email" name="email" /></th>
+                                    @endif 
+                                    @if ($is_visible_email2)
                                     <th><input type="text" class="form-control" id="email2" name="email2" /></th>
                                     @endif
+                                    @endif
+                                    @if ($is_visible_lang)
                                     <th>
                                         <select class="form-select" id="lang" name="lang" aria-label="{{ __('users.language') }}">
                                             <option value="">&nbsp;</option>
@@ -158,7 +609,9 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    @if ($is_visible_sex)
                                     <th>
                                         <select class="form-select" id="sex" name="sex" aria-label="{{ __('users.sex') }}">
                                             <option value="">&nbsp;</option>
@@ -168,12 +621,18 @@
                                         </select>
                                     </th>
                                     @endif
+                                    @endif
+                                    @if ($is_visible_datestart)
                                     <th>
                                         <input type="text" class="form-control daterange" id="datestart" name="datestart" />
                                     </th>
+                                    @endif
+                                    @if ($is_visible_datestop)
                                     <th>
                                         <input type="text" class="form-control daterange" id="datestop" name="datestop" />
                                     </th>
+                                    @endif
+                                    @if ($is_visible_department_id)
                                     <th>
                                         <select class="form-select select2" id="department_id" name="department_id" aria-label="{{ __('app.department') }}">
                                             <option value="">&nbsp;</option>
@@ -182,6 +641,8 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
+                                    @if ($is_visible_subdepartment_id)
                                     <th>
                                         <select class="form-select select2" id="subdepartment_id" name="subdepartment_id" aria-label="{{ __('app.sub_department') }}">
                                             <option value="">&nbsp;</option>
@@ -190,6 +651,8 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
+                                    @if ($is_visible_location_id)
                                     <th>
                                         <select class="form-select select2" id="location_id" name="location_id" aria-label="{{ __('users.location_division') }}">
                                             <option value="">&nbsp;</option>
@@ -198,6 +661,8 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
+                                    @if ($is_visible_employe_category_id)
                                     <th>
                                         <select class="form-select select2" id="employe_category_id" name="employe_category_id" aria-label="{{ __('app.employe_category') }}">
                                             <option value="">&nbsp;</option>
@@ -206,6 +671,8 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
+                                    @if ($is_visible_employer_id)
                                     <th>
                                         <select class="form-select select2" id="employer_id" name="employer_id" aria-label="{{ __('app.employer') }}">
                                             <option value="">&nbsp;</option>
@@ -214,32 +681,8 @@
                                             @endforeach
                                         </select>
                                     </th>
-                                    <th>
-                                        <select class="form-select select2" id="team_id" name="team_id" aria-label="{{ __('users.team') }}">
-                                            <option value="">&nbsp;</option>
-                                            @foreach ($teams as $team)
-                                            <option value="{{ $team->id }}">{{ $team->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </th>
-                                    @if(Auth::user()->role_user->role_id == 2)
-                                    <th>
-                                        <select class="form-select select2" id="section_id" name="section_id" aria-label="{{ __('app.section') }}">
-                                            <option value="">&nbsp;</option>
-                                            @foreach ($sections as $section)
-                                            <option value="{{ $section->id }}">{{ $section->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </th>
-                                    <th>
-                                        <select class="form-select select2" id="sub_job_id" name="sub_job_id" aria-label="{{ __('users.sub_posts') }}">
-                                            <option value="">&nbsp;</option>
-                                            @foreach ($subjobs as $subjob)
-                                            <option value="{{ $subjob->id }}">{{ $subjob->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </th>
-                                    @else
+                                    @endif
+                                    @if ($is_visible_is_lockout_resp)
                                     <th>
                                         <select class="form-select" id="lockout" name="lockout" aria-label="{{ __('app.is_responsible_lockout') }}">
                                             <option value="">&nbsp;</option>
@@ -248,6 +691,8 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
+                                    @if ($is_visible_is_procedure_resp)
                                     <th>
                                         <select class="form-select" id="procedure" name="procedure" aria-label="{{ __('app.is_responsible_procedure') }}">
                                             <option value="">&nbsp;</option>
@@ -256,8 +701,9 @@
                                             @endforeach
                                         </select>
                                     </th>
-                                    <th></th>
                                     @endif
+                                    <th></th>
+                                    @if ($is_visible_minority)
                                     <th>
                                         <select class="form-select" id="minority" name="minority" aria-label="{{ __('app.minority') }}">
                                             <option value="">&nbsp;</option>
@@ -266,6 +712,8 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
+                                    @if ($is_visible_job_status)
                                     <th>
                                         <select class="form-select" id="job_status" name="job_status" aria-label="{{ __('app.job_status') }}">
                                             <option value="">&nbsp;</option>
@@ -274,6 +722,8 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
+                                    @if ($is_visible_status)
                                     <th>
                                         <select class="form-select" id="status" name="status" aria-label="{{ __('app.status') }}">
                                             <option value="">&nbsp;</option>
@@ -282,6 +732,7 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
                                     <th>
                                         <input type="text" class="form-control daterange" id="date_last_login" name="date_last_login" />
                                     </th>
@@ -370,18 +821,35 @@
                                     <td class="sticky-search-button"><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->uid }}</a></td>
                                     <td class="sticky-search-button">{{ $user->fname }}</td>
                                     <td class="sticky-search-button">{{ $user->lname }}</td>
+                                    @if ($is_visible_username)
                                     <td><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->username }}</a></td>
+                                    @endif
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    @if ($is_visible_dateofbirth)
                                     <td>{{ $user->dateofbirth }}</td>
+                                    @endif
+                                    @if ($is_visible_place_of_birth_id)
                                     <td>{{ optional($user->place_of_birth)->name }}</td>
                                     @endif
+                                    @endif
+                                    @if ($is_visible_person_id)
                                     <td>{{ $user->person_id }}</td>
+                                    @endif
+                                    @if ($is_visible_role)
                                     <td>{{ __('users.'.optional(optional($user->role_user)->role)->name )}}</td>
+                                    @endif
+                                    @if ($is_visible_work_id)
                                     <td>{{ optional($user->work)->name }}</td>
+                                    @endif
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    @if ($is_visible_email)
                                     <td>{{ $user->email }}</td>
+                                    @endif
+                                    @if ($is_visible_email2)
                                     <td>{{ $user->email2 }}</td>
                                     @endif
+                                    @endif
+                                    @if ($is_visible_lang)
                                     <td>
                                         @foreach ($langs as $ln)
                                         @if ($ln->code == $user->lang || $ln->id == $user->lang)
@@ -389,26 +857,44 @@
                                         @endif
                                         @endforeach
                                     </td>
+                                    @endif
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
+                                    @if ($is_visible_sex)
                                     <td>{{ $sexes[$user->sex] ?? '' }}</td>
                                     @endif
-                                    <td>{{ $user->datestart }}</td>
-                                    <td>{{ $user->datestop }}</td>
-                                    <td>{{ optional(($user->department))->name }}</td>
-                                    <td>{{ optional(($user->subdepartment))->name }}</td>
-                                    <td>{{ optional(($user->location))->name }}</td>
-                                    <td>{{ optional(($user->employee_category))->name }}</td>
-                                    <td>{{ optional(($user->employer))->name }}</td>
-                                    <td>{{ optional(($user->team))->name }}</td>
-                                    @if(Auth::user()->role_user->role_id == 2)
-                                    <td>{{ optional(($user->section))->name }}</td>
-                                    <td>{{ optional(($user->subjob))->name }}</td>
-                                    @else
-                                    <td><span class="badge {{ $user->is_lockout_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_lockout_resp == 1 ? __('app.Yes') : __('app.No') }}</span></td>
-                                    <td><span class="badge {{ $user->is_procedure_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_procedure_resp == 1 ? __('app.Yes') : __('app.No') }}</span></td>
-                                    <td><span class="badge {{ $user->is_adminreq == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_adminreq == 1 ? __('app.Yes') : __('app.No') }}</span></td>
                                     @endif
-                                    <td><span class="badge {{ $user->minority == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->minority == 1 ? __('app.Yes') : __('app.No') }}</span></td>
+                                    @if ($is_visible_datestart)
+                                    <td>{{ $user->datestart }}</td>
+                                    @endif
+                                    @if ($is_visible_datestart)
+                                    <td>{{ $user->datestop }}</td>
+                                    @endif
+                                    @if ($is_visible_department_id)
+                                    <td>{{ optional(($user->department))->name }}</td>
+                                    @endif
+                                    @if ($is_visible_subdepartment_id)
+                                    <td>{{ optional(($user->subdepartment))->name }}</td>
+                                    @endif
+                                    @if ($is_visible_location_id)
+                                    <td>{{ optional(($user->location))->name }}</td>
+                                    @endif
+                                    @if ($is_visible_employe_category_id)
+                                    <td>{{ optional(($user->employee_category))->name }}</td>
+                                    @endif 
+                                    @if ($is_visible_employer_id)
+                                    <td>{{ optional(($user->employer))->name }}</td>
+                                    @endif
+                                    @if ($is_visible_is_lockout_resp)
+                                    <td class="text-center"><span class="badge {{ $user->is_lockout_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_lockout_resp == 1 ? __('app.Yes') : __('app.No') }}</span></td>
+                                    @endif
+                                    @if ($is_visible_is_procedure_resp)
+                                    <td class="text-center"><span class="badge {{ $user->is_procedure_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_procedure_resp == 1 ? __('app.Yes') : __('app.No') }}</span></td>
+                                    @endif
+                                    <td class="text-center"><span class="badge {{ $user->is_adminreq == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_adminreq == 1 ? __('app.Yes') : __('app.No') }}</span></td>
+                                    @if ($is_visible_minority)
+                                    <td class="text-center"><span class="badge {{ $user->minority == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->minority == 1 ? __('app.Yes') : __('app.No') }}</span></td>
+                                    @endif
+                                    @if ($is_visible_job_status)
                                     <td>
                                         @foreach ($job_status as $job_st)
                                         @if ($job_st->id == $user->job_status)
@@ -416,8 +902,11 @@
                                         @endif
                                         @endforeach
                                     </td>
+                                    @endif
+                                    @if ($is_visible_status)
                                     {{-- <td><span class="badge {{ in_array($user->status, [1,2,3]) ? 'bg-success' : ($user->status == -10 ? 'bg-danger' : 'bg-warning') }}">{{ in_array($user->status, [1,2,3]) ? __('app.Active') : ($user->status == -10 ? __('app.Blocked') : __('app.Inactive')) }}</span></td> --}}
-                                    <td><span class="badge {{ in_array($user->status, [1,2,3]) ? 'bg-success' : 'bg-danger' }}">{{ in_array($user->status, [1, 3]) ? __('app.Yes') : __('app.No') }}</span></td>
+                                    <td class="text-center"><span class="badge {{ in_array($user->status, [1,2,3]) ? 'bg-success' : 'bg-danger' }}">{{ in_array($user->status, [1, 3]) ? __('app.Yes') : __('app.No') }}</span></td>
+                                    @endif
                                     <td>{{ $user->last_login_at }}</td>
                                 </tr>
                                 @endforeach
@@ -425,6 +914,14 @@
                         </table>
                     </div>
                 </form>
+                <div class="scrool-btn">
+                    <button class="btn btn-info scrool-btn-left" type="button" onclick="document.getElementById('table-users').scrollLeft -= 100;">
+                        <i class="ti ti-arrow-big-left-line fs-6"></i>
+                    </button>
+                    <button class="btn btn-info scrool-btn-right" type="button" onclick="document.getElementById('table-users').scrollLeft += 100;">
+                        <i class="ti ti-arrow-big-right-line fs-6"></i>
+                    </button>
+                </div>
             </div>
         </div>
     </section>

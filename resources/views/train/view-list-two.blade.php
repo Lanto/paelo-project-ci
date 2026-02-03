@@ -43,13 +43,20 @@
                 <td>{{ $track_record->last_stop_date }}</td>
                 <td class="text-center">
                     {{-- @if (!$is_completed) --}}
-                    <a href="{{ route('track-record.read', [$locale, $track_record->id]) }}">
+                    <a href="{{ route('track-record.read', [$locale, $track_record->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                         <i class="ti ti-player-play fs-6 text-primary"></i>
                     </a>
                     {{-- @endif --}}
                 </td>
             </tr>
             @endforeach
+            @if (!count($user_training->track_records))
+            <tr>
+                <td colspan="6">
+                    {{ __('app.no_results_found') }}
+                </td>
+            </tr>
+            @endif
         </tbody>
     </table>
 </div>

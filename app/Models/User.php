@@ -19,11 +19,11 @@ use Endroid\QrCode\Logo\Logo;
 use Endroid\QrCode\RoundBlockSizeMode;
 use Endroid\QrCode\Writer\PngWriter;
 use Endroid\QrCode\Writer\ValidationException;
-
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable;
+    use HasApiTokens, HasFactory, Notifiable;
 
     const NOTIFICATION_TYPE = [
         self::FRIENDLY_REMINDER_NOTIFICATION,
@@ -155,6 +155,21 @@ class User extends Authenticatable
         'stripe_session_id',
         'stripe_session_users'
     ];
+
+    // Allow storing Microsoft SSO fields
+    protected $fillable_additions = [
+        'microsoft_id',
+        'microsoft_token',
+        'microsoft_refresh_token',
+        'microsoft_token_expires_at',
+    ];
+
+    // Merge additions into existing fillable (keeps original ordering)
+    public function __construct(array $attributes = [])
+    {
+        $this->fillable = array_merge($this->fillable, $this->fillable_additions);
+        parent::__construct($attributes);
+    }
 
     /**
      * 
@@ -748,11 +763,32 @@ class User extends Authenticatable
     {
         return trim($this->fname . ' ' . $this->lname);
     }
+
+    /**
+     * getLangCodeAttribute
+     */
     public function getLangCodeAttribute()
-{
-    if (is_numeric($this->lang)) {
-        return \App\Models\Langs::where('id', $this->lang)->value('code') ?? 'fr';
+    {
+        if (is_numeric($this->lang)) {
+            return \App\Models\Langs::where('id', $this->lang)->value('code') ?? 'fr';
+        }
+        return \App\Models\Langs::where('code', $this->lang)->value('code') ?? 'fr';
     }
-    return \App\Models\Langs::where('code', $this->lang)->value('code') ?? 'fr';
-}
+
+    /**
+     * getFullNamesAttribute
+     */
+    public function getFullNamesAttribute()
+    {
+        $names = $this->fname;
+
+        if ($names && $this->lname) $names .= ', ' . $this->lname;
+        else if ($this->lname) $names .= $this->lname;
+
+        if ($this->uid) $names .= ' [' . $this->uid . ']';
+        
+        if ($this->nas) $names .= ' - ' . $this->nas;
+
+        return trim($names);
+    }
 }

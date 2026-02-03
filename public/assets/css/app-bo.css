@@ -17,10 +17,16 @@ td.table-actions {
     left: 0;
     right: 0;
     z-index: 8; /* Assurez-vous qu'il reste au-dessus des autres éléments */
-    /*background-color: #fff; /* Arrière-plan blanc pour s'assurer qu'il est visible */
+    background-color: #fff; /* Arrière-plan blanc pour s'assurer qu'il est visible */
     padding: 5px; /* Ajouter du padding pour l'espacement */
     /*border: 0px solid #eee;*/ /* Ajouter une bordure pour le style */
 }
+
+
+[data-bs-theme="dark"] .sticky-search-button {
+    background-color: #1f2937;
+  }
+  
 
 .btn-xs {
     padding: 1px 5px;
@@ -55,4 +61,23 @@ input[type='button']:disabled, input[type='submit']:disabled, button:disabled {
 
 select:invalid + .select2-container .select2-selection {
     border: 1px solid red;
+}
+
+.text-blink-1s {
+      animation: blink 1s step-start infinite;
+}
+.text-blink-2s {
+      animation: blink 2s step-start infinite;
+}
+.text-blink-3s {
+      animation: blink 3s step-start infinite;
+}
+.text-blink-4s {
+      animation: blink 4s step-start infinite;
+}
+.text-blink-5s {
+      animation: blink 5s step-start infinite;
+}
+@keyframes blink {
+  50% { opacity: 0.4; }
 }

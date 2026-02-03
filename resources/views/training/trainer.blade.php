@@ -47,10 +47,10 @@
                                 <td>{{ $trainer->fname }}</td>
                                 <td>{{ $trainer->training_institution }}</td>
                                 <td class="table-actions">
-                                    <a href="#" class="text-primary edit form-edit-edit" data-id="{{ $trainer->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit">
+                                    <a href="#" class="text-primary edit form-edit-edit" data-id="{{ $trainer->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                         <i class="ti ti-edit fs-5"></i>
                                     </a>
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                         <i class="ti ti-trash fs-5"></i>
                                     </a>
                                 </td>
@@ -113,7 +113,7 @@
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
                                 <input type="text" class="form-control" id="training_institution" name="training_institution" value="" placeholder="{{ __('app.training_institution') }}" />
-                                <label for="training_institution">{{ __('app.training_institution') }}</label>
+                                <label for="training_institution">{{ __('app.training_institution') }}*</label>
                             </div>
                         </div>
                     </div>
@@ -140,18 +140,54 @@
         $("#user_ids").select2({
             dropdownParent: $('#modal-dialog-edit .modal-content')
         });
+
+        // 🔹 Fonction : gérer les champs obligatoires selon la sélection
+        function updateRequiredFields() {
+            const hasSelection = $("#user_ids").val() && $("#user_ids").val().length > 0;
+            const $fname = $("#fname");
+            const $lname = $("#lname");
+            const $institution = $("#training_institution");
+
+            // training_institution est TOUJOURS obligatoire
+            $institution.prop('required', true);
+
+            if (hasSelection) {
+                // Mode interne → fname/lname NON requis
+                $fname.prop('required', false);
+                $lname.prop('required', false);
+            } else {
+                // Mode externe → fname/lname OBLIGATOIRES
+                $fname.prop('required', true);
+                $lname.prop('required', true);
+            }
+        }
+
+        // Appliquer au chargement initial
+        updateRequiredFields();
+
+        // Écouter les changements (y compris via Select2)
+        $("#user_ids").on('change select2:select select2:unselect', updateRequiredFields);
+
+        // Bouton "Créer nouveau"
         $("a#create-new-edit").click(function() {
             $("#modal-dialog-edit-form #modal-dialog-edit-label").html("{{ __('message.create_trainers') }}");
             $("#modal-dialog-edit-form div.internal-edit").show();
+            // Après affichage, réévaluer l'état (au cas où)
+            setTimeout(updateRequiredFields, 0);
         });
 
+        // Bouton "Modifier"
         $("a.form-edit-edit").click(function() {
             $("#modal-dialog-edit-form div.internal-edit").hide();
             $("#modal-dialog-edit-form #modal-dialog-edit-label").html("{{ __('message.update_trainer') }}");
+            
+            // Réinitialiser les champs
             $("#modal-dialog-edit-form #id").val("");
             $("#modal-dialog-edit-form #fname").val("");
             $("#modal-dialog-edit-form #lname").val("");
             $("#modal-dialog-edit-form #training_institution").val("");
+            $("#user_ids").val(null).trigger('change'); // Réinitialise Select2
+
             var id = $(this).data("id");
             $.ajax({
                 url: '{{ route("trainer.get", [$locale]) }}',
@@ -167,7 +203,11 @@
                         $("#modal-dialog-edit-form #fname").val(trainer.fname);
                         $("#modal-dialog-edit-form #lname").val(trainer.lname);
                         $("#modal-dialog-edit-form #training_institution").val(trainer.training_institution);
+                        // Si jamais l'édition concerne un user interne, tu devrais aussi gérer user_ids ici,
+                        // mais ce n'est pas dans ton code actuel → on laisse tel quel.
                     }
+                    // Mettre à jour l'état requis après chargement
+                    setTimeout(updateRequiredFields, 0);
                 }
             });
         });

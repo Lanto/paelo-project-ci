@@ -92,6 +92,15 @@ class ActivityPresentielController extends Controller
             );
             $data = $this->get_not_null($data);
             $activity_presentiel->update($data);
+
+            foreach ($activity_presentiel->activities as $activity)
+            {
+                $activity->status = 'Completed';
+                $activity->completed = 1;
+                $activity->save();
+                
+                AssignedTrainingController::complete($activity->assigned_training_id);
+            }
         }
         else
         {
@@ -115,8 +124,9 @@ class ActivityPresentielController extends Controller
             foreach ($activity_presentiel->activities as $activity)
             {
                 $assigned_training = $activity->assigned_training;
+                
                 UserTrainingController::destroy_related($assigned_training->user_training, $assigned_training);
-                // $assigned_training->delete();
+                
                 $activity->delete();
             }
             $activity_presentiel->delete();

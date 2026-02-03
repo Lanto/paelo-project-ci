@@ -1174,7 +1174,7 @@
                 if (modal) {
                     modal.hide();
                 }
-                
+
                 // Mettre à jour l'état de la case à cocher après changement de statut
                 updateCompletionCheckboxState();
             } else {
@@ -1250,7 +1250,7 @@
                 // Remplir les dropdowns d'utilisateurs D'ABORD
                 const responsibleSelect = document.getElementById('responsible_id');
                 const resolvedBySelect = document.getElementById('resolved_by_id');
-                
+
                 // Vider les options existantes (sauf la première)
                 while (responsibleSelect.options.length > 1) {
                     responsibleSelect.remove(1);
@@ -1356,7 +1356,7 @@
         setTimeout(function() {
             updateCompletionCheckboxState();
         }, 100);
-        
+
         const nonConformImageOption = document.querySelectorAll('input[name="non_conform_image_option"]');
         const nonConformImageUpload = document.getElementById('non_conform_image_upload');
         
@@ -1595,7 +1595,7 @@
                 }
             }
         }
-        
+
         // Mettre à jour l'état de la case à cocher après changement de statut
         updateCompletionCheckboxState();
     }
@@ -1603,14 +1603,14 @@
     // Fonction pour vérifier si tous les détails sont conformes
     function checkAllDetailsConform() {
         const allDetailRows = document.querySelectorAll('tr[data-detail-id]');
-        
+
         // S'il n'y a aucun détail, retourner false (on ne peut pas compléter sans détails)
         if (allDetailRows.length === 0) {
             return false;
         }
-        
+
         let allConform = true;
-        
+
         for (const row of allDetailRows) {
             const statusButton = row.querySelector('.status-toggle-btn');
             if (!statusButton) {
@@ -1618,18 +1618,18 @@
                 allConform = false;
                 break;
             }
-            
+
             // Vérifier si le bouton a la classe "conform" (et pas "non-conform")
             const hasConformClass = statusButton.classList.contains('conform');
             const hasNonConformClass = statusButton.classList.contains('non-conform');
-            
+
             // Si le bouton n'a pas la classe "conform" OU a la classe "non-conform", c'est non conforme
             if (!hasConformClass || hasNonConformClass) {
                 allConform = false;
                 break;
             }
         }
-        
+
         return allConform;
     }
 
@@ -1640,10 +1640,10 @@
             console.log('Checkbox non trouvée');
             return;
         }
-        
+
         const allConform = checkAllDetailsConform();
         console.log('updateCompletionCheckboxState - allConform:', allConform);
-        
+
         if (allConform) {
             checkbox.disabled = false;
             checkbox.style.opacity = '1';
@@ -1671,7 +1671,7 @@
             checkbox.checked = false;
             return;
         }
-        
+
         const completed = checkbox.checked;
         const inspectionId = {{ $inspection->id }};
         const locale = '{{ $locale }}';

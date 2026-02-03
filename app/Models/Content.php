@@ -35,8 +35,6 @@ class Content extends Model
         'mime_type',
         'qr_code_path',
         'qr_code_url',
-        'background_image_path',
-        'access_token',
         'company_id',
         'created_by',
         'updated_by',
@@ -268,6 +266,7 @@ class Content extends Model
     }
 
     /**
+
      * Generate a secure access token for the content
      */
     public function generateAccessToken(): string
@@ -310,9 +309,6 @@ class Content extends Model
      */
     public function saveQrCodeToFile($locale = 'fr'): string
     {
-        // Générer un token d'accès si nécessaire
-        $this->getAccessToken();
-        
         $qrCodeResult = $this->generateQrCode($locale);
         
         // Créer le nom du fichier QR code

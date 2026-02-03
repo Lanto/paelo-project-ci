@@ -1,12 +1,12 @@
 @extends('emails.base')
 
+@section('header-title')
+    Réinitialisation du mot de passe / Password Reset
+@endsection
+
 @section('content')
 {{-- Version française --}}
 <div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
-    <div class="header">
-        <h1>Réinitialisation du mot de passe / Password Reset</h1>
-    </div>
-
     <h2 style="color: #333; font-size: 20px; margin-bottom: 25px;">Bonjour <span style="color: #1976d2;">{{ $user->fname }}</span>,</h2>
 
     <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">Bienvenue dans votre application Paelo.</p>
@@ -73,12 +73,5 @@
     </div>
 
     <p style="font-size: 16px; line-height: 1.6; margin-bottom: 20px;">Thank you and good luck.</p>
-</div>
-
-<div class="footer" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; color: #666;">
-    <p style="margin: 0;">© {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
-    <p style="margin: 10px 0 0 0; font-size: 12px;">
-        <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666; text-decoration: underline;">Cliquez ici pour vous désabonner</a>
-    </p>
 </div>
 @endsection

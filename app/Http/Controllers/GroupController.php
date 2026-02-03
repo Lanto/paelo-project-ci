@@ -17,17 +17,33 @@ class GroupController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
+        // On récupère le texte recherché
+        $search = $request->input('search');
+
+        // Récupérer les groupes de la société de l'utilisateur connecté
         $groups = Groups::with(['company', 'users'])
             ->where('company_id', Auth::user()->company_id)
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhere('description', 'like', "%{$search}%")
+                        ->orWhereHas('users', function ($userQuery) use ($search) {
+                            $userQuery->where('fname', 'like', "%{$search}%")
+                                ->orWhere('lname', 'like', "%{$search}%");
+                        });
+                });
+            })
             ->latest()
             ->paginate(10);
 
-        
+        // Pour garder la recherche dans la pagination
+        $groups->appends(['search' => $search]);
 
         return view('groups.index', compact('groups'));
     }
+
 
     /**
      * Affiche le formulaire de création d'un groupe.
@@ -97,7 +113,7 @@ class GroupController extends Controller
     {
         $companies = Company::all();
         $group = Groups::find($id);
-        
+
         $group->users = UserGroup::where('group_id', $id)
             ->leftJoin('users', 'user_groups.user_id', '=', 'users.id')
             ->get();
@@ -107,23 +123,23 @@ class GroupController extends Controller
         $subdepartment_id = request('subdepartment');
         $location_id = request('location');
         $search = request('search');
-        
+
         // Charger les départements, sous-départements et locations
         $departments = \App\Models\Department::where('company_id', Auth::user()->company_id)
             ->orWhereNull('company_id')
             ->get();
-            
+
         $subdepartments = \App\Models\Subdepartment::where('company_id', Auth::user()->company_id)
             ->orWhereNull('company_id')
             ->get();
-            
+
         $locations = \App\Models\Location::where('company_id', Auth::user()->company_id)
             ->orWhereNull('company_id')
             ->get();
-            
+
         // Build query for available users with filters
         $availableUsersQuery = \App\Models\User::where('company_id', Auth::user()->company_id)
-            ->whereIn('status', [1,3])
+            ->whereIn('status', [1, 3, -10])->where('is_deleted', 0)
             ->whereNotIn('id', $group->users->pluck('id'));
 
         // Apply filters
@@ -137,7 +153,7 @@ class GroupController extends Controller
             $availableUsersQuery->where('location_id', $location_id);
         }
         if ($search) {
-            $availableUsersQuery->where(function($query) use ($search) {
+            $availableUsersQuery->where(function ($query) use ($search) {
                 $query->where('lname', 'like', "%{$search}%")
                     ->orWhere('fname', 'like', "%{$search}%")
                     ->orWhere('id', 'like', "%{$search}%");
@@ -145,7 +161,7 @@ class GroupController extends Controller
         }
 
         $availableUsers = $availableUsersQuery->get();
-            
+
         return view('groups.edit', compact('group', 'companies', 'departments', 'subdepartments', 'locations', 'availableUsers'));
     }
 
@@ -223,10 +239,10 @@ class GroupController extends Controller
                 ->with('success', __('groups.delete_success'));
         } catch (\Exception $e) {
             DB::rollBack();
-            
+
             return redirect()
                 ->back()
                 ->with('error', $e->getMessage() ?: __('groups.delete_error'));
         }
     }
-} 
+}

@@ -56,13 +56,13 @@
                                 <td>{{ App\Helper\Times::sec_to_time_full($activity->duration) }}</td>
                                 <td>{{ $activity->notes }}</td>
                                 <td class="table-actions">
-                                    <a href="{{ route('activity.complete', [$locale, $activity->id]) }}" class="text-primary check">
+                                    <a href="{{ route('activity.complete', [$locale, $activity->id]) }}" class="text-primary check" data-bs-toggle-tooltip="{{ __('title.complete') }}">
                                         <i class="ti ti-check fs-5 text-success"></i>
                                     </a>
-                                    <a href="#" class="text-primary activity-edit" data-id="{{ $activity->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-activity-edit">
+                                    <a href="#" class="text-primary activity-edit" data-id="{{ $activity->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-activity-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                         <i class="ti ti-edit fs-5"></i>
                                     </a>
-                                    <a href="javascript:void(0)" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                    <a href="javascript:void(0)" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                         <i class="ti ti-trash fs-5 text-danger"></i>
                                     </a>
                                 </td>

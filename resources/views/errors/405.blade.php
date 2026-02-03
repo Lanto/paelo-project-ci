@@ -113,7 +113,7 @@
         <p class="error-message" id="typewriter">Méthode non autorisée</p>
         <p class="error-subtext">La méthode HTTP utilisée n’est pas supportée pour cette ressource. Veuillez vérifier votre requête.</p>
 
-        <a href="{{ url('/') }}" class="btn btn-light btn-lg btn-home">
+        <a href="{{ route('admin.dashboard', [$locale]) }}" class="btn btn-light btn-lg btn-home">
             ← Retourner à l’accueil
         </a>
     </div>

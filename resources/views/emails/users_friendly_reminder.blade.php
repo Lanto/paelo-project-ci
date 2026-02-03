@@ -1,10 +1,21 @@
 @extends('emails.base')
 
+@section('header-title')
+    Rappel d'accès à l'application / App Access Reminder
+@endsection
+
 @section('content')
-<div class="header">
-    <h1>{{__("mail_training.rappel_acces_application_title", [], 'fr')}}</h1>
-    <h1>{{__("mail_training.rappel_acces_application_title", [], 'en')}}</h1>
-</div>
+@php
+    // URLs par défaut
+    $loginUrlFr = url('/fr/login');
+    $loginUrlEn = url('/en/login');
+
+    // Si company_id = 66 ou 69 → ajouter le login_code personnalisé
+    if (isset($user->company_id) && in_array((string) $user->company_id, ['66', '69'])) {
+        $loginUrlFr = url('/fr/login?login_code=NEM2505bc');
+        $loginUrlEn = url('/en/login?login_code=NEM2505bc');
+    }
+@endphp
 
 <div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     {{-- Salutation personnalisée --}}
@@ -26,7 +37,7 @@
 
         {{-- Bouton login --}}
         <div style="text-align: center; margin: 25px 0;">
-            <a href="{{ url('/fr/login') }}" style="background-color: #1976d2; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">{{__("mail_training.login", [], 'fr')}}</a>
+            <a href="{{ $loginUrlFr }}" style="background-color: #1976d2; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">{{__("mail_training.login", [], 'fr')}}</a>
         </div>
     </div>
 
@@ -67,7 +78,7 @@
 
         {{-- Bouton login --}}
         <div style="text-align: center; margin: 25px 0;">
-            <a href="{{ url('/en/login') }}" style="background-color: #1976d2; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">{{__("mail_training.login", [], 'en')}}</a>
+            <a href="{{ $loginUrlEn }}" style="background-color: #1976d2; color: white; padding: 12px 30px; text-decoration: none; border-radius: 5px; font-weight: bold; display: inline-block;">{{__("mail_training.login", [], 'en')}}</a>
         </div>
     </div>
 
@@ -88,10 +99,4 @@
     </div>    
 </div>
 
-<div class="footer" style="margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; text-align: center; color: #666;">
-    <p style="margin: 0;">© {{ date('Y') }} {{ config('app.name') }}. {{__("mail_training.tous_droits_reserves")}}</p>
-    <p style="margin: 10px 0 0 0; font-size: 12px;">
-        <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666; text-decoration: underline;">{{__("other.cliquer_ici_pour_vous_desabonner")}}</a>
-    </p>
-</div>
 @endsection

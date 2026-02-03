@@ -140,7 +140,7 @@ class VideoLibraryController extends Controller
             'work_id' => 'nullable|integer',
             'date_creation' => 'nullable|date',
             'image' => 'nullable|image|max:20480',
-            'video' => 'nullable|mimes:mp4,mov,ogg,qt|max:50000',
+            'video' => 'nullable|mimes:mp4,mov,ogg,qt|max:500000',
             'url' => 'nullable|string|max:512',
             'display_order' => 'required|integer',
         ]);

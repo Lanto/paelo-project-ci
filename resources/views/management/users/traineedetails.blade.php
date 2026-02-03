@@ -497,7 +497,7 @@
                                                     <td>{{ $group->training_group->description }}</td>
                                                     <td>{{ $group->category->cat_name }}</td>
                                                     <td>{{ $group->training->name }}</td>
-                                                    <td>{{ $group->platform->name }}</td>
+                                                    <td>{{ $group->platform->type }}</td>
                                                     <td>{{ __($status) }}</td>
                                                     <td>
                                                         <label for="progress-{{ $group->id }}">{{ $progress }}%</label><br>
@@ -517,62 +517,85 @@
 
                         <!-- Job Itinerary Tab -->
                         <div class="tab-pane fade" id="job-itinerary" role="tabpanel">
-                            @if(isset($job_itineraries))
-                                <div class="table-responsive">
-                                    <table class="table table-bordered">
-                                        <thead>
-                                            <tr>
-                                                <th>{{ __('app.group') }}</th>
-                                                <th>{{ __('app.description') }}</th>
-                                                <th>{{ __('app.category') }}</th>
-                                                <th>{{ __('users.training_name') }}</th>
-                                                <th>{{ __('app.platform') }}</th>
-                                                <th>{{ __('app.status') }}</th>
-                                                <th>{{ __('app.progress') }}</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach($job_itineraries as $itinerary)
-                                                @php
-                                                    $progress = 0;
-                                                    if($itinerary->platform->id == 1) {
-                                                        // Calculate progress for platform type 1 using Trackrecord percentage
-                                                        $progress = intval(100 * UserTraining::percentageTasksCheckedBy($itinerary->id, 'trainee')) > 0 
-                                                            ? intval(100 * UserTraining::percentageTasksCheckedBy($itinerary->id, 'trainee')) 
-                                                            : 0;
-                                                    } else {
-                                                        // Calculate progress for other platforms using activities
-                                                        $totalActivities = $itinerary->activities->count();
-                                                        $completedActivities = $itinerary->activities->where('status', 'Completed')->count();
-                                                        $progress = $totalActivities > 0 ? intval((100 * $completedActivities) / $totalActivities) : 0;
-                                                    }
-                                                    
-                                                    $status = $progress > 0 ? $itinerary->status : 'Not started yet';
-                                                    $bgColor = $status === 'Completed' ? 'rgb(66, 245, 102)' : 
-                                                             (($status === 'In Progress' && $progress > 0) ? 'rgb(230, 245, 66)' : 'rgb(245, 87, 66)');
-                                                @endphp
-                                                <tr style="background-color: {{ $bgColor }}">
-                                                    <td>{{ $itinerary->job_training_group->name }}</td>
-                                                    <td>{{ $itinerary->job_training_group->description }}</td>
-                                                    <td>{{ $itinerary->category->cat_name }}</td>
-                                                    <td>{{ $itinerary->training->name }}</td>
-                                                    <td>{{ $itinerary->platform->name }}</td>
-                                                    <td>{{ __($status) }}</td>
-                                                    <td>
-                                                        <label for="progress-{{ $itinerary->id }}">{{ $progress }}%</label><br>
-                                                        <progress id="progress-{{ $itinerary->id }}" value="{{ $progress }}" max="100">{{ $progress }}</progress>
-                                                    </td>
-                                                </tr>
+                            <div class="{{ $setting->table_div_class }}" id="table-wrapper" style="overflow: auto;">
+                                <table class="table mb-0 display text-nowrap table-bordered table-wrapper">
+                                    <thead class="{{ $setting->table_thead_class }}">
+                                        <tr>
+                                            @php $i = 0; @endphp
+                                            @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
+                                            @php $job_training_group_name = $job_training_group_data['name']; $job_training_group_vals = $job_training_group_data['vals']; $j = count($job_training_group_vals); @endphp
+                                                @foreach ($job_training_group_vals as $type_id => $categories)
+                                                    @php $category_name = $categories['name']; $category_vals = $categories['vals']; $j++; @endphp
+                                                @endforeach
+                                                <td colspan="{{ $j }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}">
+                                                    {{ $job_training_group_name }}
+                                                </td>
+                                            @php $i++; @endphp
                                             @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
-                            @else
-                                <div class="alert alert-info">
-                                    {{ __('No job itineraries available') }}
-                                </div>
-                            @endif
-                        </div>
+                                        </tr>
+                                        <tr>
+                                            @php $i = 0; @endphp
+                                            @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
+                                                @php $job_training_group_vals = $job_training_group_data['vals'] ?? []; @endphp
+                                                @foreach ($job_training_group_vals as $type_id => $categories)
+                                                    @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
+                                                    <td colspan="{{ count($category_vals) }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}">
+                                                        {{ $category_name }}
+                                                    </td>
+                                                    @php $i++; @endphp
+                                                @endforeach
+                                            @endforeach
+                                        </tr>
+                                        <tr class="table-info">
+                                            @php $i = 0; @endphp
+                                            @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
+                                                @php $job_training_group_vals = $job_training_group_data['vals'] ?? []; @endphp
+                                                @foreach ($job_training_group_vals as $type_id => $categories)
+                                                    @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
+                                                    @foreach ($category_vals as $training)
+                                                        <td class="text-center {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
+                                                            {{ $training->name }}
+                                                        </td>
+                                                        @php $i++; @endphp
+                                                    @endforeach
+                                                @endforeach
+                                            @endforeach
+                                        </tr>
+                                    </thead>
+                                    <tbody class="{{ $setting->table_tbody_class }}">
+                                        @foreach ($result_users as $user_id => $line_user)
+                                        <tr>
+                                            @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
+                                                @php $i = 0; @endphp
+                                                @php $job_training_group_vals = $job_training_group_data['vals'] ?? []; @endphp
+                                                @foreach ($job_training_group_vals as $type_id => $categories)
+                                                    @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
+                                                    @foreach ($category_vals as $training_id => $training)
+                                                        @php $state = $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] ?? false; @endphp
+                                                        @if ($state)
+                                                        <td class="text-center {{ $state['color'] }}" 
+                                                            data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}">
+                                                            {{ $state['value'] }}%
+                                                        </td>
+                                                        @else
+                                                        <td class="text-center bg-light"></td>
+                                                        @endif
+                                                    @endforeach
+                                                    @php $i++; @endphp
+                                                @endforeach
+                                            @endforeach
+                                        </tr>
+                                        @endforeach
+                                        @if (!count($result_users))
+                                        <tr>
+                                            <td colspan="3">
+                                                {{ __('app.no_results_found') }}
+                                            </td>
+                                        </tr>
+                                        @endif
+                                    </tbody>
+                                </table>
+                            </div>
                         </div>
 
                         <!-- Competency Cards Tab -->
@@ -608,7 +631,7 @@
                                                         <td>{{$location->validity }}</td>
                                                         <td>
                                                             <div class="btn-location" role="group" aria-label="Service Actions">
-                                                                <a href="#" class="btn icon btn-primary" title="View" data-bs-toggle="modal" data-bs-target="#view-location-modal-{{ $location->id }}">
+                                                                <a href="#" class="btn icon btn-primary" data-bs-toggle-tooltip="{{ __('title.view') }}" data-bs-toggle="modal" data-bs-target="#view-location-modal-{{ $location->id }}">
                                                                     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                                                         <path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/>
                                                                     </svg>

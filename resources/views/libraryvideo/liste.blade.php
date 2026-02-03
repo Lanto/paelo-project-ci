@@ -1,6 +1,6 @@
 @extends('layouts.app-bo')
 
-@section('title', __('other.dashboard'))
+@section('title', __('menus.video_library'))
 
 @section('content')
 <div class="main-content container-fluid">
@@ -15,7 +15,7 @@
     <section class="section">
         <div class="card">
             <div class="card-header">
-                <a class="btn btn-outline-success" href="{{ route('training-library_video.create', [$locale, $category->id])  }}">{{ __('users.addvideo') }}</a>
+                <a class="btn btn-outline-success" href="{{ route('training-library_video.create', [$locale, $category->id])  }}">{{ __('users.add_video') }}</a>
                 <a href="{{ route('training-library_video.index', [$locale, $category->id]) }}" class="btn btn-secondary">{{ __("users.back") }}</a>
             </div>
 
@@ -28,7 +28,7 @@
                             <th>{{ __('menus.name_video') }}</th>
                             <th>{{ __('menus.departments') }}</th>
                             <th>{{ __('menus.jobs') }}</th>
-                            <th>{{ __('users.Date_of_issue') }}</th>
+                            <th>{{ __('users.date_of_issue') }}</th>
                             <th>{{ __('other.file') }}</th>
                             <th>{{ __('other.image') }}</th>
                         </tr>
@@ -59,7 +59,7 @@
                                     <form action="{{ route('training-library_video.destroy', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="POST" style="display: inline;">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn icon btn-danger" title="Delete" onclick="return confirm('{{ __('message.confirmation_remove') }}');">
+                                        <button type="submit" class="btn icon btn-danger" data-bs-toggle-tooltip="{{ __('title.delete') }}" onclick="return confirm('{{ __('message.confirmation_remove') }}');">
                                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                                 <path d="M19 5h-4.2l-.8-1H9.97l-.8 1H5v2h14V5zm-3 12H8l-.6-7.6h10.3L16 17zm-2.25-8.75c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm-3.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm6.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25z" />
                                             </svg>
@@ -113,7 +113,7 @@
                         <!-- Colonne gauche -->
                         <div class="col-md-6">
                             <div class="form-group mb-3">
-                                <label for="name-{{ $location->id }}">{{ __("users.videoname") }}</label>
+                                <label for="name-{{ $location->id }}">{{ __("users.video_name") }}</label>
                                 <input type="text" id="name-{{ $location->id }}" class="form-control" name="name" value="{{ old('name', $location->name) }}" maxlength="255" required>
                                 @error('name')
                                 <div class="text-danger">{{ $message }}</div>
@@ -178,7 +178,7 @@
                             </div>
 
                             <div class="form-group mb-3">
-                                <label for="date_creation-{{ $location->id }}">{{ __("users.Date_of_issue") }}</label>
+                                <label for="date_creation-{{ $location->id }}">{{ __("users.date_of_issue") }}</label>
                                 <input type="date" id="date_creation-{{ $location->id }}" class="form-control" name="date_creation" value="{{ old('date_creation', $location->date_creation) }}" required>
                                 @error('date_creation')
                                 <div class="text-danger">{{ $message }}</div>
@@ -186,7 +186,7 @@
                             </div>
 
                             <div class="form-group mb-3">
-                                <label for="display_order-{{ $location->id }}">{{ __("users.orderdisplay") }}</label>
+                                <label for="display_order-{{ $location->id }}">{{ __("users.order_display") }}</label>
                                 <input type="number" id="display_order-{{ $location->id }}" class="form-control" name="display_order" value="{{ old('display_order', $location->display_order) }}" required>
                                 @error('display_order')
                                 <div class="text-danger">{{ $message }}</div>

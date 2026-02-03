@@ -98,6 +98,7 @@
                 @include('layouts.footer')
             </div>
             @include('layouts.setting')
+            @include('layouts.guide')
         </div>
     </div>
 
@@ -233,6 +234,7 @@
     <script src="{{ url('assets/js/dashboards/dashboard3.js') }}"></script>
     <script src="{{ url('assets/js/dashboards/dashboard4.js') }}"></script>
     -->
+    @include('layouts.js')
     @yield('scripts')
     @stack('scripts')
 

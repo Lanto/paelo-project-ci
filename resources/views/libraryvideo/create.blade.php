@@ -5,7 +5,7 @@
 <div class="container my-4">
     <div class="card">
         <div class="card-header">
-            <h1 class="text-center">{{ __("users.addvideo") }}</h1>
+            <h1 class="text-center">{{ __("users.add_video") }}</h1>
         </div>
         <div class="card-body">
             <div class="library-video-create">
@@ -15,7 +15,7 @@
                         <!-- Première colonne -->
                         <div class="col-md-6">
                             <div class="form-group mb-3">
-                                <label for="name">{{ __("users.videoname") }}</label>
+                                <label for="name">{{ __("users.video_name") }}</label>
                                 <input type="text" id="name" class="form-control" name="name" maxlength="255" required>
                                 @error('name')
                                 <div class="text-danger">{{ $message }}</div>
@@ -68,7 +68,7 @@
                             </div>
 
                             <div class="form-group mb-3">
-                                <label for="date_creation">{{ __("users.Date_of_issue") }}</label>
+                                <label for="date_creation">{{ __("users.date_of_issue") }}</label>
                                 <input type="date" id="date_creation" class="form-control" name="date_creation">
                                 @error('date_creation')
                                 <div class="text-danger">{{ $message }}</div>
@@ -84,7 +84,7 @@
                             </div>
 
                             <div class="form-group mb-3">
-                                <label for="display_order">{{ __("users.orderdisplay") }}</label>
+                                <label for="display_order">{{ __("users.order_display") }}</label>
                                 <input type="number" name="display_order" class="form-control" value="{{ old('display_order', $nextOrder) }}" required>
 
                                 @error('display_order')
@@ -94,7 +94,7 @@
                         </div>
                     </div>
 
-                    <div class="alert alert-info">{{ __("users.url_video_and_uploid") }}</div>
+                    <div class="alert alert-info">{{ __("users.url_video_and_upload") }}</div>
 
                     <div class="form-group d-flex justify-content-between">
                         <button type="submit" class="btn btn-success">{{ __("other.save") }}</button>

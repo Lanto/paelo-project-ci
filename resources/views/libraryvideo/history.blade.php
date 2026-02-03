@@ -13,7 +13,7 @@
             <div class="card-header">
                 <div class="row">
                     <div class="col-12 col-md-6 order-md-1 order-last">
-                        <h3>{{ __('users.videohistory') }}</h3>
+                        <h3>{{ __('users.video_history') }}</h3>
                         <a href="{{ route('training-library_video.index', [$locale, 11]) }}" class="btn btn-secondary">
                             {{ __("users.back") }}
                         </a>
@@ -26,7 +26,7 @@
                             <thead>
                                 <tr>
                                     <th>#</th>
-                                    <th>{{ __('users.videoname') }}</th>
+                                    <th>{{ __('users.video_name') }}</th>
                                     <th>{{ __('users.id_matricule_num') }}</th>
                                     <th>{{ __('users.username') }}</th>
                                     <th>{{ __('app.date') }}</th>

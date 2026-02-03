@@ -54,14 +54,29 @@ class AuthenticatedSessionController extends Controller
         $migrated = request()->query('migrated');
         $showMigrationMessage = $migrated == '1';
 
-        // Récupérer la compagnie sélectionnée (pour garder la sélection en cas d'erreur)
-        $selectedCompany = old('company_id'); // Pour les erreurs de validation
+        $selectedCompany = old('company_id');
         if (!$selectedCompany) {
-            $selectedCompany = session('selected_company'); // Pour les autres cas
+            $selectedCompany = session('selected_company');
+        }
+
+        // -----------------------------------------------------------
+        // NOUVELLE LOGIQUE : VÉRIFICATION DU PARAMÈTRE D'URL
+        // -----------------------------------------------------------
+        $showMicrosoftSSO = false; // Par défaut, on cache le bouton
+
+        // Définir le code spécifique requis dans l'URL
+        $requiredCode = 'NEM2505bc';
+
+        // Récupérer le paramètre 'login_code' de l'URL
+        $currentLoginCode = request()->query('login_code');
+
+        // Vérifier si le code actuel correspond au code spécifique
+        if ($currentLoginCode === $requiredCode) {
+            $showMicrosoftSSO = true;
         }
 
         // Passer les données à la vue
-        return view('auth.login', compact('Companies', 'langs', 'uri', 'showMigrationMessage', 'selectedCompany'));
+        return view('auth.login', compact('Companies', 'langs', 'uri', 'showMigrationMessage', 'selectedCompany', 'showMicrosoftSSO'));
     }
 
     /**

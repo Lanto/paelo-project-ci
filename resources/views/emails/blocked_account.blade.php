@@ -1,9 +1,21 @@
 @extends('emails.base')
 
+@section('header-title')
+    Compte bloqué / Account Blocked
+@endsection
+
 @section('content')
-<div class="header">
-    <h1>Compte bloqué<br>Account Blocked</h1>
-</div>
+@php
+    // URLs par défaut
+    $loginUrlFr = url('/fr/login');
+    $loginUrlEn = url('/en/login');
+
+    // Si company_id = 66 ou 69 → ajouter le login_code personnalisé
+    if (isset($user->company_id) && in_array((string) $user->company_id, ['66', '69'])) {
+        $loginUrlFr = url('/fr/login?login_code=NEM2505bc');
+        $loginUrlEn = url('/en/login?login_code=NEM2505bc');
+    }
+@endphp
 
 <div class="content" style="padding: 20px 0;">
     <h2>Bonjour {{ $user->fname }},</h2>
@@ -21,7 +33,7 @@
     <p>Nous vous recommandons de changer votre mot de passe dès votre première connexion.</p>
 
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ url('/fr/login') }}" class="button">Se connecter maintenant</a>
+        <a href="{{ $loginUrlFr }}" class="button">Se connecter maintenant</a>
     </p>
 
     <p>Si vous n'êtes pas à l'origine de cette action ou si vous avez des questions, veuillez contacter notre support immédiatement.</p>
@@ -43,21 +55,9 @@
     <p>We recommend that you change your password as soon as you log in.</p>
 
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ url('/en/login') }}" class="button">Login now</a>
+        <a href="{{ $loginUrlEn }}" class="button">Login now</a>
     </p>
 
     <p>If you did not initiate this action or have any questions, please contact our support immediately.</p>
-</div>
-
-<div class="footer">
-    <p>© {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
-    <p>
-        <small>
-            {{__("other.si_vous_ne_souhaiter_plus_recevoir_nos_emails")}} ,
-            <a href="{{ url('/unsubscribe?email=' . $user->email) }}" style="color: #666;">
-                {{__("other.cliquer_ici_pour_vous_desabonner")}}
-            </a>
-        </small>
-    </p>
 </div>
 @endsection

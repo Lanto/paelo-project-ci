@@ -51,24 +51,24 @@
                         @if (!$is_training_administrator)
                         <td class="table-actions sticky-search-button">
                             @if (!$form->is_archived)
-                            <a href="{{ route('form.view', [$locale, $form->id]) }}" class="text-primary view">
+                            <a href="{{ route('form.view', [$locale, $form->id]) }}" class="text-primary view" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                 <i class="ti ti-eye fs-5"></i>
                             </a>
-                            <a href="{{ route('form.edit', [$locale, $form->id]) }}" class="text-primary edit">
+                            <a href="{{ route('form.edit', [$locale, $form->id]) }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                 <i class="ti ti-edit fs-5"></i>
                             </a>
                             @if(Auth::user()->role_user->role_id != 5)
-                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
+                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete">
                                     <i class="ti ti-trash fs-5"></i>
                                 </a>
                             @endif
                             @php $url_archive = route('form.archive', [$locale]); @endphp
-                            <a href="#" class="text-dark view" data-id="{{ $form->id }}" data-name="{{ $form->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-archive" onclick="open_dialig_archive(this, '{{ $url_archive }}')">
+                            <a href="#" class="text-dark view" data-id="{{ $form->id }}" data-name="{{ $form->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-archive" onclick="open_dialig_archive(this, '{{ $url_archive }}')" data-bs-toggle-tooltip="{{ __('title.archive') }}">
                                 <i class="ti ti-file-zip fs-5"></i>
                             </a>
                             @else
                             @php $url_unarchive = route('form.unarchive', [$locale]); @endphp
-                            <a href="#" class="text-primary view" data-id="{{ $form->id }}" data-name="{{ $form->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-unarchive" onclick="open_dialig_unarchive(this, '{{ $url_unarchive }}')">
+                            <a href="#" class="text-primary view" data-id="{{ $form->id }}" data-name="{{ $form->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-unarchive" onclick="open_dialig_unarchive(this, '{{ $url_unarchive }}')" data-bs-toggle-tooltip="{{ __('title.unarchive') }}">
                                 <i class="ti ti-file-zip fs-5"></i>
                             </a>
                             @endif

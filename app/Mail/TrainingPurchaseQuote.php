@@ -32,7 +32,7 @@ class TrainingPurchaseQuote extends Mailable
     {
         return new Envelope(
             subject: config('app.name') . ' - ' . __('app.training_purchase_quote_subject'),
-            from: new Address($this->data['email_from'], $this->data['name']),
+            from: new Address($this->data['email_from'], $this->data['name'])
         );
     }
 

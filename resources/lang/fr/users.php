@@ -3,7 +3,7 @@
 return [
     "Administrator" => "Administrateur",
     "COMPANY" => "Entreprise",
-    "Date_of_issue" => "Date d'émission",
+    "Date_of_issue" => "Date de création",
     "Validity_in_years" => "Validité en années",
     "account" => "Compte",
     "account_blocked" => "Compte bloqué",
@@ -122,6 +122,10 @@ return [
     "edit_user_trainings" => "Modifier les formations des utilisateurs",
     "email" => "Courriel",
     "email2" => "Courriel secondaire",
+    'email_or_email2_required' => 'Au moins un des champs courriel ou courriel personnel est requis.',
+    'email_already_used' => "L'adresse e-mail :email est déjà utilisée.",
+    'creation_failed' => 'Échec de la création de l’utilisateur.',
+    'user_created_successfully' => 'Utilisateur créé avec succès.',
     "email_contractor" => "Courriel du contracteur",
     "emergency_address" => "Adresse en cas d'urgence",
     "emergency_city" => "Ville en cas d'urgence",
@@ -201,7 +205,7 @@ return [
     "location_division" => "Lieu-Division",
     "location_id" => "Lieu-Division",
     "login" => "Connexion",
-    "login_as" => "Connecter à",
+    "login_as" => "Se connecter comme",
     "login_failure" => "Échec de connexion",
     "logout" => "Déconnexion",
     "male" => "Homme",
@@ -393,6 +397,13 @@ return [
     "name_position"   => "Nom du poste",
     "create_position" => "Créer un poste",
     "update_position" => "Mettre à jour le poste",
+        
+    // equipment
+    "name_equipment"   => "Nom de l'équipement",
+    "create_equipment" => "Créer un équipement",
+    "update_equipment" => "Mettre à jour l'équipement",
+    "equipment" => "Equipement",
+
 
     // Section
     "name_section"   => "Nom de la section",
@@ -430,4 +441,9 @@ return [
     "overall" => "Global",
     "not_validated" => "Non validé",
     "validated" => "Validé",
+    "active_users_count" => "Nombre d'utilisateur actif :",
+
+    'active_users' => 'utilisateurs actifs',
+    'out_of' => 'sur',
+    'total_allowed' => 'autorisés',
 ];

@@ -9,7 +9,7 @@
                 <div class="d-md-flex align-items-center justify-content-between">
                     <div class="mb-4 mb-md-0">
                         <h4 class="card-title">
-                            <iconify-icon icon="solar:users-group-rounded-broken"></iconify-icon>
+                            <iconify-icon icon="solar:users-group-rounded-broken"></iconify-icon>AAAAA
                             {{ __("app.user_groups") }}
                         </h4>
                     </div>
@@ -64,13 +64,13 @@
                                     @endif
                                 </td>
                                 <td class="table-actions sticky-search-button">
-                                    <a href="{{ route('user-group.view', [$locale, $group->id]) }}" class="text-primary edit form-edit-edit">
+                                    <a href="{{ route('user-group.view', [$locale, $group->id]) }}" class="text-primary edit form-edit-edit" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                         <i class="ti ti-eye fs-5"></i>
                                     </a>
-                                    <a href="#" class="text-primary edit form-edit" data-id="{{ $group->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit">
+                                    <a href="#" class="text-primary edit form-edit" data-id="{{ $group->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                         <i class="ti ti-edit fs-5"></i>
                                     </a>
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                         <i class="ti ti-trash fs-5"></i>
                                     </a>
                                 </td>

@@ -118,6 +118,7 @@ UPDATE `menus` SET `link` = '/{locale}/statistics/users', `status` = '0' WHERE `
 UPDATE `menus` SET `link` = '/{locale}/statistics/trainings', `status` = '1' WHERE `menus`.`id` = 67;
 */
 
+/*
 --
 -- Alter Table companies
 --
@@ -128,3 +129,29 @@ ALTER TABLE `companies` ADD `is_parent_company` TINYINT NOT NULL DEFAULT '0' AFT
 -- Add new role
 --
 INSERT INTO `roles` (`id`, `name`, `status`, `created_at`, `updated_at`) VALUES ('8', 'Training administrator', '1', current_timestamp(), current_timestamp());
+
+
+--
+-- Update credit config
+--
+UPDATE `training_credit_exchange_rate` SET `dollar`=1 WHERE  `id`=1;
+UPDATE `training_credit_exchange_rate` SET `email`='sbrouillete@paelo.ca' WHERE  `id`=1;
+
+*/
+
+--
+-- Alter Table logs
+--
+-- ALTER TABLE `logs` ADD `object_id` INT(11) NULL DEFAULT NULL AFTER `comment`, ADD INDEX (`object_id`);
+
+
+--
+-- Alter Table users
+--
+ALTER TABLE users ADD subjob_id INT NULL DEFAULT NULL AFTER supervisor;
+
+-- Requête SQL pour ajouter la colonne 'azure_id' et modifier 'email'
+ALTER TABLE `users`
+    -- 1. Ajoute la colonne 'azure_id' de type VARCHAR(255), qui peut être NULL, avec une contrainte UNIQUE.
+    ADD COLUMN `azure_id` VARCHAR(255) NULL DEFAULT NULL COLLATE 'utf8mb4_unicode_ci' AFTER `id`,
+    ADD UNIQUE INDEX `users_azure_id_unique` (`azure_id`) USING BTREE,

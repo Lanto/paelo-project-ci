@@ -44,24 +44,24 @@
                 <form action="{{ route('statistic.users.stats', [$locale]) }}" method="GET">
                     <input type="hidden" name="period" id="period" value="{{ $period }}" />
                     <div class="row">
-                        <div class="col-md-2"></div>
-                        <div class="col-md-3 text-end">
+                        <div class="col-md-3"></div>
+                        <div class="col-md-2 text-end">
                             <div class="form mb-3">
                                 <input type="date" class="form-control" id="start_date" name="start_date" value="{{ $start_date }}" placeholder="{{ __('app.start_date') }}" required />
                             </div>
                         </div>
-                        <div class="col-md-3 text-start">
+                        <div class="col-md-2 text-end">
                             <div class="form mb-3">
                                 <input type="date" class="form-control" id="end_date" name="end_date" value="{{ $end_date }}" placeholder="{{ __('app.end_date') }}" required />
                             </div>
                         </div>
                         <div class="col-md-2 text-start">
-                            <button type="submit" class="btn btn-primary">
+                            <button type="submit" class="btn btn-primary w-100">
                                 <i class="ti ti-filter fs-4"></i>
                                 {{ __('app.submit') }}
                             </button>
                         </div>
-                        <div class="col-md-2"></div>
+                        <div class="col-md-3"></div>
                     </div>
                 </form>
                 <div class="row m-2">
@@ -77,7 +77,7 @@
                 <div class="row m-2">
                     <div class="col-md-3"></div>
                     <div class="col-md-3 text-center border">
-                        {{ __('app.min') }}
+                        {{ __('app.minimum') }}
                     </div>
                     <div class="col-md-3 text-center border">
                         {{ $count_min }}
@@ -87,7 +87,7 @@
                 <div class="row m-2">
                     <div class="col-md-3"></div>
                     <div class="col-md-3 text-center border">
-                        {{ __('app.max') }}
+                        {{ __('app.maximum') }}
                     </div>
                     <div class="col-md-3 text-center border">
                         {{ $count_max }}
@@ -126,10 +126,6 @@
 
     document.addEventListener("DOMContentLoaded", function() {
         var options_line = {
-            /*series: [{
-                name: "Desktops",
-                data: [10, 41, 35, 51, 49, 62, 69, 91, 148],
-            }, ],*/
             chart: {
                 height: 350,
                 type: "line",
@@ -142,6 +138,7 @@
                     show: false,
                 },
             },
+
             dataLabels: {
                 enabled: false,
             },
@@ -179,6 +176,16 @@
             },
             tooltip: {
                 theme: "dark",
+            },
+            legend: {
+                show: true,
+                position: 'bottom',
+                horizontalAlign: 'center',
+                offsetY: 10,
+                markers: {
+                    width: 10,
+                    height: 10
+                }
             },
         };
 
@@ -260,11 +267,14 @@
                 theme: "dark",
             },
             legend: {
-                position: "top",
-                horizontalAlign: "right",
-                floating: true,
-                offsetY: -25,
-                offsetX: -5,
+                show: true,
+                position: 'bottom',
+                horizontalAlign: 'center',
+                offsetY: 10,
+                markers: {
+                    width: 10,
+                    height: 10
+                }
             },
         };
 

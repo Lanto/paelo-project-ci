@@ -101,11 +101,9 @@
                         <div class="mb-3 card-subtitle">{{ __("menus.$category->code") }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        @if($category_id != 7)
                         <a href="#" class="btn bg-primary-subtle text-primary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-category-tutorial-video" id="watch-training-tutorial">
                             {{ __("app.watch_the_training_tutorial") }}
                         </a>
-                        @endif
                         <a href="{{ route('admin.dashboard', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __("app.back") }}
                         </a>
@@ -223,29 +221,40 @@
                                         </div>
                                     </div>
                                     <div class="col-md-5">
-                                        <div>
+                                        @if ($category->id != 3 )
+                                             <div>
                                             <b>{{ __('app.time_taken') }} : </b>
                                             <span>{{ $user_training->track_record_duration }}</span>
                                         </div>
+                                        @endif
+                                       
                                         <div>
                                             @if (!$user_training->track_record_duration_second)
-                                            <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
-                                                <i class="ti ti-player-play fs-4"></i>
-                                                {{ __('app.start') }}
-                                            </a>
+                                                @if ($user_training->is_completed)
+                                                <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
+                                                    <i class="ti ti-check fs-4"></i>
+                                                    {{ __('app.completed') }}
+                                                </a>
+                                                @else
+                                                <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-danger align-items-center gap-1 fs-3 mt-1 w-100">
+                                                    <i class="ti ti-player-play fs-4"></i>
+                                                    {{ __('app.start') }}
+                                                </a>
+                                                @endif
                                             @else
-                                            @if ($user_training->is_completed)
-                                            <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-danger align-items-center gap-1 fs-3 mt-1 w-100">
-                                                {{ __('app.completed') }}
-                                            </a>
-                                            @else
-                                            <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
-                                                <i class="ti ti-player-play fs-4"></i>
-                                                {{ __('app.start') }}
-                                            </a>
+                                                @if ($user_training->is_completed)
+                                                <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-success align-items-center gap-1 fs-3 mt-1 w-100">
+                                                    <i class="ti ti-check fs-4"></i>
+                                                    {{ __('app.completed') }}
+                                                </a>
+                                                @else
+                                                <a href="{{ $category->id == 3 ? route('user-training.trainee', [$locale, 'id' => $user_training->id]) : route('track-record.view', [$locale, $user_training->id]) }}" class="btn btn-xs btn-warning align-items-center gap-1 fs-3 mt-1 w-100">
+                                                    <i class="ti ti-player-play fs-4"></i>
+                                                    {{ __('app.continue') }}
+                                                </a>
+                                                @endif
                                             @endif
-                                            @endif
-                                            <a class="btn btn-xs btn-warning align-items-center gap-1 fs-3 mt-1 w-100" data-id="{{ $user_training->training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-details-training" id="details-training">
+                                            <a class="btn btn-xs btn-info align-items-center gap-1 fs-3 mt-1 w-100" data-id="{{ $user_training->training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-details-training" id="details-training">
                                                 <i class="ti ti-info-circle fs-4"></i>
                                                 {{ __('app.details') }}
                                             </a>
@@ -303,7 +312,7 @@
                                             </td>
                                             <td>{{ $user_form->form->name }}</td>
                                             <td class="table-actions">
-                                                <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
+                                                <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                                     <i class="ti ti-player-play fs-6 text-primary"></i>
                                                 </a>
                                             </td>
@@ -447,11 +456,11 @@
                                                 <td>{{ $user_form->form->name }}</td>
                                                 <td class="table-actions">
                                                     @if ($user_form->completed)
-                                                    <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}">
+                                                    <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                                         <i class="ti ti-eye fs-6 text-primary"></i>
                                                     </a>
                                                     @else
-                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
+                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                                         <i class="ti ti-player-play fs-6 text-primary"></i>
                                                     </a>
                                                     @endif
@@ -512,7 +521,7 @@
                                                 <td>{{ $user_form->form->name }}</td>
                                                 <td>{{ $display_user->fname }} {{ $display_user->lname }}</td>
                                                 <td class="table-actions">
-                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}">
+                                                    <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                                         <i class="ti ti-player-play fs-6 text-primary"></i>
                                                     </a>
                                                 </td>
@@ -601,7 +610,6 @@
 </div>
 
 <!-- Modal dialog video -->
-@if($category_id != 7)
 <div id="modal-dialog-category-tutorial-video" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-category-tutorial-video-label" aria-hidden="true">
     <div class="modal-dialog modal-dialog-scrollable modal-lg">
         <div class="modal-content">
@@ -644,7 +652,6 @@
         </div>
     </div>
 </div>
-@endif
 
 <!-- Javascript -->
 <script type="text/javascript">
@@ -697,24 +704,46 @@
     });
 </script>
 
-@if ($category_id != 7)
-    @if (!session()->get("do_not_show_again", 0))
-    <script type="text/javascript">
-        $(function() {
-            $("#modal-dialog-category-tutorial-video").modal("show");
-            var video = $("#category-tutorial-video").get(0);
-            video.play();
+@php
+    $visitedCategories = session()->get('visited_categories', []);
+    $currentCategoryId = $category->id;
+    $showTutorial = !in_array($currentCategoryId, $visitedCategories);
+    if ($showTutorial) {
+        session()->push('visited_categories', $currentCategoryId);
+    }
+@endphp
+
+@if ($showTutorial)
+<script type="text/javascript">
+    $(function() {
+        $("#modal-dialog-category-tutorial-video").modal("show");
+        var video = $("#category-tutorial-video").get(0);
+        video.play();
+
+        // When the modal is closed, update the session
+        $("#modal-dialog-category-tutorial-video").on("hidden.bs.modal", function() {
+            $.ajax({
+                url: '{{ route("train-user.do_not_show_again", [$locale]) }}',
+                type: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    do_not_show_again: 1
+                },
+                success: function() {
+                    console.log("Session updated: do_not_show_again set to true");
+                }
+            });
         });
-    </script>
-    @else
-    <script type="text/javascript">
-        $(function() {
-            var video = $("#category-tutorial-video").get(0);
-            video.pause();
-            video.currentTime = 0;
-        });
-    </script>
-    @endif
+    });
+</script>
+@else
+<script type="text/javascript">
+    $(function() {
+        var video = $("#category-tutorial-video").get(0);
+        video.pause();
+        video.currentTime = 0;
+    });
+</script>
 @endif
 
 @endsection

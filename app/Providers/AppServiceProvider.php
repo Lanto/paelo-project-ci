@@ -12,7 +12,14 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Schema;
 use App\Exceptions\Handler;
+use App\Models\User;
+use App\Observers\UserObserver;
 use Illuminate\Contracts\Debug\ExceptionHandler;
+use SocialiteProviders\Manager\SocialiteWasCalled;
+use SocialiteProviders\Azure\Provider as AzureProvider;
+use Illuminate\Support\Facades\Event;
+
+
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -182,7 +189,7 @@ class AppServiceProvider extends ServiceProvider
                 {
                     if (count($val1) == 1)
                     {
-                        $new_menus_left[$key1] = $val1;
+                        $new_menus_left[$key1] = end($val1);
                     }
                     else
                     {
@@ -199,7 +206,15 @@ class AppServiceProvider extends ServiceProvider
             );
             $view->with('menus', $list);
         });
-
+       // Enregistrement de l'écouteur pour le fournisseur Microsoft
+       // Enregistrement de l'écouteur pour le fournisseur Azure
+        Event::listen(SocialiteWasCalled::class, function (SocialiteWasCalled $event) {
+            // ✅ Extension pour le driver 'azure'
+            $event->extendSocialite('azure', AzureProvider::class); 
+        });
         Schema::defaultStringLength(191);
+
+        // Register the User Observer
+        User::observe(UserObserver::class);
     }
 }

@@ -12,13 +12,20 @@ class Kernel extends ConsoleKernel
      */
     protected function schedule(Schedule $schedule): void
     {
+        // app/Commands/LiveReadingQueue
         $schedule->command('app:live-reading-queue')
             ->everyMinute()
             ->sendOutputTo(storage_path('logs/live-reading-queue.log'));
         
+        // app/Commands/TrainingPurchaseQueue
         $schedule->command('app:training-purchase-queue')
             ->everyMinute()
             ->sendOutputTo(storage_path('logs/training-purchase-queue.log'));
+        
+        // app/Commands/TrainingMajorUpdateQueue
+        $schedule->command('app:training-major-update-queue')
+            ->everyFiveMinutes()
+            ->sendOutputTo(storage_path('logs/training-major-update-queue.log'));
     }
 
     /**

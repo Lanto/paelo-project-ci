@@ -51,7 +51,7 @@ class TrainingDemandController extends Controller
         $is_closed = $request->is_closed ?? false;
         $is_closed = $request->input('is_closed') ?? $is_closed;
 
-        $data['users'] = User::where('company_id', $this->company->id)->where('status', 1)->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->get();
+        $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->get();
         $data['platforms'] = Platform::get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
         $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
@@ -185,7 +185,7 @@ class TrainingDemandController extends Controller
         $data['training_id'] = $training_id;
         $data['presentiel_id'] = $presentiel_id;
 
-        $data['users'] = User::where('company_id', $this->company->id)->where('status', 1)->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->get();
+        $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->get();
         $data['platforms'] = Platform::get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
         $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
@@ -598,7 +598,7 @@ class TrainingDemandController extends Controller
                 $presentiel = $training_demand->presentiel;
                 
                 $trainees = [$user->id];
-                $assigned_trainings = $presentielController->create_assigned_training($presentiel, $trainees);
+                $assigned_trainings = $presentielController->create_assigned_training($presentiel, $trainees, true);
 
                 $activities_presentiel = $presentiel->activities_presentiel;
                 foreach ($activities_presentiel as $activity_presentiel)

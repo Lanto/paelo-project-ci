@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\Training\LiveReadingController;
 use App\Http\Controllers\Training\UserTrainingController;
+use App\Jobs\TrainingNotificationEmailJob;
 use App\Models\AssignedTraining;
 use App\Models\TrackRecord;
 use App\Models\TrackRecordAnswer;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use App\Models\Instructor;
 use App\Models\Module;
+use App\Models\Notification;
 use App\Models\Supervisor;
 use App\Models\UserTrainingModule;
 use Illuminate\Http\RedirectResponse;
@@ -23,6 +25,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 use App\Mail\ApsmTrainingEmail;
 use App\Jobs\SendApsmTrainingEmailJob;
+use App\Models\Answer;
 
 class TrackRecordController extends Controller
 {
@@ -247,6 +250,7 @@ class TrackRecordController extends Controller
         $data = [];
 
         $track_record_id = $request->track_record_id;
+        
         if ($track_record_id < 0)
         {
             $next_track_record_id = false;
@@ -273,15 +277,15 @@ class TrackRecordController extends Controller
                                     ->get();
         }
 
+        
         if ($track_record) 
         {
             /*
             if ($track_record->module->type == 'Exam' && $track_record->duration) 
             {
                 return redirect()->route('track-record.view', [$locale, $track_record->user_training->id]);
-            }
-            */
-            
+                }
+                */
             if (!session('success'))
             {
                 Session::put('answer', 'EXAM');
@@ -292,9 +296,18 @@ class TrackRecordController extends Controller
             $task = $track_record->task;
             $data_path = $task->data_path;
             $data_path_name = "";
+
             if (in_array($task->data_type, array('image', 'video', 'scorm', 'media')))
             {
                 $data_path = $this->unserialize($task->data_path);
+                if ($task->data_type == 'scorm' && count($data_path) == 1)
+                {
+                    $scorm_data_path = ScromController::get_data_path(reset($data_path));
+                    if ($scorm_data_path)
+                    {
+                        $data_path[] = $scorm_data_path;
+                    }
+                }
                 $data_path_name = array_keys($data_path);
                 $data_path_name = end($data_path_name);
                 $data_path = Storage::url(end($data_path));
@@ -340,15 +353,16 @@ class TrackRecordController extends Controller
                 }
             }
             
-            $progress_bar = round((100 / $count) * $number);
-            $progress_bar = $count == $number ? 100 : $progress_bar;
+            $progress_bar_number = $number ? $number - 1 : $number;
+            $progress_bar = round((100 / $count) * $progress_bar_number);
+            $progress_bar = $count == $progress_bar_number ? 100 : $progress_bar;
             $data['progress_bar'] = $progress_bar;
             $data['progress_bar_count'] = "$number / $count";
             
             $documents = $this->unserialize($task->documents);
             $data['documents'] = $documents;
             Session::put('downloads', $documents);
-
+            
             if ($track_record->task->data_type == 'scorm')
             {
                 $scorm_manifest = ScromController::parse_manifest($data_path);
@@ -471,8 +485,10 @@ class TrackRecordController extends Controller
                 }
                 $i++;
             }
-            $progress_bar = round((100 / $count) * $number);
-            $progress_bar = $count == $number ? 100 : $progress_bar;
+            
+            $progress_bar_number = $number ? $number - 1 : $number;
+            $progress_bar = round((100 / $count) * $progress_bar_number);
+            $progress_bar = $count == $progress_bar_number ? 100 : $progress_bar;
             $data['progress_bar'] = $progress_bar;
             $data['progress_bar_count'] = "$number / $count";
             
@@ -641,7 +657,16 @@ class TrackRecordController extends Controller
                     TrackRecordController::reassign($user_training);
                 }
             }
-
+            $answer_id = abs($track_record->answer_points);
+            if ($answer_id) 
+            {
+                $answer = Answer::find($answer_id);
+                if ($answer)
+                {
+                    $feedback = $answer->feedback ?? '';
+                    Session::put('answer_feedback', $feedback);
+                }
+            }
             if ($track_record->answer_points && $track_record->answer_points > -1)
             {
                 Session::put('answer', 'OK');
@@ -654,6 +679,15 @@ class TrackRecordController extends Controller
             if (!$request->has('answer') && (!$track_record->task->answer_type || !count($track_record->task->answers)))
             {
                 Session::put('answer', 'OK');
+            }
+
+            
+            $today = date('Y-m-d');
+            $hasCertificationToday = $user_training->certification == 1 && !empty($user_training->cert_date) && $user_training->cert_date === $today;
+            $hasAttestationToday = $user_training->attestation == 1 && !empty($user_training->attest_date) && $user_training->attest_date === $today;
+
+            if ($hasCertificationToday || $hasAttestationToday) {
+                $this->sendNotification($user_training, Notification::NOTIFY_ON_COMPLETED);
             }
 
             if (count($track_record->task->answers) && $track_record->module->type != 'Exam')
@@ -1035,6 +1069,8 @@ class TrackRecordController extends Controller
                 $file_paths = $this->store_files($request->file('documents'), 'documents');
                 $user_training->documents = serialize($file_paths);
                 $user_training->save();
+
+                $this->sendNotification($user_training, Notification::NOTIFY_ON_DOCUMENT_ATTACHED);
             }
 
             return redirect()->route('track-record.view', [$locale, $user_training->id])->with('success', __('message.successfully_registered'));
@@ -1256,4 +1292,41 @@ class TrackRecordController extends Controller
         return view('train.test', compact('track_record', 'isTrainee', 'isInstructor', 'isSupervisor', 'nextTask', 'prevTask', 'currentTaskName', 'returnRoute', 'returnParams'));
     }
 
+    public function sendNotification($user_training, $notify_on)
+    {
+        // ici, cherche si une notification est programmer pour le formation, l'user, on upload un document, envoyer une notification
+        $notification = Notification::where('training_id', $user_training->training_id)
+        ->where('notify_on', $notify_on)
+        ->first();
+    
+        if ($notification)
+        {
+            TrainingNotificationEmailJob::dispatch($notification, $user_training, $notify_on);
+        }
+    }
+    
+    public function download_document($locale, $user_training_id, $filename)
+    {
+        $user_training = UserTraining::find($user_training_id);
+        
+        if (!$user_training) {
+            abort(404);
+        }
+
+        $decodedFilename = rawurldecode($filename);
+        
+        $documents = unserialize($user_training->documents);
+        
+        if (!is_array($documents) || !isset($documents[$decodedFilename])) {
+            abort(404, __('message.file_not_found'));
+        }
+        
+        $filePath = $documents[$decodedFilename];
+        
+        if (!Storage::exists($filePath)) {
+            abort(404, __('message.file_not_found'));
+        }
+        
+        return Storage::download($filePath, $decodedFilename);
+    }
 }

@@ -104,11 +104,8 @@
                                 <label>{{ __('app.trainees') }} : </label>
                             </div>
                             <div class="form-floating mb-3">
-                                <select class="form-select select2" id="trainees" name="trainees[]" aria-label="{{ __('app.trainees') }}" multiple disabled required>
-                                    <!-- <option>{{ __('app.select') }} {{ __('app.trainees') }} ...</option> -->
-                                    @foreach ($trainees as $trainee)
-                                    <option value="{{ $trainee->id }}">[{{ $trainee->uid }}] {{ $trainee->fname}} {{ $trainee->lname}}</option>
-                                    @endforeach
+                                <select class="form-select select2 ajax-users-select2-multiple" id="trainees" name="trainees[]" aria-label="{{ __('app.trainees') }}" multiple disabled required>
+                                    
                                 </select>
                             </div>
                         </div>
@@ -213,7 +210,7 @@
         $("#start_date").change(function() {
             var start_date = $(this).val();
             var end_date = $("#end_date").val();
-            if (start_date && !end_date) {
+            if (start_date) {
                 $("#end_date").val(start_date);
             }
         });

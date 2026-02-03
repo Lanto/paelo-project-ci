@@ -82,7 +82,7 @@
                                         <td>{{ $supervisor->user->fname }}</td>
                                         <td>{{ $supervisor->user->lname }}</td>
                                         <td class="table-actions">
-                                            <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                            <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                                 <i class="ti ti-trash fs-5"></i>
                                             </a>
                                             @if (!$supervisor->prime)
@@ -145,7 +145,7 @@
                                         <td>{{ $instructor->user->fname }}</td>
                                         <td>{{ $instructor->user->lname }}</td>
                                         <td class="table-actions">
-                                            <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-primary delete">
+                                            <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                                 <i class="ti ti-trash fs-5"></i>
                                             </a>
                                             @if (!$instructor->prime)
@@ -253,11 +253,11 @@
                                 </td>
                                 <td>{{ $module->name }}</td>
                                 @if ($category_id == 1)
-                                <td>{{ $completed_tasks_list[$module->id] }}</td>
+                                <td>{{ $completed_tasks_list[$module->id] ?? 0 }}</td>
                                 @endif
                                 @if ($category_id == 2)
                                 <td>
-                                    @if ($completed_tasks_list[$module->id])
+                                    @if (isset($completed_tasks_list[$module->id]) && $completed_tasks_list[$module->id])
                                     <i class="ti ti-check fs-6 text-success"></i>
                                     @else
                                     <i class="ti ti-x fs-6 text-danger"></i>
@@ -274,7 +274,7 @@
                                     @if (!$user_training_module->completion_date)
                                     <td class="table-actions">
                                         @if (!$user_training_module->completion_date || $user_training_module->score < 80)
-    +                                        <a href="{{ route('user-training.add-result-module', [$locale, $user_training_module->id]) }}" class="text-primary view">
+    +                                        <a href="{{ route('user-training.add-result-module', [$locale, $user_training_module->id]) }}" class="text-primary view" data-bs-toggle-tooltip="{{ __('title.attestation') }}">
     +                                            <i class="ti ti-star fs-5"></i>
     +                                        </a>
     +                                    @endif
@@ -413,7 +413,7 @@
                                             </a>
                                         </td>
                                         <td class="table-actions">
-                                            <a href="{{ $link_path }}" class="text-primary edit">
+                                            <a href="{{ $link_path }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('app.download') }}">
                                                 <i class="ti ti-download fs-5"></i>
                                             </a>
                                         </td>
@@ -445,7 +445,7 @@
                                             </a>
                                         </td>
                                         <td class="table-actions">
-                                            <a href="{{ $link_path }}" class="text-primary edit">
+                                            <a href="{{ $link_path }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('app.download') }}">
                                                 <i class="ti ti-download fs-5"></i>
                                             </a>
                                         </td>
@@ -532,7 +532,7 @@
                                             </a>
                                         </td>
                                         <td class="table-actions">
-                                            <a href="{{ $link_path }}" class="text-primary edit">
+                                            <a href="{{ $link_path }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('app.download') }}">
                                                 <i class="ti ti-download fs-5"></i>
                                             </a>
                                         </td>

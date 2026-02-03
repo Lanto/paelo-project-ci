@@ -341,6 +341,7 @@ class UserTraining extends Model
         $score = 0;
         $number = 0;
         
+        $user_training = false;
         foreach ($this->user_training_modules as $user_training_module)
         {
             if ($user_training_module->module->type == 'Exam')
@@ -348,6 +349,7 @@ class UserTraining extends Model
                 $score += $user_training_module->score < 0 ? 0 : $user_training_module->score;
                 $number++;
             }
+            $user_training = $user_training_module->user_training;
         }
 
         if ($number > 0)
@@ -356,7 +358,14 @@ class UserTraining extends Model
         }
         else 
         {
-            $score = 100;
+            if ($user_training && ($user_training->attestation == 1 || $user_training->certification == 1))
+            {
+                $score = 100;
+            }
+            else 
+            {
+                $score = 0;
+            }
         }
 
         return $score;

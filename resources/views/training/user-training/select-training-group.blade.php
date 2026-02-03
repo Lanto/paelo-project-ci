@@ -12,7 +12,7 @@
         <!-- Informations du groupe d'utilisateurs -->
         <div class="card mb-4">
             <div class="card-header bg-primary text-white">
-                <h5 class="mb-0">
+                <h5 class="mb-0 text-white">
                     <i class="ti ti-users me-2"></i>
                     {{ __('app.selected_user_group') }}
                 </h5>
@@ -48,7 +48,7 @@
         <!-- Sélection du groupe de formations et dates -->
         <div class="card">
             <div class="card-header bg-success text-white">
-                <h5 class="mb-0">
+                <h5 class="mb-0 text-white">
                     <i class="ti ti-users-group me-2"></i>
                     {{ __('app.select_training_group') }}
                 </h5>

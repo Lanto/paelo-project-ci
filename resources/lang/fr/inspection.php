@@ -149,6 +149,6 @@ return [
     'inspection_reports_management' => 'Gestion du rapport d\'inspection',
     'all_details_must_be_conform' => 'Tous les éléments doivent être conformes avant de pouvoir finaliser l\'inspection',
     'last_modified_date' => 'Date d\'inspection',
-    
+
 ];
 

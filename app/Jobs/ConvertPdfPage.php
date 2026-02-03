@@ -28,33 +28,36 @@ class ConvertPdfPage implements ShouldQueue
     {
         set_time_limit(60); // éviter timeout sur une page
 
-        $imagick = new Imagick();
-        $imagick->setResolution(150, 150);
-        $imagick->readImage($this->pdfPath . '[' . $this->pageIndex . ']');
+        if (file_exists(Storage::path($this->pdfPath)) || file_exists($this->pdfPath))
+        {
+            $imagick = new Imagick();
+            $imagick->setResolution(150, 150);
+            $imagick->readImage($this->pdfPath . '[' . $this->pageIndex . ']');
 
-        // Fond blanc pour éviter le noir
-        $imagick->setImageBackgroundColor('white');
-        $imagick = $imagick->mergeImageLayers(Imagick::LAYERMETHOD_FLATTEN);
+            // Fond blanc pour éviter le noir
+            $imagick->setImageBackgroundColor('white');
+            $imagick = $imagick->mergeImageLayers(Imagick::LAYERMETHOD_FLATTEN);
 
-        $imagick->setImageFormat('jpg');
-        $imagick->setImageCompression(Imagick::COMPRESSION_JPEG);
-        $imagick->setImageCompressionQuality(100);
+            $imagick->setImageFormat('jpg');
+            $imagick->setImageCompression(Imagick::COMPRESSION_JPEG);
+            $imagick->setImageCompressionQuality(100);
 
-        // Vérifier que le dossier existe
-        $dir = dirname($this->outputPath);
-        if (!file_exists($dir)) {
-            mkdir($dir, 0775, true);
-        } else {
-            chmod($dir, 0775);
+            // Vérifier que le dossier existe
+            $dir = dirname($this->outputPath);
+            if (!file_exists($dir)) {
+                mkdir($dir, 0775, true);
+            } else {
+                chmod($dir, 0775);
+            }
+
+            // Sauvegarder l'image
+            $imagick->writeImage($this->outputPath);
+
+            // Appliquer les permissions
+            chmod($this->outputPath, 0775);
+
+            $imagick->clear();
+            $imagick->destroy();
         }
-
-        // Sauvegarder l'image
-        $imagick->writeImage($this->outputPath);
-
-        // Appliquer les permissions
-        chmod($this->outputPath, 0775);
-
-        $imagick->clear();
-        $imagick->destroy();
     }
 }

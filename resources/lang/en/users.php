@@ -117,6 +117,10 @@ return [
     "edit_user_trainings" => "Edit User Trainings",
     "email" => "Email",
     "email2" => "Secondary Email",
+    'email_or_email2_required' => 'At least one of email or personal email is required.',
+    'email_already_used' => 'The email address :email is already in use.',
+    'creation_failed' => 'User creation failed.',
+    'user_created_successfully' => 'User created successfully.',
     "email_contractor" => "Contractor email",
     "emergency_address" => "Emergency Address",
     "emergency_city" => "Emergency City",
@@ -196,7 +200,7 @@ return [
     "location_division" => "Location-division",
     "location_id" => "Location-division",
     "login" => "Login",
-    "login_as" => "Login as",
+    "login_as" => "Log in as",
     "login_failure" => "Login failure",
     "logout" => "Logout",
     "male" => "Male",
@@ -399,7 +403,11 @@ return [
     "name_position"   => "Position Name",
     "create_position" => "Create a Position",
     "update_position" => "Update the Position",
-
+    // equipment
+    "name_equipment"   => "Equipment Name",
+    "create_equipment" => "Create a Equipment",
+    "update_equipment" => "Update the Equipment",
+    "equipment"=>"Equipment",
     // Section
     "name_section"   => "Section Name",
     "create_section" => "Create a Section",
@@ -444,4 +452,9 @@ return [
     "overall" => "Overall",
     "not_validated" => "Not validated",
     "validated" => "Validated",
+    "active_users_count" => "Number of active users:",
+    
+    'active_users' => 'active users',
+    'out_of' => 'out of',
+    'total_allowed' => 'allowed',
 ];

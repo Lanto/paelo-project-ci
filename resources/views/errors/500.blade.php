@@ -133,9 +133,10 @@
         <p class="maintenance-subtitle">Nous effectuons des améliorations pour vous offrir une meilleure expérience. Merci de votre patience.</p>
 
         <div class="countdown" id="countdown">Prochain retour dans : <span id="timer">03:00</span></div>
-
-       
-         <button onclick="window.history.back()" class="btn btn-secondary"> ← Retour à l’accueil</button>
+        
+        <a href="{{ route('admin.dashboard', [$locale]) }}" class="btn btn-secondary"> 
+            ← Retour à l’accueil
+        </a>
     </div>
 
     <!-- Bootstrap JS Bundle -->

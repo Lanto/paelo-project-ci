@@ -12,19 +12,34 @@ use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\RouteController;
 use App\Http\Controllers\User\UserController;
 use App\Http\Controllers\CategoryController;
-use App\Http\Controllers\TMController; 
-
+use App\Http\Controllers\TMController;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 // Simple User
 Route::middleware(['auth', 'user', 'access'])->group(function () {
-    Route::get('dashboard', [UserController::class, 'index'])
-        ->name('dashboard');
+    Route::get('/dashboard', function () {
+        // Liste des langues supportées
+        $supported = ['fr', 'en', 'es', 'pt'];
+
+        // 1️⃣ Essayer de récupérer la langue depuis l'URL
+        $locale = request()->segment(1);
+
+        // 2️⃣ Si l'URL n'a pas de langue valide, prendre la langue de l'utilisateur connecté
+        if (!in_array($locale, $supported)) {
+            $locale = Auth::check() ? Auth::user()->lang ?? 'fr' : 'fr';
+        }
+
+        // Rediriger vers la page d'accueil admin avec la langue choisie
+        return redirect("/{$locale}/admin/home");
+    })->name('dashboard');
 });
+
 
 // Admin routes
 Route::middleware(['auth', 'admin', 'access'])->group(function () {
     Route::get('/{locale}', [AdminController::class, 'index'])
+
         ->name('admin.dashboard');
     Route::get('/{locale}', [AdminController::class, 'index'])
         ->name('admin.dashboard');
@@ -101,15 +116,15 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         });
     });
 
-        // TM View
-        Route::prefix('{locale}')->group(function () {
-            Route::prefix('tm')->group(function ()
-            {
-                Route::get('/', [TMController::class, 'index'])
-                    ->name('tm-view.index');
-               
-            });
+    // TM View
+    Route::prefix('{locale}')->group(function () {
+        Route::prefix('tm')->group(function ()
+        {
+            Route::get('/', [TMController::class, 'index'])
+                ->name('tm-view.index');
+            
         });
+    });
 
     // LOGS
     Route::prefix('{locale}')->group(function () {
@@ -185,4 +200,35 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         });
     });
 
+    // Dashboard Supervisor & Itinerary Job
+    Route::prefix('{locale}')->group(function () 
+    {
+        Route::prefix('dashboard')->group(function ()
+        {
+            Route::get('/supervisor', [TMController::class, 'supervisor'])
+                ->name('dashboard.supervisor');
+            Route::get('/supervisor-export-csv', [TMController::class, 'supervisor_export_csv'])
+                ->name('dashboard.supervisor.export-csv');
+            Route::get('/supervisor-export-excel', [TMController::class, 'supervisor_export_excel'])
+                ->name('dashboard.supervisor.export-excel');
+            Route::get('/itinerary-job', [TMController::class, 'itinerary_job'])
+                ->name('dashboard.itinerary-job');
+            Route::get('/itinerary-job-export-csv', [TMController::class, 'itinerary_job_export_csv'])
+                ->name('dashboard.itinerary-job.export-csv');
+            Route::get('/itinerary-job-export-excel', [TMController::class, 'itinerary_job_export_excel'])
+                ->name('dashboard.itinerary-job.export-excel');
+            Route::get('/user-detail', [TMController::class, 'user_detail'])
+                ->name('dashboard.user-detail');
+        });
+    });
+
+    // Ajax
+    Route::prefix('{locale}')->group(function () 
+    {
+        Route::prefix('ajax')->group(function ()
+        {
+            Route::get('/users/search', [UserController::class, 'ajax_search'])
+                ->name('ajax.users.search');
+        });
+    });
 });

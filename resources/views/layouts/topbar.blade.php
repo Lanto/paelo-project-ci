@@ -82,23 +82,38 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
             <!-- ------------------------------- -->
             <!-- start language Dropdown -->
             <!-- ------------------------------- -->
-            <li class="nav-item dropdown nav-icon-hover-bg dark rounded-circle">
+           <li class="nav-item dropdown nav-icon-hover-bg dark rounded-circle">
               <a class="nav-link" href="javascript:void(0)" id="drop2" data-bs-toggle="dropdown" aria-expanded="false">
-                <img src="{{ url('assets/images/flag/icon-flag-'.$locale.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
+                  <img src="{{ url('assets/images/flag/icon-flag-'.$locale.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
               </a>
               <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
-                <div class="message-body">
-                  @foreach ($langs as $lang)
-                  <a href="{{ url('/'.$lang->code.$uri) }}" class="d-flex align-items-center gap-2 py-3 px-4 dropdown-item">
-                    <div class="position-relative">
-                      <img src="{{ url('assets/images/flag/icon-flag-'.$lang->code.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
-                    </div>
-                    <p class="mb-0 fs-3">{{ __($lang->name) }}</p>
-                  </a>
-                  @endforeach
-                </div>
+                  <div class="message-body">
+
+                      @php
+                          // 1. Obtenir le nom de la route actuelle (ex: 'admin.dashboard')
+                          $routeName = Route::currentRouteName();
+                          // 2. Obtenir tous les paramètres actuels (ex: ['locale' => 'en'])
+                          $routeParams = Route::current()->parameters();
+                      @endphp
+
+                      @foreach ($langs as $lang)
+                          @php
+                              // 3. Remplacer le paramètre 'locale' par le nouveau code
+                              $newParams = array_merge($routeParams, ['locale' => $lang->code]);
+                          @endphp
+
+                          {{-- 4. Générer l'URL à partir du NOM de la route --}}
+                          <a href="{{ route($routeName, $newParams) }}" class="d-flex align-items-center gap-2 py-3 px-4 dropdown-item">
+                              <div class="position-relative">
+                                  <img src="{{ url('assets/images/flag/icon-flag-'.$lang->code.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
+                              </div>
+                              <p class="mb-0 fs-3">{{ __($lang->name) }}</p>
+                          </a>
+                      @endforeach
+
+                  </div>
               </div>
-            </li>
+          </li>
             <!-- ------------------------------- -->
             <!-- end language Dropdown -->
             <!-- ------------------------------- -->
@@ -223,17 +238,13 @@ $array_icons_only = array('info', 'paelo_upd', 'logout');
         <li class="nav-item d-none d-xl-flex align-items-center">
           <a href="{{ route('admin.dashboard', $locale) }}" class="text-nowrap nav-link">
             <img src="{{ url('assets/images/logos/logo_white.png') }}" alt="Logo" height="50px" style="padding-right: 30px;" />
-            <!--
-            <img
-              src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
-              alt="Logo"
-              class="dark-logo " height="50px" />
-            <img
-              src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
-              alt="Logo"
-              class="light-logo " height="50x" />
-            !-->
+            
+           
           </a>
+          <img data-bs-toggle-tooltip="{{ $company->name }}"
+              src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/dark-logo.svg') }}"
+              alt="Logo"
+             height="50px" />
         </li>
       </ul>
       <ul class="navbar-nav navbar-toggler p-0 border-0">

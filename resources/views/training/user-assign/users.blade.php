@@ -62,12 +62,12 @@
                                     </select>
                                 </th>
                                 <th class="table-actions">
-                                    <a class="btn bg-danger-subtle text-danger" href="{{ route('assign-users.list', $locale) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
-                                        <i class="ti ti-filter-off fs-4"></i>
-                                    </a>
                                     <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                         <i class="ti ti-search fs-4"></i>
                                     </button>
+                                    <a class="btn bg-danger-subtle text-danger" href="{{ route('assign-users.list', $locale) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                        <i class="ti ti-filter-off fs-4"></i>
+                                    </a>
                                 </th>
                             </tr>
                         </thead>

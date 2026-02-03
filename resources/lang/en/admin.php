@@ -57,6 +57,8 @@ return [
     'visible_in_users_grid' => 'Visible in Users Grid',
     'visible_in_view_edit_trainings' => 'Visible in view/edit trainings',
     'work_id' => 'Job',
+    'nap' => 'NAS',
+    'port_attach_id' => 'Port Attach',
     
     "roles" => "Roles",
     "create_role" => "Create Role",

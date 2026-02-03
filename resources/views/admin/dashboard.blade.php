@@ -244,13 +244,19 @@ $randomBackground = session('background_image');
                             </div>
 
                             <br><br><br><br>
-                            <!--	 <div class="hstack justify-content-between py-1">
+                             @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5,4]))
+                            <h3 class="text-bg-success">&nbsp;
+                                              @php
+                        $active = app(\App\Http\Controllers\User\UserController::class)->countActiveUsers();
+                        $max = app(\App\Http\Controllers\User\UserController::class)->getMaxUsersLimit();
+                    @endphp
+
+                   {{ $active }} {{ __('users.active_users') }} {{ __('users.out_of') }} {{ $max }}
+                            </h3>
+                            @endif
+                            <div class="hstack justify-content-between py-1">
 								<h5 class="mb-0 fw-medium text-center">
 									<span data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial">
-										<div class="p-1">
-											<i class="ti ti-world-www text-primary fs-5"></i>
-											{{ __('other.how_this_webpage_works') }}
-										</div>
 										<div class="p-1">
 											<i class="ti ti-info-circle text-info fs-5"></i>
 											{{ __('other.how_to_use_the_training_plateform') }}
@@ -258,20 +264,21 @@ $randomBackground = session('background_image');
 										<div class="p-1">
 											<i class="ti ti-video fs-5 text-primary"></i>
 											{{ __('other.watch_video') }}
+                                            <a href="#">{{ __('auth.click_here') }}</a> 
 										</div>
-										<div class="p-1">
+										<!--<div class="p-1">
 											<i class="ti ti-qrcode fs-5 text-success"></i>
 											<a href="#" data-bs-toggle="modal" data-bs-target="#modal-dialog-my-qr-code">
 												{{ __('menus.my_qr_code') }}
 											</a>
-										</div>
+										</div>-->
 									</span>
 								</h5> 
 								<div class="hstack gap-9">
 									<i class="ti ti-book text-warning fs-13 h1 flex-shrink-0"></i>
 									<h2 class="mb-0 fw-medium fs-13 hstack align-items-start"></h2>
 								</div>
-							</div>-->
+							</div>
 
                         </div>
                     </div>
@@ -427,7 +434,7 @@ $randomBackground = session('background_image');
                         $category_pending = $categories_stats_brute[$category->id]['in_progress'] + $categories_stats_brute[$category->id]['not_started'];
                         @endphp
                         <a href="javascript:void(0)" class="text-bg-{{ $category_legend }} rounded-5 p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3">
-                            <i class="ti ti-{{ $category_icon }} fs-4" style="padding-top: 3px;"></i>&nbsp;{{ $category_value }}
+                            <i class="ti ti-{{ $category_icon }} fs-4" style="padding-top: 3px;"></i>&nbsp;{{ $category_pending }}
                         </a>
                     </div>
                     <div class="card-body pt-3 p-4">
@@ -520,8 +527,6 @@ $randomBackground = session('background_image');
             </div>
             @endforeach
             
-          
-       
         </div>
 <!--
         <div class="col-lg-12 text-center mt-4">
@@ -603,6 +608,7 @@ $randomBackground = session('background_image');
                 <h4 class="modal-title text-white" id="modal-dialog-tutorial-video-label">
                     {{ __('message.tutorial_video') }}
                 </h4>
+                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 <div class="text-center">
@@ -611,7 +617,6 @@ $randomBackground = session('background_image');
                         src="{{ $tutorial_video }}"
                         title="{{ __('message.tutorial_video') }}"
                         controls
-                        autoplay
                         controlslist="nodownload"
                         style="width:100%;height:auto;margin:auto;display:block;">
                         {{ __('message.your_browser_does_not_support_the_video_tag') }}
@@ -622,10 +627,22 @@ $randomBackground = session('background_image');
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" id="button-tutorial-video" data-bs-dismiss="modal">
-                    <i class="ti ti-player-skip-forward fs-4"></i>
-                    {{ __('message.skip') }}
-                </button>
+                <div class="row w-100 align-items-center">
+                    <div class="col-md-6 text-start">
+                        <div class="form-check">
+                            <input type="checkbox" class="form-check-input" id="do_not_show_again" value="1">
+                            <label class="form-check-label" for="do_not_show_again">
+                                {{ __('app.do_not_show_again') }}
+                            </label>
+                        </div>
+                    </div>
+                    <div class="col-md-6 text-end">
+                        <button type="button" class="btn btn-secondary" id="button-tutorial-video" data-bs-dismiss="modal">
+                            <i class="ti ti-player-skip-forward fs-4 me-1"></i>
+                            {{ __('message.skip') }}
+                        </button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -663,7 +680,7 @@ $randomBackground = session('background_image');
 
 <!-- Javascript -->
 <script type="text/javascript">
-    $(function() {
+    /*$(function() {
         $("#watch-tutorial").click(function() {
             var video = $("#tutorial-video").get(0);
             video.play();
@@ -677,7 +694,7 @@ $randomBackground = session('background_image');
 
         training_chart_area_spline();
     });
-
+*/
     // training_chart_area_spline
     function training_chart_area_spline() {
         const bsPrimary = getComputedStyle(document.documentElement).getPropertyValue('--bs-primary').trim();
@@ -770,5 +787,62 @@ $randomBackground = session('background_image');
             seconds.toString().padStart(2, '0')
         ].join(':');
     }
+
+ $(function() {
+        // Gestion du bouton "Regarder le tutoriel" (clic manuel)
+        $("#watch-tutorial").click(function(e) {
+            e.preventDefault();
+            $("#modal-dialog-tutorial-video").modal("show");
+            var video = $("#tutorial-video").get(0);
+            if (video && video.paused) {
+                video.play();
+            }
+        });
+
+        // Gestion de la fermeture du modal (bouton skip ou croix)
+        $("#button-tutorial-video, [data-bs-dismiss='modal']").on('click', function() {
+            var video = $("#tutorial-video").get(0);
+            if (video) {
+                video.pause();
+                video.currentTime = 0;
+            }
+        });
+
+        // Sauvegarde de la préférence "Ne plus afficher" dans localStorage
+        $("#do_not_show_again").on('change', function() {
+            localStorage.setItem('dashboard_video_hidden', $(this).is(':checked') ? '1' : '0');
+        });
+
+        training_chart_area_spline();
+    });
+
+    // === LOGIQUE D'AFFICHAGE AUTOMATIQUE ===
+    @php
+    // Marquer le dashboard comme visité dans la session
+    $firstVisit = !session()->has('dashboard_visited');
+    session()->put('dashboard_visited', true);
+    @endphp
+
+    $(document).ready(function() {
+        // Vérifier si on doit afficher le tutoriel automatiquement
+        var isFirstVisit = {{ $firstVisit ? 'true' : 'false' }};
+        var hideVideo = localStorage.getItem('dashboard_video_hidden') === '1';
+        
+        // Afficher AUTOMATIQUEMENT uniquement si :
+        // 1. C'est la première visite de la session ET
+        // 2. L'utilisateur n'a pas coché "ne plus afficher"
+        if (isFirstVisit && !hideVideo) {
+            setTimeout(function() {
+                $("#modal-dialog-tutorial-video").modal("show");
+                var video = $("#tutorial-video").get(0);
+                if (video) {
+                    video.play().catch(function(e) {
+                        console.log("Lecture automatique bloquée par le navigateur - l'utilisateur doit interagir");
+                    });
+                }
+            }, 500);
+        }
+    });
+ 
 </script>
 @endsection

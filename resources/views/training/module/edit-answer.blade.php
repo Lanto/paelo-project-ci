@@ -46,6 +46,16 @@
                             </div>
                         </div>
                     </div>
+                    @if (in_array($task->answer_type, [1]) && $module->type != 'Exam')
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-floating">
+                                <textarea class="form-control" id="feedback" name="feedback" placeholder="{{ __('app.feedback') }}" style="height: 115px;">{{ old('feedback') ? : (isset($answer) ? $answer->feedback : '') }}</textarea>
+                                <label for="answer">{{ __('app.feedback') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
                     <div class="row mt-3 mb-3">
                         <div class="col-md-12">
                             <div class="form">

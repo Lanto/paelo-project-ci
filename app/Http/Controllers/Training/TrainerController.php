@@ -15,11 +15,10 @@ class TrainerController extends Controller
     public function index()
     {
         $data = array();
-        
+
         $trainers = Trainer::where('company_id', $this->company->id)->get();
         $trainer_ids = [];
-        foreach ($trainers as $trainer) 
-        {
+        foreach ($trainers as $trainer) {
             $trainer_ids[] = $trainer->id;
         }
         $data['trainers'] = $trainers;
@@ -35,60 +34,65 @@ class TrainerController extends Controller
      */
     public function store(Request $request, $locale)
     {
-        $validated = $request->validate([
-            'fname' => 'nullable',
-            'lname' => 'nullable',
-            'training_institution' => 'nullable'
-        ]);
+        $user_ids = $request->input('user_ids', []);
+        $is_internal = is_array($user_ids) && count($user_ids) > 0;
+
+        // Règles de validation selon ta logique
+        $rules = [
+            'training_institution' => 'required|string|max:255',
+        ];
+
+        if ($is_internal) {
+            // Mode interne : user_ids fourni → fname/lname non requis (ignorés ou auto-remplis)
+            $rules['user_ids'] = 'required|array|min:1';
+            $rules['user_ids.*'] = 'exists:users,id';
+            $rules['fname'] = 'nullable|string|max:255';
+            $rules['lname'] = 'nullable|string|max:255';
+        } else {
+            // Mode externe : tout doit être fourni
+            $rules['fname'] = 'required|string|max:255';
+            $rules['lname'] = 'required|string|max:255';
+            $rules['user_ids'] = 'nullable|array';
+        }
+
+        $validated = $request->validate($rules);
 
         $id = $request->input('id');
-        $trainer = Trainer::find($id);
+        $trainer = $id ? Trainer::find($id) : null;
 
-        if ($trainer) 
-        {
+        if ($trainer) {
             $this->check_company($trainer);
-            $data = array(
-                'fname' => $request->fname,
-                'lname' => $request->lname,
-                'training_institution' => $request->training_institution,
-            );
-            $trainer->update($data);
-        }
-        else
-        {
-            $user_ids = $request->user_ids;
-            if (is_array($user_ids) && count($user_ids))
-            {
-                foreach ($user_ids as $user_id)
-                {
-                    $user = User::find($user_id);
-                    if ($user)
-                    {
-                        $data = array(
-                            'user_id' => $user->id,
-                            'fname' => $user->fname,
-                            'lname' => $user->lname,
-                            'training_institution' => $request->training_institution,
-                            'company_id' => $this->company->id
-                        );
-                        $trainer = Trainer::create($data);
-                    }
+            // Mise à jour : on garde les valeurs existantes si non fournies
+            $trainer->update([
+                'fname' => $validated['fname'] ?? $trainer->fname,
+                'lname' => $validated['lname'] ?? $trainer->lname,
+                'training_institution' => $validated['training_institution'],
+            ]);
+        } else {
+            if ($is_internal) {
+                foreach ($validated['user_ids'] as $user_id) {
+                    $user = User::findOrFail($user_id);
+                    Trainer::create([
+                        'user_id' => $user->id,
+                        'fname' => $user->fname,
+                        'lname' => $user->lname,
+                        'training_institution' => $validated['training_institution'],
+                        'company_id' => $this->company->id,
+                    ]);
                 }
-            }
-            else
-            {
-                $data = array(
+            } else {
+                Trainer::create([
                     'user_id' => 0,
-                    'fname' => $request->fname,
-                    'lname' => $request->lname,
-                    'training_institution' => $request->training_institution,
-                    'company_id' => $this->company->id
-                );
-                $trainer = Trainer::create($data);
+                    'fname' => $validated['fname'],
+                    'lname' => $validated['lname'],
+                    'training_institution' => $validated['training_institution'],
+                    'company_id' => $this->company->id,
+                ]);
             }
         }
-        
-        return redirect()->route('trainer.list', [$locale])->with('success', __('message.successfully_registered'));
+
+        return redirect()->route('trainer.list', [$locale])
+            ->with('success', __('message.successfully_registered'));
     }
 
     /**
@@ -99,15 +103,12 @@ class TrainerController extends Controller
         $id = $request->id;
         $trainer = Trainer::find($id);
 
-        if ($trainer) 
-        {
+        if ($trainer) {
             $this->check_company($trainer);
             $trainer->delete();
 
             return redirect()->route('trainer.list', [$locale])->with('success', __('message.successfully_deleted'));
-        } 
-        else 
-        {
+        } else {
             return redirect()->route('trainer.list', [$locale])->with('error', __('message.error_deleting'));
         }
     }

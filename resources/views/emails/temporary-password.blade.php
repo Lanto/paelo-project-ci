@@ -1,10 +1,10 @@
 @extends('emails.base')
 
-@section('content')
-<div class="header">
-    <h1>Temporary Password / Mot de passe temporaire</h1>
-</div>
+@section('header-title')
+    Mot de passe temporaire / Temporary Password
+@endsection
 
+@section('content')
 <div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     <h2>Bonjour {{ $user->fname }},</h2>
 
@@ -47,9 +47,5 @@
     <p>If you didn't request a password reset, please contact your administrator immediately.</p>
 
     <p>Thank you</p>
-</div>
-
-<div class="footer">
-    <p>© {{ date('Y') }} {{ config('app.name') }}. All rights reserved / Tous droits réservés.</p>
 </div>
 @endsection 

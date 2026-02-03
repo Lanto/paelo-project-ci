@@ -50,12 +50,12 @@
                             <td class="text-center">{{ $group->created_at }}</td>
                             <td class="text-center">
                                 <div class="btn-group" role="group" aria-label="Company Actions">
-                                    <a href="javascript:void(0)" class="btn icon btn-warning edit-group" data-id="{{ $group->id }}" data-name="{{ $group->name }}" data-parent_company_id="{{ $group->parent_company_id }}" title="Edit" data-bs-toggle="modal" data-bs-target="#modal-dialog-group">
+                                    <a href="javascript:void(0)" class="btn icon btn-warning edit-group" data-id="{{ $group->id }}" data-name="{{ $group->name }}" data-parent_company_id="{{ $group->parent_company_id }}" data-bs-toggle-tooltip="{{ __('title.edit') }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-group">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                             <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
                                         </svg>
                                     </a>&nbsp;
-                                    <a href="javascript:void(0)" class="btn icon btn-danger" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $name }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
+                                    <a href="javascript:void(0)" class="btn icon btn-danger" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
                                             <path d="M19 5h-4.2l-.8-1H9.97l-.8 1H5v2h14V5zm-3 12H8l-.6-7.6h10.3L16 17zm-2.25-8.75c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm-3.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25zm6.5 0c0 .41-.34.75-.75.75s-.75-.34-.75-.75V7c0-.41.34-.75.75-.75s.75.34.75.75v1.25z" />
                                         </svg>

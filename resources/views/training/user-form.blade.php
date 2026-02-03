@@ -8,18 +8,18 @@
         border-collapse: collapse;
         width: 100%;
     }
-    
+
     .form-section-cell {
         border: 1px solid #dee2e6;
         padding: 15px;
         vertical-align: top;
         background-color: #fff;
     }
-    
+
     .form-section-cell:first-child {
         border-left: 2px solid #0066cc;
     }
-    
+
     .form-field-label {
         font-weight: 600;
         color: #333;
@@ -30,7 +30,7 @@
         background-color: #f8f9fa;
         border-bottom: 1px solid #dee2e6;
     }
-    
+
     .form-field-input {
         width: 100%;
         padding: 10px;
@@ -41,13 +41,13 @@
         background-color: #fff;
         margin-top: 5px;
     }
-    
+
     .form-field-input:focus {
         border-color: #0066cc;
         box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
         outline: none;
     }
-    
+
     .form-textarea {
         width: 100%;
         min-height: 100px;
@@ -60,13 +60,13 @@
         resize: vertical;
         margin-top: 5px;
     }
-    
+
     .form-textarea:focus {
         border-color: #0066cc;
         box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
         outline: none;
     }
-    
+
     .form-select-style {
         width: 100%;
         padding: 10px;
@@ -77,13 +77,13 @@
         background-color: #fff;
         margin-top: 5px;
     }
-    
+
     .form-select-style:focus {
         border-color: #0066cc;
         box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
         outline: none;
     }
-    
+
     .section-title {
         font-weight: bold;
         font-size: 16px;
@@ -95,33 +95,33 @@
         margin: 0;
         text-transform: uppercase;
     }
-    
+
     .images-column {
         background-color: #f8f9fa;
         padding: 10px;
         min-height: 800px;
         border-right: 2px solid #dee2e6;
     }
-    
+
     .form-column {
         padding: 20px;
         background-color: #fff;
     }
-    
+
     .form-section-wrapper {
         margin-bottom: 20px;
         border: 1px solid #dee2e6;
         border-radius: 4px;
         overflow: hidden;
     }
-    
+
     .form-actions {
         margin-top: 30px;
         padding: 20px;
         border-top: 2px solid #dee2e6;
         background-color: #f8f9fa;
     }
-    
+
 </style>
 
 <div class="main-content container-fluid">
@@ -164,12 +164,12 @@
         </div>
             </div>
             <div class="card-body p-0">
-                
+
                 @php
                     $images_to_show = ($form_images ?? $form->images ?? collect());
                     $images_to_show = collect($images_to_show);
                 @endphp
-                
+
                 <div class="row g-0">
                     @if ($images_to_show->count())
                         <div class="col-md-2 images-column">
@@ -229,7 +229,7 @@
                                 </div>
                                 <hr />
                                 @endif
-                            
+
                         <div class="niobec-form-content">
                             @foreach ($form_fields as $i => $form_field)
                             @if (!(isset($user_form) && $user_form && $is_view && $form_field->type == 19))
@@ -239,7 +239,6 @@
                             @endif
                             @endforeach
                         </div>
-                            
                         <div class="form-actions">
                             <div class="text-center">
                                 @if (isset($fill) || $form->is_supervisor)
@@ -271,7 +270,7 @@
                             @endforeach
                         </div>
                         @endif
-                        
+
                         <!-- Définir les fonctions de signature vides si elles n'existent pas -->
                         <script>
                             if (typeof save_signature === 'undefined') {
@@ -283,7 +282,7 @@
                             if (typeof save_signature_s === 'undefined') {
                                 function save_signature_s() {}
                             }
-                            
+
                             // Initialize Select2 for "Assign to user" fields with search functionality
                             $(document).ready(function() {
                                 $('.assign-user-select2').select2({

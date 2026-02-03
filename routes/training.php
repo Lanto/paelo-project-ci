@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\GroupController;
 use App\Http\Controllers\AppController;
+use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\PDFController;
 use App\Http\Controllers\Training\ActivityController;
 use App\Http\Controllers\Training\ActivityPresentielController;
@@ -157,7 +158,11 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('assigned-training.export-activity');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('assigned-training.get');
-    });
+        Route::get('/documents', [AssignedTrainingController::class, 'documents'])
+            ->name('assigned-training.documents');
+        Route::post('/documents/delete', [AssignedTrainingController::class, 'delete_document'])
+            ->name('assigned-training.document.delete');
+        });
 
     Route::prefix('assign-users')->group(function ()
     {
@@ -282,10 +287,13 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.attestation-module');
         Route::post('/save-signature', [UserTrainingController::class, 'save_signature'])
             ->name('user-training.save-signature');
+      
         Route::get('/upload/{id}', [UserTrainingController::class, 'upload'])
             ->name('user-training.upload');
         Route::post('/store-upload', [UserTrainingController::class, 'store_upload'])
             ->name('user-training.upload.store');
+        Route::post('/bulk-action', [UserTrainingController::class, 'bulk_action'])
+            ->name('user-training.bulk-action');
     });
 
     Route::prefix('user-form')->group(function ()
@@ -392,8 +400,14 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.preview');
         Route::get('/import', [TrainingController::class, 'import'])
             ->name('training.import');
+        Route::get('/copy', [TrainingController::class, 'copy'])
+            ->name('training.copy');
+        Route::get('/get-trainings', [TrainingController::class, 'getTrainings'])
+            ->name('training.get-trainings');
         Route::post('/import-handle', [TrainingController::class, 'importHandle'])
             ->name('training.import-handle');
+        Route::post('/copy-handle', [TrainingController::class, 'copyHandle'])
+            ->name('training.copy-handle');
         Route::put('/{id}', [TrainingController::class, 'update'])
             ->name('training.update');
         Route::post('/duplicate', [TrainingController::class, 'duplicate'])
@@ -838,5 +852,21 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
     {
         Route::get('/trainings', [TrainingStatisticController::class, 'index'])
             ->name('statistic-training.index');
+    });
+
+    Route::prefix('notifications')->group(function ()
+    {
+        Route::get('/', [NotificationController::class, 'index'])
+            ->name('notifications.index');
+        Route::get('/create', [NotificationController::class, 'create'])
+            ->name('notifications.create');
+        Route::post('/', [NotificationController::class, 'store'])
+            ->name('notifications.store');
+        Route::get('/{notification}/edit', [NotificationController::class, 'edit'])
+            ->name('notifications.edit');
+        Route::put('/{notification}', [NotificationController::class, 'update'])
+            ->name('notifications.update');
+        Route::delete('/{notification}', [NotificationController::class, 'destroy'])
+            ->name('notifications.destroy');
     });
 });
