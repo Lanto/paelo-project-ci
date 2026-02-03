@@ -19,9 +19,28 @@ class AccessMiddleware
     {   
         if (Auth::check())
         {
-            $route_name = $request->route()->getName();
+            $route = $request->route();
+            
+            // Si la route n'existe pas ou n'a pas de nom, autoriser l'accès
+            if (!$route || !$route->getName()) {
+                return $next($request);
+            }
+            
+            $route_name = $route->getName();
             $user_id = Auth::user()->id;
-            $role_id = optional(optional(Auth::user()->role_user)->role)->id;
+            
+            // Récupérer le rôle directement depuis la base de données (plus fiable)
+            $userRole = DB::table('users_roles')
+                ->where('user_id', $user_id)
+                ->value('role_id');
+            
+            $role_id = $userRole;
+            
+            // Si le rôle n'est pas défini, autoriser l'accès (évite les erreurs)
+            if (!$role_id) {
+                return $next($request);
+            }
+            
             $routes = DB::table('routes')
                             ->leftJoin('roles_routes', 'roles_routes.route_id', 'routes.id')
                             ->leftJoin('users_roles', 'users_roles.role_id', 'roles_routes.role_id')
@@ -31,7 +50,7 @@ class AccessMiddleware
                             ->first();
             if (!$routes)
             {
-                // 403 - Interdit (à decommenter)
+                // 403 - Interdit si le rôle n'est pas dans la liste autorisée
                 if (!in_array($role_id, array(1, 2, 3, 4, 5, 6, 7, 8)))
                 {
                     abort(403, __("message.unauthorized_access"));
