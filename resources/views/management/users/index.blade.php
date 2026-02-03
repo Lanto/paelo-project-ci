@@ -90,9 +90,14 @@
                                     <th>{{ __('users.employee_categories') }}</th>
                                     <th>{{ __('users.employer') }}</th>
                                     <th>{{ __('users.team') }}</th>
+                                    @if(Auth::user()->role_user->role_id == 2)
+                                    <th>{{ __('app.section') }}</th>
+                                    <th>{{ __('users.sub_posts') }}</th>
+                                    @else
                                     <th>{{ __('users.is_responsible_lockout') }}</th>
                                     <th>{{ __('users.is_responsible_procedure') }}</th>
                                     <th>{{ __('users.requisition_s_adminnistrator') }}</th>
+                                    @endif
                                     <th>{{ __('users.visible_minority') }}</th>
                                     <th>{{ __('users.job_status') }}</th>
                                     <th>{{ __('users.status') }}</th>
@@ -217,6 +222,24 @@
                                             @endforeach
                                         </select>
                                     </th>
+                                    @if(Auth::user()->role_user->role_id == 2)
+                                    <th>
+                                        <select class="form-select select2" id="section_id" name="section_id" aria-label="{{ __('app.section') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($sections as $section)
+                                            <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    <th>
+                                        <select class="form-select select2" id="sub_job_id" name="sub_job_id" aria-label="{{ __('users.sub_posts') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($subjobs as $subjob)
+                                            <option value="{{ $subjob->id }}">{{ $subjob->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @else
                                     <th>
                                         <select class="form-select" id="lockout" name="lockout" aria-label="{{ __('app.is_responsible_lockout') }}">
                                             <option value="">&nbsp;</option>
@@ -234,6 +257,7 @@
                                         </select>
                                     </th>
                                     <th></th>
+                                    @endif
                                     <th>
                                         <select class="form-select" id="minority" name="minority" aria-label="{{ __('app.minority') }}">
                                             <option value="">&nbsp;</option>
@@ -376,9 +400,14 @@
                                     <td>{{ optional(($user->employee_category))->name }}</td>
                                     <td>{{ optional(($user->employer))->name }}</td>
                                     <td>{{ optional(($user->team))->name }}</td>
+                                    @if(Auth::user()->role_user->role_id == 2)
+                                    <td>{{ optional(($user->section))->name }}</td>
+                                    <td>{{ optional(($user->subjob))->name }}</td>
+                                    @else
                                     <td><span class="badge {{ $user->is_lockout_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_lockout_resp == 1 ? __('app.Yes') : __('app.No') }}</span></td>
-                                    <td><span class="badge {{ $user->is_lockout_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_lockout_resp == 1 ? __('app.Yes') : __('app.No') }}</span></td>
+                                    <td><span class="badge {{ $user->is_procedure_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_procedure_resp == 1 ? __('app.Yes') : __('app.No') }}</span></td>
                                     <td><span class="badge {{ $user->is_adminreq == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_adminreq == 1 ? __('app.Yes') : __('app.No') }}</span></td>
+                                    @endif
                                     <td><span class="badge {{ $user->minority == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->minority == 1 ? __('app.Yes') : __('app.No') }}</span></td>
                                     <td>
                                         @foreach ($job_status as $job_st)

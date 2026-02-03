@@ -24,6 +24,7 @@ use App\Models\WorkStatus;
 use App\Models\Subdepartment;
 use App\Models\Employer;
 use App\Models\Section;
+use App\Models\Subjob;
 use App\Models\Team;
 use App\Models\EmployeCategory;
 use App\Models\Langs;
@@ -127,7 +128,7 @@ class UserController extends Controller
         $request_data['is_temporary'] = $is_temporary;
         $request_data = $this->set_request_data($request_data);
 
-        $users = $this->get_qb($is_temporary)->with('team')->paginate($this->setting->paginate);
+        $users = $this->get_qb($is_temporary)->with(['team', 'section', 'subjob'])->paginate($this->setting->paginate);
         $data['users'] = $users;
 
         $data['parameters'] = $parameters;
@@ -181,6 +182,8 @@ class UserController extends Controller
         $this->set_qb('employe_category_id', 'users.employe_category_id', '=', $users_qb);
         $this->set_qb('employer_id', 'users.employer_id', '=', $users_qb);
         $this->set_qb('team_id', 'users.team_id', '=', $users_qb);
+        $this->set_qb('section_id', 'users.section_id', '=', $users_qb);
+        $this->set_qb('sub_job_id', 'users.sub_job_id', '=', $users_qb);
         $this->set_qb('lockout', 'users.is_lockout_resp', '=', $users_qb);
         $this->set_qb('procedure', 'users.is_procedure_resp', '=', $users_qb);
         $this->set_qb('minority', 'users.minority', '=', $users_qb);
@@ -225,6 +228,9 @@ class UserController extends Controller
         if (!array_key_exists('location_id', $parameters)) $parameters['location_id'] = '';
         if (!array_key_exists('employe_category_id', $parameters)) $parameters['employe_category_id'] = '';
         if (!array_key_exists('employer_id', $parameters)) $parameters['employer_id'] = '';
+        if (!array_key_exists('team_id', $parameters)) $parameters['team_id'] = '';
+        if (!array_key_exists('section_id', $parameters)) $parameters['section_id'] = '';
+        if (!array_key_exists('sub_job_id', $parameters)) $parameters['sub_job_id'] = '';
         if (!array_key_exists('lockout', $parameters)) $parameters['lockout'] = '';
         if (!array_key_exists('procedure', $parameters)) $parameters['procedure'] = '';
         if (!array_key_exists('minority', $parameters)) $parameters['minority'] = '';
@@ -257,6 +263,8 @@ class UserController extends Controller
         $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
         $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['sections'] = Section::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['subjobs'] = Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
         if ($job_status->isEmpty()) {
             $job_status = WorkStatus::where('company_id', 1)->get();
