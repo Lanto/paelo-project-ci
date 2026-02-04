@@ -440,7 +440,20 @@ foreach ($is_visible_list as $var => $val)
                                     <th>{{ __('users.employer') }}</th>
                                     @endif
 
+                                    @if ($is_visible_team_id)
+                                    <th>{{ __('users.team') }}</th>
+                                    @endif
+
+                                    @if ($is_visible_section_id)
+                                    <th>{{ __('app.section') }}</th>
+                                    @endif
+
+                                    @if ($is_visible_sub_job_id)
+                                    <th>{{ __('users.sub_posts') }}</th>
+                                    @endif
+
                                     {{-- Cadenassage (lockout) --}}
+                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                     @if ($is_visible_is_lockout_resp)
                                     <th>
                                         <a href="{{ route('users.index', array_merge([
@@ -466,6 +479,7 @@ foreach ($is_visible_list as $var => $val)
                                     <th>{{ __('users.is_responsible_procedure') }}</th>
                                     @endif 
                                     <th>{{ __('users.requisition_s_adminnistrator') }}</th>
+                                    @endif
                                     @if ($is_visible_minority)
                                     <th>{{ __('users.visible_minority') }}</th>
                                     @endif
@@ -682,6 +696,41 @@ foreach ($is_visible_list as $var => $val)
                                         </select>
                                     </th>
                                     @endif
+
+                                    @if ($is_visible_team_id)
+                                    <th>
+                                        <select class="form-select select2" id="team_id" name="team_id" aria-label="{{ __('users.team') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($teams as $team)
+                                            <option value="{{ $team->id }}">{{ $team->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @endif
+
+                                    @if ($is_visible_section_id)
+                                    <th>
+                                        <select class="form-select select2" id="section_id" name="section_id" aria-label="{{ __('app.section') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($sections as $section)
+                                            <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @endif
+
+                                    @if ($is_visible_sub_job_id)
+                                    <th>
+                                        <select class="form-select select2" id="sub_job_id" name="sub_job_id" aria-label="{{ __('users.sub_posts') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($subjobs as $subjob)
+                                            <option value="{{ $subjob->id }}">{{ $subjob->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @endif
+
+                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                     @if ($is_visible_is_lockout_resp)
                                     <th>
                                         <select class="form-select" id="lockout" name="lockout" aria-label="{{ __('app.is_responsible_lockout') }}">
@@ -703,6 +752,7 @@ foreach ($is_visible_list as $var => $val)
                                     </th>
                                     @endif
                                     <th></th>
+                                    @endif
                                     @if ($is_visible_minority)
                                     <th>
                                         <select class="form-select" id="minority" name="minority" aria-label="{{ __('app.minority') }}">
@@ -884,6 +934,20 @@ foreach ($is_visible_list as $var => $val)
                                     @if ($is_visible_employer_id)
                                     <td>{{ optional(($user->employer))->name }}</td>
                                     @endif
+
+                                    @if ($is_visible_team_id)
+                                    <td>{{ optional(($user->team))->name }}</td>
+                                    @endif
+
+                                    @if ($is_visible_section_id)
+                                    <td>{{ optional(($user->section))->name }}</td>
+                                    @endif
+
+                                    @if ($is_visible_sub_job_id)
+                                    <td>{{ optional(($user->subjob))->name }}</td>
+                                    @endif
+
+                                    @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                     @if ($is_visible_is_lockout_resp)
                                     <td class="text-center"><span class="badge {{ $user->is_lockout_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_lockout_resp == 1 ? __('app.Yes') : __('app.No') }}</span></td>
                                     @endif
@@ -891,6 +955,7 @@ foreach ($is_visible_list as $var => $val)
                                     <td class="text-center"><span class="badge {{ $user->is_procedure_resp == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_procedure_resp == 1 ? __('app.Yes') : __('app.No') }}</span></td>
                                     @endif
                                     <td class="text-center"><span class="badge {{ $user->is_adminreq == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->is_adminreq == 1 ? __('app.Yes') : __('app.No') }}</span></td>
+                                    @endif
                                     @if ($is_visible_minority)
                                     <td class="text-center"><span class="badge {{ $user->minority == 1 ? 'bg-success' : 'bg-danger' }}">{{ $user->minority == 1 ? __('app.Yes') : __('app.No') }}</span></td>
                                     @endif

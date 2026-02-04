@@ -57,6 +57,7 @@ return [
     'visible_in_users_grid' => 'Visible en la cuadrícula de usuarios',
     'visible_in_view_edit_trainings' => 'Visible en ver/editar formaciones',
     'work_id' => 'Empleo',
+    'sub_job_id' => 'Subposición',
     'nap' => 'NAS',
     'port_attach_id' => 'Adjunto de puerto',
 
