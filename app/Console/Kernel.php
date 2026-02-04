@@ -26,6 +26,11 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:training-major-update-queue')
             ->everyFiveMinutes()
             ->sendOutputTo(storage_path('logs/training-major-update-queue.log'));
+
+        // app/Console/Commands/ApiEvolia.php
+        $schedule->command('app:api-evolia')
+            ->dailyAt('20:00')
+            ->sendOutputTo(storage_path('logs/api-evolia.log'));
     }
 
     /**

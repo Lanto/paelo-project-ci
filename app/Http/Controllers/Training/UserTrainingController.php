@@ -1444,6 +1444,10 @@ class UserTrainingController extends Controller
             if ($user_training_module_is_completed)
             {
                 AppController::save_training($user_training, $user_training->assigned_trainings, $this->user->id, $date);
+                if ($user_training->reassigned)
+                {
+                    TrackRecordController::reassign($user_training);
+                }
             }
 
             return redirect()->back()->with('success', __('message.successfully_registered'));
@@ -1535,6 +1539,10 @@ class UserTrainingController extends Controller
 
             $user_training = UserTraining::find($id);
             AppController::save_training($user_training, $user_training->assigned_trainings, $this->user->id, $date);
+            if ($user_training->reassigned)
+            {
+                TrackRecordController::reassign($user_training);
+            }
 
             // Envoyer une notification si c'est une formation APSM (préfixe commençant par APSM-F)
             // Vérifier si l'attestation ou la certification a été ajoutée

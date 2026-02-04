@@ -229,16 +229,9 @@ class AppController extends Controller
                     $user_training->cert_date = $date;
                 }
 
-                if ($user_training->user_id != $user_id || !in_array($user_training->user->role_user->role_id, [1, 2, 5]))
-                {
-                    $prev_attestations = [];
-                    if ($user_training->prev_attestations)
-                    {
-                        $prev_attestations = @unserialize($user_training->prev_attestations);
-                    }
-                    $prev_attestations[] = $date;
-                    $user_training->prev_attestations = serialize($prev_attestations);
-                }
+                $prev_attestations = Controller::unserialize_static($user_training->prev_attestations);
+                $prev_attestations[] = $date;
+                $user_training->prev_attestations = serialize($prev_attestations);
 
                 $user_training = AppController::set_result_trainer($user_training);
             }
@@ -249,11 +242,6 @@ class AppController extends Controller
 
                 $user_training->cert_assigner = null;
                 $user_training->cert_date = null;
-            }
-
-            if ($user_training->training->disable)
-            {
-                // $user_training->active = 0;
             }
 
             if ($refresh_date)
@@ -390,14 +378,18 @@ class AppController extends Controller
         
         if (in_array($user->role_user->role_id, [1, 2, 5]))
         {
+            $prev_attestations = [];
             if ($user_training->attestation)
             {
                 $user_training->attestation = 1;
+                $prev_attestations[] = $user_training->attest_date;
             }
             if ($user_training->certification)
             {
                 $user_training->certification = 1;
+                $prev_attestations[] = $user_training->cert_date;
             }
+            $user_training->prev_attestations = serialize($prev_attestations);
         }
 
         return $user_training;

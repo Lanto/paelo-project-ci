@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\User\TrackRecordController;
 use App\Models\AssignedTraining;
 use App\Models\Category;
 use App\Models\Company;
@@ -100,6 +101,11 @@ class AssignedTrainingController extends Controller
                     $track_record = AppController::save_track_record($track_record);
                 }
 
+                if ($user_training->reassigned)
+                {
+                    TrackRecordController::reassign($user_training);
+                }
+                
                 // Envoyer une notification si c'est une formation APSM (préfixe commençant par APSM-F)
                 if ($assigned_training->training && $assigned_training->training->prefix && str_starts_with($assigned_training->training->prefix, 'APSM-F')) {
                     try {

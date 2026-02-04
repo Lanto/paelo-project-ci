@@ -59,13 +59,16 @@ class PDFController extends Controller
         if (!$user_training) {
             return $this->not_found();
         }
-        
+
         // Sécurité : s'assurer que l'utilisateur a accès à cette formation
         $this->check_company($user_training);
 
         // Récupération des relations
         $training = $user_training->training;
         $department = $training->department;
+
+        // ✅ Récupérer l'utilisateur assigné à la formation, PAS l'utilisateur courant
+        $assigned_user = $user_training->user; // L'utilisateur pour qui l'attestation est générée
 
         $company = Company::select('logo')->find($this->company->id);
 
@@ -75,8 +78,8 @@ class PDFController extends Controller
             $logo_path = public_path('assets/images/logos/dark-logo.png'); // .png uniquement !
         }
 
-        // ✅ Titre propre pour le nom du PDF
-        $title = $this->user->fname . " " . $this->user->lname . " - " . $training->name;
+        // ✅ Titre propre pour le nom du PDF - utiliser l'utilisateur assigné
+        $title = $assigned_user->fname . " " . $assigned_user->lname . " - " . $training->name;
         $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
 
         // Trainer via trainer_name & trainer_title
@@ -90,14 +93,14 @@ class PDFController extends Controller
         // Date d'expiration de la formation via due_date
         $due_date = $user_training->due_date ?? '';
 
-        // ✅ Données passées à la vue
+        // ✅ Données passées à la vue - utiliser l'utilisateur assigné
         $data = [
             'user_training' => $user_training,
             'training' => $training,
             'title' => $title,
             'department' => $department,
             'logo_path' => $logo_path,
-            'user' => $this->user,
+            'user' => $assigned_user, // ✅ Utiliser l'utilisateur assigné à la formation
             'company' => $this->company,
             'trainer_name' => $trainer_name,
             'trainer_title' => $trainer_title,
@@ -110,10 +113,10 @@ class PDFController extends Controller
             // Rediriger vers la fonction spéciale APSM UNIQUEMENT pour APSM-FI-25
             return $this->user_training_attestation_apsm($request);
         }
-        
+
         // Logique pour toutes les autres formations
         $prefix_parts = explode("I-", $training->prefix);
-        
+
         if ($training->company_id == 54) {
             $pdf = Pdf::loadView('pdf.user-training-attestation-endeavour', $data);
         } elseif ($training->company_id == 65) {
@@ -121,10 +124,10 @@ class PDFController extends Controller
         } elseif ($prefix_parts[0] == "APSM-F") {
             // Chemin de l'image de fond (comme pour le logo, on utilise un chemin absolu)
             $background_image_path = public_path('images/APSM_TMD_Attestation_3 (1).jpg');
-       
+
             // Initialiser la variable pour éviter les erreurs dans la vue
             $data['background_image_path'] = '';
-            
+
             if (file_exists($background_image_path)) {
                 $data['background_image_path'] = $background_image_path;
             } else {
@@ -147,7 +150,6 @@ class PDFController extends Controller
         return $pdf->stream("$title.pdf");
     }
 
-
     /**
      * user_training_attestation_apsm - Génère une attestation spéciale pour les formations APSM-FI-25
      */
@@ -167,6 +169,9 @@ class PDFController extends Controller
         $training = $user_training->training;
         $department = $training->department;
 
+        // ✅ Récupérer l'utilisateur assigné à la formation, PAS l'utilisateur courant
+        $assigned_user = $user_training->user;
+
         $company = Company::select('logo')->find($this->company->id);
 
         if ($company && $company->logo && Storage::exists('public/' . $company->logo)) {
@@ -174,35 +179,35 @@ class PDFController extends Controller
         } else {
             $logo_path = public_path('assets/images/logos/dark-logo.png');
         }
-        
-        // Titre propre pour le nom du PDF
-        $title = $this->user->fname . " " . $this->user->lname . " - " . $training->name;
+
+        // ✅ Titre propre pour le nom du PDF - utiliser l'utilisateur assigné
+        $title = $assigned_user->fname . " " . $assigned_user->lname . " - " . $training->name;
         $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
 
-        // Données passées à la vue
+        // ✅ Données passées à la vue - utiliser l'utilisateur assigné
         $data = [
             'user_training' => $user_training,
             'training' => $training,
             'title' => $title,
             'department' => $department,
             'logo_path' => $logo_path,
-            'user' => $this->user,
+            'user' => $assigned_user, // ✅ Utiliser l'utilisateur assigné à la formation
             'company' => $this->company,
         ];
 
         // Chemin de l'image de fond (comme pour le logo, on utilise un chemin absolu)
         $background_image_path = public_path('images/APSM_TMD_Competency_Card.jpg');
-        
+
         // Initialiser la variable pour éviter les erreurs dans la vue
         $data['background_image_path'] = '';
-        
+
         if (file_exists($background_image_path)) {
             $data['background_image_path'] = $background_image_path;
         } else {
             // Log pour déboguer en développement
             \Log::warning("Image de fond introuvable: {$background_image_path}");
         }
-        
+
         // Utiliser une vue spéciale pour ce préfixe
         $pdf = Pdf::loadView('pdf.user-training-attestation-apsm-tmd', $data);
         $pdf->setPaper('letter', 'landscape');
@@ -242,7 +247,7 @@ class PDFController extends Controller
 
             // Date d'expiration de la formation via due_date
             $due_date = $user_training->due_date ?? '';
-            
+
             $data['user_training'] = $user_training;
             $data['training'] = $user_training->training;
             $data['title'] = $title;
@@ -312,7 +317,7 @@ class PDFController extends Controller
 
             $title = $this->user->fname . " " . $this->user->lname . " - " . $user_form->form->name;
             $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
-            
+
             // Ajouter la date au nom du fichier
             $date = $user_form->completed_date ?? date('Y-m-d');
             // Formater la date pour le nom de fichier (YYYY-MM-DD)
@@ -322,7 +327,7 @@ class PDFController extends Controller
             } else {
                 $filename = $title . " - " . date('Y-m-d');
             }
-            
+
             $data['title'] = $title;
 
             $pdf = Pdf::loadView('pdf.user-form-print', $data);
@@ -438,23 +443,18 @@ class PDFController extends Controller
         $trainer = false;
         $trainer_title = false;
         $trainer_name = '';
-        foreach ($assigned_trainings as $assigned_training)
-        {
-            if ($assigned_training->trainer_id)
-            {
+        foreach ($assigned_trainings as $assigned_training) {
+            if ($assigned_training->trainer_id) {
                 $trainer = $assigned_training->trainer;
                 $trainer_name = trim(($trainer->lname ?? '') . ' ' . ($trainer->fname ?? ''));
             }
         }
-        if (!$trainer_name)
-        {
+        if (!$trainer_name) {
             $trainer = Trainer::where('company_id', $this->company->id)->where('lname', $training->platform->type ?? '')->first();
             $trainer_name = trim(($trainer->lname ?? '') . ' ' . ($trainer->fname ?? ''));
         }
-        if ($trainer)
-        {
-            if ($trainer->user_id)
-            {
+        if ($trainer) {
+            if ($trainer->user_id) {
                 $trainer_title = $trainer->user->role_user->role->name ?? false;
             }
         }
