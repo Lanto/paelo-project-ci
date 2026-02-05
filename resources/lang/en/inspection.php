@@ -102,7 +102,7 @@ return [
     'component' => 'Component',
     'specific_point' => 'Specific Point',
     'non_conform_image' => 'Non-conforming Image',
-    'i_uploaded_non_conform_image' => 'I have uploaded an image of the non-conformity',
+    'i_uploaded_non_conform_image' => 'I have an image to upload in non-compliance.',
     'no_images_to_upload' => 'I have no images to upload',
     'upload_image' => 'Upload an image',
     'resolved_image' => 'Resolved Image',
@@ -149,5 +149,8 @@ return [
     'inspection_reports_management' => 'Inspection report management',
     'all_details_must_be_conform' => 'All items must be conform before finalizing the inspection',
     'last_modified_date' => 'Inspection date',
-    
+    'or' => 'or',
+    'take_photo' => 'Take a photo',
+    'capture' => 'Capture',
+    'cancel' => 'Cancel',
 ];

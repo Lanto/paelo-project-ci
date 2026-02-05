@@ -102,7 +102,7 @@ return [
     'component' => 'Composant',
     'specific_point' => 'Point spécifique',
     'non_conform_image' => 'Image non conforme',
-    'i_uploaded_non_conform_image' => 'J\'ai téléchargé une image de la non-conformité',
+    'i_uploaded_non_conform_image' => 'J\'ai une image à téléchargé dans la non-conformité',
     'no_images_to_upload' => 'Je n\'ai pas d\'images à télécharger',
     'upload_image' => 'Télécharger une image',
     'resolved_image' => 'Image résolue',
@@ -149,6 +149,10 @@ return [
     'inspection_reports_management' => 'Gestion du rapport d\'inspection',
     'all_details_must_be_conform' => 'Tous les éléments doivent être conformes avant de pouvoir finaliser l\'inspection',
     'last_modified_date' => 'Date d\'inspection',
+    'or' => 'ou',
+    'take_photo' => 'Prendre une photo',
+    'capture' => 'Capture',
+    'cancel' => 'Annuler',
 
 ];
 

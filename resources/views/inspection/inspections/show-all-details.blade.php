@@ -321,8 +321,8 @@
             <div class="modal-body">
                 <form id="nonConformityForm" enctype="multipart/form-data">
                     @csrf
-                    <div class="row mb-3">
-                        <div class="col-md-6">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
                             <div class="card bg-primary bg-opacity-10 h-100">
                                 <div class="card-body d-flex flex-column justify-content-center">
                                     <label class="form-label text-muted small">{{ __('inspection.level') }}:</label>
@@ -330,7 +330,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 mb-3">
                             <div class="card bg-primary bg-opacity-10 h-100">
                                 <div class="card-body d-flex flex-column justify-content-center">
                                     <label class="form-label text-muted small">{{ __('inspection.location') }}:</label>
@@ -339,8 +339,8 @@
                             </div>
                         </div>
                     </div>
-                    <div class="row mb-3">
-                        <div class="col-md-6">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
                             <div class="card bg-primary bg-opacity-10 h-100">
                                 <div class="card-body d-flex flex-column justify-content-center">
                                     <label class="form-label text-muted small">{{ __('inspection.component') }}:</label>
@@ -348,7 +348,7 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6 mb-3">
                             <div class="card bg-info bg-opacity-10 h-100">
                                 <div class="card-body d-flex flex-column justify-content-center">
                                     <label class="form-label text-muted small">{{ __('inspection.table.details_name') }}:</label>
@@ -383,30 +383,42 @@
                     <!-- Image non-conforme -->
                     <div class="mb-4">
                         <h6 class="mb-3">{{ __('inspection.non_conform_image') }}</h6>
-                        <div class="row">
-                            <div class="col-md-4">
-                                <div id="non_conform_image_preview" class="border rounded p-2 mb-3" style="min-height: 150px; display: none;">
-                                    <img id="non_conform_image_display" src="" alt="" class="img-fluid" style="max-height: 150px;">
-                                </div>
+                        <div class="mb-3">
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="non_conform_image_option" id="has_non_conform_image" value="1" checked>
+                                <label class="form-check-label" for="has_non_conform_image">
+                                    {{ __('inspection.i_uploaded_non_conform_image') }}
+                                </label>
                             </div>
-                            <div class="col-md-8">
-                                <div class="mb-3">
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="non_conform_image_option" id="has_non_conform_image" value="1" checked>
-                                        <label class="form-check-label" for="has_non_conform_image">
-                                            {{ __('inspection.i_uploaded_non_conform_image') }}
-                                        </label>
-                                    </div>
-                                    <div class="form-check">
-                                        <input class="form-check-input" type="radio" name="non_conform_image_option" id="no_non_conform_image" value="0">
-                                        <label class="form-check-label" for="no_non_conform_image">
-                                            {{ __('inspection.no_images_to_upload') }}
-                                        </label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="non_conform_image_option" id="no_non_conform_image" value="0">
+                                <label class="form-check-label" for="no_non_conform_image">
+                                    {{ __('inspection.no_images_to_upload') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <div id="non_conform_image_preview" class="border rounded p-2 mb-3" style="min-height: 150px;">
+                                    <img id="non_conform_image_display" src="" alt="" class="img-fluid">
+                                    <div id="videoContainer" class="d-none">
+                                        <video id="video" class="img-fluid" autoplay></video>
                                     </div>
                                 </div>
+                                
+                            </div>
+                            <div class="col-12">
                                 <div id="non_conform_image_upload">
                                     <label for="non_conform_image" class="form-label">{{ __('inspection.upload_image') }}</label>
-                                    <input type="file" class="form-control" id="non_conform_image" name="non_conform_image" accept="image/*">
+                                    <div class="row">
+                                        <div class="col d-flex align-items-center gap-3">
+                                            <input type="file" class="form-control w-50" id="non_conform_image" name="non_conform_image" accept="image/*">
+                                            <span class="px-3 py-2">{{ __('inspection.or') }}</span>
+                                            <button class="btn btn-primary" id="take_photo_button">{{ __('inspection.take_photo') }}</button>
+                                            <button class="btn btn-success d-none" id="capture_btn">{{ __('inspection.capture') }}</button>
+                                            <button class="btn btn-secondary d-none" id="cancel_capture_btn">{{ __('inspection.cancel') }}</button>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -1307,7 +1319,7 @@
                 } else {
                     // Réinitialiser le formulaire
                     document.getElementById('nonConformityForm').reset();
-                    document.getElementById('non_conform_image_preview').style.display = 'none';
+                    // document.getElementById('non_conform_image_preview').style.display = 'none';
                     document.getElementById('resolved_image_preview').style.display = 'none';
                     document.getElementById('resolved_image_upload').style.display = 'none';
                     document.getElementById('resolved_image_section').style.display = 'none';
@@ -1364,6 +1376,8 @@
             radio.addEventListener('change', function() {
                 if (this.value === '1' && this.id === 'has_non_conform_image') {
                     nonConformImageUpload.style.display = 'block';
+                    
+                    document.getElementById('non_conform_image_preview').style.display = 'block';
                 } else if (this.value === '0' && this.id === 'no_non_conform_image') {
                     nonConformImageUpload.style.display = 'none';
                     document.getElementById('non_conform_image').value = '';
@@ -1398,6 +1412,7 @@
                     reader.onload = function(e) {
                         document.getElementById('non_conform_image_display').src = e.target.result;
                         document.getElementById('non_conform_image_preview').style.display = 'block';
+                        document.getElementById('videoContainer').classList.add('d-none');
                     };
                     reader.readAsDataURL(file);
                 }
@@ -1749,6 +1764,123 @@
             window.location.href = '{{ route("user-inspections.index", $locale) }}';
         }, 1000);
     }
+
+    const take_photo_button = document.getElementById('take_photo_button');
+    const capture_btn = document.getElementById('capture_btn');
+    const cancel_capture_btn = document.getElementById('cancel_capture_btn');
+    const video = document.getElementById('video');
+    const videoContainer = document.getElementById('videoContainer');
+    const non_conform_image_input = document.getElementById('non_conform_image');
+
+    let cameraStarted = false;
+    let currentStream = null;
+
+    // Accéder à la webcam
+    async function startCamera() {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ 
+                video: { 
+                    width: 1280, 
+                    height: 720,
+                    facingMode: 'environment' // Utilise la caméra arrière sur mobile
+                } 
+            });
+            video.srcObject = stream;
+            currentStream = stream;
+            cameraStarted = true;
+            videoContainer.style.display = 'block'; // Afficher le container vidéo
+        } catch (err) {
+            console.error("Erreur d'accès à la webcam:", err);
+            alert("Impossible d'accéder à la webcam. Veuillez vérifier les permissions.");
+        }
+    }
+
+    // Arrêter la caméra
+    function stopCamera() {
+        if (currentStream) {
+            currentStream.getTracks().forEach(track => track.stop());
+            currentStream = null;
+            cameraStarted = false;
+            videoContainer.style.display = 'none';
+        }
+    }
+
+    // Gestion du clic sur le bouton "Prendre une photo"
+    take_photo_button.addEventListener('click', async function(event) {
+        event.preventDefault();
+        // Démarrer la caméra
+        await startCamera();
+        // Masquer le bouton "Prendre une photo"
+        take_photo_button.classList.add('d-none');
+        document.getElementById('non_conform_image_display').classList.add('d-none');
+        document.getElementById('videoContainer').classList.remove('d-none');
+        document.getElementById('non_conform_image').value = '';
+        // Afficher le bouton "Capture"
+        capture_btn.classList.remove('d-none');
+        cancel_capture_btn.classList.remove('d-none');
+    });
+
+    // Gestion du clic sur le bouton "Capture"
+    capture_btn.addEventListener('click', function(event) {
+        event.preventDefault();
+        capturePhoto();
+    });
+    
+    // Gestion du clic sur le bouton "Capture"
+    cancel_capture_btn.addEventListener('click', cancelCamera);
+
+    // Capture la photo depuis la vidéo
+    function capturePhoto() {
+        if (!cameraStarted) return;
+        
+        // Créer un canvas pour capturer l'image
+        const canvas = document.createElement('canvas');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const context = canvas.getContext('2d');
+        
+        // Dessiner l'image de la vidéo sur le canvas
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Convertir le canvas en Blob
+        canvas.toBlob(function(blob) {
+            // Créer un fichier File à partir du Blob
+            const file = new File([blob], 'photo-' + Date.now() + '.jpg', { 
+                type: 'image/jpeg' 
+            });
+            
+            // Créer un DataTransfer pour assigner le fichier à l'input
+            const dataTransfer = new DataTransfer();
+            dataTransfer.items.add(file);
+            non_conform_image_input.files = dataTransfer.files;
+            
+            // Déclencher l'événement change pour afficher le preview
+            non_conform_image_input.dispatchEvent(new Event('change', { bubbles: true }));
+            
+            // Arrêter la caméra
+            stopCamera();
+            
+            // Remettre les boutons à l'état initial
+            take_photo_button.classList.remove('d-none');
+            capture_btn.classList.add('d-none');
+            cancel_capture_btn.classList.add('d-none');
+
+            document.getElementById('non_conform_image_display').classList.remove('d-none');
+            
+            console.log('Photo capturée et assignée à l\'input file');
+        }, 'image/jpeg', 0.95); // 0.95 = qualité JPEG
+    }
+
+    function cancelCamera(event) {
+        event.preventDefault();
+        stopCamera();
+        take_photo_button.classList.remove('d-none');
+        capture_btn.classList.add('d-none');
+        cancel_capture_btn.classList.add('d-none');
+    }
+
+    // Arrêter la caméra quand le modal se ferme
+    document.getElementById('nonConformityModal').addEventListener('hidden.bs.modal', cancelCamera);
 </script>
 @endpush
 @endsection
