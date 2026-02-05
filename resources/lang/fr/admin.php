@@ -57,6 +57,7 @@ return [
     'visible_in_users_grid' => 'Visible dans la grille des utilisateurs',
     'visible_in_view_edit_trainings' => 'Visible dans Voir/Modifier les formations',
     'work_id' => 'Emploi',
+    'sub_job_id' => 'Sous-poste',
     'nap' => 'NAS',
     'port_attach_id' => "Port d'attache",
 

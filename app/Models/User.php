@@ -9,6 +9,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use App\Models\Matricule;
 use App\Models\Company;
+use App\Models\Subjob;
 use Endroid\QrCode\Color\Color;
 use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel;
@@ -89,6 +90,7 @@ class User extends Authenticatable
         'employer_id',
         'location_id',
         'section_id',
+        'sub_job_id',
         'minority',
         'job_status',
         'avatar',
@@ -322,6 +324,16 @@ class User extends Authenticatable
     public function team(): HasOne
     {
         return $this->hasOne(Team::class, 'id', 'team_id')->withDefault();
+    }
+
+    /**
+     * Get the subjob
+     * 
+     * @return Subjob Object
+     */
+    public function subjob(): HasOne
+    {
+        return $this->hasOne(Subjob::class, 'id', 'sub_job_id')->withDefault();
     }
 
     /**

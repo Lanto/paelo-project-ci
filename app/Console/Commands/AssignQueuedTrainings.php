@@ -197,6 +197,7 @@ class AssignQueuedTrainings extends Command
                             try {
                                 $userTrainingGroup = new UserTrainingGroupModel();
                                 $userTrainingGroup->user_id = $queue->user_id;
+                                $userTrainingGroup->company_id = $queue->company_id;
                                 $userTrainingGroup->training_group_id = $queue->training_group_id;
                                 $userTrainingGroup->date = $queue->date_start;
                                 $userTrainingGroup->save();
@@ -308,11 +309,15 @@ class AssignQueuedTrainings extends Command
                         ->exists();
 
                     if ($alreadyAssigned) {
-                        // On supprime la file d'attente pour éviter la boucle
-                        $queue->delete();
-                        DB::commit();
-                        $this->info("Formation déjà assignée à l'utilisateur {$user->id} : {$training->name}");
-                        continue;
+                        if ($queue->reassign) {
+                            $this->info("Réassignation de la formation à l’utilisateur {$user->id} : {$training->name}");
+                        } else {
+                            // On supprime la file d'attente pour éviter la boucle
+                            $queue->delete();
+                            DB::commit();
+                            $this->info("Formation déjà assignée à l'utilisateur {$user->id} : {$training->name}");
+                            continue;
+                        }
                     }
 
                     // Création de l'assignation de formation

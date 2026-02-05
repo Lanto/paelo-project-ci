@@ -748,6 +748,10 @@ class TrackRecordController extends Controller
             {
                 $assigned_training = AssignedTraining::where('user_training_id', $user_training->id)->first();
                 AppController::save_training($user_training, $assigned_training, $this->user->id, $date);
+                if ($user_training->reassigned)
+                {
+                    TrackRecordController::reassign($user_training);
+                }
             }
             
             if ($track_record->trainee)
@@ -1131,15 +1135,20 @@ class TrackRecordController extends Controller
                                                 ->get();
         $attestation = 0;
         $certification = 0;
+        $prev_attestations = Controller::unserialize_static($user_training->prev_attestations);
         foreach ($reassign_user_trainings as $reassign_user_training)
         {
             $attestation += $reassign_user_training->attestation;
             $certification += $reassign_user_training->certification;
             UserTrainingController::destroy_related($reassign_user_training, false);
+            $reassign_prev_attestations = Controller::unserialize_static($reassign_user_training->prev_attestations);
+            $prev_attestations = array_merge($prev_attestations, $reassign_prev_attestations);
         }
 
         $user_training->attestation = $user_training->attestation + $attestation;
         $user_training->certification = $user_training->certification + $certification;
+        sort($prev_attestations);
+        $user_training->prev_attestations = serialize($prev_attestations);
         $user_training->reassigned = 0;
 
         $user_training = AppController::set_result_trainer($user_training);

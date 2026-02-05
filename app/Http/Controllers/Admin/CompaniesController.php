@@ -72,7 +72,7 @@ class CompaniesController extends Controller
             'login_code' => 'required|string|max:20',
             'display' => 'nullable|boolean',
             'stripe_customer_id' => 'nullable|string|max:64',
-            'group_company_id' => 'nullable|integer|exists:groups_company,id',
+            'group_company_id' => 'nullable|integer|exists:group_company,id',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
             'logo2' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
             'is_parent_company' => 'nullable|integer',

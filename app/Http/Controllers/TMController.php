@@ -896,9 +896,12 @@ class TMController extends Controller
                 }
                 if (!count($result_itinerary_job[$user_id]))
                 {
-                    unset($result_itinerary_job[$user_id]);
-                    unset($result[$user_id]);
-                    unset($users[$user_id]);
+                    if (count($request_data))
+                    {
+                        unset($result_itinerary_job[$user_id]);
+                        unset($result[$user_id]);
+                        unset($users[$user_id]);
+                    }
                 }
             }
 
@@ -975,7 +978,7 @@ class TMController extends Controller
             Session::put('result_trainings', $data['result_trainings']);
             Session::put('result', $data['result']);
         }
-
+        
         $data['result_users'] = $users;
         $data['result_stats'] = $result_stats;
         $data['result_legend'] = $result_legend;

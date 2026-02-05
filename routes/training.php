@@ -292,6 +292,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.upload');
         Route::post('/store-upload', [UserTrainingController::class, 'store_upload'])
             ->name('user-training.upload.store');
+        Route::post('/bulk-action', [UserTrainingController::class, 'bulk_action'])
+            ->name('user-training.bulk-action');
     });
 
     Route::prefix('user-form')->group(function ()

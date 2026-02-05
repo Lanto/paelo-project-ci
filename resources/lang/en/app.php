@@ -1302,4 +1302,6 @@ return [
 
     "minimum" => "Minimum",
     "maximum" => "Maximum",
+    "expiry_date" => "Expiry date",
+    "nothing_reassigned" => "Nothing was reassigned",
 ];

@@ -1365,24 +1365,41 @@ class UserTrainingController extends Controller
 
         if ($user_training)
         {
-            $training = $user_training->training;
-            $user = $user_training->user;
-            $start_date = $assigned_date;
-            $end_date = $due_date;
-            $trainer = Trainer::where('company_id', $this->company->id)->where('user_id', $this->user->id)->first();
-            $data_user_training = [];
-            list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training);
+            $exist_user_trainings = UserTraining::where('user_id', $user_training->user_id)
+                                    ->where('training_id', $user_training->training_id)
+                                    ->get();
+            $not_completed = 0;
+            foreach ($exist_user_trainings as $exist_user_training)
+            {
+                if (!$exist_user_training->attestation && !$exist_user_training->certification)
+                {
+                    $not_completed++;
+                }
+            }
 
-            $user_training->reassigned = 1;
-            $user_training->save();
+            if ($not_completed == 0)
+            {
+                $training = $user_training->training;
+                $user = $user_training->user;
+                $start_date = $assigned_date;
+                $end_date = $due_date;
+                $trainer = Trainer::where('company_id', $this->company->id)->where('user_id', $this->user->id)->first();
+                $data_user_training = [];
+                list($user_training, $assigned_training) = $this->store_template($training, $user, $start_date, $end_date, $trainer, $data_user_training);
 
-            dispatch(new TrainingEmailJob('renewal_training', $user_training->user,  $user_training, null));
+                $user_training->reassigned = 1;
+                $user_training->save();
+
+                dispatch(new TrainingEmailJob('renewal_training', $user_training->user,  $user_training, null));
+
+                return redirect()->back()->with('success', __('message.successfully_registered'));
+            }
         }
 
-        return redirect()->back()->with('success', __('message.successfully_registered'));
+        return redirect()->back()->with('warning', __('app.nothing_reassigned'));
     }
 
-        /**
+    /**
      * add_result_module
      */
     public function add_result_module(Request $request)
@@ -1427,6 +1444,10 @@ class UserTrainingController extends Controller
             if ($user_training_module_is_completed)
             {
                 AppController::save_training($user_training, $user_training->assigned_trainings, $this->user->id, $date);
+                if ($user_training->reassigned)
+                {
+                    TrackRecordController::reassign($user_training);
+                }
             }
 
             return redirect()->back()->with('success', __('message.successfully_registered'));
@@ -1518,6 +1539,10 @@ class UserTrainingController extends Controller
 
             $user_training = UserTraining::find($id);
             AppController::save_training($user_training, $user_training->assigned_trainings, $this->user->id, $date);
+            if ($user_training->reassigned)
+            {
+                TrackRecordController::reassign($user_training);
+            }
 
             // Envoyer une notification si c'est une formation APSM (préfixe commençant par APSM-F)
             // Vérifier si l'attestation ou la certification a été ajoutée
@@ -4113,5 +4138,107 @@ class UserTrainingController extends Controller
             \Log::error('UserTraining non trouvé avec ID: ' . $user_training_id);
             $this->not_found();
         }
+    }
+
+    /**
+     * bulk_action
+     */
+    public function bulk_action(Request $request)
+    {
+        $bulk_action_type = $request->input('bulk_action_type');
+        $user_training_ids = $request->input('user_training_id') ?: [];
+        $user_trainings = UserTraining::whereIn('id', $user_training_ids)->get();
+        if ($bulk_action_type == 'delete')
+        {
+            $success_count = 0;
+            foreach ($user_trainings as $user_training)
+            {
+                $result_destroy = UserTrainingController::destroy_related($user_training, false);
+
+                if ($result_destroy)
+                {
+                    $success_count++;
+                }
+            }
+
+            if ($success_count)
+            {
+                return redirect()->back()->with('success', __('message.successfully_deleted'));
+            }
+            else 
+            {
+                return redirect()->back()->with('warning', __('message.not_found'));
+            }
+        }
+        else if ($bulk_action_type == 'reassign')
+        {
+            $success_count = 0;
+            $users = [];
+            $trainings = [];
+            foreach ($user_trainings as $user_training)
+            {
+                $user = $user_training->user;
+                $training = $user_training->training;
+                $refresh = $training->refresh;
+
+                $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
+                    ->where('training_id', $training->id)
+                    ->where('priority', 2)
+                    ->where('completed', 0)
+                    ->first();
+
+                if ($existing_assignment) 
+                {
+                    continue;
+                }
+                
+                $exist_user_trainings = UserTraining::where('user_id', $user_training->user_id)
+                        ->where('training_id', $user_training->training_id)
+                        ->where('attestation', 0)
+                        ->where('certification', 0)
+                        ->exists();
+                if ($exist_user_trainings)
+                {
+                    continue;
+                }
+
+                $start_date = date('Y-m-d');
+                $end_date = $refresh ? date('Y-m-d', strtotime("+$refresh year")) : null;
+
+                $queue = new UserTrainingQueue();
+                $queue->user_id = $user->id;
+                $queue->category_id = $training->category_id;
+                $queue->training_id = $training->id;
+                $queue->date_start = $start_date;
+                $queue->date_due = $end_date;
+                $queue->training_group_id = 0;
+                $queue->job_training_group_id = 0;
+                $queue->company_id = $this->company->id;
+                $queue->priority = 1;
+                $queue->completed = 0;
+                $queue->reassign = 1;
+                $queue = $queue->save();
+                if ($queue)
+                {
+                    $success_count++;
+                    $users[$user->id] = $user;
+                    $trainings[$training->id] = $training;
+                }
+            }
+
+            if ($success_count > 0) 
+            {
+                $users = collect($users);
+                $trainings = collect($trainings);
+                LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+                return redirect()->back()->with('success', __('app.trainings_queued_message_info'));
+            }
+            else 
+            {
+                return redirect()->back()->with('warning', __('app.nothing_reassigned'));
+            }
+        }
+
+        return redirect()->back();
     }
 }

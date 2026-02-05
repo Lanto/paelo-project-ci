@@ -376,6 +376,31 @@ abstract class Controller
     }
 
     /**
+     * unserialize_static
+     */
+    public static function unserialize_static($string)
+    {
+        try 
+        {
+            $array = @unserialize($string);
+        } catch (\Exception $e) 
+        {
+            $array = [];
+        }
+
+        if ($array == false) 
+        {
+            $array = [];
+        }
+
+        if (is_string($array)) 
+        {
+            $array = Controller::unserialize_static($array);
+        }
+        return $array;
+    }
+
+    /**
      * set_qb
      */
     protected function set_qb($key, $column, $operator, &$query_builder)

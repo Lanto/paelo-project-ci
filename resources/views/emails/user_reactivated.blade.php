@@ -26,7 +26,7 @@
     <ul>
         <li>{{ __("other.company_name", [], 'fr') }} : {{ $user->company->name }}</li>
         <li>{{ __("auth.login_code", [], 'fr') }} : {{ $user->company->login_code }}</li>
-        <li>{{ __("other.login", [], 'fr') }} : {{ $user->username }}</li>
+        <li>{{ __("app.username", [], 'fr') }} : {{ $user->username }}</li>
         <li>{{ __("other.mot_de_passe", [], 'fr') }} : {{ $user->password_plain }}</li>
     </ul>
 
@@ -54,7 +54,7 @@
     <ul>
         <li>{{ __("other.company_name", [], 'en') }} : {{ $user->company->name }}</li>
         <li>{{ __("auth.login_code", [], 'en') }} : {{ $user->company->login_code }}</li>
-        <li>{{ __("other.login", [], 'en') }} : {{ $user->username }}</li>
+        <li>{{ __("app.username", [], 'en') }} : {{ $user->username }}</li>
         <li>{{ __("other.mot_de_passe", [], 'en') }} : {{ $user->password_plain }}</li>
     </ul>
 

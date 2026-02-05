@@ -25,6 +25,7 @@ use App\Models\WorkStatus;
 use App\Models\Subdepartment;
 use App\Models\Employer;
 use App\Models\Section;
+use App\Models\Subjob;
 use App\Models\Team;
 use App\Models\EmployeCategory;
 use App\Models\Langs;
@@ -141,6 +142,7 @@ class UserController extends Controller
             $users = $qb->paginate($perPage)->appends($request->except('page'));
         }
 
+        $users = $this->get_qb($is_temporary)->with(['team', 'section', 'subjob'])->paginate($this->setting->paginate);
         $data['users'] = $users;
 
         $data['parameters'] = $parameters;
@@ -173,7 +175,7 @@ class UserController extends Controller
         } else {
             $users_qb = $users_qb
                 ->whereNotIn('status', [-1, -2/*,0*/]);
-               
+
         }
 
         $this->set_qb('matricule_id', 'users.uid', 'like', $users_qb);
@@ -194,6 +196,9 @@ class UserController extends Controller
         $this->set_qb('location_id', 'users.location_id', '=', $users_qb);
         $this->set_qb('employe_category_id', 'users.employe_category_id', '=', $users_qb);
         $this->set_qb('employer_id', 'users.employer_id', '=', $users_qb);
+        $this->set_qb('team_id', 'users.team_id', '=', $users_qb);
+        $this->set_qb('section_id', 'users.section_id', '=', $users_qb);
+        $this->set_qb('sub_job_id', 'users.sub_job_id', '=', $users_qb);
         $this->set_qb('lockout', 'users.is_lockout_resp', '=', $users_qb);
         $this->set_qb('procedure', 'users.is_procedure_resp', '=', $users_qb);
         $this->set_qb('minority', 'users.minority', '=', $users_qb);
@@ -217,6 +222,7 @@ class UserController extends Controller
         // Gestion du tri
         $sortBy = request('sort_by', 'uid');
         $sortDir = request('sort_dir', 'asc');
+        $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','employer_id','team_id','lockout','job_status','status','date_last_login'];
         $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id', 'email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
 
         if (!in_array($sortBy, $allowed)) $sortBy = 'uid';
@@ -251,6 +257,9 @@ class UserController extends Controller
         if (!array_key_exists('location_id', $parameters)) $parameters['location_id'] = '';
         if (!array_key_exists('employe_category_id', $parameters)) $parameters['employe_category_id'] = '';
         if (!array_key_exists('employer_id', $parameters)) $parameters['employer_id'] = '';
+        if (!array_key_exists('team_id', $parameters)) $parameters['team_id'] = '';
+        if (!array_key_exists('section_id', $parameters)) $parameters['section_id'] = '';
+        if (!array_key_exists('sub_job_id', $parameters)) $parameters['sub_job_id'] = '';
         if (!array_key_exists('lockout', $parameters)) $parameters['lockout'] = '';
         if (!array_key_exists('procedure', $parameters)) $parameters['procedure'] = '';
         if (!array_key_exists('minority', $parameters)) $parameters['minority'] = '';
@@ -285,6 +294,9 @@ class UserController extends Controller
         ];
         $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
         $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['sections'] = Section::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['subjobs'] = Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
         if ($job_status->isEmpty()) {
             $job_status = WorkStatus::where('company_id', 1)->get();
@@ -3877,7 +3889,7 @@ class UserController extends Controller
     {
         return $this->company->max_users ?? 0;
     }
-    
+
     /**
      * countAllUsers
      */

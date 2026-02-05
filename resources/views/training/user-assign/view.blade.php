@@ -281,6 +281,72 @@
     </div>
 </form>
 
+<!-- Modal bulk-action-delete -->
+<div id="modal-dialog-bulk-action-delete" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-bulk-action-delete-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header modal-colored-header bg-danger text-white">
+                <h4 class="modal-title text-white">
+                    {{ __('message.confirmation') }}
+                </h4>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5>{{ __('message.confirmation_user_training_delete') }}</h5>
+                    </div>
+                </div>
+            </div>
+            <hr />
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                    <i class="ti ti-circle-x fs-4"></i>
+                    {{ __('app.cancel') }}
+                </button>
+                <button type="button" class="btn bg-primary-subtle text-primary" id="btn-bulk-action-delete">
+                    <i class="ti ti-ckeck fs-4"></i>
+                    {{ __('app.submit') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal bulk-action-reassign -->
+<div id="modal-dialog-bulk-action-reassign" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-bulk-action-reassign-label" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+        <div class="modal-content">
+            <div class="modal-header modal-colored-header bg-info text-white">
+                <h4 class="modal-title text-white">
+                    {{ __('message.confirmation') }}
+                </h4>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-md-12">
+                        <h5>{{ __('message.confirmation_user_training_reassign') }}</h5>
+                    </div>
+                </div>
+            </div>
+            <hr />
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                    <i class="ti ti-circle-x fs-4"></i>
+                    {{ __('app.cancel') }}
+                </button>
+                <button type="button" class="btn bg-primary-subtle text-primary" id="btn-bulk-action-reassign">
+                    <i class="ti ti-ckeck fs-4"></i>
+                    {{ __('app.submit') }}
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input type="hidden" id="bulk_category_id" value="" />
+
 <!-- Javascript -->
 <script type="text/javascript">
     $(function() {
@@ -404,6 +470,20 @@
                 }
             });
             */
+        });
+
+        $("button.bulk-action-delete, button.bulk-action-reassign").click(function() {
+            var category_id = $(this).data("category-id");
+            var type = $(this).data("type");
+            var input = $("#bulk_action_type_"  + category_id);
+            $("#bulk_category_id").val(category_id);
+            input.val(type);
+        });
+
+        $("#btn-bulk-action-delete, #btn-bulk-action-reassign").click(function() {
+            var category_id = $("#bulk_category_id").val();
+            var form = $("form#form-user-training-" + category_id);
+            form.submit();
         });
     });
 </script>

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\User\TrackRecordController;
 use App\Jobs\TrainingEmailJob;
 use App\Jobs\TrainingEmailPresentielJob;
 use App\Mail\CancelPresentielTrainingEmail;
@@ -633,6 +634,10 @@ class PresentielController extends Controller
                 $date = $assigned_training->attest_date ? $assigned_training->attest_date : $assigned_training->cert_date;
                 $date = $date ? $date : date('Y-m-d');
                 AppController::save_training($user_training, $assigned_training, $user_id, $date);
+                if ($user_training->reassigned)
+                {
+                    TrackRecordController::reassign($user_training);
+                }
             }
         }
         else

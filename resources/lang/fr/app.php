@@ -458,7 +458,7 @@ return [
     "validate_all" => "Valider tout",
     "validate_all_tasks_in_this_module_confirmation" => "Êtes-vous sûr de vouloir valider toutes les tâches de ce module ?",
     "i_understand_and_have_mastered_the_task" => "Je comprends et je maîtrise la tâche",
-    "i_read_the_task_and_it_is_in_progress" => "J'ai lu la tâche et elle est en cours",
+    "i_read_the_task_and_it_is_in_progress" => "J'ai lu la tâche et elle est en cours d'apprentissage",
     "i_read_the_task" => "J'ai lu la tâche",
     "task_not_started" => "Tâche non commencée",
     "task_completed" => "Tâche terminée",
@@ -487,7 +487,7 @@ return [
     "the_trainee_can_perform_the_task_autonomously_and_safely" => "L'apprenti est capable d'effectuer la tâche de manière autonome et en toute sécurité",
     "the_trainee_has_mastered_the_task" => "L'apprenti a maîtrisé la tâche",
     "comments" => "Commentaires",
-    "i_read_the_task_and_it_is_in_progress" => "J'ai lu la tâche et elle est en cours",
+    "i_read_the_task_and_it_is_in_progress" => "J'ai lu la tâche et elle est en cours d'apprentissage",
     "i_read_the_task" => "J'ai lu la tâche",
     "select" => "Sélectionner",
     "back" => "Retour",
@@ -1323,4 +1323,6 @@ return [
 
     "minimum" => "Minimum",
     "maximum" => "Maximum",
+    "expiry_date" => "Date d'expiration",
+    "nothing_reassigned" => "Rien n’a été réattribué",
 ];

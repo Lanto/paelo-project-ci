@@ -1153,4 +1153,6 @@ return [
 
     "minimum" => "Mínimo",
     "maximum" => "Máximo",
+    "expiry_date" => "Fecha de caducidad",
+    "nothing_reassigned" => "Nada foi reatribuído",
 ];
