@@ -34,10 +34,10 @@ $cols += $col_training_visible;
 @endphp
 
 <style>
-    th:nth-child(1), td:nth-child(1) { position: sticky; left: 0; z-index: 8; min-width: 184px; max-width: 184px; }
-    th:nth-child(2), td:nth-child(2) { position: sticky; left: 184px; z-index: 8; min-width: 184px; max-width: 184px; }
-    th:nth-child(3), td:nth-child(3) { position: sticky; left: 368px; z-index: 8; min-width: 184px; max-width: 184px; }
-    td {text-wrap: auto;}
+    table.table-result > thead > tr > th:nth-child(1), table.table-result > tbody > tr > td:nth-child(1) { position: sticky; left: 0; z-index: 8; min-width: 184px; max-width: 184px; overflow: visible !important;}
+    table.table-result > thead > tr > th:nth-child(2), table.table-result > tbody > tr > td:nth-child(2) { position: sticky; left: 184px; z-index: 8; min-width: 184px; max-width: 184px; }
+    table.table-result > thead > tr > th:nth-child(3), table.table-result > tbody > tr > td:nth-child(3) { position: sticky; left: 368px; z-index: 8; min-width: 184px; max-width: 184px; }
+    table.table-result > thead > tr > td {text-wrap: auto;}
 </style>
 <div class="main-content container-fluid">
     <section class="section">
@@ -82,7 +82,7 @@ $cols += $col_training_visible;
                         {{ $assigned_trainings->appends(request()->query())->links() }}
                     </div>
                     <div class="{{ $setting->table_div_class }}">
-                        <table class="{{ $setting->table_class }}">
+                        <table class="{{ $setting->table_class }} table-result">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
                                     <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
@@ -441,61 +441,36 @@ $cols += $col_training_visible;
                                 @endphp
                                 <tr>
                                     <td class="sticky-search-button table-actions">
-                                        <div class="btn-group">
-                                            <button class="btn btn-light dropdown-toggle" type="button" id="dropdownMenuButton" data-bs-toggle="dropdown" aria-expanded="false">
-                                                {{ __("app.actions") }}
-                                            </button>
-                                            <ul class="dropdown-menu" aria-labelledby="dropdownMenuButton">
-                                                @if(!in_array(auth()->user()->role_user->role->id, [2, 3]))
-                                                    <li>
-                                                        <a href="javascript:void(0)" class="dropdown-item assigned-training-edit" data-id="{{ $assigned_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assigned-training-edit">
-                                                            <i class="ti ti-edit fs-5"></i>
-                                                            {{ __('app.view_and_update') }}
-                                                        </a>
-                                                    </li>
-                                                    @if(auth()->user()->role_user->role_id != 5)
-                                                        <li>
-                                                            <a href="javascript:void(0)" class="dropdown-item" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
-                                                                <i class="ti ti-trash fs-5"></i>
-                                                                {{ __('app.delete') }}
-                                                            </a>
-                                                        </li>
-                                                    @endif
-                                                    @if ($assigned_training->status != 'Completed' && $assigned_training->completed != 1)
-                                                    <li>
-                                                        <a href="javascript:void(0)" class="dropdown-item assigned-training-attestation" data-id="{{ $assigned_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assigned-training-attestation">
-                                                            <i class="ti ti-certificate fs-5"></i>
-                                                            {{ __('app.attestation') }}
-                                                        </a>
-                                                    </li>
-                                                    @endif
-                                                    @if ($assigned_training->training->platform->id == 2 && count($assigned_training->activities))
-                                                    <li>
-                                                        <a href="{{ route('activity.list', [$locale, $assigned_training->id]) }}" class="dropdown-item">
-                                                            <i class="ti ti-chart-area-line fs-5"></i>
-                                                            {{ __('app.activities') }}
-                                                        </a>
-                                                    </li>
-                                                    @endif
-                                                @endif
-                                                <li>
-                                                    <a href="{{ route('assigned-training.upload', [$locale, $assigned_training->id]) }}" class="dropdown-item">
-                                                        <i class="ti ti-upload fs-5"></i>
-                                                        {{ __('app.upload_documents') }}
-                                                    </a>
-                                                </li>
-                                                @if(!in_array(auth()->user()->role_user->role->id, [2, 3]))
-                                                    @if ($assigned_training->user_form_id || count($assigned_training->user_forms))
-                                                    <li>
-                                                        <a href="{{ route('user-form.list', [$locale, $assigned_training->user_id, $assigned_training->presentiel_id ?? 0]) }}" class="dropdown-item">
-                                                            <i class="ti ti-clipboard-list fs-5"></i>
-                                                            {{ __('app.training_forms') }}
-                                                        </a>
-                                                    </li>
-                                                    @endif
-                                                @endif
-                                            </ul>
-                                        </div>
+                                        @if(!in_array(auth()->user()->role_user->role->id, [2, 3]))
+                                            <a href="javascript:void(0)" class="assigned-training-edit" data-id="{{ $assigned_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assigned-training-edit">
+                                                <i class="ti ti-edit fs-5 text-info" data-bs-toggle-tooltip="{{ __('app.view_and_update') }}"></i>
+                                            </a>
+                                            @if(auth()->user()->role_user->role_id != 5)
+                                                <a href="javascript:void(0)" class="" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete">
+                                                    <i class="ti ti-trash fs-5 text-danger" data-bs-toggle-tooltip="{{ __('app.delete') }}"></i>
+                                                </a>
+                                            @endif
+                                            @if ($assigned_training->status != 'Completed' && $assigned_training->completed != 1)
+                                                <a href="javascript:void(0)" class="assigned-training-attestation" data-id="{{ $assigned_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assigned-training-attestation">
+                                                    <i class="ti ti-certificate fs-5 text-success" data-bs-toggle-tooltip="{{ __('app.attestation') }}"></i>
+                                                </a>
+                                            @endif
+                                            @if ($assigned_training->training->platform->id == 2 && count($assigned_training->activities))
+                                                <a href="{{ route('activity.list', [$locale, $assigned_training->id]) }}" class="">
+                                                    <i class="ti ti-chart-area-line fs-5 text-secondary" data-bs-toggle-tooltip="{{ __('app.activities') }}"></i>
+                                                </a>
+                                            @endif
+                                        @endif
+                                        <a href="{{ route('assigned-training.upload', [$locale, $assigned_training->id]) }}" class="">
+                                            <i class="ti ti-upload fs-5 text-warning" data-bs-toggle-tooltip="{{ __('app.upload_documents') }}"></i>
+                                        </a>
+                                        @if(!in_array(auth()->user()->role_user->role->id, [2, 3]))
+                                            @if ($assigned_training->user_form_id || count($assigned_training->user_forms))
+                                                <a href="{{ route('user-form.list', [$locale, $assigned_training->user_id, $assigned_training->presentiel_id ?? 0]) }}" class="">
+                                                    <i class="ti ti-clipboard-list fs-5 text-info" data-bs-toggle-tooltip="{{ __('app.training_forms') }}"></i>
+                                                </a>
+                                            @endif
+                                        @endif
                                     </td>
                                     <td class="sticky-search-button">{{ $assigned_training->user->uid }}</td>
                                     <td class="sticky-search-button">{{ $assigned_training->user->lname }}, {{ $assigned_training->user->fname }}</td>
@@ -565,7 +540,6 @@ $cols += $col_training_visible;
                                             <table class="{{ $setting->table_class }}" style="width: auto;">
                                                 <thead class="{{ $setting->table_thead_class }}">
                                                     <tr>
-                                                        <th class="table-reference" style="display: none;">#</th>
                                                         <th>{{ __("app.trainer") }}</th>
                                                         <th>{{ __("app.type") }}</th>
                                                         <th>{{ __("app.date") }}</th>
@@ -578,7 +552,6 @@ $cols += $col_training_visible;
                                                 <tbody class="{{ $setting->table_tbody_class }}">
                                                     @foreach ($assigned_training->activities as $activity)
                                                     <tr data-id="{{ $activity->id }}">
-                                                        <td class="table-reference" style="display: none;">{{ $activity->id }}</td>
                                                         <td>{{ $activity->trainer->lname }} {{ $activity->trainer->fname }}</td>
                                                         <td class="bg-{{ $activity->type == 'Theory' ? 'primary' : 'info' }}">{{ __('app.' . ($activity->type ? : 'none')) }}</td>
                                                         <td>{{ $activity->date }}</td>
@@ -596,9 +569,17 @@ $cols += $col_training_visible;
                                                         </td>
                                                     </tr>
                                                     @endforeach
+                                                    @if (!count($assigned_training->activities))
+                                                    <tr>
+                                                        <td colspan="7">
+                                                            {{ __('app.no_results_found') }}
+                                                        </td>
+                                                    </tr>
+                                                    @endif
                                                 </tbody>
                                             </table>
                                         </div>
+                                        <br/>
                                         @endif
                                     </td>
                                 </tr>

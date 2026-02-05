@@ -4214,7 +4214,7 @@ class UserTrainingController extends Controller
                 $queue->training_group_id = 0;
                 $queue->job_training_group_id = 0;
                 $queue->company_id = $this->company->id;
-                $queue->priority = 2;
+                $queue->priority = 1;
                 $queue->completed = 0;
                 $queue->reassign = 1;
                 $queue = $queue->save();
