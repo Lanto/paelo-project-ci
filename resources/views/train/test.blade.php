@@ -90,8 +90,8 @@
                             </div>
                         </div>
                         <div class="col-3 text-center mb-3">
-                            @if($prevTask)
-                                <a href="{{ route('track-record.test', [$locale, $prevTask, 'from' => request()->input('from', 'user-training.trainee')]) }}" id="prevtask" class="btn btn-primary me-2">
+                            @if ($prevTask)
+                                <a id="prevtask" href="{{ route('track-record.test', [$locale, $prevTask, 'from' => request()->input('from', 'user-training.trainee')]) }}" class="btn btn-primary me-2">
                                     <iconify-icon icon="ph:arrow-left-bold"></iconify-icon>
                                 </a>
                             @else
