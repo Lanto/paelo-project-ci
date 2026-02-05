@@ -141,7 +141,7 @@
                                 @if ($displayType === 'image')
                                     <img src="{{ $src }}" class="img-responsive rounded" style="width:100%;">
                                 @elseif ($displayType === 'video')
-                                    <video src="{{ $src }}" id="task-video" {{ (isset($company) && $company->task_video_restrict_fstforward) || ($track_record->user_training->training->task_video_restrict_fstforward ?? false) ? '' : 'controls' }} autoplay="" class="rounded" style="width:100%;"></video>
+                                    <video src="{{ $src }}" id="task-video" {{ ($company->task_video_restrict_fstforward || $track_record->user_training->training->task_video_restrict_fstforward) && $track_record->user_training->training->category_id == 1 ? '' : 'controls' }} autoplay="" class="rounded" style="width:100%;"></video>
                                 @elseif ($displayType === 'pdf' || $track_record->data_type === 'pdf')
                                     <iframe src="{{ $src }}" width="100%" height="500px" class="rounded"></iframe>
                                 @elseif ($track_record->data_type === 'media')
