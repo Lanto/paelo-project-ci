@@ -11,6 +11,7 @@ class Inspection extends Model
 
     protected $fillable = [
         'inspection_name',
+        'company_id',
     ];
 
     public function levels()

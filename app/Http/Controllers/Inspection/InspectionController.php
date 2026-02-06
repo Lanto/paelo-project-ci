@@ -15,7 +15,14 @@ class InspectionController extends Controller
      */
     public function index($locale)
     {
-        $inspections = Inspection::latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
+        $user = auth()->user();
+        $companyId = isset($this->company) && $this->company ? $this->company->id : ($user ? $user->company_id : null);
+        
+        // Filtrer les inspections par company_id
+        $inspections = Inspection::where('company_id', $companyId)
+            ->latest('id')
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
+            
         return view('inspection.inspections.index', compact('inspections', 'locale'));
     }
 
@@ -37,8 +44,12 @@ class InspectionController extends Controller
         ]);
 
         if($validatedData) {
+            $user = auth()->user();
+            $companyId = isset($this->company) && $this->company ? $this->company->id : ($user ? $user->company_id : null);
+            
             $inspection = new Inspection();
             $inspection->inspection_name = $validatedData['inspection_name'];
+            $inspection->company_id = $companyId;
             $inspection->save();
         }
 
