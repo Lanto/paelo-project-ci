@@ -833,16 +833,22 @@ class ImportPresentielTrainings extends Command
         $assignedTraining->training_id = $training->id;
         $assignedTraining->user_id = $user->id;
         $assignedTraining->trainer_id = $trainerId;
-        // start_date = date de début de la session (ou date d'attestation si pas de session)
-        $assignedTraining->start_date = $sessionStartDate ?? $attestDate;
+        // start_date = date la plus petite pour chaque colonne (date de début de session)
+        $assignedTraining->start_date = $sessionStartDate;
+        // due_date = null pour les formations présentielles importées
+        $assignedTraining->due_date = null;
+        // attest_date = date d'attestation à chaque cellule (date spécifique de l'utilisateur)
         $assignedTraining->attest_date = $attestDate;
+        // refresh_date = null pour les formations présentielles importées
+        $assignedTraining->refresh_date = null;
         $assignedTraining->status = 'Completed';
         $assignedTraining->completed = 1;
         $assignedTraining->training_passed = 1;
         $assignedTraining->user_training_id = $userTraining->id;
         $assignedTraining->company_id = $user->company_id ?? $training->company_id;
         $assignedTraining->survey_id = 0;
-        $assignedTraining->comments = 'Importé depuis Excel';
+        // comments = null pour les formations présentielles importées
+        $assignedTraining->comments = null;
         
         // Lier à la session Presentiel si fournie
         if ($presentielId) {
@@ -871,11 +877,18 @@ class ImportPresentielTrainings extends Command
     {
         // Mettre à jour si la date est plus récente ou si pas encore complétée
         if (!$assignedTraining->attest_date || $attestDate > $assignedTraining->attest_date) {
+            // attest_date = date d'attestation à chaque cellule (date spécifique de l'utilisateur)
             $assignedTraining->attest_date = $attestDate;
-            // Mettre à jour start_date avec la date de début de session si fournie
+            // start_date = date la plus petite pour chaque colonne (date de début de session)
             if ($sessionStartDate && (!$assignedTraining->start_date || $sessionStartDate < $assignedTraining->start_date)) {
                 $assignedTraining->start_date = $sessionStartDate;
             }
+            // due_date = null pour les formations présentielles importées
+            $assignedTraining->due_date = null;
+            // refresh_date = null pour les formations présentielles importées
+            $assignedTraining->refresh_date = null;
+            // comments = null pour les formations présentielles importées
+            $assignedTraining->comments = null;
             $assignedTraining->status = 'Completed';
             $assignedTraining->completed = 1;
             $assignedTraining->training_passed = 1;
