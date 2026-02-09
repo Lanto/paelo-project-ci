@@ -15,7 +15,14 @@ class InspectionController extends Controller
      */
     public function index($locale)
     {
-        $inspections = Inspection::latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
+        $user = auth()->user();
+        $companyId = isset($this->company) && $this->company ? $this->company->id : ($user ? $user->company_id : null);
+        
+        // Filtrer les inspections par company_id
+        $inspections = Inspection::where('company_id', $companyId)
+            ->latest('id')
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
+            
         return view('inspection.inspections.index', compact('inspections', 'locale'));
     }
 
@@ -37,8 +44,12 @@ class InspectionController extends Controller
         ]);
 
         if($validatedData) {
+            $user = auth()->user();
+            $companyId = isset($this->company) && $this->company ? $this->company->id : ($user ? $user->company_id : null);
+            
             $inspection = new Inspection();
             $inspection->inspection_name = $validatedData['inspection_name'];
+            $inspection->company_id = $companyId;
             $inspection->save();
         }
 
@@ -85,14 +96,25 @@ class InspectionController extends Controller
         if ($user) {
             $companyId = isset($this->company) && $this->company ? $this->company->id : $user->company_id;
             
-            // Récupérer la UserInspection active (non complétée) ou la dernière complétée
+            // Récupérer la UserInspection active (non complétée) en priorité
             $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
                 ->where('inspection_id', $inspection->id)
                 ->where('company_id', $companyId)
+                ->where('status', '!=', 'Completed')
                 ->with('user')
-                ->orderBy('status', 'asc') // 'Assigned' avant 'Completed'
                 ->orderBy('id', 'desc')
                 ->first();
+            
+            // Si aucune inspection active n'existe, récupérer la dernière complétée
+            if (!$userInspection) {
+                $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
+                    ->where('inspection_id', $inspection->id)
+                    ->where('company_id', $companyId)
+                    ->where('status', 'Completed')
+                    ->with('user')
+                    ->orderBy('id', 'desc')
+                    ->first();
+            }
             
             $isCompleted = $userInspection && $userInspection->status === 'Completed';
             
@@ -218,13 +240,6 @@ class InspectionController extends Controller
             ->orderBy('assigned_date', 'desc')
             ->get();
 
-        // Log pour déboguer
-        \Log::info('User Inspections Debug', [
-            'user_id' => $user->id,
-            'total_found' => $allUserInspections->count(),
-            'inspection_ids' => $allUserInspections->pluck('inspection_id')->toArray(),
-        ]);
-
         // Séparer en deux catégories
         $inspections_to_complete = collect();
         $blank_inspections = collect();
@@ -232,15 +247,8 @@ class InspectionController extends Controller
         foreach ($allUserInspections as $userInspection) {
             $inspection = $userInspection->inspection;
             if (!$inspection) {
-                \Log::warning('UserInspection without inspection', ['user_inspection_id' => $userInspection->id]);
                 continue;
             }
-
-            \Log::info('Processing UserInspection', [
-                'user_inspection_id' => $userInspection->id,
-                'inspection_id' => $inspection->id,
-                'status' => $userInspection->status,
-            ]);
 
             // Si l'inspection est complétée, elle va dans "à compléter"
             if ($userInspection->status == 'Completed') {
@@ -252,18 +260,11 @@ class InspectionController extends Controller
             // Les inspections avec status "Assigned" vont dans "vierges", même si elles ont des détails avec is_conform = 1 par défaut
             if ($userInspection->status == 'In Progress') {
                 $inspections_to_complete->push($userInspection);
-                \Log::info('Added to inspections_to_complete (In Progress)', ['inspection_id' => $inspection->id]);
             } else {
                 // Toutes les autres inspections non complétées vont dans "vierges"
                 $blank_inspections->push($userInspection);
-                \Log::info('Added to blank_inspections', ['inspection_id' => $inspection->id, 'status' => $userInspection->status]);
             }
         }
-
-        \Log::info('Final counts', [
-            'inspections_to_complete' => $inspections_to_complete->count(),
-            'blank_inspections' => $blank_inspections->count(),
-        ]);
 
         return view('inspection.user-inspections.index', compact('inspections_to_complete', 'blank_inspections'));
     }
@@ -281,12 +282,29 @@ class InspectionController extends Controller
             ], 401);
         }
 
-        $completed = $request->input('completed', false);
+        // Convertir en booléen strict
+        $completed = filter_var($request->input('completed', false), FILTER_VALIDATE_BOOLEAN);
         
-        // Trouver l'inspection de l'utilisateur
+        // Récupérer le company_id
+        $companyId = isset($this->company) && $this->company ? $this->company->id : $user->company_id;
+        
+        // Trouver l'inspection de l'utilisateur (priorité aux non complétées)
         $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
             ->where('inspection_id', $inspection->id)
+            ->where('company_id', $companyId)
+            ->where('status', '!=', 'Completed')
+            ->orderBy('id', 'desc')
             ->first();
+        
+        // Si aucune inspection active n'existe, récupérer la dernière complétée
+        if (!$userInspection) {
+            $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
+                ->where('inspection_id', $inspection->id)
+                ->where('company_id', $companyId)
+                ->where('status', 'Completed')
+                ->orderBy('id', 'desc')
+                ->first();
+        }
 
         if (!$userInspection) {
             return response()->json([
@@ -300,8 +318,11 @@ class InspectionController extends Controller
             'levels.locations.components.details'
         ]);
 
+        // Initialiser le message
+        $message = '';
+
         // Mettre à jour le status
-        if ($completed) {
+        if ($completed === true) {
             $userInspection->status = 'Completed';
             $userInspection->save();
             

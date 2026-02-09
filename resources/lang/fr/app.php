@@ -46,6 +46,7 @@ return [
     "update_training" => "Mettre à jour la formation",
     "back" => "Retour",
     "save" => "Enregistrer",
+    "saving" => "Enregistrement en cours",
     "cancel" => "Annuler",
     "category" => "Catégorie",
     "training_id" => "ID de formation",

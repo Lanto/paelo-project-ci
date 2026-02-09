@@ -44,7 +44,8 @@ return [
     'inspection_update_success' => 'Inspection report updated successfully',
     'inspection_levels_management' => 'Level',
     'inspections_management' => 'Inspection report management',
-    'inspections' => 'Inspection report',
+    'inspections' => 'Inspection report',   
+    'inspection_name' => 'Inspection report name',
     'items' => 'inspection levels',
     'level_create_success' => 'Inspection level created successfully',
     'level_delete_success' => 'Inspection level deleted successfully',
@@ -153,4 +154,7 @@ return [
     'take_photo' => 'Take a photo',
     'capture' => 'Capture',
     'cancel' => 'Cancel',
+    'employee_name' => 'Employee name',
+    'edit_inspection_details' => 'Edit inspection details',
+    'inspection_date' => 'Inspection date',
 ];
