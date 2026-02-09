@@ -1409,11 +1409,11 @@
         // Gestion du clic sur le bouton "Cancel"
         nc_cancel.addEventListener('click', function (event) {
             event.preventDefault();
-            cancelCamera(nc_initCameraButton, nc_capture, nc_cancel, nc_videoContainer);
+            cancelCamera(nc_initCameraButton, nc_capture, nc_cancel, nc_videoContainer, nc_imageDisplay);
         });
         res_cancel.addEventListener('click', function (event) {
             event.preventDefault();
-            cancelCamera(res_initCameraButton, res_capture, res_cancel, res_videoContainer);
+            cancelCamera(res_initCameraButton, res_capture, res_cancel, res_videoContainer, res_imageDisplay);
         });
 
         // Arrêter la caméra quand le modal se ferme
@@ -1877,12 +1877,13 @@
     }
 
     // Annuler la capture et arrêter la caméra
-    function cancelCamera(initCameraButton, captureBtn, cancelBtn, videoContainer) {
+    function cancelCamera(initCameraButton, captureBtn, cancelBtn, videoContainer, imageDisplay) {
         stopCamera();
         initCameraButton.classList.remove('d-none');
         captureBtn.classList.add('d-none');
         cancelBtn.classList.add('d-none');
         videoContainer.style.display = 'none';
+        imageDisplay.classList.remove('d-none');
     }
 
     // Capture la photo depuis la vidéo
