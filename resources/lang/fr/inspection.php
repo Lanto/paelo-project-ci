@@ -45,6 +45,7 @@ return [
     'inspection_levels_management' => 'Niveau',
     'inspections_management' => 'Gestion du rapport d\'inspection',
     'inspections' => 'Rapport d\'inspection',
+    'inspection_name' => 'Nom du rapport d\'inspection',
     'items' => 'niveaux d\'inspection',
     'level_create_success' => 'Niveau d\'inspection créé avec succès',
     'level_delete_success' => 'Niveau d\'inspection supprimé avec succès',
@@ -153,6 +154,9 @@ return [
     'take_photo' => 'Prendre une photo',
     'capture' => 'Capture',
     'cancel' => 'Annuler',
+    'employee_name' => 'Nom de l\'employé',
+    'edit_inspection_details' => 'Modifier les détails de l\'inspection',
+    'inspection_date' => 'Date d\'inspection',
 
 ];
 

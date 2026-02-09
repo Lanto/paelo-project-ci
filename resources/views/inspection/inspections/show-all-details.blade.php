@@ -39,7 +39,7 @@
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td class="detail-label">{{ __('inspection.inspections') }}</td>
+                                    <td class="detail-label">{{ __('inspection.inspection_name') }}</td>
                                     <td class="detail-value">{{ $inspection->inspection_name }}</td>
                                 </tr>
                             </tbody>

@@ -46,6 +46,7 @@ return [
     "update_training" => "Update Training",
     "back" => "Back",
     "save" => "Save",
+    "saving" => "Saving",
     "cancel" => "Cancel",
     "category" => "Category",
     "training_id" => "Training ID",
