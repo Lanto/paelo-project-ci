@@ -847,8 +847,8 @@ class ImportPresentielTrainings extends Command
         $assignedTraining->user_training_id = $userTraining->id;
         $assignedTraining->company_id = $user->company_id ?? $training->company_id;
         $assignedTraining->survey_id = 0;
-        // comments = null pour les formations présentielles importées
-        $assignedTraining->comments = null;
+        // comments = commentaire pour les formations présentielles importées
+        $assignedTraining->comments = 'Importé depuis Excel';
         
         // Lier à la session Presentiel si fournie
         if ($presentielId) {
@@ -887,8 +887,8 @@ class ImportPresentielTrainings extends Command
             $assignedTraining->due_date = null;
             // refresh_date = null pour les formations présentielles importées
             $assignedTraining->refresh_date = null;
-            // comments = null pour les formations présentielles importées
-            $assignedTraining->comments = null;
+            // comments = commentaire pour les formations présentielles importées
+            $assignedTraining->comments = 'Importé depuis Excel';
             $assignedTraining->status = 'Completed';
             $assignedTraining->completed = 1;
             $assignedTraining->training_passed = 1;
