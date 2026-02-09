@@ -1012,8 +1012,6 @@
 @endpush
 
 @push('scripts')
-@endpush
-@endsection
 <script>
     let currentDetailId = null;
     let currentButton = null;
@@ -1109,121 +1107,120 @@
                 'Accept': 'application/json'
             }
         })
-            .then(async response => {
-                console.log('Response status:', response.status);
-                const contentType = response.headers.get('content-type');
+        .then(async response => {
+            const contentType = response.headers.get('content-type');
 
-                if (!response.ok) {
-                    let errorText = '';
-                    try {
-                        if (contentType && contentType.includes('application/json')) {
-                            const errorData = await response.json();
-                            errorText = errorData.message || errorData.error || 'Unknown error';
-                            console.error('Error response JSON:', errorData);
-                        } else {
-                            errorText = await response.text();
-                            console.error('Error response text:', errorText);
-                        }
-                    } catch (e) {
-                        errorText = 'HTTP error! status: ' + response.status;
-                    }
-                    throw new Error(errorText);
-                }
-
-                if (contentType && contentType.includes('application/json')) {
-                    return response.json();
-                } else {
-                    const text = await response.text();
-                    console.warn('Non-JSON response:', text);
-                    throw new Error('Expected JSON response but got: ' + contentType);
-                }
-            })
-            .then(data => {
-                console.log('Response data:', data);
-                if (data && data.success) {
-                    // Trouver la ligne du tableau correspondante
-                    const detailRow = currentButton.closest('tr');
-
-                    // Mettre à jour l'icône et les classes
-                    if (newStatus === 1) {
-                        icon.classList.remove('ti-x', 'text-danger');
-                        icon.classList.add('ti-check', 'text-success');
-                        currentButton.classList.remove('non-conform');
-                        currentButton.classList.add('conform');
-
-                        // Supprimer le bouton form car l'élément est maintenant conforme
-                        const formButton = detailRow.querySelector('.form-toggle-btn');
-                        if (formButton) {
-                            formButton.remove();
-                        }
+            if (!response.ok) {
+                let errorText = '';
+                try {
+                    if (contentType && contentType.includes('application/json')) {
+                        const errorData = await response.json();
+                        errorText = errorData.message || errorData.error || 'Unknown error';
+                        console.error('Error response JSON:', errorData);
                     } else {
-                        icon.classList.remove('ti-check', 'text-success');
-                        icon.classList.add('ti-x', 'text-danger');
-                        currentButton.classList.remove('conform');
-                        currentButton.classList.add('non-conform');
+                        errorText = await response.text();
+                        console.error('Error response text:', errorText);
+                    }
+                } catch (e) {
+                    errorText = 'HTTP error! status: ' + response.status;
+                }
+                throw new Error(errorText);
+            }
 
-                        // Ajouter le bouton form car l'élément est maintenant non conforme
-                        const formButton = detailRow.querySelector('.form-toggle-btn');
-                        let newFormButton = null;
-                        if (!formButton) {
-                            const detailId = currentButton.getAttribute('data-detail-id');
-                            const buttonContainer = currentButton.parentElement;
-                            newFormButton = document.createElement('button');
-                            newFormButton.type = 'button';
-                            newFormButton.className = 'btn btn-link p-0 form-toggle-btn';
-                            newFormButton.setAttribute('data-detail-id', detailId);
-                            newFormButton.setAttribute('onclick', 'openNonConformityFormFromButton(this)');
-                            newFormButton.setAttribute('title', '{{ __("inspection.fill_non_conformity_form") }}');
-                            newFormButton.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
-                            buttonContainer.appendChild(newFormButton);
-                        }
+            if (contentType && contentType.includes('application/json')) {
+                return response.json();
+            } else {
+                const text = await response.text();
+                console.warn('Non-JSON response:', text);
+                throw new Error('Expected JSON response but got: ' + contentType);
+            }
+        })
+        .then(data => {
+            console.log('Response data:', data);
+            if (data && data.success) {
+                // Trouver la ligne du tableau correspondante
+                const detailRow = currentButton.closest('tr');
 
-                        // Fermer le modal de statut
-                        const modal = bootstrap.Modal.getInstance(document.getElementById('conformStatusModal'));
-                        if (modal) {
-                            modal.hide();
-                        }
+                // Mettre à jour l'icône et les classes
+                if (newStatus === 1) {
+                    icon.classList.remove('ti-x', 'text-danger');
+                    icon.classList.add('ti-check', 'text-success');
+                    currentButton.classList.remove('non-conform');
+                    currentButton.classList.add('conform');
 
-                        // Ouvrir automatiquement le formulaire de non-conformité après un court délai
-                        setTimeout(() => {
-                            const buttonToUse = formButton || newFormButton;
-                            if (buttonToUse) {
-                                openNonConformityFormFromButton(buttonToUse);
-                            }
-                        }, 300);
+                    // Supprimer le bouton form car l'élément est maintenant conforme
+                    const formButton = detailRow.querySelector('.form-toggle-btn');
+                    if (formButton) {
+                        formButton.remove();
+                    }
+                } else {
+                    icon.classList.remove('ti-check', 'text-success');
+                    icon.classList.add('ti-x', 'text-danger');
+                    currentButton.classList.remove('conform');
+                    currentButton.classList.add('non-conform');
+
+                    // Ajouter le bouton form car l'élément est maintenant non conforme
+                    const formButton = detailRow.querySelector('.form-toggle-btn');
+                    let newFormButton = null;
+                    if (!formButton) {
+                        const detailId = currentButton.getAttribute('data-detail-id');
+                        const buttonContainer = currentButton.parentElement;
+                        newFormButton = document.createElement('button');
+                        newFormButton.type = 'button';
+                        newFormButton.className = 'btn btn-link p-0 form-toggle-btn';
+                        newFormButton.setAttribute('data-detail-id', detailId);
+                        newFormButton.setAttribute('onclick', 'openNonConformityFormFromButton(this)');
+                        newFormButton.setAttribute('title', '{{ __("inspection.fill_non_conformity_form") }}');
+                        newFormButton.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
+                        buttonContainer.appendChild(newFormButton);
                     }
 
-                    // Fermer le modal
+                    // Fermer le modal de statut
                     const modal = bootstrap.Modal.getInstance(document.getElementById('conformStatusModal'));
                     if (modal) {
                         modal.hide();
                     }
 
-                    // Mettre à jour l'état de la case à cocher après changement de statut
-                    updateCompletionCheckboxState();
-                } else {
-                    console.error('Error response:', data);
-                    const errorMessage = data?.message || data?.error || '{{ __("inspection.error_updating") }}';
-                    alert(errorMessage);
+                    // Ouvrir automatiquement le formulaire de non-conformité après un court délai
+                    setTimeout(() => {
+                        const buttonToUse = formButton || newFormButton;
+                        if (buttonToUse) {
+                            openNonConformityFormFromButton(buttonToUse);
+                        }
+                    }, 300);
                 }
-            })
-            .catch(error => {
-                console.error('Fetch error:', error);
-                const errorMessage = error.message || '{{ __("inspection.error_updating") }}';
-                alert(errorMessage);
-            })
-            .finally(() => {
-                // Réactiver les boutons du modal
-                modalButtons.forEach(btn => {
-                    btn.disabled = false;
-                    btn.style.opacity = '1';
-                });
 
-                // Réinitialiser les variables
-                currentDetailId = null;
-                currentButton = null;
-                currentDetailName = '';
+                // Fermer le modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('conformStatusModal'));
+                if (modal) {
+                    modal.hide();
+                }
+
+                // Mettre à jour l'état de la case à cocher après changement de statut
+                updateCompletionCheckboxState();
+            } else {
+                console.error('Error response:', data);
+                const errorMessage = data?.message || data?.error || '{{ __("inspection.error_updating") }}';
+                alert(errorMessage);
+            }
+        })
+        .catch(error => {
+            console.error('Fetch error:', error);
+            const errorMessage = error.message || '{{ __("inspection.error_updating") }}';
+            alert(errorMessage);
+        })
+        .finally(() => {
+            // Réactiver les boutons du modal
+            modalButtons.forEach(btn => {
+                btn.disabled = false;
+                btn.style.opacity = '1';
             });
+
+            // Réinitialiser les variables
+            currentDetailId = null;
+            currentButton = null;
+            currentDetailName = '';
+        });
     }
 
     // Ouvrir le formulaire de non-conformité depuis le bouton
@@ -1256,106 +1253,106 @@
                 'Accept': 'application/json'
             }
         })
-            .then(async response => {
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({ message: 'Error loading form' }));
-                    throw new Error(errorData.message || 'Error loading form');
+        .then(async response => {
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: 'Error loading form' }));
+                throw new Error(errorData.message || 'Error loading form');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Remplir les champs auto-remplis
+                document.getElementById('auto_level_name').textContent = data.levelName || '-';
+                document.getElementById('auto_location_name').textContent = data.locationName || '-';
+                document.getElementById('auto_component_name').textContent = data.componentName || '-';
+                document.getElementById('auto_detail_name').textContent = data.detailName || '-';
+
+                // Remplir les dropdowns d'utilisateurs D'ABORD
+                const responsibleSelect = document.getElementById('responsible_id');
+                const resolvedBySelect = document.getElementById('resolved_by_id');
+
+                // Vider les options existantes (sauf la première)
+                while (responsibleSelect.options.length > 1) {
+                    responsibleSelect.remove(1);
                 }
-                return response.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    // Remplir les champs auto-remplis
-                    document.getElementById('auto_level_name').textContent = data.levelName || '-';
-                    document.getElementById('auto_location_name').textContent = data.locationName || '-';
-                    document.getElementById('auto_component_name').textContent = data.componentName || '-';
-                    document.getElementById('auto_detail_name').textContent = data.detailName || '-';
+                while (resolvedBySelect.options.length > 1) {
+                    resolvedBySelect.remove(1);
+                }
 
-                    // Remplir les dropdowns d'utilisateurs D'ABORD
-                    const responsibleSelect = document.getElementById('responsible_id');
-                    const resolvedBySelect = document.getElementById('resolved_by_id');
+                // Ajouter les utilisateurs
+                if (data.users) {
+                    data.users.forEach(user => {
+                        const option1 = new Option(`${user.fname} ${user.lname}`, user.id);
+                        const option2 = new Option(`${user.fname} ${user.lname}`, user.id);
+                        responsibleSelect.add(option1);
+                        resolvedBySelect.add(option2);
+                    });
+                }
 
-                    // Vider les options existantes (sauf la première)
-                    while (responsibleSelect.options.length > 1) {
-                        responsibleSelect.remove(1);
-                    }
-                    while (resolvedBySelect.options.length > 1) {
-                        resolvedBySelect.remove(1);
-                    }
+                // Remplir les champs du formulaire si des données existent (APRÈS avoir rempli les selects)
+                if (data.nonConformity) {
+                    const nc = data.nonConformity;
+                    document.getElementById('description').value = nc.description || '';
+                    document.getElementById('observation_date').value = nc.observation_date || '';
+                    document.getElementById('deadline_date').value = nc.deadline_date || '';
+                    // Définir la valeur du responsable APRÈS avoir rempli les options
+                    document.getElementById('responsible_id').value = nc.responsible_id || '';
+                    document.getElementById('resolved').checked = nc.resolved || false;
+                    // Définir la valeur du résolu par APRÈS avoir rempli les options
+                    document.getElementById('resolved_by_id').value = nc.resolved_by_id || '';
+                    document.getElementById('resolution_date').value = nc.resolution_date || '';
+                    document.getElementById('resolution_comments').value = nc.resolution_comments || '';
 
-                    // Ajouter les utilisateurs
-                    if (data.users) {
-                        data.users.forEach(user => {
-                            const option1 = new Option(`${user.fname} ${user.lname}`, user.id);
-                            const option2 = new Option(`${user.fname} ${user.lname}`, user.id);
-                            responsibleSelect.add(option1);
-                            resolvedBySelect.add(option2);
-                        });
-                    }
-
-                    // Remplir les champs du formulaire si des données existent (APRÈS avoir rempli les selects)
-                    if (data.nonConformity) {
-                        const nc = data.nonConformity;
-                        document.getElementById('description').value = nc.description || '';
-                        document.getElementById('observation_date').value = nc.observation_date || '';
-                        document.getElementById('deadline_date').value = nc.deadline_date || '';
-                        // Définir la valeur du responsable APRÈS avoir rempli les options
-                        document.getElementById('responsible_id').value = nc.responsible_id || '';
-                        document.getElementById('resolved').checked = nc.resolved || false;
-                        // Définir la valeur du résolu par APRÈS avoir rempli les options
-                        document.getElementById('resolved_by_id').value = nc.resolved_by_id || '';
-                        document.getElementById('resolution_date').value = nc.resolution_date || '';
-                        document.getElementById('resolution_comments').value = nc.resolution_comments || '';
-
-                        // Afficher les images existantes si elles existent
-                        if (nc.non_conform_image) {
-                            const imageUrl = '{{ asset("storage") }}/' + nc.non_conform_image;
-                            document.getElementById('non_conform_image_display').src = imageUrl;
-                            document.getElementById('non_conform_image_preview').style.display = 'block';
-                            document.getElementById('has_non_conform_image').checked = true;
-                            document.getElementById('no_non_conform_image').checked = false;
-                            document.getElementById('non_conform_image_upload').style.display = 'block';
-                        }
-
-                        if (nc.resolved_image) {
-                            const imageUrl = '{{ asset("storage") }}/' + nc.resolved_image;
-                            document.getElementById('resolved_image_display').src = imageUrl;
-                            document.getElementById('resolved_image_preview').style.display = 'block';
-                            document.getElementById('has_resolved_image').checked = true;
-                            document.getElementById('no_resolved_image').checked = false;
-                            document.getElementById('resolved_image_upload').style.display = 'block';
-                        }
-
-                        // Afficher/masquer les sections de résolution
-                        toggleResolutionSection();
-                    } else {
-                        // Réinitialiser le formulaire
-                        document.getElementById('nonConformityForm').reset();
-                        // document.getElementById('non_conform_image_preview').style.display = 'none';
-                        document.getElementById('resolved_image_preview').style.display = 'none';
-                        document.getElementById('resolved_image_upload').style.display = 'none';
-                        document.getElementById('resolved_image_section').style.display = 'none';
-                        document.getElementById('resolution_section').style.display = 'none';
+                    // Afficher les images existantes si elles existent
+                    if (nc.non_conform_image != null && nc.non_conform_image) {
+                        const imageUrl = '{{ asset("storage") }}/' + nc.non_conform_image;
+                        document.getElementById('non_conform_image_display').src = imageUrl;
+                        document.getElementById('non_conform_image_preview').style.display = 'block';
                         document.getElementById('has_non_conform_image').checked = true;
                         document.getElementById('no_non_conform_image').checked = false;
-                        document.getElementById('has_resolved_image').checked = false;
-                        document.getElementById('no_resolved_image').checked = true;
+                        document.getElementById('non_conform_image_upload').style.display = 'block';
                     }
 
-                    // Stocker le detailId pour la sauvegarde
-                    document.getElementById('nonConformityForm').setAttribute('data-detail-id', detailId);
+                    if (nc.resolved_image) {
+                        const imageUrl = '{{ asset("storage") }}/' + nc.resolved_image;
+                        document.getElementById('resolved_image_display').src = imageUrl;
+                        document.getElementById('resolved_image_preview').style.display = 'block';
+                        document.getElementById('has_resolved_image').checked = true;
+                        document.getElementById('no_resolved_image').checked = false;
+                        document.getElementById('resolved_image_upload').style.display = 'block';
+                    }
 
-                    // Ouvrir le modal
-                    const modal = new bootstrap.Modal(document.getElementById('nonConformityModal'));
-                    modal.show();
+                    // Afficher/masquer les sections de résolution
+                    toggleResolutionSection();
                 } else {
-                    alert(data.message || '{{ __("inspection.error_loading_form") }}');
+                    // Réinitialiser le formulaire
+                    document.getElementById('nonConformityForm').reset();
+                    // document.getElementById('non_conform_image_preview').style.display = 'none';
+                    document.getElementById('resolved_image_preview').style.display = 'none';
+                    document.getElementById('resolved_image_upload').style.display = 'none';
+                    document.getElementById('resolved_image_section').style.display = 'none';
+                    document.getElementById('resolution_section').style.display = 'none';
+                    document.getElementById('has_non_conform_image').checked = true;
+                    document.getElementById('no_non_conform_image').checked = false;
+                    document.getElementById('has_resolved_image').checked = false;
+                    document.getElementById('no_resolved_image').checked = true;
                 }
-            })
-            .catch(error => {
-                console.error('Error loading form:', error);
-                alert(error.message || '{{ __("inspection.error_loading_form") }}');
-            });
+
+                // Stocker le detailId pour la sauvegarde
+                document.getElementById('nonConformityForm').setAttribute('data-detail-id', detailId);
+
+                // Ouvrir le modal
+                const modal = new bootstrap.Modal(document.getElementById('nonConformityModal'));
+                modal.show();
+            } else {
+                alert(data.message || '{{ __("inspection.error_loading_form") }}');
+            }
+        })
+        .catch(error => {
+            console.error('Error loading form:', error);
+            alert(error.message || '{{ __("inspection.error_loading_form") }}');
+        });
     }
 
     // Basculer l'affichage de la section de résolution
@@ -1572,46 +1569,46 @@
                 'Accept': 'application/json'
             }
         })
-            .then(async response => {
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({ message: 'Error saving' }));
-                    throw new Error(errorData.message || 'Error saving');
+        .then(async response => {
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: 'Error saving' }));
+                throw new Error(errorData.message || 'Error saving');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Fermer le modal
+                const modal = bootstrap.Modal.getInstance(document.getElementById('nonConformityModal'));
+                if (modal) {
+                    modal.hide();
                 }
-                return response.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    // Fermer le modal
-                    const modal = bootstrap.Modal.getInstance(document.getElementById('nonConformityModal'));
-                    if (modal) {
-                        modal.hide();
-                    }
 
-                    // Mettre à jour le statut dans le tableau selon is_conform
-                    // Si is_conform = 1 (résolu), mettre à jour à conforme
-                    // Si is_conform = 0 (non résolu), mettre à jour à non conforme
-                    if (data.is_conform === 1 || data.is_conform === '1') {
-                        updateConformStatusAfterSave(1);
-                    } else if (data.is_conform === 0 || data.is_conform === '0') {
-                        updateConformStatusAfterSave(0);
-                    } else {
-                        // Si is_conform n'est pas défini, mettre à jour quand même l'état de la case
-                        updateCompletionCheckboxState();
-                    }
+                // Mettre à jour le statut dans le tableau selon is_conform
+                // Si is_conform = 1 (résolu), mettre à jour à conforme
+                // Si is_conform = 0 (non résolu), mettre à jour à non conforme
+                if (data.is_conform === 1 || data.is_conform === '1') {
+                    updateConformStatusAfterSave(1);
+                } else if (data.is_conform === 0 || data.is_conform === '0') {
+                    updateConformStatusAfterSave(0);
                 } else {
-                    // Ne pas afficher d'alerte, juste logger l'erreur
-                    console.error('Error saving:', data.message || '{{ __("inspection.error_saving") }}');
+                    // Si is_conform n'est pas défini, mettre à jour quand même l'état de la case
+                    updateCompletionCheckboxState();
                 }
-            })
-            .catch(error => {
-                console.error('Error saving:', error);
+            } else {
                 // Ne pas afficher d'alerte, juste logger l'erreur
-            })
-            .finally(() => {
-                // Réactiver le bouton
-                saveButton.disabled = false;
-                saveButton.textContent = '{{ __("app.save") }}';
-            });
+                console.error('Error saving:', data.message || '{{ __("inspection.error_saving") }}');
+            }
+        })
+        .catch(error => {
+            console.error('Error saving:', error);
+            // Ne pas afficher d'alerte, juste logger l'erreur
+        })
+        .finally(() => {
+            // Réactiver le bouton
+            saveButton.disabled = false;
+            saveButton.textContent = '{{ __("app.save") }}';
+        });
     }
 
     // Mettre à jour le statut après sauvegarde
@@ -1780,34 +1777,34 @@
                 completed: completed
             })
         })
-            .then(async response => {
-                if (!response.ok) {
-                    const errorData = await response.json().catch(() => ({ message: 'Error' }));
-                    throw new Error(errorData.message || 'Error');
-                }
-                return response.json();
-            })
-            .then(data => {
-                if (data.success) {
-                    // Si la case est cochée, rediriger vers la page des inspections avec un message de succès
-                    if (completed) {
-                        const redirectUrl = '{{ route("user-inspections.index", [$locale]) }}?success=' + encodeURIComponent('{{ __("inspection.inspection_marked_completed") }}');
-                        window.location.href = redirectUrl;
-                    } else {
-                        // Si on décoche, réactiver le checkbox et vérifier l'état
-                        updateCompletionCheckboxState();
-                    }
+        .then(async response => {
+            if (!response.ok) {
+                const errorData = await response.json().catch(() => ({ message: 'Error' }));
+                throw new Error(errorData.message || 'Error');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                // Si la case est cochée, rediriger vers la page des inspections avec un message de succès
+                if (completed) {
+                    const redirectUrl = '{{ route("user-inspections.index", [$locale]) }}?success=' + encodeURIComponent('{{ __("inspection.inspection_marked_completed") }}');
+                    window.location.href = redirectUrl;
                 } else {
-                    console.error('Error:', data.message || '{{ __("inspection.error_saving") }}');
-                    checkbox.checked = !completed; // Revenir à l'état précédent
+                    // Si on décoche, réactiver le checkbox et vérifier l'état
                     updateCompletionCheckboxState();
                 }
-            })
-            .catch(error => {
-                console.error('Error:', error);
+            } else {
+                console.error('Error:', data.message || '{{ __("inspection.error_saving") }}');
                 checkbox.checked = !completed; // Revenir à l'état précédent
                 updateCompletionCheckboxState();
-            });
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            checkbox.checked = !completed; // Revenir à l'état précédent
+            updateCompletionCheckboxState();
+        });
     }
 
     // Fonction pour sauvegarder tous les changements
@@ -1928,5 +1925,7 @@
     }
 
 </script>
+@endpush
+@endsection
 
 
