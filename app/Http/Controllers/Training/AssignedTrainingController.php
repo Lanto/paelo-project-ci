@@ -247,8 +247,7 @@ class AssignedTrainingController extends Controller
         $assigned_trainings_qb = AssignedTraining::select('assigned_training.*');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users', 'users.id', '=', 'assigned_training.user_id');
         // Exclure les utilisateurs marqués comme supprimés et inactifs (status = 0)
-        $assigned_trainings_qb = $assigned_trainings_qb->where('users.is_deleted', 0)
-                                                       ->where('users.status', '!=', 0);
+        $assigned_trainings_qb = $assigned_trainings_qb->where('users.is_deleted', 0);
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'assigned_training.user_id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training', 'training.id', '=', 'assigned_training.training_id');
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('activities', 'activities.assigned_training_id', '=', 'assigned_training.id');
