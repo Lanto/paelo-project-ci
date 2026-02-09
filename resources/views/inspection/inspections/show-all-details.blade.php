@@ -1296,7 +1296,7 @@
                     document.getElementById('resolution_comments').value = nc.resolution_comments || '';
 
                     // Afficher les images existantes si elles existent
-                    if (nc.non_conform_image) {
+                    if (nc.non_conform_image != null && nc.non_conform_image) {
                         const imageUrl = '{{ asset("storage") }}/' + nc.non_conform_image;
                         document.getElementById('non_conform_image_display').src = imageUrl;
                         document.getElementById('non_conform_image_preview').style.display = 'block';
