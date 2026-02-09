@@ -139,6 +139,15 @@ use Illuminate\Support\Facades\DB;
                             </div>
                         </div>
                         <div class="col-lg-4">
+                            <div class="form-group field-seniority_date_field">
+                                <label class="control-label" for="seniority_date_field">{{ __('users.seniority_date') }}</label>
+                                <input type="date" id="seniority_date_field" class="form-control input-lg @error('seniority_date') is-invalid @enderror" name="seniority_date" value="{{ old('seniority_date', $isEdit ? $user->seniority_date : '') }}">
+                                @error('seniority_date')
+                                <div class="help-block help-block-error">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
                             <div class="form-group field-users-place_of_birth">
                                 <label class="control-label" for="users-place_of_birth">{{ __('users.place_of_birth') }}</label>
                                 <select id="users-place_of_birth" class="form-control input-lg @error('place_of_birth_id') is-invalid @enderror" name="place_of_birth_id">

@@ -294,6 +294,9 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('user-training.upload.store');
         Route::post('/bulk-action', [UserTrainingController::class, 'bulk_action'])
             ->name('user-training.bulk-action');
+
+        Route::get('/expired/{type?}', [UserTrainingController::class, 'expired'])
+            ->name('user-training.expired');
     });
 
     Route::prefix('user-form')->group(function ()

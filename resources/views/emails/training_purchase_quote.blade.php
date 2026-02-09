@@ -1,7 +1,7 @@
 @extends('emails.base')
 
 @section('header-title')
-    Demande de formation / Training Demand
+    Demander un devis pour ajout de credits / Request a quote to add credits
 @endsection
 
 @section('content')
@@ -13,7 +13,7 @@
             <p style="margin: 5px 0;"><strong>{{__("app.company_name", [], 'fr')}}</strong> : {{ $company_name }}</p>
             <p style="margin: 5px 0;"><strong>{{__("app.applicant_name", [], 'fr')}}</strong> : {{ $name }}</p>
             <p style="margin: 5px 0;"><strong>{{__("app.purchase_credit_dollar_amounts", [], 'fr')}} </strong>: {{ $amount }}</p>
-            <p style="margin: 5px 0;"><strong>{{__("app.applicant_message", [], 'fr')}}</strong> : {{ $message }}</p>
+            <p style="margin: 5px 0;"><strong>{{__("app.applicant_message", [], 'fr')}}</strong> : {{ $applicant_message }}</p>
         </div>
     </div>
 </div>

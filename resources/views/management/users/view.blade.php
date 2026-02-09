@@ -13,7 +13,11 @@
                     <div class="mb-3 card-subtitle"><b> {{ __('users.id_matricule_num') }} : </b> {{ $user->uid }}</div>
                 </div>
                 <div class="d-flex align-items-center justify-content-between gap-6">
-                    
+                    <!-- Bouton Retour -->
+                    <a href="{{ url()->previous() }}" class="btn btn-primary btn-sm d-flex align-items-center">
+                        <i class="ti ti-arrow-left me-2"></i>
+                        <span>{{ __('app.back') }}</span>
+                    </a>
                 </div>
             </div>
         </div>

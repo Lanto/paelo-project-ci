@@ -182,6 +182,7 @@ foreach ($is_visible_list as $var => $val)
                                     
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                     @if ($is_visible_dateofbirth)<th>{{ __('users.date_of_birth') }}</th>@endif
+                                    @if ($is_visible_seniority_date)<th>{{ __('users.seniority_date') }}</th>@endif
                                     @if ($is_visible_place_of_birth_id)<th>{{ __('users.place_of_birth') }}</th>@endif
                                     @endif
                                     @if ($is_visible_person_id)<th>{{ __('users.person_id') }}</th>@endif
@@ -570,17 +571,20 @@ foreach ($is_visible_list as $var => $val)
                                     @endif
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                     @if ($is_visible_dateofbirth)
-                                    <th></th>
+                                        <th></th>
+                                    @endif
+                                    @if ($is_visible_seniority_date)
+                                        <th></th>
                                     @endif
                                     @if ($is_visible_place_of_birth_id)
-                                    <th>
-                                        <select class="form-select select2" id="place_of_birth_id" name="place_of_birth_id" aria-label="{{ __('users.place_of_birth_id') }}">
-                                            <option value="">&nbsp;</option>
-                                            @foreach ($place_of_births as $place_of_birth)
-                                            <option value="{{ $place_of_birth->id }}">{{ $place_of_birth->name }}</option>
-                                            @endforeach
-                                        </select>
-                                    </th>
+                                        <th>
+                                            <select class="form-select select2" id="place_of_birth_id" name="place_of_birth_id" aria-label="{{ __('users.place_of_birth_id') }}">
+                                                <option value="">&nbsp;</option>
+                                                @foreach ($place_of_births as $place_of_birth)
+                                                <option value="{{ $place_of_birth->id }}">{{ $place_of_birth->name }}</option>
+                                                @endforeach
+                                            </select>
+                                        </th>
                                     @endif
                                     @endif
                                     @if ($is_visible_person_id)
@@ -877,6 +881,9 @@ foreach ($is_visible_list as $var => $val)
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                     @if ($is_visible_dateofbirth)
                                     <td>{{ $user->dateofbirth }}</td>
+                                    @endif
+                                    @if ($is_visible_seniority_date)
+                                    <td>{{ $user->seniority_date }}</td>
                                     @endif
                                     @if ($is_visible_place_of_birth_id)
                                     <td>{{ optional($user->place_of_birth)->name }}</td>

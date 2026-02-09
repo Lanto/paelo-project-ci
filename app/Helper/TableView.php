@@ -6,14 +6,16 @@ use App\Models\AdminView;
 use App\Models\AdminViewTraining;
 use Illuminate\Support\Facades\Auth;
 
-class TableView {
-
+class TableView 
+{
     /**
-     * sort
+     * add_sorter
      */
     public static function add_sorter($column, $label, $route, $sort_by, $sort_order)
     {
-        $request_data = request()->all();
+        $request_body = request()->all();
+        $request_route = request()->route()->parameters();
+        $request_data = array_merge($request_body, $request_route);
         unset($request_data['sort_by']);
         unset($request_data['sort_order']);
         $locale = app()->getLocale();
@@ -27,12 +29,24 @@ class TableView {
         $sort_icon = "";
         if ($sort_by === $column)
         {
-            $sort_icon = '<i class="fa fa-sort-' . ($sort_order === "asc" ? "up" : "down") . '"></i>';
+            $sort_icon = '<i class="fa fa-' . ($sort_order === "asc" ? "arrow-up" : "arrow-down") . '"></i>';
         }
         
         $result = '<a href="' . $route . '"> ' . $label . ' ' . $sort_icon . '</a>';
 
         return $result;
+    }
+
+    /**
+     * add_sort
+     */
+    public static function add_sort($column, $label, $data_sort)
+    {
+        $route = $data_sort['route']?? false;
+        $sort_by = $data_sort['sort_by'] ?? false;
+        $sort_order = $data_sort['sort_order'] ?? false;
+        
+        return self::add_sorter($column, $label, $route, $sort_by, $sort_order);
     }
 
     /**

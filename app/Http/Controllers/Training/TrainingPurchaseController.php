@@ -160,16 +160,17 @@ class TrainingPurchaseController extends Controller
         $email_to = $this->training_credit_exchange_rate ? $this->training_credit_exchange_rate->email : false;
         $name = $request->input('name');
         $amount = $request->input('amount');
-        $message = $request->input('message');
-        if ($email_from && $email_to && $name && $amount && $message) {
+        $applicant_message = $request->input('message');
+        if ($email_from && $email_to && $name && $amount && $applicant_message) {
             $email_to = explode(',', $email_to);
             $data = [
                 'company_name' => $this->company->name,
                 'name' => $name,
                 'amount' => $amount,
-                'message' => $message,
+                'applicant_message' => $applicant_message,
                 'email_from' => $email_from,
-                'email_to' => $email_to
+                'email_to' => $email_to,
+                'user' => auth()->user()
             ];
             dispatch(new TrainingPurchaseQuoteEmail($data));
             return redirect()->back()->with('success', __('app.request_quote_for_adding_credits_send'));

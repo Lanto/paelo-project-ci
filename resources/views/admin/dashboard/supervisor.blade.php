@@ -600,6 +600,7 @@ $col_user += $col_training_visible;
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     @if ($is_visible_place_of_birth_id)<th>{{ __('users.place_of_birth') }}</th>@endif
                                     @if ($is_visible_dateofbirth)<th>{{ __('users.date_of_birth') }}</th>@endif
+                                    @if ($is_visible_seniority_date)<th>{{ __('users.seniority_date') }}</th>@endif
                                     @endif
                                     @if ($is_visible_sex)<th>{{ __('users.sex') }}</th>@endif
                                     @if ($is_visible_datestart)<th>{{ __('users.start_date') }}</th>@endif
@@ -652,6 +653,7 @@ $col_user += $col_training_visible;
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     @if ($is_visible_place_of_birth_id)<td>{{ $line_user->place_of_birth->name }}</td>@endif
                                     @if ($is_visible_dateofbirth)<td>{{ $line_user->dateofbirth }}</td>@endif
+                                    @if ($is_visible_seniority_date)<td>{{ $line_user->seniority_date }}</td>@endif
                                     @endif
                                     @if ($is_visible_sex)<td>{{ $sexes[$line_user->sex] ?? '' }}</td>@endif
                                     @if ($is_visible_datestart)<td>{{ $line_user->datestart }}</td>@endif

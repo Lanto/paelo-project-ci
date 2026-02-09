@@ -103,6 +103,7 @@ return [
     'date_start' => 'Fecha de inicio',
     'date_stop' => 'Fecha de fin',
     'dateofbirth' => 'Fecha de nacimiento',
+    'seniority_date' => 'Fecha de antigüedad',
     'datestart' => 'Fecha de inicio',
     'datestop' => 'Fecha de fin',
     'declaration' => 'Declaro que la información proporcionada es verdadera, precisa y completa y que la tarjeta de competencia adjunta es efectivamente válida',

@@ -104,6 +104,7 @@ return [
     'date_start' => 'Data de início',
     'date_stop' => 'Data de fim',
     'dateofbirth' => 'Data de nascimento',
+    'seniority_date' => 'Data de antiguidade',
     'datestart' => 'Data de início',
     'datestop' => 'Data de fim',
     'declaration' => 'Declaro que as informações fornecidas são verdadeiras, precisas e completas e que o cartão de competência anexo é efetivamente válido',

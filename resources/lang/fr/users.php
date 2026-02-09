@@ -103,6 +103,7 @@ return [
     "date_start" => "Date de début",
     "date_stop" => "Date de fin",
     "dateofbirth" => "Date de naissance",
+    "seniority_date" => "Date d'ancienneté",
     "datestart" => "Date de début",
     "datestop" => "Date de fin",
     "declaration" => "Je déclare que les informations que j'ai fournies sont vraies, exactes et complètes et que la carte de compétence ci-jointe est effectivement valide.",

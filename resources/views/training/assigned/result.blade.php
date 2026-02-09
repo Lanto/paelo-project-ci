@@ -121,7 +121,7 @@ $cols += $col_training_visible;
                                     @if ($is_visible_lang)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.language') }}</th>@endif
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     @if ($is_visible_place_of_birth_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.place_of_birth') }}</th>@endif
-                                    @if ($is_visible_dateofbirth)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.date_of_birth') }}</th>@endif
+                                    @if ($is_visible_seniority_date)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.seniority_date') }}</th>@endif
                                     @endif
                                     @if ($is_visible_employe_category_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('app.employee_category') }}</th>@endif
                                     @if ($is_visible_job_status)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.job_status') }}</th>@endif
@@ -310,6 +310,9 @@ $cols += $col_training_visible;
                                     @endif
                                     @endif
                                     @if ($is_visible_dateofbirth)
+                                    <th></th>
+                                    @endif
+                                    @if ($is_visible_seniority_date)
                                     <th></th>
                                     @endif
                                     @if ($is_visible_employe_category_id)
@@ -508,6 +511,7 @@ $cols += $col_training_visible;
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     @if ($is_visible_place_of_birth_id)<td>{{ $assigned_training->user->place_of_birth->name }}</td>@endif
                                     @if ($is_visible_dateofbirth)<td>{{ $assigned_training->user->dateofbirth }}</td>@endif
+                                    @if ($is_visible_seniority_date)<td>{{ $assigned_training->user->seniority_date }}</td>@endif
                                     @endif
                                     @if ($is_visible_employe_category_id)<td>{{ $assigned_training->user->employee_category->name ?? '' }}</td>@endif
                                     @if ($is_visible_job_status)<td>{{ isset($job_status->name) ? __('app.' . $job_status->name) : '' }}</td>@endif

@@ -611,6 +611,7 @@ class UserController extends Controller
             'job_status' => 'nullable|string|max:64',
             'section_id' => 'nullable|string|max:64',
             'dateofbirth' => 'nullable|string|max:64',
+            'seniority_date' => 'nullable|string|max:64',
             'employe_category_id' => 'nullable|string|max:64',
             'place_of_birth_id' => 'nullable|string|max:64',
             'port_attach_id' => 'nullable|string|max:64',
@@ -976,6 +977,7 @@ class UserController extends Controller
             'job_status' => 'nullable|string|max:64',
             'section_id' => 'nullable|string|max:64',
             'dateofbirth' => 'nullable|string|max:64',
+            'seniority_date' => 'nullable|string|max:64',
             'employe_category_id' => 'nullable|string|max:64',
             'place_of_birth_id' => 'nullable|string|max:64',
             'port_attach_id' => 'nullable|string|max:64',
@@ -1905,6 +1907,7 @@ class UserController extends Controller
             $sheet->setCellValue('AA' . $row, $user->minority == 1 ? 'Yes' : 'No');
             $sheet->setCellValue('AB' . $row, $user->job_status ?? '');
             $sheet->setCellValue('AC' . $row, in_array($user->status, [1, 3]) ? 'Active' : 'Inactive');
+
 
             $row++;
         }
@@ -3620,6 +3623,10 @@ class UserController extends Controller
             $user->setDate($user_data['dateofbirth'], 'dateofbirth');
         }
 
+        if (array_key_exists('seniority_date', $user_data)) {
+            $user->setDate($user_data['seniority_date'], 'seniority_date');
+        }
+
         if (array_key_exists('lang', $user_data)) {
             $user->setLanguage($user_data['lang']);
         }
@@ -3753,6 +3760,10 @@ class UserController extends Controller
 
         if (array_key_exists('dateofbirth', $user_data)) {
             $user->setDate($user_data['dateofbirth'], 'dateofbirth');
+        }
+        
+        if (array_key_exists('seniority_date', $user_data)) {
+            $user->setDate($user_data['seniority_date'], 'seniority_date');
         }
 
         if (array_key_exists('lang', $user_data)) {

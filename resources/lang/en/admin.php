@@ -4,6 +4,7 @@ return [
     'are_you_still_watching_this_video' => 'Are you still watching this video?',
     'company_id' => 'Company',
     'dateofbirth' => 'Date of Birth', 
+    'seniority_date' => 'Seniority Date',
     'datestart' => 'Start Date',
     'datestop' => 'Stop Date',
     'department_id' => 'Department',

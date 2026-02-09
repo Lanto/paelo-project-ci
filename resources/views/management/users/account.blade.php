@@ -52,10 +52,16 @@
                                                         <td>{{ $user->fname }}</td>
                                                     </tr>
                                                     <tr>
+                                                        <td class="fw-bold text-muted">{{ __('app.username') }}</td>
+                                                        <td class="border-end">{{ $user->username }}</td>
+                                                        <td class="fw-bold text-muted">{{ __('users.person_id') }}</td>
+                                                        <td>{{ $user->person_id }}</td>
+                                                    </tr>
+                                                    <tr>
                                                         <td class="fw-bold text-muted">Matricule</td>
                                                         <td class="border-end">{{ $user->uid }}</td>
-                                                        <td class="fw-bold text-muted">NAS</td>
-                                                        <td>{{ $user->nas }}</td>
+                                                        <td class="fw-bold text-muted">{{ __('users.lang') }}</td>
+                                                        <td>{{ $user->lang == 1 ? 'fr' : ($user->lang == 2 ? 'en' : ($user->lang == 3 ? 'es' : ($user->lang == 4 ? 'pt' : ''))) }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="fw-bold text-muted">Sexe</td>
@@ -81,6 +87,12 @@
                                                         <td class="fw-bold text-muted">{{ __('users.emergency_phone_number') }}</td>
                                                         <td>{{ $user->emergency_phone_number }}</td>
                                                     </tr>
+                                                    <tr>
+                                                        <td class="fw-bold text-muted">{{ __('app.start_date') }}</td>
+                                                        <td class="border-end">{{ $user->datestart }}</td>
+                                                        <td class="fw-bold text-muted">{{ __('app.stop_date') }}</td>
+                                                        <td class="border-end">{{ $user->datestop }}</td>
+                                                    </tr>
 
                                                     <!-- Section Informations professionnelles -->
                                                     <tr>
@@ -95,7 +107,7 @@
                                                         <td>{{ $department ? $department['name'] : '' }}</td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="fw-bold text-muted">{{ __('app.work_id') }}</td>
+                                                        <td class="fw-bold text-muted">{{ __('app.job') }}</td>
                                                         @php $job = $user->work_id ? $jobs->find($user->work_id) : null; @endphp
                                                         <td class="border-end">{{ $job ? $job['name'] : '' }}</td>
                                                         <td class="fw-bold text-muted">{{ __('users.status') }}</td>
@@ -107,17 +119,27 @@
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="fw-bold text-muted">{{ __('app.job_status') }}</td>
+                                                        <td class="fw-bold text-muted">{{ __('app.work_status') }}</td>
                                                         <td class="border-end">{{ $user->job_status == 1 ? 'Permanent' : ($user->job_status == 2 ? 'Permanent part-time' : ($user->job_status == 3 ? 'Temporary full-time' : ($user->job_status == 4 ? 'Temporary part-time' : ''))) }}</td>
-                                                        <td class="fw-bold text-muted">{{ __('app.start_date') }}</td>
-                                                        <td>{{ $user->datestart }}</td>
+                                                        <td class="fw-bold text-muted"></td>
+                                                        <td>
+                                                           
+                                                        </td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="fw-bold text-muted">{{ __('app.stop_date') }}</td>
-                                                        <td class="border-end">{{ $user->datestop }}</td>
                                                         <td class="fw-bold text-muted">{{ __('app.section') }}</td>
-                                                        @php $section = $user->section_id ? $sections->find($user->section_id) : null; @endphp
-                                                        <td>{{ $section ? $section['name'] : '' }}</td>
+                                                        <td class="border-end">
+                                                            @php $section = $user->section_id ? $sections->find($user->section_id) : null; @endphp
+                                                            {{ $section ? $section['name'] : '' }}</td>
+                                                        <td class="fw-bold text-muted">{{ __('app.employer') }}</td>
+                                                        <td>
+                                                            @php 
+                                                                $employers = $user->employer_id 
+                                                                    ? $employers->firstWhere('id', $user->employer_id) 
+                                                                    : null; 
+                                                            @endphp
+                                                            {{ $employers?->name ?? '' }}
+                                                        </td>
                                                     </tr>
                                                     <tr>
                                                         <td class="fw-bold text-muted">{{ __('app.team') }}</td>                                                        
@@ -128,10 +150,22 @@
                                                     </tr>
                                                     <tr>
                                                         <td class="fw-bold text-muted">{{ __('app.employee_categories') }}</td>
-                                                        @php $employeeCategory = $user->employe_category_id ? $employeeCategories->find($user->employe_category_id) : null; @endphp
-                                                        <td class="border-end">{{ $employeeCategory ? $employeeCategory['name'] : '' }}</td>
-                                                        <td class="fw-bold text-muted">{{ __('app.requisition_s_adminnistrator') }}</td>
-                                                        <td><span class="badge {{ $user->is_adminreq == 1 ? 'bg-success' : 'bg-secondary' }}">{{ $user->is_adminreq == 1 ? 'Oui' : 'Non' }}</span></td>
+                                                        @php 
+                                                            $employeeCategory = $user->employee_category_id 
+                                                                ? $employeeCategories->firstWhere('id', $user->employee_category_id) 
+                                                                : null; 
+                                                        @endphp
+                                                        <td class="border-end">{{ $employeeCategory?->name ?? '' }}</td>
+                                                        
+                                                        <td class="fw-bold text-muted">{{ __('app.subdepartment') }}</td>
+                                                        <td>
+                                                            @php 
+                                                                $subdepartment = $user->subdepartment_id 
+                                                                    ? $subdepartments->firstWhere('id', $user->subdepartment_id) 
+                                                                    : null; 
+                                                            @endphp
+                                                            {{ $subdepartment?->name ?? '' }}
+                                                        </td>
                                                     </tr>
                                                   
                                                 </tbody>

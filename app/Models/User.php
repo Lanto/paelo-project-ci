@@ -153,7 +153,8 @@ class User extends Authenticatable
         'first_login',
         'stripe_customer_id',
         'stripe_session_id',
-        'stripe_session_users'
+        'stripe_session_users',
+        'seniority_date'
     ];
 
     // Allow storing Microsoft SSO fields
