@@ -95,4 +95,5 @@ return [
     "total_duration_all_companies" => "Durée totale (toutes les entreprises)",
     "total_hours" => "Nombre total d'heures",
     "percentage_of_total_hours" => "Pourcentage du total d'heures",
+    "seniority_date" => "Date d'ancienneté",
 ];

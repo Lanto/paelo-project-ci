@@ -1,7 +1,7 @@
 @extends('emails.base')
 
 @section('header-title')
-    Demander un devis pour ajout de credits / Request a quote to add credits
+    Demande de devis pour ajout de crédits / Request a quote to add credits
 @endsection
 
 @section('content')

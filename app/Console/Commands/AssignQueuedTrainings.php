@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Http\Controllers\AppController;
 use Illuminate\Console\Command;
 use App\Models\UserTrainingQueue;
 use App\Models\UserTraining;
@@ -310,7 +311,11 @@ class AssignQueuedTrainings extends Command
 
                     if ($alreadyAssigned) {
                         if ($queue->reassign) {
-                            $this->info("Réassignation de la formation à l’utilisateur {$user->id} : {$training->name}");
+                            if ($queue->training_update) {
+                                $this->info("Mise à jour/Réassignation de la formation à l’utilisateur {$user->id} : {$training->name}");
+                            } else {
+                                $this->info("Réassignation de la formation à l’utilisateur {$user->id} : {$training->name}");
+                            }
                         } else {
                             // On supprime la file d'attente pour éviter la boucle
                             $queue->delete();
@@ -342,6 +347,49 @@ class AssignQueuedTrainings extends Command
                     if ($queue->reassign) {
                         $user_training->reassigned = 1;
                         $user_training->save();
+
+                        if ($queue->training_update) 
+                        {
+                            $queue->reassign = 0;
+                            
+                            if ($training->category_id == 2)
+                            {
+                                $source_user_training = UserTraining::find($queue->source);
+                                if ($source_user_training)
+                                {
+                                    $source_task_ids = [];
+                                    foreach ($source_user_training->track_records as $source_track_record)
+                                    {
+                                        $source_task_id = $source_track_record->task_id;
+                                        $source_task_ids[] = $source_task_id;
+                                    }
+
+
+                                    $completed_task = 0;
+                                    $all_task = 0;
+                                    foreach ($user_training->track_records as $track_record)
+                                    {
+                                        $task_id = $track_record->task_id;
+                                        if (in_array($task_id, $source_task_ids))
+                                        {
+                                            $track_record->trainee = 1;
+                                            $track_record->save();
+                                            
+                                            $completed_task++;
+                                        }
+                                        $all_task++;
+                                    }
+
+                                    $score = round($all_task ? ($completed_task / $all_task) : 0);
+                                    foreach ($user_training->user_training_modules as $user_training_module)
+                                    {
+                                        $user_training_module->completion_date = date('Y-m-d');
+                                        $user_training_module->score = $score;
+                                        $user_training_module->save();
+                                    }
+                                }
+                            }
+                        }
                     }
                         
 
@@ -352,13 +400,15 @@ class AssignQueuedTrainings extends Command
                         // Notifications individuelles uniquement pour les formations sans groupe
                         if($user_training && $assigned_training){
                             //send notification
-                            dispatch(new \App\Jobs\TrainingEmailJob('new_training', $user, $training, null));
+                            if (!$queue->training_update) {
+                                dispatch(new \App\Jobs\TrainingEmailJob('new_training', $user, $training, null));
+                            }
                         }
 
                         if ($queue->reassign) {
                             dispatch(new \App\Jobs\TrainingEmailJob('renewal_training', $user, $training, null));
                         }
-                        if ($queue->training_update) {
+                        if ($queue->training_update == 2) {
                             dispatch(new \App\Jobs\TrainingEmailJob('training_update', $user, $training, null));
                         }
                         if (!$queue->reassign && !$queue->completed && $queue->date_start <= date('Y-m-d')) {

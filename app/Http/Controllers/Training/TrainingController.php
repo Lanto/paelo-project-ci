@@ -35,6 +35,7 @@ use App\Models\Task;
 use App\Models\TrainingLog;
 use App\Models\TrainingModule;
 use App\Models\TrainingSigner;
+use App\Models\UserTrainingQueue;
 use App\Services\LogService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\QueryException;
@@ -436,6 +437,9 @@ class TrainingController extends Controller
             if ($rev && $training->rev != $rev)
             {
                 $training_log->save();
+
+                $notification = intval($data['notification'] ?? '0');
+                $result_reassign = $this->reassign($training, $notification);
             }
             
             $data['randomize'] = intval($data['randomize'] ?? '0');
@@ -446,19 +450,6 @@ class TrainingController extends Controller
             $data['is_immutable'] = intval($data['is_immutable'] ?? '0');
             $data['notification'] = intval($data['notification'] ?? '0');
             $data['signature_required'] = intval($data['signature_required'] ?? '0');
-            if ($data['disable'] != $training->disable)
-            {
-                /*
-                foreach ($training->user_trainings as $user_training)
-                {
-                    if ($user_training->progress == 100)
-                    {
-                        $user_training->active = $data['disable'];
-                        $user_training->save();
-                    }
-                }
-                */
-            }
 
             try 
             {
@@ -483,6 +474,12 @@ class TrainingController extends Controller
                     $module->is_immutable = $training->is_immutable;
                     $module->save();
                 }
+            }
+
+            if (isset($result_reassign) && $result_reassign)
+            {
+                return redirect()->route('training.index', $locale)
+                    ->with('success_stay', __('message.successfully_registered') . '<br><br>' .$result_reassign[1]);
             }
         }
         else
@@ -774,10 +771,6 @@ class TrainingController extends Controller
         
         if ($training)
         {
-            if ($training->active == 1)
-            {
-                // LogService::logTrainingDeactivation($training, Auth::id());
-            }
             LogService::logTrainingDeactivation($training, Auth::id());
 
             $training->active = 0;
@@ -826,20 +819,6 @@ class TrainingController extends Controller
                 return redirect()->route('training.index', [$locale])->with('success', __('message.successfully_registered'));
             }
 
-            /*
-            if ($training->active == 0)
-            {
-                $log_inactive = $logs->last();
-                if ($log_inactive)
-                {
-                    if ($log_inactive->user_id != $this->user->id && $this->user->username != 'strainer1')
-                    {
-                        return redirect()->route('training.index', [$locale])->with('warning', __('message.no_permission'));
-                    }
-                }
-            }
-            */
-
             $training->active = 1;
             $training->save();
 
@@ -867,7 +846,10 @@ class TrainingController extends Controller
                     $module = $task['module'];
                     $task = $task['task'];
                     
-                    TrackRecordController::create_track_record($user_training, $module, $task);
+                    if ($training->category_id != 2)
+                    {
+                        TrackRecordController::create_track_record($user_training, $module, $task);
+                    }
                 }
 
                 if ($user_training->progress != 100)
@@ -1921,5 +1903,89 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
             $dst_answer->save();
         }
 
+    }
+
+    /**
+     * reassign
+     */
+    public function reassign($training, $notification)
+    {
+        $category_id = $training->category_id;
+        $platform_id = $training->platform_id;
+        
+        if ($category_id == 1 && in_array($platform_id, [2, 3, 4, 5]))
+        {
+            return false;
+        }
+
+        $success_count = 0;
+        $users = [];
+        $trainings = [];
+
+        $user_trainings = UserTraining::where('training_id', $training->id)->get();
+        foreach ($user_trainings as $user_training)
+        {
+            $user = $user_training->user;
+            $training = $user_training->training;
+            $refresh = $training->refresh;
+
+            $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
+                ->where('training_id', $training->id)
+                ->where('priority', 2)
+                ->where('completed', 0)
+                ->first();
+
+            if ($existing_assignment) 
+            {
+                continue;
+            }
+            
+            $exist_user_trainings = UserTraining::where('user_id', $user_training->user_id)
+                    ->where('training_id', $user_training->training_id)
+                    ->where('attestation', 0)
+                    ->where('certification', 0)
+                    ->exists();
+            if ($exist_user_trainings)
+            {
+                continue;
+            }
+
+            $start_date = date('Y-m-d');
+            $end_date = $refresh ? date('Y-m-d', strtotime("+$refresh year")) : null;
+
+            $queue = new UserTrainingQueue();
+            $queue->user_id = $user->id;
+            $queue->category_id = $training->category_id;
+            $queue->training_id = $training->id;
+            $queue->date_start = $start_date;
+            $queue->date_due = $end_date;
+            $queue->training_group_id = 0;
+            $queue->job_training_group_id = 0;
+            $queue->company_id = $this->company->id;
+            $queue->priority = 2;
+            $queue->completed = 0;
+            $queue->reassign = 1;
+            $queue->training_update = 1 + $notification;
+            $queue->source = $user_training->id;
+            $queue = $queue->save();
+            if ($queue)
+            {
+                $success_count++;
+                $users[$user->id] = $user;
+                $trainings[$training->id] = $training;
+            }
+        }
+
+        if ($success_count > 0) 
+        {
+            $users = collect($users);
+            $trainings = collect($trainings);
+            LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
+            return ['success', __('app.trainings_queued_message_info')];
+        }
+        else 
+        {
+            return ['warning', __('app.nothing_reassigned')];
+        }
     }
 }

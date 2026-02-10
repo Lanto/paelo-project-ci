@@ -10,7 +10,7 @@
     $(document).ready(function() {
         setTimeout(function() {
             toastr.success(
-                "{{ session('success') }}",
+                "{!! session('success') !!}",
                 "{{ __('message.success') }}", {
                     showMethod: "fadeIn",
                     hideMethod: "fadeOut",
@@ -27,7 +27,7 @@
     $(document).ready(function() {
         setTimeout(function() {
             toastr.success(
-                "{{ session('success_stay') }}",
+                "{!! session('success_stay') !!}",
                 "{{ __('message.success') }}", {
                     showMethod: "fadeIn",
                     hideMethod: "fadeOut",
@@ -44,7 +44,7 @@
     $(document).ready(function() {
         setTimeout(function() {
             toastr.info(
-                "{{ session('info') }}",
+                "{!! session('info') !!}",
                 "{{ __('message.info') }}", {
                     showMethod: "fadeIn",
                     hideMethod: "fadeOut",
@@ -61,7 +61,7 @@
     $(document).ready(function() {
         setTimeout(function() {
             toastr.info(
-                "{{ session('info_stay') }}",
+                "{!! session('info_stay') !!}",
                 "{{ __('message.info') }}", {
                     showMethod: "fadeIn",
                     hideMethod: "fadeOut",
@@ -78,7 +78,7 @@
     $(document).ready(function() {
         setTimeout(function() {
             toastr.warning(
-                "{{ session('warning') }}",
+                "{!! session('warning') !!}",
                 "{{ __('message.warning') }}", {
                     showMethod: "fadeIn",
                     hideMethod: "fadeOut",
@@ -95,7 +95,7 @@
     $(document).ready(function() {
         setTimeout(function() {
             toastr.warning(
-                "{{ session('warning_stay') }}",
+                "{!! session('warning_stay') !!}",
                 "{{ __('message.warning') }}", {
                     showMethod: "fadeIn",
                     hideMethod: "fadeOut",
@@ -112,7 +112,7 @@
     $(document).ready(function() {
         setTimeout(function() {
             toastr.error(
-                "{{ session('error') }}",
+                "{!! session('error') !!}",
                 "{{ __('message.error') }}", {
                     showMethod: "fadeIn",
                     hideMethod: "fadeOut",
@@ -129,7 +129,7 @@
     $(document).ready(function() {
         setTimeout(function() {
             toastr.error(
-                "{{ session('error_stay') }}",
+                "{!! session('error_stay') !!}",
                 "{{ __('message.error') }}", {
                     showMethod: "fadeIn",
                     hideMethod: "fadeOut",
