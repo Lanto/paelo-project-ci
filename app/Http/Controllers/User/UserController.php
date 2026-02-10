@@ -3920,6 +3920,7 @@ class UserController extends Controller
         $ids = $request->ids;
 
         $users_qb = User::select('id', 'lname', 'fname', 'uid', 'nas')
+            ->where('company_id', $this->company->id)
             ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
             ->where(function ($query) use ($search)
             {

@@ -158,7 +158,7 @@ class TrainingPurchaseController extends Controller
     public function request_quote_credits(Request $request)
     {
         $email_request = $this->user->email ?? $this->user->email2;
-        $email_from = $this->training_credit_exchange_rate->where('id', 3)->first()->email ?? false;
+        $email_from = 'support@paelo.ca';
         $email_to = $this->training_credit_exchange_rate ? $this->training_credit_exchange_rate->email : false;
         $name = $request->input('name');
         $amount = $request->input('amount');
