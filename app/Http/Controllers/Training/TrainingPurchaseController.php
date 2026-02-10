@@ -25,6 +25,7 @@ use App\Models\TrainingCreditUsage;
 use App\Models\User;
 use App\Models\Work;
 use App\Models\WorkStatus;
+use App\Models\training_credit_Exchange_rate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Stripe\Stripe;
@@ -156,7 +157,8 @@ class TrainingPurchaseController extends Controller
      */
     public function request_quote_credits(Request $request)
     {
-        $email_from = $this->user->email ?? $this->user->email2;
+        $email_request = $this->user->email ?? $this->user->email2;
+        $email_from = $this->training_credit_exchange_rate->where('id', 3)->first()->email ?? false;
         $email_to = $this->training_credit_exchange_rate ? $this->training_credit_exchange_rate->email : false;
         $name = $request->input('name');
         $amount = $request->input('amount');
@@ -170,6 +172,7 @@ class TrainingPurchaseController extends Controller
                 'applicant_message' => $applicant_message,
                 'email_from' => $email_from,
                 'email_to' => $email_to,
+                'email_request' => $email_request,
                 'user' => auth()->user()
             ];
             dispatch(new TrainingPurchaseQuoteEmail($data));

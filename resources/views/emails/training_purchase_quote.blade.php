@@ -13,6 +13,7 @@
             <p style="margin: 5px 0;"><strong>{{__("app.company_name", [], 'fr')}}</strong> : {{ $company_name }}</p>
             <p style="margin: 5px 0;"><strong>{{__("app.applicant_name", [], 'fr')}}</strong> : {{ $name }}</p>
             <p style="margin: 5px 0;"><strong>{{__("app.purchase_credit_dollar_amounts", [], 'fr')}} </strong>: {{ $amount }}</p>
+            <p style="margin: 5px 0;"><strong>{{__("app.email", [], 'fr')}} </strong>: {{ $email_request }}</p>
             <p style="margin: 5px 0;"><strong>{{__("app.applicant_message", [], 'fr')}}</strong> : {{ $applicant_message }}</p>
         </div>
     </div>

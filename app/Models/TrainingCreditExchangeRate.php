@@ -14,6 +14,7 @@ class TrainingCreditExchangeRate extends Model
     protected $fillable = [
         'credit',
         'dollar',
+        'email',
         'active'
     ];
 }
