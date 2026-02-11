@@ -408,6 +408,7 @@ class UserController extends Controller
         // Récupération des formations présentielles (platform_id = 2) depuis la même table
         $user_presentiel_trainings = $user->user_trainings()
             ->where('platform_id', 2)
+            ->with('assigned_trainings')
             ->get();
 
         // Pour les formations présentielles, nous devons récupérer les informations de formation différemment

@@ -38,6 +38,10 @@ $cols += $col_training_visible;
     th:nth-child(2), td:nth-child(2) { position: sticky; left: 184px; z-index: 8; min-width: 184px; max-width: 184px; }
     th:nth-child(3), td:nth-child(3) { position: sticky; left: 368px; z-index: 8; min-width: 184px; max-width: 184px; }
     td {text-wrap: auto;}
+    /* Badges du tableau activités : border-radius et texte blanc sur fond noir/sombre */
+    table.table-activities-detail .badge { border-radius: 0.5em; }
+    table.table-activities-detail .badge.bg-primary,
+    table.table-activities-detail .badge.bg-dark { color: #fff !important; }
 </style>
 <div class="main-content container-fluid">
     <section class="section">
@@ -562,7 +566,7 @@ $cols += $col_training_visible;
                                             {{ __('app.showing') }} <b>1-{{ count($assigned_training->activities) }}</b> {{ __('app.of') }} <b>{{ count($assigned_training->activities) }}</b> {{ __('app.items') }}
                                         </div>
                                         <div class="{{ $setting->table_div_class }}">
-                                            <table class="{{ $setting->table_class }}" style="width: auto;">
+                                            <table class="{{ $setting->table_class }}" style="width: 1100px;">
                                                 <thead class="{{ $setting->table_thead_class }}">
                                                     <tr>
                                                         <th class="table-reference" style="display: none;">#</th>
@@ -580,9 +584,9 @@ $cols += $col_training_visible;
                                                     <tr data-id="{{ $activity->id }}">
                                                         <td class="table-reference" style="display: none;">{{ $activity->id }}</td>
                                                         <td>{{ $activity->trainer->lname }} {{ $activity->trainer->fname }}</td>
-                                                        <td class="bg-{{ $activity->type == 'Theory' ? 'primary' : 'info' }}">{{ __('app.' . ($activity->type ? : 'none')) }}</td>
+                                                        <td><span class="badge rounded-pill bg-primary text-white">{{ $activity->type ? __('app.' . $activity->type) : __('app.none') }}</span></td>
                                                         <td>{{ $activity->date }}</td>
-                                                        <td class="bg-{{ $activity->status == 'Completed' ? 'success' : 'warning' }}">{{ __('app.' . ($activity->status ? : 'none')) }}</td>
+                                                        <td><span class="badge rounded-pill {{ $activity->status == 'Completed' ? 'bg-success text-white' : 'bg-warning text-dark' }}">{{ $activity->status ? __('app.' . $activity->status) : __('app.none') }}</span></td>
                                                         <td>{{ App\Helper\Times::sec_to_time_full($activity->duration) }}</td>
                                                         <td>
                                                             @if ($assigned_training->training->platform->id == 2)
