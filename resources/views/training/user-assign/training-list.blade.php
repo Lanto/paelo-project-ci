@@ -137,9 +137,15 @@ foreach ($is_visible_training_list as $var => $val)
                                     </a>
 
                                     @if (isset($platform_id) && $platform_id == 2 && $user_training->category_id == 1)
-                                    <a href="{{ route('presentiel.view', [$locale, $user_training->training_id]) }}" class="text-success presentiel-view" data-bs-toggle="tooltip" title="{{ __('app.presentiel_view') }}">
+                                    @php
+                                        $assigned_with_session = $user_training->assigned_trainings->whereNotNull('presentiel_id')->first();
+                                        $presentiel_id = $assigned_with_session ? $assigned_with_session->presentiel_id : $user_training->training_id;
+                                    @endphp
+                                    @if ($presentiel_id)
+                                    <a href="{{ route('presentiel.view', [$locale, $presentiel_id]) }}" class="text-success presentiel-view" data-bs-toggle="tooltip" title="{{ __('app.presentiel_view') }}">
                                         <i class="ti ti-device-desktop fs-5"></i>
                                     </a>
+                                    @endif
                                     @endif
                                     @if ($is_assign)
                                     @if(auth()->user()->role_user->role_id != 5)

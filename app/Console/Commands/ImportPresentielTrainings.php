@@ -8,6 +8,7 @@ use App\Models\Training;
 use App\Models\UserTraining;
 use App\Models\AssignedTraining;
 use App\Models\Activity;
+use App\Models\ActivityPresentiel;
 use App\Models\Trainer;
 use App\Models\UserTrainingModule;
 use App\Models\Presentiel;
@@ -600,6 +601,9 @@ class ImportPresentielTrainings extends Command
                     
                     $this->info("  → Total stagiaires dans la session: " . count($allTrainees) . " (taille: {$sizeInMB} MB)");
 
+                    // Créer ou récupérer les ActivityPresentiel pour cette session (Theory/Practice)
+                    $activitiesPresentielByType = $this->ensureActivitiesPresentiel($presentiel, $training);
+
                     // Créer UserTraining et AssignedTraining pour chaque utilisateur
                     foreach ($allUsersForTraining as $userId => $userData) {
                         $user = $userData['user'];
@@ -631,11 +635,10 @@ class ImportPresentielTrainings extends Command
 
                         if (!$assignedTraining) {
                             // Créer AssignedTraining lié à la session Presentiel
-                            // Passer la date de début de session pour start_date
-                            $assignedTraining = $this->createAssignedTraining($user, $training, $userTraining, $attestDate, $presentiel->id, $earliestDate);
+                            $assignedTraining = $this->createAssignedTraining($user, $training, $userTraining, $attestDate, $presentiel->id, $earliestDate, $activitiesPresentielByType);
                         } else {
                             // Mettre à jour AssignedTraining et le lier à la session
-                            $this->updateAssignedTraining($assignedTraining, $attestDate, $presentiel->id, $earliestDate);
+                            $this->updateAssignedTraining($assignedTraining, $attestDate, $presentiel->id, $earliestDate, $activitiesPresentielByType);
                         }
 
                         $stats['processed']++;
@@ -818,7 +821,7 @@ class ImportPresentielTrainings extends Command
     /**
      * Créer un AssignedTraining
      */
-    private function createAssignedTraining(User $user, Training $training, UserTraining $userTraining, string $attestDate, $presentielId = null, string $sessionStartDate = null)
+    private function createAssignedTraining(User $user, Training $training, UserTraining $userTraining, string $attestDate, $presentielId = null, string $sessionStartDate = null, array $activitiesPresentielByType = [])
     {
         // Trouver un formateur par défaut
         $trainer = Trainer::where('company_id', $user->company_id ?? $training->company_id)
@@ -839,8 +842,13 @@ class ImportPresentielTrainings extends Command
         $assignedTraining->due_date = null;
         // attest_date = date d'attestation à chaque cellule (date spécifique de l'utilisateur)
         $assignedTraining->attest_date = $attestDate;
-        // refresh_date = null pour les formations présentielles importées
-        $assignedTraining->refresh_date = null;
+        // refresh_date = attest_date + refresh (en années) si la formation a un période de renouvellement
+        if ($training->refresh && $training->refresh > 0) {
+            $refreshDate = Carbon::parse($attestDate)->addYears($training->refresh)->format('Y-m-d');
+            $assignedTraining->refresh_date = $refreshDate;
+        } else {
+            $assignedTraining->refresh_date = null;
+        }
         $assignedTraining->status = 'Completed';
         $assignedTraining->completed = 1;
         $assignedTraining->training_passed = 1;
@@ -857,15 +865,8 @@ class ImportPresentielTrainings extends Command
         
         $assignedTraining->save();
 
-        // Créer une activité complétée
-        $activity = new Activity();
-        $activity->assigned_training_id = $assignedTraining->id;
-        $activity->date = $attestDate;
-        $activity->type = 'Theory';
-        $activity->trainer_id = $trainerId;
-        $activity->duration = 0;
-        $activity->status = 'Completed';
-        $activity->save();
+        // Créer les activités de la formation (Theory/Practice), liées à ActivityPresentiel, tout terminé
+        $this->createActivitiesFromTraining($assignedTraining, $training, $attestDate, $trainerId, $activitiesPresentielByType);
 
         return $assignedTraining;
     }
@@ -873,7 +874,7 @@ class ImportPresentielTrainings extends Command
     /**
      * Mettre à jour un AssignedTraining
      */
-    private function updateAssignedTraining(AssignedTraining $assignedTraining, string $attestDate, $presentielId = null, string $sessionStartDate = null)
+    private function updateAssignedTraining(AssignedTraining $assignedTraining, string $attestDate, $presentielId = null, string $sessionStartDate = null, array $activitiesPresentielByType = [])
     {
         // Mettre à jour si la date est plus récente ou si pas encore complétée
         if (!$assignedTraining->attest_date || $attestDate > $assignedTraining->attest_date) {
@@ -885,8 +886,14 @@ class ImportPresentielTrainings extends Command
             }
             // due_date = null pour les formations présentielles importées
             $assignedTraining->due_date = null;
-            // refresh_date = null pour les formations présentielles importées
-            $assignedTraining->refresh_date = null;
+            // refresh_date = attest_date + refresh (en années) si la formation a un période de renouvellement
+            $training = $assignedTraining->training;
+            if ($training && $training->refresh && $training->refresh > 0) {
+                $refreshDate = Carbon::parse($attestDate)->addYears($training->refresh)->format('Y-m-d');
+                $assignedTraining->refresh_date = $refreshDate;
+            } else {
+                $assignedTraining->refresh_date = null;
+            }
             // comments = commentaire pour les formations présentielles importées
             $assignedTraining->comments = 'Importé depuis Excel';
             $assignedTraining->status = 'Completed';
@@ -899,6 +906,91 @@ class ImportPresentielTrainings extends Command
             }
             
             $assignedTraining->save();
+            
+            $training = $assignedTraining->training;
+            if ($training) {
+                $this->createActivitiesFromTraining($assignedTraining, $training, $attestDate, $assignedTraining->trainer_id ?? 0, $activitiesPresentielByType);
+            }
+        }
+    }
+
+    /**
+     * Créer ou récupérer les ActivityPresentiel pour une session (Theory/Practice). Utilisé pour l'affichage dans présentiel/view.
+     */
+    private function ensureActivitiesPresentiel(Presentiel $presentiel, Training $training): array
+    {
+        $presentiel->load('activities_presentiel');
+        $byType = [];
+        foreach ($presentiel->activities_presentiel as $ap) {
+            $byType[$ap->type] = $ap;
+        }
+
+        $trainerId = (int) ($presentiel->trainer_id ?? 0);
+        $startDate = $presentiel->start_date;
+
+        if ($training->requires_theory && !isset($byType['Theory'])) {
+            $ap = new ActivityPresentiel();
+            $ap->presentiel_id = $presentiel->id;
+            $ap->name = $training->name;
+            $ap->date = $startDate;
+            $ap->type = 'Theory';
+            $ap->completed = 1;
+            $ap->trainer_id = $trainerId;
+            $ap->duration = (int) ($training->duration_th ?? 0);
+            $ap->status = 'Completed';
+            $ap->notes = null;
+            $ap->save();
+            $byType['Theory'] = $ap;
+        }
+        if ($training->requires_practice && !isset($byType['Practice'])) {
+            $ap = new ActivityPresentiel();
+            $ap->presentiel_id = $presentiel->id;
+            $ap->name = $training->name;
+            $ap->date = $startDate;
+            $ap->type = 'Practice';
+            $ap->completed = 1;
+            $ap->trainer_id = $trainerId;
+            $ap->duration = (int) ($training->duration_pr ?? 0);
+            $ap->status = 'Completed';
+            $ap->notes = null;
+            $ap->save();
+            $byType['Practice'] = $ap;
+        }
+
+        return $byType;
+    }
+
+    /**
+     * Créer les activités (Theory/Practice) à partir de la formation, liées à ActivityPresentiel, tout terminé.
+     */
+    private function createActivitiesFromTraining(AssignedTraining $assignedTraining, Training $training, string $attestDate, int $trainerId, array $activitiesPresentielByType = []): void
+    {
+        $types = [];
+        if ($training->requires_theory) {
+            $types['Theory'] = (int) ($training->duration_th ?? 0);
+        }
+        if ($training->requires_practice) {
+            $types['Practice'] = (int) ($training->duration_pr ?? 0);
+        }
+
+        foreach ($types as $type => $durationMinutes) {
+            $durationSeconds = $durationMinutes * 60;
+            $activityPresentielId = isset($activitiesPresentielByType[$type]) ? $activitiesPresentielByType[$type]->id : null;
+            Activity::updateOrCreate(
+                [
+                    'assigned_training_id' => $assignedTraining->id,
+                    'type' => $type,
+                ],
+                [
+                    'date' => $attestDate,
+                    'trainer_id' => $trainerId,
+                    'duration' => $durationSeconds,
+                    'status' => 'Completed',
+                    'completed' => 1,
+                    'notes' => null,
+                    'activity_presentiel_id' => $activityPresentielId,
+                ]
+            );
         }
     }
 }
