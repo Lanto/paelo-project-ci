@@ -775,8 +775,9 @@ class ImportPresentielTrainings extends Command
         $userTraining->attest_assigner = $user->id; // Ou un ID de formateur par défaut
 
         // refresh_date (date d'expiration / renouvellement) = attest_date + période de renouvellement de la formation
-        if ($training->refresh && $training->refresh > 0) {
-            $userTraining->refresh_date = Carbon::parse($attestDate)->addYears($training->refresh)->format('Y-m-d');
+        $refreshYears = (int) ($training->refresh ?? 0);
+        if ($refreshYears > 0) {
+            $userTraining->refresh_date = Carbon::parse($attestDate)->addYears($refreshYears)->format('Y-m-d');
         } else {
             $userTraining->refresh_date = null;
         }
@@ -812,6 +813,7 @@ class ImportPresentielTrainings extends Command
      */
     private function updateUserTraining(UserTraining $userTraining, string $attestDate)
     {
+        $updated = false;
         // Mettre à jour la date d'attestation si elle est plus récente ou si elle n'existe pas
         if (!$userTraining->attest_date || $attestDate > $userTraining->attest_date) {
             $userTraining->attestation = ($userTraining->attestation ?? 0) + 1;
@@ -820,14 +822,22 @@ class ImportPresentielTrainings extends Command
             if (!$userTraining->assigned_date || $attestDate > $userTraining->assigned_date) {
                 $userTraining->assigned_date = $attestDate;
             }
-            // refresh_date (date d'expiration / renouvellement) = attest_date + période de renouvellement de la formation
-            $training = $userTraining->training;
-            if ($training && $training->refresh && $training->refresh > 0) {
-                $userTraining->refresh_date = Carbon::parse($attestDate)->addYears($training->refresh)->format('Y-m-d');
+            $userTraining->progress = 100;
+            $updated = true;
+        }
+        // Toujours recalculer refresh_date à partir de l'attestation (remplit aussi les enregistrements déjà en base)
+        $training = $userTraining->training;
+        $dateForRefresh = $userTraining->attest_date;
+        if ($training && $dateForRefresh) {
+            $refreshYears = (int) ($training->refresh ?? 0);
+            if ($refreshYears > 0) {
+                $userTraining->refresh_date = Carbon::parse($dateForRefresh)->addYears($refreshYears)->format('Y-m-d');
             } else {
                 $userTraining->refresh_date = null;
             }
-            $userTraining->progress = 100;
+            $updated = true;
+        }
+        if ($updated) {
             $userTraining->save();
         }
     }
