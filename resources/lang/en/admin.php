@@ -96,4 +96,5 @@ return [
     "total_duration_all_companies" => "Total Duration (All Companies)",
     "total_hours" => "Total Hours",
     "percentage_of_total_hours" => "Percentage of Total Hours",
+    "job_family_id" => "Job family",
 ];

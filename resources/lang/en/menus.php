@@ -194,4 +194,5 @@ return [
     "scheduled_notifications" => "Schedule a notification",
     "training_copy" => "Training Copy",
     "reports" => "Inspection report",
+    "job_family" => "Job family"
 ];

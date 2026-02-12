@@ -608,6 +608,7 @@ $col_user += $col_training_visible;
                                     @if ($is_visible_department_id)<th>{{ __('users.department') }}</th>@endif
                                     @if ($is_visible_subdepartment_id)<th>{{ __('users.sub_department') }}</th>@endif
                                     @if ($is_visible_employer_id)<th>{{ __('users.employer') }}</th>@endif
+                                    @if ($is_visible_supervisor)<th>{{ __('users.supervisor') }}</th>@endif
                                     @if ($is_visible_location_id)<th>{{ __('users.location_division') }}</th>@endif
                                     @if ($is_visible_team_id)<th>{{ __('users.team') }}</th>@endif
                                     @if ($is_visible_employe_category_id)<th>{{ __('app.employee_category') }}</th>@endif
@@ -616,6 +617,7 @@ $col_user += $col_training_visible;
                                     @if ($is_visible_is_lockout_resp)<th>{{ __('app.lockout_responsible') }}</th>@endif
                                     @if ($is_visible_job_status)<th>{{ __('users.job_status') }}</th>@endif
                                     @if ($is_visible_work_id)<th>{{ __('users.job') }}</th>@endif
+                                    @if ($is_visible_job_family_id)<th>{{ __('users.job_family') }}</th>@endif
                                     @if ($is_visible_lang)<th>{{ __("users.lang") }}</th>@endif
                                     @if ($is_visible_role)<th>{{ __("users.role") }}</th>@endif
                                     @if ($is_visible_company_id)<th>{{ __("users.company") }}</th>@endif
@@ -661,6 +663,13 @@ $col_user += $col_training_visible;
                                     @if ($is_visible_department_id)<td>{{ $line_user->department->name }}</td>@endif
                                     @if ($is_visible_subdepartment_id)<td>{{ $line_user->subdepartment->name }}</td>@endif
                                     @if ($is_visible_employer_id)<td>{{ $line_user->employer->name }}</td>@endif
+                                    @if ($is_visible_supervisor)
+                                    <td>
+                                        @foreach ($line_user->supervisors as $sup)
+                                        <span class="badge bg-secondary m-1">{{ $sup->fullnames }}</span>
+                                        @endforeach
+                                    </td>
+                                    @endif
                                     @if ($is_visible_location_id)<td>{{ $line_user->location->name }}</td>@endif
                                     @if ($is_visible_team_id)<td>{{ $line_user->team->name }}</td>@endif
                                     @if ($is_visible_employe_category_id)<td>{{ $line_user->employee_category->name ?? '' }}</td>@endif
@@ -669,6 +678,7 @@ $col_user += $col_training_visible;
                                     @if ($is_visible_is_lockout_resp)<td class="text-center">{!! $line_user->is_lockout_resp ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>@endif
                                     @if ($is_visible_job_status)<td>{{ ($jobs_status[$line_user->job_status]->name ?? '') ? __('app.' . ($jobs_status[$line_user->job_status]->name ?? '')) : '' }}</td>@endif
                                     @if ($is_visible_work_id)<td>{{ $line_user->work->name ?? '' }}</td>@endif
+                                    @if ($is_visible_job_family_id)<td>{{ $line_user->job_family->name ?? '' }}</td>@endif
                                     @if ($is_visible_lang)<td>{{ $line_user->LangCode }}</td>@endif
                                     @if ($is_visible_role)<td>{{ $line_user->role_user->role->name ?? '' }}</td>@endif
                                     @if ($is_visible_company_id)<td>{{ $line_user->company->name ?? '' }}</td>@endif

@@ -452,4 +452,10 @@ return [
     'active_users' => 'usuarios activos',
     'out_of' => 'de',
     'total_allowed' => 'permitidos',
+
+    // job family
+    "job_family" => "Familia de puestos",
+    "job_families" => "Familias de puestos",
+    "create_job_family" => "Crear familia de puestos",
+    "update_job_family" => "Actualizar familia de puestos",
 ];

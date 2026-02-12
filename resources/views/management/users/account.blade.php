@@ -17,13 +17,7 @@
                         <div class="card-header">
                             <div class="d-flex justify-content-between align-items-center">
                                 <h5 class="mb-0">{{ __('User Information') }}</h5>
-                                <div>
-                                    @if(auth()->user()->role_user->role->id == 1)
-                                        <a href="{{ route('users.edit', ['locale' => $locale, 'id' => $user->id]) }}" class="btn btn-primary btn-sm">
-                                            <i class="ti ti-edit"></i> {{ __('Edit') }}
-                                        </a>
-                                    @endif
-                                    
+                                <div>                                    
                                     @if($user->status == -10)
                                     <a href="{{ route('users.unlockAccount', ['locale' => $locale, 'user_id' => $user->id]) }}" class="btn btn-success btn-sm">
                                         <i class="ti ti-lock-open"></i> {{ __('Unlock Account') }}
@@ -167,7 +161,19 @@
                                                             {{ $subdepartment?->name ?? '' }}
                                                         </td>
                                                     </tr>
-                                                  
+                                                     <tr>
+                                                        <td class="fw-bold text-muted">{{ __('app.supervisor') }}</td>
+                                                        <td class="border-end">
+                                                            @foreach ($user->supervisor as $sup)
+                                                            <span class="badge bg-secondary m-1">{{ $sup->fullnames }}</span>
+                                                            @endforeach
+                                                        </td>
+                                                        
+                                                        <td class="fw-bold text-muted">{{ __('users.job_family') }}</td>
+                                                        <td>
+                                                            {{ $user->job_family->name ?? '' }}
+                                                        </td>
+                                                    </tr>
                                                 </tbody>
                                             </table>
                                         </section>

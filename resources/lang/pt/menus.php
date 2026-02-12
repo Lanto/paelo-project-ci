@@ -146,4 +146,5 @@ return [
     'statistics' => 'Estadísticas',
     'scheduled_notifications' => 'Programar notificação',
     'inspections' => 'Inspeções',
+    "job_family" => "Família de cargos"
 ];
