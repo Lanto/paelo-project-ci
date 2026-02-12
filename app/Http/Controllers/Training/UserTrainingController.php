@@ -55,6 +55,8 @@ use App\Models\UserTrainingJob;
 use App\Services\LogService;
 use Illuminate\Support\Facades\Auth;
 use App\Models\UserTrainingQueue;
+use App\Models\RList;
+use Carbon\Carbon;
 
 class UserTrainingController extends Controller
 {
@@ -4172,6 +4174,9 @@ class UserTrainingController extends Controller
         }
         else if ($bulk_action_type == 'reassign')
         {
+            $assigned_date = $request->input('assigned_date');
+            $due_date = $request->input('due_date');
+
             $success_count = 0;
             $users = [];
             $trainings = [];
@@ -4202,8 +4207,9 @@ class UserTrainingController extends Controller
                     continue;
                 }
 
-                $start_date = date('Y-m-d');
+                $start_date = $assigned_date ?: date('Y-m-d');
                 $end_date = $refresh ? date('Y-m-d', strtotime("+$refresh year")) : null;
+                $end_date = $due_date ?: $end_date;
 
                 $queue = new UserTrainingQueue();
                 $queue->user_id = $user->id;
@@ -4240,5 +4246,159 @@ class UserTrainingController extends Controller
         }
 
         return redirect()->back();
+    }
+    
+    /**
+     * expired
+     */
+    public function expired(Request $request, $locale)
+    {
+        $data = array();
+
+        $type = $request->type ?? 'lms';
+        switch ($type) 
+        {
+            case 'lms';
+                $category_id = 1;
+                $platform_id = 1;
+                $training_iconify_icon = 'healthicons:i-training-class-outline';
+                $training_category_name = 'online_training_and_evaluation';
+                break;
+            case 'presentiel';
+                $category_id = 1;
+                $platform_id = 2;
+                $training_iconify_icon = 'mdi:account-group';
+                $training_category_name = 'presentiel_trainings';
+                break;
+            case 'procedure';
+                $category_id = 2;
+                $platform_id = null;
+                $training_iconify_icon = 'ant-design:delivered-procedure-outlined';
+                $training_category_name = 'online_reading_procedures';
+                break;
+            default:
+                $category_id = 1;
+                $platform_id = 1;
+                $training_iconify_icon = 'healthicons:i-training-class-outline';
+                $training_name = 'online_training_and_evaluation';
+        }
+
+        $request_data = $request->all();
+        $parameters = $request_data;
+        $parameters['locale'] = $locale;
+        $request_data = $this->set_request_data($request_data);
+
+        DB::statement("SET SESSION sql_mode=(SELECT REPLACE(@@sql_mode,'ONLY_FULL_GROUP_BY',''))");
+        $select_colomns = [
+            'user_training.id',
+            'user_training.attestation', 
+            'user_training.certification',
+            'user_training.attest_date',
+            'user_training.cert_date',
+            'user_training.refresh_date',
+            'user_training.prev_attestations',
+            'user_training.assigned_date',
+            'user_training.due_date',
+            'user_training.user_id'
+        ];
+        if ($type == 'presentiel')
+        {
+            $select_colomns[] = 'assigned_training.training_id';
+            $training_table = 'training_assigned';
+        }
+        else 
+        {
+            $select_colomns[] = 'user_training.training_id';
+            $training_table = 'training_user';
+        }
+        $qb_user_trainings = UserTraining::select($select_colomns);
+        $qb_user_trainings = $qb_user_trainings->leftJoin('assigned_training', 'assigned_training.user_training_id', '=', 'user_training.id');
+        $qb_user_trainings = $qb_user_trainings->leftJoin('training AS training_user', 'training_user.id', '=', 'user_training.training_id');
+        $qb_user_trainings = $qb_user_trainings->leftJoin('training AS training_assigned', 'training_assigned.id', '=', 'assigned_training.training_id');
+        $qb_user_trainings = $qb_user_trainings->leftJoin('users', 'users.id', '=', 'user_training.user_id');
+        $qb_user_trainings = $qb_user_trainings->where('users.is_deleted', 0)->where('users.status', '!=', 0);
+        $qb_user_trainings = $qb_user_trainings->where(function ($query) use ($category_id, $platform_id)
+        {
+            $query->where(function ($query_user_training) use ($category_id, $platform_id)
+            {
+                $query_user_training = $query_user_training->where('training_user.category_id', $category_id);
+                if ($platform_id)
+                {
+                    $query_user_training = $query_user_training->where('training_user.platform_id', $platform_id);
+                }
+            })
+            ->orWhere(function ($query_assigned_training) use ($category_id, $platform_id)
+            {
+                $query_assigned_training = $query_assigned_training->where('training_assigned.category_id', $category_id);
+                if ($platform_id)
+                {
+                    $query_assigned_training = $query_assigned_training->where('training_assigned.platform_id', $platform_id);
+                }
+            });
+        });
+        $qb_user_trainings = $qb_user_trainings->whereNotNull('user_training.refresh_date');
+        $qb_user_trainings = $qb_user_trainings->whereDate('user_training.refresh_date', '<=', Carbon::now()->addMonth());
+        $qb_user_trainings = $qb_user_trainings->groupBy('user_training.id');
+
+        $attestation = $request_data['attestation'] ?? '';
+        $certification = $request_data['certification'] ?? '';
+        $user_name = $request_data['user_name'] ?? '';
+        if ($attestation == '0') $qb_user_trainings = $qb_user_trainings->where('user_training.attestation', 0);
+        else if ($attestation == '1') $qb_user_trainings = $qb_user_trainings->where('user_training.attestation', '>=', 1);
+        if ($certification == '0') $qb_user_trainings = $qb_user_trainings->where('user_training.certification', 0);
+        else if ($certification == '1') $qb_user_trainings = $qb_user_trainings->where('user_training.certification', '>=', 1);
+        if ($user_name)
+        {
+            $qb_user_trainings = $qb_user_trainings->where(function ($query) use ($user_name)
+            {
+                $query->where('users.fname', 'like', "%$user_name%")
+                    ->orWhere('users.lname', 'like', "%$user_name%")
+                    ->orWhere('users.uid', 'like', "%$user_name%")
+                    ->orWhere('users.nas', 'like', "%$user_name%");
+            });
+        }
+        $this->set_qb('refresh', 'user_training.refresh_date', '=', $qb_user_trainings);
+        $this->set_qb('department_id', "$training_table.department_id", '=', $qb_user_trainings);
+        $this->set_qb('subdepartment_id', "$training_table.subdepartment_id", '=', $qb_user_trainings);
+        $this->set_qb('prefix', "$training_table.prefix", 'like', $qb_user_trainings);
+        $this->set_qb('rev', "$training_table.rev", 'like', $qb_user_trainings);
+        $this->set_qb('prefix', "$training_table.prefix", 'like', $qb_user_trainings);
+        $this->set_qb('training_name', "$training_table.name", 'like', $qb_user_trainings);
+
+        $sort_by = $request->get('sort_by', 'user_training.refresh_date');
+        $sort_order = $request->get('sort_order', 'asc');
+        if ($sort_by == 'users.fullnames')
+        {
+            $qb_user_trainings = $qb_user_trainings->orderBy('users.fname', $sort_order);
+            $qb_user_trainings = $qb_user_trainings->orderBy('users.lname', $sort_order);
+            $qb_user_trainings = $qb_user_trainings->orderBy('users.uid', $sort_order);
+            $qb_user_trainings = $qb_user_trainings->orderBy('users.nas', $sort_order);
+        }
+        else 
+        {
+            $qb_user_trainings = $qb_user_trainings->orderBy($sort_by, $sort_order);
+        }
+
+        $user_trainings = $qb_user_trainings->paginate($this->setting->paginate);
+        
+        $data['parameters'] = $parameters;
+
+        $data['yes_or_no_lists'] = RList::where('type', 'yes_or_no')->get();
+        $data['departments'] = Department::where('company_id', $this->company->id)->get();
+        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->get();
+        
+        $data['type'] = $type;
+        $data['category_id'] = $category_id;
+        $data['platform_id'] = $platform_id;
+        $data['training_iconify_icon'] = $training_iconify_icon;
+        $data['training_category_name'] = $training_category_name;
+        $data['user_trainings'] = $user_trainings;
+
+        $data['sort_by'] = $sort_by;
+        $data['sort_order'] = $sort_order;
+
+        $data['training_table'] = $training_table;
+
+        return view('training.user-assign.expired', $data);
     }
 }

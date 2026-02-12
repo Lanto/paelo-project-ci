@@ -13,49 +13,56 @@ class AccessMiddleware
     /**
      * Handle an incoming request.
      *
-     * @param  \Closure(\Illuminate\Http\Request): (\Symfony\Component\HttpFoundation\Response)  $next
+     * @param  \Illuminate\Http\Request  $request
+     * @param  \Closure  $next
+     * @return \Symfony\Component\HttpFoundation\Response
      */
     public function handle(Request $request, Closure $next): Response
-    {   
-        if (Auth::check())
-        {
-            $route = $request->route();
+    {
+        // 🔒 Ne traiter que les utilisateurs authentifiés
+        if (!Auth::check()) {
+            return $next($request);
+        }
 
-            // Si la route n'existe pas ou n'a pas de nom, autoriser l'accès
-            if (!$route || !$route->getName()) {
-                return $next($request);
-            }
+        $route = $request->route();
+        
+        // ✅ Ignorer les routes sans nom (évite les erreurs sur routes anonymes/maintenance)
+        if (!$route || !$routeName = $route->getName()) {
+            return $next($request);
+        }
 
-            $route_name = $route->getName();
-            $user_id = Auth::user()->id;
+        $userId = Auth::id();
+        
+        // 🔑 Récupération fiable du rôle via requête directe (évite les problèmes de relations Eloquent)
+        $roleId = DB::table('users_roles')
+            ->where('user_id', $userId)
+            ->value('role_id');
 
-            // Récupérer le rôle directement depuis la base de données (plus fiable)
-            $userRole = DB::table('users_roles')
-                ->where('user_id', $user_id)
-                ->value('role_id');
+        // ✅ Si rôle non trouvé : autoriser (évite le blocage en cas d'incohérence DB)
+        if (empty($roleId)) {
+            return $next($request);
+        }
 
-            $role_id = $userRole;
+        // 🚫 VÉRIFICATION 1 : Route explicitement interdite pour ce rôle ?
+        if (ForbiddenRoute::where('route_name', $routeName)
+            ->where('role_id', $roleId)
+            ->exists()) {
+            abort(403, __("message.unauthorized_access"));
+        }
 
-            // Si le rôle n'est pas défini, autoriser l'accès (évite les erreurs)
-            if (!$role_id) {
-                return $next($request);
-            }
+        // 🔍 VÉRIFICATION 2 : Route présente dans les permissions autorisées ?
+        $routeAuthorized = DB::table('routes')
+            ->join('roles_routes', 'roles_routes.route_id', '=', 'routes.id')
+            ->join('users_roles', function ($join) use ($userId) {
+                $join->on('users_roles.role_id', '=', 'roles_routes.role_id')
+                     ->where('users_roles.user_id', '=', $userId);
+            })
+            ->where('routes.name', '=', $routeName)
+            ->exists();
 
-            $routes = DB::table('routes')
-                            ->leftJoin('roles_routes', 'roles_routes.route_id', 'routes.id')
-                            ->leftJoin('users_roles', 'users_roles.role_id', 'roles_routes.role_id')
-                            ->where('users_roles.user_id', '=', $user_id)
-                            ->where('routes.name', '=', $route_name)
-                            ->select('routes.id')
-                            ->first();
-            if (!$routes)
-            {
-                // 403 - Interdit si le rôle n'est pas dans la liste autorisée
-                if (!in_array($role_id, array(1, 2, 3, 4, 5, 6, 7, 8)))
-                {
-                    abort(403, __("message.unauthorized_access"));
-                }
-            }
+        // ❌ Bloquer SI : route non autorisée ET rôle hors whitelist [1-8]
+        if (!$routeAuthorized && !in_array($roleId, [1, 2, 3, 4, 5, 6, 7, 8], true)) {
+            abort(403, __("message.unauthorized_access"));
         }
 
         return $next($request);

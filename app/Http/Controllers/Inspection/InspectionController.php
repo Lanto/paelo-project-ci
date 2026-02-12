@@ -96,6 +96,17 @@ class InspectionController extends Controller
         if ($user) {
             $companyId = isset($this->company) && $this->company ? $this->company->id : $user->company_id;
             
+<<<<<<< HEAD
+            // Récupérer la UserInspection active (non complétée) ou la dernière complétée
+            $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
+                ->where('inspection_id', $inspection->id)
+                ->where('company_id', $companyId)
+                ->with('user')
+                ->orderBy('status', 'asc') // 'Assigned' avant 'Completed'
+                ->orderBy('id', 'desc')
+                ->first();
+            
+=======
             // Récupérer la UserInspection active (non complétée) en priorité
             $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
                 ->where('inspection_id', $inspection->id)
@@ -116,6 +127,7 @@ class InspectionController extends Controller
                     ->first();
             }
             
+>>>>>>> origin
             $isCompleted = $userInspection && $userInspection->status === 'Completed';
             
             // Si une UserInspection existe, charger les UserInspectionDetail
@@ -240,6 +252,16 @@ class InspectionController extends Controller
             ->orderBy('assigned_date', 'desc')
             ->get();
 
+<<<<<<< HEAD
+        // Log pour déboguer
+        \Log::info('User Inspections Debug', [
+            'user_id' => $user->id,
+            'total_found' => $allUserInspections->count(),
+            'inspection_ids' => $allUserInspections->pluck('inspection_id')->toArray(),
+        ]);
+
+=======
+>>>>>>> origin
         // Séparer en deux catégories
         $inspections_to_complete = collect();
         $blank_inspections = collect();
@@ -247,9 +269,22 @@ class InspectionController extends Controller
         foreach ($allUserInspections as $userInspection) {
             $inspection = $userInspection->inspection;
             if (!$inspection) {
+<<<<<<< HEAD
+                \Log::warning('UserInspection without inspection', ['user_inspection_id' => $userInspection->id]);
                 continue;
             }
 
+            \Log::info('Processing UserInspection', [
+                'user_inspection_id' => $userInspection->id,
+                'inspection_id' => $inspection->id,
+                'status' => $userInspection->status,
+            ]);
+
+=======
+                continue;
+            }
+
+>>>>>>> origin
             // Si l'inspection est complétée, elle va dans "à compléter"
             if ($userInspection->status == 'Completed') {
                 $inspections_to_complete->push($userInspection);
@@ -260,12 +295,28 @@ class InspectionController extends Controller
             // Les inspections avec status "Assigned" vont dans "vierges", même si elles ont des détails avec is_conform = 1 par défaut
             if ($userInspection->status == 'In Progress') {
                 $inspections_to_complete->push($userInspection);
+<<<<<<< HEAD
+                \Log::info('Added to inspections_to_complete (In Progress)', ['inspection_id' => $inspection->id]);
+            } else {
+                // Toutes les autres inspections non complétées vont dans "vierges"
+                $blank_inspections->push($userInspection);
+                \Log::info('Added to blank_inspections', ['inspection_id' => $inspection->id, 'status' => $userInspection->status]);
+            }
+        }
+
+        \Log::info('Final counts', [
+            'inspections_to_complete' => $inspections_to_complete->count(),
+            'blank_inspections' => $blank_inspections->count(),
+        ]);
+
+=======
             } else {
                 // Toutes les autres inspections non complétées vont dans "vierges"
                 $blank_inspections->push($userInspection);
             }
         }
 
+>>>>>>> origin
         return view('inspection.user-inspections.index', compact('inspections_to_complete', 'blank_inspections'));
     }
 
@@ -282,6 +333,14 @@ class InspectionController extends Controller
             ], 401);
         }
 
+<<<<<<< HEAD
+        $completed = $request->input('completed', false);
+        
+        // Trouver l'inspection de l'utilisateur
+        $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
+            ->where('inspection_id', $inspection->id)
+            ->first();
+=======
         // Convertir en booléen strict
         $completed = filter_var($request->input('completed', false), FILTER_VALIDATE_BOOLEAN);
         
@@ -305,6 +364,7 @@ class InspectionController extends Controller
                 ->orderBy('id', 'desc')
                 ->first();
         }
+>>>>>>> origin
 
         if (!$userInspection) {
             return response()->json([
@@ -318,11 +378,16 @@ class InspectionController extends Controller
             'levels.locations.components.details'
         ]);
 
+<<<<<<< HEAD
+        // Mettre à jour le status
+        if ($completed) {
+=======
         // Initialiser le message
         $message = '';
 
         // Mettre à jour le status
         if ($completed === true) {
+>>>>>>> origin
             $userInspection->status = 'Completed';
             $userInspection->save();
             

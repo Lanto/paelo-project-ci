@@ -326,7 +326,7 @@ class User extends Authenticatable
     {
         return $this->hasOne(Team::class, 'id', 'team_id')->withDefault();
     }
-
+    
     /**
      * Get the subjob
      * 
@@ -630,8 +630,8 @@ class User extends Authenticatable
     public function setDate($value, $attribute)
     {
         if ($value != "") {
-            $value = str_replace("/", "-", $value);
-            $this->{$attribute} = $value;
+            $date = date_create(str_replace("/", "-", $value));
+            $this->{$attribute} = date_format($date, "Y-m-d");
         }
     }
 
@@ -639,16 +639,16 @@ class User extends Authenticatable
     {
         $lang = strtolower($value);
         if ($lang == "français" || $lang == "french" || $lang == "fr") {
-            $this->lang = "fr";
+            $this->lang = 3;
         }
         if ($lang == "english" || $lang == "anglais" || $lang == "en") {
-            $this->lang = "en";
+            $this->lang = 1;
         }
         if ($lang == "spanish" || $lang == "español" || $lang == "es") {
-            $this->lang = "es";
+            $this->lang = 2;
         }
         if ($lang == "portuguese" || $lang == "português" || $lang == "pt") {
-            $this->lang = "es";
+            $this->lang = 4;
         }
     }
 
@@ -694,7 +694,7 @@ class User extends Authenticatable
     {
 
         if ($value === "" || $value === null) {
-            $this->department_id = null;
+            $this->{$field_name} = null;
         }
         $entry = null;
         $entry = $class::where(['company_id' => $this->company_id, 'name' => $value])->first();
