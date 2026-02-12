@@ -77,6 +77,7 @@ use App\Models\AssignedTraining;
 use App\Models\CompetencyCard;
 use App\Mail\TemporaryApproval;
 use App\Mail\UserReactivated;
+use App\Models\JobFamily;
 use App\Models\Logs;
 use App\Models\UserTrainingJob;
 
@@ -185,6 +186,7 @@ class UserController extends Controller
         $this->set_qb('place_of_birth_id', 'users.place_of_birth_id', '=', $users_qb);
         $this->set_qb('role_id', 'users_roles.role_id', '=', $users_qb);
         $this->set_qb('work_id', 'users.work_id', '=', $users_qb);
+        $this->set_qb('job_family_id', 'users.job_family_id', '=', $users_qb);
         $this->set_qb('email', 'users.email', 'like', $users_qb);
         $this->set_qb('email2', 'users.email2', 'like', $users_qb);
         $this->set_qb('lang', 'users.lang', '=', $users_qb);
@@ -222,8 +224,8 @@ class UserController extends Controller
         // Gestion du tri
         $sortBy = request('sort_by', 'uid');
         $sortDir = request('sort_dir', 'asc');
-        $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','employer_id','team_id','lockout','job_status','status','date_last_login'];
-        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id', 'email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
+        $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','job_family_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','employer_id','team_id','lockout','job_status','status','date_last_login'];
+        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id','job_family_id','email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
 
         if (!in_array($sortBy, $allowed)) $sortBy = 'uid';
         if (!in_array(strtolower($sortDir), ['asc', 'desc'])) $sortDir = 'asc';
@@ -246,6 +248,7 @@ class UserController extends Controller
         if (!array_key_exists('place_of_birth_id', $parameters)) $parameters['place_of_birth_id'] = '';
         if (!array_key_exists('role_id', $parameters)) $parameters['role_id'] = '';
         if (!array_key_exists('work_id', $parameters)) $parameters['work_id'] = '';
+        if (!array_key_exists('job_family_id', $parameters)) $parameters['job_family_id'] = '';
         if (!array_key_exists('email', $parameters)) $parameters['email'] = '';
         if (!array_key_exists('email2', $parameters)) $parameters['email2'] = '';
         if (!array_key_exists('lang', $parameters)) $parameters['lang'] = '';
@@ -294,6 +297,7 @@ class UserController extends Controller
         ];
         $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
         $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['jobs_family'] = JobFamily::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['sections'] = Section::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['subjobs'] = Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
@@ -322,6 +326,9 @@ class UserController extends Controller
         $services = TrainingService::where('company_id', $this->company->id)->get();
         $users = User::where('company_id', $this->company->id)->get();
         $user = User::with(['user_forms.form'])->findOrFail($id);
+
+        $this->check_company($user);
+        
         $companies = Company::all();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
@@ -333,6 +340,7 @@ class UserController extends Controller
         $teams = Team::where('company_id', $this->company->id)->get();
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
+        $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
         if ($editor && $editor->id == 1 && $editor->company_id == 1) {
             $rols = Role::all();
         } else {
@@ -482,6 +490,16 @@ class UserController extends Controller
         }
         $data['result_job_training_groups'] = $result_job_training_groups;
 
+        if ($user->supervisor)
+        {
+            $supervisor = explode(',', $user->supervisor);
+            $user->supervisor = User::whereIn('id', $supervisor)->get();
+        }
+        else 
+        {
+            $user->supervisor = [];
+        }
+        
         return view('management.users.view', $data, compact(
             'user',
             'langues',
@@ -497,6 +515,7 @@ class UserController extends Controller
             'employers',
             'sections',
             'jobs',
+            'jobs_family',
             'is_temporary',
             'trainers',
             // 'trainings',
@@ -533,6 +552,7 @@ class UserController extends Controller
         $teams = Team::where('company_id', $this->company->id)->get();
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
+        $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
         if ($editor && $editor->id == 1 && $editor->company_id == 1) {
             $rols = Role::all();
         } else {
@@ -573,6 +593,7 @@ class UserController extends Controller
             'employers',
             'sections',
             'jobs',
+            'jobs_family',
             'is_temporary',
             'job_status',
             'company'
@@ -630,6 +651,8 @@ class UserController extends Controller
             'is_procedure_resp' => 'nullable|string|max:255',
             'team_id' => 'nullable|string|max:255',
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
+            'supervisor' => 'nullable',
+            'job_family_id' => 'nullable|string|max:64',
         ]);
 
         // ✅ 1. Vérifier qu'au moins un email est fourni (POUR TOUS)
@@ -665,6 +688,12 @@ class UserController extends Controller
 
         $validatedData['ref'] = hash('sha256', ($validatedData['username'] ?? '') . '-' . ($validatedData['company_id'] ?? ''));
 
+        $supervisor = $validatedData['supervisor'] ?? null;
+        if ($supervisor)
+        {
+            $validatedData['supervisor'] = implode(',', $supervisor);
+        }
+
         DB::beginTransaction();
 
         try {
@@ -681,7 +710,7 @@ class UserController extends Controller
             }
 
             unset($validatedData['role_id']);
-
+            
             $user = new User($validatedData);
 
             // ✅ 5. Règle du statut : 66/69 → status = 1, sinon logique par défaut
@@ -750,6 +779,9 @@ class UserController extends Controller
         $editor = Auth::user(); // l'utilisateur connecté (celui qui fait l'action)
         $rols = [];
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
+        
         $companies = Company::where('id', $this->company->id)->get();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $UserRole = UsersRoles::all();
@@ -780,6 +812,7 @@ class UserController extends Controller
         $teams = Team::where('company_id', $this->company->id)->get();
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
+        $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
         if ($editor && $editor->id == 1 && $editor->company_id == 1) {
             $rols = Role::all();
         } else {
@@ -809,6 +842,16 @@ class UserController extends Controller
             Log::info("Password plain récupéré de la DB et copié dans l'objet user: " . $user->password_plain);
         }
 
+        if ($user->supervisor)
+        {
+            $supervisor = explode(',', $user->supervisor);
+            $user->supervisor = User::whereIn('id', $supervisor)->get();
+        }
+        else 
+        {
+            $user->supervisor = [];
+        }
+
         return view('management.users.edit', compact(
             'user',
             'langues',
@@ -824,6 +867,7 @@ class UserController extends Controller
             'employers',
             'sections',
             'jobs',
+            'jobs_family',
             'job_status',
             'is_temporary',
             'company'
@@ -833,118 +877,12 @@ class UserController extends Controller
     /**
      * Update the specified user in the database.
      */
-
-    /*
-    public function update(Request $request, $locale, $id)
-    {
-        $validatedData = $request->validate([
-            'uid' => 'nullable|string|max:64',
-            'fname' => 'nullable|string|max:60',
-            'lname' => 'nullable|string|max:60',
-            'username' => 'nullable|string|max:64',
-            'password' => 'nullable|string|max:64',
-            'name' => 'nullable|string|max:255',
-            'person_id' => 'nullable|string|max:255',
-            'remember_token' => 'nullable|string|max:100',
-            'ref' => 'nullable|string|max:64',
-            'lang' => 'nullable|string|max:2',
-            'email' => 'nullable|string|max:64',
-            'email2' => 'nullable|string|max:64',
-            'company_id' => 'nullable|string|max:64',
-            'department_id' => 'nullable|string|max:64',
-            'datestart' => 'nullable|string|max:64',
-            'datestop' => 'nullable|string|max:64',
-            'work_id' => 'nullable|string|max:64',
-            'nas' => 'nullable|string|max:64',
-            'sex' => 'nullable|string|max:64',
-            'minority' => 'nullable|string|max:64',
-            'subdepartment_id' => 'nullable|string|max:64',
-            'employer_id' => 'nullable|string|max:64',
-            'status' => 'nullable|string|max:64',
-            'location_id' => 'nullable|string|max:64',
-            'job_status' => 'nullable|string|max:64',
-            'section_id' => 'nullable|string|max:64',
-            'dateofbirth' => 'nullable|string|max:64',
-            'employe_category_id' => 'nullable|string|max:64',
-            'place_of_birth_id' => 'nullable|string|max:64',
-            'port_attach_id' => 'nullable|string|max:64',
-            'adress' => 'nullable|string|max:64',
-            'phone_number' => 'nullable|string|max:64',
-            'emergency_contact' => 'nullable|string|max:64',
-            'emergency_phone_number' => 'nullable|string|max:64',
-            'iscontractor' => 'nullable|boolean',
-            'cross_id' => 'nullable|integer',
-            'is_deleted' => 'nullable|boolean',
-            'failed_logins' => 'nullable|integer',
-            'security_answer' => 'nullable|string|max:255',
-            'is_lockout_resp' => 'nullable|string|max:255',
-            'is_adminreq' => 'nullable|string|max:255',
-            'is_procedure_resp' => 'nullable|string|max:255',
-            'team_id' => 'nullable|string|max:255',
-            'role_id' => 'nullable|exists:roles,id',
-        ]);
-
-        $user = User::findOrFail($id);
-
-        // Sauvegarde du mot de passe en clair s'il est modifié
-        if (isset($validatedData['password']) && !empty($validatedData['password'])) {
-            $validatedData['password_plain'] = $validatedData['password'];
-
-            if ($user->password_plain !== $validatedData['password_plain']) {
-                LogService::logAccountReinitializedPassword($user);
-            }
-            // Le modèle va automatiquement hasher le mot de passe car il est défini comme 'hashed' dans les casts
-        }
-
-        // Remove role_id from user data as it's handled separately
-        $role_id = $validatedData['role_id'] ?? null;
-        unset($validatedData['role_id']);
-
-        DB::beginTransaction();
-        try {
-            // Update user data
-            $user->update($validatedData);
-
-            // check user has been actived
-            if ($user->status != $validatedData['status'] && $validatedData['status'] == 1) {
-                LogService::logUserActivation($user, Auth::id());
-            }
-
-            // check user has been deactivated
-            if ($user->status != $validatedData['status'] && $validatedData['status'] == 0) {
-                LogService::logUserDeactivation($user, Auth::id());
-            }
-
-            // Handle role update if role_id is provided
-            if ($role_id && $role_id !== old($user->role_id)) {
-                // Delete existing role
-                UsersRoles::where('user_id', $user->id)->delete();
-
-                // Create new role
-                UsersRoles::create([
-                    'user_id' => $user->id,
-                    'role_id' => $role_id
-                ]);
-
-                LogService::logUserRoleModification($user, Auth::id());
-            }
-
-            DB::commit();
-            // Logger l'action
-            LogService::logUserModification($user, Auth::id());
-            return redirect()->route('users.index', [$locale, 0])->with('success', 'User updated successfully.');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            return redirect()->back()->with('error', 'Error updating user: ' . $e->getMessage());
-        }
-    }
-*/
-
-
     public function update(Request $request, $locale, $id): RedirectResponse
     {
         // Récupérer l'utilisateur une seule fois
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
 
         // Sauvegarder l'ancien statut avant toute validation/mise à jour
         $oldStatus = $user->status;
@@ -996,6 +934,8 @@ class UserController extends Controller
             'is_procedure_resp' => 'nullable|string|max:255',
             'team_id' => 'nullable|string|max:255',
             'role_id' => 'nullable|exists:roles,id',
+            'supervisor' => 'nullable',
+            'job_family_id' => 'nullable|string|max:64',
         ]);
 
         // ✅ 2. Au moins un email requis (pour tous)
@@ -1082,6 +1022,12 @@ class UserController extends Controller
         // Le status après cette logique est le nouveau statut à sauvegarder
         $newStatus = $validatedData['status'];
 
+        $supervisor = $validatedData['supervisor'] ?? null;
+        if ($supervisor)
+        {
+            $validatedData['supervisor'] = implode(',', $supervisor);
+        }
+
         DB::beginTransaction();
         try {
             // Update user data
@@ -1155,6 +1101,9 @@ class UserController extends Controller
     public function destroy($locale, $id)
     {
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
+
         $user->is_deleted = 1;
         $user->status = 0;
         $user->save();
@@ -1431,6 +1380,8 @@ class UserController extends Controller
     public function traineeDetails(Request $request, $locale, $trainee_id)
     {
         $trainee = User::findOrFail($trainee_id);
+
+        $this->check_company($trainee);
 
         // Get all categories for the trainee
         $categories = Category::select('id', 'cat_name', 'new_name', 'code')
@@ -1773,6 +1724,9 @@ class UserController extends Controller
         }
         if (request()->filled('work_id')) {
             $query->where('users.work_id', request('work_id'));
+        }
+        if (request()->filled('job_family_id')) {
+            $query->where('users.job_family_id', request('job_family_id'));
         }
         if (request()->filled('sex')) {
             $query->where('users.sex', request('sex'));
@@ -2129,6 +2083,9 @@ class UserController extends Controller
     {
         // Get user and company info
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
+
         $company = Company::find($user->company_id);
 
         // Create password string from user info
@@ -2155,6 +2112,9 @@ class UserController extends Controller
     public function downloadQrCode($locale, $id)
     {
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
+
         $qrCode = $this->viewQr($locale, $id);
         $company = Company::find($user->company_id);
         $mdp = $user->username . '-' .
@@ -2167,6 +2127,8 @@ class UserController extends Controller
     public function showChangeSecurityQuestion($locale, $id)
     {
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
 
         return view('management.users.changeSecurityQuestion', [
             'user' => $user,
@@ -2181,6 +2143,9 @@ class UserController extends Controller
         ]);
 
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
+
         $user->security_question_id = $request->security_question;
         $user->security_answer = $request->security_answer;
 
@@ -2198,6 +2163,8 @@ class UserController extends Controller
     {
         $user = User::findOrFail($user_id);
 
+        $this->check_company($user);
+
         // Check if user has security question set up
         if (!$user->security_question_id && !$user->security_answer) {
             $user->status = User::STATUS_PASSWORDCHANGE;
@@ -2214,6 +2181,9 @@ class UserController extends Controller
     public function reinitializePassword($locale, $id)
     {
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
+
         $user->status = User::STATUS_PASSWORDCHANGE;
         $user->failed_logins = 0;
         $user->save();
@@ -2488,6 +2458,7 @@ class UserController extends Controller
         $teams = Team::where('company_id', $this->user->company_id)->get();
         $employeeCategories = EmployeCategory::where('company_id', $this->user->company_id)->get();
         $jobs = Work::where('company_id', $this->user->company_id)->get();
+        $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
         $sections = Section::where('company_id', $this->user->company_id)->get();
         $employers = Employer::where('company_id', $this->user->company_id)->get();
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
@@ -2508,6 +2479,7 @@ class UserController extends Controller
             'teams' => $teams,
             'employeeCategories' => $employeeCategories,
             'jobs' => $jobs,
+            'jobs_family' => $jobs_family,
             'sections' => $sections,
             'employers' => $employers,
             'roles' => $roles,
@@ -2766,6 +2738,9 @@ class UserController extends Controller
     public function changePassword($locale, $id)
     {
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
+
         return view('management.users.changePassword', compact('user'));
     }
 
@@ -2780,6 +2755,8 @@ class UserController extends Controller
         ]);
 
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
 
         // Vérifier l'ancien mot de passe
         if (!Hash::check($validatedData['old_password'], $user->password)) {
@@ -2811,6 +2788,8 @@ class UserController extends Controller
     public function downloadTrainings($locale, $id)
     {
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
 
         // Get all trainings for the user with their categories
         $trainings = UserTraining::with(['training', 'training.category'])
@@ -2945,6 +2924,9 @@ class UserController extends Controller
     public function deactivateEmployee($locale, $id)
     {
         $employee = User::findOrFail($id);
+
+        $this->check_company($employee);
+
         $employee->status = User::STATUS_INACTIVE;
         $employee->save();
         return redirect()->route('users.employee-list', $locale)->with('success', __('app.employee_deactivated'));
@@ -2964,6 +2946,7 @@ class UserController extends Controller
         $teams = Team::where('company_id', $this->user->company_id)->get();
         $employeeCategories = EmployeCategory::all();
         $jobs = Work::all();
+        $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
         $rols = Role::all();
         $langues = Langs::all();
         $company = Company::find($this->user->company_id);
@@ -3031,6 +3014,7 @@ class UserController extends Controller
                     'teams' => $teams,
                     'employeeCategories' => $employeeCategories,
                     'jobs' => $jobs,
+                    'jobs_family' => $jobs_family,
                     'rols' => $rols,
                     'langues' => $langues,
                     'company' => $company
@@ -3168,6 +3152,9 @@ class UserController extends Controller
     public function approve($locale, $id)
     {
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
+        
         $modelAuth = UsersRoles::where('user_id', $id)->first();
         $locations = Location::where('company_id', $this->user->company_id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
@@ -3211,12 +3198,16 @@ class UserController extends Controller
     public function contractorEdit($locale, $id)
     {
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
+
         $locations = Location::where('company_id', $this->user->company_id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
         $departments = Department::where('company_id', $this->user->company_id)->get();
         $employers = Employer::all();
         $sections = Section::all();
         $works = Work::all();
+        $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
         $roles = Role::all();
         $companies = Company::all();
         $approvers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
@@ -3231,7 +3222,7 @@ class UserController extends Controller
                 return [$user->id => $user->lname . ' ' . $user->fname];
             });
 
-        return view('management.users.contractor-edit', compact('user', 'locations', 'subdepartments', 'departments', 'employers', 'sections', 'works', 'roles', 'companies', 'approvers'));
+        return view('management.users.contractor-edit', compact('user', 'locations', 'subdepartments', 'departments', 'employers', 'sections', 'works', 'jobs_family', 'roles', 'companies', 'approvers'));
     }
 
     /**
@@ -3278,6 +3269,8 @@ class UserController extends Controller
 
         $user = User::findOrFail($id);
 
+        $this->check_company($user);
+
         DB::beginTransaction();
         try {
             // Update user data
@@ -3323,6 +3316,8 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
+        $this->check_company($user);
+
         DB::beginTransaction();
         try {
             // Update user status and validation info
@@ -3365,6 +3360,8 @@ class UserController extends Controller
     {
         $user = User::findOrFail($id);
 
+        $this->check_company($user);
+
         DB::beginTransaction();
         try {
             // Mark user as deleted
@@ -3385,6 +3382,8 @@ class UserController extends Controller
     public function authorize($locale, $id)
     {
         $user = User::findOrFail($id);
+
+        $this->check_company($user);
 
         DB::beginTransaction();
         try {

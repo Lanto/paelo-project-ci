@@ -22,7 +22,7 @@ use App\Http\Controllers\Clasify_Organise\SubjobController;
 use App\Http\Controllers\MeetingController;
 use App\Http\Controllers\MeetingActivityController;
 use App\Http\Controllers\Clasify_Organise\EquipmentController;
-
+use App\Http\Controllers\Clasify_Organise\JobFamilyController;
 use App\Http\Controllers\MeetingThemeController;
 
 use Illuminate\Support\Facades\Route;
@@ -322,5 +322,15 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/meeting-themes/{meeting_theme}/edit', [MeetingThemeController::class, 'edit'])->name('meeting-themes.edit');
         Route::put('/management/meeting-themes/{meeting_theme}', [MeetingThemeController::class, 'update'])->name('meeting-themes.update');
         Route::delete('/management/meeting-themes/{meeting_theme}', [MeetingThemeController::class, 'destroy'])->name('meeting-themes.destroy');
+    });
+
+    // Job Family
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/clasify_and_organise/job_family', [JobFamilyController::class, 'index'])->name('job-family.index');
+        Route::get('/management/clasify_and_organise/job_family/create', [JobFamilyController::class, 'create'])->name('job-family.create');
+        Route::post('/management/clasify_and_organise/job_family', [JobFamilyController::class, 'store'])->name('job-family.store');
+        Route::get('/management/clasify_and_organise/job_family/{id}/edit', [JobFamilyController::class, 'edit'])->name('job-family.edit');
+        Route::put('/management/clasify_and_organise/job_family/{id}', [JobFamilyController::class, 'update'])->name('job-family.update');
+        Route::delete('/management/clasify_and_organise/job_family/{id}', [JobFamilyController::class, 'destroy'])->name('job-family.destroy');
     });
 });

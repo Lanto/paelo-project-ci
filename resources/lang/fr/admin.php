@@ -96,4 +96,5 @@ return [
     "total_hours" => "Nombre total d'heures",
     "percentage_of_total_hours" => "Pourcentage du total d'heures",
     "seniority_date" => "Date d'ancienneté",
+    "job_family_id" => "Famille de poste",
 ];

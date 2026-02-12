@@ -95,4 +95,5 @@ return [
     "total_duration_all_companies" => "Duração total (todas as empresas)",
     "total_hours" => "Total de horas",
     "percentage_of_total_hours" => "Porcentagem do total de horas",
+    "job_family_id" => "Família de cargos",
 ];

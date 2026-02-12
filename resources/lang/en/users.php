@@ -458,4 +458,10 @@ return [
     'active_users' => 'active users',
     'out_of' => 'out of',
     'total_allowed' => 'allowed',
+
+    // job family
+    "job_family" => "Job family",
+    "job_families" => "Job families",
+    "create_job_family" => "Create job family",
+    "update_job_family" => "Update job family",
 ];

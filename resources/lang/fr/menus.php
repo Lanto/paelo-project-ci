@@ -153,4 +153,5 @@ return [
 	"training_copy" => "Copier Formation",
 	"inspections" => "Rapports d'inspections",
 	"inspections" => "Rapport d'inspection",
+	"job_family" => "Famille de poste",
 ];
