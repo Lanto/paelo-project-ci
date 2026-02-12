@@ -773,7 +773,14 @@ class ImportPresentielTrainings extends Command
         $userTraining->attest_date = $attestDate;
         $userTraining->assigned_date = $attestDate; // Date d'assignation = date d'attestation pour les imports
         $userTraining->attest_assigner = $user->id; // Ou un ID de formateur par défaut
-        
+
+        // refresh_date (date d'expiration / renouvellement) = attest_date + période de renouvellement de la formation
+        if ($training->refresh && $training->refresh > 0) {
+            $userTraining->refresh_date = Carbon::parse($attestDate)->addYears($training->refresh)->format('Y-m-d');
+        } else {
+            $userTraining->refresh_date = null;
+        }
+
         $userTraining->save();
 
         // Créer les modules si nécessaire
@@ -812,6 +819,13 @@ class ImportPresentielTrainings extends Command
             // Mettre à jour assigned_date si elle n'existe pas ou si la nouvelle date est plus récente
             if (!$userTraining->assigned_date || $attestDate > $userTraining->assigned_date) {
                 $userTraining->assigned_date = $attestDate;
+            }
+            // refresh_date (date d'expiration / renouvellement) = attest_date + période de renouvellement de la formation
+            $training = $userTraining->training;
+            if ($training && $training->refresh && $training->refresh > 0) {
+                $userTraining->refresh_date = Carbon::parse($attestDate)->addYears($training->refresh)->format('Y-m-d');
+            } else {
+                $userTraining->refresh_date = null;
             }
             $userTraining->progress = 100;
             $userTraining->save();
