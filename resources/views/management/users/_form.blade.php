@@ -130,55 +130,6 @@ use Illuminate\Support\Facades\DB;
 
                     <div class="row mb-3">
                         <div class="col-lg-4">
-                            <div class="form-group field-dateofbirth_field">
-                                <label class="control-label" for="dateofbirth_field">{{ __('users.date_of_birth') }}</label>
-                                <input type="date" id="dateofbirth_field" class="form-control input-lg @error('dateofbirth') is-invalid @enderror" name="dateofbirth" value="{{ old('dateofbirth', $isEdit ? $user->dateofbirth : '') }}">
-                                @error('dateofbirth')
-                                <div class="help-block help-block-error">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group field-seniority_date_field">
-                                <label class="control-label" for="seniority_date_field">{{ __('users.seniority_date') }}</label>
-                                <input type="date" id="seniority_date_field" class="form-control input-lg @error('seniority_date') is-invalid @enderror" name="seniority_date" value="{{ old('seniority_date', $isEdit ? $user->seniority_date : '') }}">
-                                @error('seniority_date')
-                                <div class="help-block help-block-error">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group field-users-place_of_birth">
-                                <label class="control-label" for="users-place_of_birth">{{ __('users.place_of_birth') }}</label>
-                                <select id="users-place_of_birth" class="form-control input-lg @error('place_of_birth_id') is-invalid @enderror" name="place_of_birth_id">
-                                    <option value="">Select ...</option>
-                                    @foreach($placeofbirths as $placeofbirth)
-                                    <option value="{{ $placeofbirth->id }}" {{ old('place_of_birth_id', $isEdit ? $user->place_of_birth_id : '') == $placeofbirth->id ? 'selected' : '' }}>{{ $placeofbirth->name }}</option>
-                                    @endforeach
-                                </select>
-                                @error('place_of_birth_id')
-                                <div class="help-block help-block-error">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        <div class="col-lg-4">
-                            <div class="form-group field-users-sex">
-                                <label class="control-label" for="users-sex">{{ __('users.sex') }}</label>
-                                <select id="users-sex" class="form-control input-lg @error('sex') is-invalid @enderror" name="sex">
-                                    <option value="">{{ __('app.select') }} ...</option>
-                                    <option value="0" {{ old('sex', $isEdit ? $user->sex : '') == '0' ? 'selected' : '' }}>{{ __('users.male') }}</option>
-                                    <option value="1" {{ old('sex', $isEdit ? $user->sex : '') == '1' ? 'selected' : '' }}>{{ __('users.female') }}</option>
-                                    <option value="-1" {{ old('sex', $isEdit ? $user->sex : '') == '-1' ? 'selected' : '' }}>{{ __('app.other') }}</option>
-                                </select>
-                                @error('sex')
-                                <div class="help-block help-block-error">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row mb-3">
-                        <div class="col-lg-4">
                             <div class="form-group field-users-email">
                                 <label class="control-label" for="users-email">{{ __('users.corporate_e_mail') }}</label>
                                 <input type="text" id="users-email" class="form-control input-lg @error('email') is-invalid @enderror" name="email" maxlength="50" value="{{ old('email', $isEdit ? $user->email : '') }}">
@@ -233,6 +184,36 @@ use Illuminate\Support\Facades\DB;
                             </div>
                         </div>
                         <div class="col-lg-4">
+                            <div class="form-group field-txtPhoneNo">
+                                <label class="control-label" for="txtPhoneNo">{{ __('users.phone_number') }}</label>
+                                <input type="text" id="txtPhoneNo" class="form-control input-lg @error('phone_number') is-invalid @enderror" name="phone_number" maxlength="12" value="{{ old('phone_number', $isEdit ? $user->phone_number : '') }}">
+                                @error('phone_number')
+                                <div class="help-block help-block-error">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="form-group field-users-adress">
+                                <label class="control-label" for="users-adress">{{ __('users.adress') }}</label>
+                                <input type="text" id="users-adress" class="form-control input-lg @error('adress') is-invalid @enderror" name="adress" maxlength="255" value="{{ old('adress', $isEdit ? $user->adress : '') }}">
+                                @error('adress')
+                                <div class="help-block help-block-error">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-lg-4">
+                            <div class="form-group field-seniority_date_field">
+                                <label class="control-label" for="seniority_date_field">{{ __('users.seniority_date') }}</label>
+                                <input type="date" id="seniority_date_field" class="form-control input-lg @error('seniority_date') is-invalid @enderror" name="seniority_date" value="{{ old('seniority_date', $isEdit ? $user->seniority_date : '') }}">
+                                @error('seniority_date')
+                                <div class="help-block help-block-error">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
                             <div class="form-group field-users-datestart">
                                 <label class="control-label" for="users-datestart">{{ __('users.start_date') }}</label>
                                 <input type="date" id="users-datestart" class="form-control input-lg @error('datestart') is-invalid @enderror" name="datestart" value="{{ old('datestart', $isEdit ? $user->datestart : '') }}">
@@ -254,28 +235,45 @@ use Illuminate\Support\Facades\DB;
 
                     <div class="row mb-3">
                         <div class="col-lg-4">
-                            <div class="form-group field-users-port_attach_id">
-                                <label class="control-label" for="users-port_attach_id">{{ __('users.portofregistry') }}</label>
-                                <select id="users-port_attach_id" class="form-control input-lg @error('port_attach_id') is-invalid @enderror" name="port_attach_id">
-                                    <option value="">Select ...</option>
-                                    @foreach ($portofregistrys as $portofregistry)
-                                    <option value="{{ $portofregistry->id }}" {{ old('port_attach_id', $isEdit ? $user->port_attach_id : '') == $portofregistry->id ? 'selected' : '' }}>{{ $portofregistry->port_name }}</option>
-                                    @endforeach
-                                </select>
-                                @error('port_attach_id')
+                            <div class="form-group field-dateofbirth_field">
+                                <label class="control-label" for="dateofbirth_field">{{ __('users.date_of_birth') }}</label>
+                                <input type="date" id="dateofbirth_field" class="form-control input-lg @error('dateofbirth') is-invalid @enderror" name="dateofbirth" value="{{ old('dateofbirth', $isEdit ? $user->dateofbirth : '') }}">
+                                @error('dateofbirth')
                                 <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
                         <div class="col-lg-4">
-                            <div class="form-group field-users-adress">
-                                <label class="control-label" for="users-adress">{{ __('users.adress') }}</label>
-                                <input type="text" id="users-adress" class="form-control input-lg @error('adress') is-invalid @enderror" name="adress" maxlength="255" value="{{ old('adress', $isEdit ? $user->adress : '') }}">
-                                @error('adress')
+                            <div class="form-group field-users-place_of_birth">
+                                <label class="control-label" for="users-place_of_birth">{{ __('users.place_of_birth') }}</label>
+                                <select id="users-place_of_birth" class="form-control input-lg @error('place_of_birth_id') is-invalid @enderror" name="place_of_birth_id">
+                                    <option value="">Select ...</option>
+                                    @foreach($placeofbirths as $placeofbirth)
+                                    <option value="{{ $placeofbirth->id }}" {{ old('place_of_birth_id', $isEdit ? $user->place_of_birth_id : '') == $placeofbirth->id ? 'selected' : '' }}>{{ $placeofbirth->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('place_of_birth_id')
                                 <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
                         </div>
+                        <div class="col-lg-4">
+                            <div class="form-group field-users-sex">
+                                <label class="control-label" for="users-sex">{{ __('users.sex') }}</label>
+                                <select id="users-sex" class="form-control input-lg @error('sex') is-invalid @enderror" name="sex">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    <option value="0" {{ old('sex', $isEdit ? $user->sex : '') == '0' ? 'selected' : '' }}>{{ __('users.male') }}</option>
+                                    <option value="1" {{ old('sex', $isEdit ? $user->sex : '') == '1' ? 'selected' : '' }}>{{ __('users.female') }}</option>
+                                    <option value="-1" {{ old('sex', $isEdit ? $user->sex : '') == '-1' ? 'selected' : '' }}>{{ __('app.other') }}</option>
+                                </select>
+                                @error('sex')
+                                <div class="help-block help-block-error">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
                         <div class="col-lg-4">
                             <div class="form-group field-users-minority">
                                 <label class="control-label" for="users-minority">{{ __('users.visible_minority') }}</label>
@@ -285,17 +283,6 @@ use Illuminate\Support\Facades\DB;
                                     <option value="1" {{ old('minority', $isEdit ? $user->minority : '') == '1' ? 'selected' : '' }}>{{ __('users.yes') }}</option>
                                 </select>
                                 @error('minority')
-                                <div class="help-block help-block-error">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row mb-3">
-                        <div class="col-lg-4">
-                            <div class="form-group field-txtPhoneNo">
-                                <label class="control-label" for="txtPhoneNo">{{ __('users.phone_number') }}</label>
-                                <input type="text" id="txtPhoneNo" class="form-control input-lg @error('phone_number') is-invalid @enderror" name="phone_number" maxlength="12" value="{{ old('phone_number', $isEdit ? $user->phone_number : '') }}">
-                                @error('phone_number')
                                 <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -318,13 +305,28 @@ use Illuminate\Support\Facades\DB;
                                 @enderror
                             </div>
                         </div>
+                    </div>
 
+                    <div class="row mb-3">
+                        <div class="col-lg-4">
+                            <div class="form-group field-users-port_attach_id">
+                                <label class="control-label" for="users-port_attach_id">{{ __('users.portofregistry') }}</label>
+                                <select id="users-port_attach_id" class="form-control input-lg @error('port_attach_id') is-invalid @enderror" name="port_attach_id">
+                                    <option value="">Select ...</option>
+                                    @foreach ($portofregistrys as $portofregistry)
+                                    <option value="{{ $portofregistry->id }}" {{ old('port_attach_id', $isEdit ? $user->port_attach_id : '') == $portofregistry->id ? 'selected' : '' }}>{{ $portofregistry->port_name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('port_attach_id')
+                                <div class="help-block help-block-error">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
                     </div>
 
                     <hr>
 
                     <div class="row mb-3">
-
                         <div class="col-lg-4">
                             <div class="form-group field-users-department">
                                 <label class="control-label" for="users-department">{{ __('users.department') }}</label>
@@ -492,22 +494,33 @@ use Illuminate\Support\Facades\DB;
                             </div>
                         </div>
                         <div class="col-lg-4">
-                            <div class="form-group field-users-companyid">
-                                <label class="control-label" for="users-companyid">{{ __('users.company') }}</label>
-                                <select id="users-company" class="form-control input-lg @error('company_id') is-invalid @enderror" name="company_id" onchange="test();" aria-required="true" disabled>
-                                    <option value="{{ $company->id }}">{{ $company->name }}</option>
+                            <div class="form-group field-users-jobfamilyid">
+                                <label class="control-label" for="users-jobfamilyid">{{ __('users.job_family') }}</label>
+                                <select id="users-jobfamilyid" class="form-control input-lg @error('job_family_id') is-invalid @enderror" name="job_family_id">
+                                    <option value="">Select ...</option>
+                                    @foreach ($jobs_family as $job_family)
+                                    <option value="{{ $job_family->id }}" {{ old('job_family_id', $isEdit ? $user->job_family_id : '') == $job_family->id ? 'selected' : '' }}>{{ $job_family->name }}</option>
+                                    @endforeach
                                 </select>
-                                @error('company_id')
+                                @error('job_family_id')
                                 <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
-                                <?php //<input type="text" id="users-company" class="form-control input-lg readonly" value="{{ $company->name }}" readonly> 
-                                ?>
-
-                                <p class="help-block help-block-error"></p>
                             </div>
-                            <div class="form-group field-users-companyid">
-                                <input type="hidden" id="users-companyid" class="form-control" name="company_id" value="{{ $company->id }}">
-                                <p class="help-block help-block-error"></p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-lg-12">
+                            <div class="form-group field-users-supervisor">
+                                <label class="control-label" for="users-supervisor">{{ __('users.supervisor') }}</label>
+                                <select class="form-select ajax-users-select2-multiple" name="supervisor[]" aria-label="{{ __('app.supervisor') }}" multiple>
+                                    @foreach ($user->supervisor ?? [] as $sup)
+                                    <option value="{{ $sup->id }}" selected>{{ $sup->fullnames }}</option>
+                                    @endforeach
+                                </select>
+                                @error('supervisor')
+                                <div class="help-block help-block-error">{{ $message }}</div>
+                                @enderror
                             </div>
                         </div>
                     </div>
@@ -523,6 +536,20 @@ use Illuminate\Support\Facades\DB;
                             </div>
                         </div>
                         <div class="col-lg-4">
+                            <div class="form-group field-users-companyid">
+                                <label class="control-label" for="users-companyid">{{ __('users.company') }}</label>
+                                <select id="users-company" class="form-control input-lg @error('company_id') is-invalid @enderror" name="company_id" onchange="test();" aria-required="true" disabled>
+                                    <option value="{{ $company->id }}">{{ $company->name }}</option>
+                                </select>
+                                @error('company_id')
+                                <div class="help-block help-block-error">{{ $message }}</div>
+                                @enderror
+                                <p class="help-block help-block-error"></p>
+                            </div>
+                            <div class="form-group field-users-companyid">
+                                <input type="hidden" id="users-companyid" class="form-control" name="company_id" value="{{ $company->id }}">
+                                <p class="help-block help-block-error"></p>
+                            </div>
                         </div>
                         <div class="col-lg-4 mt-4 d-none">
                             <div class="form-group field-users-isadminreq has-success">
@@ -542,10 +569,8 @@ use Illuminate\Support\Facades\DB;
                                         {{ __('users.is_responsible_lockout') }}
                                     </label>
                                     <p class="help-block help-block-error"></p>
-
                                 </div>
                             </div>
-
                             <div class="form-group field-users-isprocedureresp has-success">
                                 <div class="checkbox">
                                     <label class="checkbox-label" for="users-isprocedureresp">
@@ -553,10 +578,8 @@ use Illuminate\Support\Facades\DB;
                                         {{ __('users.is_responsible_procedure') }}
                                     </label>
                                     <p class="help-block help-block-error"></p>
-
                                 </div>
                             </div>
-
                         </div>
                     </div>
                     <div class="row mb-3">
@@ -573,11 +596,13 @@ use Illuminate\Support\Facades\DB;
                             <button type="submit" class="btn btn-success"> {{ __('app.save') }}</button>
                         </div>
                     </div>
-        </div>
-        </form>
+                </div>
+            </form>
         </section>
     </div>
 </div>
+
+<!-- Javascript -->
 <script>
     const passwordInput = document.getElementById('users-password');
     const revealCheckbox = document.getElementById('reveal-password');
@@ -590,6 +615,7 @@ use Illuminate\Support\Facades\DB;
         }
     });
 </script>
+
 <script>
 document.addEventListener('DOMContentLoaded', function () {
     const companySelect = document.querySelector('select[name="company_id"]');

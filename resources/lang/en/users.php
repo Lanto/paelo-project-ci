@@ -464,4 +464,5 @@ return [
     "job_families" => "Job families",
     "create_job_family" => "Create job family",
     "update_job_family" => "Update job family",
+    "date_of_birth" => "Date of Birth",
 ];

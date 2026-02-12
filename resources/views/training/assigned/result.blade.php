@@ -124,11 +124,13 @@ $cols += $col_training_visible;
                                     @if ($is_visible_department_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.department') }}</th>@endif
                                     @if ($is_visible_subdepartment_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.sub_department') }}</th>@endif
                                     @if ($is_visible_employer_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.employer') }}</th>@endif
+                                    @if ($is_visible_supervisor)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.supervisor') }}</th>@endif
                                     @if ($is_visible_location_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.location_division') }}</th>@endif
                                     @if ($is_visible_team_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.team') }}</th>@endif
                                     @if ($is_visible_lang)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.language') }}</th>@endif
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     @if ($is_visible_place_of_birth_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.place_of_birth') }}</th>@endif
+                                    @if ($is_visible_dateofbirth)<th>{{ __('users.date_of_birth') }}</th>@endif
                                     @if ($is_visible_seniority_date)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.seniority_date') }}</th>@endif
                                     @endif
                                     @if ($is_visible_employe_category_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('app.employee_category') }}</th>@endif
@@ -275,6 +277,11 @@ $cols += $col_training_visible;
                                         </select>
                                     </th>
                                     @endif
+                                    @if ($is_visible_supervisor)
+                                    <th>
+                                        
+                                    </th>
+                                    @endif
                                     @if ($is_visible_location_id)
                                     <th>
                                         <select class="form-select select2" id="location_id" name="location_id" aria-label="{{ __('users.location_division') }}">
@@ -316,12 +323,12 @@ $cols += $col_training_visible;
                                         </select>
                                     </th>
                                     @endif
-                                    @endif
                                     @if ($is_visible_dateofbirth)
                                     <th></th>
                                     @endif
                                     @if ($is_visible_seniority_date)
                                     <th></th>
+                                    @endif
                                     @endif
                                     @if ($is_visible_employe_category_id)
                                     <th>
@@ -513,6 +520,13 @@ $cols += $col_training_visible;
                                     @if ($is_visible_department_id)<td>{{ $assigned_training->user->department->name }}</td>@endif
                                     @if ($is_visible_subdepartment_id)<td>{{ $assigned_training->user->subdepartment->name }}</td>@endif
                                     @if ($is_visible_employer_id)<td>{{ $assigned_training->user->employer->name }}</td>@endif
+                                    @if ($is_visible_supervisor)
+                                    <td>
+                                        @foreach ($assigned_training->user->supervisors as $sup)
+                                        <span class="badge bg-secondary m-1">{{ $sup->fullnames }}</span>
+                                        @endforeach
+                                    </td>
+                                    @endif
                                     @if ($is_visible_location_id)<td>{{ $assigned_training->user->location->name }}</td>@endif
                                     @if ($is_visible_team_id)<td>{{ $assigned_training->user->team->name }}</td>@endif
                                     @if ($is_visible_lang)<td class="text-center text-uppercase">{{ $assigned_training->user->lang }}</td>@endif

@@ -231,6 +231,28 @@ foreach ($is_visible_list as $var => $val)
                                     </th>
                                     @endif
 
+                                    {{-- Famille de poste (job_family_id) --}}
+                                    @if ($is_visible_job_family_id)
+                                    <th>
+                                        <a href="{{ route('users.index', array_merge([
+                                            'locale' => $locale,
+                                            'is_temporary' => $is_temporary
+                                        ], request()->query(), [
+                                            'sort_by' => 'job_family_id',
+                                            'sort_dir' => (request('sort_by') === 'job_family_id' && request('sort_dir') === 'asc') ? 'desc' : 'asc'
+                                        ])) }}">
+                                            {{ __('users.job_family') }}
+                                            @if(request('sort_by') === 'job_family_id')
+                                                @if(request('sort_dir') === 'asc')
+                                                    <i class="ti ti-chevron-up"></i>
+                                                @else
+                                                    <i class="ti ti-chevron-down"></i>
+                                                @endif
+                                            @endif
+                                        </a>
+                                    </th>
+                                    @endif
+
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                     {{-- E-mail d'entreprise (email) --}}
                                     @if ($is_visible_email)
@@ -441,6 +463,10 @@ foreach ($is_visible_list as $var => $val)
                                     <th>{{ __('users.employer') }}</th>
                                     @endif
 
+                                    @if ($is_visible_supervisor)
+                                    <th>{{ __('users.supervisor') }}</th>
+                                    @endif
+
                                     @if ($is_visible_team_id)
                                     <th>{{ __('users.team') }}</th>
                                     @endif
@@ -610,6 +636,16 @@ foreach ($is_visible_list as $var => $val)
                                         </select>
                                     </th>
                                     @endif
+                                    @if ($is_visible_job_family_id)
+                                    <th>
+                                        <select class="form-select select2" id="job_family_id" name="job_family_id" aria-label="{{ __('users.job_family') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($jobs_family as $job_family)
+                                            <option value="{{ $job_family->id }}">{{ $job_family->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @endif
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                     @if ($is_visible_email)
                                     <th><input type="text" class="form-control" id="email" name="email" /></th>
@@ -698,6 +734,11 @@ foreach ($is_visible_list as $var => $val)
                                             <option value="{{ $employer->id }}">{{ $employer->name }}</option>
                                             @endforeach
                                         </select>
+                                    </th>
+                                    @endif
+                                    @if ($is_visible_supervisor)
+                                    <th>
+                                        
                                     </th>
                                     @endif
 
@@ -898,6 +939,9 @@ foreach ($is_visible_list as $var => $val)
                                     @if ($is_visible_work_id)
                                     <td>{{ optional($user->work)->name }}</td>
                                     @endif
+                                    @if ($is_visible_job_family_id)
+                                    <td>{{ optional($user->job_family)->name }}</td>
+                                    @endif
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                     @if ($is_visible_email)
                                     <td>{{ $user->email }}</td>
@@ -941,7 +985,13 @@ foreach ($is_visible_list as $var => $val)
                                     @if ($is_visible_employer_id)
                                     <td>{{ optional(($user->employer))->name }}</td>
                                     @endif
-
+                                    @if ($is_visible_supervisor)
+                                    <td>
+                                        @foreach ($user->supervisors as $sup)
+                                        <span class="badge bg-secondary m-1">{{ $sup->fullnames }}</span>
+                                        @endforeach
+                                    </td>
+                                    @endif
                                     @if ($is_visible_team_id)
                                     <td>{{ optional(($user->team))->name }}</td>
                                     @endif
