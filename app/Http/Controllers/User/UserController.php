@@ -577,9 +577,11 @@ class UserController extends Controller
         } else {
             $job_status = $job_status_collection;
         }
+        $is_create = true;
 
 
         return view('management.users.create', compact(
+            'is_create',
             'langues',
             'rols',
             'employeeCategories',
@@ -842,6 +844,7 @@ class UserController extends Controller
             Log::info("Password plain récupéré de la DB et copié dans l'objet user: " . $user->password_plain);
         }
 
+        /*
         if ($user->supervisor)
         {
             $supervisor = explode(',', $user->supervisor);
@@ -851,6 +854,7 @@ class UserController extends Controller
         {
             $user->supervisor = [];
         }
+        */
 
         return view('management.users.edit', compact(
             'user',
@@ -1026,6 +1030,10 @@ class UserController extends Controller
         if ($supervisor)
         {
             $validatedData['supervisor'] = implode(',', $supervisor);
+        }
+        else 
+        {
+            $validatedData['supervisor'] = null;
         }
 
         DB::beginTransaction();

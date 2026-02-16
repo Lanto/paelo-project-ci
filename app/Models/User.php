@@ -792,4 +792,34 @@ class User extends Authenticatable
 
         return trim($names);
     }
+
+    /**
+     * Get the job_family
+     * 
+     * @return JobFamily Object
+     */
+    public function job_family(): HasOne
+    {
+        return $this->hasOne(JobFamily::class, 'id', 'job_family_id')->withDefault();
+    }
+
+    /**
+     * getSupervisorsAttribute
+     */
+    public function getSupervisorsAttribute()
+    {
+        $supervisors = [];
+        if ($this->supervisor)
+        {
+            $supervisor_ids = explode(',', $this->supervisor);
+            $supervisors = User::whereIn('id', $supervisor_ids)->get();
+        }
+        
+        if (is_null($supervisors) || is_string($supervisors))
+        {
+            $supervisors = [];
+        }
+
+        return $supervisors;
+    }
 }

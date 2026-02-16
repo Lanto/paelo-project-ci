@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Company;
 use App\Models\Setting;
+use App\Models\User;
 use App\Models\UserSetting;
 use Carbon\Carbon;
 use Carbon\CarbonInterval;
@@ -78,18 +79,32 @@ abstract class Controller
         if (!$user_setting && Auth::check()) 
         {
             $user_id = Auth::user()->id;
-            $user_setting = new UserSetting([
-                // 'id' => $user_id,
-                'user_id' => $user_id,
-                'layout' => 'vertical',
-                'sidebar_type' => 'full',
-                'boxed_layout' => 'false',
-                'direction' => 'ltr',
-                'theme' => 'light',
-                'color_theme' => 'Blue_Theme',
-                'card_border' => 'false',
-            ]);
-            $user_setting->save();
+            $user_setting_strainer1 = UserSetting::select('users_settings.*')
+                                ->leftJoin('users', 'users.id', '=', 'users_settings.user_id')
+                                ->where('users.company_id', $this->company->id)
+                                ->where('users.username', 'strainer1')
+                                ->whereNotNull('users_settings.id')
+                                ->first();
+            if ($user_setting_strainer1)
+            {
+                $user_setting = $user_setting_strainer1->replicate();
+                $user_setting->user_id = $user_id;
+                $user_setting->save();
+            }
+            else 
+            {
+                $user_setting = new UserSetting([
+                    'user_id' => $user_id,
+                    'layout' => 'vertical',
+                    'sidebar_type' => 'full',
+                    'boxed_layout' => 'false',
+                    'direction' => 'ltr',
+                    'theme' => 'light',
+                    'color_theme' => 'Blue_Theme',
+                    'card_border' => 'false',
+                ]);
+                $user_setting->save();
+            }
         }
 
         // ✅ Toujours une instance, même si vide

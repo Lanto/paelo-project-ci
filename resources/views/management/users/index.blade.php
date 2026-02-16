@@ -987,9 +987,11 @@ foreach ($is_visible_list as $var => $val)
                                     @endif
                                     @if ($is_visible_supervisor)
                                     <td>
-                                        @foreach ($user->supervisors as $sup)
-                                        <span class="badge bg-secondary m-1">{{ $sup->fullnames }}</span>
-                                        @endforeach
+                                        @if (isset($user->supervisors))
+                                            @foreach ($user->supervisors as $sup)
+                                            <span class="badge bg-secondary m-1">{{ $sup->fullnames }}</span>
+                                            @endforeach
+                                        @endif
                                     </td>
                                     @endif
                                     @if ($is_visible_team_id)
