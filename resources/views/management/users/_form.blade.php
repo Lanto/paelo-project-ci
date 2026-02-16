@@ -514,9 +514,11 @@ use Illuminate\Support\Facades\DB;
                             <div class="form-group field-users-supervisor">
                                 <label class="control-label" for="users-supervisor">{{ __('users.supervisor') }}</label>
                                 <select class="form-select ajax-users-select2-multiple" name="supervisor[]" aria-label="{{ __('app.supervisor') }}" multiple>
-                                    @foreach ($user->supervisor ?? [] as $sup)
-                                    <option value="{{ $sup->id }}" selected>{{ $sup->fullnames }}</option>
-                                    @endforeach
+                                    @if (isset($user->supervisors) && !isset($is_create))
+                                        @foreach ($user->supervisors as $sup)
+                                        <option value="{{ $sup->id }}" selected>{{ $sup->fullnames }}</option>
+                                        @endforeach
+                                    @endif
                                 </select>
                                 @error('supervisor')
                                 <div class="help-block help-block-error">{{ $message }}</div>

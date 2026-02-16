@@ -171,7 +171,11 @@
             $.ajax({
                 type: 'POST',
                 url: "{{ route('other.save-setting', $locale) }}",
-                data: '_token={{ csrf_token() }}&name=' + name + '&value=' + value,
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    name: name,
+                    value: value
+                },
                 success: function(data) {
                     console.log(data);
                 }

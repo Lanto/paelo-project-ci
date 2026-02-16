@@ -164,9 +164,11 @@
                                                      <tr>
                                                         <td class="fw-bold text-muted">{{ __('app.supervisor') }}</td>
                                                         <td class="border-end">
-                                                            @foreach ($user->supervisor as $sup)
-                                                            <span class="badge bg-secondary m-1">{{ $sup->fullnames }}</span>
-                                                            @endforeach
+                                                            @if (isset($user->supervisors))
+                                                                @foreach ($user->supervisors as $sup)
+                                                                <span class="badge bg-secondary m-1">{{ $sup->fullnames }}</span>
+                                                                @endforeach
+                                                            @endif
                                                         </td>
                                                         
                                                         <td class="fw-bold text-muted">{{ __('users.job_family') }}</td>

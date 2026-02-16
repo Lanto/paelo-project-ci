@@ -266,7 +266,9 @@ $bs_secondary_rgb = hex_to_rgb($bs_secondary);
         $.ajax({
             type: 'POST',
             url: "{{ route('other.apply-setting', $locale) }}",
-            data: '_token={{ csrf_token() }}',
+            data: {
+                _token: '{{ csrf_token() }}'
+            },
             success: function(data) {
                 $('#themesetup_apply_processing').hide();
                 $('#themesetup_apply_success').show();
