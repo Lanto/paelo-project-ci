@@ -611,6 +611,7 @@ class User extends Authenticatable
             $this->sex = null;
         } elseif (
             strtolower($value) == "m" ||
+            strtolower($value) == "h" ||
             strtolower($value) == "male"  ||
             strtolower($value) == "homme"
         ) {
@@ -647,7 +648,7 @@ class User extends Authenticatable
             $this->lang = "es";
         }
         if ($lang == "portuguese" || $lang == "português" || $lang == "pt") {
-            $this->lang = "es";
+            $this->lang = "pt";
         }
     }
 
@@ -669,21 +670,24 @@ class User extends Authenticatable
 
     public function setJobStatus($value)
     {
-        if (strtolower($value) === "permanent") {
+        $lowerValue = strtolower($value);
+        
+        if ($lowerValue === "permanent" || $lowerValue === "temps plein") {
             $this->job_status = 1;
         } elseif (
-            strtolower($value) === "permanent part-time" ||
-            strtolower($value) === "permanent temps partiel"
+            $lowerValue === "permanent part-time" ||
+            $lowerValue === "permanent temps partiel" ||
+            $lowerValue === "temps partiel"
         ) {
             $this->job_status = 2;
         } elseif (
-            strtolower($value) === "temporary full-time" ||
-            strtolower($value) === "temporaire temps plein"
+            $lowerValue === "temporary full-time" ||
+            $lowerValue === "temporaire temps plein"
         ) {
             $this->job_status = 3;
         } elseif (
-            strtolower($value) === "temporary part-time" ||
-            strtolower($value) === "temporaire temps partiel"
+            $lowerValue === "temporary part-time" ||
+            $lowerValue === "temporaire temps partiel"
         ) {
             $this->job_status = 4;
         }
