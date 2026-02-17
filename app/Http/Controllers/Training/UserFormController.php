@@ -347,15 +347,23 @@ class UserFormController extends Controller
             }
             else
             {
-                $key_original = str_replace("_", " ", $key);
-                // Keep existing answer if no new file uploaded for image fields
-                if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
-                    $existing_answers = unserialize($user_form->answers ?? '');
-                    if (is_array($existing_answers) && isset($existing_answers[$key_original])) {
-                        $answers[$key_original] = $existing_answers[$key_original];
+                // Si la valeur est un tableau (format name="field[id]"), aplatir
+                if (is_array($val)) {
+                    foreach ($val as $field_id => $field_value) {
+                        $key_with_id = $key . '[' . $field_id . ']';
+                        $answers[$key_with_id] = $field_value;
                     }
                 } else {
-                    $answers[$key_original] = $val;
+                    $key_original = str_replace("_", " ", $key);
+                    // Keep existing answer if no new file uploaded for image fields
+                    if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
+                        $existing_answers = unserialize($user_form->answers ?? '');
+                        if (is_array($existing_answers) && isset($existing_answers[$key_original])) {
+                            $answers[$key_original] = $existing_answers[$key_original];
+                        }
+                    } else {
+                        $answers[$key_original] = $val;
+                    }
                 }
             }
         }
@@ -463,16 +471,24 @@ class UserFormController extends Controller
                     }
                     else
                     {
-                        $key_original = str_replace("_", " ", $key);
-                        
-                        // Keep existing answer if no new file uploaded for image fields
-                        if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
-                            $existing_answers = unserialize($user_form->answers ?? '');
-                            if (is_array($existing_answers) && isset($existing_answers[$key_original])) {
-                                $answers[$key_original] = $existing_answers[$key_original];
+                        // Si la valeur est un tableau (format name="field[id]"), aplatir
+                        if (is_array($val)) {
+                            foreach ($val as $field_id => $field_value) {
+                                $key_with_id = $key . '[' . $field_id . ']';
+                                $answers[$key_with_id] = $field_value;
                             }
                         } else {
-                            $answers[$key_original] = $val;
+                            $key_original = str_replace("_", " ", $key);
+                            
+                            // Keep existing answer if no new file uploaded for image fields
+                            if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
+                                $existing_answers = unserialize($user_form->answers ?? '');
+                                if (is_array($existing_answers) && isset($existing_answers[$key_original])) {
+                                    $answers[$key_original] = $existing_answers[$key_original];
+                                }
+                            } else {
+                                $answers[$key_original] = $val;
+                            }
                         }
                     }
                 }
@@ -496,7 +512,25 @@ class UserFormController extends Controller
                     if (count($assigned_to_user))
                     {
                         $assigned_to_user = $assigned_to_user[0];
-                        $assigned_user_id = $answers[$assigned_to_user->field] ?? false;
+                        // Chercher avec le nouveau format ou l'ancien
+                        $assigned_user_id = false;
+                        $field_with_underscores = str_replace(' ', '_', $assigned_to_user->field);
+                        foreach ($answers as $answer_key => $answer_val) {
+                            // Nouveau format: field[id] (avec underscores)
+                            if (strpos($answer_key, '[') !== false) {
+                                $field_base = substr($answer_key, 0, strpos($answer_key, '['));
+                                if ($field_base === $field_with_underscores || $field_base === $assigned_to_user->field) {
+                                    $assigned_user_id = $answer_val;
+                                    break;
+                                }
+                            }
+                            // Ancien format: field
+                            elseif ($answer_key === $assigned_to_user->field) {
+                                $assigned_user_id = $answer_val;
+                                break;
+                            }
+                        }
+                        
                         if ($assigned_user_id)
                         {
                             // Vérifier si l'utilisateur s'assigne à lui-même

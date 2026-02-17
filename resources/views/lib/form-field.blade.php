@@ -8,8 +8,17 @@
 {{-- @php $answer = isset($user_form) && array_key_exists($form_field->field, $user_form->answers) ? $user_form->answers[$form_field->field] : '' @endphp --}}
 @php 
     $answer = '';
-    if (isset($user_form) && $user_form && is_array($user_form->answers) && array_key_exists($form_field->field, $user_form->answers)) {
-        $answer = $user_form->answers[$form_field->field];
+    if (isset($user_form) && $user_form && is_array($user_form->answers)) {
+        // Chercher d'abord avec le nouveau format (field[id]) avec underscores
+        $field_with_underscores = str_replace(' ', '_', $form_field->field);
+        $key_with_id = $field_with_underscores . '[' . $form_field->id . ']';
+        if (array_key_exists($key_with_id, $user_form->answers)) {
+            $answer = $user_form->answers[$key_with_id];
+        }
+        // Sinon avec l'ancien format (field)
+        elseif (array_key_exists($form_field->field, $user_form->answers)) {
+            $answer = $user_form->answers[$form_field->field];
+        }
     }
 @endphp
 
@@ -27,7 +36,7 @@
         <div class="form-section-cell-horizontal">
             <div class="form-field-label-horizontal">{{ $form_field->field }} @if($required)<span class="text-danger">*</span>@endif</div>
             <div class="form-field-input-container">
-                <input type="text" class="form-field-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <input type="text" class="form-field-input" name="{{ $form_field->field }}[{{ $form_field->id }}]" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
