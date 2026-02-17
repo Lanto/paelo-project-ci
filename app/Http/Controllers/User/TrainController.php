@@ -73,14 +73,16 @@ class TrainController extends Controller
                                     ->where('user_forms.active', 1)
                                     ->where('forms.is_supervisor', 1)
                                     ->where(function($query) {
-                                        // Formulaires jamais sauvegardés (answers NULL ou vide)
+                                        // Formulaires jamais sauvegardés (answers NULL ou vide) et non complétés
                                         $query->where(function($q) {
                                             $q->whereNull('user_forms.answers')
                                               ->orWhere('user_forms.answers', '');
-                                        })
-                                        // OU formulaires soumis (même s'ils ont des answers)
-                                        ->orWhere('user_forms.is_submitted', 1);
+                                        })->where(function($q) {
+                                            $q->where('user_forms.completed', 0)
+                                              ->orWhereNull('user_forms.completed');
+                                        });
                                     })
+                                    ->orderBy('user_forms.id', 'DESC')
                                     ->get();
                 $supervisor_forms = [];
                 $users_supervisor_user_forms = [];
