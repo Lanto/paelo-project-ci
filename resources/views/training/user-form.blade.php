@@ -4,100 +4,477 @@
 @php use Illuminate\Support\Facades\Storage; @endphp
 
 <style>
+    /* Variables CSS */
+    :root {
+        --primary-color: #5d87ff;
+        --primary-hover: #4c6ef5;
+        --text-primary: #2c3e50;
+        --text-secondary: #5a6a85;
+        --border-color: #e3e8ef;
+        --border-hover: #b8c5d6;
+        --bg-card: #ffffff;
+        --bg-hover: #fafbfe;
+        --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.02);
+        --shadow-md: 0 4px 12px rgba(93, 135, 255, 0.08);
+        --shadow-lg: 0 8px 20px rgba(0, 0, 0, 0.15);
+        --radius-sm: 8px;
+        --radius-md: 10px;
+        --radius-lg: 12px;
+        --radius-xl: 16px;
+    }
+
     .form-table-style {
         border-collapse: collapse;
         width: 100%;
     }
 
-    .form-section-cell {
-        border: 1px solid #dee2e6;
-        padding: 15px;
-        vertical-align: top;
-        background-color: #fff;
+    /* Scrollbar personnalisée */
+    .niobec-form-content::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
     }
 
-    .form-section-cell:first-child {
-        border-left: 2px solid #0066cc;
+    .niobec-form-content::-webkit-scrollbar-track {
+        background: #f1f3f5;
+        border-radius: 10px;
+    }
+
+    .niobec-form-content::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 10px;
+    }
+
+    .niobec-form-content::-webkit-scrollbar-thumb:hover {
+        background: #5d87ff;
+    }
+
+    /* Layout horizontal moderne avec cartes */
+    .form-section-cell-horizontal {
+        display: flex;
+        align-items: center;
+        padding: 20px 24px;
+        margin-bottom: 16px;
+        background: linear-gradient(135deg, #ffffff 0%, #fafbfe 100%);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .form-section-cell-horizontal:hover {
+        background: linear-gradient(135deg, #fafbfe 0%, #f5f8fc 100%);
+        border-color: #5d87ff;
+        box-shadow: 0 4px 12px rgba(93, 135, 255, 0.08);
+        transform: translateY(-1px);
+    }
+
+    .form-field-label-horizontal {
+        flex: 0 0 32%;
+        max-width: 32%;
+        padding-right: 28px;
+        font-weight: 600;
+        color: #2c3e50;
+        font-size: 14.5px;
+        line-height: 1.6;
+        display: flex;
+        align-items: center;
+    }
+
+    .form-field-input-container {
+        flex: 1;
+        min-width: 0;
+    }
+
+    /* Ancien layout vertical (pour backward compatibility) */
+    .form-section-cell {
+        padding: 20px 24px;
+        margin-bottom: 16px;
+        background: linear-gradient(135deg, #ffffff 0%, #fafbfe 100%);
+        border: 1px solid #e8ecf1;
+        border-radius: 12px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+    }
+
+    .form-section-cell:hover {
+        background: linear-gradient(135deg, #fafbfe 0%, #f5f8fc 100%);
+        border-color: #5d87ff;
+        box-shadow: 0 4px 12px rgba(93, 135, 255, 0.08);
+        transform: translateY(-1px);
     }
 
     .form-field-label {
         font-weight: 600;
-        color: #333;
-        margin-bottom: 8px;
-        text-align: center;
-        font-size: 14px;
-        padding: 5px;
-        background-color: #f8f9fa;
-        border-bottom: 1px solid #dee2e6;
+        color: #2c3e50;
+        margin-bottom: 14px;
+        text-align: left;
+        font-size: 14.5px;
+        padding: 0;
+        background: transparent;
+        border: none;
     }
 
     .form-field-input {
         width: 100%;
-        padding: 10px;
-        border: 1px solid #ced4da;
-        border-radius: 4px;
-        text-align: center;
-        font-size: 14px;
-        background-color: #fff;
-        margin-top: 5px;
+        padding: 13px 18px;
+        border: 2px solid #e3e8ef;
+        border-radius: 10px;
+        font-size: 14.5px;
+        background-color: #ffffff;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        color: #2c3e50;
+        font-weight: 400;
+        line-height: 1.5;
+    }
+
+    .form-field-input:hover {
+        border-color: #b8c5d6;
+        background-color: #fafbfe;
     }
 
     .form-field-input:focus {
-        border-color: #0066cc;
-        box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+        border-color: #5d87ff;
+        box-shadow: 0 0 0 5px rgba(93, 135, 255, 0.1);
         outline: none;
+        background-color: #ffffff;
+        transform: scale(1.005);
+    }
+
+    .form-field-input:disabled {
+        background-color: #f5f7fa;
+        color: #95a5ba;
+        cursor: not-allowed;
+        border-color: #e9ecef;
     }
 
     .form-textarea {
         width: 100%;
-        min-height: 100px;
-        padding: 10px;
-        border: 1px solid #ced4da;
-        border-radius: 4px;
+        min-height: 120px;
+        padding: 13px 18px;
+        border: 2px solid #e3e8ef;
+        border-radius: 10px;
         text-align: left;
-        font-size: 14px;
-        background-color: #fff;
+        font-size: 14.5px;
+        background-color: #ffffff;
         resize: vertical;
-        margin-top: 5px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        color: #2c3e50;
+        font-weight: 400;
+        line-height: 1.6;
+    }
+
+    .form-textarea:hover {
+        border-color: #b8c5d6;
+        background-color: #fafbfe;
     }
 
     .form-textarea:focus {
-        border-color: #0066cc;
-        box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+        border-color: #5d87ff;
+        box-shadow: 0 0 0 5px rgba(93, 135, 255, 0.1);
         outline: none;
+        background-color: #ffffff;
     }
 
     .form-select-style {
         width: 100%;
-        padding: 10px;
-        border: 1px solid #ced4da;
-        border-radius: 4px;
-        text-align: center;
-        font-size: 14px;
-        background-color: #fff;
-        margin-top: 5px;
+        padding: 13px 18px;
+        border: 2px solid #e3e8ef;
+        border-radius: 10px;
+        font-size: 14.5px;
+        background-color: #ffffff;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        color: #2c3e50;
+        font-weight: 400;
+        appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 14 14'%3E%3Cpath fill='%235d87ff' d='M7 10L2 5h10z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 45px;
+    }
+
+    .form-select-style:hover {
+        border-color: #b8c5d6;
+        background-color: #fafbfe;
     }
 
     .form-select-style:focus {
-        border-color: #0066cc;
-        box-shadow: 0 0 0 0.2rem rgba(0, 102, 204, 0.25);
+        border-color: #5d87ff;
+        box-shadow: 0 0 0 5px rgba(93, 135, 255, 0.1);
+        outline: none;
+        background-color: #ffffff;
+    }
+
+    .form-select-style:disabled {
+        background-color: #f5f7fa;
+        color: #95a5ba;
+        cursor: not-allowed;
+        border-color: #e9ecef;
+    }
+
+    .form-check-input {
+        width: 52px;
+        height: 28px;
+        cursor: pointer;
+        border: 2px solid #e3e8ef;
+        background-color: #cbd5e1;
+        border-radius: 28px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .form-check-input:hover {
+        border-color: #5d87ff;
+    }
+
+    .form-check-input:checked {
+        background-color: #5d87ff;
+        border-color: #5d87ff;
+        box-shadow: 0 2px 8px rgba(93, 135, 255, 0.3);
+    }
+
+    .form-check-input:focus {
+        box-shadow: 0 0 0 5px rgba(93, 135, 255, 0.15);
+        border-color: #5d87ff;
         outline: none;
     }
 
+    .form-check {
+        padding-left: 0;
+    }
+
     .section-title {
-        font-weight: bold;
-        font-size: 16px;
-        color: #000;
-        text-align: center;
-        padding: 12px;
-        background-color: #e9ecef;
-        border-bottom: 2px solid #0066cc;
-        margin: 0;
-        text-transform: uppercase;
+        font-weight: 700;
+        font-size: 20px;
+        color: #1a2332;
+        text-align: left;
+        padding: 18px 28px;
+        margin: 32px 0 24px 0;
+        background: linear-gradient(135deg, #5d87ff 0%, #4c6ef5 100%);
+        color: #ffffff;
+        border-radius: 12px;
+        text-transform: none;
+        letter-spacing: 0.3px;
+        position: relative;
+        box-shadow: 0 4px 16px rgba(93, 135, 255, 0.15);
+        border: none;
+    }
+
+    .section-title:before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: rgba(255, 255, 255, 0.4);
+        border-radius: 12px 0 0 12px;
     }
 
     .images-column {
-        background-color: #f8f9fa;
+        background: linear-gradient(180deg, #f8fafd 0%, #f0f4f9 100%);
+        border-right: 1px solid #e3e8ef;
+        padding: 24px;
+    }
+
+    .form-column {
+        background-color: #ffffff;
+        padding: 12px;
+    }
+
+    .form-image-item {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .form-image-item:hover {
+        transform: scale(1.05);
+        z-index: 200 !important;
+    }
+
+    .form-image-item img {
+        border-radius: 16px !important;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Amélioration du wrapper de formulaire */
+    .niobec-form-content {
+        padding: 40px;
+        background: linear-gradient(135deg, #ffffff 0%, #fafbfe 100%);
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+        border: 1px solid #f0f3f7;
+    }
+
+    .form-section-wrapper {
+        margin-bottom: 0;
+    }
+
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .form-section-cell-horizontal {
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 18px 20px;
+        }
+
+        .form-field-label-horizontal {
+            flex: 1 1 100%;
+            max-width: 100%;
+            padding-right: 0;
+            padding-bottom: 14px;
+            font-size: 14px;
+        }
+
+        .form-field-input-container {
+            width: 100%;
+        }
+
+        .niobec-form-content {
+            padding: 24px 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            padding: 16px 20px;
+            margin: 24px 0 20px 0;
+        }
+
+        .btn-lg {
+            width: 100%;
+            margin: 8px 0 !important;
+        }
+    }
+
+    /* Smooth scrolling */
+    html {
+        scroll-behavior: smooth;
+    }
+
+    /* Selection color */
+    ::selection {
+        background-color: rgba(93, 135, 255, 0.2);
+        color: #1a2332;
+    }
+
+    /* Placeholder styling */
+    .form-field-input::placeholder,
+    .form-textarea::placeholder,
+    .form-select-style::placeholder {
+        color: #95a5ba;
+        opacity: 0.7;
+        font-style: italic;
+    }
+
+    /* Focus visible pour accessibilité */
+    *:focus-visible {
+        outline: 2px solid #5d87ff;
+        outline-offset: 2px;
+    }
+
+    /* Animation de chargement */
+    @keyframes slideInUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .form-section-cell-horizontal,
+    .form-section-cell {
+        animation: slideInUp 0.4s ease-out backwards;
+    }
+
+    .form-section-cell-horizontal:nth-child(1) { animation-delay: 0.05s; }
+    .form-section-cell-horizontal:nth-child(2) { animation-delay: 0.1s; }
+    .form-section-cell-horizontal:nth-child(3) { animation-delay: 0.15s; }
+    .form-section-cell-horizontal:nth-child(4) { animation-delay: 0.2s; }
+    .form-section-cell-horizontal:nth-child(5) { animation-delay: 0.25s; }
+
+    /* Amélioration des badges */
+    .badge {
+        font-weight: 500;
+        letter-spacing: 0.3px;
+        padding: 16px 24px !important;
+        border-radius: 10px !important;
+        font-size: 14.5px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Style pour les champs requis */
+    .form-field-label-horizontal .text-danger,
+    .form-field-label .text-danger {
+        margin-left: 6px;
+        font-size: 16px;
+        font-weight: bold;
+        color: #e74c3c;
+    }
+
+    /* Amélioration du card body */
+    .card-body.p-0 {
+        overflow: hidden;
+        background: linear-gradient(135deg, #fafbfe 0%, #f5f8fc 100%);
+    }
+
+    .card {
+        border-radius: 16px;
+        border: 1px solid #e8ecf1;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+    }
+
+    .card-header {
+        background: linear-gradient(135deg, #ffffff 0%, #f8fafd 100%);
+        border-bottom: 2px solid #e8ecf1;
+        padding: 24px 32px;
+    }
+
+    .card-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #1a2332;
+        margin: 0;
+    }
+
+    /* Boutons actions */
+    .form-actions {
+        margin-top: 40px;
+        padding-top: 32px;
+        border-top: 2px solid #e8ecf1;
+        background: linear-gradient(180deg, transparent 0%, rgba(255, 255, 255, 0.5) 100%);
+        border-radius: 0 0 16px 16px;
+    }
+
+    .btn-lg {
+        padding: 14px 32px;
+        font-size: 15px;
+        font-weight: 600;
+        border-radius: 10px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .btn-lg:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15) !important;
+    }
+
+    .btn-success {
+        background: linear-gradient(135deg, #13deb9 0%, #06b99a 100%);
+        border: none;
+    }
+
+    .btn-outline-primary {
+        border: 2px solid #5d87ff;
+        color: #5d87ff;
+        background: transparent;
+    }
+
+    .btn-outline-primary:hover {
+        background: #5d87ff;
+        color: #ffffff;
+        border-color: #5d87ff;
+    }
         padding: 10px;
         min-height: 800px;
         border-right: 2px solid #dee2e6;
@@ -111,7 +488,7 @@
     .form-section-wrapper {
         margin-bottom: 20px;
         border: 1px solid #dee2e6;
-        border-radius: 4px;
+        border-radius: 10px;
         overflow: hidden;
     }
 
@@ -240,19 +617,19 @@
                             @endforeach
                         </div>
                         <div class="form-actions">
-                            <div class="text-center">
+                            <div class="text-center py-4">
                                 @if (isset($fill) || $form->is_supervisor)
-                                <button type="submit" class="btn btn-primary m-2" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();">
-                                    <i class="ti ti-device-floppy fs-4"></i>
+                                <button type="submit" class="btn btn-lg btn-outline-primary m-2 px-5 shadow-sm" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();" style="min-width: 220px;">
+                                    <i class="ti ti-device-floppy fs-5 me-2"></i>
                                     {{ __('app.save_the_form_as_it_is') }}
                                 </button>
-                                <button type="submit" class="btn btn-success m-2" name="is_submitted" value="1" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();">
-                                    <i class="ti ti-device-floppy fs-4"></i>
+                                <button type="submit" class="btn btn-lg btn-success m-2 px-5 shadow" name="is_submitted" value="1" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();" style="min-width: 220px;">
+                                    <i class="ti ti-check fs-5 me-2"></i>
                                     {{ __('app.submit_form') }}
                                 </button>
                                 @else
-                                <button type="submit" class="btn btn-primary m-2" name="is_submitted" value="1" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();">
-                                    <i class="ti ti-device-floppy fs-4"></i>
+                                <button type="submit" class="btn btn-lg btn-primary m-2 px-5 shadow" name="is_submitted" value="1" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();" style="min-width: 220px;">
+                                    <i class="ti ti-device-floppy fs-5 me-2"></i>
                                     {{ __('app.save_form') }}
                                 </button>
                                 @endif
