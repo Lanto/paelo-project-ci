@@ -18,7 +18,7 @@
                         <div class="mb-3 card-subtitle"><b>{{ __('app.module') }} : </b> {{ $module->name }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('module.view', [$locale, $module->id, $training->id]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                        <a href="{{ route('module.view', [$locale, $module, $training]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
                         </a>
@@ -165,7 +165,7 @@
                                 <i class="ti ti-device-floppy fs-4"></i>
                                 {{ __('app.save') }}
                             </button>
-                            <a href="{{ route('module.view', [$locale, $module->id, $training->id]) }}" class="btn btn-danger ms-6">
+                            <a href="{{ route('module.view', [$locale, $module, $training]) }}" class="btn btn-danger ms-6">
                                 <i class="ti ti-circle-x fs-4"></i>
                                 {{ __('app.cancel') }}
                             </a>

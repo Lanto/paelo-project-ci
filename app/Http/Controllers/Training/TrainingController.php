@@ -93,13 +93,15 @@ class TrainingController extends Controller
 
         if ($preview_training_id && $preview_module_id)
         {
+            $preview_training = Training::findOrFail($preview_training_id);
             if (!$preview_task_id)
             {
-                return redirect()->route('training.view', [$locale, $preview_training_id]);
+                return redirect()->route('training.view', [$locale, $preview_training]);
             }
             else 
             {
-                return redirect()->route('module.view', [$locale, $preview_module_id, $preview_training_id]);
+                $preview_module = Module::findOrFail($preview_module_id);
+                return redirect()->route('module.view', [$locale, $preview_module, $preview_training]);
             }
         }
 
@@ -300,11 +302,11 @@ class TrainingController extends Controller
     /**
      * edit
      */
-    public function edit(Request $request)
+    public function edit(String $locale, Training $training)
     {
         $data = $this->data;
         $data['platforms'] = Platform::get();
-        $training = Training::find($request->id);
+        // $training = Training::find($request->id);
         $data['training'] = $training;
         if ($training) 
         {
@@ -331,13 +333,13 @@ class TrainingController extends Controller
     /**
      * view
      */
-    public function view(Request $request)
+    public function view(String $locale, Training $training)
     {
         session()->forget(['preview_training_id', 'track_records', 'preview_module_id', 'preview_task_id']);
 
         $data = $this->data;
 
-        $training = Training::find($request->id);
+        // $training = Training::find($request->id);
         $data['training'] = $training;
         if ($training) 
         {
@@ -637,7 +639,7 @@ class TrainingController extends Controller
 
             $training->modules()->sync($module_ids);
 
-            return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_registered'));
+            return redirect()->route('training.view', [$locale, $training])->with('success', __('message.successfully_registered'));
         }
         else
         {
@@ -715,11 +717,11 @@ class TrainingController extends Controller
                     $new_module->trainings()->attach([$training_id]);
                 }
 
-                return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_registered'));
+                return redirect()->route('training.view', [$locale, $training])->with('success', __('message.successfully_registered'));
             }
             else
             {
-                return redirect()->route('training.view', [$locale, $training_id])->with('warning', __('message.no_module_selected'));
+                return redirect()->route('training.view', [$locale, $training])->with('warning', __('message.no_module_selected'));
             }
         }
         else
@@ -751,9 +753,9 @@ class TrainingController extends Controller
                 unset($documents[$filename]);
                 $training->update(["documents" => serialize($documents)]);
                 
-                return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_deleted'));
+                return redirect()->route('training.view', [$locale, $training])->with('success', __('message.successfully_deleted'));
             }
-            return redirect()->route('training.view', [$locale, $training_id])->with('warning', __('message.not_found'));
+            return redirect()->route('training.view', [$locale, $training])->with('warning', __('message.not_found'));
         } 
         else 
         {
@@ -785,7 +787,7 @@ class TrainingController extends Controller
                 }
             }
 
-            return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_registered'));
+            return redirect()->route('training.view', [$locale, $training])->with('success', __('message.successfully_registered'));
         }
         else
         {
@@ -865,6 +867,16 @@ class TrainingController extends Controller
         {
             $this->not_found();
         }
+    }
+
+    /**
+     * enable_get
+     */
+    public function enable_get(Request $request, String $locale, Training $training)
+    {
+        $request->merge(['training_id' => $training->id]);
+        
+        return $this->enable($request, $locale);
     }
 
     /**
@@ -1091,12 +1103,14 @@ class TrainingController extends Controller
     /**
      * preview
      */
-    public function preview(Request $request, $locale)
+    public function preview(Request $request, String $locale, Training $training, Module $module, Task $task)
     {
-        $id = $request->id;
-        $training = Training::find($id);
-        $module_id = $request->module_id ?? false;
-        $task_id = $request->task_id ?? false;
+        // $id = $request->id;
+        // $training = Training::find($id);
+        // $module_id = $request->module_id ?? false;
+        $module_id = $module->id ?? false;
+        // $task_id = $request->task_id ?? false;
+        $task_id = $task->id ?? false;
         if ($training)
         {
             $this->check_company($training);

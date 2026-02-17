@@ -14,7 +14,7 @@
                         <div class="mb-3 card-subtitle"><b>{{ __('app.module') }} : </b> {{ $module->name }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('task.question.create', [$locale, $training->id, $module->id, $task->id]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                        <a href="{{ route('task.question.create', [$locale, $training, $module, $task]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
                         </a>
@@ -37,7 +37,7 @@
                             <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($answers) }}</b> {{ __('app.items') }}</div>
                         </div>
                         <div class="d-flex align-items-center justify-content-between gap-6">
-                            <a href="{{ route('answer.create', [$locale, $training->id, $module->id, $task->id]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            <a href="{{ route('answer.create', [$locale, $training, $module, $task]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <i class="ti ti-plus fs-4"></i>
                                 {{ __("app.add_new") }}
                             </a>
@@ -75,7 +75,7 @@
                                     @endif
                                     <td>{{ $answer->filename }}</td>
                                     <td class="table-actions">
-                                        <a href="{{ route('answer.edit', [$locale, $training->id, $module->id, $task->id, $answer->id]) }}" class="text-primary edit form-answer-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
+                                        <a href="{{ route('answer.edit', [$locale, $training, $module, $task, $answer]) }}" class="text-primary edit form-answer-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                             <i class="ti ti-edit fs-5"></i>
                                         </a>
                                         <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $title }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
@@ -91,7 +91,7 @@
             </div>
             <div class="form-action">
                 <div class="card-body text-center">
-                    <a href="{{ route('task.question.create', [$locale, $training->id, $module->id, $task->id]) }}" class="btn btn-info ms-6">
+                    <a href="{{ route('task.question.create', [$locale, $training, $module, $task]) }}" class="btn btn-info ms-6">
                         <i class="ti ti-arrow-back-up fs-4"></i>
                         {{ __("app.back") }}
                     </a>

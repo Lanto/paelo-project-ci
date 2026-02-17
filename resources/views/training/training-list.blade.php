@@ -200,13 +200,13 @@ foreach ($is_visible_training_list as $var => $val)
                                                 @endif
                                             @endif
                                             @if ($count_task)
-                                            <a href="{{ route('training.preview', [$locale, $training->id]) }}" class="text-success edit" data-bs-toggle-tooltip="{{ __('title.preview') }}">
+                                            <a href="{{ route('training.preview', [$locale, $training]) }}" class="text-success edit" data-bs-toggle-tooltip="{{ __('title.preview') }}">
                                                 <i class="ti ti-player-track-next fs-5"></i>
                                             </a>
                                             @endif
                                             @if ($training->active == 0)
                                                 @if (!$training->is_immutable || $user->username == 'strainer1')
-                                                <a href="{{ route('training.enable.get', ['locale' => $locale, 'training_id' => $training->id]) }}" class="text-warning edit" data-bs-toggle-tooltip="{{ __('title.enable') }}">
+                                                <a href="{{ route('training.enable.get', [$locale, $training]) }}" class="text-warning edit" data-bs-toggle-tooltip="{{ __('title.enable') }}">
                                                     <i class="ti ti-player-play fs-5"></i>
                                                 </a>
                                                 @endif
@@ -215,7 +215,7 @@ foreach ($is_visible_training_list as $var => $val)
                                             <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-disable" onclick="open_dialig_disable(this)" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                                 <i class="ti ti-eye fs-5"></i>
                                             </a>
-                                            <a href="{{ route('training.edit', [$locale, $training->id]) }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
+                                            <a href="{{ route('training.edit', [$locale, $training]) }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                                 <i class="ti ti-edit fs-5"></i>
                                             </a>
                                             @if(Auth::user()->role_user->role_id != 5)                                 

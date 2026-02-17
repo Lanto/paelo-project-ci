@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\HasHashidRouteKey;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Module extends Model
 {
-    use HasFactory;
+    use HasFactory, HasHashidRouteKey;
 
     protected $talbe = 'modules';
 

@@ -2,13 +2,14 @@
 
 namespace App\Models;
 
+use App\Traits\HasHashidRouteKey;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Task extends Model
 {
-    use HasFactory;
+    use HasFactory, HasHashidRouteKey;
 
     protected $table = 'tasks';
 

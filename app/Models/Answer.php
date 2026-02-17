@@ -2,12 +2,13 @@
 
 namespace App\Models;
 
+use App\Traits\HasHashidRouteKey;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class Answer extends Model
 {
-    use HasFactory;
+    use HasFactory, HasHashidRouteKey;
 
     protected $table = 'answer';
 

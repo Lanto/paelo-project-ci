@@ -3,8 +3,8 @@
 
 2/ Ouvrir le fichier .env et y ajouter ces configurations : 
     API_EVOLIA_SERVER="https://api.evolia.com"
-    API_EVOLIA_USERNAME="20B93AA2DF9EDCFF4170950DA902BE7F"
-    API_EVOLIA_PASSWORD="59aa33eee7d9d19378bbc2819517b0d0921e5f88541c3504f6d5de5e17e2a1ff"
+    API_EVOLIA_USERNAME="xxxxxxxxxxxxxxxxxxxxxxxxxxx"
+    API_EVOLIA_PASSWORD="yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
     API_EVOLIA_COMPANY_ID=10000006
     API_EVOLIA_SEND_MAIL_TO_USER=false
 

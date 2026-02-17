@@ -15,19 +15,19 @@ class AnswerController extends Controller
     /**
      * index
      */
-    public function index(Request $request, $locale, $training_id, $module_id, $id)
+    public function index(Request $request, String $locale, Training $training, Module $module, Task $task)
     {
         $data = array();
 
-        $training = Training::find($training_id);
+        // $training = Training::find($training_id);
         $this->check_company($training);
         $data['training'] = $training;
 
-        $module = Module::find($module_id);
+        // $module = Module::find($module_id);
         $this->check_company($module);
         $data['module'] = $module;
 
-        $task = Task::find($id);
+        // $task = Task::find($id);
         if (!$task) 
         {
             $this->not_found();
@@ -47,6 +47,8 @@ class AnswerController extends Controller
         $module_id = $request->input('module_id');
         $training_id = $request->input('training_id');
 
+        $training = Training::findOrFail($training_id);
+        $module = Module::findOrFail($module_id);
         $task = Task::find($id);
         if (!$task) 
         {
@@ -55,14 +57,14 @@ class AnswerController extends Controller
         
         if (in_array($task->answer_type, array(4)) && !count($task->answers))
         {
-            return redirect()->route('answer.index', [$locale, $training_id, $module_id, $id])->with('error_stay', __('message.you_must_set_1_answer_correct'));
+            return redirect()->route('answer.index', [$locale, $training, $module, $task])->with('error_stay', __('message.you_must_set_1_answer_correct'));
         }
         else if (!in_array($task->answer_type, array(5)) && count($task->answers) < 2)
         {
-            return redirect()->route('answer.index', [$locale, $training_id, $module_id, $id])->with('error_stay', __('message.not_enough_answers'));
+            return redirect()->route('answer.index', [$locale, $training, $module, $task])->with('error_stay', __('message.not_enough_answers'));
         }
         
-        return redirect()->route('module.view', [$locale, $module_id, $training_id])->with('success', __('message.successfully_registered'));
+        return redirect()->route('module.view', [$locale, $module, $training])->with('success', __('message.successfully_registered'));
     }
 
     /**
@@ -73,6 +75,10 @@ class AnswerController extends Controller
         $id = $request->id;
         $answer = Answer::find($id);
 
+        $training = Training::findOrFail($training_id);
+        $module = Module::findOrFail($module_id);
+        $task = Task::findOrFail($task_id);
+        
         if ($answer) 
         {
             if ($answer->filepath)
@@ -82,26 +88,26 @@ class AnswerController extends Controller
 
             $answer->delete();
 
-            return redirect()->route('answer.index', [$locale, $training_id, $module_id, $task_id])->with('success', __('message.successfully_deleted'));
+            return redirect()->route('answer.index', [$locale, $training, $module, $task])->with('success', __('message.successfully_deleted'));
         } 
         else 
         {
-            return redirect()->route('answer.index', [$locale, $training_id, $module_id, $task_id])->with('error', __('message.error_deleting'));
+            return redirect()->route('answer.index', [$locale, $training, $module, $task])->with('error', __('message.error_deleting'));
         }
     }
 
     /**
      * create
      */
-    public function create(Request $request, $locale, $training_id, $module_id, $task_id)
+    public function create(Request $request, String $locale, Training $training, Module $module, Task $task)
     {
         $data = array();
         
-        $training = Training::find($training_id);
+        // $training = Training::find($training_id);
         $this->check_company($training);
-        $module = Module::find($module_id);
+        // $module = Module::find($module_id);
         $this->check_company($module);
-        $task = Task::find($task_id);
+        // $task = Task::find($task_id);
         if (!$task) 
         {
             $this->not_found();
@@ -116,20 +122,20 @@ class AnswerController extends Controller
     /**
      * edit
      */
-    public function edit(Request $request, $locale, $training_id, $module_id, $task_id, $id)
+    public function edit(Request $request, String $locale, Training $training, Module $module, Task $task, Answer $answer)
     {
         $data = array();
         
-        $training = Training::find($training_id);
+        // $training = Training::find($training_id);
         $this->check_company($training);
-        $module = Module::find($module_id);
+        // $module = Module::find($module_id);
         $this->check_company($module);
-        $task = Task::find($task_id);
+        // $task = Task::find($task_id);
         if (!$task) 
         {
             $this->not_found();
         }
-        $answer = Answer::find($id);
+        // $answer = Answer::find($id);
         if (!$answer)
         {
             $this->not_found();
@@ -200,6 +206,8 @@ class AnswerController extends Controller
         {
             $answer = Answer::create($data);
         }
-        return redirect()->route('answer.index', [$locale, $training_id, $module_id, $task_id])->with('success', __('message.successfully_registered'));
+
+        $training = Training::findOrFail($training_id);
+        return redirect()->route('answer.index', [$locale, $training, $module, $task])->with('success', __('message.successfully_registered'));
     }
 }

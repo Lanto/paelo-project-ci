@@ -14,7 +14,7 @@
                         <div class="mb-3 card-subtitle"><b>{{ __('app.type') }} : </b> {{ __('app.'.$module->type) }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('training.view', [$locale, $training_id]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                        <a href="{{ route('training.view', [$locale, $training]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
                         </a>
@@ -32,7 +32,7 @@
                         <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($tasks) }}</b> {{ __('app.items') }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('task.create', [$locale, $training_id, $module->id]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                        <a href="{{ route('task.create', [$locale, $training, $module]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-plus fs-4"></i>
                             {{ __("app.add_new") }}
                         </a>
@@ -84,13 +84,13 @@
                                 <td>{{ $task->title }}</td>
                                 <td>{{ $task->question }}</td>
                                 <td class="table-actions">
-                                    <a href="{{ route('training.preview', [$locale, $training->id, 'module_id' => $module->id, 'task_id' => $task->id]) }}" class="text-success edit" data-bs-toggle-tooltip="{{ __('title.preview') }}">
+                                    <a href="{{ route('training.preview', [$locale, $training, $module, $task]) }}" class="text-success edit" data-bs-toggle-tooltip="{{ __('title.preview') }}">
                                         <i class="ti ti-player-track-next fs-5"></i>
                                     </a>
-                                    <a href="{{ route('task.view', [$locale, $training_id, $module->id, $task->id]) }}" class="text-primary view" data-bs-toggle-tooltip="{{ __('title.view') }}">
+                                    <a href="{{ route('task.view', [$locale, $training, $module, $task]) }}" class="text-primary view" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                         <i class="ti ti-eye fs-5"></i>
                                     </a>
-                                    <a href="{{ route('task.edit', [$locale, $training_id, $module->id, $task->id]) }}" class="text-primary edit form-task-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
+                                    <a href="{{ route('task.edit', [$locale, $training, $module, $task]) }}" class="text-primary edit form-task-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                         <i class="ti ti-edit fs-5"></i>
                                     </a>
                                     <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ $title }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
@@ -154,7 +154,7 @@
         </div>
         <div class="form-action">
             <div class="card-body text-center">
-                <a href="{{ route('training.view', [$locale, $training_id]) }}" class="btn btn-info ms-6">
+                <a href="{{ route('training.view', [$locale, $training]) }}" class="btn btn-info ms-6">
                     <i class="ti ti-arrow-back-up fs-4"></i>
                     {{ __("app.back") }}
                 </a>

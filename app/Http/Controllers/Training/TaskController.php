@@ -19,13 +19,13 @@ class TaskController extends Controller
     /**
      * create
      */
-    public function create(Request $request, $locale, $training_id, $module_id)
+    public function create(Request $request, String $locale, Training $training, Module $module)
     {
         $data = array();
         
-        $training = Training::find($training_id);
+        // $training = Training::find($training_id);
         $this->check_company($training);
-        $module = Module::find($module_id);
+        // $module = Module::find($module_id);
         $this->check_company($module);
         $data['module'] = $module;
         $data['training'] = $training;
@@ -69,13 +69,15 @@ class TaskController extends Controller
             }
         }
 
+        $module = Module::findOrFail($module_id);
+        $training = Training::findOrFail($training_id);
         if ($task) 
         {
-            return redirect()->route('module.view', [$locale, $module_id, $training_id])->with('success', __('message.successfully_deleted'));
+            return redirect()->route('module.view', [$locale, $module, $training])->with('success', __('message.successfully_deleted'));
         } 
         else 
         {
-            return redirect()->route('module.view', [$locale, $module_id, $training_id])->with('error', __('message.error_deleting'));
+            return redirect()->route('module.view', [$locale, $module, $training])->with('error', __('message.error_deleting'));
         }
     }
 
@@ -332,14 +334,14 @@ class TaskController extends Controller
 
                 if ($task->question == 'yes')
                 {
-                    return redirect()->route('task.question.create', [$locale, $training_id, $module_id, $task->id])->with('success', __('message.successfully_registered'));
+                    return redirect()->route('task.question.create', [$locale, $training, $module, $task])->with('success', __('message.successfully_registered'));
                 }
             }
             if ($training->platform_id == 5)
             {
-                return redirect()->route('task.view', [$locale, $training_id, $module_id, $task->id])->with('success_stay', __('message.powerpoint_presentation_successfully_uploaded'));
+                return redirect()->route('task.view', [$locale, $training, $module, $task])->with('success_stay', __('message.powerpoint_presentation_successfully_uploaded'));
             }
-            return redirect()->route('task.view', [$locale, $training_id, $module_id, $task->id])->with('success', __('message.successfully_registered'));
+            return redirect()->route('task.view', [$locale, $training, $module, $task])->with('success', __('message.successfully_registered'));
         }
         else
         {
@@ -365,19 +367,19 @@ class TaskController extends Controller
     /**
      * edit
      */
-    public function edit(Request $request, $locale, $training_id, $module_id, $id)
+    public function edit(Request $request, String $locale, Training $training, Module $module, Task $task)
     {
         $data = array();
         
-        $training = Training::find($training_id);
+        // $training = Training::find($training_id);
         $this->check_company($training);
         $data['training'] = $training;
 
-        $module = Module::find($module_id);
+        // $module = Module::find($module_id);
         $this->check_company($module);
         $data['module'] = $module;
 
-        $task = Task::find($id);
+        // $task = Task::find($id);
         if (!$task) 
         {
             $this->not_found();
@@ -422,19 +424,19 @@ class TaskController extends Controller
     /**
      * view
      */
-    public function view(Request $request, $locale, $training_id, $module_id, $id)
+    public function view(Request $request, String $locale, Training $training, Module $module, Task $task)
     {
         $data = array();
         
-        $training = Training::find($training_id);
+        // $training = Training::find($training_id);
         $this->check_company($training);
         $data['training'] = $training;
 
-        $module = Module::find($module_id);
+        // $module = Module::find($module_id);
         $this->check_company($module);
         $data['module'] = $module;
 
-        $task = Task::find($id);
+        // $task = Task::find($id);
         if (!$task) 
         {
             $this->not_found();
@@ -508,19 +510,19 @@ class TaskController extends Controller
     /**
      * question
      */
-    public function question(Request $request, $locale, $training_id, $module_id, $id)
+    public function question(Request $request, String $locale, Training $training, Module $module, Task $task)
     {
         $data = array();
         
-        $training = Training::find($training_id);
+        // $training = Training::find($training_id);
         $this->check_company($training);
         $data['training'] = $training;
 
-        $module = Module::find($module_id);
+        // $module = Module::find($module_id);
         $this->check_company($module);
         $data['module'] = $module;
 
-        $task = Task::find($id);
+        // $task = Task::find($id);
         if (!$task) 
         {
             $this->not_found();
@@ -589,11 +591,11 @@ class TaskController extends Controller
 
         if ($saved)
         {
-            return redirect()->route('answer.index', [$locale, $training_id, $module_id, $task->id])->with('success', __('message.successfully_registered'));
+            return redirect()->route('answer.index', [$locale, $training, $module, $task])->with('success', __('message.successfully_registered'));
         }
         else
         {
-            return redirect()->route('answer.index', [$locale, $training_id, $module_id, $task->id])->with('error', __('message.error_registered'));
+            return redirect()->route('answer.index', [$locale, $training, $module, $task])->with('error', __('message.error_registered'));
         }
     }
 }

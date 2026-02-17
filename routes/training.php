@@ -375,9 +375,9 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.create.procedure');
         Route::post('/', [TrainingController::class, 'store'])
             ->name('training.store');
-        Route::get('/{id}/edit', [TrainingController::class, 'edit'])
+        Route::get('/{training}/edit', [TrainingController::class, 'edit'])
             ->name('training.edit');
-        Route::get('/{id}/view', [TrainingController::class, 'view'])
+        Route::get('/{training}/view', [TrainingController::class, 'view'])
             ->name('training.view');
         Route::delete('/', [TrainingController::class, 'destroy'])
             ->name('training.destroy');
@@ -391,7 +391,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.disable');
         Route::post('/enable', [TrainingController::class, 'enable'])
             ->name('training.enable');
-        Route::get('/enable/{training_id}', [TrainingController::class, 'enable'])
+        Route::get('/enable/{training}', [TrainingController::class, 'enable_get'])
             ->name('training.enable.get');
         Route::post('/archive', [TrainingController::class, 'archive'])
             ->name('training.archive');
@@ -399,7 +399,7 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.unarchive');
         Route::get('/log', [TrainingController::class, 'log'])
             ->name('training.log-list');
-        Route::get('/preview/{id}', [TrainingController::class, 'preview'])
+        Route::get('/preview/{training}/{module?}/{task?}', [TrainingController::class, 'preview'])
             ->name('training.preview');
         Route::get('/import', [TrainingController::class, 'import'])
             ->name('training.import');
@@ -517,17 +517,17 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('module.get');
         Route::post('/order', [ModuleController::class, 'update_order'])
             ->name('module.update.order');
-        Route::get('/{id}/view/{training_id}', [ModuleController::class, 'view'])
+        Route::get('/{module}/view/{training}', [ModuleController::class, 'view'])
             ->name('module.view');
     });
 
     Route::prefix('task')->group(function ()
     {
-        Route::get('/{training_id}/{module_id}/create', [TaskController::class, 'create'])
+        Route::get('/{training}/{module}/create', [TaskController::class, 'create'])
             ->name('task.create');
         Route::post('/', [TaskController::class, 'store'])
             ->name('task.store');
-        Route::get('/edit/{training_id}/{module_id}/{id}', [TaskController::class, 'edit'])
+        Route::get('/edit/{training}/{module}/{task}', [TaskController::class, 'edit'])
             ->name('task.edit');
         Route::put('/{id}', [TaskController::class, 'update'])
             ->name('task.update');
@@ -537,9 +537,9 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('task.get');
         Route::post('/order', [TaskController::class, 'update_order'])
             ->name('task.update.order');
-        Route::get('/view/{training_id}/{module_id}/{id}', [TaskController::class, 'view'])
+        Route::get('/view/{training}/{module}/{task}', [TaskController::class, 'view'])
             ->name('task.view');
-        Route::get('/question/{training_id}/{module_id}/{id}', [TaskController::class, 'question'])
+        Route::get('/question/{training}/{module}/{task}', [TaskController::class, 'question'])
             ->name('task.question.create');
         Route::post('/question', [TaskController::class, 'question_store'])
             ->name('task.question.store');
@@ -547,15 +547,15 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
 
     Route::prefix('answer')->group(function ()
     {
-        Route::get('/{training_id}/{module_id}/{task_id}', [AnswerController::class, 'index'])
+        Route::get('/{training}/{module}/{task}', [AnswerController::class, 'index'])
             ->name('answer.index');
         Route::delete('/{training_id}/{module_id}/{task_id}', [AnswerController::class, 'destroy'])
             ->name('answer.destroy');
         Route::post('/complete', [AnswerController::class, 'complete'])
             ->name('answer.complete');
-        Route::get('/create/{training_id}/{module_id}/{task_id}', [AnswerController::class, 'create'])
+        Route::get('/create/{training}/{module}/{task}', [AnswerController::class, 'create'])
             ->name('answer.create');
-        Route::get('/edit/{training_id}/{module_id}/{task_id}/{id}', [AnswerController::class, 'edit'])
+        Route::get('/edit/{training}/{module}/{task}/{answer}', [AnswerController::class, 'edit'])
             ->name('answer.edit');
         Route::post('/', [AnswerController::class, 'store'])
             ->name('answer.store');

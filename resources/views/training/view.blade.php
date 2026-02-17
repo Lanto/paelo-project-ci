@@ -86,11 +86,11 @@
                                 @endif
                                 <td class="table-actions">
                                     @if ($count_task)
-                                    <a href="{{ route('training.preview', [$locale, $training->id, 'module_id' => $module->id]) }}" class="text-success edit" data-bs-toggle-tooltip="{{ __('title.preview') }}">
+                                    <a href="{{ route('training.preview', [$locale, $training, $module]) }}" class="text-success edit" data-bs-toggle-tooltip="{{ __('title.preview') }}">
                                         <i class="ti ti-player-track-next fs-5"></i>
                                     </a>
                                     @endif
-                                    <a href="{{ route('module.view', [$locale, $module->id, $training->id]) }}" class="text-primary view" data-bs-toggle-tooltip="{{ __('title.view') }}">
+                                    <a href="{{ route('module.view', [$locale, $module, $training]) }}" class="text-primary view" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                         <i class="ti ti-eye fs-5"></i>
                                     </a>
                                     <a href="#" class="text-primary edit form-module-edit" data-id="{{ $module->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-module" data-bs-toggle-tooltip="{{ __('title.edit') }}">

@@ -61,7 +61,7 @@ class ModuleController extends Controller
             $module->trainings()->attach([$training_id]);
         }
         
-        return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_registered'));
+        return redirect()->route('training.view', [$locale, $training])->with('success', __('message.successfully_registered'));
     }
 
     /**
@@ -71,6 +71,7 @@ class ModuleController extends Controller
     {
         $id = $request->id;
         $module = Module::find($id);
+        $training = Training::findOrFail($training_id);
 
         if ($module) 
         {
@@ -93,11 +94,11 @@ class ModuleController extends Controller
                 $track_record->delete();
             }
 
-            return redirect()->route('training.view', [$locale, $training_id])->with('success', __('message.successfully_deleted'));
+            return redirect()->route('training.view', [$locale, $training])->with('success', __('message.successfully_deleted'));
         } 
         else 
         {
-            return redirect()->route('training.view', [$locale, $training_id])->with('error', __('message.error_deleting'));
+            return redirect()->route('training.view', [$locale, $training])->with('error', __('message.error_deleting'));
         }
     }
 
@@ -119,19 +120,19 @@ class ModuleController extends Controller
     /**
      * view
      */
-    public function view(Request $request)
+    public function view(String $locale, Module $module, Training $training)
     {
-        $training_id = $request->training_id;
+        // $training_id = $request->training_id;
 
-        $module = Module::find($request->id);
+        // $module = Module::find($request->id);
         if ($module) 
         {
             $this->check_company($module);
             
-            $training = Training::find($training_id);
+            // $training = Training::find($training_id);
 
             $data['module'] = $module;
-            $data['training_id'] = $training_id;
+            $data['training_id'] = $training->id;
             $data['training'] = $training;
             $data['tasks'] = $module->tasks;
 
