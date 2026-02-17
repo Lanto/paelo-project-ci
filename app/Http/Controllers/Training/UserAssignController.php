@@ -123,6 +123,18 @@ class UserAssignController extends Controller
                     continue;
                 }
                 
+                // Exclure les formulaires de superviseur qui sont des brouillons (sauvegardés mais non soumis)
+                // Garder les formulaires vierges (answers NULL ou vide) et les formulaires complétés
+                if ($user_form->form->is_supervisor == 1 && $user_form->completed == 0) {
+                    $has_answers = !empty($user_form->answers) && 
+                                   $user_form->answers !== '' && 
+                                   $user_form->answers !== 'a:0:{}';
+                    // Exclure uniquement si le formulaire a des réponses (brouillon)
+                    if ($has_answers) {
+                        continue;
+                    }
+                }
+                
                 if ($user_form->form->category_id == 7)
                 {
                     $data['user_forms_7'][] = $user_form;

@@ -347,15 +347,23 @@ class UserFormController extends Controller
             }
             else
             {
-                $key_original = str_replace("_", " ", $key);
-                // Keep existing answer if no new file uploaded for image fields
-                if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
-                    $existing_answers = unserialize($user_form->answers ?? '');
-                    if (is_array($existing_answers) && isset($existing_answers[$key_original])) {
-                        $answers[$key_original] = $existing_answers[$key_original];
+                // Si la valeur est un tableau (format name="field[id]"), aplatir
+                if (is_array($val)) {
+                    foreach ($val as $field_id => $field_value) {
+                        $key_with_id = $key . '[' . $field_id . ']';
+                        $answers[$key_with_id] = $field_value;
                     }
                 } else {
-                    $answers[$key_original] = $val;
+                    $key_original = str_replace("_", " ", $key);
+                    // Keep existing answer if no new file uploaded for image fields
+                    if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
+                        $existing_answers = unserialize($user_form->answers ?? '');
+                        if (is_array($existing_answers) && isset($existing_answers[$key_original])) {
+                            $answers[$key_original] = $existing_answers[$key_original];
+                        }
+                    } else {
+                        $answers[$key_original] = $val;
+                    }
                 }
             }
         }
@@ -463,18 +471,39 @@ class UserFormController extends Controller
                     }
                     else
                     {
-                        $key_original = str_replace("_", " ", $key);
-                        // Keep existing answer if no new file uploaded for image fields
-                        if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
-                            $existing_answers = unserialize($user_form->answers ?? '');
-                            if (is_array($existing_answers) && isset($existing_answers[$key_original])) {
-                                $answers[$key_original] = $existing_answers[$key_original];
+                        // Si la valeur est un tableau (format name="field[id]"), aplatir
+                        if (is_array($val)) {
+                            foreach ($val as $field_id => $field_value) {
+                                $key_with_id = $key . '[' . $field_id . ']';
+                                $answers[$key_with_id] = $field_value;
                             }
                         } else {
-                            $answers[$key_original] = $val;
+                            $key_original = str_replace("_", " ", $key);
+                            
+                            // Keep existing answer if no new file uploaded for image fields
+                            if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
+                                $existing_answers = unserialize($user_form->answers ?? '');
+                                if (is_array($existing_answers) && isset($existing_answers[$key_original])) {
+                                    $answers[$key_original] = $existing_answers[$key_original];
+                                }
+                            } else {
+                                $answers[$key_original] = $val;
+                            }
                         }
                     }
                 }
+                $assigned_user_id = false;
+                $is_self_assigned = false;
+                $original_user_id = $user_id; // Sauvegarder l'user_id original du superviseur
+                
+                // Vérifier si le formulaire était vierge avant la sauvegarde (pour les formulaires de superviseur)
+                $was_empty = false;
+                if ($user_form && $form->is_supervisor == 1)
+                {
+                    $existing_answers = $user_form->answers;
+                    $was_empty = (empty($existing_answers) || is_null($existing_answers) || $existing_answers == '' || $existing_answers == 'a:0:{}');
+                }
+                
                 if ($is_submitted)
                 {
                     $data_user_form['completed'] = 1;
@@ -483,22 +512,39 @@ class UserFormController extends Controller
                     if (count($assigned_to_user))
                     {
                         $assigned_to_user = $assigned_to_user[0];
-                        $user_id = $answers[$assigned_to_user->field] ?? false;
-                        if ($user_id)
+                        // Chercher avec le nouveau format ou l'ancien
+                        $assigned_user_id = false;
+                        $field_with_underscores = str_replace(' ', '_', $assigned_to_user->field);
+                        foreach ($answers as $answer_key => $answer_val) {
+                            // Nouveau format: field[id] (avec underscores)
+                            if (strpos($answer_key, '[') !== false) {
+                                $field_base = substr($answer_key, 0, strpos($answer_key, '['));
+                                if ($field_base === $field_with_underscores || $field_base === $assigned_to_user->field) {
+                                    $assigned_user_id = $answer_val;
+                                    break;
+                                }
+                            }
+                            // Ancien format: field
+                            elseif ($answer_key === $assigned_to_user->field) {
+                                $assigned_user_id = $answer_val;
+                                break;
+                            }
+                        }
+                        
+                        if ($assigned_user_id)
                         {
-                            $data_user_form['user_id'] = $user_id;
+                            // Vérifier si l'utilisateur s'assigne à lui-même
+                            $is_self_assigned = ($assigned_user_id == $user_id);
+                            
+                            // Ne changer l'user_id que si ce n'est PAS une auto-assignation
+                            if (!$is_self_assigned)
+                            {
+                                $data_user_form['user_id'] = $assigned_user_id;
+                            }
                         }
                     }
                 }
                 $data_user_form['answers'] = serialize($answers);
-                
-                // Vérifier si le formulaire était vierge avant la sauvegarde (pour les formulaires de superviseur)
-                $was_empty = false;
-                if ($user_form && $form->is_supervisor == 1)
-                {
-                    $existing_answers = $user_form->answers;
-                    $was_empty = (empty($existing_answers) || is_null($existing_answers));
-                }
                 
                 if ($user_form)
                 {
@@ -509,26 +555,29 @@ class UserFormController extends Controller
                     $user_form = UserForm::create($data_user_form);
                 }
                 
-                // Pour les formulaires de superviseur assignés, créer une copie vierge après la première sauvegarde
-                if ($form->is_supervisor == 1 && $was_empty && !$is_submitted)
+                // Pour les formulaires de superviseur, créer une copie vierge
+                // - Après soumission (peu importe si c'était vierge ou pas)
+                // - Après la première sauvegarde d'un formulaire qui était vierge (pour garder un formulaire vierge disponible)
+                if ($form->is_supervisor == 1 && ($is_submitted || $was_empty))
                 {
                     // Vérifier si une copie vierge n'existe pas déjà
-                    $existing_original = UserForm::where('user_id', $user_id)
+                    $existing_original = UserForm::where('user_id', $original_user_id)
                         ->where('form_id', $form_id)
                         ->where('category_id', $form->category_id)
                         ->where('active', 1)
                         ->where(function($query) {
                             $query->whereNull('answers')
-                                  ->orWhere('answers', '');
+                                  ->orWhere('answers', '')
+                                  ->orWhere('answers', 'a:0:{}');
                         })
                         ->where('id', '!=', $user_form->id)
                         ->first();
                     
-                    // Si aucune copie vierge n'existe, en créer une
+                    // Si aucune copie vierge n'existe, en créer une pour le superviseur
                     if (!$existing_original)
                     {
                         UserForm::create([
-                            'user_id' => $user_id,
+                            'user_id' => $original_user_id,
                             'form_id' => $form_id,
                             'category_id' => $form->category_id,
                             'active' => 1,

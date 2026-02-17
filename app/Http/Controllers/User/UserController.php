@@ -3527,13 +3527,32 @@ class UserController extends Controller
 
             foreach ($model as $field => $field_name) {
                 if (array_key_exists($field, $d)) {
-                    $user_data[$field] = trim($d[$field]);
+                    $value = trim($d[$field]);
+                    
+                    // Convertir les dates Excel (numéros de série) en format MySQL
+                    if (in_array($field, ['dateofbirth', 'datestart', 'datestop']) && is_numeric($value) && $value > 0) {
+                        try {
+                            $dateTime = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value);
+                            $value = $dateTime->format('Y-m-d');
+                            \Log::info("Conversion date Excel: $field = $d[$field] → $value");
+                        } catch (\Exception $e) {
+                            \Log::warning("Échec conversion date Excel pour $field: " . $e->getMessage());
+                        }
+                    }
+                    
+                    $user_data[$field] = $value;
                 }
             }
 
             $user = null;
 
             foreach ($match as $m) {
+                // Vérifier que la clé existe dans les données avant de l'utiliser
+                if (!array_key_exists($m, $d)) {
+                    \Log::warning("Champ de correspondance '$m' manquant dans les données Excel");
+                    continue;
+                }
+                
                 if (null === $user) {
                     $user = User::where($m, trim($d[$m]));
                 } else {
@@ -3671,8 +3690,8 @@ class UserController extends Controller
             $user->setField(Section::class, 'section_id', $user_data['section_id']);
         }
 
-        if (array_key_exists('word_id', $user_data)) {
-            $user->setField(Work::class, 'word_id', $user_data['word_id']);
+        if (array_key_exists('work_id', $user_data)) {
+            $user->setField(Work::class, 'work_id', $user_data['work_id']);
         }
 
         if (array_key_exists('team_id', $user_data)) {
@@ -3681,6 +3700,14 @@ class UserController extends Controller
 
         if (array_key_exists('employe_category_id', $user_data)) {
             $user->setField(EmployeCategory::class, 'employe_category_id', $user_data['employe_category_id']);
+        }
+
+        if (array_key_exists('sub_job_id', $user_data)) {
+            $user->setField(Subjob::class, 'sub_job_id', $user_data['sub_job_id']);
+        }
+
+        if (array_key_exists('place_of_birth_id', $user_data)) {
+            $user->setField(PlaceOfBirth::class, 'place_of_birth_id', $user_data['place_of_birth_id']);
         }
 
         $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
@@ -3810,8 +3837,8 @@ class UserController extends Controller
             $user->setField(Section::class, 'section_id', $user_data['section_id']);
         }
 
-        if (array_key_exists('word_id', $user_data)) {
-            $user->setField(Work::class, 'word_id', $user_data['word_id']);
+        if (array_key_exists('work_id', $user_data)) {
+            $user->setField(Work::class, 'work_id', $user_data['work_id']);
         }
 
         if (array_key_exists('team_id', $user_data)) {
@@ -3820,6 +3847,14 @@ class UserController extends Controller
 
         if (array_key_exists('employe_category_id', $user_data)) {
             $user->setField(EmployeCategory::class, 'employe_category_id', $user_data['employe_category_id']);
+        }
+
+        if (array_key_exists('sub_job_id', $user_data)) {
+            $user->setField(Subjob::class, 'sub_job_id', $user_data['sub_job_id']);
+        }
+
+        if (array_key_exists('place_of_birth_id', $user_data)) {
+            $user->setField(PlaceOfBirth::class, 'place_of_birth_id', $user_data['place_of_birth_id']);
         }
 
         $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
@@ -3850,9 +3885,42 @@ class UserController extends Controller
         }
 
         $reader->setReadDataOnly(true);
-        $reader->setLoadSheetsOnly([$sheet_name]);
+        
+        // DÉBOGAGE : Charger d'abord le fichier pour voir les feuilles disponibles
         $datasheet = $reader->load($filePath);
-        $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
+        
+        // Logger les informations de débogage
+        \Log::info('=== DÉBOGAGE IMPORT EXCEL ===');
+        \Log::info('Nom de feuille demandé: "' . $sheet_name . '"');
+        \Log::info('Nombre de feuilles dans le fichier: ' . $datasheet->getSheetCount());
+        
+        $availableSheets = [];
+        foreach ($datasheet->getAllSheets() as $s) {
+            $availableSheets[] = $s->getTitle();
+        }
+        \Log::info('Feuilles disponibles: ' . json_encode($availableSheets));
+        
+        // Essayer de trouver la feuille demandée
+        $sheet = null;
+        
+        if (!empty($sheet_name)) {
+            $sheet = $datasheet->getSheetByName($sheet_name);
+        }
+        
+        if ($sheet !== null) {
+            \Log::info('✓ Feuille trouvée: "' . $sheet->getTitle() . '"');
+        } else {
+            \Log::warning('✗ Feuille "' . $sheet_name . '" non trouvée. Utilisation de la première feuille.');
+            
+            if ($datasheet->getSheetCount() > 0) {
+                $sheet = $datasheet->getSheet(0);
+                \Log::info('→ Utilisation de: "' . $sheet->getTitle() . '"');
+            } else {
+                \Log::error('Aucune feuille disponible dans le fichier Excel !');
+                throw new \Exception('Le fichier Excel ne contient aucune feuille.');
+            }
+        }
+        
         $data = $sheet->toArray();
 
         return $data;
