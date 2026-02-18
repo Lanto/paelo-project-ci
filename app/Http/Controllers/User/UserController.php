@@ -2066,6 +2066,7 @@ class UserController extends Controller
 
         $folders = new ExternalTrainingFolder();
         $folders->user_id = $validated['user_id'];
+        $folders->company_id = Auth::user()->company_id;
         $folders->description = $validated['description'];
         $folders->filename = $filename;
         $folders->filetype = $path;
