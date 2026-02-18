@@ -1260,7 +1260,7 @@ class UserTrainingController extends Controller
     /**
      * destroy_related
      */
-    public static function destroy_related($user_training, $assigned_training)
+    public static function destroy_related($user_training, $assigned_training, $reassign = false)
     {
         if ($user_training)
         {
@@ -1294,15 +1294,18 @@ class UserTrainingController extends Controller
             }
             else
             {
-                foreach ($user_training->assigned_trainings as $assigned_training)
+                if ($reassign == false)
                 {
-                    if ($assigned_training)
+                    foreach ($user_training->assigned_trainings as $assigned_training)
                     {
-                        foreach ($assigned_training->activities as $activity)
+                        if ($assigned_training)
                         {
-                            $activity->delete();
+                            foreach ($assigned_training->activities as $activity)
+                            {
+                                $activity->delete();
+                            }
+                            $assigned_training->delete();
                         }
-                        $assigned_training->delete();
                     }
                 }
             }

@@ -267,13 +267,13 @@
                                     </div>
                                     <div class="col-md-2">
                                         <div class="form-floating mb-3 select2-auto-height">
-                                            <select class="form-select select2" id="work_id" name="work_id" aria-label="{{ __('menus.postes') }}">
+                                            <select class="form-select select2" id="work_id" name="work_id" aria-label="{{ __('menus.jobs') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
                                                     @foreach ($works as $work)
                                                         <option value="{{ $work->id }}">{{ $work->name }}</option>
                                                     @endforeach
                                             </select>
-                                            <label for="work_id">{{ __('menus.postes') }}</label>
+                                            <label for="work_id">{{ __('menus.jobs') }}</label>
                                         </div>
                                     </div>
                                     <div class="col-md-2">

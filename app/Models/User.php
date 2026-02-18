@@ -10,6 +10,7 @@ use Illuminate\Notifications\Notifiable;
 use App\Models\Matricule;
 use App\Models\Company;
 use App\Models\Subjob;
+use App\Models\JobFamily;
 use Endroid\QrCode\Color\Color;
 use Endroid\QrCode\Encoding\Encoding;
 use Endroid\QrCode\ErrorCorrectionLevel;
@@ -90,7 +91,8 @@ class User extends Authenticatable
         'employer_id',
         'location_id',
         'section_id',
-        'sub_job_id',
+        'subjob_id',
+        'job_family_id',
         'minority',
         'job_status',
         'avatar',
@@ -334,7 +336,7 @@ class User extends Authenticatable
      */
     public function subjob(): HasOne
     {
-        return $this->hasOne(Subjob::class, 'id', 'sub_job_id')->withDefault();
+        return $this->hasOne(Subjob::class, 'id', 'subjob_id')->withDefault();
     }
 
     /**

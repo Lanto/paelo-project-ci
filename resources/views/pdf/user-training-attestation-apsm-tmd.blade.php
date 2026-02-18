@@ -55,7 +55,7 @@
             ">
                 <span style="font-size: 12px;">
                     @php
-                        $refreshDate = $user_training->attest_date ? \Carbon\Carbon::parse($user_training->attest_date)->addYears(2) : now()->addYears(2);
+                        $refreshDate = $user_training->refresh_date ? \Carbon\Carbon::parse($user_training->refresh_date) : now()->addYears(2);
                         $dateR = $refreshDate->format('d M Y');
                         $dateR = str_replace(['Feb', 'Apr', 'May', 'Jun', 'Jul'], ['Fev', 'Avr', 'Mai', 'Jui', 'Juil'], $dateR);
                         echo $dateR;

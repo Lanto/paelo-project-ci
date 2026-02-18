@@ -738,7 +738,12 @@ foreach ($is_visible_list as $var => $val)
                                     @endif
                                     @if ($is_visible_supervisor)
                                     <th>
-                                        
+                                        <select class="form-select select2" id="supervisor_id" name="supervisor_id" aria-label="{{ __('users.supervisor') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($supervisors as $supervisor)
+                                            <option value="{{ $supervisor->id }}">{{ $supervisor->fname }} {{ $supervisor->lname }}</option>
+                                            @endforeach
+                                        </select>
                                     </th>
                                     @endif
 
@@ -766,7 +771,7 @@ foreach ($is_visible_list as $var => $val)
 
                                     @if ($is_visible_sub_job_id)
                                     <th>
-                                        <select class="form-select select2" id="sub_job_id" name="sub_job_id" aria-label="{{ __('users.sub_posts') }}">
+                                        <select class="form-select select2" id="subjob_id" name="subjob_id" aria-label="{{ __('users.sub_posts') }}">
                                             <option value="">&nbsp;</option>
                                             @foreach ($subjobs as $subjob)
                                             <option value="{{ $subjob->id }}">{{ $subjob->name }}</option>

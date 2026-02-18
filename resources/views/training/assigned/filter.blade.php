@@ -14,12 +14,12 @@
             <div class="card">
                 <div class="card-body">
                     <div class="row">
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <h4 class="card-title">
                                 {{ __('app.filters') }} {{ strtolower(__('app.company')) }}
                             </h4>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating">
                                 <select class="form-select" id="company_id" name="company_id" aria-label="{{ __('app.company') }}" required>
                                     <option value="">{{ __('app.select') }}...</option>
@@ -50,13 +50,13 @@
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3">
                                 <input type="text" class="form-control" id="matricule_id" name="matricule_id" placeholder="{{ __('app.matricule_id') }}" />
                                 <label for="matricule_id">{{ __('app.matricule_id') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2 ajax-users-select2" id="user_id" name="user_id" aria-label="{{ __('app.user_id') }}">
                                     @foreach ($users as $user)
@@ -68,13 +68,13 @@
                                 <label for="user_id">{{ __('app.name') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3">
                                 <input type="text" class="form-control" id="username" name="username" placeholder="{{ __('users.username') }}" />
                                 <label for="username">{{ __('users.username') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="role_id" name="role_id" aria-label="{{ __('users.role') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
@@ -85,7 +85,7 @@
                                 <label for="role_id">{{ __('users.role') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="department_id" name="department_id" aria-label="{{ __('app.department') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
@@ -96,7 +96,7 @@
                                 <label for="department_id">{{ __('app.department') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="subdepartment_id" name="subdepartment_id" aria-label="{{ __('app.sub_department') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
@@ -107,18 +107,7 @@
                                 <label for="subdepartment_id">{{ __ ('app.subdepartment') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
-                            <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="employer_id" name="employer_id" aria-label="{{ __('app.employer') }}" {{ auth()->user()->role_user->role_id == 6 ? 'disabled' : '' }}>
-                                    <option value="">{{ __('app.select') }} ...</option>
-                                    @foreach ($employers as $employer)
-                                    <option value="{{ $employer->id }}" {{ (auth()->user()->role_user->role_id == 6 && auth()->user()->employer_id == $employer->id) ? 'selected' : '' }}>{{ $employer->name }}</option>
-                                    @endforeach
-                                </select>
-                                <label for="employer_id">{{ __('app.employer') }}</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="location_id" name="location_id" aria-label="{{ __('users.location_division') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
@@ -129,7 +118,18 @@
                                 <label for="location_id">{{ __('users.location_division') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="employer_id" name="employer_id" aria-label="{{ __('app.employer') }}" {{ auth()->user()->role_user->role_id == 6 ? 'disabled' : '' }}>
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($employers as $employer)
+                                    <option value="{{ $employer->id }}" {{ (auth()->user()->role_user->role_id == 6 && auth()->user()->employer_id == $employer->id) ? 'selected' : '' }}>{{ $employer->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="employer_id">{{ __('app.employer') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="team_id" name="team_id" aria-label="{{ __('users.team') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
@@ -140,7 +140,7 @@
                                 <label for="team_id">{{ __('users.team') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="employe_category_id" name="employe_category_id" aria-label="{{ __('app.employe_category') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
@@ -151,41 +151,7 @@
                                 <label for="employe_category_id">{{ __('app.employe_category') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
-                            <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="place_of_birth_id" name="place_of_birth_id" aria-label="{{ __('users.place_of_birth_id') }}">
-                                    <option value="">{{ __('app.select') }} ...</option>
-                                    @foreach ($place_of_births as $place_of_birth)
-                                    <option value="{{ $place_of_birth->id }}">{{ $place_of_birth->name }}</option>
-                                    @endforeach
-                                </select>
-                                <label for="place_of_birth_id">{{ __('users.place_of_birth') }}</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-floating mb-3">
-                                <select class="form-select" id="minority" name="minority" aria-label="{{ __('app.minority') }}">
-                                    <option value="">{{ __('app.select') }} ...</option>
-                                    @foreach ($minorities as $key => $val)
-                                    <option value="{{ $key }}">{{ $val }}</option>
-                                    @endforeach
-                                </select>
-                                <label for="minority">{{ __('app.minority') }}</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-floating mb-3">
-                                <select class="form-select" id="sex" name="sex" aria-label="{{ __('users.sex') }}">
-                                    <option value="">{{ __('app.select') }} ...</option>
-                                    @foreach ($sexes as $key => $val)
-                                    <option value="{{ $key }}">{{ $val }}</option>
-                                    @endforeach
-                                </select>
-                                <label for="sex">{{ __('users.sex') }}</label>
-                            </div>
-                        </div>
-
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3">
                                 <select class="form-select" id="job_status" name="job_status" aria-label="{{ __('users.job_status') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
@@ -199,41 +165,7 @@
                                 <label for="job_status">{{ __('users.job_status') }}</label>
                             </div>
                         </div>
-
-                        <div class="col-md-4">
-                            <div class="form-floating mb-3">
-                                <select class="form-select" id="procedure" name="procedure" aria-label="{{ __('app.is_responsible_procedure') }}">
-                                    <option value="">{{ __('app.select') }} ...</option>
-                                    @foreach ($procedures as $key => $val)
-                                    <option value="{{ $key }}">{{ $val }}</option>
-                                    @endforeach
-                                </select>
-                                <label for="procedure">{{ __('users.is_responsible_procedure') }}</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-floating mb-3">
-                                <select class="form-select" id="lockout" name="lockout" aria-label="{{ __('app.is_responsible_lockout') }}">
-                                    <option value="">{{ __('app.select') }} ...</option>
-                                    @foreach ($lockouts as $key => $val)
-                                    <option value="{{ $key }}">{{ $val }}</option>
-                                    @endforeach
-                                </select>
-                                <label for="lockout">{{ __('users.is_responsible_lockout') }}</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-floating mb-3">
-                                <select class="form-select" id="lang" name="lang" aria-label="{{ __('users.language') }}">
-                                    <option value="">{{ __('app.select') }} ...</option>
-                                    @foreach ($langs as $lang)
-                                    <option value="{{ $lang->code }}">{{ $lang->name }}</option>
-                                    @endforeach
-                                </select>
-                                <label for="lang">{{ __('users.language') }}</label>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3">
                                 <select class="form-select" id="user_status" name="user_status" aria-label="{{ __('app.user_status') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
@@ -242,6 +174,61 @@
                                     @endforeach
                                 </select>
                                 <label for="user_status">{{ __('app.user_status') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="work_id" name="work_id" aria-label="{{ __('menus.jobs') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($works as $work)
+                                        <option value="{{ $work->id }}">{{ $work->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="work_id">{{ __('menus.jobs') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="subjob_id" name="subjob_id" aria-label="{{ __('menus.sub_postes') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($subjobs as $subjob)
+                                    <option value="{{ $subjob->id }}">{{ $subjob->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="subjob_id">{{ __('menus.sub_postes') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="section_id" name="section_id" aria-label="{{ __('users.section') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($sections as $section)
+                                    <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="section_id">{{ __('users.section') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" id="sex" name="sex" aria-label="{{ __('users.sex') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($sexes as $key => $val)
+                                    <option value="{{ $key }}">{{ $val }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="sex">{{ __('users.sex') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" id="lang" name="lang" aria-label="{{ __('users.language') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($langs as $lang)
+                                    <option value="{{ $lang->code }}">{{ $lang->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="lang">{{ __('users.language') }}</label>
                             </div>
                         </div>
                     </div>

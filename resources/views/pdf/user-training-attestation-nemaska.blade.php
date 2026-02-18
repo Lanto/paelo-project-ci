@@ -152,8 +152,8 @@
 
     <p class="description">DATE DE RÉUSSITE : {{ date('d F Y', strtotime($attest_date)) }}</p>
 
-    @if ($due_date)
-    <p class="training">ÉCHÉANCE : {{ date('d F Y', strtotime($due_date)) }}</p>
+    @if ($refresh_date)
+    <p class="training">ÉCHÉANCE : {{ date('d F Y', strtotime($refresh_date)) }}</p>
     @endif
 
     <h2 class="uppercase-text1">{{ $user->fname }} {{ $user->lname }}</h2>

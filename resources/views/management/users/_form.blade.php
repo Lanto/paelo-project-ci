@@ -508,9 +508,8 @@ use Illuminate\Support\Facades\DB;
                             </div>
                         </div>
                     </div>
-
                     <div class="row mb-3">
-                        <div class="col-lg-12">
+                        <div class="col-lg-8">
                             <div class="form-group field-users-supervisor">
                                 <label class="control-label" for="users-supervisor">{{ __('users.supervisor') }}</label>
                                 <select class="form-select ajax-users-select2-multiple" name="supervisor[]" aria-label="{{ __('app.supervisor') }}" multiple>
@@ -521,6 +520,20 @@ use Illuminate\Support\Facades\DB;
                                     @endif
                                 </select>
                                 @error('supervisor')
+                                <div class="help-block help-block-error">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="form-group field-users-subjobs">
+                                <label class="control-label" for="users-subjobs">{{ __('menus.sub_postes') }}</label>
+                                <select id="users-subjobs" class="form-control input-lg @error('subjob_id') is-invalid @enderror" name="subjob_id">
+                                    <option value="">Select ...</option>
+                                    @foreach ($subjobs as $subjob)
+                                    <option value="{{ $subjob->id }}" {{ old('subjob_id', $isEdit ? $user->subjob_id : '') == $subjob->id ? 'selected' : '' }}>{{ $subjob->name }}</option>
+                                    @endforeach
+                                </select>
+                                @error('subjob_id')
                                 <div class="help-block help-block-error">{{ $message }}</div>
                                 @enderror
                             </div>

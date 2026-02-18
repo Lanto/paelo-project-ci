@@ -15,7 +15,7 @@
     @endif
 
 
-    <p class="date">Date:  {{ now()->format('d M Y') }}</p>
+    <p class="date">Date:  {{ $cert_date }}</p>
     
 
  

@@ -17,8 +17,11 @@
     @endif
 
 
-    <p class="date">{{ now()->format('d M Y') }}</p>
-    <p class="valid">{{ __('pdf.valable') }}<br>{{ now()->addYears(2)->format('d M Y') }}</p>
+    <p class="date">{{ $attest_date }}</p>
+    <p class="valid">
+    {{ __('pdf.valable') }}<br>
+    {{ $refresh_date}}
+    </p>
 
     <p class="signature-label">{{ __('pdf.signed') }}<</p>
 </div>

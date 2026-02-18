@@ -1140,7 +1140,7 @@ class TrackRecordController extends Controller
         {
             $attestation += $reassign_user_training->attestation;
             $certification += $reassign_user_training->certification;
-            UserTrainingController::destroy_related($reassign_user_training, false);
+            UserTrainingController::destroy_related($reassign_user_training, false, true);
             $reassign_prev_attestations = Controller::unserialize_static($reassign_user_training->prev_attestations);
             $prev_attestations = array_merge($prev_attestations, $reassign_prev_attestations);
         }

@@ -1029,12 +1029,12 @@ class TMController extends Controller
         $data['training_status'] = ['In Progress' => __('app.in_progress'), 'Need for Practice' => __('app.need_for_practice'), 'Completed' => __('app.completed')];
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
         $data['equipements'] = Equipement::where('company_id', $this->company->id)->get();
-
+        $data['works'] = Work::where('company_id', $this->company->id)->get();
+        
         if ($type == 'itinerary_job')
         {
             $data['job_training_groups_prefix'] = JobTrainingGroup::where('company_id', $this->company->id)->whereNotNull('prefix')->where('prefix', '!=', '')->get();
             $data['job_training_groups'] = JobTrainingGroup::where('company_id', $this->company->id)->get();
-            $data['works'] = Work::where('company_id', $this->company->id)->get();
         }
 
         return $data;

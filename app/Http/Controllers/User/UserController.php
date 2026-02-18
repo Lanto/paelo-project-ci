@@ -200,7 +200,19 @@ class UserController extends Controller
         $this->set_qb('employer_id', 'users.employer_id', '=', $users_qb);
         $this->set_qb('team_id', 'users.team_id', '=', $users_qb);
         $this->set_qb('section_id', 'users.section_id', '=', $users_qb);
-        $this->set_qb('sub_job_id', 'users.sub_job_id', '=', $users_qb);
+        $this->set_qb('job_family_id', 'users.job_family_id', '=', $users_qb);
+        $this->set_qb('subjob_id', 'users.subjob_id', '=', $users_qb);
+        
+        // Filter by supervisor
+        if (request()->filled('supervisor_id')) {
+            $supervisorId = request('supervisor_id');
+            $users_qb->whereHas('user_trainings', function($q) use ($supervisorId) {
+                $q->whereHas('supervisors', function($q2) use ($supervisorId) {
+                    $q2->where('supervisors.user_id', $supervisorId);
+                });
+            });
+        }
+        
         $this->set_qb('lockout', 'users.is_lockout_resp', '=', $users_qb);
         $this->set_qb('procedure', 'users.is_procedure_resp', '=', $users_qb);
         $this->set_qb('minority', 'users.minority', '=', $users_qb);
@@ -224,8 +236,8 @@ class UserController extends Controller
         // Gestion du tri
         $sortBy = request('sort_by', 'uid');
         $sortDir = request('sort_dir', 'asc');
-        $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','job_family_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','employer_id','team_id','lockout','job_status','status','date_last_login'];
-        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id','job_family_id','email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
+        $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','job_family_id','subjobs_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','employer_id','team_id','lockout','job_status','status','date_last_login'];
+        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id','job_family_id','subjobs_id','email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
 
         if (!in_array($sortBy, $allowed)) $sortBy = 'uid';
         if (!in_array(strtolower($sortDir), ['asc', 'desc'])) $sortDir = 'asc';
@@ -262,7 +274,8 @@ class UserController extends Controller
         if (!array_key_exists('employer_id', $parameters)) $parameters['employer_id'] = '';
         if (!array_key_exists('team_id', $parameters)) $parameters['team_id'] = '';
         if (!array_key_exists('section_id', $parameters)) $parameters['section_id'] = '';
-        if (!array_key_exists('sub_job_id', $parameters)) $parameters['sub_job_id'] = '';
+        if (!array_key_exists('subjob_id', $parameters)) $parameters['subjob_id'] = '';
+        if (!array_key_exists('job_family', $parameters)) $parameters['job_family_id'] = '';
         if (!array_key_exists('lockout', $parameters)) $parameters['lockout'] = '';
         if (!array_key_exists('procedure', $parameters)) $parameters['procedure'] = '';
         if (!array_key_exists('minority', $parameters)) $parameters['minority'] = '';
@@ -301,6 +314,12 @@ class UserController extends Controller
         $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['sections'] = Section::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['subjobs'] = Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['supervisors'] = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users.company_id', $this->company->id)
+            ->where('users_roles.role_id', 2)
+            ->where('users.is_deleted', 0)
+            ->select('users.id', 'users.fname', 'users.lname')
+            ->get();
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
         if ($job_status->isEmpty()) {
             $job_status = WorkStatus::where('company_id', 1)->get();
@@ -341,6 +360,7 @@ class UserController extends Controller
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
         $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
+        $subjobs= Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         if ($editor && $editor->id == 1 && $editor->company_id == 1) {
             $rols = Role::all();
         } else {
@@ -516,6 +536,7 @@ class UserController extends Controller
             'sections',
             'jobs',
             'jobs_family',
+            'subjobs',
             'is_temporary',
             'trainers',
             // 'trainings',
@@ -553,6 +574,7 @@ class UserController extends Controller
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
         $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
+        $subjobs= Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         if ($editor && $editor->id == 1 && $editor->company_id == 1) {
             $rols = Role::all();
         } else {
@@ -595,6 +617,7 @@ class UserController extends Controller
             'employers',
             'sections',
             'jobs',
+            'subjobs',
             'jobs_family',
             'is_temporary',
             'job_status',
@@ -655,6 +678,7 @@ class UserController extends Controller
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
             'supervisor' => 'nullable',
             'job_family_id' => 'nullable|string|max:64',
+            'subjob_id' => 'nullable|string|max:64',
         ]);
 
         // ✅ 1. Vérifier qu'au moins un email est fourni (POUR TOUS)
@@ -815,6 +839,7 @@ class UserController extends Controller
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
         $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
+        $subjobs = Subjob::where('company_id', $this->company->id)->get();
         if ($editor && $editor->id == 1 && $editor->company_id == 1) {
             $rols = Role::all();
         } else {
@@ -871,6 +896,7 @@ class UserController extends Controller
             'employers',
             'sections',
             'jobs',
+            'subjobs',
             'jobs_family',
             'job_status',
             'is_temporary',
@@ -940,6 +966,7 @@ class UserController extends Controller
             'role_id' => 'nullable|exists:roles,id',
             'supervisor' => 'nullable',
             'job_family_id' => 'nullable|string|max:64',
+            'subjob_id' => 'nullable|string|max:64',
         ]);
 
         // ✅ 2. Au moins un email requis (pour tous)
@@ -1736,6 +1763,9 @@ class UserController extends Controller
         if (request()->filled('job_family_id')) {
             $query->where('users.job_family_id', request('job_family_id'));
         }
+        if (request()->filled('subjob_id')) {
+            $query->where('users.subjob_id', request('subjob_id'));
+        }
         if (request()->filled('sex')) {
             $query->where('users.sex', request('sex'));
         }
@@ -2489,6 +2519,7 @@ class UserController extends Controller
             'employeeCategories' => $employeeCategories,
             'jobs' => $jobs,
             'jobs_family' => $jobs_family,
+            'subjobs' => $subjobs,
             'sections' => $sections,
             'employers' => $employers,
             'roles' => $roles,
@@ -2956,6 +2987,7 @@ class UserController extends Controller
         $employeeCategories = EmployeCategory::all();
         $jobs = Work::all();
         $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
+        $subjobs = Subjob::where('company_id', $this->user->company_id)->get();
         $rols = Role::all();
         $langues = Langs::all();
         $company = Company::find($this->user->company_id);
@@ -3024,6 +3056,7 @@ class UserController extends Controller
                     'employeeCategories' => $employeeCategories,
                     'jobs' => $jobs,
                     'jobs_family' => $jobs_family,
+                    'subjobs' => $subjobs,
                     'rols' => $rols,
                     'langues' => $langues,
                     'company' => $company
@@ -3217,6 +3250,7 @@ class UserController extends Controller
         $sections = Section::all();
         $works = Work::all();
         $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
+        $subjobs = Subjob::where('company_id', $this->user->company_id)->get();
         $roles = Role::all();
         $companies = Company::all();
         $approvers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
@@ -3231,7 +3265,7 @@ class UserController extends Controller
                 return [$user->id => $user->lname . ' ' . $user->fname];
             });
 
-        return view('management.users.contractor-edit', compact('user', 'locations', 'subdepartments', 'departments', 'employers', 'sections', 'works', 'jobs_family', 'roles', 'companies', 'approvers'));
+        return view('management.users.contractor-edit', compact('user', 'locations', 'subdepartments', 'departments', 'employers', 'sections', 'works', 'jobs_family','subjobs', 'roles', 'companies', 'approvers'));
     }
 
     /**
@@ -3703,8 +3737,11 @@ class UserController extends Controller
             $user->setField(EmployeCategory::class, 'employe_category_id', $user_data['employe_category_id']);
         }
 
-        if (array_key_exists('sub_job_id', $user_data)) {
-            $user->setField(Subjob::class, 'sub_job_id', $user_data['sub_job_id']);
+        if (array_key_exists('subjob_id', $user_data)) {
+            $user->setField(Subjob::class, 'subjob_id', $user_data['subjob_id']);
+        }
+        if (array_key_exists('job_family', $user_data)) {
+            $user->setField(JobFamily::class, 'job_family_id', $user_data['job_family']);
         }
 
         if (array_key_exists('place_of_birth_id', $user_data)) {
@@ -3850,8 +3887,12 @@ class UserController extends Controller
             $user->setField(EmployeCategory::class, 'employe_category_id', $user_data['employe_category_id']);
         }
 
-        if (array_key_exists('sub_job_id', $user_data)) {
-            $user->setField(Subjob::class, 'sub_job_id', $user_data['sub_job_id']);
+        if (array_key_exists('subjob_id', $user_data)) {
+            $user->setField(Subjob::class, 'subjob_id', $user_data['subjob_id']);
+        }
+
+        if (array_key_exists('job_family_id', $user_data)) {
+            $user->setField(JobFamily::class, 'job_family_id', $user_data['job_family_id']);
         }
 
         if (array_key_exists('place_of_birth_id', $user_data)) {

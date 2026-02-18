@@ -11,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use App\Jobs\ConvertPdfPage;
 use App\Models\Trainer;
+use Carbon\Carbon;
 use Imagick;
 use mikehaertl\pdftk\Pdf as Pdftk;
 
@@ -88,10 +89,11 @@ class PDFController extends Controller
         $trainer_title = $trainer['trainer_title'];
 
         // Date d'attestation via attest_date
-        $attest_date = $user_training->attest_date ?? '';
+        $attest_date = Carbon::parse($user_training->attest_date)->format('d M Y');
+        //$attest_date = $user_training->attest_date ?? '';
 
         // Date d'expiration de la formation via due_date
-        $due_date = $user_training->due_date ?? '';
+        $refresh_date = Carbon::parse($user_training->refresh_date ?? '')->format('d M Y') ? Carbon::parse($user_training->refresh_date)->format('d M Y') : '';
 
         // ✅ Données passées à la vue - utiliser l'utilisateur assigné
         $data = [
@@ -105,7 +107,7 @@ class PDFController extends Controller
             'trainer_name' => $trainer_name,
             'trainer_title' => $trainer_title,
             'attest_date' => $attest_date,
-            'due_date' => $due_date,
+            'refresh_date' => $refresh_date,
         ];
 
         // Vérifier si c'est APSM-FI-25 qui nécessite la fonction spéciale
@@ -238,23 +240,34 @@ class PDFController extends Controller
 
             $title = $this->user->fname . " " . $this->user->lname . " - " . $user_training->training->name;
             $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
-
-            // Trainer via trainer_name
-            $trainer_name = $this->get_trainer_name($user_training);
+            $training = $user_training->training;
+            $department = $training->department;
+            // Trainer via trainer_name & trainer_title
+            
+            $trainer = $this->get_trainer($user_training);
+            $trainer_name = $trainer['trainer_name'];
+            $trainer_title = $trainer['trainer_title'];
 
             // Date de certification via cert_date
-            $cert_date = $user_training->cert_date ?? '';
+            $cert_date = Carbon::parse($user_training->cert_date)->format('d M Y');
+            $attest_date = Carbon::parse($user_training->attest_date)->format('d M Y');
+            $refresh_date = Carbon::parse($user_training->refresh_date)->format('d M Y')? Carbon::parse($user_training->refresh_date)->format('d M Y') : '';
+            //$cert_date = $user_training->cert_date ?? '';
 
             // Date d'expiration de la formation via due_date
-            $due_date = $user_training->due_date ?? '';
+            $due_date = Carbon::parse($user_training->due_date ?? '')->format('d M Y');
 
             $data['user_training'] = $user_training;
             $data['training'] = $user_training->training;
             $data['title'] = $title;
             $data['logo_path'] = $logo_path;
             $data['trainer_name'] = $trainer_name;
+            $data['trainer_title'] = $trainer_title;
             $data['cert_date'] = $cert_date;
+            $data['attest_date'] = $attest_date;
+            $data['refresh_date'] = $refresh_date;
             $data['due_date'] = $due_date;
+            $data['department'] = $department;
 
             $training = $user_training->training;
             if ($training->company->pdf_certification) {

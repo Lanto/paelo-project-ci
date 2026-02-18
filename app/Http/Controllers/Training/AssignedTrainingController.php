@@ -32,6 +32,9 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
 use App\Mail\ApsmTrainingEmail;
+use App\Models\Section;
+use App\Models\Subjob;
+use App\Models\Work;
 use Illuminate\Support\Facades\Storage;
 
 class AssignedTrainingController extends Controller
@@ -278,6 +281,9 @@ class AssignedTrainingController extends Controller
         $this->set_qb('lockout', 'users.is_lockout_resp', '=', $assigned_trainings_qb);
         $this->set_qb('lang', 'users.lang', '=', $assigned_trainings_qb);
         $this->set_qb('user_status', 'users.status', '=', $assigned_trainings_qb);
+        $this->set_qb('work_id', 'users.work_id', '=', $assigned_trainings_qb);
+        $this->set_qb('subjob_id', 'users.subjob_id', '=', $assigned_trainings_qb);
+        $this->set_qb('section_id', 'users.section_id', '=', $assigned_trainings_qb);
 
         $this->set_qb('platform_id', 'training.platform_id', '=', $assigned_trainings_qb);
         $this->set_qb('category_id', 'training.category_id', '=', $assigned_trainings_qb);
@@ -373,6 +379,9 @@ class AssignedTrainingController extends Controller
         $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
         $data['training_status'] = ['In Progress' => __('app.in_progress'), 'Need for Practice' => __('app.need_for_practice'), 'Completed' => __('app.completed')];
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
+        $data['sections'] = Section::where('company_id', $this->company->id)->get();
+        $data['subjobs'] = Subjob::where('company_id', $this->company->id)->get();
+        $data['works'] = Work::where('company_id', $this->company->id)->get();
 
         $data['format']  = ['csv' => __('app.CSV'), 'html' => __('app.HTML'), 'txt' => __('app.Text'), 'pdf' => __('app.PDF'), 'xls' => __('app.Excel_95'), 'xlsx' => __('app.Excel_2007')];
 
