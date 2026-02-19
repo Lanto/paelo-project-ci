@@ -157,4 +157,6 @@ return [
     'employee_name' => 'Employee name',
     'edit_inspection_details' => 'Edit inspection details',
     'inspection_date' => 'Inspection date',
+    'edit_details' => 'Edit inspection details',
+    'inspection_details_updated_success' => 'Inspection details updated successfully',
 ];

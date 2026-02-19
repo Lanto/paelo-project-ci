@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Inspection;
 use App\Http\Controllers\Controller;
 use App\Models\Inspection;
 use App\Models\InspectionNonConformity;
+use App\Models\UserInspection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -212,6 +213,26 @@ class InspectionController extends Controller
         }
 
         return redirect()->route('inspections.index', app()->getLocale())->with('success', __('inspection.inspection_update_success'));
+    }
+
+    /**
+     * Update the details of the specified resource.
+     */
+    public function updateUserInspectionDetails(Request $request, $locale, UserInspection $userInspection)
+    {
+
+        $validatedData = $request->validate([
+            'employee_name' => 'required|string|max:255',
+            'inspection_date' => 'required|date',
+        ]);
+
+        if($validatedData) {
+            $userInspection->employee_name = $validatedData['employee_name'];
+            $userInspection->inspection_date = $validatedData['inspection_date'];
+            $userInspection->save();
+        }
+
+        return redirect()->route('inspections.show-all-details', ['inspection' => $userInspection->inspection->id, 'locale' => $locale])->with('success', __('inspection.inspection_details_updated_success'));
     }
 
     /**

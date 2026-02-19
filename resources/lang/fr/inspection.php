@@ -157,6 +157,7 @@ return [
     'employee_name' => 'Nom de l\'employé',
     'edit_inspection_details' => 'Modifier les détails de l\'inspection',
     'inspection_date' => 'Date d\'inspection',
-
+    'edit_details' => 'Modifier les détails de l\'inspection',
+    'inspection_details_updated_success' => 'Les détails de l\'inspection ont été mis à jour avec succès',
 ];
 

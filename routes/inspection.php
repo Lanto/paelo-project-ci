@@ -17,6 +17,7 @@ Route::middleware('auth', 'access')->group(function () {
             Route::get('/create', [InspectionController::class, 'create'])->name('inspections.create');
             Route::get('/show/{inspection}', [InspectionController::class, 'show'])->name('inspections.show');
             Route::get('/show-all-details/{inspection}', [InspectionController::class, 'showAllDetails'])->name('inspections.show-all-details');
+            Route::put('/user-inspection/{userInspection}/update-details', [InspectionController::class, 'updateUserInspectionDetails'])->name('user-inspections.update-details');
             Route::post('/complete/{inspection}', [InspectionController::class, 'completeInspection'])->name('inspections.complete');
             Route::get('/edit/{inspection}', [InspectionController::class, 'edit'])->name('inspections.edit');
             Route::put('/update/{inspection}', [InspectionController::class, 'update'])->name('inspections.update');

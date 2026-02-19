@@ -13,11 +13,14 @@
                 <!-- Tableau horizontal des détails de l'inspection -->
                 @if($userInspection)
                 <div class="mb-5 inspection-details-panel">
-                    <div class="inspection-details-header">
+                    <div class="inspection-details-header d-flex align-items-center justify-content-between">
                         <div class="d-flex align-items-center">
                             <i class="ti ti-user me-2"></i>
                             <span>{{ __('inspection.inspection_details') }}</span>
                         </div>
+                        <button type="button" class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#editInspectionDetailsModal">
+                            <i class="ti ti-edit"></i> {{ __('app.button.edit') }}
+                        </button>
                     </div>
                     <div class="inspection-details-body">
                         <table class="inspection-details-table">
@@ -35,12 +38,16 @@
                                 <tr>
                                     <td class="detail-label">{{ __('inspection.last_modified_date') }}</td>
                                     <td class="detail-value">
-                                        {{ $userInspection->updated_at ? $userInspection->updated_at->format('Y-m-d') : '-' }}
+                                        {{ $userInspection->inspection_date ? $userInspection->inspection_date->format('Y-m-d') : '-' }}
                                     </td>
                                 </tr>
                                 <tr>
                                     <td class="detail-label">{{ __('inspection.inspection_name') }}</td>
                                     <td class="detail-value">{{ $inspection->inspection_name }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="detail-label">{{ __('inspection.employee_name') }}</td>
+                                    <td class="detail-value">{{ $userInspection->employee_name }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -499,6 +506,47 @@
                 </form>
             </div>
         </div>
+    </div>
+</div>
+<!-- Inspection Details Edit Modal -->
+<div class="modal fade" id="editInspectionDetailsModal" tabindex="-1" aria-labelledby="editInspectionDetailsModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ route('user-inspections.update-details', ['userInspection' => $userInspection, 'locale' => $locale]) }}">
+            @csrf
+            @method('PUT')
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editInspectionDetailsModalLabel">{{ __('inspection.edit_details') }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ __('app.button.close') }}"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="inspection_date" class="form-label">{{ __('inspection.inspection_date') }}</label>
+                        <input 
+                            type="date" 
+                            class="form-control" 
+                            id="inspection_date" 
+                            name="inspection_date" 
+                            value="{{ old('inspection_date', $userInspection->inspection_date ? $userInspection->inspection_date->format('Y-m-d') : '') }}" 
+                            required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="employee_name" class="form-label">{{ __('inspection.employee_name') }}</label>
+                        <input 
+                            type="text" 
+                            class="form-control" 
+                            id="employee_name" 
+                            name="employee_name" 
+                            value="{{ old('employee_name', $userInspection->employee_name) }}" 
+                            required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('app.button.cancel') }}</button>
+                    <button type="submit" class="btn btn-primary">{{ __('app.save') }}</button>
+                </div>
+            </div>
+        </form>
     </div>
 </div>
 
