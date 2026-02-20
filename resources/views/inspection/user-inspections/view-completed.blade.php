@@ -88,7 +88,7 @@
                                             @foreach($component->details as $detailIndex => $detail)
                                                 <tr>
                                                     @if($detailIndex === 0)
-                                                        @if($isFirstLocationInLevel && $loop->parent->parent->parent->index === 0)
+                                                        @if($isFirstLocationInLevel && $isFirstComponentInLocation)
                                                             <td rowspan="{{ $levelRowspan }}" class="align-middle">
                                                                 <strong>{{ $level->level_name }}</strong>
                                                             </td>
@@ -204,11 +204,9 @@
                                                             <strong>{{ $level->level_name }}</strong>
                                                         </td>
                                                     @endif
-                                                    @if($loop->parent->index === 0)
-                                                        <td rowspan="{{ $locationRowspan }}" class="align-middle">
-                                                            <strong>{{ $location->location_name }}</strong>
-                                                        </td>
-                                                    @endif
+                                                    <td rowspan="{{ $locationRowspan }}" class="align-middle">
+                                                        <strong>{{ $location->location_name }}</strong>
+                                                    </td>
                                                 @endif
                                                 <td class="align-middle">
                                                     <strong>{{ $component->component_name }}</strong>
