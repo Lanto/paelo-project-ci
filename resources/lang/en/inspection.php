@@ -166,4 +166,6 @@ return [
     'no_levels' => 'No levels found',
     'locations_reordered_success' => 'Locations reordered successfully',
     'no_locations' => 'No locations found',
+    'components_reordered_success' => 'Components reordered successfully',
+    'no_components' => 'No components found',
 ];

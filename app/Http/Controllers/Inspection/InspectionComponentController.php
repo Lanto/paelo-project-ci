@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inspection;
 
 use App\Http\Controllers\Controller;
+use App\Models\Inspection;
 use App\Models\InspectionComponent;
 use App\Models\InspectionLevel;
 use App\Models\InspectionLocation;
@@ -15,7 +16,7 @@ class InspectionComponentController extends Controller
      */
     public function index($locale, \App\Models\Inspection $inspection, InspectionLevel $inspectionLevel, InspectionLocation $inspectionLocation)
     {
-        $inspectionComponents = $inspectionLocation->components()->latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
+        $inspectionComponents = $inspectionLocation->components()->ordered()->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
         return view('inspection.components.index', compact('inspection', 'inspectionLevel', 'inspectionLocation', 'inspectionComponents'));
     }
 
@@ -40,10 +41,41 @@ class InspectionComponentController extends Controller
             $inspectionComponent = new InspectionComponent();
             $inspectionComponent->component_name = $validatedData['component_name'];
             $inspectionComponent->location_id = $inspectionLocation->id;
+            $inspectionComponent->position = $inspectionLocation->components()->max('position') + 1;
             $inspectionComponent->save();
         }
 
         return redirect()->route('inspection-locations.show', [$locale, $inspection, $inspectionLevel, $inspectionLocation])->with('success', __('inspection.component_create_success'));
+    }
+
+    /**
+     * Update the order of inspection components via drag & drop
+     */
+    public function updateOrder(Request $request, $locale, Inspection $inspection, InspectionLevel $inspectionLevel, InspectionLocation $inspectionLocation)
+    {
+        $validatedData = $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'required|exists:inspection_components,id',
+        ]);
+
+        try {
+            foreach ($validatedData['ids'] as $index => $componentId) {
+                InspectionComponent::where('id', $componentId)
+                    ->where('location_id', $inspectionLocation->id)
+                    ->update(['position' => $index + 1]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => __('inspection.components_reordered_success')
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('app.error_occurred'),
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 
     /**

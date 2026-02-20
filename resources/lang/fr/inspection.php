@@ -166,5 +166,7 @@ return [
     'no_levels' => 'Aucun niveau trouvé',
     'locations_reordered_success' => 'L\'ordre des emplacements a été mis à jour',
     'no_locations' => 'Aucun lieu trouvé',
+    'components_reordered_success' => 'L\'ordre des composants a été mis à jour',
+    'no_components' => 'Aucun composant trouvé',
 ];
 
