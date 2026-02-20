@@ -84,7 +84,7 @@ class InspectionController extends Controller
                 $query->orderBy('position');
             },
             'levels.locations.components.details' => function($query) {
-                $query->orderBy('id');
+                $query->orderBy('position');
             }
         ]);
 
@@ -420,7 +420,7 @@ class InspectionController extends Controller
                 $query->orderBy('position');
             },
             'levels.locations.components.details' => function($query) {
-                $query->orderBy('id');
+                $query->orderBy('position');
             },
             'levels.locations.components.details.nonConformity' => function($query) use ($userInspection) {
                 $query->where('user_inspection_id', $userInspection->id)

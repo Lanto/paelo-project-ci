@@ -168,5 +168,7 @@ return [
     'no_locations' => 'Aucun lieu trouvé',
     'components_reordered_success' => 'L\'ordre des composants a été mis à jour',
     'no_components' => 'Aucun composant trouvé',
+    'details_reordered_success' => 'L\'ordre des détails a été mis à jour',
+    'no_details' => 'Aucun détail trouvé',
 ];
 

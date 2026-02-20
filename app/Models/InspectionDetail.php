@@ -12,6 +12,7 @@ class InspectionDetail extends Model
     protected $fillable = [
         'details_name',
         'component_id',
+        'position',
     ];
 
     public function component()
@@ -40,5 +41,21 @@ class InspectionDetail extends Model
         return $this->userInspectionDetails()
             ->where('user_inspection_id', $userInspectionId)
             ->first();
+    }
+
+    /**
+     * Scope pour trier par position
+     */
+    public function scopeOrdered($query)
+    {
+        return $query->orderBy('position');
+    }
+
+    /**
+     * Obtenir la prochaine position disponible pour un composant
+     */
+    public static function getNextPosition($componentId)
+    {
+        return self::where('component_id', $componentId)->max('position') + 1;
     }
 }

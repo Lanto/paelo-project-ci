@@ -67,6 +67,7 @@ Route::middleware('auth', 'access')->group(function () {
                         // Routes pour les details
                         Route::prefix('/{inspectionComponent}/details')->group(function () {
                             Route::get('', [InspectionDetailController::class, 'index'])->name('inspection-details.index');
+                            Route::post('/update-order', [InspectionDetailController::class, 'updateOrder'])->name('inspection-details.update-order');
                             Route::get('/create', [InspectionDetailController::class, 'create'])->name('inspection-details.create');
                             Route::get('/show/{inspectionDetail}', [InspectionDetailController::class, 'show'])->name('inspection-details.show');
                             Route::get('/edit/{inspectionDetail}', [InspectionDetailController::class, 'edit'])->name('inspection-details.edit');

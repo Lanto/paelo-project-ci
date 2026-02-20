@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inspection;
 
 use App\Http\Controllers\Controller;
+use App\Models\Inspection;
 use App\Models\InspectionComponent;
 use App\Models\InspectionDetail;
 use App\Models\InspectionLevel;
@@ -21,7 +22,7 @@ class InspectionDetailController extends Controller
      */
     public function index($locale, \App\Models\Inspection $inspection, InspectionLevel $inspectionLevel, InspectionLocation $inspectionLocation, InspectionComponent $inspectionComponent)
     {
-        $inspectionDetails = $inspectionComponent->details()->latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
+        $inspectionDetails = $inspectionComponent->details()->ordered()->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
         return view('inspection.details.index', compact('inspection', 'inspectionLevel', 'inspectionLocation', 'inspectionComponent', 'inspectionDetails'));
     }
 
@@ -46,6 +47,7 @@ class InspectionDetailController extends Controller
             $inspectionDetail = new InspectionDetail();
             $inspectionDetail->details_name = $validatedData['details_name'];
             $inspectionDetail->component_id = $inspectionComponent->id;
+            $inspectionDetail->position = InspectionDetail::getNextPosition($inspectionComponent->id);
             $inspectionDetail->save();
             
             // Créer des UserInspectionDetail pour toutes les UserInspection existantes de cette inspection
@@ -363,6 +365,36 @@ class InspectionDetailController extends Controller
                 'trace' => $e->getTraceAsString()
             ]);
             // Ne pas faire échouer la requête si cette vérification échoue
+        }
+    }
+
+    /**
+     * Update the order of inspection details via drag & drop
+     */
+    public function updateOrder(Request $request, $locale, Inspection $inspection, InspectionLevel $inspectionLevel, InspectionLocation $inspectionLocation, InspectionComponent $inspectionComponent)
+    {
+        $validatedData = $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'required|exists:inspection_details,id',
+        ]);
+
+        try {
+            foreach ($validatedData['ids'] as $index => $detailId) {
+                InspectionDetail::where('id', $detailId)
+                    ->where('component_id', $inspectionComponent->id)
+                    ->update(['position' => $index + 1]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => __('inspection.details_reordered_success')
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('app.error_occurred'),
+                'error' => $e->getMessage()
+            ], 500);
         }
     }
 

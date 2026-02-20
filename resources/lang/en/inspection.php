@@ -168,4 +168,6 @@ return [
     'no_locations' => 'No locations found',
     'components_reordered_success' => 'Components reordered successfully',
     'no_components' => 'No components found',
+    'details_reordered_success' => 'Details reordered successfully',
+    'no_details' => 'No details found',
 ];
