@@ -12,6 +12,7 @@ class InspectionLocation extends Model
     protected $fillable = [
         'location_name',
         'level_id',
+        'position',
     ];
 
     public function level()
@@ -22,5 +23,15 @@ class InspectionLocation extends Model
     public function components()
     {
         return $this->hasMany(InspectionComponent::class, 'location_id');
+    }
+
+    public function scopeOrdered($query)
+    {
+        return $query->orderBy('position');
+    }
+
+    public static function getNextPosition($levelId)
+    {
+        return self::where('level_id', $levelId)->max('position') + 1;
     }
 }

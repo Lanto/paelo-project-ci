@@ -45,6 +45,7 @@ Route::middleware('auth', 'access')->group(function () {
                 // Routes pour les locations
                 Route::prefix('/{inspectionLevel}/locations')->group(function () {
                     Route::get('', [InspectionLocationController::class, 'index'])->name('inspection-locations.index');
+                    Route::post('/update-order', [InspectionLocationController::class, 'updateOrder'])->name('inspection-locations.update-order');
                     Route::get('/create', [InspectionLocationController::class, 'create'])->name('inspection-locations.create');
                     Route::get('/show/{inspectionLocation}', [InspectionLocationController::class, 'show'])->name('inspection-locations.show');
                     Route::get('/edit/{inspectionLocation}', [InspectionLocationController::class, 'edit'])->name('inspection-locations.edit');

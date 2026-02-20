@@ -78,7 +78,7 @@ class InspectionController extends Controller
                 $query->orderBy('position');
             },
             'levels.locations' => function($query) {
-                $query->orderBy('id');
+                $query->orderBy('position');
             },
             'levels.locations.components' => function($query) {
                 $query->orderBy('id');
@@ -411,10 +411,10 @@ class InspectionController extends Controller
         // Charger toutes les données hiérarchiques
         $inspection->load([
             'levels' => function($query) {
-                $query->orderBy('id');
+                $query->orderBy('position');
             },
             'levels.locations' => function($query) {
-                $query->orderBy('id');
+                $query->orderBy('position');
             },
             'levels.locations.components' => function($query) {
                 $query->orderBy('id');

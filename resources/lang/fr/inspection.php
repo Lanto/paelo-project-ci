@@ -164,5 +164,7 @@ return [
     'move_down' => 'Descendre',
     'levels_reordered_success' => 'L\'ordre des niveaux a été mis à jour',
     'no_levels' => 'Aucun niveau trouvé',
+    'locations_reordered_success' => 'L\'ordre des emplacements a été mis à jour',
+    'no_locations' => 'Aucun lieu trouvé',
 ];
 

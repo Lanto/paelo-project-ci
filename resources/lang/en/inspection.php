@@ -164,4 +164,6 @@ return [
     'move_down' => 'Move down',
     'levels_reordered_success' => 'Levels reordered successfully',
     'no_levels' => 'No levels found',
+    'locations_reordered_success' => 'Locations reordered successfully',
+    'no_locations' => 'No locations found',
 ];
