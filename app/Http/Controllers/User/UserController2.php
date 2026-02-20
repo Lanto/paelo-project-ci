@@ -1757,7 +1757,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'user_id' => 'required|exists:users,id',
             'description' => 'nullable|string|max:64',
-            'filetype' => 'required|mimes:pdf,docx,doc|max:50000',
+            'filetype' => 'required|mimes:pdf,docx,doc,png,jpeg,jpg|max:50000',
         ]);
         // Sauvegarde du fichier
         $filename = $request->file('filetype')->getClientOriginalName();

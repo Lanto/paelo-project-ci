@@ -53,7 +53,7 @@
             <li class="nav-item" role="presentation">
                 <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-document-tab" data-bs-toggle="pill" data-bs-target="#pills-document" type="button" role="tab" aria-controls="pills-document" aria-selected="false">
                     <i class="ti ti-briefcase me-2 fs-6"></i>
-                    <span class="d-none d-md-block">{{ __('app.documents') }} </span>
+                    <span class="d-none d-md-block">{{ __('app.create_external_file_training_name') }} </span>
                 </button>
             </li>
         </ul>
