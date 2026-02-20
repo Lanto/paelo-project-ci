@@ -156,7 +156,8 @@ class User extends Authenticatable
         'stripe_customer_id',
         'stripe_session_id',
         'stripe_session_users',
-        'seniority_date'
+        'seniority_date',
+        'supervisor'
     ];
 
     // Allow storing Microsoft SSO fields
@@ -633,8 +634,16 @@ class User extends Authenticatable
     public function setDate($value, $attribute)
     {
         if ($value != "") {
-            $date = date_create(str_replace("/", "-", $value));
-            $this->{$attribute} = date_format($date, "Y-m-d");
+            $value = str_replace("/", "-", $value);
+            $date = date_create($value);
+            
+            // Vérifier que la date a été créée avec succès
+            if ($date !== false) {
+                $this->{$attribute} = date_format($date, "Y-m-d");
+            } else {
+                \Log::warning("Impossible de créer une date valide pour $attribute avec la valeur: '$value'");
+                $this->{$attribute} = null;
+            }
         }
     }
 
@@ -673,46 +682,128 @@ class User extends Authenticatable
 
     public function setJobStatus($value)
     {
-        $lowerValue = strtolower($value);
+        if (empty($value)) {
+            $this->job_status = null;
+            return;
+        }
 
-        if ($lowerValue === "permanent" || $lowerValue === "temps plein") {
-            $this->job_status = 1;
-        } elseif (
-            $lowerValue === "permanent part-time" ||
-            $lowerValue === "permanent temps partiel" ||
-            $lowerValue === "temps partiel"
-        ) {
-            $this->job_status = 2;
-        } elseif (
-            $lowerValue === "temporary full-time" ||
-            $lowerValue === "temporaire temps plein"
-        ) {
-            $this->job_status = 3;
-        } elseif (
-            $lowerValue === "temporary part-time" ||
-            $lowerValue === "temporaire temps partiel"
-        ) {
-            $this->job_status = 4;
+        $lowerValue = strtolower(trim($value));
+
+        // Mapping des valeurs prédéfinies vers les IDs standards
+        $predefinedStatuses = [
+            "permanent" => 1,
+            "temps plein" => 1,
+            "permanent part-time" => 2,
+            "permanent temps partiel" => 2,
+            "temps partiel" => 2,
+            "temporary full-time" => 3,
+            "temporaire temps plein" => 3,
+            "temporary part-time" => 4,
+            "temporaire temps partiel" => 4,
+        ];
+
+        // Vérifier si c'est une valeur prédéfinie
+        if (array_key_exists($lowerValue, $predefinedStatuses)) {
+            $this->job_status = $predefinedStatuses[$lowerValue];
+            \Log::info("Statut de travail prédéfini utilisé: $value → ID " . $this->job_status);
+            return;
+        }
+
+        // Sinon, chercher ou créer dans WorkStatus
+        $workStatus = WorkStatus::where([
+            'company_id' => $this->company_id,
+            'name' => $value
+        ])->first();
+
+        if ($workStatus) {
+            $this->job_status = $workStatus->id;
+            \Log::info("Statut de travail trouvé: $value → ID " . $this->job_status);
+        } else {
+            // Créer un nouveau WorkStatus
+            $workStatus = WorkStatus::create([
+                'name' => $value,
+                'company_id' => $this->company_id
+            ]);
+            $this->job_status = $workStatus->id;
+            \Log::info("Nouveau statut de travail créé: $value → ID " . $this->job_status);
         }
     }
 
-    public function setField($class, $field_name, $value)
+    public function setField($class, $field_name, $value, $column_name = 'name')
     {
 
         if ($value === "" || $value === null) {
             $this->{$field_name} = null;
+            \Log::info("setField: $field_name est vide, défini à NULL");
+            return;
         }
+        
+        // Déterminer le nom de colonne à utiliser selon la classe
+        $searchColumn = $column_name;
+        if ($class === 'App\Models\PortOfRegistry') {
+            $searchColumn = 'port_name';
+        }
+        
+        \Log::info("setField: Recherche $field_name avec valeur '$value' dans $class (colonne: $searchColumn)");
+        
         $entry = null;
-        $entry = $class::where(['company_id' => $this->company_id, 'name' => $value])->first();
+        $entry = $class::where(['company_id' => $this->company_id, $searchColumn => $value])->first();
 
         if ($entry) {
             $this->{$field_name} = $entry->id;
+            \Log::info("setField: $field_name trouvé, ID = " . $entry->id);
         } else {
             $entry = new $class();
-            $entry->name = $value;
+            $entry->{$searchColumn} = $value;
             $entry->company_id = $this->company_id;
             $entry->save();
             $this->{$field_name} = $entry->id;
+            \Log::info("setField: $field_name créé avec ID = " . $entry->id);
+        }
+    }
+
+    /**
+     * Convertit un ou plusieurs matricules en IDs d'utilisateurs
+     * Accepte: "MAT001" ou "MAT001,MAT002,MAT003" ou "MAT001;MAT002"
+     * Retourne: "1,2,3" (IDs séparés par des virgules)
+     */
+    public function setSupervisorFromMatricules($matricules)
+    {
+        if (empty($matricules)) {
+            $this->supervisor = null;
+            \Log::info("setSupervisorFromMatricules: Aucun matricule fourni");
+            return;
+        }
+
+        // Séparer les matricules (supporter virgule, point-virgule, ou espace)
+        $matriculesArray = preg_split('/[,;|\s]+/', trim($matricules), -1, PREG_SPLIT_NO_EMPTY);
+        
+        \Log::info("setSupervisorFromMatricules: Matricules à rechercher: " . json_encode($matriculesArray));
+        
+        $supervisorIds = [];
+        
+        foreach ($matriculesArray as $matricule) {
+            $matricule = trim($matricule);
+            
+            // Chercher l'utilisateur par son matricule (uid) dans la même compagnie
+            $supervisor = User::where('company_id', $this->company_id)
+                              ->where('uid', $matricule)
+                              ->first();
+            
+            if ($supervisor) {
+                $supervisorIds[] = $supervisor->id;
+                \Log::info("setSupervisorFromMatricules: Matricule '$matricule' trouvé → ID " . $supervisor->id);
+            } else {
+                \Log::warning("setSupervisorFromMatricules: Matricule '$matricule' non trouvé dans la compagnie");
+            }
+        }
+        
+        if (!empty($supervisorIds)) {
+            $this->supervisor = implode(',', $supervisorIds);
+            \Log::info("setSupervisorFromMatricules: IDs finaux enregistrés: " . $this->supervisor);
+        } else {
+            $this->supervisor = null;
+            \Log::warning("setSupervisorFromMatricules: Aucun superviseur trouvé, champ défini à NULL");
         }
     }
 

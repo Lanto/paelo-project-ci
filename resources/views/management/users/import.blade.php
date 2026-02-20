@@ -381,11 +381,29 @@
                             <!-- job -->
                             <x-import-field field_name="work_id" />
 
+                            <!-- sub job -->
+                            <x-import-field field_name="subjob_id" />
+
+                            <!-- job family -->
+                            <x-import-field field_name="job_family_id" />
+
                             <!-- team -->
                             <x-import-field field_name="team_id" />
 
                             <!-- employee_categories -->
                             <x-import-field field_name="employe_category_id" />
+
+                            <!-- place of birth -->
+                            <x-import-field field_name="place_of_birth_id" />
+
+                            <!-- port of attach -->
+                            <x-import-field field_name="port_attach_id" />
+
+                            <!-- supervisor -->
+                            <x-import-field field_name="supervisor" />
+
+                            <!-- seniority date -->
+                            <x-import-field field_name="seniority_date" />
 
                             <!-- status -->
                             <x-import-field field_name="status" notes="status_notes" />
