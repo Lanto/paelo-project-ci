@@ -1326,4 +1326,8 @@ return [
     "maximum" => "Maximum",
     "expiry_date" => "Date d'expiration",
     "nothing_reassigned" => "Rien n’a été réattribué",
+    'drag_to_reorder' => 'Glisser pour réorganiser',
+    'success' => 'Succès',
+    'error' => 'Erreur',
+    'error_occurred' => 'Une erreur est survenue',
 ];

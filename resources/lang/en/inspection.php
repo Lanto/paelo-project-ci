@@ -159,4 +159,9 @@ return [
     'inspection_date' => 'Inspection date',
     'edit_details' => 'Edit inspection details',
     'inspection_details_updated_success' => 'Inspection details updated successfully',
+    'level_moved_success' => 'Level moved successfully',
+    'move_up' => 'Move up',
+    'move_down' => 'Move down',
+    'levels_reordered_success' => 'Levels reordered successfully',
+    'no_levels' => 'No levels found',
 ];

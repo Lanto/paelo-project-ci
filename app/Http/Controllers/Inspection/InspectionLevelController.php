@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Inspection;
 
 use App\Http\Controllers\Controller;
+use App\Models\Inspection;
 use App\Models\InspectionLevel;
 use Illuminate\Http\Request;
 
@@ -13,7 +14,7 @@ class InspectionLevelController extends Controller
      */
     public function index($locale, \App\Models\Inspection $inspection)
     {
-        $inspectionLevels = $inspection->levels()->latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
+        $inspectionLevels = $inspection->levels()->ordered()->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
         return view('inspection.levels.index', compact('inspection', 'inspectionLevels'));
     }
 
@@ -38,6 +39,8 @@ class InspectionLevelController extends Controller
             $inspectionLevel = new InspectionLevel();
             $inspectionLevel->level_name = $validatedData['level_name'];
             $inspectionLevel->inspection_id = $inspection->id;
+            $maxPosition = $inspection->levels()->where('inspection_id', $inspection->id)->max('position');
+            $inspectionLevel->position = $maxPosition !== null ? $maxPosition + 1 : 1;
             $inspectionLevel->save();
         }
 
@@ -86,5 +89,35 @@ class InspectionLevelController extends Controller
         $inspectionLevel->delete();
 
         return redirect()->route('inspections.show', [$locale, $inspection])->with('success', __('inspection.level_delete_success'));
+    }
+
+    /**
+     * Update the order of inspection levels via drag & drop
+     */
+    public function updateOrder(Request $request, $locale, Inspection $inspection)
+    {
+        $validatedData = $request->validate([
+            'ids' => 'required|array',
+            'ids.*' => 'required|exists:inspection_levels,id',
+        ]);
+
+        try {
+            foreach ($validatedData['ids'] as $index => $levelId) {
+                InspectionLevel::where('id', $levelId)
+                    ->where('inspection_id', $inspection->id)
+                    ->update(['position' => $index + 1]);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => __('inspection.levels_reordered_success')
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => __('app.error_occurred'),
+                'error' => $e->getMessage()
+            ], 500);
+        }
     }
 }

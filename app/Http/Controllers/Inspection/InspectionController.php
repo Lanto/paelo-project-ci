@@ -62,7 +62,7 @@ class InspectionController extends Controller
      */
     public function show($locale, Inspection $inspection)
     {
-        $inspectionLevels = $inspection->levels()->latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
+        $inspectionLevels = $inspection->levels()->ordered()->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
         return view('inspection.inspections.show', compact('inspection', 'inspectionLevels'));
     }
 
@@ -75,7 +75,7 @@ class InspectionController extends Controller
         // S'assurer de charger TOUS les niveaux même s'ils n'ont pas d'enfants
         $inspection->load([
             'levels' => function($query) {
-                $query->orderBy('id');
+                $query->orderBy('position');
             },
             'levels.locations' => function($query) {
                 $query->orderBy('id');

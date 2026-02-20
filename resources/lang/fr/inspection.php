@@ -159,5 +159,10 @@ return [
     'inspection_date' => 'Date d\'inspection',
     'edit_details' => 'Modifier les détails de l\'inspection',
     'inspection_details_updated_success' => 'Les détails de l\'inspection ont été mis à jour avec succès',
+    'level_moved_success' => 'Le niveau a été déplacé',
+    'move_up' => 'Monter',
+    'move_down' => 'Descendre',
+    'levels_reordered_success' => 'L\'ordre des niveaux a été mis à jour',
+    'no_levels' => 'Aucun niveau trouvé',
 ];
 

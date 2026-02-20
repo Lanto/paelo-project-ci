@@ -12,6 +12,7 @@ class InspectionLevel extends Model
     protected $fillable = [
         'level_name',
         'inspection_id',
+        'position',
     ];
 
     public function inspection()
@@ -22,5 +23,10 @@ class InspectionLevel extends Model
     public function locations()
     {
         return $this->hasMany(InspectionLocation::class, 'level_id');
+    }
+
+    public function scopeOrdered($query)
+    {
+        return $query->orderBy('position');
     }
 }

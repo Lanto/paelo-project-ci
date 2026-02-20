@@ -1305,4 +1305,9 @@ return [
     "maximum" => "Maximum",
     "expiry_date" => "Expiry date",
     "nothing_reassigned" => "Nothing was reassigned",
+
+    'drag_to_reorder' => 'Drag to reorder',
+    'success' => 'Success',
+    'error' => 'Error',
+    'error_occurred' => 'An error occurred',
 ];
