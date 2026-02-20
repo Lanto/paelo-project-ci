@@ -299,9 +299,27 @@
 
                 @foreach ($form_fields as $form_field)
                     @php
-                        $answer = isset($user_form) && array_key_exists($form_field->field, $user_form->answers)
-                            ? $user_form->answers[$form_field->field]
-                            : '';
+                        // Résolution de la réponse : mêmes clés que le formulaire (preset[id], field[id], anciennes clés)
+                        $answer = '';
+                        if (isset($user_form) && is_array($user_form->answers)) {
+                            $fid = $form_field->id;
+                            $is_pres = in_array($form_field->type, [1, 2, 11, 12, 13, 14, 15]);
+                            if ($is_pres) {
+                                if (array_key_exists("preset[{$fid}]", $user_form->answers)) {
+                                    $answer = $user_form->answers["preset[{$fid}]"];
+                                } elseif (array_key_exists($form_field->field, $user_form->answers)) {
+                                    $answer = $user_form->answers[$form_field->field];
+                                }
+                            } else {
+                                if (array_key_exists("field[{$fid}]", $user_form->answers)) {
+                                    $answer = $user_form->answers["field[{$fid}]"];
+                                } elseif (array_key_exists(str_replace(' ', '_', $form_field->field) . '[' . $fid . ']', $user_form->answers)) {
+                                    $answer = $user_form->answers[str_replace(' ', '_', $form_field->field) . '[' . $fid . ']'];
+                                } elseif (array_key_exists($form_field->field, $user_form->answers)) {
+                                    $answer = $user_form->answers[$form_field->field];
+                                }
+                            }
+                        }
                         // Pour le type 20, vérifier aussi le champ de dessin
                         $drawing_data = '';
                         if ($form_field->type == 20) {
@@ -353,6 +371,26 @@
                             <div class="info-badge" style="color: {{ $badgeColors[$type] }}; background: {{ $badgeBg[$type] }};">
                                 {{ $form_field->content }}
                             </div>
+                        @elseif (in_array($form_field->type, [16, 17, 18]))
+                            @php
+                                $sig_attr = $form_field->type == 16 ? 'signature' : ($form_field->type == 17 ? 'signature_i' : 'signature_s');
+                                $sig_value = isset($user_form) && $user_form ? ($user_form->$sig_attr ?? '') : '';
+                                $sig_label = $form_field->field;
+                            @endphp
+                            @if ($sig_value)
+                                @php $sigSrc = userFormPrintImageSrc($sig_value); @endphp
+                                <div class="signature-card" style="margin-bottom: 14px;">
+                                    @if ($sigSrc)
+                                        <img src="{{ $sigSrc }}" alt="{{ $sig_label }}" style="max-width: 180px; max-height: 100px;">
+                                    @endif
+                                    <div class="signature-card__label">{{ $sig_label }}</div>
+                                </div>
+                            @else
+                                <div class="form-section-cell">
+                                    <div class="form-field-label">{{ $sig_label }}</div>
+                                    <div class="form-field-value"><span class="value-placeholder">—</span></div>
+                                </div>
+                            @endif
                         @else
                             <div class="form-section-cell">
                                 <div class="form-field-label">{{ $form_field->field }}</div>
@@ -397,38 +435,6 @@
                         @endif
                     </div>
                 @endforeach
-
-                @if (isset($user_form) && $user_form && ($user_form->signature || $user_form->signature_i || $user_form->signature_s))
-                    <div class="signature-grid">
-                        @if ($user_form->signature)
-                            @php $sigSrc = userFormPrintImageSrc($user_form->signature); @endphp
-                            <div class="signature-card">
-                                @if ($sigSrc)
-                                    <img src="{{ $sigSrc }}" alt="Trainee Signature">
-                                @endif
-                                <div class="signature-card__label">{{ __('app.Trainee Signature') }}</div>
-                            </div>
-                        @endif
-                        @if ($user_form->signature_i)
-                            @php $sigSrc = userFormPrintImageSrc($user_form->signature_i); @endphp
-                            <div class="signature-card">
-                                @if ($sigSrc)
-                                    <img src="{{ $sigSrc }}" alt="Instructor Signature">
-                                @endif
-                                <div class="signature-card__label">{{ __('app.Instructor Signature') }}</div>
-                            </div>
-                        @endif
-                        @if ($user_form->signature_s)
-                            @php $sigSrc = userFormPrintImageSrc($user_form->signature_s); @endphp
-                            <div class="signature-card">
-                                @if ($sigSrc)
-                                    <img src="{{ $sigSrc }}" alt="Supervisor Signature">
-                                @endif
-                                <div class="signature-card__label">{{ __('app.Supervisor Signature') }}</div>
-                            </div>
-                        @endif
-                    </div>
-                @endif
 
                 @if (isset($user_form) && $user_form->completed_date)
                     <div class="form-actions">
