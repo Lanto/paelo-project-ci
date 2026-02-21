@@ -93,7 +93,7 @@ class PDFController extends Controller
         //$attest_date = $user_training->attest_date ?? '';
 
         // Date d'expiration de la formation via due_date
-        $refresh_date = Carbon::parse($user_training->refresh_date ?? '')->format('d M Y') ? Carbon::parse($user_training->refresh_date)->format('d M Y') : '';
+        $refresh_date = $user_training->refresh_date  ? Carbon::parse($user_training->refresh_date)->format('d M Y')  : '';
 
         // ✅ Données passées à la vue - utiliser l'utilisateur assigné
         $data = [
@@ -251,7 +251,7 @@ class PDFController extends Controller
             // Date de certification via cert_date
             $cert_date = Carbon::parse($user_training->cert_date)->format('d M Y');
             $attest_date = Carbon::parse($user_training->attest_date)->format('d M Y');
-            $refresh_date = Carbon::parse($user_training->refresh_date)->format('d M Y')? Carbon::parse($user_training->refresh_date)->format('d M Y') : '';
+            $refresh_date = $user_training->refresh_date  ? Carbon::parse($user_training->refresh_date)->format('d M Y')  : '';
             //$cert_date = $user_training->cert_date ?? '';
 
             // Date d'expiration de la formation via due_date

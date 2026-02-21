@@ -313,6 +313,17 @@ $col_user += $col_training_visible;
                                             <label for="subjob_id">{{ __('menus.sub_postes') }}</label>
                                         </div>
                                     </div>
+                                    <div class="col-md-2">
+                                        <div class="form-floating mb-3 select2-auto-height">
+                                            <select class="form-select select2" id="job_family_id" name="job_family_id" aria-label="{{ __('menus.job_family') }}">
+                                                <option value="">{{ __('app.select') }} ...</option>
+                                                @foreach ($job_families as $job_family)
+                                                <option value="{{ $job_family->id }}">{{ $job_family->name }}</option>
+                                                @endforeach
+                                            </select>
+                                            <label for="job_family_id">{{ __('menus.job_family') }}</label>
+                                        </div>
+                                    </div>
                                     <div class="col-md-2 d-none">
                                         <div class="form-floating mb-3">
                                             <select class="form-select" id="procedure" name="procedure" aria-label="{{ __('app.is_responsible_procedure') }}">

@@ -364,12 +364,14 @@
             var result = $(this).data("result");
             if (type == "assign") {
                 $("#modal-dialog-assignenment-date-form").attr("action", '{{ route("user-training.assign", [$locale]) }}');
+                $("#user_training_assigned_date").val(assigned_date);
+                $("#user_training_due_date").val(due_date);
             } else {
                 $("#modal-dialog-assignenment-date-form").attr("action", '{{ route("user-training.reassign", [$locale]) }}');
+                $("#user_training_assigned_date").val('{{ date("Y-m-d") }}');
+                $("#user_training_due_date").val('');
             }
             $("#user_training_id").val(id);
-            $("#user_training_assigned_date").val(assigned_date);
-            $("#user_training_due_date").val(due_date);
             $("#training-name").html(name);
             if (result == "1") {
                 $("#training-result").html("({{ __('app.attestation') }})");

@@ -31,9 +31,9 @@ class CompetencyUserController extends Controller
         $searchCertificate = $request->input('certificate');   // map -> colonne 'certification' ou 'certificate'
 
         // données pour les selects/filtre UI
-        $users = \App\Models\User::all();
-        $services = \App\Models\TrainingService::all();
-        $competencies = \App\Models\Competency::all();
+        $users = \App\Models\User::where('company_id', $this->company->id)->get();
+        $services = \App\Models\TrainingService::where('company_id', $this->company->id)->get();
+        $competencies = \App\Models\Competency::where('company_id', $this->company->id)->get();
 
         // requête de base
         $query = \App\Models\CompetencyUser::with(['competency', 'service', 'user'])
@@ -135,9 +135,9 @@ class CompetencyUserController extends Controller
                 ->where('company_id', $this->company->id)
                 ->get();
         }
-        $competencies = Competency::all();
-        $services = TrainingService::all();
-        $users = User::all();
+        $competencies = Competency::where('company_id', $this->company->id)->get();;
+        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $users = User::where('company_id', $this->company->id)->get();
         return view('management.competency_cards.competency_users', compact('competencyUsers', 'users', 'competencies', 'services'));
     }
 
@@ -226,9 +226,9 @@ class CompetencyUserController extends Controller
     public function edit($id)
     {
         $competencyUser = CompetencyUser::find($id);
-        $services = TrainingService::all();
-        $users = User::all();
-        $competencies = Competency::all(); // assuming you have a Competency model
+        $services = TrainingService::where('company_id', $this->company->id)->get();;
+        $users = User::where('company_id', $this->company->id)->get();
+        $competencies = Competency::where('company_id', $this->company->id)->get(); // assuming you have a Competency model
         return view('management.competancy_cards.competencyuser.edit', compact('competencyUser', 'users', 'competencies', 'services'));
     }
 

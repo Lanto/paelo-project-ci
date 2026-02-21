@@ -143,6 +143,9 @@ class UserController extends Controller
             $users = $qb->paginate($perPage)->appends($request->except('page'));
         }
 
+        $supervisor_id = $request->input('supervisor_id', 0);
+        $data['supervisors'] = User::where('id', $supervisor_id)->get();
+
         $users = $this->get_qb($is_temporary)->with(['team', 'section', 'subjob'])->paginate($this->setting->paginate);
         $data['users'] = $users;
 
@@ -206,11 +209,7 @@ class UserController extends Controller
         // Filter by supervisor
         if (request()->filled('supervisor_id')) {
             $supervisorId = request('supervisor_id');
-            $users_qb->whereHas('user_trainings', function($q) use ($supervisorId) {
-                $q->whereHas('supervisors', function($q2) use ($supervisorId) {
-                    $q2->where('supervisors.user_id', $supervisorId);
-                });
-            });
+            $users_qb = $users_qb->whereRaw('FIND_IN_SET(?, users.supervisor)', [$supervisorId]);
         }
         
         $this->set_qb('lockout', 'users.is_lockout_resp', '=', $users_qb);
@@ -275,7 +274,7 @@ class UserController extends Controller
         if (!array_key_exists('team_id', $parameters)) $parameters['team_id'] = '';
         if (!array_key_exists('section_id', $parameters)) $parameters['section_id'] = '';
         if (!array_key_exists('subjob_id', $parameters)) $parameters['subjob_id'] = '';
-        if (!array_key_exists('job_family', $parameters)) $parameters['job_family_id'] = '';
+        if (!array_key_exists('job_family_id', $parameters)) $parameters['job_family_id'] = '';
         if (!array_key_exists('lockout', $parameters)) $parameters['lockout'] = '';
         if (!array_key_exists('procedure', $parameters)) $parameters['procedure'] = '';
         if (!array_key_exists('minority', $parameters)) $parameters['minority'] = '';
@@ -314,12 +313,7 @@ class UserController extends Controller
         $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['sections'] = Section::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $data['subjobs'] = Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['supervisors'] = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
-            ->where('users.company_id', $this->company->id)
-            ->where('users_roles.role_id', 2)
-            ->where('users.is_deleted', 0)
-            ->select('users.id', 'users.fname', 'users.lname')
-            ->get();
+        $data['supervisors'] = [];
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
         if ($job_status->isEmpty()) {
             $job_status = WorkStatus::where('company_id', 1)->get();
@@ -1796,6 +1790,10 @@ class UserController extends Controller
         if (request()->filled('location_id')) {
             $query->where('users.location_id', request('location_id'));
         }
+        if (request()->filled('supervisor_id')) {
+            $supervisorId = request('supervisor_id');
+            $query->whereRaw('FIND_IN_SET(?, users.supervisor)', [$supervisorId]);
+        }
 
         // Filtres de date (format: start|end)
         if (request()->filled('datestart')) {
@@ -1861,12 +1859,16 @@ class UserController extends Controller
         $sheet->setCellValue('U' . $row, __('users.location_division'));
         $sheet->setCellValue('V' . $row, __('users.employee_categories'));
         $sheet->setCellValue('W' . $row, __('users.employer'));
-        $sheet->setCellValue('X' . $row, __('users.is_responsible_lockout'));
-        $sheet->setCellValue('Y' . $row, __('users.is_responsible_procedure')); // ✅ Titre OK
-        $sheet->setCellValue('Z' . $row, __('users.requisition_s_adminnistrator'));
-        $sheet->setCellValue('AA' . $row, __('users.visible_minority'));
-        $sheet->setCellValue('AB' . $row, __('users.job_status'));
-        $sheet->setCellValue('AC' . $row, __('users.status'));
+        $sheet->setCellValue('X' . $row, __('users.job_family'));
+        $sheet->setCellValue('Y' . $row, __('menus.subjob'));
+        $sheet->setCellValue('Z' . $row, __('users.supervisor'));
+        $sheet->setCellValue('AA' . $row, __('users.is_responsible_lockout'));
+        $sheet->setCellValue('AB' . $row, __('users.is_responsible_procedure')); // ✅ Titre OK
+        $sheet->setCellValue('AC' . $row, __('users.requisition_s_adminnistrator'));
+        $sheet->setCellValue('AD' . $row, __('users.visible_minority'));
+        $sheet->setCellValue('AE' . $row, __('users.job_status'));
+        $sheet->setCellValue('AF' . $row, __('users.status'));
+
 
         // Remplir les données
         $row = 2;
@@ -1894,12 +1896,15 @@ class UserController extends Controller
             $sheet->setCellValue('U' . $row, optional($user->location)->location_name ?? '');
             $sheet->setCellValue('V' . $row, optional($user->employee_category)->name ?? '');
             $sheet->setCellValue('W' . $row, optional($user->employer)->name ?? '');
-            $sheet->setCellValue('X' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
-            $sheet->setCellValue('Y' . $row, $user->is_procedure_resp == 1 ? 'Yes' : 'No'); // ✅ CORRIGÉ (était is_lockout_resp)
-            $sheet->setCellValue('Z' . $row, $user->is_adminreq == 1 ? 'Yes' : 'No');
-            $sheet->setCellValue('AA' . $row, $user->minority == 1 ? 'Yes' : 'No');
-            $sheet->setCellValue('AB' . $row, $user->job_status ?? '');
-            $sheet->setCellValue('AC' . $row, in_array($user->status, [1, 3]) ? 'Active' : 'Inactive');
+            $sheet->setCellValue('X' . $row, optional($user->job_family)->name ?? '');
+            $sheet->setCellValue('Y' . $row, optional($user->subjob)->name ?? '');
+            $sheet->setCellValue('Z' . $row, collect($user->supervisors)->pluck('fullnames')->implode(PHP_EOL));
+            $sheet->setCellValue('AA' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
+            $sheet->setCellValue('AB' . $row, $user->is_procedure_resp == 1 ? 'Yes' : 'No'); // ✅ CORRIGÉ (était is_lockout_resp)
+            $sheet->setCellValue('AC' . $row, $user->is_adminreq == 1 ? 'Yes' : 'No');
+            $sheet->setCellValue('AD' . $row, $user->minority == 1 ? 'Yes' : 'No');
+            $sheet->setCellValue('AE' . $row, $user->job_status ?? '');
+            $sheet->setCellValue('AF' . $row, in_array($user->status, [1, 3]) ? 'Active' : 'Inactive');
 
 
             $row++;
@@ -2096,7 +2101,6 @@ class UserController extends Controller
 
         $folders = new ExternalTrainingFolder();
         $folders->user_id = $validated['user_id'];
-        $folders->company_id = Auth::user()->company_id;
         $folders->description = $validated['description'];
         $folders->filename = $filename;
         $folders->filetype = $path;

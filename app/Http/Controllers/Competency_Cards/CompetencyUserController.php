@@ -21,9 +21,9 @@ class CompetencyUserController extends Controller
     public function list(Request $request)
     {
         // Récupérer les paramètres de recherche depuis la requête
-        $users = User::all();
-        $services = TrainingService::all();
-        $competencies = Competency::all();
+        $users = User::where('company_id', $this->company->id)->get();
+        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $competencies = Competency::where('company_id', $this->company->id)->get();
         $searchUser = $request->input('search_user');
         $searchCompetency = $request->input('search_competency');
         $searchService = $request->input('search_service');
@@ -75,9 +75,9 @@ class CompetencyUserController extends Controller
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
             ->get();
-        $competencies = Competency::all();
-        $services = TrainingService::all();
-        $users = User::all();
+        $competencies = Competency::where('company_id', $this->company->id)->get();
+        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $users = User::where('company_id', $this->company->id)->get();
         return view('management.competency_cards.competency_users', compact('competencyUsers', 'users', 'competencies', 'services'));
     }
 
@@ -88,7 +88,7 @@ class CompetencyUserController extends Controller
      */
     public function create()
     {
-        $users = User::all();
+        $users = User::where('company_id', $this->company->id)->get();
         $competencies = Competency::where('company_id', $this->company->id)->get(); // assuming you have a Competency model
         $services = TrainingService::where('company_id', $this->company->id)->get();
         return view('management.competency_cards.competency_users', compact('users', 'competencies', 'services'));
@@ -162,10 +162,10 @@ class CompetencyUserController extends Controller
     public function edit($id)
     {
         $competencyUser = CompetencyUser::find($id);
-        $services = TrainingService::all();
-        $users = User::all();
-        $competencies = Competency::all(); // assuming you have a Competency model
-        return view('management.competancy_cards.competencyuser.edit', compact('competencyUser', 'users', 'competencies', 'services'));
+        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $users = User::where('company_id', $this->company->id)->get();
+        $competencies = Competency::where('company_id', $this->company->id)->get(); // assuming you have a Competency model
+        return view('management.competency_cards.competencyuser.edit', compact('competencyUser', 'users', 'competencies', 'services'));
     }
 
     /**

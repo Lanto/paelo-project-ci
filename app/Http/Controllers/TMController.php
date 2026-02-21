@@ -30,6 +30,7 @@ use App\Models\Subdepartment;
 use App\Models\Subjob;
 use App\Models\Team;
 use App\Models\Trainer;
+use App\Models\JobFamily;
 use App\Models\TrainingService;
 use App\Models\User;
 use App\Models\UserTrainingJob;
@@ -39,6 +40,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Log;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
@@ -737,6 +739,8 @@ class TMController extends Controller
     public function set_result($type, $request_data, $data, $user_id = false)
     {
         $request_data = $this->set_request_data($request_data);
+        Log::info('TMController::set_result request_data', ['type' => $type, 'request_data' => $request_data, 'user_id' => $user_id]);
+        Log::info('TMController::set_result job_family_id', ['job_family_id' => $request_data['job_family_id'] ?? null]);
 
         $assigned_trainings_qb = $this->get_qb($type);
         
@@ -1022,6 +1026,7 @@ class TMController extends Controller
         $data['training_valid'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['sections'] = Section::where('company_id', $this->company->id)->get();
         $data['subjobs'] = Subjob::where('company_id', $this->company->id)->get();
+        $data['job_families'] = JobFamily::where('company_id', $this->company->id)->get();
 
         $data['platforms'] = Platform::whereIn("id", [1, 2, 5])->get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 4, 5, 6])->get();
@@ -1100,6 +1105,7 @@ class TMController extends Controller
         $this->set_qb('user_status', 'users.status', '=', $assigned_trainings_qb);
         $this->set_qb('section_id', 'users.section_id', '=', $assigned_trainings_qb);
         $this->set_qb('subjob_id', 'users.subjob_id', '=', $assigned_trainings_qb);
+        $this->set_qb('job_family_id', 'users.job_family_id', '=', $assigned_trainings_qb);
         $this->set_qb('work_id', 'users.work_id', '=', $assigned_trainings_qb);
 
         $this->set_qb('platform_id', 'training.platform_id', '=', $assigned_trainings_qb);

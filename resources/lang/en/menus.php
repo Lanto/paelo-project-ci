@@ -88,7 +88,6 @@ return [
     "statistiques" => "Statistics",
     "structure" => "Structure",
     "sub_departments" => "Divisions",
-    "sub_postes" => "Roles",
     "teams" => "Teams",
     "temporary_user_profiles" => "Temporary User Profiles",
     "tm" => "Dashboard",

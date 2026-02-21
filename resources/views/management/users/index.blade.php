@@ -737,11 +737,10 @@ foreach ($is_visible_list as $var => $val)
                                     </th>
                                     @endif
                                     @if ($is_visible_supervisor)
-                                    <th>
-                                        <select class="form-select select2" id="supervisor_id" name="supervisor_id" aria-label="{{ __('users.supervisor') }}">
-                                            <option value="">&nbsp;</option>
-                                            @foreach ($supervisors as $supervisor)
-                                            <option value="{{ $supervisor->id }}">{{ $supervisor->fname }} {{ $supervisor->lname }}</option>
+                                    <th class="no-label">
+                                        <select class="form-select select2 ajax-users-select2" id="supervisor_id" name="supervisor_id" aria-label="{{ __('users.supervisor') }}">
+                                            @foreach ($supervisors as $sup)
+                                            <option value="{{ $sup->id }}" selected>{{ $sup->fullnames }}</option>
                                             @endforeach
                                         </select>
                                     </th>
