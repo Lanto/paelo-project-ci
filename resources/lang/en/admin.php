@@ -61,7 +61,7 @@ return [
     'sub_job_id' => 'Sub Position',
     'nap' => 'NAS',
     'port_attach_id' => 'Port Attach',
-    
+    'supervisor' => 'Supervisor',
     "roles" => "Roles",
     "create_role" => "Create Role",
     "update_role" => "Update Role",

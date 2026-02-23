@@ -24,12 +24,16 @@
             $module_id = $track_record->module->id;
             $is_completed = $status_modules[$module_id]['completed'];
             $completed_date = $status_modules[$module_id]['date'];
+
+            $task_id = $track_record->task->id;
+            $is_completed_task = $status_tasks[$task_id]['completed'];
+            $completed_date_task = $status_tasks[$task_id]['date'];
             @endphp
             <tr>
                 <td style="display: none;">{{ $track_record->task->id }}</td>
                 <td>
-                    @if ($is_completed)
-                    {{ $completed_date }}
+                    @if ($is_completed_task)
+                        {{ $completed_date_task }}
                     @endif
                 </td>
                 <td>{{ $track_record->task->title }}</td>
@@ -42,11 +46,9 @@
                 </td>
                 <td>{{ $track_record->last_stop_date }}</td>
                 <td class="text-center">
-                    {{-- @if (!$is_completed) --}}
                     <a href="{{ route('track-record.read', [$locale, $track_record->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                         <i class="ti ti-player-play fs-6 text-primary"></i>
                     </a>
-                    {{-- @endif --}}
                 </td>
             </tr>
             @endforeach

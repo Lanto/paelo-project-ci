@@ -178,6 +178,17 @@
                         </div>
                         <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="section_id" name="section_id" aria-label="{{ __('users.section') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($sections as $section)
+                                    <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="section_id">{{ __('users.section') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="work_id" name="work_id" aria-label="{{ __('menus.jobs') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($works as $work)
@@ -200,13 +211,13 @@
                         </div>
                         <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="section_id" name="section_id" aria-label="{{ __('users.section') }}">
+                                <select class="form-select select2" id="job_family_id" name="job_family_id" aria-label="{{ __('users.job_family') }}">
                                     <option value="">{{ __('app.select') }} ...</option>
-                                    @foreach ($sections as $section)
-                                    <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                    @foreach ($jobs_family as $job_family)
+                                    <option value="{{ $job_family->id }}">{{ $job_family->name }}</option>
                                     @endforeach
                                 </select>
-                                <label for="section_id">{{ __('users.section') }}</label>
+                                <label for="job_family_id">{{ __('users.job_family') }}</label>
                             </div>
                         </div>
                         <div class="col-md-3">
@@ -229,6 +240,18 @@
                                     @endforeach
                                 </select>
                                 <label for="lang">{{ __('users.language') }}</label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2 ajax-users-select2" id="supervisor_id" name="supervisor_id" aria-label="{{ __('users.supervisor') }}">
+                                    @foreach ($supervisors as $sup)
+                                        @if ($sup->id == ($parameters['supervisor_id'] ?? 0))
+                                            <option value="{{ $sup->id }}" selected>{{ $sup->fullnames }}</option>
+                                        @endif
+                                    @endforeach
+                                </select>
+                                <label for="supervisor_id">{{ __('users.supervisor') }}</label>
                             </div>
                         </div>
                     </div>

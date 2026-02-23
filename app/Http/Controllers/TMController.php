@@ -742,6 +742,9 @@ class TMController extends Controller
         Log::info('TMController::set_result request_data', ['type' => $type, 'request_data' => $request_data, 'user_id' => $user_id]);
         Log::info('TMController::set_result job_family_id', ['job_family_id' => $request_data['job_family_id'] ?? null]);
 
+        $supervisor_id = $request_data['supervisor_id'] ?? 0;
+        $data['supervisors'] = User::where('id', $supervisor_id)->get();
+
         $assigned_trainings_qb = $this->get_qb($type);
         
         if ($user_id)
@@ -1027,6 +1030,7 @@ class TMController extends Controller
         $data['sections'] = Section::where('company_id', $this->company->id)->get();
         $data['subjobs'] = Subjob::where('company_id', $this->company->id)->get();
         $data['job_families'] = JobFamily::where('company_id', $this->company->id)->get();
+        $data['supervisors'] = [];
 
         $data['platforms'] = Platform::whereIn("id", [1, 2, 5])->get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 4, 5, 6])->get();
@@ -1107,7 +1111,12 @@ class TMController extends Controller
         $this->set_qb('subjob_id', 'users.subjob_id', '=', $assigned_trainings_qb);
         $this->set_qb('job_family_id', 'users.job_family_id', '=', $assigned_trainings_qb);
         $this->set_qb('work_id', 'users.work_id', '=', $assigned_trainings_qb);
-
+        $supervisor_id = $this->request_data['supervisor_id'] ?? false;
+        if ($supervisor_id)
+        {
+            $assigned_trainings_qb = $assigned_trainings_qb->whereRaw('FIND_IN_SET(?, users.supervisor)', [$supervisor_id]);
+        }
+        
         $this->set_qb('platform_id', 'training.platform_id', '=', $assigned_trainings_qb);
         $this->set_qb('category_id', 'training.category_id', '=', $assigned_trainings_qb);
         $this->set_qb('training_id', 'training.id', '=', $assigned_trainings_qb);

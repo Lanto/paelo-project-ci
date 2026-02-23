@@ -1429,6 +1429,14 @@ class UserTrainingController extends Controller
                     {
                         $track_record->answer_points = $track_record->task->id;
                     }
+                    if (!$track_record->last_start)
+                    {
+                        $track_record->last_start = time();
+                    }
+                    if (!$track_record->last_stop)
+                    {
+                        $track_record->last_stop = time();
+                    }
                     $track_record->save();
                 }
             }
@@ -1531,6 +1539,14 @@ class UserTrainingController extends Controller
                 else
                 {
                     $track_record->answer_points = $track_record->task->id;
+                }
+                if (!$track_record->last_start)
+                {
+                    $track_record->last_start = time();
+                }
+                if (!$track_record->last_stop)
+                {
+                    $track_record->last_stop = time();
                 }
                 $track_record->save();
             }
@@ -4152,6 +4168,10 @@ class UserTrainingController extends Controller
     {
         $bulk_action_type = $request->input('bulk_action_type');
         $user_training_ids = $request->input('user_training_id') ?: [];
+        if (is_string($user_training_ids))
+        {
+            $user_training_ids = explode(',', $user_training_ids);
+        }
         $user_trainings = UserTraining::whereIn('id', $user_training_ids)->get();
         if ($bulk_action_type == 'delete')
         {

@@ -84,6 +84,7 @@ class TrackRecordController extends Controller
                 $track_record_modules[$track_record->module->id][] = $track_record;
             }
             $status_modules = [];
+            $status_tasks = [];
             $completed_training = count($user_training->track_records) ? true : false;
             $completed_tasks = 0;
             foreach ($track_record_modules as $module_id => $list_task)
@@ -93,6 +94,7 @@ class TrackRecordController extends Controller
                 $validated = true;
                 foreach ($list_task as $i => $track_record)
                 {
+                    $completed_task = true;
                     if ($i == 0)
                     {
                         $timestamp = $track_record->last_stop;
@@ -104,6 +106,7 @@ class TrackRecordController extends Controller
                             $completed = false;
                             $completed_training = false;
                             $validated = false;
+                            $completed_task = false;
                         }
                         else
                         {
@@ -118,6 +121,7 @@ class TrackRecordController extends Controller
                             {
                                 $completed = false;
                                 $completed_training = false;
+                                $completed_task = false;
                             }
                         }
                         else
@@ -126,6 +130,7 @@ class TrackRecordController extends Controller
                             {
                                 $completed = false;
                                 $completed_training = false;
+                                $completed_task = false;
                             }
                         }
 
@@ -138,7 +143,10 @@ class TrackRecordController extends Controller
                     {
                         $timestamp = $track_record->last_stop;
                     }
+                    
                     $track_record->last_stop_date = $track_record->last_stop ? date("Y-m-d", $track_record->last_stop) : '';
+                    $status_tasks[$track_record->task->id]['completed'] = $completed_task;
+                    $status_tasks[$track_record->task->id]['date'] = $track_record->last_stop ? date("Y-m-d", $track_record->last_stop) : '';
                 }
                 $status_modules[$module_id]['completed'] = $completed;
                 $status_modules[$module_id]['date'] = $timestamp ? date("Y-m-d", $timestamp) : '';
@@ -186,6 +194,7 @@ class TrackRecordController extends Controller
             $data['tasks'] = $tasks;
             $data['track_records'] = $track_records;
             $data['status_modules'] = $status_modules;
+            $data['status_tasks'] = $status_tasks;
             $data['completed_training'] = $score >= 80 && $completed;
             $data['theory_completed'] = $theory_completed;
             $data['blink_exam_module_id'] = $blink_exam_module_id;
@@ -1107,6 +1116,26 @@ class TrackRecordController extends Controller
         $track_record->answer_type = $task->answer_type;
         $track_record->answer_points = -1;
         $track_record->task_duration = $task->duration;
+
+        if ($user_training->training->category_id == 2 && $user_training->training->rev)
+        {
+            $exist_track_record = TrackRecord::select('track_record.last_start', 'track_record.last_stop')
+                ->leftJoin('user_training', 'user_training.id', '=', 'track_record.user_training_id')
+                ->where('track_record.module_id', $module->id)
+                ->where('track_record.task_id', $task->id)
+                ->where('track_record.trainee', 1)
+                ->where('track_record.user_training_id', '!=', $user_training->id)
+                ->where('user_training.user_id', $user_training->user_id)
+                ->orderBy('track_record.id', 'desc')
+                ->first();
+            if ($exist_track_record)
+            {
+                $track_record->last_start = $exist_track_record->last_start;
+                $track_record->last_stop = $exist_track_record->last_stop;
+                $track_record->trainee = $exist_track_record->trainee;
+            }
+        }
+
         $track_record->save();
 
         foreach ($task->answers as $answer)

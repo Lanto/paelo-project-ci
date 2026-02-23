@@ -107,4 +107,5 @@ return [
     "create_a_procedure" => "Criar um procedimento",
     "confirmation_user_training_delete" => "Observe que, após a confirmação, estas informações serão excluídas permanentemente e não poderão ser recuperadas.",
     "confirmation_user_training_reassign" => "Observe que, após a confirmação, todas as formações selecionadas serão reatribuídas.",
+    "expired_training_presentiel_note" => "<p><strong>Nota:</strong></p><p>A reatribuição automática não se aplica às formações presenciais. Para renovar uma formação, é necessário criar uma nova sessão e inscrever os utilizadores para lhes atribuir um novo certificado.</p><p>Após a reatribuição, confirme a ação na coluna « Ação »; as formações expiradas serão então removidas da visualização.</p>",
 ];

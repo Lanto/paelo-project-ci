@@ -135,9 +135,10 @@ $cols += $col_training_visible;
                                     @endif
                                     @if ($is_visible_employe_category_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('app.employee_category') }}</th>@endif
                                     @if ($is_visible_job_status)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.job_status') }}</th>@endif
+                                    @if ($is_visible_section_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.section') }}</th>@endif
                                     @if ($is_visible_work_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.job') }}</th>@endif
                                     @if ($is_visible_sub_job_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('menus.sub_postes') }}</th>@endif
-                                    @if ($is_visible_section_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.section') }}</th>@endif
+                                    @if ($is_visible_job_family_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.job_family') }}</th>@endif
                                     @if ($is_visible_minority)<th><i class="ti ti-user-search fs-4"></i> {{ __('app.minority') }}</th>@endif
                                     @if ($is_visible_sex)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.sex') }}</th>@endif
                                     @if ($is_visible_status)<th><i class="ti ti-user-search fs-4"></i> {{ __('app.user_status') }}</th>@endif
@@ -281,8 +282,12 @@ $cols += $col_training_visible;
                                     </th>
                                     @endif
                                     @if ($is_visible_supervisor)
-                                    <th>
-                                        
+                                    <th class="no-label">
+                                        <select class="form-select select2 ajax-users-select2" id="supervisor_id" name="supervisor_id" aria-label="{{ __('users.supervisor') }}">
+                                            @foreach ($supervisors as $sup)
+                                            <option value="{{ $sup->id }}" selected>{{ $sup->fullnames }}</option>
+                                            @endforeach
+                                        </select>
                                     </th>
                                     @endif
                                     @if ($is_visible_location_id)
@@ -353,6 +358,16 @@ $cols += $col_training_visible;
                                         </select>
                                     </th>
                                     @endif
+                                    @if ($is_visible_section_id)
+                                    <th>
+                                        <select class="form-select" id="section_id" name="section_id" aria-label="{{ __('users.section') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($sections as $section)
+                                            <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @endif
                                     @if ($is_visible_work_id)
                                     <th>
                                         <select class="form-select" id="work_id" name="work_id" aria-label="{{ __('menus.jobs') }}">
@@ -373,12 +388,12 @@ $cols += $col_training_visible;
                                         </select>
                                     </th>
                                     @endif
-                                    @if ($is_visible_section_id)
+                                    @if ($is_visible_job_family_id)
                                     <th>
-                                        <select class="form-select" id="section_id" name="section_id" aria-label="{{ __('users.section') }}">
+                                        <select class="form-select" id="job_family_id" name="job_family_id" aria-label="{{ __('users.job_family') }}">
                                             <option value="">&nbsp;</option>
-                                            @foreach ($sections as $section)
-                                            <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                            @foreach ($jobs_family as $job_family)
+                                            <option value="{{ $job_family->id }}">{{ $job_family->name }}</option>
                                             @endforeach
                                         </select>
                                     </th>
@@ -570,9 +585,10 @@ $cols += $col_training_visible;
                                     @endif
                                     @if ($is_visible_employe_category_id)<td>{{ $assigned_training->user->employee_category->name ?? '' }}</td>@endif
                                     @if ($is_visible_job_status)<td>{{ isset($job_status->name) ? __('app.' . $job_status->name) : '' }}</td>@endif
-                                    @if ($is_visible_work_id)<td>{{ $assigned_training->user->work->name ?? '' }}</td>@endif
-                                    @if ($is_visible_sub_job_id)<td>{{ $assigned_training->user->subjob->name ?? '1' }}</td>@endif
                                     @if ($is_visible_section_id)<td>{{ $assigned_training->user->section->name ?? '' }}</td>@endif
+                                    @if ($is_visible_work_id)<td>{{ $assigned_training->user->work->name ?? '' }}</td>@endif
+                                    @if ($is_visible_sub_job_id)<td>{{ $assigned_training->user->subjob->name ?? '' }}</td>@endif
+                                    @if ($is_visible_job_family_id)<td>{{ $assigned_training->user->job_family->name ?? '' }}</td>@endif
                                     @if ($is_visible_minority)<td class="text-center">{!! $assigned_training->user->minority ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>@endif
                                     @if ($is_visible_sex)<td>{{ $sexes[$assigned_training->user->sex] ?? '' }}</td>@endif
                                     @if ($is_visible_status)<td class="text-center">{!! $assigned_training->user->status ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>@endif

@@ -109,4 +109,5 @@ return [
     "create_a_procedure" => "Créer une procédure",
     "confirmation_user_training_delete" => "Veuillez noter qu'une fois que vous aurez confirmé, ces informations seront définitivement supprimées et ne pourront pas être récupérées.",
     "confirmation_user_training_reassign" => "Veuillez noter qu’une fois la confirmation effectuée, toutes les formations sélectionnées seront réattribuées !",
+    "expired_training_presentiel_note" => "<p><strong>Note :</strong></p><p>La réassignation automatique ne s’applique pas aux formations en présentiel. Pour renouveler une formation, vous devez créer une nouvelle session et y inscrire les utilisateurs afin de leur donner une nouvelle attestation.</p><p>Une fois la réassignation effectuée, confirmez l’action dans la colonne « Action » ; les formations expirées seront alors retirées de l’affichage.</p>",
 ];

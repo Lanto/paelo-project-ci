@@ -32,6 +32,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
 use App\Mail\ApsmTrainingEmail;
+use App\Models\JobFamily;
 use App\Models\Section;
 use App\Models\Subjob;
 use App\Models\Work;
@@ -217,6 +218,9 @@ class AssignedTrainingController extends Controller
 
         $data = $this->set_data();
 
+        $supervisor_id = $request->supervisor_id ?? $request->input('supervisor_id', 0);
+        $data['supervisors'] = User::where('id', $supervisor_id)->get();
+
         $data['parameters'] = $parameters;
         $data['parameters_all_data'] = $parameters;
         if (isset($data['parameters_all_data']['page'])) {
@@ -283,7 +287,13 @@ class AssignedTrainingController extends Controller
         $this->set_qb('user_status', 'users.status', '=', $assigned_trainings_qb);
         $this->set_qb('work_id', 'users.work_id', '=', $assigned_trainings_qb);
         $this->set_qb('subjob_id', 'users.subjob_id', '=', $assigned_trainings_qb);
+        $this->set_qb('job_family_id', 'users.job_family_id', '=', $assigned_trainings_qb);
         $this->set_qb('section_id', 'users.section_id', '=', $assigned_trainings_qb);
+        $supervisor_id = $this->request_data['supervisor_id'] ?? false;
+        if ($supervisor_id)
+        {
+            $assigned_trainings_qb = $assigned_trainings_qb->whereRaw('FIND_IN_SET(?, users.supervisor)', [$supervisor_id]);
+        }
 
         $this->set_qb('platform_id', 'training.platform_id', '=', $assigned_trainings_qb);
         $this->set_qb('category_id', 'training.category_id', '=', $assigned_trainings_qb);
@@ -382,6 +392,8 @@ class AssignedTrainingController extends Controller
         $data['sections'] = Section::where('company_id', $this->company->id)->get();
         $data['subjobs'] = Subjob::where('company_id', $this->company->id)->get();
         $data['works'] = Work::where('company_id', $this->company->id)->get();
+        $data['jobs_family'] = JobFamily::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['supervisors'] = [];
 
         $data['format']  = ['csv' => __('app.CSV'), 'html' => __('app.HTML'), 'txt' => __('app.Text'), 'pdf' => __('app.PDF'), 'xls' => __('app.Excel_95'), 'xlsx' => __('app.Excel_2007')];
 
