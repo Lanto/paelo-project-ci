@@ -322,8 +322,14 @@ class UserFormController extends Controller
             }
         }
         
-        // Initialize all checkbox fields to 0 (unchecked)
+        // En édition : repartir des réponses existantes
         $answers = [];
+        if ($user_form && !empty($user_form->answers)) {
+            $existing = is_array($user_form->answers) ? $user_form->answers : @unserialize($user_form->answers);
+            if (is_array($existing)) {
+                $answers = $existing;
+            }
+        }
         foreach ($checkbox_fields_html as $checkbox_field_html) {
             $checkbox_field_original = str_replace("_", " ", $checkbox_field_html);
             $answers[$checkbox_field_original] = 0;
@@ -441,8 +447,14 @@ class UserFormController extends Controller
                     }
                 }
                 
-                // Initialize all checkbox fields to 0 (unchecked)
+                // En édition : repartir des réponses existantes pour ne pas perdre les champs non envoyés
                 $answers = [];
+                if ($user_form && !empty($user_form->answers)) {
+                    $existing = is_array($user_form->answers) ? $user_form->answers : @unserialize($user_form->answers);
+                    if (is_array($existing)) {
+                        $answers = $existing;
+                    }
+                }
                 foreach ($checkbox_fields_html as $checkbox_field_html) {
                     $checkbox_field_original = str_replace("_", " ", $checkbox_field_html);
                     $answers[$checkbox_field_original] = 0;
@@ -515,8 +527,14 @@ class UserFormController extends Controller
                         // Chercher avec le nouveau format ou l'ancien
                         $assigned_user_id = false;
                         $field_with_underscores = str_replace(' ', '_', $assigned_to_user->field);
+                        $assigned_field_key = 'field[' . $assigned_to_user->id . ']';
                         foreach ($answers as $answer_key => $answer_val) {
-                            // Nouveau format: field[id] (avec underscores)
+                            // Clé par ID: field[id]
+                            if ($answer_key === $assigned_field_key) {
+                                $assigned_user_id = $answer_val;
+                                break;
+                            }
+                            // Ancien format: field[id] avec underscores dans le nom
                             if (strpos($answer_key, '[') !== false) {
                                 $field_base = substr($answer_key, 0, strpos($answer_key, '['));
                                 if ($field_base === $field_with_underscores || $field_base === $assigned_to_user->field) {
@@ -524,7 +542,6 @@ class UserFormController extends Controller
                                     break;
                                 }
                             }
-                            // Ancien format: field
                             elseif ($answer_key === $assigned_to_user->field) {
                                 $assigned_user_id = $answer_val;
                                 break;

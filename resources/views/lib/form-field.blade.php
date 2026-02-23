@@ -9,21 +9,30 @@
 @php 
     $answer = '';
     if (isset($user_form) && $user_form && is_array($user_form->answers)) {
-        // Chercher d'abord avec le nouveau format (field[id]) avec underscores
-        $field_with_underscores = str_replace(' ', '_', $form_field->field);
-        $key_with_id = $field_with_underscores . '[' . $form_field->id . ']';
-        if (array_key_exists($key_with_id, $user_form->answers)) {
-            $answer = $user_form->answers[$key_with_id];
-        }
-        // Sinon avec l'ancien format (field)
-        elseif (array_key_exists($form_field->field, $user_form->answers)) {
-            $answer = $user_form->answers[$form_field->field];
+        $fid = $form_field->id;
+        $is_pres = in_array($form_field->type, [1, 2, 11, 12, 13, 14, 15]);
+        // Champs présentation : clé fixe preset[id] (évite apostrophes/accents dans le libellé)
+        if ($is_pres) {
+            if (array_key_exists("preset[{$fid}]", $user_form->answers)) {
+                $answer = $user_form->answers["preset[{$fid}]"];
+            } elseif (array_key_exists($form_field->field, $user_form->answers)) {
+                $answer = $user_form->answers[$form_field->field];
+            }
+        } else {
+            // Clé par ID (indépendante du libellé)
+            if (array_key_exists("field[{$fid}]", $user_form->answers)) {
+                $answer = $user_form->answers["field[{$fid}]"];
+            } elseif (array_key_exists(str_replace(' ', '_', $form_field->field) . '[' . $fid . ']', $user_form->answers)) {
+                $answer = $user_form->answers[str_replace(' ', '_', $form_field->field) . '[' . $fid . ']'];
+            } elseif (array_key_exists($form_field->field, $user_form->answers)) {
+                $answer = $user_form->answers[$form_field->field];
+            }
         }
     }
 @endphp
 
 @if ($is_presentation_field)
-    <input type="hidden" name="{{ $form_field->field }}" value="{{ $answer }}"/>
+    <input type="hidden" name="preset[{{ $form_field->id }}]" value="{{ $answer }}"/>
 @endif
 @switch($form_field->type)
     @case(1)
@@ -52,7 +61,7 @@
         <div class="form-section-cell-horizontal">
             <div class="form-field-label-horizontal">{{ $form_field->content }} @if($required)<span class="text-danger">*</span>@endif</div>
             <div class="form-field-input-container">
-                <select class="form-select-style" name="{{ $form_field->field }}" {{ $required }} {{ $disabled }}>
+                <select class="form-select-style" name="field[{{ $form_field->id }}]" {{ $required }} {{ $disabled }}>
                     <option value=""></option>
                     @foreach ($form_field->list as $value)
                         @php 
@@ -149,7 +158,7 @@
         <div class="form-section-cell-horizontal">
             <div class="form-field-label-horizontal">{{ __("app.Assign to User") }} @if($required)<span class="text-danger">*</span>@endif</div>
             <div class="form-field-input-container">
-                <select class="form-select-style assign-user-select2" name="{{ $form_field->field }}" {{ $required }} {{ $disabled }}>
+                <select class="form-select-style assign-user-select2" name="field[{{ $form_field->id }}]" {{ $required }} {{ $disabled }}>
                     <option value=""></option>
                     @foreach ($assign_users as $assign_user)
                         @php $selected = $answer == $assign_user->id ? 'selected' : ''; @endphp;

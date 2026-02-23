@@ -2093,7 +2093,7 @@ class UserController extends Controller
         $validated = $request->validate([
             'user_id' => 'required|exists:users,id',
             'description' => 'nullable|string|max:64',
-            'filetype' => 'required|mimes:pdf,docx,doc|max:50000',
+            'filetype' => 'required|mimes:pdf,docx,doc,png,jpeg,jpg|max:50000',
         ]);
         // Sauvegarde du fichier
         $filename = $request->file('filetype')->getClientOriginalName();
@@ -3569,11 +3569,17 @@ class UserController extends Controller
                     $value = trim($d[$field]);
                     
                     // Convertir les dates Excel (numéros de série) en format MySQL
-                    if (in_array($field, ['dateofbirth', 'datestart', 'datestop']) && is_numeric($value) && $value > 0) {
+                    if (in_array($field, ['dateofbirth', 'datestart', 'datestop', 'seniority_date']) && is_numeric($value) && $value > 0) {
                         try {
                             $dateTime = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value);
-                            $value = $dateTime->format('Y-m-d');
-                            \Log::info("Conversion date Excel: $field = $d[$field] → $value");
+                            
+                            // Vérifier que la conversion a réussi et retourné un objet DateTime valide
+                            if ($dateTime instanceof \DateTimeInterface) {
+                                $value = $dateTime->format('Y-m-d');
+                                \Log::info("Conversion date Excel: $field = $d[$field] → $value");
+                            } else {
+                                \Log::warning("Échec conversion date Excel pour $field: excelToDateTimeObject a retourné " . gettype($dateTime));
+                            }
                         } catch (\Exception $e) {
                             \Log::warning("Échec conversion date Excel pour $field: " . $e->getMessage());
                         }
@@ -3584,26 +3590,32 @@ class UserController extends Controller
             }
 
             $user = null;
+            $hasValidMatch = false;
 
             foreach ($match as $m) {
                 // Vérifier que la clé existe dans les données avant de l'utiliser
-                if (!array_key_exists($m, $d)) {
-                    \Log::warning("Champ de correspondance '$m' manquant dans les données Excel");
+                if (!array_key_exists($m, $d) || empty(trim($d[$m]))) {
+                    \Log::warning("Champ de correspondance '$m' manquant ou vide dans les données Excel");
                     continue;
                 }
                 
+                $hasValidMatch = true;
+                
                 if (null === $user) {
-                    $user = User::where($m, trim($d[$m]));
+                    $user = User::where('company_id', Auth::user()->company_id)->where($m, trim($d[$m]));
                 } else {
                     $user = $user->where($m, trim($d[$m]));
                 }
             }
 
-            if (null !== $user) {
+            if (null !== $user && $hasValidMatch) {
                 $user = $user->first();
+                if ($user) {
+                    \Log::info("Utilisateur existant trouvé pour mise à jour: {$user->uid} - {$user->fname} {$user->lname}");
+                }
             }
 
-            $user_exists = (null !== $user);
+            $user_exists = (null !== $user && $hasValidMatch);
             if (!$user_exists) {
                 if ($this->addUser($user_data, $notify_users)) {
                     $inserted++;
@@ -3635,10 +3647,13 @@ class UserController extends Controller
         $user->lname = $user_data['lname'];
         $user->fname = $user_data['fname'];
 
-        if (!array_key_exists('uid', $user_data)) {
+        // Gestion du matricule (uid)
+        if (!array_key_exists('uid', $user_data) || empty(trim($user_data['uid']))) {
             $user->setUid();
+            \Log::info("Matricule généré automatiquement pour: {$user->fname} {$user->lname}");
         } else {
-            $user->uid = $user_data['uid'];
+            $user->uid = trim($user_data['uid']);
+            \Log::info("Matricule du fichier Excel utilisé: " . $user->uid . " pour {$user->fname} {$user->lname}");
         }
 
         if (!array_key_exists('username', $user_data)) {
@@ -3682,7 +3697,9 @@ class UserController extends Controller
         }
 
         if (array_key_exists('job_status', $user_data)) {
+            \Log::info("Statut de travail du fichier Excel: '" . $user_data['job_status'] . "'");
             $user->setJobStatus($user_data['job_status']);
+            \Log::info("Statut de travail après setJobStatus: " . ($user->job_status ?? 'NULL'));
         }
 
         if (array_key_exists('dateofbirth', $user_data)) {
@@ -3734,7 +3751,9 @@ class UserController extends Controller
         }
 
         if (array_key_exists('team_id', $user_data)) {
+            \Log::info("Traitement équipe: '" . $user_data['team_id'] . "'");
             $user->setField(Team::class, 'team_id', $user_data['team_id']);
+            \Log::info("Équipe après setField: " . ($user->team_id ?? 'NULL'));
         }
 
         if (array_key_exists('employe_category_id', $user_data)) {
@@ -3744,12 +3763,23 @@ class UserController extends Controller
         if (array_key_exists('subjob_id', $user_data)) {
             $user->setField(Subjob::class, 'subjob_id', $user_data['subjob_id']);
         }
-        if (array_key_exists('job_family', $user_data)) {
-            $user->setField(JobFamily::class, 'job_family_id', $user_data['job_family']);
+
+        if (array_key_exists('job_family_id', $user_data)) {
+            $user->setField(JobFamily::class, 'job_family_id', $user_data['job_family_id']);
         }
 
         if (array_key_exists('place_of_birth_id', $user_data)) {
             $user->setField(PlaceOfBirth::class, 'place_of_birth_id', $user_data['place_of_birth_id']);
+        }
+
+        if (array_key_exists('port_attach_id', $user_data)) {
+            $user->setField(PortOfRegistry::class, 'port_attach_id', $user_data['port_attach_id']);
+        }
+
+        if (array_key_exists('supervisor', $user_data)) {
+            \Log::info("Traitement superviseur: '" . $user_data['supervisor'] . "'");
+            $user->setSupervisorFromMatricules($user_data['supervisor']);
+            \Log::info("Superviseur(s) assigné(s): " . ($user->supervisor ?? 'NULL'));
         }
 
         $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
@@ -3884,7 +3914,9 @@ class UserController extends Controller
         }
 
         if (array_key_exists('team_id', $user_data)) {
+            \Log::info("Traitement équipe (update): '" . $user_data['team_id'] . "'");
             $user->setField(Team::class, 'team_id', $user_data['team_id']);
+            \Log::info("Équipe après setField (update): " . ($user->team_id ?? 'NULL'));
         }
 
         if (array_key_exists('employe_category_id', $user_data)) {
@@ -3901,6 +3933,16 @@ class UserController extends Controller
 
         if (array_key_exists('place_of_birth_id', $user_data)) {
             $user->setField(PlaceOfBirth::class, 'place_of_birth_id', $user_data['place_of_birth_id']);
+        }
+
+        if (array_key_exists('port_attach_id', $user_data)) {
+            $user->setField(PortOfRegistry::class, 'port_attach_id', $user_data['port_attach_id']);
+        }
+
+        if (array_key_exists('supervisor', $user_data)) {
+            \Log::info("Traitement superviseur (update): '" . $user_data['supervisor'] . "'");
+            $user->setSupervisorFromMatricules($user_data['supervisor']);
+            \Log::info("Superviseur(s) assigné(s) (update): " . ($user->supervisor ?? 'NULL'));
         }
 
         $user->ref = hash('sha256', $user->username . '-' . $user->company_id);

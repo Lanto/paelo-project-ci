@@ -450,7 +450,17 @@ return [
 
     // job family
     "job_family" => "Famille de poste",
+    "job_family_id" => "Famille de poste",
     "job_families" => "Familles de poste",
     "create_job_family" => "Créer une famille de poste",
     "update_job_family" => "Mettre à jour la famille de poste",
+    
+    // subjob
+    "subjob_id" => "Sous-poste",
+    
+    // place of birth
+    "place_of_birth_id" => "Lieu de naissance",
+    
+    // port of attach
+    "port_attach_id" => "Port d'attache",
 ];
