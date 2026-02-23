@@ -2103,6 +2103,7 @@ class UserController extends Controller
         $folders->user_id = $validated['user_id'];
         $folders->description = $validated['description'];
         $folders->filename = $filename;
+        $folders->company_id = $this->user->company_id;
         $folders->filetype = $path;
         $folders->save();
 
