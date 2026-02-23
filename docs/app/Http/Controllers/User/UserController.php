@@ -1511,10 +1511,11 @@ class UserController extends Controller
 
         $folders = new ExternalTrainingFolder();
         $folders->user_id = $validated['user_id'];
+        $folders->company_id = $this->user->company_id;
         $folders->description = $validated['description'];
         $folders->filename = $filename;
         $folders->filetype = $path;
-        $folders->save();
+        $folders->save();   
 
         return redirect()->back()->with('success', 'Document sauvegardé avec succès.');
     }
