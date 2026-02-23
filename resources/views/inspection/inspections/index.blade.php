@@ -40,6 +40,9 @@
                                 <tr style="vertical-align: middle">
                                     <td>{{ $inspection->inspection_name }}</td>
                                     <td class="sticky-search-button">
+                                        <a href="{{ route('inspections.duplicate', [$locale, 'inspection' => $inspection]) }}" class="text-primary" title="{{ __('app.button.title.duplicate') }}">
+                                            <i class="ti ti-copy fs-5 text-warning"></i>
+                                        </a>
                                         <a href="{{ route('inspections.show', [$locale, 'inspection' => $inspection]) }}" class="text-primary view" title="{{ __('app.button.title.show') }}">
                                             <i class="ti ti-eye fs-5"></i>
                                         </a>

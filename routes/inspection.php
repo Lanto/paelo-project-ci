@@ -91,6 +91,7 @@ Route::middleware('auth', 'access')->group(function () {
 
         // Route pour afficher les inspections assignées à l'utilisateur connecté
         Route::get('/user-inspections', [InspectionController::class, 'userInspections'])->name('user-inspections.index');
+        Route::get('/inspections/duplicate/{inspection}', [InspectionController::class, 'duplicate'])->name('inspections.duplicate');
         Route::get('/user-inspections/view-completed/{userInspection}', [InspectionController::class, 'viewCompletedInspection'])->name('user-inspections.view-completed');
     });
 });

@@ -4,6 +4,10 @@ namespace App\Http\Controllers\Inspection;
 
 use App\Http\Controllers\Controller;
 use App\Models\Inspection;
+use App\Models\InspectionComponent;
+use App\Models\InspectionDetail;
+use App\Models\InspectionLevel;
+use App\Models\InspectionLocation;
 use App\Models\InspectionNonConformity;
 use App\Models\UserInspection;
 use Illuminate\Http\Request;
@@ -555,5 +559,59 @@ class InspectionController extends Controller
             ]);
             // Ne pas faire échouer la requête si cette création échoue
         }
+    }
+
+    public function duplicate($locale, Inspection $inspection)
+    {
+        $user = auth()->user();
+        $companyId = isset($this->company) && $this->company ? $this->company->id : ($user ? $user->company_id : null);
+
+        $inspection->load([
+            'levels' => fn($q) => $q->orderBy('position'),
+            'levels.locations' => fn($q) => $q->orderBy('position'),
+            'levels.locations.components' => fn($q) => $q->orderBy('position'),
+            'levels.locations.components.details' => fn($q) => $q->orderBy('position'),
+        ]);
+
+        $newInspection = Inspection::create([
+            'inspection_name' => $inspection->inspection_name . ' (copie)',
+            'company_id' => $inspection->company_id ?? $companyId,
+        ]);
+
+        foreach ($inspection->levels as $level) {
+            $newLevel = InspectionLevel::create([
+                'level_name' => $level->level_name,
+                'inspection_id' => $newInspection->id,
+                'position' => $level->position,
+            ]);
+
+            foreach ($level->locations as $location) {
+                $newLocation = InspectionLocation::create([
+                    'location_name' => $location->location_name,
+                    'level_id' => $newLevel->id,
+                    'position' => $location->position,
+                ]);
+
+                foreach ($location->components as $component) {
+                    $newComponent = InspectionComponent::create([
+                        'component_name' => $component->component_name,
+                        'location_id' => $newLocation->id,
+                        'position' => $component->position,
+                    ]);
+
+                    foreach ($component->details as $detail) {
+                        InspectionDetail::create([
+                            'details_name' => $detail->details_name,
+                            'component_id' => $newComponent->id,
+                            'position' => $detail->position,
+                        ]);
+                    }
+                }
+            }
+        }
+
+        return redirect()
+            ->route('inspections.edit', [$locale, 'inspection' => $newInspection->id])
+            ->with('success', __('inspection.inspection_duplicated_success'));
     }
 }

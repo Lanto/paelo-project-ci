@@ -170,5 +170,6 @@ return [
     'no_components' => 'Aucun composant trouvé',
     'details_reordered_success' => 'L\'ordre des détails a été mis à jour',
     'no_details' => 'Aucun détail trouvé',
+    'inspection_duplicated_success' => 'Le rapport d\'inspection a été dupliqué avec succès',
 ];
 

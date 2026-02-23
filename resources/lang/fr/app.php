@@ -14,6 +14,7 @@ return [
             'show' => 'Voir',
             'edit' => 'Modifier',
             'delete' => 'Supprimer',
+            'duplicate' => 'Dupliquer',
         ],
     ],
     "training" => "Nom de la formation",

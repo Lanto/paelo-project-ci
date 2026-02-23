@@ -170,4 +170,5 @@ return [
     'no_components' => 'No components found',
     'details_reordered_success' => 'Details reordered successfully',
     'no_details' => 'No details found',
+    'inspection_duplicated_success' => 'Inspection report duplicated successfully',
 ];
