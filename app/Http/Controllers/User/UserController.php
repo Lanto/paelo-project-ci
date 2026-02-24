@@ -2111,6 +2111,34 @@ class UserController extends Controller
     }
 
     /**
+     * Télécharger un document du dossier de formation externe.
+     */
+    public function downloadExternalTrainingDocument($locale, ExternalTrainingFolder $document)
+    {
+        $this->check_company($document->user);
+        $path = Storage::disk('public')->path($document->filetype);
+        if (!file_exists($path)) {
+            return redirect()->back()->with('error', __('message.file_not_found'));
+        }
+
+        return response()->download($path, $document->filename);
+    }
+
+    /**
+     * Supprimer un document du dossier de formation externe.
+     */
+    public function destroyExternalTrainingDocument($locale, ExternalTrainingFolder $document)
+    {
+        $this->check_company($document->user);
+        if (Storage::disk('public')->exists($document->filetype)) {
+            Storage::disk('public')->delete($document->filetype);
+        }
+        $document->delete();
+
+        return redirect()->back()->with('success', __('message.successfully_deleted'));
+    }
+
+    /**
      * getThreeFirstLetters
      */
     public function getThreeFirstLetters($text)
@@ -3946,7 +3974,8 @@ class UserController extends Controller
             \Log::info("Superviseur(s) assigné(s) (update): " . ($user->supervisor ?? 'NULL'));
         }
 
-        $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
+        // Ne pas recalculer ref en mise à jour : il est unique et défini à la création.
+        // Le recalculer pourrait provoquer un doublon si un autre user a le même username+company_id.
 
         if (!$user->update()) return false;
 
