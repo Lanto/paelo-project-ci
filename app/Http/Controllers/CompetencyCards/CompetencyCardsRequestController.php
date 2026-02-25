@@ -24,11 +24,15 @@ class CompetencyCardsRequestController extends Controller
         ->where('company_id', $this->company->id)
         ->get();
         //$competencies = competency::all();
-        $competencies = CompetencyCard::all();
+        $competencies = CompetencyCard::where('company_id', $this->company->id)->get();
 
-        $pending_competency_cards = CompetencyCard::where('approved', 0)->get();
+        $pending_competency_cards = CompetencyCard::where('approved', 0)
+        ->where('company_id', $this->company->id)
+        ->get();
 
-        $approved_competency_cards = CompetencyCard::where('approved', 1)->get();
+        $approved_competency_cards = CompetencyCard::where('approved', 1)
+        ->where('company_id', $this->company->id)
+        ->get();
 
         return view('management.competency_cards.competency_cards_requests_create', compact('competencies','users','pending_competency_cards','approved_competency_cards'));
     }
@@ -39,7 +43,7 @@ class CompetencyCardsRequestController extends Controller
     public function create()
     {
         //
-        return view('management.competancy_cards.competency_cards_requests_create');
+        return view('management.competency_cards.competency_cards_requests_create');
     }
 
     /**
@@ -104,8 +108,8 @@ class CompetencyCardsRequestController extends Controller
     public function edit(string $id)
     {
         //
-        $competencies = Competency::all(); // assuming you have a Competency model
-        return view('management.competancy_cards.competencycardrequests.edit', compact('competencies'));
+        $competencies = Competency::where('company_id', $this->company->id)->get(); // assuming you have a Competency model
+        return view('management.competency_cards.competency_cards_requests_edit', compact('competencies'));
     
     }
 
