@@ -13,7 +13,7 @@ class CompetencyCardsController extends Controller
      */
     public function index()
     {
-        $competencys = competency::all();
+        $competencys = Competency::where('company_id', $this->company->id)->get();
         return view('management.competency_cards.competency', compact('competencys'));
     }
 
@@ -54,6 +54,7 @@ class CompetencyCardsController extends Controller
         $competency = new competency();
         $competency->name = $request->input('name');
         $competency->prefix = $request->input('prefix');
+        $competency->company_id = auth()->user()->company_id;
         $competency->save();
     
         if ($request->ajax()) {
@@ -99,6 +100,7 @@ class CompetencyCardsController extends Controller
         $competency = competency::findOrFail($id);
         $competency->name = $request->input('name');
         $competency->prefix = $request->input('prefix');
+        $competency->company_id = auth()->user()->company_id;
         $competency->save();
 
     if ($request->ajax()) {

@@ -12,7 +12,7 @@ class CompetencyCardsController extends Controller
      */
     public function index()
     {
-        $competencys = competency::all();
+        $competencys = competency::where('company_id', $this->company->id)->get();
         return view('management.competency_cards.competency', compact('competencys'));
     }
 
