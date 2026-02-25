@@ -88,7 +88,7 @@
         padding: 20px 24px;
         margin-bottom: 16px;
         background: linear-gradient(135deg, #ffffff 0%, #fafbfe 100%);
-        border: 1px solid #e8ecf1;
+        /* border: 1px solid #e8ecf1; */
         border-radius: 12px;
         transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
@@ -115,7 +115,7 @@
     .form-field-input {
         width: 100%;
         padding: 13px 18px;
-        border: 2px solid #e3e8ef;
+        border: 2px solid #191a1b;
         border-radius: 10px;
         font-size: 14.5px;
         background-color: #ffffff;
@@ -149,7 +149,7 @@
         width: 100%;
         min-height: 120px;
         padding: 13px 18px;
-        border: 2px solid #e3e8ef;
+        border: 2px solid #191a1b;
         border-radius: 10px;
         text-align: left;
         font-size: 14.5px;
@@ -176,7 +176,7 @@
     .form-select-style {
         width: 100%;
         padding: 13px 18px;
-        border: 2px solid #e3e8ef;
+        border: 2px solid #191a1b;
         border-radius: 10px;
         font-size: 14.5px;
         background-color: #ffffff;
@@ -210,34 +210,52 @@
         border-color: #e9ecef;
     }
 
-    .form-check-input {
-        width: 52px;
-        height: 28px;
+    /* Cases à cocher du formulaire : coche verte (uniquement sur cette page) */
+    .niobec-form-content .form-check-input {
+        width: 22px;
+        height: 22px;
+        min-width: 22px;
+        min-height: 22px;
         cursor: pointer;
-        border: 2px solid #e3e8ef;
-        background-color: #cbd5e1;
-        border-radius: 28px;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        border: 2px solid #cbd5e1;
+        border: 2px solid #191a1b;
+        background-color: #fff;
+        border-radius: 6px;
+        appearance: none;
+        -webkit-appearance: none;
+        transition: all 0.2s ease;
+        flex-shrink: 0;
+        margin: 0;
+        vertical-align: middle;
     }
-
-    .form-check-input:hover {
-        border-color: #5d87ff;
+    .niobec-form-content .form-check-input:hover {
+        border-color: #22c55e;
+        background-color: #f0fdf4;
     }
-
-    .form-check-input:checked {
-        background-color: #5d87ff;
-        border-color: #5d87ff;
-        box-shadow: 0 2px 8px rgba(93, 135, 255, 0.3);
+    .niobec-form-content .form-check-input:checked {
+        background-color: #22c55e;
+        border-color: #22c55e;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+        background-size: 14px 14px;
+        background-position: center;
+        background-repeat: no-repeat;
+        box-shadow: 0 2px 6px rgba(34, 197, 94, 0.35);
     }
-
-    .form-check-input:focus {
-        box-shadow: 0 0 0 5px rgba(93, 135, 255, 0.15);
-        border-color: #5d87ff;
+    .niobec-form-content .form-check-input:focus {
+        box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
+        border-color: #22c55e;
         outline: none;
     }
-
-    .form-check {
+    .niobec-form-content .form-check-input:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        background-color: #f1f5f9;
+    }
+    .niobec-form-content .form-check {
         padding-left: 0;
+        display: flex;
+        align-items: center;
+        min-height: 22px;
     }
 
     .section-title {
