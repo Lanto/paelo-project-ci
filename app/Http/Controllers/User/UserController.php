@@ -3024,6 +3024,8 @@ class UserController extends Controller
         $rols = Role::all();
         $langues = Langs::all();
         $company = Company::find($this->user->company_id);
+        $works = Work::where('company_id', $this->user->company_id)->get();
+        $companies = Company::all();
 
         if ($request->isMethod('post')) {
             $validatedData = $request->validate([
@@ -3205,9 +3207,18 @@ class UserController extends Controller
             'employers' => $employers,
             'sections' => $sections,
             'works' => $works,
-            'roles' => $roles,
             'companies' => $companies,
-            'approvers' => $approvers
+            'portofregistrys' => $portofregistrys,
+            'locations' => $locations,
+            'teams' => $teams,
+            'employeeCategories' => $employeeCategories,
+            'works' => $jobs,
+            'jobs' => $jobs,
+            'jobs_family' => $jobs_family,
+            'subjobs' => $subjobs,
+            'rols' => $rols,
+            'langues' => $langues,
+            'company' => $company
         ]);
     }
 
