@@ -22,6 +22,8 @@
             // Clé par ID (indépendante du libellé)
             if (array_key_exists("field[{$fid}]", $user_form->answers)) {
                 $answer = $user_form->answers["field[{$fid}]"];
+            } elseif (array_key_exists("field_image[{$fid}]", $user_form->answers)) {
+                $answer = $user_form->answers["field_image[{$fid}]"];
             } elseif (array_key_exists(str_replace(' ', '_', $form_field->field) . '[' . $fid . ']', $user_form->answers)) {
                 $answer = $user_form->answers[str_replace(' ', '_', $form_field->field) . '[' . $fid . ']'];
             } elseif (array_key_exists($form_field->field, $user_form->answers)) {
@@ -45,7 +47,7 @@
         <div class="form-section-cell-horizontal">
             <div class="form-field-label-horizontal">{{ $form_field->field }} @if($required)<span class="text-danger">*</span>@endif</div>
             <div class="form-field-input-container">
-                <input type="text" class="form-field-input" name="{{ $form_field->field }}[{{ $form_field->id }}]" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <input type="text" class="form-field-input" name="field[{{ $form_field->id }}]" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
@@ -53,7 +55,7 @@
         <div class="form-section-cell-horizontal">
             <div class="form-field-label-horizontal">{{ $form_field->field }} @if($required)<span class="text-danger">*</span>@endif</div>
             <div class="form-field-input-container">
-                <input type="number" class="form-field-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <input type="number" class="form-field-input" name="field[{{ $form_field->id }}]" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
@@ -80,7 +82,7 @@
         <div class="form-section-cell-horizontal">
             <div class="form-field-label-horizontal">{{ $form_field->field }} @if($required)<span class="text-danger">*</span>@endif</div>
             <div class="form-field-input-container">
-                <input type="tel" class="form-field-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <input type="tel" class="form-field-input" name="field[{{ $form_field->id }}]" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
@@ -88,7 +90,7 @@
         <div class="form-section-cell-horizontal">
             <div class="form-field-label-horizontal">{{ $form_field->field }} @if($required)<span class="text-danger">*</span>@endif</div>
             <div class="form-field-input-container">
-                <input type="email" class="form-field-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <input type="email" class="form-field-input" name="field[{{ $form_field->id }}]" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
@@ -98,7 +100,8 @@
             <div class="form-field-input-container">
                 <div class="form-check form-switch">
                     @php $checked = $answer ? 'checked' : ''; @endphp
-                    <input type="checkbox" class="form-check-input" name="{{ $form_field->field }}" value="1" {{ $checked }} {{ $required }} {{ $disabled }} role="switch" style="cursor: pointer;"/>
+                    {{-- name par ID pour permettre plusieurs cases avec le même libellé --}}
+                    <input type="checkbox" class="form-check-input" name="field[{{ $form_field->id }}]" value="1" {{ $checked }} {{ $required }} {{ $disabled }} role="switch" style="cursor: pointer;"/>
                 </div>
             </div>
         </div>
@@ -107,7 +110,7 @@
         <div class="form-section-cell-horizontal">
             <div class="form-field-label-horizontal">{{ $form_field->field }} @if($required)<span class="text-danger">*</span>@endif</div>
             <div class="form-field-input-container">
-                <input type="date" class="form-field-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <input type="date" class="form-field-input" name="field[{{ $form_field->id }}]" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
@@ -115,7 +118,7 @@
         <div class="form-section-cell-horizontal">
             <div class="form-field-label-horizontal">{{ $form_field->field }} @if($required)<span class="text-danger">*</span>@endif</div>
             <div class="form-field-input-container">
-                <input type="number" class="form-field-input" name="{{ $form_field->field }}" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <input type="number" class="form-field-input" name="field[{{ $form_field->id }}]" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
             </div>
         </div>
         @break
@@ -179,9 +182,13 @@
             // Charger la valeur du dessin si elle existe
             $drawing_answer = '';
             if (isset($user_form) && is_array($user_form->answers)) {
+                $fid = $form_field->id;
+                $drawing_key_by_id = 'field_drawing[' . $fid . ']';
                 $drawing_field_with_space = $form_field->field . ' drawing';
                 $drawing_field_with_underscore = str_replace(' ', '_', $form_field->field) . '_drawing';
-                if (array_key_exists($drawing_field_with_space, $user_form->answers)) {
+                if (array_key_exists($drawing_key_by_id, $user_form->answers)) {
+                    $drawing_answer = $user_form->answers[$drawing_key_by_id];
+                } elseif (array_key_exists($drawing_field_with_space, $user_form->answers)) {
                     $drawing_answer = $user_form->answers[$drawing_field_with_space];
                 } elseif (array_key_exists($drawing_field_with_underscore, $user_form->answers)) {
                     $drawing_answer = $user_form->answers[$drawing_field_with_underscore];
@@ -209,8 +216,8 @@
                 </button>
             </div>
 
-            <!-- Textarea pour le texte -->
-            <textarea id="{{ $field_id }}" class="form-textarea" name="{{ $form_field->field }}" rows="{{ $rows }}" {{ $required }} {{ $disabled }}>{{ $answer }}</textarea>
+            <!-- Textarea pour le texte (nom par ID pour permettre plusieurs champs avec le même libellé) -->
+            <textarea id="{{ $field_id }}" class="form-textarea" name="field[{{ $form_field->id }}]" rows="{{ $rows }}" {{ $required }} {{ $disabled }}>{{ $answer }}</textarea>
 
             <!-- Canvas pour le dessin/écriture au stylet -->
             <div id="canvas-container-{{ $canvas_id }}" style="display: none; margin-top: 10px; position: relative;">
@@ -221,9 +228,8 @@
                     <i class="ti ti-info-circle"></i> Utilisez votre souris, votre doigt ou un stylet pour dessiner/écrire
                 </small>
             </div>
-            <!-- Champ caché pour le dessin - toujours présent dans le formulaire (en dehors du conteneur masqué) -->
-            <!-- Le nom du champ utilise un underscore pour éviter la conversion en espace par le contrôleur -->
-            <input type="hidden" id="{{ $canvas_id }}_data" name="{{ str_replace(' ', '_', $form_field->field) }}_drawing" value="{{ $drawing_answer }}">
+            <!-- Champ caché pour le dessin (nom par ID pour permettre plusieurs champs avec le même libellé) -->
+            <input type="hidden" id="{{ $canvas_id }}_data" name="field_drawing[{{ $form_field->id }}]" value="{{ $drawing_answer }}">
         </div>
 
         <style>
@@ -375,13 +381,8 @@
                     if (!canvas) return;
                     const dataURL = canvas.toDataURL('image/png');
                     const drawingInput = document.getElementById(canvasId + '_data');
-                    if (drawingInput) {
-                        // Ne sauvegarder que si ce n'est pas un canvas vide
-                        const emptyCanvas = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
-                        if (dataURL && dataURL !== emptyCanvas) {
-                            drawingInput.value = dataURL;
-                            console.log('Dessin sauvegardé automatiquement');
-                        }
+                    if (drawingInput && dataURL) {
+                        drawingInput.value = dataURL;
                     }
                 }
 
@@ -409,6 +410,7 @@
 
                     if (textarea) {
                         textarea.style.display = 'block';
+                        textarea.disabled = false;
                         // Remettre l'attribut required si le champ était requis initialement
                         if (textarea.hasAttribute('data-required')) {
                             textarea.setAttribute('required', 'required');
@@ -433,6 +435,7 @@
 
                 window.switchToDrawMode = function(fieldId, canvasId) {
                     const textarea = document.getElementById(fieldId);
+                    const drawingInput = document.getElementById(canvasId + '_data');
 
                     if (textarea) {
                         // Vider le textarea quand on passe en mode dessin
@@ -443,6 +446,10 @@
                             textarea.removeAttribute('required');
                         }
                         textarea.style.display = 'none';
+                    }
+                    // S'assurer que le champ dessin sera envoyé à la soumission (au cas où il avait été disabled en mode texte)
+                    if (drawingInput) {
+                        drawingInput.disabled = false;
                     }
 
                     document.getElementById('canvas-container-' + canvasId).style.display = 'block';
@@ -471,9 +478,13 @@
                     const canvasEl = document.getElementById(canvasId);
                     const drawingInput = document.getElementById(canvasId + '_data');
                     if (canvasEl && drawingInput) {
-                        const dataURL = canvasEl.toDataURL('image/png');
-                        if (dataURL && dataURL !== 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==') {
-                            drawingInput.value = dataURL;
+                        try {
+                            const dataURL = canvasEl.toDataURL('image/png');
+                            if (dataURL) {
+                                drawingInput.value = dataURL;
+                            }
+                        } catch (err) {
+                            console.warn('ensureDrawingSaved:', err);
                         }
                     }
                 }
@@ -492,20 +503,22 @@
                         const isDrawMode = canvasContainer && canvasContainer.style.display !== 'none';
 
                         if (isTextMode) {
-                            // Mode texte : vider le champ de dessin
+                            // Mode texte : vider le champ de dessin et le désactiver pour qu'il ne soit pas envoyé
                             if (drawingInput) {
                                 drawingInput.value = '';
-                            }
-                            // Désactiver le champ de dessin pour qu'il ne soit pas envoyé
-                            if (drawingInput) {
                                 drawingInput.disabled = true;
                             }
+                            if (textarea) {
+                                textarea.disabled = false;
+                            }
                         } else if (isDrawMode) {
-                            // Mode dessin : sauvegarder le dessin et vider le textarea
+                            // Mode dessin : s'assurer que le champ dessin est envoyé, sauvegarder le dessin, désactiver le textarea
+                            if (drawingInput) {
+                                drawingInput.disabled = false;
+                            }
                             ensureDrawingSaved();
                             if (textarea) {
                                 textarea.value = '';
-                                // Désactiver le textarea pour qu'il ne soit pas envoyé
                                 textarea.disabled = true;
                             }
                         }
@@ -654,6 +667,11 @@
                         if (drawingInput) {
                             drawingInput.value = '';
                         }
+                    } else if (textValue && drawingValue) {
+                        // Texte et dessin présents (ex. ancienne donnée) : priorité au texte, vider le dessin pour cohérence
+                        if (drawingInput) {
+                            drawingInput.value = '';
+                        }
                     } else {
                         // Aucune réponse, rester en mode texte par défaut
                         if (drawingInput) {
@@ -672,7 +690,7 @@
         @break
     @case(21)
         @php
-            $field_name_html = str_replace(' ', '_', $form_field->field);
+            $field_image_id = 'field_image_' . $form_field->id;
             $image_position = $form_field->image_position ?? 'right'; // Par défaut: droite
             $upload_col_order = ($image_position == 'left') ? 'order-2' : 'order-1';
             $preview_col_order = ($image_position == 'left') ? 'order-1' : 'order-2';
@@ -686,7 +704,7 @@
                             <div class="col-md-6 {{ $upload_col_order }}">
                                 <div class="mb-3">
                                     <label class="form-label">{{ __('app.upload_image') }}</label>
-                                    <input type="file" class="form-control" id="image_{{ $field_name_html }}" name="{{ $field_name_html }}" accept="image/*" {{ $required }} {{ $disabled }} onchange="previewImage(this, 'preview_{{ $field_name_html }}', 'placeholder_{{ $field_name_html }}')"/>
+                                    <input type="file" class="form-control" id="image_{{ $field_image_id }}" name="field_image[{{ $form_field->id }}]" accept="image/*" {{ $required }} {{ $disabled }} onchange="previewImage(this, 'preview_{{ $field_image_id }}', 'placeholder_{{ $field_image_id }}')"/>
                                     <small class="form-text text-muted">{{ __('app.image_upload_hint') }}</small>
                                 </div>
                             </div>
@@ -695,21 +713,21 @@
                                     <label class="form-label">{{ __('app.image_preview') }}</label>
                                     <div class="border rounded p-3" style="min-height: 200px; display: flex; align-items: center; justify-content: center; background-color: #f8f9fa;">
                                         @if ($answer)
-                                            <img id="preview_{{ $field_name_html }}" src="{{ $answer }}" alt="{{ $form_field->field }}" class="img-fluid" style="max-width: 100%; max-height: 300px; border-radius: 4px;" />
-                                            <div id="placeholder_{{ $field_name_html }}" style="display: none;" class="text-muted">
+                                            <img id="preview_{{ $field_image_id }}" src="{{ $answer }}" alt="{{ $form_field->field }}" class="img-fluid" style="max-width: 100%; max-height: 300px; border-radius: 4px;" />
+                                            <div id="placeholder_{{ $field_image_id }}" style="display: none;" class="text-muted">
                                                 <i class="ti ti-photo fs-1"></i>
                                                 <p class="mt-2">{{ __('app.no_image_selected') }}</p>
                                             </div>
                                         @else
-                                            <img id="preview_{{ $field_name_html }}" src="" alt="" class="img-fluid" style="max-width: 100%; max-height: 300px; border-radius: 4px; display: none;" />
-                                            <div id="placeholder_{{ $field_name_html }}" class="text-muted">
+                                            <img id="preview_{{ $field_image_id }}" src="" alt="" class="img-fluid" style="max-width: 100%; max-height: 300px; border-radius: 4px; display: none;" />
+                                            <div id="placeholder_{{ $field_image_id }}" class="text-muted">
                                                 <i class="ti ti-photo fs-1"></i>
                                                 <p class="mt-2">{{ __('app.no_image_selected') }}</p>
                                             </div>
                                         @endif
                                     </div>
                                     @if ($answer)
-                                        <button type="button" class="btn btn-sm btn-danger mt-2" onclick="removeImage('{{ $field_name_html }}')" {{ $disabled }}>
+                                        <button type="button" class="btn btn-sm btn-danger mt-2" onclick="removeImage('{{ $field_image_id }}')" {{ $disabled }}>
                                             <i class="ti ti-trash"></i> {{ __('app.remove_image') }}
                                         </button>
                                     @endif
@@ -741,10 +759,10 @@
                 }
             }
 
-            function removeImage(fieldName) {
-                const input = document.getElementById('image_' + fieldName);
-                const preview = document.getElementById('preview_' + fieldName);
-                const placeholder = document.getElementById('placeholder_' + fieldName);
+            function removeImage(fieldImageId) {
+                const input = document.getElementById('image_' + fieldImageId);
+                const preview = document.getElementById('preview_' + fieldImageId);
+                const placeholder = document.getElementById('placeholder_' + fieldImageId);
 
                 if (input) input.value = '';
                 if (preview) {

@@ -139,6 +139,8 @@
                             } else {
                                 if (array_key_exists("field[{$fid}]", $user_form->answers)) {
                                     $answer = $user_form->answers["field[{$fid}]"];
+                                } elseif (array_key_exists("field_image[{$fid}]", $user_form->answers)) {
+                                    $answer = $user_form->answers["field_image[{$fid}]"];
                                 } elseif (array_key_exists(str_replace(' ', '_', $form_field->field) . '[' . $fid . ']', $user_form->answers)) {
                                     $answer = $user_form->answers[str_replace(' ', '_', $form_field->field) . '[' . $fid . ']'];
                                 } elseif (array_key_exists($form_field->field, $user_form->answers)) {
@@ -149,13 +151,13 @@
                         // Pour le type 20, vérifier aussi le champ de dessin
                         $drawing_data = '';
                         if ($form_field->type == 20) {
-                            // Le contrôleur convertit les underscores en espaces, donc on cherche avec espace
+                            $drawing_key_by_id = 'field_drawing[' . $fid . ']';
                             $drawing_field_with_space = $form_field->field . ' drawing';
-                            // Mais le nom du champ dans le formulaire utilise underscore
                             $drawing_field_with_underscore = str_replace(' ', '_', $form_field->field) . '_drawing';
-                            // Vérifier les deux possibilités
                             if (isset($user_form) && is_array($user_form->answers)) {
-                                if (array_key_exists($drawing_field_with_space, $user_form->answers)) {
+                                if (array_key_exists($drawing_key_by_id, $user_form->answers)) {
+                                    $drawing_data = $user_form->answers[$drawing_key_by_id];
+                                } elseif (array_key_exists($drawing_field_with_space, $user_form->answers)) {
                                     $drawing_data = $user_form->answers[$drawing_field_with_space];
                                 } elseif (array_key_exists($drawing_field_with_underscore, $user_form->answers)) {
                                     $drawing_data = $user_form->answers[$drawing_field_with_underscore];
