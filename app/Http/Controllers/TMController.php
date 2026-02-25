@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helper\TableView;
 use App\Http\Controllers\AppController;
 use App\Models\Category;
 use App\Http\Controllers\Controller;
@@ -50,7 +51,11 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class TMController extends Controller
 {
-    //
+    protected $col_user = 0;
+
+    /**
+     * index
+     */
     public function index(Request $request)
     {
         // Fetch categories
@@ -339,7 +344,7 @@ class TMController extends Controller
         $sheet->getStyle('A1:' . end($columns) . $col - 1)->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
         $sheet->getStyle('1:2')->getFont()->setBold(true);
         
-        $col_user = (!in_array($this->user->role_user->role->id, [2, 3, 5])) ? 23 : 19;
+        $col_user = $this->col_user;
         $sheet->getStyle('A1:' . $columns[$col_user] . $col - 1)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFFF');
         $sheet->getStyle($columns[$col_user + 1] . '1:' . end($columns) . '2')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFCC');
 
@@ -364,44 +369,73 @@ class TMController extends Controller
         $result_trainings = Session::get('result_trainings', []);
         $result_users = Session::get('result_users', []);
         $result = Session::get('result', []);
-        $col_user = (!in_array($this->user->role_user->role->id, [2, 3, 5])) ? 23 : 19;
         $company_work_statuses = WorkStatus::where('company_id', $this->company->id)->get();
         $jobs_status = $company_work_statuses->count() > 0 ? $company_work_statuses : WorkStatus::where('company_id', 1)->get();
-        
+        $sexes = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
+        $procedures = [0 => __('app.no'), 1 => __('app.yes')];
+        $lockouts = [0 => __('app.no'), 1 => __('app.yes')];
+        $user_status = [0 => __('users.inactive'), 1 => __('users.active')];
+        $minorities = [0 => __('app.no'), 1 => __('app.yes')];
+
+        $is_visible_list = TableView::is_visible('visible');
+        $col_user_visible = 0;
+        foreach ($is_visible_list as $var => $val)
+        {
+            $str = '$' . $var . ' = ' . $val . ';';
+            eval($str);
+            if ($val)
+            {
+                $col_user_visible++;
+            }
+        }
+        $col_user = (!in_array($this->user->role_user->role->id, [2, 3, 5])) ? $col_user_visible : $col_user_visible - 5;
+        $this->col_user = $col_user;
+
         $data = [];
         $data['type'] = [];
         $data['head'] = [
             __("app.matricule_id"),
             __("app.last_name"),
             __("app.first_name"),
-            __("users.username"),
-            __("users.person_id"),
-            __('users.corporate_e_mail'),
-            __('users.personal_e_mail'),
-            __('app.user_status'),
-            __('users.place_of_birth'),
-            __('users.date_of_birth'),
-            __('users.start_date'),
-            __('users.stop_date'),
-            __('users.department'),
-            __('users.sub_department'),
-            __('users.employer'),
-            __('users.location_division'),
-            __('users.team'),
-            __('app.employee_category'),
-            __('app.minority'),
-            __('app.procedure_responsible'),
-            __('app.lockout_responsible'),
-            __('users.job_status'),
-            __("users.role")
+            __("users.username")
         ];
-        if ($col_user == 19)
+        if ($is_visible_person_id ?? 0) $data['head'][] = __("users.person_id");
+        if (!in_array($this->user->role_user->role->id, [2, 3, 5]))
         {
-            unset($data['head'][5]);
-            unset($data['head'][6]);
-            unset($data['head'][8]);
-            unset($data['head'][9]);
+            if ($is_visible_email ?? 0) $data['head'][] = __("users.corporate_e_mail");
+            if ($is_visible_email2 ?? 0) $data['head'][] = __("users.personal_e_mail");
         }
+        if ($is_visible_status ?? 0) $data['head'][] = __("app.user_status");
+        if (!in_array($this->user->role_user->role->id, [2, 3, 5]))
+        {
+            if ($is_visible_place_of_birth_id ?? 0) $data['head'][] = __("users.place_of_birth");
+            if ($is_visible_dateofbirth ?? 0) $data['head'][] = __("users.date_of_birth");
+            if ($is_visible_seniority_date ?? 0) $data['head'][] = __("users.seniority_date");
+        }
+        if ($is_visible_sex ?? 0) $data['head'][] = __("users.sex");
+        if ($is_visible_datestart ?? 0) $data['head'][] = __("users.start_date");
+        if ($is_visible_datestop ?? 0) $data['head'][] = __("users.stop_date");
+        if ($is_visible_department_id ?? 0) $data['head'][] = __("users.department");
+        if ($is_visible_subdepartment_id ?? 0) $data['head'][] = __("users.sub_department");
+        if ($is_visible_employer_id ?? 0) $data['head'][] = __("users.employer");
+        if ($is_visible_supervisor ?? 0) $data['head'][] = __("users.supervisor");
+        if ($is_visible_location_id ?? 0) $data['head'][] = __("users.location_division");
+        if ($is_visible_team_id ?? 0) $data['head'][] = __("users.team");
+        if ($is_visible_employe_category_id ?? 0) $data['head'][] = __("app.employee_category");
+        if ($is_visible_minority ?? 0) $data['head'][] = __("app.minority");
+        if ($is_visible_is_procedure_resp ?? 0) $data['head'][] = __("app.procedure_responsible");
+        if ($is_visible_is_lockout_resp ?? 0) $data['head'][] = __("app.lockout_responsible");
+        if ($is_visible_job_status ?? 0) $data['head'][] = __("users.job_status");
+        if ($is_visible_section_id ?? 0) $data['head'][] = __("users.section");
+        if ($is_visible_work_id ?? 0) $data['head'][] = __("users.job");
+        if ($is_visible_sub_job_id ?? 0) $data['head'][] = __("users.sub_posts");
+        if ($is_visible_job_family_id ?? 0) $data['head'][] = __("users.job_family");
+        if ($is_visible_lang ?? 0) $data['head'][] = __("users.lang");
+        if ($is_visible_role ?? 0) $data['head'][] = __("users.role");
+        if ($is_visible_company_id ?? 0) $data['head'][] = __("users.company");
+        if ($is_visible_nap ?? 0) $data['head'][] = __("users.nas");
+        if ($is_visible_port_attach_id ?? 0) $data['head'][] = __("users.portofregistry");
+
         for ($i = 1; $i <= $col_user; $i++) $data['type'][] = __('app.user');
         foreach ($result_categories as $type_id => $type)
         {
@@ -413,7 +447,7 @@ class TMController extends Controller
                 $data['head'][] = $training->name ;
             }
         }
-
+        
         foreach ($result_users as $user_id => $line_user)
         {
             $assigned_trainings = $result[$user_id];
@@ -421,34 +455,45 @@ class TMController extends Controller
                 $line_user->uid,
                 $line_user->lname,
                 $line_user->fname,
-                $line_user->username,
-                $line_user->person_id,
-                $line_user->email,
-                $line_user->email2,
-                $line_user->status,
-                $line_user->place_of_birth->name,
-                $line_user->dateofbirth,
-                $line_user->datestart,
-                $line_user->datestop,
-                $line_user->department->name,
-                $line_user->subdepartment->name,
-                $line_user->employer->name,
-                $line_user->location->name,
-                $line_user->team->name,
-                $line_user->employee_category->name ?? '',
-                $line_user->minority,
-                $line_user->is_procedure_resp,
-                $line_user->is_lockout_resp,
-                ($jobs_status[$line_user->job_status]->name ?? '') ? __('app.' . ($jobs_status[$line_user->job_status]->name ?? '')) : '',
-                $line_user->role_user->role->name
+                $line_user->username
             ];
-            if ($col_user == 19)
+            if ($is_visible_person_id ?? 0) $data[$user_id][] = $line_user->person_id;
+            if (!in_array($this->user->role_user->role->id, [2, 3, 5]))
             {
-                unset($data['head'][5]);
-                unset($data['head'][6]);
-                unset($data['head'][8]);
-                unset($data['head'][9]);
+                if ($is_visible_email ?? 0) $data[$user_id][] = $line_user->email;
+                if ($is_visible_email2 ?? 0) $data[$user_id][] = $line_user->email2;
             }
+            if ($is_visible_status ?? 0) $data[$user_id][] = $user_status[$line_user->status] ?? '';
+            if (!in_array($this->user->role_user->role->id, [2, 3, 5]))
+            {
+                if ($is_visible_place_of_birth_id ?? 0) $data[$user_id][] = $line_user->place_of_birth->name;
+                if ($is_visible_dateofbirth ?? 0) $data[$user_id][] = $line_user->dateofbirth;
+                if ($is_visible_seniority_date ?? 0) $data[$user_id][] = $line_user->seniority_date;
+            }
+            if ($is_visible_sex ?? 0) $data[$user_id][] = $sexes[$line_user->sex] ?? '';
+            if ($is_visible_datestart ?? 0) $data[$user_id][] = $line_user->datestart;
+            if ($is_visible_datestop ?? 0) $data[$user_id][] = $line_user->datestop;
+            if ($is_visible_department_id ?? 0) $data[$user_id][] = $line_user->department->name;
+            if ($is_visible_subdepartment_id ?? 0) $data[$user_id][] = $line_user->subdepartment->name;
+            if ($is_visible_employer_id ?? 0) $data[$user_id][] = $line_user->employer->name;
+            if ($is_visible_supervisor ?? 0) $data[$user_id][] = collect($line_user->supervisors)->pluck('fullnames')->implode(';');
+            if ($is_visible_location_id ?? 0) $data[$user_id][] = $line_user->location->name;
+            if ($is_visible_team_id ?? 0) $data[$user_id][] = $line_user->team->name;
+            if ($is_visible_employe_category_id ?? 0) $data[$user_id][] = $line_user->employee_category->name ?? '';
+            if ($is_visible_minority ?? 0) $data[$user_id][] = $minorities[$line_user->minority] ?? '';
+            if ($is_visible_is_procedure_resp ?? 0) $data[$user_id][] = $procedures[$line_user->is_procedure_resp] ?? '';
+            if ($is_visible_is_lockout_resp ?? 0) $data[$user_id][] = $lockouts[$line_user->is_lockout_resp];
+            if ($is_visible_job_status ?? 0) $data[$user_id][] = $jobs_status[$line_user->job_status]->name ?? '';
+            if ($is_visible_section_id ?? 0) $data[$user_id][] = $line_user->section->name;
+            if ($is_visible_work_id ?? 0) $data[$user_id][] = $line_user->work->name ?? '';
+            if ($is_visible_sub_job_id ?? 0) $data[$user_id][] = $line_user->subjob->name ?? '';
+            if ($is_visible_job_family_id ?? 0) $data[$user_id][] = $line_user->job_family->name ?? '';
+            if ($is_visible_lang ?? 0) $data[$user_id][] = $line_user->LangCode;
+            if ($is_visible_role ?? 0) $data[$user_id][] = $line_user->role_user->role->name ?? '';
+            if ($is_visible_company_id ?? 0) $data[$user_id][] = $line_user->company->name ?? '';
+            if ($is_visible_nap ?? 0) $data[$user_id][] = $line_user->nas;
+            if ($is_visible_port_attach_id ?? 0) $data[$user_id][] = $line_user->port_attach->port_name ?? '';
+
             foreach ($result_categories as $category_id => $category)
             {
                 foreach ($result_trainings[$category_id] as $training_id => $training)
@@ -582,7 +627,7 @@ class TMController extends Controller
         $sheet->getStyle('A1:' . end($columns) . $col - 1)->getBorders()->getAllBorders()->setBorderStyle(Border::BORDER_THIN);
         $sheet->getStyle('1:2')->getFont()->setBold(true);
         
-        $col_user = (!in_array($this->user->role_user->role->id, [2, 3, 5])) ? 23 : 19;
+        $col_user = $this->col_user;
         $sheet->getStyle('A1:' . $columns[$col_user] . $col - 1)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFFF');
         $sheet->getStyle($columns[$col_user + 1] . '1:' . end($columns) . '2')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFCC');
 
@@ -606,10 +651,15 @@ class TMController extends Controller
         $result_job_training_groups = Session::get('result_job_training_groups', []);
         $result_itinerary_job = Session::get('result_itinerary_job', []);
         $result_users = Session::get('result_users', []);
-        $col_user = (!in_array($this->user->role_user->role->id, [2, 3, 5])) ? 23 : 19;
+        $col_user = (!in_array($this->user->role_user->role->id, [2, 3, 5])) ? 29 : 24;
+        $this->col_user = $col_user;
         $company_work_statuses = WorkStatus::where('company_id', $this->company->id)->get();
         $jobs_status = $company_work_statuses->count() > 0 ? $company_work_statuses : WorkStatus::where('company_id', 1)->get();
-        
+        $procedures = [0 => __('app.no'), 1 => __('app.yes')];
+        $lockouts = [0 => __('app.no'), 1 => __('app.yes')];
+        $user_status = [0 => __('users.inactive'), 1 => __('users.active')];
+        $minorities = [0 => __('app.no'), 1 => __('app.yes')];
+
         $data = [];
         $data['grop'] = [];
         $data['type'] = [];
@@ -624,6 +674,7 @@ class TMController extends Controller
             __('app.user_status'),
             __('users.place_of_birth'),
             __('users.date_of_birth'),
+            __('users.seniority_date'),
             __('users.start_date'),
             __('users.stop_date'),
             __('users.department'),
@@ -632,18 +683,24 @@ class TMController extends Controller
             __('users.location_division'),
             __('users.team'),
             __('app.employee_category'),
+            __("users.supervisor"),
             __('app.minority'),
             __('app.procedure_responsible'),
             __('app.lockout_responsible'),
             __('users.job_status'),
+            __("users.section"),
+            __("users.job"),
+            __("users.sub_posts"),
+            __("users.job_family"),
             __("users.role")
         ];
-        if ($col_user == 19)
+        if (in_array($this->user->role_user->role->id, [2, 3, 5]))
         {
             unset($data['head'][5]);
             unset($data['head'][6]);
             unset($data['head'][8]);
             unset($data['head'][9]);
+            unset($data['head'][10]);
         }
         for ($i = 1; $i <= $col_user; $i++) $data['grop'][] = __('app.user');
         for ($i = 1; $i <= $col_user; $i++) $data['type'][] = __('app.user');
@@ -674,9 +731,10 @@ class TMController extends Controller
                 $line_user->person_id,
                 $line_user->email,
                 $line_user->email2,
-                $line_user->status,
+                $user_status[$line_user->status] ?? '',
                 $line_user->place_of_birth->name,
                 $line_user->dateofbirth,
+                $line_user->seniority_date,
                 $line_user->datestart,
                 $line_user->datestop,
                 $line_user->department->name,
@@ -685,18 +743,24 @@ class TMController extends Controller
                 $line_user->location->name,
                 $line_user->team->name,
                 $line_user->employee_category->name ?? '',
-                $line_user->minority,
-                $line_user->is_procedure_resp,
-                $line_user->is_lockout_resp,
+                collect($line_user->supervisors)->pluck('fullnames')->implode(';'),
+                $minorities[$line_user->minority] ?? '',
+                $procedures[$line_user->is_procedure_resp] ?? '',
+                $lockouts[$line_user->is_lockout_resp] ?? '',
                 ($jobs_status[$line_user->job_status]->name ?? '') ? __('app.' . ($jobs_status[$line_user->job_status]->name ?? '')) : '',
+                $line_user->section->name,
+                $line_user->work->name ?? '',
+                $line_user->subjob->name ?? '',
+                $line_user->job_family->name ?? '',
                 $line_user->role_user->role->name
             ];
-            if ($col_user == 19)
+            if (in_array($this->user->role_user->role->id, [2, 3, 5]))
             {
-                unset($data['head'][5]);
-                unset($data['head'][6]);
-                unset($data['head'][8]);
-                unset($data['head'][9]);
+                unset($data[$user_id][5]);
+                unset($data[$user_id][6]);
+                unset($data[$user_id][8]);
+                unset($data[$user_id][9]);
+                unset($data[$user_id][10]);
             }
             foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
             {

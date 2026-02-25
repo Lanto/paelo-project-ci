@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Training;
 
+use App\Helper\TableView;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\User\TrackRecordController;
@@ -637,93 +638,157 @@ class AssignedTrainingController extends Controller
         $assigned_trainings = $this->get_qb()->distinct('assigned_training.id')->get();
         $ref_data = Session::get('ref_data', []);
 
-        $data = [
-            [
+        $is_visible_list = TableView::is_visible('visible_results');
+        $col_user_visible = 0;
+        foreach ($is_visible_list as $var => $val)
+        {
+            $str = '$' . $var . ' = ' . $val . ';';
+            eval($str);
+            if ($val)
+            {
+                $col_user_visible++;
+            }
+        }
+        $col_training = 25;
+        $cols = (!in_array($this->user->role_user->role->id, [2, 3, 5])) ? $col_training + $col_user_visible : $col_training + $col_user_visible - 4;
+        
+        $is_visible_training_list = TableView::is_visible_training('visible_results');
+        $col_training_visible = 0;
+        foreach ($is_visible_training_list as $var => $val)
+        {
+            $str = '$' . $var . ' = ' . $val . ';';
+            eval($str);
+            if ($val)
+            {
+                $col_training_visible++;
+            }
+        }
+        $cols += $col_training_visible;
+
+        $data = ['head' => [
                 __("app.matricule_id"),
                 __("app.full_name"),
-                __("users.username"),
-                $this->user->role_user->role->id == 1 ? __('users.corporate_e_mail') : '',
-                $this->user->role_user->role->id == 1 ? __('users.personal_e_mail') : '',
-                __("users.role"),
-                __('app.user_department'),
-                __('app.user_subdepartment'),
-                __('users.employer'),
-                __('users.location_division'),
-                __('users.team'),
-                __('app.employee_category'),
-                __('users.job_status'),
-                __('users.language'),
-                $this->user->role_user->role->id == 1 ? __('users.place_of_birth') : '',
-                $this->user->role_user->role->id == 1 ? __('users.date_of_birth') : '',
-                __('app.visible_minority'),
-                $this->user->role_user->role->id == 1 ? __('users.sex') : '',
-                __('users.start_date'),
-                __('users.stop_date'),
-                __('app.lockout_responsible'),
-                __('app.procedure_responsible'),
-                __('app.user_status'),
-                __("app.platform"),
-                __("app.category"),
-                __("app.prefix"),
-                __("app.training_name"),
-                __('app.assigned_date'),
-                __('app.due_date'),
-                __('app.trainer_name'),
-                __("app.attestation"),
-                __("app.certification"),
-                __("app.duration_of_theory"),
-                __("app.duration_of_practice"),
-                __("app.training_demand_id"),
-                __("app.training_demand_team"),
-                __('app.result'),
-                __('app.status'),
-                __('app.refresh'),
-                __('app.training_valid')
             ]
         ];
-        foreach ($assigned_trainings as $assigned_training) {
+        if ($is_visible_username ?? 0) $data['head'][] = __("users.username");
+        if ($is_visible_role ?? 0) $data['head'][] = __("users.role");
+        if ($is_visible_person_id ?? 0) $data['head'][] = __("users.person_id");
+        $data['head'][] = __("app.training_name");
+        $data['head'][] = __("app.duration_of_theory");
+        $data['head'][] = __("app.duration_of_practice");
+        $data['head'][] = __("app.training_demand_id");
+        $data['head'][] = __("app.training_demand_team");
+        $data['head'][] = __("app.platform");
+        $data['head'][] = __("app.attestation");
+        $data['head'][] = __("app.certification");
+        $data['head'][] = __("app.lms");
+        $data['head'][] = __("app.theory_by_trainer");
+        $data['head'][] = __("app.practice_by_trainer");
+        $data['head'][] = __("app.category");
+        $data['head'][] = __("app.prefix");
+        if (!in_array($this->user->role_user->role->id, [2, 3, 5]))
+        {
+            if ($is_visible_email ?? 0) $data['head'][] = __("users.corporate_e_mail");
+            if ($is_visible_email2 ?? 0) $data['head'][] = __("users.personal_e_mail");
+        }
+        if ($is_visible_department_id ?? 0) $data['head'][] = __('users.department');
+        if ($is_visible_subdepartment_id ?? 0) $data['head'][] = __('users.sub_department');
+        if ($is_visible_employer_id ?? 0) $data['head'][] = __('users.employer');
+        if ($is_visible_supervisor ?? 0) $data['head'][] = __('users.supervisor');
+        if ($is_visible_location_id ?? 0) $data['head'][] = __('users.location_division');
+        if ($is_visible_team_id ?? 0) $data['head'][] = __('users.team');
+        if ($is_visible_lang ?? 0) $data['head'][] = __('users.language');
+        if (!in_array($this->user->role_user->role->id, [2, 3, 5]))
+        {
+            if ($is_visible_place_of_birth_id ?? 0) $data['head'][] = __("users.place_of_birth");
+            if ($is_visible_dateofbirth ?? 0) $data['head'][] = __("users.date_of_birth");
+            if ($is_visible_seniority_date ?? 0) $data['head'][] = __("users.seniority_date");
+        }
+        if ($is_visible_employe_category_id ?? 0) $data['head'][] = __('app.employee_category');
+        if ($is_visible_job_status ?? 0) $data['head'][] = __('users.job_status');
+        if ($is_visible_section_id ?? 0) $data['head'][] = __('users.section');
+        if ($is_visible_work_id ?? 0) $data['head'][] = __('users.job');
+        if ($is_visible_sub_job_id ?? 0) $data['head'][] = __('menus.sub_postes');
+        if ($is_visible_job_family_id ?? 0) $data['head'][] = __('users.job_family');
+        if ($is_visible_minority ?? 0) $data['head'][] = __('app.minority');
+        if ($is_visible_sex ?? 0) $data['head'][] = __('users.sex');
+        if ($is_visible_status ?? 0) $data['head'][] = __('app.user_status');
+        if ($is_visible_datestart ?? 0) $data['head'][] = __('users.start_date');
+        if ($is_visible_datestop ?? 0) $data['head'][] = __('users.stop_date');
+        if ($is_visible_is_procedure_resp ?? 0) $data['head'][] = __('app.procedure_responsible');
+        if ($is_visible_is_lockout_resp ?? 0) $data['head'][] = __('app.lockout_responsible');
+        if ($is_visible_equipement_id ?? 0)$data['head'][] = __('app.equipment');
+        $data['head'][] = __('app.trainer');
+        $data['head'][] = __('app.assigned_date');
+        $data['head'][] = __('app.due_date');
+        $data['head'][] = __('app.comments');
+        $data['head'][] = __('app.result');
+        $data['head'][] = __('app.status');
+        $data['head'][] = __('app.refresh_date');
+        $data['head'][] = __('app.training_valid');
+        
+        foreach ($assigned_trainings as $assigned_training) 
+        {
             $data[$assigned_training->id] = [
                 $assigned_training->user->uid,
-                $assigned_training->user->lname . ', ' . $assigned_training->user->fname,
-                $assigned_training->user->username,
-                $this->user->role_user->role->id == 1 ? $assigned_training->user->email : '',
-                $this->user->role_user->role->id == 1 ? $assigned_training->user->email2 : '',
-                $assigned_training->user->role_user->role->name,
-                $assigned_training->user->department->name,
-                $assigned_training->user->subdepartment->name,
-                $assigned_training->user->employer->name,
-                $assigned_training->user->location->name,
-                $assigned_training->user->team->name,
-                $assigned_training->user->employee_category->name ?? '',
-                $assigned_training->user->workStatus ? $assigned_training->user->workStatus->name : '',
-                $assigned_training->user->lang,
-                $this->user->role_user->role->id == 1 ? $assigned_training->user->place_of_birth->name : '',
-                $this->user->role_user->role->id == 1 ? $assigned_training->user->dateofbirth : '',
-                $ref_data["minorities"][$assigned_training->user->minority] ?? '',
-                $this->user->role_user->role->id == 1 ? ($ref_data['sexes'][$assigned_training->user->sex] ?? '') : '',
-                $assigned_training->user->datestart ?? '',
-                $assigned_training->user->datestop ?? '',
-                $ref_data['lockouts'][$assigned_training->user->is_lockout_resp] ?? '',
-                $ref_data['procedures'][$assigned_training->user->is_procedure_resp] ?? '',
-                $ref_data['user_status'][$assigned_training->user->status] ?? '',
-                $assigned_training->training->platform->type,
-                $assigned_training->training->category->new_name,
-                $assigned_training->training->prefix,
-                $assigned_training->training->name,
-                $assigned_training->start_date,
-                $assigned_training->due_date,
-                $assigned_training->trainer->lname . ' ' . $assigned_training->trainer->fname,
-                $assigned_training->attest_date,
-                $assigned_training->cert_date,
-                $assigned_training->training->duration_th,
-                $assigned_training->training->duration_pr,
-                $assigned_training->training_demand->id,
-                $assigned_training->training_demand->team->name,
-                $assigned_training->result,
-                $ref_data['training_status'][$assigned_training->status] ?? '',
-                $assigned_training->refresh_date,
-                $ref_data['training_valid'][$assigned_training->completed] ?? '',
+                $assigned_training->user->lname . ', ' . $assigned_training->user->fname
             ];
+            if ($is_visible_username ?? 0) $data[$assigned_training->id][] = $assigned_training->user->username;
+            if ($is_visible_role ?? 0) $data[$assigned_training->id][] = $assigned_training->user->role_user->role->name;
+            if ($is_visible_person_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->person_id;
+            $data[$assigned_training->id][] = $assigned_training->training->name;
+            $data[$assigned_training->id][] = $assigned_training->training->duration_th;
+            $data[$assigned_training->id][] = $assigned_training->training->duration_pr;
+            $data[$assigned_training->id][] = $assigned_training->training_demand->id;
+            $data[$assigned_training->id][] = $assigned_training->training_demand->team->name;
+            $data[$assigned_training->id][] = $assigned_training->training->platform->type;
+            $data[$assigned_training->id][] = $assigned_training->attest_date;
+            $data[$assigned_training->id][] = $assigned_training->cert_date;
+            $data[$assigned_training->id][] = $assigned_training->training->platform->type == 'LMS' && $assigned_training->theory ? __('app.yes') : __('app.no');
+            $data[$assigned_training->id][] = $assigned_training->theory ? __('app.yes') : __('app.no');
+            $data[$assigned_training->id][] = $assigned_training->practice ? __('app.yes') : __('app.no');
+            $data[$assigned_training->id][] = $assigned_training->training->category->new_name;
+            $data[$assigned_training->id][] = $assigned_training->training->prefix;
+            if (!in_array($this->user->role_user->role->id, [2, 3, 5]))
+            {
+                if ($is_visible_email ?? 0) $data[$assigned_training->id][] = $assigned_training->user->email;
+                if ($is_visible_email2 ?? 0) $data[$assigned_training->id][] = $assigned_training->user->email2;
+            }
+            if ($is_visible_department_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->department->name;
+            if ($is_visible_subdepartment_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->subdepartment->name;
+            if ($is_visible_employer_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->employer->name;
+            if ($is_visible_supervisor ?? 0) $data[$assigned_training->id][] = collect($assigned_training->user->supervisors)->pluck('fullnames')->implode(';');
+            if ($is_visible_location_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->location->name;
+            if ($is_visible_team_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->team->name;
+            if ($is_visible_lang ?? 0) $data[$assigned_training->id][] = $assigned_training->user->LangCode;
+            if (!in_array($this->user->role_user->role->id, [2, 3, 5]))
+            {
+                if ($is_visible_place_of_birth_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->place_of_birth->name;
+                if ($is_visible_dateofbirth ?? 0) $data[$assigned_training->id][] = $assigned_training->user->dateofbirth;
+                if ($is_visible_seniority_date ?? 0) $data[$assigned_training->id][] = $assigned_training->user->seniority_date;
+            }
+            if ($is_visible_employe_category_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->employee_category->name ?? '';
+            if ($is_visible_job_status ?? 0) $data[$assigned_training->id][] = isset($job_status->name) ? __('app.' . $job_status->name) : '';
+            if ($is_visible_section_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->section->name ?? '';
+            if ($is_visible_work_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->work->name ?? '';
+            if ($is_visible_sub_job_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->subjob->name ?? '';
+            if ($is_visible_job_family_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->job_family->name ?? '';
+            if ($is_visible_minority ?? 0) $data[$assigned_training->id][] = $ref_data["minorities"][$assigned_training->user->minority] ?? '';
+            if ($is_visible_sex ?? 0) $data[$assigned_training->id][] = $ref_data["sexes"][$assigned_training->user->sex] ?? '';
+            if ($is_visible_status ?? 0) $data[$assigned_training->id][] = $ref_data["user_status"][$assigned_training->user->status] ?? '';
+            if ($is_visible_datestart ?? 0) $data[$assigned_training->id][] = $assigned_training->user->datestart;
+            if ($is_visible_datestop ?? 0) $data[$assigned_training->id][] = $assigned_training->user->datestop;
+            if ($is_visible_is_procedure_resp ?? 0) $data[$assigned_training->id][] = $ref_data["procedures"][$assigned_training->user->is_procedure_resp] ?? '';
+            if ($is_visible_is_lockout_resp ?? 0) $data[$assigned_training->id][] = $ref_data["lockouts"][$assigned_training->user->is_lockout_resp] ?? '';
+            if ($is_visible_equipement_id ?? 0) $data[$assigned_training->id][] = $assigned_training->training->equipement->name;
+            $data[$assigned_training->id][] = $assigned_training->trainer->lname . ' ' . $assigned_training->trainer->fname;
+            $data[$assigned_training->id][] = $assigned_training->start_date;
+            $data[$assigned_training->id][] = $assigned_training->due_date;
+            $data[$assigned_training->id][] = $assigned_training->comments;
+            $data[$assigned_training->id][] = $assigned_training->result;
+            $data[$assigned_training->id][] = $ref_data['training_status'][$assigned_training->status] ?? '';
+            $data[$assigned_training->id][] = $assigned_training->refresh_date;
+            $data[$assigned_training->id][] = $ref_data['training_valid'][$assigned_training->completed] ?? '';
         }
 
         $filename = "export_assigned_training_" . date('Ymd_His') . ".csv";

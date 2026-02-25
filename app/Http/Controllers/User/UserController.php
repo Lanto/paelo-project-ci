@@ -1863,16 +1863,16 @@ class UserController extends Controller
         $sheet->setCellValue('Y' . $row, __('users.job_family'));
         $sheet->setCellValue('Z' . $row, __('users.supervisor'));
         $sheet->setCellValue('AA' . $row, __('users.is_responsible_lockout'));
-        $sheet->setCellValue('AB' . $row, __('users.is_responsible_procedure')); // ✅ Titre OK
+        $sheet->setCellValue('AB' . $row, __('users.is_responsible_procedure'));
         $sheet->setCellValue('AC' . $row, __('users.requisition_s_adminnistrator'));
         $sheet->setCellValue('AD' . $row, __('users.visible_minority'));
         $sheet->setCellValue('AE' . $row, __('users.job_status'));
         $sheet->setCellValue('AF' . $row, __('users.status'));
-
-
+        
         // Remplir les données
         $row = 2;
-        foreach ($users as $user) {
+        foreach ($users as $user) 
+        {
             $sheet->setCellValue('A' . $row, $user->id);
             $sheet->setCellValue('B' . $row, $user->uid ?? '');
             $sheet->setCellValue('C' . $row, $user->nas ?? '');
@@ -1900,12 +1900,11 @@ class UserController extends Controller
             $sheet->setCellValue('Y' . $row, optional($user->job_family)->name ?? '');
             $sheet->setCellValue('Z' . $row, collect($user->supervisors)->pluck('fullnames')->implode(';'));
             $sheet->setCellValue('AA' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
-            $sheet->setCellValue('AB' . $row, $user->is_procedure_resp == 1 ? 'Yes' : 'No'); // ✅ CORRIGÉ (était is_lockout_resp)
+            $sheet->setCellValue('AB' . $row, $user->is_procedure_resp == 1 ? 'Yes' : 'No');
             $sheet->setCellValue('AC' . $row, $user->is_adminreq == 1 ? 'Yes' : 'No');
             $sheet->setCellValue('AD' . $row, $user->minority == 1 ? 'Yes' : 'No');
             $sheet->setCellValue('AE' . $row, $user->job_status ?? '');
             $sheet->setCellValue('AF' . $row, in_array($user->status, [1, 3]) ? 'Active' : 'Inactive');
-
 
             $row++;
         }

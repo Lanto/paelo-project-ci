@@ -577,7 +577,7 @@ $cols += $col_training_visible;
                                     @endif
                                     @if ($is_visible_location_id)<td>{{ $assigned_training->user->location->name }}</td>@endif
                                     @if ($is_visible_team_id)<td>{{ $assigned_training->user->team->name }}</td>@endif
-                                    @if ($is_visible_lang)<td class="text-center text-uppercase">{{ $assigned_training->user->lang }}</td>@endif
+                                    @if ($is_visible_lang)<td class="text-center text-uppercase">{{ $assigned_training->user->LangCode }}</td>@endif
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
                                     @if ($is_visible_place_of_birth_id)<td>{{ $assigned_training->user->place_of_birth->name }}</td>@endif
                                     @if ($is_visible_dateofbirth)<td>{{ $assigned_training->user->dateofbirth }}</td>@endif

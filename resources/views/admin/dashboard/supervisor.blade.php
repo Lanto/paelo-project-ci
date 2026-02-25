@@ -26,7 +26,7 @@ foreach ($is_visible_list as $var => $val)
         $col_user_visible++;
     }
 }
-$col_user = (!in_array(auth()->user()->role_user->role->id, [2, 3, 5])) ? $col_user_visible : $col_user_visible - 4;
+$col_user = (!in_array(auth()->user()->role_user->role->id, [2, 3, 5])) ? $col_user_visible : $col_user_visible - 5;
 @endphp
 
 @php
@@ -719,8 +719,8 @@ $col_user += $col_training_visible;
                                     @if ($is_visible_lang)<td>{{ $line_user->LangCode }}</td>@endif
                                     @if ($is_visible_role)<td>{{ $line_user->role_user->role->name ?? '' }}</td>@endif
                                     @if ($is_visible_company_id)<td>{{ $line_user->company->name ?? '' }}</td>@endif
-                                    @if ($is_visible_nap)<td>{{ $line_user->nap }}</td>@endif
-                                    @if ($is_visible_port_attach_id)<td>{{ $line_user->port_attach->name ?? '' }}</td>@endif
+                                    @if ($is_visible_nap)<td>{{ $line_user->nas }}</td>@endif
+                                    @if ($is_visible_port_attach_id)<td>{{ $line_user->port_attach->port_name ?? '' }}</td>@endif
                                     @foreach ($result_categories as $category_id => $category)
                                         @foreach ($result_trainings[$category_id] as $training_id => $training)
                                             @php $state = $assigned_trainings[$category_id][$training_id] ?? false; @endphp
