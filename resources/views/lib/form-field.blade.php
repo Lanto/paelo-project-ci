@@ -99,7 +99,10 @@
             <div class="form-field-label-horizontal">{{ $form_field->field }} @if($required)<span class="text-danger">*</span>@endif</div>
             <div class="form-field-input-container">
                 <div class="form-check">
-                    @php $checked = $answer ? 'checked' : ''; @endphp
+                    @php
+                        $is_checked = $answer === 1 || $answer === '1' || $answer === true || (is_string($answer) && strtolower($answer) === 'true');
+                        $checked = $is_checked ? 'checked' : '';
+                    @endphp
                     {{-- name par ID pour permettre plusieurs cases avec le même libellé --}}
                     <input type="checkbox" class="form-check-input" name="field[{{ $form_field->id }}]" value="1" {{ $checked }} {{ $required }} {{ $disabled }} aria-label="{{ $form_field->field }}"/>
                 </div>
