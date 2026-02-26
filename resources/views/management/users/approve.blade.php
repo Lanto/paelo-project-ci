@@ -2,50 +2,53 @@
 @section('title', __('users.approve'))
 @section('content')
 <style>
-    html, body {
+    /* Scoped to this page only - do not affect navbar/layout */
+    .page-users-approve {
         width: 100%;
-        font-size: 15px !important;
+        font-size: 15px;
         font-weight: normal;
         font-family: 'Montserrat', sans-serif;
     }
 
-    .wrap {
+    .page-users-approve .wrap {
         width: 80%;
     }
 
-    .users-form, .users-update {
+    .page-users-approve .users-form,
+    .page-users-approve .users-update {
         width: 100%;
     }
 
-    .btn1 {
+    .page-users-approve .btn1 {
         margin-left: 15px;
     }
 
-    .container {
+    .page-users-approve .container {
         width: 100%;
         margin: 0 auto;
     }
 
-    input, select {
+    .page-users-approve input,
+    .page-users-approve select {
         height: 55px !important;
         border-radius: 5px !important;
     }
 
-    .container-fluid {
+    .page-users-approve.container-fluid {
         padding: 70px !important;
     }
 
-    .users-create {
+    .page-users-approve .users-create {
         padding: 20px;
         border-radius: 20px;
     }
 
-    legend {
+    .page-users-approve legend {
         color: rgb(82,200,250);
         font-weight: bold;
     }
 
-    .categ {
+    .page-users-approve .categ {
         border: 1px solid #ddd;
         padding: 20px;
         border-radius: 10px;
@@ -59,7 +62,7 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
 
 ?>
 
-<div class="container-fluid">
+<div class="page-users-approve container-fluid">
     <div class="users-form">
         <form method="POST" action="{{ route('users.approve', [$locale, $user->id]) }}" class="user-form" autocomplete="off">
             @csrf
@@ -113,9 +116,9 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                                 <label for="sex">{{ __('users.sex') }}</label>
                                 <select class="form-control" id="sex" name="sex" disabled>
                                     <option value="">{{ __('app.select') }}</option>
-                                    <option value="0" {{ $user->sex == 0 ? 'selected' : '' }}>{{ __('users.male') }}</option>
-                                    <option value="1" {{ $user->sex == 1 ? 'selected' : '' }}>{{ __('users.female') }}</option>
-                                    <option value="-1" {{ $user->sex == -1 ? 'selected' : '' }}>{{ __('app.other') }}</option>
+                                    <option value="0" {{ $user->sex !== null && (string)$user->sex === '0' ? 'selected' : '' }}>{{ __('users.male') }}</option>
+                                    <option value="1" {{ $user->sex !== null && (string)$user->sex === '1' ? 'selected' : '' }}>{{ __('users.female') }}</option>
+                                    <option value="-1" {{ $user->sex !== null && (string)$user->sex === '-1' ? 'selected' : '' }}>{{ __('app.other') }}</option>
                                 </select>
                             </div>
                         </div>
@@ -218,8 +221,8 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                             <label for="location">{{ __('users.location_division') }}</label>
                             <select class="form-control" id="location" name="location" disabled>
                                 <option value="">{{ __('app.select') }}</option>
-                                @foreach($locations as $id => $name)
-                                    <option value="{{ $id }}" {{ $user->location_id == $id ? 'selected' : '' }}>{{ $name->name }}</option>
+                                @foreach($locations as $location)
+                                    <option value="{{ $location->id }}" {{ $user->location_id == $location->id ? 'selected' : '' }}>{{ $location->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -231,8 +234,8 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                             <label for="sectionID">{{ __('users.section') }}</label>
                             <select class="form-control" id="sectionID" name="sectionID" disabled>
                                 <option value="">{{ __('app.select') }}</option>
-                                @foreach($sections as $id => $name)
-                                    <option value="{{ $id }}" {{ $user->section_id == $id ? 'selected' : '' }}>{{ $name->name }}</option>
+                                @foreach($sections as $section)
+                                    <option value="{{ $section->id }}" {{ $user->section_id == $section->id ? 'selected' : '' }}>{{ $section->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -242,8 +245,8 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                             <label for="position">{{ __('users.position') }}</label>
                             <select class="form-control" id="position" name="position" disabled>
                                 <option value="">{{ __('app.select') }}</option>
-                                @foreach($works as $id => $name)
-                                    <option value="{{ $id }}" {{ $user->work_id == $id ? 'selected' : '' }}>{{ $name->name }}</option>
+                                @foreach($works as $work)
+                                    <option value="{{ $work->id }}" {{ $user->work_id == $work->id ? 'selected' : '' }}>{{ $work->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -259,8 +262,8 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                             <label for="employer">{{ __('users.employer') }}</label>
                             <select class="form-control" id="employer" name="employer" disabled>
                                 <option value="">{{ __('app.select') }}</option>
-                                @foreach($employers as $id => $name)
-                                    <option value="{{ $id }}" {{ $user->employer_id == $id ? 'selected' : '' }}>{{ $name->name }}</option>
+                                @foreach($employers as $employer)
+                                    <option value="{{ $employer->id }}" {{ $user->employer_id == $employer->id ? 'selected' : '' }}>{{ $employer->name }}</option>
                                 @endforeach
                             </select>
                             <input type="hidden" name="employer" value="{{ $user->employer_id }}">
@@ -271,8 +274,8 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                             <label for="companyID">{{ __('users.company') }}</label>
                             <select class="form-control" id="companyID" name="companyID" disabled>
                                 <option value="">{{ __('app.select') }}</option>
-                                @foreach($companies as $id => $name)
-                                    <option value="{{ $id }}" {{ $user->company_id == $id ? 'selected' : '' }}>{{ $name->name }}</option>
+                                @foreach($companies as $company)
+                                    <option value="{{ $company->id }}" {{ $user->company_id == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
                                 @endforeach
                             </select>
                             <input type="hidden" name="companyID" value="{{ $user->company_id }}">
