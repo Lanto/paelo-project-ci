@@ -494,20 +494,37 @@
                                         <tbody class="{{ $setting->table_tbody_class }}">
                                             @foreach ($users_supervisor_user_forms as $user_form)
                                             @php
-                                                // Récupérer l'utilisateur sélectionné dans le formulaire (assigned_to_user)
+                                                // Récupérer l'utilisateur sélectionné dans le formulaire (assigned_to_user) = la personne à qui le formulaire est attribué
                                                 $selected_user = null;
                                                 if ($user_form->answers) {
-                                                    $answers = unserialize($user_form->answers);
+                                                    $answers = is_array($user_form->answers) ? $user_form->answers : @unserialize($user_form->answers);
                                                     $assigned_to_user_field = $user_form->form->assigned_to_user->first();
-                                                    if ($assigned_to_user_field && isset($answers[$assigned_to_user_field->field])) {
-                                                        $selected_user_id = $answers[$assigned_to_user_field->field];
+                                                    if ($assigned_to_user_field && is_array($answers)) {
+                                                        $selected_user_id = null;
+                                                        $assigned_field_key = 'field[' . $assigned_to_user_field->id . ']';
+                                                        $field_with_underscores = str_replace(' ', '_', $assigned_to_user_field->field);
+                                                        foreach ($answers as $answer_key => $answer_val) {
+                                                            if ($answer_key === $assigned_field_key) {
+                                                                $selected_user_id = $answer_val;
+                                                                break;
+                                                            }
+                                                            if (strpos($answer_key, '[') !== false) {
+                                                                $field_base = substr($answer_key, 0, strpos($answer_key, '['));
+                                                                if ($field_base === $field_with_underscores || $field_base === $assigned_to_user_field->field) {
+                                                                    $selected_user_id = $answer_val;
+                                                                    break;
+                                                                }
+                                                            } elseif ($answer_key === $assigned_to_user_field->field) {
+                                                                $selected_user_id = $answer_val;
+                                                                break;
+                                                            }
+                                                        }
                                                         if ($selected_user_id) {
                                                             $selected_user = \App\Models\User::find($selected_user_id);
                                                         }
                                                     }
                                                 }
-                                                // Si aucun utilisateur n'est sélectionné, afficher l'utilisateur assigné
-                                                $display_user = $selected_user ?? $user_form->user;
+                                                // Afficher uniquement la personne choisie (assignée), pas celui qui remplit le formulaire
                                             @endphp
                                             <tr>
                                                 <td class="text-center">
@@ -519,7 +536,7 @@
                                                     @endif
                                                 </td>
                                                 <td>{{ $user_form->form->name }}</td>
-                                                <td>{{ $display_user->fname }} {{ $display_user->lname }}</td>
+                                                <td>{{ $selected_user ? $selected_user->fname . ' ' . $selected_user->lname : __('app.not_assigned') }}</td>
                                                 <td class="table-actions">
                                                     <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                                         <i class="ti ti-player-play fs-6 text-primary"></i>
