@@ -15,18 +15,18 @@ class CompetencyServiceController extends Controller
     public function index()
     {
         //
-        $services = TrainingService::all();
-        $competencies = Competency::all();
+        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $competencies = Competency::where('company_id', $this->company->id)->get();
         return view('management.competency_cards.competency_service', compact('competencies', 'services'));
     }
 
 
     public function list()
     {
-        $services = TrainingService::all();
-        $competencies = Competency::all();
+        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $competencies = Competency::where('company_id', $this->company->id)->get();
         $services = TrainingService::with('competencies')->get();
-        $otherServices = TrainingService::where('company_id', '!=', auth()->user()->company_id)->get();
+        $otherServices = TrainingService::where('company_id', '!=', $this->company->id)->get();
 
         return view('management.competency_cards.competency_service_list', compact('services', 'competencies', 'otherServices'));
     }
@@ -43,8 +43,8 @@ class CompetencyServiceController extends Controller
 
         //Get all competencies to populate the select dropdown
 
-        $services = TrainingService::where('company_id', auth()->user()->company_id)->get();
-        $competencies = Competency::where('company_id', auth()->user()->company_id)->get();
+        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $competencies = Competency::where('company_id', $this->company->id)->get();
 
 
         return view('management.competency_cards.competency_service', compact('competencies', 'services'));
@@ -100,7 +100,7 @@ class CompetencyServiceController extends Controller
             }
 
             $trainingService->competency_id = $request->input('competence');
-            $trainingService->company_id = auth()->user()->company_id;
+            $trainingService->company_id = $this->company->id;
 
             if ($request->hasFile('coursePlan')) {
                 $file = $request->file('coursePlan');

@@ -56,11 +56,11 @@ return [
     'visible_in_training_folder' => 'Visible dans le dossier de formation',
     'visible_in_users_grid' => 'Visible dans la grille des utilisateurs',
     'visible_in_view_edit_trainings' => 'Visible dans Voir/Modifier les formations',
-    'work_id' => 'Emploi',
+    'work_id' => 'Poste',
     'sub_job_id' => 'Sous-poste',
     'nap' => 'NAS',
     'port_attach_id' => "Port d'attache",
-
+    'supervisor' => 'Superviseur',
     "roles" => "Rôles",
     "create_role" => "Créer un rôle",
     "update_role" => "Mettre à jour un rôle",

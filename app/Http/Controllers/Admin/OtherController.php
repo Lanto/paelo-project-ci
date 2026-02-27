@@ -48,8 +48,7 @@ class OtherController extends Controller
         $name = $request->input("name");
         $value = $request->input("value");
         $user_id = Auth::user()->id;
-        $user_setting = UserSetting::where('user_id', '=', $user_id)
-            ->first();
+        $user_setting = UserSetting::where('user_id', '=', $user_id)->first();
         $user_setting->$name = $value;
         $user_setting->save();
         echo "$user_setting->id : $name => $value";
@@ -94,13 +93,11 @@ class OtherController extends Controller
         if ($user_setting_model)
         {
             $user_setting = $user_setting_model->replicate();
-            $user_setting->id = $user_id;
             $user_setting->user_id = $user_id;
         }
         else 
         {
             $user_setting = new UserSetting([
-                'id' => $user_id,
                 'user_id' => $user_id,
                 'layout' => 'vertical',
                 'sidebar_type' => 'full',

@@ -26,7 +26,7 @@ foreach ($is_visible_list as $var => $val)
         $col_user_visible++;
     }
 }
-$col_user = (!in_array(auth()->user()->role_user->role->id, [2, 3, 5])) ? $col_user_visible : $col_user_visible - 4;
+$col_user = (!in_array(auth()->user()->role_user->role->id, [2, 3, 5])) ? $col_user_visible : $col_user_visible - 5;
 @endphp
 
 @php
@@ -134,13 +134,13 @@ $col_user += $col_training_visible;
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <input type="text" class="form-control" id="matricule_id" name="matricule_id" placeholder="{{ __('app.matricule_id') }}" />
                                             <label for="matricule_id">{{ __('app.matricule_id') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="user_id" name="user_id" aria-label="{{ __('app.user_id') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -151,13 +151,13 @@ $col_user += $col_training_visible;
                                             <label for="user_id">{{ __('app.name') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <input type="text" class="form-control" id="username" name="username" placeholder="{{ __('users.username') }}" />
                                             <label for="username">{{ __('users.username') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="role_id" name="role_id" aria-label="{{ __('users.role') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -168,7 +168,7 @@ $col_user += $col_training_visible;
                                             <label for="role_id">{{ __('users.role') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="department_id" name="department_id" aria-label="{{ __('app.department') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -179,7 +179,7 @@ $col_user += $col_training_visible;
                                             <label for="department_id">{{ __('app.department') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="subdepartment_id" name="subdepartment_id" aria-label="{{ __('app.sub_department') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -190,7 +190,7 @@ $col_user += $col_training_visible;
                                             <label for="subdepartment_id">{{ __ ('app.subdepartment') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="employer_id" name="employer_id" aria-label="{{ __('app.employer') }}" {{ auth()->user()->role_user->role_id == 6 ? 'disabled' : '' }}>
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -201,7 +201,7 @@ $col_user += $col_training_visible;
                                             <label for="employer_id">{{ __('app.employer') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="location_id" name="location_id" aria-label="{{ __('users.location_division') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -212,7 +212,7 @@ $col_user += $col_training_visible;
                                             <label for="location_id">{{ __('users.location_division') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="team_id" name="team_id" aria-label="{{ __('users.team') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -223,7 +223,7 @@ $col_user += $col_training_visible;
                                             <label for="team_id">{{ __('users.team') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="employe_category_id" name="employe_category_id" aria-label="{{ __('app.employe_category') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -256,7 +256,7 @@ $col_user += $col_training_visible;
                                             <label for="minority">{{ __('app.minority') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <select class="form-select" id="sex" name="sex" aria-label="{{ __('users.sex') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -267,7 +267,7 @@ $col_user += $col_training_visible;
                                             <label for="sex">{{ __('users.sex') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <select class="form-select" id="job_status" name="job_status" aria-label="{{ __('users.job_status') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -280,7 +280,7 @@ $col_user += $col_training_visible;
                                             <label for="job_status">{{ __('users.job_status') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="section_id" name="section_id" aria-label="{{ __('users.section') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -291,7 +291,7 @@ $col_user += $col_training_visible;
                                             <label for="section_id">{{ __('users.section') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="work_id" name="work_id" aria-label="{{ __('menus.jobs') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -302,7 +302,7 @@ $col_user += $col_training_visible;
                                             <label for="work_id">{{ __('menus.jobs') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="subjob_id" name="subjob_id" aria-label="{{ __('menus.sub_postes') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -313,7 +313,7 @@ $col_user += $col_training_visible;
                                             <label for="subjob_id">{{ __('menus.sub_postes') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="job_family_id" name="job_family_id" aria-label="{{ __('menus.job_family') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -346,7 +346,7 @@ $col_user += $col_training_visible;
                                             <label for="lockout">{{ __('app.is_responsible_lockout') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <select class="form-select" id="lang" name="lang" aria-label="{{ __('users.language') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -357,7 +357,7 @@ $col_user += $col_training_visible;
                                             <label for="lang">{{ __('users.language') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <select class="form-select" id="user_status" name="user_status" aria-label="{{ __('app.user_status') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -366,6 +366,18 @@ $col_user += $col_training_visible;
                                                 @endforeach
                                             </select>
                                             <label for="user_status">{{ __('app.user_status') }}</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="form-floating mb-3 select2-auto-height">
+                                            <select class="form-select select2 ajax-users-select2" id="supervisor_id" name="supervisor_id" aria-label="{{ __('users.supervisor') }}">
+                                                @foreach ($supervisors as $sup)
+                                                    @if ($sup->id == ($parameters['supervisor_id'] ?? 0))
+                                                        <option value="{{ $sup->id }}" selected>{{ $sup->fullnames }}</option>
+                                                    @endif
+                                                @endforeach
+                                            </select>
+                                            <label for="supervisor_id">{{ __('users.supervisor') }}</label>
                                         </div>
                                     </div>
                                 </div>
@@ -382,7 +394,7 @@ $col_user += $col_training_visible;
                                     </div>
                                 </div>
                                 <div class="row">
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <select class="form-select" id="platform_id" name="platform_id" aria-label="{{ __('app.platform') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -393,7 +405,7 @@ $col_user += $col_training_visible;
                                             <label for="platform_id">{{ __('app.platform') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <select class="form-select" id="category_id" name="category_id" aria-label="{{ __('app.category') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -404,7 +416,7 @@ $col_user += $col_training_visible;
                                             <label for="category_id">{{ __('app.category') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="training_id" name="training_id" aria-label="{{ __('app.training_name') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -415,7 +427,7 @@ $col_user += $col_training_visible;
                                             <label for="training_id">{{ __('app.training_name') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="training_prefix" name="training_prefix" aria-label="{{ __('app.training_prefix') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -426,37 +438,37 @@ $col_user += $col_training_visible;
                                             <label for="training_prefix">{{ __('app.training_prefix') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <input type="text" class="form-control daterange" autocomplete="off" id="assigned_date" name="assigned_date" placeholder="{{ __('app.assigned_date') }}" />
                                             <label for="assigned_date">{{ __('app.assigned_date') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <input type="text" class="form-control daterange" autocomplete="off" id="due_date" name="due_date" placeholder="{{ __('app.due_date') }}" />
                                             <label for="due_date">{{ __('app.due_date') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <input type="text" class="form-control daterange" autocomplete="off" id="completion_date" name="completion_date" placeholder="{{ __('app.completion_date') }}" />
                                             <label for="completion_date">{{ __('app.completion_date') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <input type="text" class="form-control daterange" autocomplete="off" id="refresh_date" name="refresh_date" placeholder="{{ __('app.refresh_date') }}" />
                                             <label for="refresh_date">{{ __('app.refresh_date') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <input type="text" class="form-control daterange" autocomplete="off" id="activity_date" name="activity_date" placeholder="{{ __('app.activity_date') }}" />
                                             <label for="activity_date">{{ __('app.activity_date') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <select class="form-select" id="training_status" name="training_status" aria-label="{{ __('app.training_status') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -467,7 +479,7 @@ $col_user += $col_training_visible;
                                             <label for="training_status">{{ __('app.training_status') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="training_department_id" name="training_department_id" aria-label="{{ __('app.training_department') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -478,7 +490,7 @@ $col_user += $col_training_visible;
                                             <label for="training_department_id">{{ __('app.training_department') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="training_subdepartment_id" name="training_subdepartment_id" aria-label="{{ __('app.training_sub_department') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -489,7 +501,7 @@ $col_user += $col_training_visible;
                                             <label for="training_subdepartment_id">{{ __ ('app.training_sub_department') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="training_location_id" name="training_location_id" aria-label="{{ __('app.training_location_division') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -500,7 +512,7 @@ $col_user += $col_training_visible;
                                             <label for="training_location_id">{{ __('app.training_location_division') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="trainer_id" name="trainer_id" aria-label="{{ __('app.trainer') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -513,7 +525,7 @@ $col_user += $col_training_visible;
                                             <label for="trainer_id">{{ __('app.trainer') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="training_demand_team_id" name="training_demand_team_id" aria-label="{{ __('app.training_demand_team') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -524,13 +536,13 @@ $col_user += $col_training_visible;
                                             <label for="training_demand_team_id">{{ __('app.training_demand_team') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <input type="text" class="form-control" id="training_demand_id" name="training_demand_id" placeholder="{{ __('app.training_demand_id') }}" />
                                             <label for="training_demand_id">{{ __('app.training_demand_id') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-2">
+                                    <div class="col-md-3">
                                         @if ($is_visible_equipement_id)
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="equipement_id" name="equipement_id" aria-label="{{ __('app.equipement') }}">
@@ -638,14 +650,15 @@ $col_user += $col_training_visible;
                                     @if ($is_visible_is_procedure_resp)<th>{{ __('app.procedure_responsible') }}</th>@endif
                                     @if ($is_visible_is_lockout_resp)<th>{{ __('app.lockout_responsible') }}</th>@endif
                                     @if ($is_visible_job_status)<th>{{ __('users.job_status') }}</th>@endif
+                                    @if ($is_visible_section_id)<th>{{ __("users.section") }}</th>@endif
                                     @if ($is_visible_work_id)<th>{{ __('users.job') }}</th>@endif
+                                    @if ($is_visible_sub_job_id)<th>{{ __('users.sub_posts') }}</th>@endif
                                     @if ($is_visible_job_family_id)<th>{{ __('users.job_family') }}</th>@endif
                                     @if ($is_visible_lang)<th>{{ __("users.lang") }}</th>@endif
                                     @if ($is_visible_role)<th>{{ __("users.role") }}</th>@endif
                                     @if ($is_visible_company_id)<th>{{ __("users.company") }}</th>@endif
-                                    @if ($is_visible_section_id)<th>{{ __("users.section") }}</th>@endif
                                     @if ($is_visible_nap)<th>{{ __("users.nas") }}</th>@endif
-                                    @if ($is_visible_port_attach_id)<th>{{ __("users.port_attach") }}</th>@endif
+                                    @if ($is_visible_port_attach_id)<th>{{ __("users.portofregistry") }}</th>@endif
                                     @php $i = 0; @endphp
                                     @foreach ($result_categories as $type_id => $type)
                                         @php $category = $type['category']; $platform = $type['platform']; @endphp
@@ -699,14 +712,15 @@ $col_user += $col_training_visible;
                                     @if ($is_visible_is_procedure_resp)<td class="text-center">{!! $line_user->is_procedure_resp ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>@endif
                                     @if ($is_visible_is_lockout_resp)<td class="text-center">{!! $line_user->is_lockout_resp ? '<i class="ti ti-circle-check text-success fs-4"></i>' : '' !!}</td>@endif
                                     @if ($is_visible_job_status)<td>{{ ($jobs_status[$line_user->job_status]->name ?? '') ? __('app.' . ($jobs_status[$line_user->job_status]->name ?? '')) : '' }}</td>@endif
+                                    @if ($is_visible_section_id)<td>{{ $line_user->section->name ?? '' }}</td>@endif
                                     @if ($is_visible_work_id)<td>{{ $line_user->work->name ?? '' }}</td>@endif
+                                    @if ($is_visible_sub_job_id)<td>{{ $line_user->subjob->name ?? '' }}</td>@endif
                                     @if ($is_visible_job_family_id)<td>{{ $line_user->job_family->name ?? '' }}</td>@endif
                                     @if ($is_visible_lang)<td>{{ $line_user->LangCode }}</td>@endif
                                     @if ($is_visible_role)<td>{{ $line_user->role_user->role->name ?? '' }}</td>@endif
                                     @if ($is_visible_company_id)<td>{{ $line_user->company->name ?? '' }}</td>@endif
-                                    @if ($is_visible_section_id)<td>{{ $line_user->section->name ?? '' }}</td>@endif
-                                    @if ($is_visible_nap)<td>{{ $line_user->nap }}</td>@endif
-                                    @if ($is_visible_port_attach_id)<td>{{ $line_user->port_attach->name ?? '' }}</td>@endif
+                                    @if ($is_visible_nap)<td>{{ $line_user->nas }}</td>@endif
+                                    @if ($is_visible_port_attach_id)<td>{{ $line_user->port_attach->port_name ?? '' }}</td>@endif
                                     @foreach ($result_categories as $category_id => $category)
                                         @foreach ($result_trainings[$category_id] as $training_id => $training)
                                             @php $state = $assigned_trainings[$category_id][$training_id] ?? false; @endphp

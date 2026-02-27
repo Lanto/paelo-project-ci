@@ -1846,33 +1846,33 @@ class UserController extends Controller
         $sheet->setCellValue('H' . $row, __('users.place_of_birth'));
         $sheet->setCellValue('I' . $row, __('users.person_id'));
         $sheet->setCellValue('J' . $row, __('users.role'));
-        $sheet->setCellValue('K' . $row, __('users.job'));
-        $sheet->setCellValue('L' . $row, __('users.corporate_e_mail'));
-        $sheet->setCellValue('M' . $row, __('users.personal_e_mail'));
-        $sheet->setCellValue('N' . $row, __('users.language'));
-        $sheet->setCellValue('O' . $row, __('users.sex'));
-        $sheet->setCellValue('P' . $row, __('users.start_date'));
-        $sheet->setCellValue('Q' . $row, __('users.stop_date'));
-        $sheet->setCellValue('R' . $row, __('users.department'));
-        $sheet->setCellValue('S' . $row, __('users.sub_department'));
-        $sheet->setCellValue('T' . $row, __('app.section_id'));
-        $sheet->setCellValue('U' . $row, __('users.location_division'));
-        $sheet->setCellValue('V' . $row, __('users.employee_categories'));
-        $sheet->setCellValue('W' . $row, __('users.employer'));
-        $sheet->setCellValue('X' . $row, __('users.job_family'));
-        $sheet->setCellValue('Y' . $row, __('menus.subjob'));
+        $sheet->setCellValue('K' . $row, __('users.corporate_e_mail'));
+        $sheet->setCellValue('L' . $row, __('users.personal_e_mail'));
+        $sheet->setCellValue('M' . $row, __('users.language'));
+        $sheet->setCellValue('N' . $row, __('users.sex'));
+        $sheet->setCellValue('O' . $row, __('users.start_date'));
+        $sheet->setCellValue('P' . $row, __('users.stop_date'));
+        $sheet->setCellValue('Q' . $row, __('users.department'));
+        $sheet->setCellValue('R' . $row, __('users.sub_department'));
+        $sheet->setCellValue('S' . $row, __('app.section_id'));
+        $sheet->setCellValue('T' . $row, __('users.location_division'));
+        $sheet->setCellValue('U' . $row, __('users.employee_categories'));
+        $sheet->setCellValue('V' . $row, __('users.employer'));
+        $sheet->setCellValue('W' . $row, __('users.job'));
+        $sheet->setCellValue('X' . $row, __('users.sub_posts'));
+        $sheet->setCellValue('Y' . $row, __('users.job_family'));
         $sheet->setCellValue('Z' . $row, __('users.supervisor'));
         $sheet->setCellValue('AA' . $row, __('users.is_responsible_lockout'));
-        $sheet->setCellValue('AB' . $row, __('users.is_responsible_procedure')); // ✅ Titre OK
+        $sheet->setCellValue('AB' . $row, __('users.is_responsible_procedure'));
         $sheet->setCellValue('AC' . $row, __('users.requisition_s_adminnistrator'));
         $sheet->setCellValue('AD' . $row, __('users.visible_minority'));
         $sheet->setCellValue('AE' . $row, __('users.job_status'));
         $sheet->setCellValue('AF' . $row, __('users.status'));
-
-
+        
         // Remplir les données
         $row = 2;
-        foreach ($users as $user) {
+        foreach ($users as $user) 
+        {
             $sheet->setCellValue('A' . $row, $user->id);
             $sheet->setCellValue('B' . $row, $user->uid ?? '');
             $sheet->setCellValue('C' . $row, $user->nas ?? '');
@@ -1883,29 +1883,28 @@ class UserController extends Controller
             $sheet->setCellValue('H' . $row, optional($user->place_of_birth)->name ?? '');
             $sheet->setCellValue('I' . $row, $user->person_id ?? '');
             $sheet->setCellValue('J' . $row, optional($user->role_user?->role)->name ?? '');
-            $sheet->setCellValue('K' . $row, optional($user->work)->name ?? '');
-            $sheet->setCellValue('L' . $row, $user->email ?? '');
-            $sheet->setCellValue('M' . $row, $user->email2 ?? '');
-            $sheet->setCellValue('N' . $row, $user->lang ?? '');
-            $sheet->setCellValue('O' . $row, $user->sex ?? '');
-            $sheet->setCellValue('P' . $row, $user->datestart ?? '');
-            $sheet->setCellValue('Q' . $row, $user->datestop ?? '');
-            $sheet->setCellValue('R' . $row, optional($user->department)->name ?? '');
-            $sheet->setCellValue('S' . $row, optional($user->subdepartment)->name ?? '');
-            $sheet->setCellValue('T' . $row, optional($user->section)->name ?? '');
-            $sheet->setCellValue('U' . $row, optional($user->location)->location_name ?? '');
-            $sheet->setCellValue('V' . $row, optional($user->employee_category)->name ?? '');
-            $sheet->setCellValue('W' . $row, optional($user->employer)->name ?? '');
-            $sheet->setCellValue('X' . $row, optional($user->job_family)->name ?? '');
-            $sheet->setCellValue('Y' . $row, optional($user->subjob)->name ?? '');
-            $sheet->setCellValue('Z' . $row, collect($user->supervisors)->pluck('fullnames')->implode(PHP_EOL));
+            $sheet->setCellValue('K' . $row, $user->email ?? '');
+            $sheet->setCellValue('L' . $row, $user->email2 ?? '');
+            $sheet->setCellValue('M' . $row, $user->lang ?? '');
+            $sheet->setCellValue('N' . $row, $user->sex ?? '');
+            $sheet->setCellValue('O' . $row, $user->datestart ?? '');
+            $sheet->setCellValue('P' . $row, $user->datestop ?? '');
+            $sheet->setCellValue('Q' . $row, optional($user->department)->name ?? '');
+            $sheet->setCellValue('R' . $row, optional($user->subdepartment)->name ?? '');
+            $sheet->setCellValue('S' . $row, optional($user->section)->name ?? '');
+            $sheet->setCellValue('T' . $row, optional($user->location)->location_name ?? '');
+            $sheet->setCellValue('U' . $row, optional($user->employee_category)->name ?? '');
+            $sheet->setCellValue('V' . $row, optional($user->employer)->name ?? '');
+            $sheet->setCellValue('W' . $row, optional($user->work)->name ?? '');
+            $sheet->setCellValue('X' . $row, optional($user->subjob)->name ?? '');
+            $sheet->setCellValue('Y' . $row, optional($user->job_family)->name ?? '');
+            $sheet->setCellValue('Z' . $row, collect($user->supervisors)->pluck('fullnames')->implode(';'));
             $sheet->setCellValue('AA' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
-            $sheet->setCellValue('AB' . $row, $user->is_procedure_resp == 1 ? 'Yes' : 'No'); // ✅ CORRIGÉ (était is_lockout_resp)
+            $sheet->setCellValue('AB' . $row, $user->is_procedure_resp == 1 ? 'Yes' : 'No');
             $sheet->setCellValue('AC' . $row, $user->is_adminreq == 1 ? 'Yes' : 'No');
             $sheet->setCellValue('AD' . $row, $user->minority == 1 ? 'Yes' : 'No');
             $sheet->setCellValue('AE' . $row, $user->job_status ?? '');
             $sheet->setCellValue('AF' . $row, in_array($user->status, [1, 3]) ? 'Active' : 'Inactive');
-
 
             $row++;
         }
@@ -2103,10 +2102,39 @@ class UserController extends Controller
         $folders->user_id = $validated['user_id'];
         $folders->description = $validated['description'];
         $folders->filename = $filename;
+        $folders->company_id = $this->user->company_id;
         $folders->filetype = $path;
         $folders->save();
 
         return redirect()->back()->with('success', 'Document sauvegardé avec succès.');
+    }
+
+    /**
+     * Télécharger un document du dossier de formation externe.
+     */
+    public function downloadExternalTrainingDocument($locale, ExternalTrainingFolder $document)
+    {
+        $this->check_company($document->user);
+        $path = Storage::disk('public')->path($document->filetype);
+        if (!file_exists($path)) {
+            return redirect()->back()->with('error', __('message.file_not_found'));
+        }
+
+        return response()->download($path, $document->filename);
+    }
+
+    /**
+     * Supprimer un document du dossier de formation externe.
+     */
+    public function destroyExternalTrainingDocument($locale, ExternalTrainingFolder $document)
+    {
+        $this->check_company($document->user);
+        if (Storage::disk('public')->exists($document->filetype)) {
+            Storage::disk('public')->delete($document->filetype);
+        }
+        $document->delete();
+
+        return redirect()->back()->with('success', __('message.successfully_deleted'));
     }
 
     /**
@@ -2995,6 +3023,8 @@ class UserController extends Controller
         $rols = Role::all();
         $langues = Langs::all();
         $company = Company::find($this->user->company_id);
+        $works = Work::where('company_id', $this->user->company_id)->get();
+        $companies = Company::all();
 
         if ($request->isMethod('post')) {
             $validatedData = $request->validate([
@@ -3176,9 +3206,18 @@ class UserController extends Controller
             'employers' => $employers,
             'sections' => $sections,
             'works' => $works,
-            'roles' => $roles,
             'companies' => $companies,
-            'approvers' => $approvers
+            'portofregistrys' => $portofregistrys,
+            'locations' => $locations,
+            'teams' => $teams,
+            'employeeCategories' => $employeeCategories,
+            'works' => $jobs,
+            'jobs' => $jobs,
+            'jobs_family' => $jobs_family,
+            'subjobs' => $subjobs,
+            'rols' => $rols,
+            'langues' => $langues,
+            'company' => $company
         ]);
     }
 
@@ -3945,7 +3984,8 @@ class UserController extends Controller
             \Log::info("Superviseur(s) assigné(s) (update): " . ($user->supervisor ?? 'NULL'));
         }
 
-        $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
+        // Ne pas recalculer ref en mise à jour : il est unique et défini à la création.
+        // Le recalculer pourrait provoquer un doublon si un autre user a le même username+company_id.
 
         if (!$user->update()) return false;
 

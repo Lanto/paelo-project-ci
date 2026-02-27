@@ -60,7 +60,7 @@ return [
     'sub_job_id' => 'Subposição',
     'nap' => 'NAS',
     'port_attach_id' => 'Anexo do porto',
-
+    'supervisor' => 'Supervisor',
     "roles" => "Papéis",
     "create_role" => "Criar Papel",
     "update_role" => "Atualizar Papel",

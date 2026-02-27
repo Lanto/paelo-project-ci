@@ -919,4 +919,14 @@ class User extends Authenticatable
 
         return $supervisors;
     }
+
+    /**
+     * Get the port_attach
+     * 
+     * @return PortOfRegistry Object
+     */
+    public function port_attach(): HasOne
+    {
+        return $this->hasOne(PortOfRegistry::class, 'id', 'port_attach_id')->withDefault();
+    }
 }

@@ -39,25 +39,33 @@
                                         <th>#</th>
                                         <th>{{ __("app.description") }}</th>
                                         <th>{{ __("app.filename") }}</th>
+                                        <th>{{ __("app.actions") }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     @forelse($documents as $document)
                                     <tr>
                                         <td>{{ $loop->iteration }}</td>
-                                        <td>{{ $document->description }}</td>
+                                        <td>{{ $document->description ?? '—' }}</td>
                                         <td>{{ $document->filename }}</td>
+                                        <td>
+                                            <a href="{{ route('users.externalTrainingDocumentDownload', ['locale' => app()->getLocale(), 'document' => $document->id]) }}" class="btn btn-sm btn-outline-primary" title="{{ __("app.download") }}">
+                                                <i class="ti ti-download"></i> {{ __("app.download") }}
+                                            </a>
+                                            <a href="{{ route('users.externalTrainingDocumentDestroy', ['locale' => app()->getLocale(), 'document' => $document->id]) }}" class="btn btn-sm btn-outline-danger ms-1" title="{{ __("app.delete") }}" onclick="return confirm('{{ __("message.training_confirm_delete_file") }}');">
+                                                <i class="ti ti-trash"></i> {{ __("app.delete") }}
+                                            </a>
+                                        </td>
                                     </tr>
                                     @empty
                                     <tr>
-                                        <td colspan="4">Aucun document trouvé.</td>
+                                        <td colspan="4">{{ __("employer_documents.no_documents") }}</td>
                                     </tr>
                                     @endforelse
                                 </tbody>
                             </table>
                             <div class="d-flex justify-content-between">
-                                <button type="button" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> {{ __("app.back") }}</button>
-                                <button type="button" class="btn btn-secondary"><i class="fas fa-clone"></i> {{ __("app.duplicate") }}</button>
+                                <a href="{{ url()->previous() }}" class="btn btn-secondary"><i class="ti ti-arrow-left"></i> {{ __("app.back") }}</a>
                             </div>
                             
                         </div>

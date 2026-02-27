@@ -310,14 +310,10 @@ class UserFormController extends Controller
         }
         $form = $user_form ? $user_form->form : Form::find($form_id ?? null);
         $image_fields_html = []; // HTML field names (with underscores)
-        $checkbox_fields_html = []; // HTML field names (with underscores) for checkboxes
         if ($form) {
             foreach ($form->form_fields as $field) {
                 if ($field->type == 21) {
                     $image_fields_html[] = str_replace(' ', '_', $field->field);
-                }
-                if ($field->type == 8) {
-                    $checkbox_fields_html[] = str_replace(' ', '_', $field->field);
                 }
             }
         }
@@ -330,9 +326,13 @@ class UserFormController extends Controller
                 $answers = $existing;
             }
         }
-        foreach ($checkbox_fields_html as $checkbox_field_html) {
-            $checkbox_field_original = str_replace("_", " ", $checkbox_field_html);
-            $answers[$checkbox_field_original] = 0;
+        // Cases à cocher (type 8) : initialiser par ID (0 si non coché à la soumission)
+        if ($form) {
+            foreach ($form->form_fields as $field) {
+                if ($field->type == 8) {
+                    $answers['field[' . $field->id . ']'] = 0;
+                }
+            }
         }
         
         $data_user_form = [];
@@ -342,9 +342,20 @@ class UserFormController extends Controller
             {
                 $data_user_form[$key] = $val;
             }
+            elseif ($key === 'field_image' && is_array($val))
+            {
+                // Upload d'images par ID (type 21, permet plusieurs champs avec le même libellé)
+                foreach ($val as $field_id => $file) {
+                    if ($file && $file instanceof \Illuminate\Http\UploadedFile) {
+                        $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                        $path = $file->storeAs('user-forms/images', $filename, 'public');
+                        $answers['field_image[' . $field_id . ']'] = Storage::url($path);
+                    }
+                }
+            }
             elseif (in_array($key, $image_fields_html) && $request->hasFile($key))
             {
-                // Handle image upload
+                // Handle image upload (ancien format par libellé)
                 $file = $request->file($key);
                 $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
                 $path = $file->storeAs('user-forms/images', $filename, 'public');
@@ -353,13 +364,16 @@ class UserFormController extends Controller
             }
             else
             {
-                // Si la valeur est un tableau (format name="field[id]"), aplatir
-                if (is_array($val)) {
+                // Si la valeur est un tableau (format name="field[id]"), aplatir (sauf fichiers déjà traités)
+                if (is_array($val) && $key !== 'field_image') {
                     foreach ($val as $field_id => $field_value) {
+                        if ($field_value instanceof \Illuminate\Http\UploadedFile) {
+                            continue;
+                        }
                         $key_with_id = $key . '[' . $field_id . ']';
                         $answers[$key_with_id] = $field_value;
                     }
-                } else {
+                } elseif (!is_array($val)) {
                     $key_original = str_replace("_", " ", $key);
                     // Keep existing answer if no new file uploaded for image fields
                     if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
@@ -373,6 +387,34 @@ class UserFormController extends Controller
                 }
             }
         }
+
+        // Champs multimodaux (type 20) : synchroniser texte vs dessin et garantir l'enregistrement du dessin
+        if ($form) {
+            foreach ($form->form_fields as $field) {
+                if ($field->type == 20) {
+                    $drawingVal = null;
+                    if (!empty($data['field_drawing']) && is_array($data['field_drawing'])) {
+                        $drawingVal = $data['field_drawing'][$field->id] ?? $data['field_drawing'][(string) $field->id] ?? null;
+                    }
+                    $drawingSent = $drawingVal !== null && $drawingVal !== '';
+                    $textSent = (isset($data['field']) && is_array($data['field']) && array_key_exists($field->id, $data['field']))
+                        || array_key_exists($field->field, $data)
+                        || array_key_exists(str_replace(' ', '_', $field->field), $data);
+                    if ($textSent) {
+                        $answers['field_drawing[' . $field->id . ']'] = '';
+                        $answers[$field->field . ' drawing'] = '';
+                        $answers[str_replace(' ', '_', $field->field) . '_drawing'] = '';
+                    }
+                    if ($drawingSent) {
+                        $answers['field_drawing[' . $field->id . ']'] = $drawingVal;
+                        $answers['field[' . $field->id . ']'] = '';
+                        $answers[$field->field] = '';
+                        $answers[str_replace(' ', '_', $field->field)] = '';
+                    }
+                }
+            }
+        }
+
         $data_user_form['answers'] = serialize($answers);
 
         if (!isset($user_form) || !$user_form)
@@ -437,13 +479,9 @@ class UserFormController extends Controller
                 
                 // Get form to identify image fields (type 21) and checkbox fields (type 8)
                 $image_fields_html = []; // HTML field names (with underscores)
-                $checkbox_fields_html = []; // HTML field names (with underscores) for checkboxes
                 foreach ($form->form_fields as $field) {
                     if ($field->type == 21) {
                         $image_fields_html[] = str_replace(' ', '_', $field->field);
-                    }
-                    if ($field->type == 8) {
-                        $checkbox_fields_html[] = str_replace(' ', '_', $field->field);
                     }
                 }
                 
@@ -455,9 +493,11 @@ class UserFormController extends Controller
                         $answers = $existing;
                     }
                 }
-                foreach ($checkbox_fields_html as $checkbox_field_html) {
-                    $checkbox_field_original = str_replace("_", " ", $checkbox_field_html);
-                    $answers[$checkbox_field_original] = 0;
+                // Cases à cocher (type 8) : initialiser par ID (0 si non coché à la soumission)
+                foreach ($form->form_fields as $field) {
+                    if ($field->type == 8) {
+                        $answers['field[' . $field->id . ']'] = 0;
+                    }
                 }
                 
                 $data_user_form = array(
@@ -472,9 +512,18 @@ class UserFormController extends Controller
                     {
                         $data_user_form[$key] = $val;
                     }
+                    elseif ($key === 'field_image' && is_array($val))
+                    {
+                        foreach ($val as $field_id => $file) {
+                            if ($file && $file instanceof \Illuminate\Http\UploadedFile) {
+                                $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                                $path = $file->storeAs('user-forms/images', $filename, 'public');
+                                $answers['field_image[' . $field_id . ']'] = Storage::url($path);
+                            }
+                        }
+                    }
                     elseif (in_array($key, $image_fields_html) && $request->hasFile($key))
                     {
-                        // Handle image upload
                         $file = $request->file($key);
                         $filename = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
                         $path = $file->storeAs('user-forms/images', $filename, 'public');
@@ -483,16 +532,16 @@ class UserFormController extends Controller
                     }
                     else
                     {
-                        // Si la valeur est un tableau (format name="field[id]"), aplatir
-                        if (is_array($val)) {
+                        if (is_array($val) && $key !== 'field_image') {
                             foreach ($val as $field_id => $field_value) {
+                                if ($field_value instanceof \Illuminate\Http\UploadedFile) {
+                                    continue;
+                                }
                                 $key_with_id = $key . '[' . $field_id . ']';
                                 $answers[$key_with_id] = $field_value;
                             }
-                        } else {
+                        } elseif (!is_array($val)) {
                             $key_original = str_replace("_", " ", $key);
-                            
-                            // Keep existing answer if no new file uploaded for image fields
                             if (in_array($key, $image_fields_html) && !$request->hasFile($key) && $user_form) {
                                 $existing_answers = unserialize($user_form->answers ?? '');
                                 if (is_array($existing_answers) && isset($existing_answers[$key_original])) {
@@ -504,6 +553,32 @@ class UserFormController extends Controller
                         }
                     }
                 }
+
+                // Champs multimodaux (type 20) : synchroniser texte vs dessin et garantir l'enregistrement du dessin
+                foreach ($form->form_fields as $field) {
+                    if ($field->type == 20) {
+                        $drawingVal = null;
+                        if (!empty($data['field_drawing']) && is_array($data['field_drawing'])) {
+                            $drawingVal = $data['field_drawing'][$field->id] ?? $data['field_drawing'][(string) $field->id] ?? null;
+                        }
+                        $drawingSent = $drawingVal !== null && $drawingVal !== '';
+                        $textSent = (isset($data['field']) && is_array($data['field']) && array_key_exists($field->id, $data['field']))
+                            || array_key_exists($field->field, $data)
+                            || array_key_exists(str_replace(' ', '_', $field->field), $data);
+                        if ($textSent) {
+                            $answers['field_drawing[' . $field->id . ']'] = '';
+                            $answers[$field->field . ' drawing'] = '';
+                            $answers[str_replace(' ', '_', $field->field) . '_drawing'] = '';
+                        }
+                        if ($drawingSent) {
+                            $answers['field_drawing[' . $field->id . ']'] = $drawingVal;
+                            $answers['field[' . $field->id . ']'] = '';
+                            $answers[$field->field] = '';
+                            $answers[str_replace(' ', '_', $field->field)] = '';
+                        }
+                    }
+                }
+
                 $assigned_user_id = false;
                 $is_self_assigned = false;
                 $original_user_id = $user_id; // Sauvegarder l'user_id original du superviseur

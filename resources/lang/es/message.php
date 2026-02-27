@@ -107,4 +107,5 @@ return [
     "create_a_procedure" => "Crear un procedimiento",
     "confirmation_user_training_delete" => "Tenga en cuenta que, una vez confirmada, esta información se eliminará de forma permanente y no podrá recuperarse.",
     "confirmation_user_training_reassign" => "Tenga en cuenta que, una vez confirmada, todas las formaciones seleccionadas serán reasignadas.",
+    "expired_training_presentiel_note" => "<p><strong>Nota:</strong></p><p>La reasignación automática no se aplica a las formaciones presenciales. Para renovar una formación, debe crear una nueva sesión e inscribir a los usuarios para otorgarles un nuevo certificado.</p><p>Una vez realizada la reasignación, confirme la acción en la columna « Acción »; las formaciones caducadas se eliminarán de la visualización.</p>",
 ];

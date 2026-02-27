@@ -61,6 +61,13 @@ $route = 'user-training.expired';
                 </div>
             </div>
         </div>
+        @if ($type == 'presentiel')
+        <div class="card">
+            <div class="card-body">
+                <i>{!! __('message.expired_training_presentiel_note') !!}</i>
+            </div>
+        </div>
+        @endif
         <div class="card">
             <div class="card-body">
                 <form action="{{ route('user-training.expired', [$locale]) }}" method="GET">
@@ -78,13 +85,11 @@ $route = 'user-training.expired';
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
+                                    @if ($type != 'presentiel')
                                     <th>
-                                        @if (in_array($type, ['lms', 'procedure']))
-                                            <input type="checkbox" id="select-all" class="form-check-input" data-bs-toggle-tooltip="{{ __('app.select_all') }}">
-                                        @else 
-                                            <input type="checkbox" class="form-check-input" readonly disabled>
-                                        @endif
+                                        <input type="checkbox" id="select-all" class="form-check-input" data-bs-toggle-tooltip="{{ __('app.select_all') }}">
                                     </th>
+                                    @endif
                                     <th class="table-actions text-center">{{ __("app.actions") }}</th>
                                     <th class="text-center">
                                         {!! TableView::add_sort('user_training.attestation', 'app.attestation', $data_sort) !!}
@@ -120,7 +125,9 @@ $route = 'user-training.expired';
                             </thead>
                             <thead class="thead-light">
                                 <tr>
+                                    @if ($type != 'presentiel')
                                     <th></th>
+                                    @endif
                                     <th class="text-center">
                                         <a class="btn bg-danger-subtle text-danger" href="{{ route('user-training.expired', [$locale, $type]) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                             <i class="ti ti-filter-off fs-4"></i>
@@ -186,13 +193,11 @@ $route = 'user-training.expired';
                             <tbody class="{{ $setting->table_tbody_class }}">
                                 @foreach ($user_trainings as $user_training)
                                 <tr>
+                                    @if ($type != 'presentiel')
                                     <td>
-                                        @if (in_array($type, ['lms', 'procedure']))
-                                            <input type="checkbox" name="user_training_id[]" value="{{ $user_training->id }}" class="row-checkbox form-check-input" data-bs-toggle-tooltip="{{ __('app.select') }}">
-                                        @else
-                                            <input type="checkbox" class="row-checkbox form-check-input" readonly disabled>
-                                        @endif
+                                        <input type="checkbox" name="user_training_id[]" value="{{ $user_training->id }}" class="row-checkbox form-check-input" data-bs-toggle-tooltip="{{ __('app.select') }}">
                                     </td>
+                                    @endif
                                     <td class="table-actions">
                                         @if (in_array($type, ['lms', 'procedure']))
                                         @if (($user_training->training->result == 1 && $user_training->attestation) || ($user_training->training->result == 2 && $user_training->certification))
