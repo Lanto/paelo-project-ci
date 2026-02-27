@@ -77,13 +77,18 @@
                                             <a href="{{ route('inspection-details.edit', [$locale, $inspection, $inspectionLevel, $inspectionLocation, $inspectionComponent, $inspectionDetail]) }}" class="text-primary check" title="{{ __('app.button.title.edit') }}">
                                                 <i class="ti ti-edit fs-5 text-success"></i>
                                             </a>
-                                            <form action="{{ route('inspection-details.destroy', [$locale, $inspection, $inspectionLevel, $inspectionLocation, $inspectionComponent, $inspectionDetail]) }}" method="POST" class="d-inline">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-link p-0" onclick="return confirm('{{ __('inspection.message.confirm.delete_detail') }}')">
-                                                    <i class="ti ti-trash fs-5 text-danger" title="{{ __('app.button.title.delete') }}"></i>
-                                                </button>
-                                            </form>
+                                            <a href="#" class="btn btn-link p-0" title="{{ __('app.button.title.delete') }}"
+                                            onclick="set_data_delete(
+                                                '{{ route('inspection-details.destroy', [$locale, $inspection, $inspectionLevel, $inspectionLocation, $inspectionComponent, $inspectionDetail]) }}',
+                                                '{{ $inspectionDetail->id }}',
+                                                '{{ addslashes($inspectionDetail->details_name) }}',
+                                                '',
+                                                '{{ addslashes(__('inspection.message.confirm.delete_detail')) }}'
+                                            ); return false;"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modal-dialog-delete">
+                                                <i class="ti ti-trash fs-5 text-danger"></i>
+                                            </a>
                                         </td>
                                     </tr>
                                 @empty
