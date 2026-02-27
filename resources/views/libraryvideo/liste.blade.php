@@ -28,7 +28,7 @@
                             <th>{{ __('menus.name_video') }}</th>
                             <th>{{ __('menus.departments') }}</th>
                             <th>{{ __('menus.jobs') }}</th>
-                            <th>{{ __('users.date_of_issue') }}</th>
+                            <th>{{ __('users.Date_of_issue') }}</th>
                             <th>{{ __('other.file') }}</th>
                             <th>{{ __('other.image') }}</th>
                         </tr>
@@ -114,7 +114,7 @@
                         <div class="col-md-6">
                             <div class="form-group mb-3">
                                 <label for="name-{{ $location->id }}">{{ __("users.video_name") }}</label>
-                                <input type="text" id="name-{{ $location->id }}" class="form-control" name="name" value="{{ old('name', $location->name) }}" maxlength="255" required>
+                                <input type="text" id="name-{{ $location->id }}" class="form-control" name="name" value="{{ old('name', $location->name) }}" maxlength="255">
                                 @error('name')
                                 <div class="text-danger">{{ $message }}</div>
                                 @enderror
@@ -122,7 +122,7 @@
 
                             <div class="form-group mb-3">
                                 <label for="department_id-{{ $location->id }}">{{ __("users.department") }}</label>
-                                <select id="department_id-{{ $location->id }}" class="form-control" name="department_id" required>
+                                <select id="department_id-{{ $location->id }}" class="form-control" name="department_id">
                                     <option value="">Sélectionner...</option>
                                     @foreach ($departments as $dept)
                                     <option value="{{ $dept->id }}" {{ old('department_id', $location->department_id) == $dept->id ? 'selected' : '' }}>
@@ -156,7 +156,7 @@
                         <div class="col-md-6">
                             <div class="form-group mb-3">
                                 <label for="work_id-{{ $location->id }}">{{ __("users.job") }}</label>
-                                <select id="work_id-{{ $location->id }}" class="form-control" name="work_id" required>
+                                <select id="work_id-{{ $location->id }}" class="form-control" name="work_id">
                                     <option value="">Sélectionner...</option>
                                     @foreach ($works as $work)
                                     <option value="{{ $work->id }}" {{ old('work_id', $location->work_id) == $work->id ? 'selected' : '' }}>
@@ -178,8 +178,8 @@
                             </div>
 
                             <div class="form-group mb-3">
-                                <label for="date_creation-{{ $location->id }}">{{ __("users.date_of_issue") }}</label>
-                                <input type="date" id="date_creation-{{ $location->id }}" class="form-control" name="date_creation" value="{{ old('date_creation', $location->date_creation) }}" required>
+                                <label for="date_creation-{{ $location->id }}">{{ __("users.Date_of_issue") }}</label>
+                                <input type="date" id="date_creation-{{ $location->id }}" class="form-control" name="date_creation" value="{{ old('date_creation', $location->date_creation) }}">
                                 @error('date_creation')
                                 <div class="text-danger">{{ $message }}</div>
                                 @enderror
@@ -187,7 +187,7 @@
 
                             <div class="form-group mb-3">
                                 <label for="display_order-{{ $location->id }}">{{ __("users.order_display") }}</label>
-                                <input type="number" id="display_order-{{ $location->id }}" class="form-control" name="display_order" value="{{ old('display_order', $location->display_order) }}" required>
+                                <input type="number" id="display_order-{{ $location->id }}" class="form-control" name="display_order" value="{{ old('display_order', $location->display_order) }}">
                                 @error('display_order')
                                 <div class="text-danger">{{ $message }}</div>
                                 @enderror

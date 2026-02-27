@@ -68,7 +68,7 @@
                             </div>
 
                             <div class="form-group mb-3">
-                                <label for="date_creation">{{ __("users.date_of_issue") }}</label>
+                                <label for="date_creation">{{ __("users.Date_of_issue") }}</label>
                                 <input type="date" id="date_creation" class="form-control" name="date_creation">
                                 @error('date_creation')
                                 <div class="text-danger">{{ $message }}</div>

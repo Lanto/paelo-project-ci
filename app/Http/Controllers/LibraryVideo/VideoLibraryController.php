@@ -191,7 +191,7 @@ class VideoLibraryController extends Controller
             'image' => 'nullable|image|max:20480',
             'video' => 'nullable|mimes:mp4,mov,ogg,qt|max:50000',
             'url' => 'nullable|string|max:512',
-            'display_order' => 'required|integer',
+            'display_order' => 'nullable|integer',
         ]);
     
         $validatedData['company_id'] = $this->company->id;

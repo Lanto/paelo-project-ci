@@ -67,7 +67,7 @@
                             </div>
 
                             <div class="col-md-3">
-                                <label class="form-label" for="creationDate">{{ __("users.date_of_issue") }}</label>
+                                <label class="form-label" for="creationDate">{{ __("users.Date_of_issue") }}</label>
                                 <input type="date" class="form-control" id="creationDate" name="creationDate" value="{{ request('creationDate') }}" />
                             </div>
                         </div>
@@ -100,8 +100,10 @@
                             @foreach($libraryVideo as $libraryVideos)
                             <div class="col-sm-6 col-xxl-4">
                                 <div class="card overflow-hidden rounded-2 border shadow-sm">
-                                    <img src="{{ asset('storage/' . $libraryVideos->image) }}" alt="{{ __('menus.libraryVideos') }}" class="img-fluid card-img-top video-thumbnail">
-                                    <div class="position-relative">
+                                    <img src="{{ $libraryVideos->image_url }}" 
+                                        alt="{{ __('menus.libraryVideos') }}" 
+                                        class="img-fluid card-img-top video-thumbnail">
+                                        <div class="position-relative">
                                      <!--   <a href="javascript:void(0)" class="text-bg-primary rounded-circle p-2 text-white d-inline-flex position-absolute bottom-0 end-0 mb-n3 me-3"
                                             data-bs-toggle="modal"
                                             data-bs-target="#modal-dialog-category-tutorial-video"

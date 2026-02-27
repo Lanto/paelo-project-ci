@@ -54,4 +54,13 @@ class LibraryVideo extends Model
     {
         return $this->hasOne(Work::class, 'id', 'work_id')->withDefault();
     }
+        // Ajoute ceci dans ton modèle
+    public function getImageUrlAttribute()
+    {
+        if (blank($this->image)) {
+            return asset('assets/images/videos.jpg');
+        }
+        
+        return asset('storage/' . $this->image);
+    }
 }

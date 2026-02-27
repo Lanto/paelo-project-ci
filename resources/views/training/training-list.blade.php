@@ -1,5 +1,5 @@
 @php
-$is_visible_training_list = App\Helper\TableView::is_visible_training('visible_trainings');
+$is_visible_training_list = App\Helper\TableView::is_visible_training('visible_folder');
 $col_training_visible = 0;
 foreach ($is_visible_training_list as $var => $val)
 {
@@ -13,268 +13,257 @@ foreach ($is_visible_training_list as $var => $val)
 @endphp
 <div class="card" id="{{ $training_name }}">
     <div class="card-body">
-        <div class="d-md-flex align-items-center justify-content-between">
-            <div class="mb-4 mb-md-0">
-                <h4 class="card-title">
-                    <iconify-icon icon="{{ $training_iconify_icon }}"></iconify-icon>
-                    {{ __("menus.$training_name") }}
-                </h4>
-                @php $count_category_id = '$count_category_id_' . $category_id; eval('$count_category_id = ' . $count_category_id . ';')@endphp
-                <div class="mb-3 card-subtitle inline-block">
-                    <select class="" id="page_number-{{ $category_id }}" onchange="change_page_number(this.value)">
-                        @foreach ($page_numbers as $key => $val)
-                        <option value="{{ $key }}" {{ $key == $page_number ? 'selected' : '' }}>{{ $val }}</option>
-                        @endforeach
-                    </select>
-                    {{ __('app.Total') }} <b>{{ $count_category_id }}</b> {{ __('app.items') }} 
+        <form action="{{ route('user-training.bulk-action', [$locale]) }}" method="POST" id="form-user-training-{{ $category_id }}">
+            @csrf
+            <input type="hidden" name="bulk_action_type" id="bulk_action_type_{{ $category_id }}" value=""/>
+            <div class="d-md-flex align-items-center justify-content-between">
+                <div class="mb-4 mb-md-0">
+                    <h4 class="card-title">
+                        <iconify-icon icon="{{ $training_iconify_icon }}"></iconify-icon>
+                        {{ __("menus.$training_name") }}
+                    </h4>
+                    <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($user_trainings) }}</b> {{ __('app.items') }}</div>
                 </div>
-            </div>
-            <div class="d-flex align-items-center justify-content-between">
-                @if (!$is_training_administrator)
-                    @if ($category_id == 2)
-                    <a href="#" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-choose-procedure-type" id="choose-procedure-type">
+                <div class="d-flex align-items-center justify-content-between gap-6">
+                    @if ($is_assign)
+                    <button type="button" id="bulk-action-delete-{{ $category_id }}" data-type="delete" data-category-id="{{ $category_id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-bulk-action-delete" class="bulk-action-delete btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9 d-none">
+                        <i class="ti ti-trash fs-4"></i>
+                        {{ __("app.delete") }}
+                    </button>
+                    <button type="button" id="bulk-action-reassign-{{ $category_id }}" data-type="reassign" data-category-id="{{ $category_id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-bulk-action-reassign" class="bulk-action-reassign btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9 d-none">
+                        <i class="ti ti-refresh fs-4"></i>
+                        {{ __("app.reassign") }}
+                    </button>
+                    <a href="{{ route('user-training.create', [$locale, $user->id, $category_id]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                         <i class="ti ti-plus fs-4"></i>
-                        {{ __("app.$training_button_create") }}
-                    </a>
-                    @else
-                    <a href="{{ route('training.create', [$locale, $category_id]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                        <i class="ti ti-plus fs-4"></i>
-                        {{ __("app.$training_button_create") }}
+                        {{ __("app.add_new") }}
                     </a>
                     @endif
-                @else
-                <div class="mb-4 mb-md-0 text-end">
-                    <h5 class="card-title">
-                        @if ($parameters['company_id'])
-                        {{ __('users.company') }} : {{ $company_list[$parameters['company_id']]->name ?? '' }}
-                        @else
-                        {{ __('users.company') }} : {{ __('users.global') }}
-                        @endif
-                    </h5>
-                    <div class="mb-3 card-subtitle">
-                        &nbsp;
-                    </div>
                 </div>
-                @endif
             </div>
-        </div>
-        <form action="{{ route($group_company_id ? 'training.index.group.company' : 'training.index', $locale) }}" name="form-search" method="GET" id="form-search-{{ $category_id }}">
-            <input type="hidden" name="page_number" value="{{ $page_number }}"/>
             <div class="{{ $setting->table_div_class }}">
                 <table class="{{ $setting->table_class }}">
                     <thead class="{{ $setting->table_thead_class }}">
                         <tr>
-                            @if (!$is_training_administrator)
-                            <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
+                            @if ($is_assign)
+                            <th>
+                                <input type="checkbox" id="select-all-{{ $category_id }}" class="form-check-input" data-bs-toggle-tooltip="{{ __('app.select_all') }}">
+                            </th>
                             @endif
-                            <th>{{ __("app.platform") }}</th>
-                            @if ($group_company_id || $is_training_administrator)
-                            <th>{{ __("app.company") }}</th>
-                            @endif
+                            <th class="table-actions text-center">{{ __("app.actions") }}</th>
+                            <th>{{ __("app.attestation") }}</th>
+                            <th>{{ __("app.certification") }}</th>
+                            <th class="text-center">{{ __("app.score") }}</th>
                             <th>{{ __("app.department") }}</th>
                             <th>{{ __("app.sub_department") }}</th>
                             <th>{{ __("app.prefix") }}</th>
                             <th>{{ __("app.revision") }}</th>
-                            <th>{{ __("app.training_name") }}</th>
+                            <th>{{ __("app.name") }}</th>
                             @if ($is_visible_equipement_id)
-                            <th>{{ __("app.equipment") }}</th>
+                            <th>{{ __("app.equipement") }}</th>
                             @endif
-                            <th>{{ __("app.duration_theory_practice") }}</th>
-                            <th>{{ __("app.credits") }}</th>
-                            <th>{{ __("app.paid_training") }}</th>
-                            <th>{{ __("app.refresh") }}</th>
-                        </tr>
-                    </thead>
-                    <thead class="thead-light">
-                        <tr>
-                            @if (!$is_training_administrator)
-                            <th class="table-reference">
-                                <a class="btn bg-danger-subtle text-danger" href="{{ route($group_company_id ? 'training.index.group.company' : 'training.index', $locale) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
-                                    <i class="ti ti-filter-off fs-4"></i>
-                                </a>
-                                <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
-                                    <i class="ti ti-search fs-4"></i>
-                                </button>
-                            </th>
+                            <th class="text-center">{{ __("app.expiry_date") }}</th>
+                            <th class="text-center">{{ __("app.time_taken") }}</th>
+                            @if ($category_id == 1)
+                            <th class="text-center">{{ __("app.completed") }}</th>
+                            <th class="text-center">{{ __("app.modules") }}</th>
                             @endif
-                            <th>
-                                <select class="form-select" id="platform_id-{{ $category_id }}" name="platform_id">
-                                    <option value="">&nbsp;</option>
-                                    @foreach ($platforms as $platform)
-                                    <option value="{{ $platform->id }}">{{ $platform->type }}</option>
-                                    @endforeach
-                                </select>
-                            </th>
-                            @if ($group_company_id || $is_training_administrator)
-                            <th>
-                                <select class="form-select" id="company_id-{{ $category_id }}" name="company_id" aria-label="{{ __('app.company') }}">
-                                    <option value="">[{{ __('users.global') }}]</option>
-                                    @foreach ($company_list as $company)
-                                    <option value="{{ $company->id }}">{{ $company->name }}</option>
-                                    @endforeach
-                                </select>
-                            </th>
+                            @if ($category_id == 2)
+                            <th class="text-center">{{ __("app.checked") }}</th>
+                            <th class="text-center">{{ __("app.tasks") }}</th>
                             @endif
-                            <th>
-                                <select class="form-select" id="department_id-{{ $category_id }}" name="department_id" aria-label="{{ __('app.department') }}">
-                                    <option value="">&nbsp;</option>
-                                    @foreach ($departments as $department)
-                                    <option value="{{ $department->id }}">{{ $department->name }}</option>
-                                    @endforeach
-                                </select>
-                            </th>
-                            <th>
-                                <select class="form-select" id="subdepartment_id-{{ $category_id }}" name="subdepartment_id" aria-label="{{ __('app.sub_department') }}">
-                                    <option value="">&nbsp;</option>
-                                    @foreach ($subdepartments as $subdepartment)
-                                    <option value="{{ $subdepartment->id }}">{{ $subdepartment->name }}</option>
-                                    @endforeach
-                                </select>
-                            </th>
-                            <th>
-                                <input type="text" class="form-control" id="prefix-{{ $category_id }}" name="prefix" />
-                            </th>
-                            <th>
-                                <input type="text" class="form-control" id="rev-{{ $category_id }}" name="rev" />
-                            </th>
-                            <th>
-                                <input type="text" class="form-control" id="name-{{ $category_id }}" name="name" />
-                            </th>
-                            @if ($is_visible_equipement_id)
-                            <th>
-                                
-                            </th>
+                            @if (in_array($category_id, array(3, 4)))
+                            <th class="text-center">{{ __("app.a") }}</th>
+                            <th class="text-center">{{ __("app.i") }}</th>
+                            <th class="text-center">{{ __("app.s") }}</th>
+                            <th class="text-center">{{ __("app.tasks") }}</th>
                             @endif
-                            <th>
-                                
-                            </th>
-                            <th>
-                                <select class="form-select" id="cost-{{ $category_id }}" name="cost" aria-label="{{ __('app.cretit') }}" style="min-width: max-content;">
-                                    <option value="">&nbsp;</option>
-                                    @foreach ($costs as $key => $val)
-                                    <option value="{{ $key }}">{{ $val }}</option>
-                                    @endforeach
-                                </select>
-                            </th>
-                            <th>
-                                <select class="form-select" id="paid-{{ $category_id }}" name="paid" aria-label="{{ __('app.paid') }}">
-                                    <option value="">&nbsp;</option>
-                                    @foreach ($yes_or_no_lists as $yes_or_no)
-                                    <option value="{{ $yes_or_no->id }}">{{ __("app.$yes_or_no->name") }}</option>
-                                    @endforeach
-                                </select>
-                            </th>
-                            <th>
-                                <select class="form-select" id="refresh-{{ $category_id }}" name="refresh" aria-label="{{ __('app.refresh') }}">
-                                    <option value="">&nbsp;</option>
-                                    @foreach ($refreshs as $key => $val)
-                                    <option value="{{ $key }}">{{ $val }}</option>
-                                    @endforeach
-                                </select>
-                            </th>
                         </tr>
                     </thead>
                     <tbody class="{{ $setting->table_tbody_class }}">
-                        @foreach ($trainings as $training)
+                        @foreach ($user_trainings as $user_training)
                         @php
-                        $action = route('training.destroy', [$locale]);
-                        $id = $training->id;
-                        $name = $training->name;
+                        $action = route('user-training.destroy', [$locale]);
+                        $id = $user_training->id;
+                        $name = $user_training->training->name;
                         $message_question = __('message.confirmation_delete_item');
-                        $message_warning = __('message.confirmation_delete_item_training');
-                        $class_training = $training->active == 0 ? $class_disable_training : ($training->is_immutable ? $class_immutable_training : ($training->paid ? $class_paid_training : ''));
-                        $count_task = 0;
-                        foreach ($training->modules as $module) $count_task += count($module->tasks);
-                        @endphp
-                        <tr class="{{ $class_training }}" @if (isset($training->log_inactive)) data-bs-toggle-tooltip="{{ __('app.disabled_by') }} {{ $training->log_inactive }}" @endif>
-                            @if (!$is_training_administrator)
-                            <td class="table-actions sticky-search-button">
-                                @if (!$group_company_id)
-                                    @if (!$training->company->is_admin_paid_training || ($training->company->is_admin_paid_training && $training->company->id == $company->id))
-                                        @if (!$training->is_archived)
-                                            @if (count($training->training_logs))
-                                                @if (!$training->is_immutable || $user->username == 'strainer1')
-                                                <a href="javascript:void(0)" class="text-info edit training-log" data-id="{{ $training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-log" data-bs-toggle-tooltip="{{ __('title.history') }}">
-                                                    <i class="ti ti-info-circle fs-5"></i>
-                                                </a>
-                                                @endif
-                                            @endif
-                                            @if ($count_task)
-                                            <a href="{{ route('training.preview', [$locale, $training]) }}" class="text-success edit" data-bs-toggle-tooltip="{{ __('title.preview') }}">
-                                                <i class="ti ti-player-track-next fs-5"></i>
-                                            </a>
-                                            @endif
-                                            @if ($training->active == 0)
-                                                @if (!$training->is_immutable || $user->username == 'strainer1')
-                                                <a href="{{ route('training.enable.get', [$locale, $training]) }}" class="text-warning edit" data-bs-toggle-tooltip="{{ __('title.enable') }}">
-                                                    <i class="ti ti-player-play fs-5"></i>
-                                                </a>
-                                                @endif
-                                            @endif
-                                            @if (!$training->is_immutable || $user->username == 'strainer1')
-                                            <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-disable" onclick="open_dialig_disable(this)" data-bs-toggle-tooltip="{{ __('title.view') }}">
-                                                <i class="ti ti-eye fs-5"></i>
-                                            </a>
-                                            <a href="{{ route('training.edit', [$locale, $training]) }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
-                                                <i class="ti ti-edit fs-5"></i>
-                                            </a>
-                                            @if(Auth::user()->role_user->role_id != 5)                                 
-                                                <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
-                                                    <i class="ti ti-trash fs-5"></i>
-                                                </a>
-                                            @endif
-                                            <a href="#" class="text-dark view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-archive" onclick="open_dialig_archive(this)" data-bs-toggle-tooltip="{{ __('title.archive') }}">
-                                                <i class="ti ti-file-zip fs-5"></i>
-                                            </a>
-                                            @endif
-                                        @else
-                                            @if (!$training->is_immutable || $user->username == 'strainer1')
-                                            <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-unarchive" onclick="open_dialig_unarchive(this)" data-bs-toggle-tooltip="{{ __('title.unarchive') }}">
-                                                <i class="ti ti-file-zip fs-5"></i>
-                                            </a>
-                                            @endif
-                                        @endif
-                                    @else
-                                    
-                                    @endif
-                                @else
-                                    <a href="#" class="text-warning view" title="{{ __('app.duplicate') }}" data-source-company="{{ $training->company->name }}" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-duplicate" onclick="open_dialig_duplicate(this)" data-bs-toggle-tooltip="{{ __('title.duplicate') }}">
-                                        <i class="ti ti-copy fs-5"></i>
+                        $message_warning = '';
+
+                        // Définir la couleur de fond en fonction du statut
+                        $tr_color = '';
+                        $class_training = '';
+                        if ($user_training->attestation >= 1 || $user_training->certification >= 1) {
+                        $tr_color = '--bs-table-bg:rgb(14, 199, 29); color: var(--bs-table-color, #f8f9fa); '; // Vert très doux pour complété
+                        } elseif ($user_training->refresh_date && strtotime($user_training->refresh_date) < strtotime('today')) {
+                            $tr_color='--bs-table-bg:rgb(255, 198, 12);  color: var(--bs-table-color, #f8f9fa); ' ; // Jaune très doux pour expiré
+                            } else {
+                            $tr_color='--bs-table-bg:rgb(241, 70, 96);  color: var(--bs-table-color, #f8f9fa); ' ; // Rouge très doux pour non complété
+                            }
+                            $style_color='style="' .$tr_color.'"';
+
+                            $count_modules=count($user_training->training->modules);
+                            $count_tasks = 0;
+                            foreach ($user_training->training->modules as $module) $count_tasks += count($module->tasks);
+                            $count_completed_module = 0;
+                            foreach ($user_training->user_training_modules as $user_training_module) if ($user_training_module->score >= 80) $count_completed_module += 1;
+                            $count_completed_task = 0;
+                            foreach ($user_training->track_records as $track_record)
+                            {
+                                if ($user_training->training->category_id == 2)
+                                {
+                                    if ($track_record->trainee)
+                                    {
+                                        $count_completed_task++;
+                                    }
+                                }
+                                else
+                                {
+                                    if ($track_record->answer_points != -1)
+                                    {
+                                        $count_completed_task++;
+                                    }
+                                }
+                            }
+                            @endphp
+                            <tr {!! $style_color !!}>
+                                @if ($is_assign)
+                                <td>
+                                    <input type="checkbox" name="user_training_id[]" value="{{ $user_training->id }}" class="row-checkbox-{{ $category_id }} form-check-input" data-bs-toggle-tooltip="{{ __('app.select') }}">
+                                </td>
+                                @endif
+                                <td class="table-actions">
+                                    <a href="{{ route('user-training.view', [$locale, $user_training->id]) }}" class="text-primary view" data-bs-toggle="tooltip" title="{{ __('app.view') }}">
+                                        <i class="ti ti-eye fs-5"></i>
                                     </a>
+
+                                    @if (isset($platform_id) && $platform_id == 2 && $user_training->category_id == 1)
+                                    @php
+                                        $assigned_with_session = $user_training->assigned_trainings->whereNotNull('presentiel_id')->first();
+                                        $presentiel_id = $assigned_with_session ? $assigned_with_session->presentiel_id : $user_training->training_id;
+                                    @endphp
+                                    @if ($presentiel_id)
+                                    <a href="{{ route('presentiel.view', [$locale, $presentiel_id]) }}" class="text-success presentiel-view" data-bs-toggle="tooltip" title="{{ __('app.presentiel_view') }}">
+                                        <i class="ti ti-device-desktop fs-5"></i>
+                                    </a>
+                                    @endif
+                                    @endif
+                                    @if ($is_assign)
+                                    @if(auth()->user()->role_user->role_id != 5)
+                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" title="{{ __('app.delete') }}">
+                                        <i class="ti ti-trash fs-5"></i>
+                                    </a>
+                                    @endif
+                                    @if ($user_training->active)
+                                    <a href="{{ route('user-training.disable', [$locale, $user_training->id]) }}" class="text-warning edit" title="{{ __('app.disable') }}">
+                                        <i class="ti ti-player-pause fs-5"></i>
+                                    </a>
+                                    @else
+                                    <a href="{{ route('user-training.enable', [$locale, $user_training->id]) }}" class="text-warning edit" title="{{ __('app.enable') }}">
+                                        <i class="ti ti-player-play fs-5"></i>
+                                    </a>
+                                    @endif
+                                    @if ($user_training->training->result == 1)
+                                    @if ($user_training->attestation)
+                                    <a href="javascript:void(0)" class="text-success remove-result" data-id="{{ $user_training->id }}" data-name="{{ $user_training->training->name ?? '' }}" data-type="attestation" data-bs-toggle="modal" data-bs-target="#modal-dialog-remove-result" title="{{ __('app.attestation') }}">
+                                        <i class="ti ti-star fs-5"></i>
+                                    </a>
+                                    @else
+                                    <a href="javascript:void(0)" class="text-success add-result" data-id="{{ $user_training->id }}" data-name="{{ $user_training->training->name ?? '' }}" data-type="attestation" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-result" title="{{ __('app.attestation') }}">
+                                        <i class="ti ti-star fs-5"></i>
+                                    </a>
+                                    @endif
+                                    @endif
+                                    @if ($user_training->training->result == 2)
+                                    @if ($user_training->certification)
+                                    <a href="javascript:void(0)" class="text-success remove-result" data-id="{{ $user_training->id }}" data-name="{{ $user_training->training->name ?? '' }}" data-type="certification" data-bs-toggle="modal" data-bs-target="#modal-dialog-remove-result" title="{{ __('app.certification') }}">
+                                        <i class="ti ti-circle-check fs-5"></i>
+                                    </a>
+                                    @else
+                                    <a href="javascript:void(0)" class="text-success add-result" data-id="{{ $user_training->id }}" data-name="{{ $user_training->training->name ?? '' }}" data-type="certification" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-result" title="{{ __('app.certification') }}">
+                                        <i class="ti ti-circle-check fs-5"></i>
+                                    </a>
+                                    @endif
+                                    @endif
+                                    <a href="javascript:void(0)" class="text-primary assign-training" data-id="{{ $user_training->id }}" data-name="{{ $user_training->training->name ?? '' }}" data-result="{{ $user_training->training->result ?? 0 }}" data-type="assign" data-assigneddate="{{ $user_training->assigned_date ?? '' }}" data-duedate="{{ $user_training->due_date ?? '' }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assignenment-date" title="{{ __('app.assigned_date') }}">
+                                        <i class="ti ti-calendar fs-5"></i>
+                                    </a>
+                                    @if (($user_training->training->result == 1 && $user_training->attestation) || ($user_training->training->result == 2 && $user_training->certification))
+                                    <a href="javascript:void(0)" class="text-primary reassign-training" data-id="{{ $user_training->id }}" data-name="{{ $user_training->training->name ?? '' }}" data-result="{{ $user_training->training->result ?? 0 }}" data-type="reassign" data-assigneddate="{{ $user_training->assigned_date ?? '' }}" data-duedate="{{ $user_training->due_date ?? '' }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assignenment-date" title="{{ __('app.reassign') }}">
+                                        <i class="ti ti-reload fs-5"></i>
+                                    </a>
+                                    @endif
+                                    @if(in_array(Auth::user()->role_user->role_id, [1, 2, 3, 5]))
+                                    @if ($user_training->score() < 100/* && $user_training->progress == 100*/ && $user_training->attestation == 0 && $user_training->certification == 0)
+                                        <a href="{{ route('user-training.retake-exam', [$locale, $user_training->id]) }}" class="text-primary retake-exam" title="{{ __('app.retake_exam') }}">
+                                            <i class="ti ti-refresh-alert fs-5"></i>
+                                        </a>
+                                        @endif
+                                        @endif
+                                        @endif
+                                        @if ($is_assign && in_array($category_id, array(1, 3)))
+                                        <a href="{{ route('user-training.upload', [$locale, $user_training->id]) }}" class="text-info" data-bs-toggle="tooltip" title="{{ __('app.upload_documents') }}">
+                                            <i class="ti ti-upload fs-5"></i>
+                                        </a>
+                                        @endif
+                                </td>
+                                <td>
+                                    <div class="text-center" data-bs-toggle-tooltip="{{ $user_training->attestation ? implode(', ', (@unserialize($user_training->prev_attestations ?: '')) ?: []) : '' }}">
+                                        @for ($i = 0; $i < $user_training->attestation; $i++)
+                                            <i class="ti ti-star fs-5"></i>
+                                        @endfor
+                                    </div>
+                                    {{ $user_training->attestation ? $user_training->attest_date : '' }}
+                                </td>
+                                <td>
+                                    <div class="text-center" data-bs-toggle-tooltip="{{ $user_training->certification ? implode(', ', (@unserialize($user_training->prev_attestations ?: '')) ?: []) : '' }}">
+                                        @for ($i = 0; $i < $user_training->certification; $i++)
+                                            <i class="ti ti-circle-check fs-5"></i>
+                                        @endfor
+                                    </div>
+                                    {{ $user_training->certification ? $user_training->cert_date : '' }}
+                                </td>
+                                <td class="text-center">
+                                    @if (!($user_training->attestation >= 1 || $user_training->certification >= 1) && $user_training->score() == 100)
+                                    {{ 0 }}
+                                    @else
+                                    {{ $user_training->score() }}
+                                    @endif
+                                </td>
+                                <td>{{ $user_training->training->department->name }}</td>
+                                <td>{{ $user_training->training->subdepartment->name }}</td>
+                                <td>{{ $user_training->training->prefix }}</td>
+                                <td>{{ $user_training->training->rev }}</td>
+                                <td>{{ $user_training->training->name }}</td>
+                                {{-- @if (!$is_assign) --}}
+                                @if ($is_visible_equipement_id)
+                                <td class="text-center">{{ $user_training->training->equipement->name }}</td>
                                 @endif
-                            </td>
-                            @endif
-                            <td>{{ $training->platform->type }}</td>
-                            @if ($group_company_id || $is_training_administrator)
-                            <td>{{ $training->company->name }}</td>
-                            @endif
-                            <td>{{ $training->department->name }}</td>
-                            <td>{{ $training->subdepartment->name }}</td>
-                            <td>{{ $training->prefix }}</td>
-                            <td>{{ $training->rev }}</td>
-                            <td>{{ $training->name }}</td>
-                            @if ($is_visible_equipement_id)
-                            <td>{{ $training->equipement->name }}</td>
-                            @endif
-                            <td>{{ $training->duration_th }} / {{ $training->duration_pr }}</td>
-                            <td class="text-center">{{ $training->cost }}</td>
-                            <td class="text-center">
-                                @if ($training->paid)
-                                <i class="ti ti-square-check fs-5 text-success"></i>
-                                @else
-                                <i class="ti ti-square-x fs-5 text-danger"></i>
+                                {{-- @endif --}}
+                                <td class="text-center">{{ $user_training->refresh_date ? $user_training->refresh_date : '' }}</td>
+                                <td class="text-center">{{ App\Helper\Times::sec_to_time_full($user_training->duration()) }}</td>
+                                @if ($category_id == 1)
+                                <td class="text-center">{{ $count_completed_module }}</td>
+                                <td class="text-center">{{ $count_modules }}</td>
                                 @endif
-                            </td>
-                            <td class="text-center">{{ $training->refresh }}</td>
-                        </tr>
-                        @endforeach
-                        @if (!count($trainings))
-                        <tr>
-                            <td colspan="12">
-                                {{ __('app.no_results_found') }}
-                            </td>
-                        </tr>
-                        @endif
+                                @if ($category_id == 2)
+                                <td class="text-center">{{ $count_completed_task }}</td>
+                                <td class="text-center">{{ $count_tasks }}</td>
+                                @endif
+                                @if (in_array($category_id, array(3, 4)))
+                                <td class="text-center">{{ $count_completed_task }}</td>
+                                <td class="text-center">{{ Auth()->user()->role_user->role_id == 3 ? $count_completed_task : 0 }}</td>
+                                <td class="text-center">{{ Auth()->user()->role_user->role_id == 2 ? $count_completed_task : 0 }}</td>
+                                <td class="text-center">{{ $count_tasks }}</td>
+                                @endif
+                            </tr>
+                            @endforeach
+                            @if (!count($user_trainings))
+                            <tr>
+                                <td colspan="5">
+                                    {{ __('app.no_results_found') }}
+                                </td>
+                            </tr>
+                            @endif
                     </tbody>
                 </table>
             </div>
@@ -282,23 +271,24 @@ foreach ($is_visible_training_list as $var => $val)
     </div>
 </div>
 
-<!-- Modal dialog training log  -->
-<div id="modal-dialog-training-log" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-training-log-label" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-scrollable modal-lg">
+<!-- Modal bulk confirmation -->
+<div class="modal fade" id="bulk-confirm-modal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
-            <div class="modal-header modal-colored-header bg-primary text-white">
-                <h4 class="modal-title text-white">
-                    {{ __('message.update_history') }} : <span id="training-log-name"></span>
-                </h4>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            <div class="modal-header">
+                <h5 class="modal-title">{{ __('app.confirmation') }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body" id="modal-body-content-training-log">
-                {{ __('message.loading_please_wait') }}
+            <div class="modal-body" id="bulkConfirmMessage">
+                <!-- Message dynamique -->
             </div>
+
             <div class="modal-footer">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">
-                    <i class="ti ti-circle-x fs-4"></i>
-                    {{ __('app.close') }}
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                    {{ __('app.cancel') }}
+                </button>
+                <button type="button" class="btn btn-danger" id="confirmBulkAction">
+                    {{ __('app.confirm') }}
                 </button>
             </div>
         </div>
@@ -307,34 +297,27 @@ foreach ($is_visible_training_list as $var => $val)
 
 <!-- Javascript -->
 <script type="text/javascript">
-    $(function() {
-        $("a.training-log").click(function() {
-            var id = $(this).data("id");
-            $.ajax({
-                url: '{{ route("training.log-list", [$locale]) }}',
-                type: 'GET',
-                data: {
-                    training_id: id
-                },
-                dataType: 'html',
-                success: function(response) {
-                    $("#modal-body-content-training-log").html(response);
-                }
-            });
-        });
+    const select_all_<?=$category_id?> = document.getElementById('select-all-<?=$category_id?>');
+    const checkboxes_<?=$category_id?> = document.querySelectorAll('.row-checkbox-<?=$category_id?>');
+    const action_btn_reassign_<?=$category_id?> = document.getElementById('bulk-action-reassign-<?=$category_id?>');
+    const action_btn_delete_<?=$category_id?> = document.getElementById('bulk-action-delete-<?=$category_id?>');
 
-        <?php foreach ($parameters as $key => $val) { ?>
-            $("#<?= $key ?>-{{ $category_id }}").val("<?= $val ?>").trigger("change");
-            $("select#<?= $key ?>-{{ $category_id }}").change(function() {
-                $("form#form-search-{{ $category_id }}").submit();
-            });
-        <?php } ?>
+    select_all_<?=$category_id?>.addEventListener('change', function() {
+        checkboxes_<?=$category_id?>.forEach(cb => cb.checked = this.checked);
+        toggle_action_button_<?=$category_id?>();
     });
 
-    function change_page_number(page_number)
-    {
-        let form = $("#form-search-{{ $category_id }}");
-        $("input[name='page_number']").val(page_number);
-        form.submit();
+    checkboxes_<?=$category_id?>.forEach(cb => {
+        cb.addEventListener('change', function() {
+            select_all_<?=$category_id?>.checked = [...checkboxes_<?=$category_id?>].every(c => c.checked);
+            toggle_action_button_<?=$category_id?>();
+        });
+    });
+
+    // toggle_action_button
+    function toggle_action_button_<?=$category_id?> () {
+        const any_checked = [...checkboxes_<?=$category_id?>].some(cb => cb.checked);
+        action_btn_reassign_<?=$category_id?>.classList.toggle('d-none', !any_checked);
+        action_btn_delete_<?=$category_id?>.classList.toggle('d-none', !any_checked);
     }
 </script>
