@@ -463,6 +463,29 @@ class PresentielController extends Controller
                 $user_training->due_date = $presentiel->end_date;
                 $user_training->save();
 
+                $refresh = $presentiel->training->refresh;
+                $refresh_date = $refresh ? date('Y-m-d', strtotime("+$refresh year")) : null;
+                $completed_assigned_trainings = AssignedTraining::where('user_id', $user_training->user_id)
+                    ->where('training_id', $presentiel->training_id)
+                    ->where('user_training_id', '!=', $user_training->id)
+                    ->get();
+                $completed_user_trainings = [];
+                foreach ($completed_assigned_trainings as $completed_assigned_training)
+                {
+                    $completed_user_training = $completed_assigned_training->user_training;
+                    if ($completed_user_training->exists())
+                    {
+                        $completed_user_training->refresh_date = $refresh_date;
+                        $completed_user_training->save();
+                        $completed_user_trainings[] = $completed_user_training;
+                    }
+                }
+                if (count($completed_user_trainings))
+                {
+                    $user_training->reassigned = 1;
+                    $user_training->save();
+                }
+                
                 $assigned_training->user_training_id = $user_training->id;
 
                 $assigned_training->save();
@@ -636,7 +659,7 @@ class PresentielController extends Controller
                 AppController::save_training($user_training, $assigned_training, $user_id, $date);
                 if ($user_training->reassigned)
                 {
-                    TrackRecordController::reassign($user_training);
+                    TrackRecordController::reassign($user_training, $presentiel->training_id);
                 }
             }
         }

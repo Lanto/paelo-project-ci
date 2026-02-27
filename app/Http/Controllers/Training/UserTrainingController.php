@@ -4211,7 +4211,7 @@ class UserTrainingController extends Controller
 
                 $existing_assignment = UserTrainingQueue::where('user_id', $user->id)
                     ->where('training_id', $training->id)
-                    ->where('priority', 2)
+                    ->where('priority', 1)
                     ->where('completed', 0)
                     ->first();
 
@@ -4252,6 +4252,15 @@ class UserTrainingController extends Controller
                     $success_count++;
                     $users[$user->id] = $user;
                     $trainings[$training->id] = $training;
+                    
+                    $completed_user_trainings = UserTraining::where('user_id', $user_training->user_id)
+                        ->where('training_id', $user_training->training_id)
+                        ->get();
+                    foreach ($completed_user_trainings as $completed_user_training)
+                    {
+                        $completed_user_training->refresh_date = $end_date;
+                        $completed_user_training->save();
+                    }
                 }
             }
 
@@ -4303,7 +4312,7 @@ class UserTrainingController extends Controller
                 $category_id = 1;
                 $platform_id = 1;
                 $training_iconify_icon = 'healthicons:i-training-class-outline';
-                $training_name = 'online_training_and_evaluation';
+                $training_category_name = 'online_training_and_evaluation';
         }
 
         $request_data = $request->all();

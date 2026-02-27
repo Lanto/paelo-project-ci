@@ -108,7 +108,14 @@ class AssignedTrainingController extends Controller
 
                 if ($user_training->reassigned)
                 {
-                    TrackRecordController::reassign($user_training);
+                    if ($presentiel_id)
+                    {
+                        TrackRecordController::reassign($user_training, $assigned_training->training_id);
+                    }
+                    else 
+                    {
+                        TrackRecordController::reassign($user_training);
+                    }
                 }
                 
                 // Envoyer une notification si c'est une formation APSM (préfixe commençant par APSM-F)

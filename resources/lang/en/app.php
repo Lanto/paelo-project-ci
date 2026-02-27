@@ -15,7 +15,6 @@ return [
             'edit' => 'Edit',
             'delete' => 'Delete',
             'duplicate' => 'Duplicate',
-            'duplicate' => 'Duplicate',
         ],
     ],
     "training" => "Training Course",

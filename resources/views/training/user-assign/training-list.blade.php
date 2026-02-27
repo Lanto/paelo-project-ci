@@ -92,11 +92,16 @@ foreach ($is_visible_training_list as $var => $val)
                         // Définir la couleur de fond en fonction du statut
                         $tr_color = '';
                         $class_training = '';
-                        if ($user_training->attestation >= 1 || $user_training->certification >= 1) {
-                        $tr_color = '--bs-table-bg:rgb(14, 199, 29); color: var(--bs-table-color, #f8f9fa); '; // Vert très doux pour complété
-                        } elseif ($user_training->refresh_date && strtotime($user_training->refresh_date) < strtotime('today')) {
-                            $tr_color='--bs-table-bg:rgb(255, 198, 12);  color: var(--bs-table-color, #f8f9fa); ' ; // Jaune très doux pour expiré
-                            } else {
+                        if ($user_training->attestation >= 1 || $user_training->certification >= 1) 
+                        {
+                            $tr_color = '--bs-table-bg:rgb(14, 199, 29); color: var(--bs-table-color, #f8f9fa); '; // Vert très doux pour complété
+                            if ($user_training->refresh_date && strtotime($user_training->refresh_date) < strtotime('today')) 
+                            {
+                                $tr_color='--bs-table-bg:rgb(255, 198, 12);  color: var(--bs-table-color, #f8f9fa); ' ; // Jaune très doux pour expiré
+                            }
+                        }
+                        else
+                        {
                             $tr_color='--bs-table-bg:rgb(241, 70, 96);  color: var(--bs-table-color, #f8f9fa); ' ; // Rouge très doux pour non complété
                             }
                             $style_color='style="' .$tr_color.'"';

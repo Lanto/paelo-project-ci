@@ -1156,12 +1156,32 @@ class TrackRecordController extends Controller
     /**
      * reassign
      */
-    public static function reassign($user_training)
+    public static function reassign($user_training, $training_id=false)
     {
-        $reassign_user_trainings = UserTraining::where('training_id', $user_training->training_id)
-                                                ->where('user_id', $user_training->user_id)
-                                                ->where('id', '!=', $user_training->id)
-                                                ->get();
+        if ($training_id)
+        {
+            $completed_assigned_trainings = AssignedTraining::where('user_id', $user_training->user_id)
+                    ->where('training_id', $training_id)
+                    ->where('user_training_id', '!=', $user_training->id)
+                    ->get();
+            $reassign_user_trainings = [];
+            foreach ($completed_assigned_trainings as $completed_assigned_training)
+            {
+                $completed_user_training = $completed_assigned_training->user_training;
+                if ($completed_user_training->exists())
+                {
+                    $reassign_user_trainings[] = $completed_user_training;
+                }
+            }
+        }
+        else 
+        {
+            $reassign_user_trainings = UserTraining::where('training_id', $user_training->training_id)
+                ->where('user_id', $user_training->user_id)
+                ->where('id', '!=', $user_training->id)
+                ->get();
+        }
+        
         $attestation = 0;
         $certification = 0;
         $prev_attestations = Controller::unserialize_static($user_training->prev_attestations);
