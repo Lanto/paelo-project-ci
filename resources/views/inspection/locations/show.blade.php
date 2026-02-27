@@ -35,7 +35,7 @@
                                     <iconify-icon icon="material-symbols-light:settings-outline"></iconify-icon>
                                     {{ __("inspection.components_management") }}
                                 </h4>
-                                <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ $inspectionComponents->total() }}</b> {{ __('inspection.component_items') }}</div>
+                                <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ $inspectionComponents->count() }}</b> {{ __('inspection.component_items') }}</div>
                             </div>
                             <div class="d-flex align-items-center justify-content-between gap-6 mb-2">
                                 <a href="{{ route('inspection-levels.show', [app()->getLocale(), $inspection, $inspectionLevel]) }}" class="btn btn-secondary">{{ __('app.button.back_to_list') }}</a>
@@ -90,11 +90,6 @@
                                     @endforelse
                                     </tbody>
                             </table>
-                        </div>
-                        <div class="row">
-                            <div class="col-12 mt-3">
-                                {{ $inspectionComponents->links() }}
-                            </div>
                         </div>
                     </div>
                 </div>

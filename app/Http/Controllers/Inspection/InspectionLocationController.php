@@ -52,7 +52,7 @@ class InspectionLocationController extends Controller
      */
     public function show($locale, \App\Models\Inspection $inspection, InspectionLevel $inspectionLevel, InspectionLocation $inspectionLocation)
     {
-        $inspectionComponents = $inspectionLocation->components()->latest('id')->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
+        $inspectionComponents = $inspectionLocation->components()->ordered()->get();
         return view('inspection.locations.show', compact('inspection', 'inspectionLevel', 'inspectionLocation', 'inspectionComponents'));
     }
 
