@@ -153,12 +153,12 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                             @php
                                 $roleId = optional($user->role_user)->role_id;
                                 $roleName = match($roleId) {
-                                    1 => 'Supertrainer',
-                                    2 => 'Supervisor',
-                                    3 => 'Instructor',
-                                    4 => 'Trainee',
-                                    5 => 'Trainer',
-                                    6 => 'Contractor Responsible',
+                                    1 => __('users.super_Trainer'),
+                                    2 => __('users.supervisor'),
+                                    3 => __('users.instructor'),
+                                    4 => __('users.trainee'),
+                                    5 => __('users.trainer'),
+                                    6 => __('users.contractor_responsible'),
                                     default => '-'
                                 };
                             @endphp
