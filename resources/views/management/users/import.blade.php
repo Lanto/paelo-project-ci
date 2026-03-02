@@ -1,7 +1,7 @@
 @extends('layouts.app-bo')
 @section('title', __('users.import_from_excel'))
 
-@section('styles')
+@push('styles')
     <style>
         .readonly {
             background-color: #e9ecef;
@@ -23,14 +23,20 @@
             margin-bottom: 2rem;
         }
 
-        .form-control {
-            border-radius: 4px;
-            border: 1px solid #dce4ec;
+        /* Bordures visibles des champs (uniquement cette page) */
+        .main-content.container-fluid .form-control,
+        .main-content.container-fluid input[type="text"],
+        .main-content.container-fluid input[type="number"],
+        .main-content.container-fluid select {
+            border: 2px solid #5b6778 !important;
+            border-radius: 10px;
         }
 
-        .form-control:focus {
-            border-color: #3498db;
-            box-shadow: 0 0 0 0.2rem rgba(52, 152, 219, 0.25);
+        .main-content.container-fluid .form-control:focus,
+        .main-content.container-fluid input:focus,
+        .main-content.container-fluid select:focus {
+            border-color: #1e40af !important;
+            box-shadow: 0 0 0 2px rgba(30, 64, 175, 0.25);
         }
 
         .btn {
@@ -98,7 +104,7 @@
             border: 2px solid red;
         }
     </style>
-@endsection
+@endpush
 
 @section('content')
     <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>

@@ -3701,14 +3701,14 @@ class UserController extends Controller
             $user->username = $user_data['username'];
         }
 
-        if (array_key_exists('corporate_e_mail', $user_data)) {
-            if ($user_data['corporate_e_mail'] === "" || $user_data['corporate_e_mail'] === null) return false;
-            $user->email = $user_data['corporate_e_mail'];
+        if (array_key_exists('corporate_e_mail', $user_data) && trim((string) $user_data['corporate_e_mail']) !== '') {
+            $user->email = trim($user_data['corporate_e_mail']);
         }
-
-        if (array_key_exists('personal_e_mail', $user_data)) {
-            if ($user_data['personal_e_mail'] === "" || $user_data['personal_e_mail'] === null) return false;
-            $user->email2 = $user_data['personal_e_mail'];
+        if (array_key_exists('personal_e_mail', $user_data) && trim((string) $user_data['personal_e_mail']) !== '') {
+            $user->email2 = trim($user_data['personal_e_mail']);
+        }
+        if (empty($user->email) && empty($user->email2)) {
+            return false;
         }
 
         if (array_key_exists('status', $user_data)) {
@@ -3863,14 +3863,14 @@ class UserController extends Controller
             $user->username = $user_data['username'];
         }
 
-        if (array_key_exists('corporate_e_mail', $user_data)) {
-            if ($user_data['corporate_e_mail'] === "" || $user_data['corporate_e_mail'] === null) return false;
-            $user->email = $user_data['corporate_e_mail'];
+        if (array_key_exists('corporate_e_mail', $user_data) && trim((string) $user_data['corporate_e_mail']) !== '') {
+            $user->email = trim($user_data['corporate_e_mail']);
         }
-
-        if (array_key_exists('personal_e_mail', $user_data)) {
-            if ($user_data['personal_e_mail'] === "" || $user_data['personal_e_mail'] === null) return false;
-            $user->email2 = $user_data['personal_e_mail'];
+        if (array_key_exists('personal_e_mail', $user_data) && trim((string) $user_data['personal_e_mail']) !== '') {
+            $user->email2 = trim($user_data['personal_e_mail']);
+        }
+        if (empty($user->email) && empty($user->email2)) {
+            return false;
         }
 
         if (array_key_exists('status', $user_data)) {

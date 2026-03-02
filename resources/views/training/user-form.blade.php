@@ -251,6 +251,16 @@
         cursor: not-allowed;
         background-color: #f1f5f9;
     }
+    /* En mode lecture, case cochée = garder le vert et la coche visibles */
+    .niobec-form-content .form-check-input:disabled:checked {
+        opacity: 1;
+        background-color: #22c55e;
+        border-color: #22c55e;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'%3E%3C/polyline%3E%3C/svg%3E");
+        background-size: 14px 14px;
+        background-position: center;
+        background-repeat: no-repeat;
+    }
     .niobec-form-content .form-check {
         padding-left: 0;
         display: flex;
