@@ -148,7 +148,7 @@ class PresentielController extends Controller
         $presentiel->duration = $this->minute_to_time($presentiel->duration);
         $documents = $this->unserialize($presentiel->documents);
         $data['documents'] = $documents;
-        Session::put('downloads', $documents);
+        Session::put('downloads' . $id, $documents);
         $trainees = $this->unserialize($presentiel->trainees);
         $presentiel->trainees = User::whereIn('id', $trainees)->get();
 

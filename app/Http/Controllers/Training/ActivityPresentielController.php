@@ -25,7 +25,7 @@ class ActivityPresentielController extends Controller
         $status = $request->input('status');
         $notes = $request->input('notes');
 
-        $duration = is_numeric($duration) ? $duration : $this->time_to_second($duration); // #conversion-time (time_to_minute)
+        $duration = is_numeric($duration) ? $duration : $this->time_to_minute($duration); // #conversion-time-v3 (time_to_minute)
         $data = array(
             'trainer_id' => $trainer_id,
             'duration' => $duration,

@@ -128,9 +128,9 @@
                             <div class="col-md-7">
                                 @foreach ($documents as $document_name => $document_path)
                                 @php
-                                $link_path = route('other.download', [$locale, $document_name]);
-                                $action = route('presentiel.file.delete', [$locale, $document_name]);
                                 $id = $presentiel->id;
+                                $link_path = route('other.download', [$locale, $document_name, $id]);
+                                $action = route('presentiel.file.delete', [$locale, $document_name]);
                                 $name = $document_name;
                                 $message_question = __('message.training_confirm_delete_file');
                                 $message_warning = '';

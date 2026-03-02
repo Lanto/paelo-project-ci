@@ -356,9 +356,16 @@ abstract class Controller
     /**
      * File Download
      */
-    public function download($locale, $filename)
+    public function download($locale, $filename, $id=false)
     {
-        $downloads = Session::get('downloads', []);
+        if ($id)
+        {
+            $downloads = Session::get('downloads' . $id, []);
+        }
+        else 
+        {
+            $downloads = Session::get('downloads', []);
+        }
         if (array_key_exists($filename, $downloads)) {
             $filepath = $downloads[$filename];
             if (Storage::exists($filepath)) {
