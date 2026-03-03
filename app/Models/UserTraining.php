@@ -50,6 +50,7 @@ class UserTraining extends Model
         'survey_id',
         'form_id',
         'reassigned',
+        'expired',
         'signature'
     ];
 

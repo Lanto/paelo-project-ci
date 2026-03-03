@@ -12,7 +12,7 @@ class SecureHeaders
     {
         $response = $next($request);
 
-        // --- 1. EN-TÊTES DE SÉCURITÉ GLOBAUX ---
+        // --- En-têtes de sécurité ---
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         $response->headers->set('X-Content-Type-Options', 'nosniff');
         $response->headers->set('Referrer-Policy', 'strict-origin-when-cross-origin');
@@ -23,19 +23,23 @@ class SecureHeaders
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
         $response->headers->set('Cross-Origin-Embedder-Policy', 'unsafe-none');
 
-        // --- 2. CONTENT SECURITY POLICY (CSP) ---
+        // --- CSP ---
         $cspDirectives = [
             "default-src 'self'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://code.jquery.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.datatables.net https://www.googletagmanager.com https://js.stripe.com https://unpkg.com",
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net https://code.jquery.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.datatables.net",
             "img-src 'self' data: https://www.google-analytics.com https://*.stripe.com https://www.googletagmanager.com",
             "font-src 'self' data: https://fonts.gstatic.com https://fonts.bunny.net https://cdnjs.cloudflare.com",
-            "frame-src 'self' https://view.officeapps.live.com https://js.stripe.com https://my.matterport.com",
+            "frame-src 'self' https://view.officeapps.live.com https://js.stripe.com https://my.matterport.com https://www.youtube.com https://youtube.com https://youtu.be",
             "frame-ancestors 'self'",
             "form-action 'self'",
         ];
 
-        // Connect-src : indispensables pour Iconify, Stripe, GA, Signature Pad, etc.
+        // 🎯 Ajout de localhost pour frame-src en environnement local
+       /* if (app()->isLocal()) {
+            $cspDirectives[4] .= ' http://localhost:* https://localhost:*';
+        }
+*/
         $connectSrc = [
             "'self'",
             'https://www.google-analytics.com',
@@ -49,16 +53,13 @@ class SecureHeaders
             'https://cdnjs.cloudflare.com',
         ];
 
-        // En local : autorise Vite (HMR) et localhost
         if (app()->isLocal()) {
-            $cspDirectives[1] .= ' http://localhost:* ws://localhost:*'; // script-src
+            $cspDirectives[1] .= ' http://localhost:* ws://localhost:*';
             $connectSrc[] = 'http://localhost:*';
             $connectSrc[] = 'ws://localhost:*';
         }
 
         $cspDirectives[] = 'connect-src ' . implode(' ', $connectSrc);
-
-        // Assemblage final de la CSP
         $response->headers->set('Content-Security-Policy', implode('; ', $cspDirectives));
 
         return $response;

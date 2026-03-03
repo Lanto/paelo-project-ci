@@ -45,6 +45,10 @@ $route = 'user-training.expired';
                             <i class="ti ti-refresh fs-4"></i>
                             {{ __("app.reassign") }}
                         </button>
+                        <button type="button" id="hide" data-bs-toggle="modal" data-bs-target="#modal-dialog-hide-training" class="btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9 d-none">
+                            <i class="ti ti-trash fs-4"></i>
+                            {{ __("app.delete") }}
+                        </button>
                         <a href="{{ route('user-training.expired', [$locale, 'lms']) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <iconify-icon icon="healthicons:i-training-class-outline"></iconify-icon>
                             {{ __('app.online_training_and_evaluation') }} LMS
@@ -77,19 +81,17 @@ $route = 'user-training.expired';
                     <div class="ms-2 me-2">
                         @if ($user_trainings->total() <= $user_trainings->perPage())
                             <p>{{ __('pagination.Showing') }} {{ $user_trainings->total() }} {{ __('pagination.results') }}</p>
-                            @else
+                        @else
                             {{ $user_trainings->appends(request()->query())->links() }}
-                            @endif
+                        @endif
                     </div>
                     <div class="{{ $setting->table_div_class }}">
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
-                                    @if ($type != 'presentiel')
                                     <th>
                                         <input type="checkbox" id="select-all" class="form-check-input" data-bs-toggle-tooltip="{{ __('app.select_all') }}">
                                     </th>
-                                    @endif
                                     <th class="table-actions text-center">{{ __("app.actions") }}</th>
                                     <th class="text-center">
                                         {!! TableView::add_sort('user_training.attestation', 'app.attestation', $data_sort) !!}
@@ -125,9 +127,7 @@ $route = 'user-training.expired';
                             </thead>
                             <thead class="thead-light">
                                 <tr>
-                                    @if ($type != 'presentiel')
                                     <th></th>
-                                    @endif
                                     <th class="text-center">
                                         <a class="btn bg-danger-subtle text-danger" href="{{ route('user-training.expired', [$locale, $type]) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                             <i class="ti ti-filter-off fs-4"></i>
@@ -193,18 +193,20 @@ $route = 'user-training.expired';
                             <tbody class="{{ $setting->table_tbody_class }}">
                                 @foreach ($user_trainings as $user_training)
                                 <tr>
-                                    @if ($type != 'presentiel')
                                     <td>
                                         <input type="checkbox" name="user_training_id[]" value="{{ $user_training->id }}" class="row-checkbox form-check-input" data-bs-toggle-tooltip="{{ __('app.select') }}">
                                     </td>
-                                    @endif
                                     <td class="table-actions">
                                         @if (in_array($type, ['lms', 'procedure']))
-                                        @if (($user_training->training->result == 1 && $user_training->attestation) || ($user_training->training->result == 2 && $user_training->certification))
-                                        <a href="javascript:void(0)" class="text-primary reassign-training" data-id="{{ $user_training->id }}" data-assigneddate="{{ $user_training->assigned_date ?? '' }}" data-duedate="{{ $user_training->due_date ?? '' }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assignenment-date" title="{{ __('app.reassign') }}">
-                                            <i class="ti ti-reload fs-5"></i>
-                                        </a>
-                                        @endif
+                                            @if (($user_training->training->result == 1 && $user_training->attestation) || ($user_training->training->result == 2 && $user_training->certification))
+                                            <a href="javascript:void(0)" class="text-primary reassign-training" data-id="{{ $user_training->id }}" data-assigneddate="{{ $user_training->assigned_date ?? '' }}" data-duedate="{{ $user_training->due_date ?? '' }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-assignenment-date" title="{{ __('app.reassign') }}">
+                                                <i class="ti ti-reload fs-5"></i>
+                                            </a>
+                                            @endif
+                                        @else 
+                                            <a href="javascript:void(0)" class="text-danger hide-training" data-id="{{ $user_training->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-hide-training" title="{{ __('app.delete') }}">
+                                                <i class="ti ti-trash fs-5"></i>
+                                            </a>
                                         @endif
                                     </td>
                                     <td class="text-center">
@@ -300,6 +302,45 @@ $route = 'user-training.expired';
     </div>
 </form>
 
+<!-- Modal dialog hide training -->
+<form action="{{ route('user-training.bulk-action', [$locale]) }}" method="POST" id="modal-dialog-hide-training-form">
+    @csrf
+    <input type="hidden" name="bulk_action_type" value="hide" />
+    <input type="hidden" name="user_training_id" id="user_training_ids_hide" value="" />
+    <div id="modal-dialog-hide-training" class="modal fade" tabindex="-1" aria-labelledby="modal-dialog-hide-training-label" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-scrollable modal-lg">
+            <div class="modal-content">
+                <div class="modal-header modal-colored-header bg-warning text-white">
+                    <h4 class="modal-title text-white" id="modal-dialog-module-label">
+                        {{ __('app.delete') }} {{ __('app.trainings') }}
+                    </h4>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <h5>
+                                {{ __('message.confirmation_delete') }}
+                            </h5>
+                        </div>
+                    </div>
+                </div>
+                <hr />
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">
+                        <i class="ti ti-circle-x fs-4"></i>
+                        {{ __('app.cancel') }}
+                    </button>
+                    <button type="submit" class="btn bg-danger-subtle text-danger">
+                        <i class="ti ti-check fs-4"></i>
+                        {{ __('app.delete') }}
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+
 <!-- Javascript -->
 <script type="text/javascript">
     $(function() {
@@ -324,11 +365,27 @@ $route = 'user-training.expired';
             let value = $(this).data("id");
             $("#user_training_ids").val(value);
         });
+
+        $("#hide").click(function() {
+            let values = $('input[type="checkbox"].row-checkbox:checked')
+                .map(function() {
+                    return this.value;
+                })
+                .get()
+                .join(',');
+            $("#user_training_ids_hide").val(values);
+        });
+
+        $(".hide-training").click(function() {
+            let value = $(this).data("id");
+            $("#user_training_ids_hide").val(value);
+        });
     });
 
     const select_all = document.getElementById('select-all');
     const checkboxes = document.querySelectorAll('.row-checkbox');
     const action_btn_reassign = document.getElementById('reassign');
+    const action_btn_hide_training = document.getElementById('hide');
 
     select_all.addEventListener('change', function() {
         checkboxes.forEach(cb => cb.checked = this.checked);
@@ -345,7 +402,8 @@ $route = 'user-training.expired';
     // toggle_action_button
     function toggle_action_button() {
         const any_checked = [...checkboxes].some(cb => cb.checked);
-        action_btn_reassign.classList.toggle('d-none', !any_checked);
+        <?php if ($type != 'presentiel') echo "action_btn_reassign.classList.toggle('d-none', !any_checked);"; ?>
+        <?php if ($type == 'presentiel') echo "action_btn_hide_training.classList.toggle('d-none', !any_checked);"; ?>
     }
 </script>
 @endsection
