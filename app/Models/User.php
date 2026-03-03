@@ -444,6 +444,7 @@ class User extends Authenticatable
 
     public function generate_matricule_id($company_id = NULL)
     {
+        
         if (!$company_id) {
             $company_id = $this->company_id;
         }
@@ -453,16 +454,18 @@ class User extends Authenticatable
         if ($company_model->id == -1) {
             $prefix = '';
         } else {
-            if ($company_model->companyName == 'Forage Nordik Drilling') {
+            if ($company_model->name == 'Forage Nordik Drilling') {
                 $prefix = "FNK";
-            } elseif ($company_model->companyName == 'Groupe Lebel - Pohénégamook') {
+            } elseif ($company_model->name == 'Groupe Lebel - Pohénégamook') {
                 $prefix = "POH";
-            } elseif ($company_model->companyName == 'Groupe Lebel - Kamouraska') {
+            } elseif ($company_model->name == 'Groupe Lebel - Kamouraska') {
                 $prefix = "KAM";
-            } elseif ($company_model->companyName == 'Groupe Minier Windfall') {
+            } elseif ($company_model->name == 'Groupe Minier Windfall') {
                 $prefix = "GMW";
-            } elseif ($company_model->companyName == 'PH Tech') {
+            } elseif ($company_model->name == 'PH Tech') {
                 $prefix = "PHT";
+            } elseif ($company_model->name == 'Agnico Eagle | Projet Minier Wasamac') {
+                $prefix = "AEW";
             } else {
                 $prefix = mb_substr($company_model->name, 0, 3);
             }
