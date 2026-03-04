@@ -1158,4 +1158,5 @@ return [
     "maximum" => "Máximo",
     "expiry_date" => "Fecha de caducidad",
     "nothing_reassigned" => "Nada foi reatribuído",
+    "trainings_reassigned" => "As formações foram reatribuídas com sucesso.",
 ];

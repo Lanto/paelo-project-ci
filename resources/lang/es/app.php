@@ -1160,4 +1160,5 @@ return [
     "maximum" => "Máximo",
     "expiry_date" => "Fecha de caducidad",
     "nothing_reassigned" => "No se reasignó nada",
+    "trainings_reassigned" => "Trainings reassigned successfully.",
 ];

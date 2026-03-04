@@ -21,14 +21,23 @@ class CompetencyServiceController extends Controller
     }
 
 
-    public function list()
+        public function list()
     {
-        $services = TrainingService::where('company_id', $this->company->id)->get();
+        // Services de l'entreprise courante avec leurs compétences
+        $services = TrainingService::with('competencies')
+            ->where('company_id', $this->company->id)
+            ->get();
+        
+        // Compétences de l'entreprise courante
         $competencies = Competency::where('company_id', $this->company->id)->get();
-        $services = TrainingService::with('competencies')->get();
-        $otherServices = TrainingService::where('company_id', '!=', $this->company->id)->get();
+        
+        // Autres services (entreprises différentes)
+        $otherServices = TrainingService::where('company_id', '!=', $this->company->id)
+            ->with('competencies')
+            ->get();
 
-        return view('management.competency_cards.competency_service_list', compact('services', 'competencies', 'otherServices'));
+        return view('management.competency_cards.competency_service_list', 
+            compact('services', 'competencies', 'otherServices'));
     }
 
     /**

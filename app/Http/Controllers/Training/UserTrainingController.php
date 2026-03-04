@@ -4232,8 +4232,8 @@ class UserTrainingController extends Controller
                 }
 
                 $start_date = $assigned_date ?: date('Y-m-d');
-                $end_date = $refresh ? date('Y-m-d', strtotime("+$refresh year")) : null;
-                $end_date = $due_date ?: $end_date;
+                $refresh_date = $refresh ? date('Y-m-d', strtotime("+$refresh year")) : null;
+                $end_date = $due_date ?: null;
 
                 $queue = new UserTrainingQueue();
                 $queue->user_id = $user->id;
@@ -4259,7 +4259,7 @@ class UserTrainingController extends Controller
                         ->get();
                     foreach ($completed_user_trainings as $completed_user_training)
                     {
-                        $completed_user_training->refresh_date = $end_date;
+                        $completed_user_training->refresh_date = $refresh_date;
                         $completed_user_training->save();
                     }
                 }
@@ -4272,7 +4272,7 @@ class UserTrainingController extends Controller
                 $users = collect($users);
                 $trainings = collect($trainings);
                 LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
-                return redirect()->back()->with('success', __('app.trainings_queued_message_info'));
+                return redirect()->back()->with('success', __('app.trainings_reassigned'));
             }
             else 
             {
@@ -4372,6 +4372,7 @@ class UserTrainingController extends Controller
         $qb_user_trainings = $qb_user_trainings->leftJoin('training AS training_assigned', 'training_assigned.id', '=', 'assigned_training.training_id');
         $qb_user_trainings = $qb_user_trainings->leftJoin('users', 'users.id', '=', 'user_training.user_id');
         $qb_user_trainings = $qb_user_trainings->where('users.is_deleted', 0)->where('users.status', '!=', 0);
+        $qb_user_trainings = $qb_user_trainings->where('assigned_training.company_id', $this->company->id);
         $qb_user_trainings = $qb_user_trainings->where(function ($query) use ($category_id, $platform_id)
         {
             $query->where(function ($query_user_training) use ($category_id, $platform_id)

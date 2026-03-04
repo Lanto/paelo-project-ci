@@ -321,6 +321,11 @@ class AppController extends Controller
             }
         }
 
+        if (!isset($assigned_training))
+        {
+            $assigned_training = false;
+        }
+
         return ['user_training' => $user_training, 'assigned_training' => $assigned_training];
     }
 
