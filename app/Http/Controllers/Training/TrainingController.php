@@ -1394,7 +1394,7 @@ class TrainingController extends Controller
         $training->company_id = Auth::user()->company_id;
 
         $training->name = trim($training_data['name']);
-        $training->prefix = trim($training_data['prefix']);
+        $training->prefix = trim($training_data['prefix'] ?? '');
         $training->setPlatformCategory($platform);
 
         if ($training->platform_id == 1 && ($training->category_id == 1 || $training->category_id == 2)) {
@@ -1410,14 +1410,18 @@ class TrainingController extends Controller
             }
         }
 
-        $training->details = trim(str_replace(array("\n","\r"), '', $training_data['details']));
+        $training->details = trim(str_replace(array("\n","\r"), '', $training_data['details'] ?? ''));
 
         if(array_key_exists('needs_exam_th', $training_data)){
             $training->setTheoryExam($training_data['needs_exam_th']);
+        } else {
+            $training->needs_exam_th = 0;
         }
 
         if(array_key_exists('needs_exam_pr', $training_data)){
             $training->setPracticeExam($training_data['needs_exam_pr']);
+        } else {
+            $training->needs_exam_pr = 0;
         }
 
         if(array_key_exists('result', $training_data)){
@@ -1436,14 +1440,20 @@ class TrainingController extends Controller
 
         if(array_key_exists('task_video_restrict_fstforward', $training_data)){
             $training->setRestrictFF($training_data['task_video_restrict_fstforward']);
+        } else {
+            $training->task_video_restrict_fstforward = 0;
         }
 
         if(array_key_exists('randomize', $training_data)){
             $training->setRandomize($training_data['randomize']);
+        } else {
+            $training->randomize = 0;
         }
 
         if(array_key_exists('disable', $training_data)){
             $training->setDisable($training_data['disable']);
+        } else {
+            $training->disable = 0;
         }
 
         if(array_key_exists('self_assign', $training_data)){
@@ -1452,6 +1462,8 @@ class TrainingController extends Controller
 
         if(array_key_exists('contractor_assign', $training_data)){
             $training->setContractorAssign($training_data['contractor_assign']);
+        } else {
+            $training->contractor_assign = 0;
         }
 
         if(array_key_exists('is_immutable', $training_data)){
@@ -1486,6 +1498,8 @@ class TrainingController extends Controller
 
         if(array_key_exists('department_id', $training_data)){
             $training->setField(Department::class, 'department_id', $training_data['department_id']);
+        } else {
+            $training->department_id = 0;
         }
 
         if(array_key_exists('subdepartment_id', $training_data)){
@@ -1515,17 +1529,21 @@ class TrainingController extends Controller
         
 
         $training->name = $training_data['name'];
-        $training->prefix = $training_data['prefix'];
+        $training->prefix = $training_data['prefix'] ?? '';
 
 
-        $training->details = trim(str_replace(array("\n","\r"), '', $training_data['details']));
+        $training->details = trim(str_replace(array("\n","\r"), '', $training_data['details'] ?? ''));
 
         if(array_key_exists('needs_exam_th', $training_data)){
             $training->setTheoryExam($training_data['needs_exam_th']);
+        } else {
+            $training->needs_exam_th = 0;
         }
 
         if(array_key_exists('needs_exam_pr', $training_data)){
             $training->setPracticeExam($training_data['needs_exam_pr']);
+        } else {
+            $training->needs_exam_pr = 0;
         }
 
         if(array_key_exists('result', $training_data)){
@@ -1544,14 +1562,20 @@ class TrainingController extends Controller
 
         if(array_key_exists('task_video_restrict_fstforward', $training_data)){
             $training->setRestrictFF($training_data['task_video_restrict_fstforward']);
+        } else {
+            $training->task_video_restrict_fstforward = 0;
         }
 
         if(array_key_exists('randomize', $training_data)){
             $training->setRandomize($training_data['randomize']);
+        } else {
+            $training->randomize = 0;
         }
 
         if(array_key_exists('disable', $training_data)){
             $training->setDisable($training_data['disable']);
+        } else {
+            $training->disable = 0;
         }
 
         if(array_key_exists('self_assign', $training_data)){
@@ -1560,6 +1584,8 @@ class TrainingController extends Controller
 
         if(array_key_exists('contractor_assign', $training_data)){
             $training->setContractorAssign($training_data['contractor_assign']);
+        } else {
+            $training->contractor_assign = 0;
         }
 
         if(array_key_exists('is_immutable', $training_data)){
@@ -1596,6 +1622,8 @@ class TrainingController extends Controller
 
         if(array_key_exists('department_id', $training_data)){
             $training->setField(Department::class, 'department_id', $training_data['department_id']);
+        } else {
+            $training->department_id = 0;
         }
 
         if(array_key_exists('subdepartment_id', $training_data)){
@@ -1641,17 +1669,32 @@ class TrainingController extends Controller
         $path = $request->file('trainings_file')->store('documents', 'public');
         $filePath = Storage::path("public/" . $path);
 
-        if($extension == 'xlsx'){
+        if ($extension === 'xlsx') {
             $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xlsx();
-        } elseif($extension == 'xls'){
+        } elseif ($extension === 'xls') {
             $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xls();
+        } else {
+            Storage::delete("public/" . $path);
+            return [];
         }
 
         $reader->setReadDataOnly(true);
-        $reader->setLoadSheetsOnly([$sheet_name]);
+
+        // Charger le fichier puis choisir la bonne feuille de manière sûre
         $datasheet = $reader->load($filePath);
-        $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
-        $data = $sheet->toArray();
+
+        if ($sheet_name) {
+            $sheet = $datasheet->getSheetByName($sheet_name);
+            if ($sheet === null) {
+                // Si la feuille demandée n'existe pas, on prend la première
+                $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
+            }
+        } else {
+            // Aucun nom de feuille fourni : on prend simplement la première
+            $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
+        }
+
+        $data = $sheet ? $sheet->toArray() : [];
 
         Storage::delete("public/" . $path);
 
