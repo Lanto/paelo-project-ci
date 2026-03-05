@@ -4259,7 +4259,7 @@ class UserTrainingController extends Controller
                         ->get();
                     foreach ($completed_user_trainings as $completed_user_training)
                     {
-                        $completed_user_training->refresh_date = $refresh_date;
+                        $completed_user_training->expired = 0;
                         $completed_user_training->save();
                     }
                 }
@@ -4393,10 +4393,7 @@ class UserTrainingController extends Controller
             });
         });
         $qb_user_trainings = $qb_user_trainings->whereNotNull('user_training.refresh_date');
-        if ($type == 'presentiel')
-        {
-            $qb_user_trainings = $qb_user_trainings->whereRaw('IFNULL(user_training.expired, 1) = 1');
-        }
+        $qb_user_trainings = $qb_user_trainings->whereRaw('IFNULL(user_training.expired, 1) = 1');
         $qb_user_trainings = $qb_user_trainings->whereDate('user_training.refresh_date', '<=', Carbon::now()->addMonth());
         $qb_user_trainings = $qb_user_trainings->groupBy('user_training.id');
 
