@@ -1380,7 +1380,11 @@ class TrainingController extends Controller
 
 
     private function addTraining(Array $training_data, int $duration_metric, int $platform): bool {
-        
+        // Pour la formation en ligne (platform 1), le résultat est obligatoire
+        if ($platform == 1 && empty(trim((string)($training_data['result'] ?? '')))) {
+            return false;
+        }
+
         $training = new Training();
 
         $training->is_archived = 0;
@@ -1519,6 +1523,18 @@ class TrainingController extends Controller
             $training->setField(TrainingLevel::class, 'training_level_id', $training_data['training_level_id']);
         }
 
+        if(array_key_exists('signer_id', $training_data)){
+            $v = trim((string)($training_data['signer_id'] ?? ''));
+            if ($v === '') {
+                $training->signer_id = 0;
+            } elseif (is_numeric($v)) {
+                $training->signer_id = (int) $v;
+            } else {
+                $signer = TrainingSigner::where(['company_id' => $training->company_id, 'name' => $v])->first();
+                $training->signer_id = $signer ? $signer->id : 0;
+            }
+        }
+
         
         if(!$training->save()) return false;
         
@@ -1526,7 +1542,10 @@ class TrainingController extends Controller
     }
 
     private function updateTraining(Training $training, Array $training_data, int $duration_metric, int $platform): bool {
-        
+        // Pour la formation en ligne (platform 1), le résultat est obligatoire
+        if ($platform == 1 && empty(trim((string)($training_data['result'] ?? '')))) {
+            return false;
+        }
 
         $training->name = $training_data['name'];
         $training->prefix = $training_data['prefix'] ?? '';
@@ -1640,6 +1659,18 @@ class TrainingController extends Controller
 
         if(array_key_exists('training_level_id', $training_data)){
             $training->setField(TrainingLevel::class, 'training_level_id', $training_data['training_level_id']);
+        }
+
+        if(array_key_exists('signer_id', $training_data)){
+            $v = trim((string)($training_data['signer_id'] ?? ''));
+            if ($v === '') {
+                $training->signer_id = 0;
+            } elseif (is_numeric($v)) {
+                $training->signer_id = (int) $v;
+            } else {
+                $signer = TrainingSigner::where(['company_id' => $training->company_id, 'name' => $v])->first();
+                $training->signer_id = $signer ? $signer->id : 0;
+            }
         }
 
         if(!$training->save()) return false;

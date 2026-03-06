@@ -167,7 +167,7 @@
             let restrict_ff = document.getElementById("task_video_restrict_fstforward_row");
             let randomize = document.getElementById("randomize_row");
             let disable = document.getElementById("disable_row");
-            let cost = document.getElementById("cost_row");
+            let signer = document.getElementById("signer_id_row");
             let self = document.getElementById("self_assign_row");
             let contractor = document.getElementById("contractor_assign_row");
             let form = document.getElementById("form_id_row");
@@ -197,7 +197,7 @@
                     restrict_ff.style.display = "flex";
                     randomize.style.display = "flex";
                     disable.style.display = "flex";
-                    cost.style.display = "flex";
+                    if (signer) signer.style.display = "flex";
                     self.style.display = "flex";
                     contractor.style.display = "flex";
                     form.style.display = "flex";
@@ -225,7 +225,7 @@
                     restrict_ff.style.display = "none";
                     randomize.style.display = "none";
                     disable.style.display = "none";
-                    cost.style.display = "none";
+                    if (signer) signer.style.display = "none";
                     self.style.display = "none";
                     contractor.style.display = "none";
                     form.style.display = "none";
@@ -248,7 +248,7 @@
                     restrict_ff.style.display = "none";
                     randomize.style.display = "none";
                     disable.style.display = "none";
-                    cost.style.display = "flex";
+                    if (signer) signer.style.display = "none";
                     self.style.display = "none";
                     contractor.style.display = "none";
                     form.style.display = "none";
@@ -380,13 +380,11 @@
                                 <x-import-field :required="true" field_name="prefix" :disabled="true"
                                     translation_file="app" />
 
-                                <x-import-field field_name="cost" translation_file="app" />
-
                                 <x-import-field field_name="max_attendancy" translation_file="app" />
 
                                 <x-import-field field_name="refresh" translation_file="app" />
 
-                                <x-import-field field_name="result" translation_file="app" notes="result_notes"
+                                <x-import-field :required="true" field_name="result" translation_file="app" notes="result_notes"
                                     default="result_default" />
 
                                 <x-import-field field_name="threshold" translation_file="app" default="threshold_default" />
@@ -409,6 +407,8 @@
 
                                 <x-import-field field_name="task_video_restrict_fstforward" translation_file="app"
                                     notes="boolean_notes" />
+
+                                <x-import-field field_name="signer_id" translation_file="app" translation="signer" />
 
                                 <x-import-field field_name="details" translation_file="app" />
 
