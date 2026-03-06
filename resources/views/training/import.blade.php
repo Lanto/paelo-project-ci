@@ -253,7 +253,7 @@
                     contractor.style.display = "none";
                     form.style.display = "none";
                     survey.style.display = "none";
-                    // following.style.display = "none";
+                    if (following) following.style.display = "none";
                     location.style.display = "flex";
                     theory.style.display = "flex";
                     theory_duration.style.display = "flex";
@@ -380,7 +380,7 @@
                                 <x-import-field :required="true" field_name="prefix" :disabled="true"
                                     translation_file="app" />
 
-                                <x-import-field field_name="max_attendancy" translation_file="app" />
+                                <x-import-field :required="true" field_name="max_attendancy" translation_file="app" />
 
                                 <x-import-field field_name="refresh" translation_file="app" />
 

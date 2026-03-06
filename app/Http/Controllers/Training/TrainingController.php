@@ -1379,10 +1379,21 @@ class TrainingController extends Controller
     }
 
 
-    private function addTraining(Array $training_data, int $duration_metric, int $platform): bool {
+    private function addTraining(array $training_data, int $duration_metric, int $platform): bool {
         // Pour la formation en ligne (platform 1), le résultat est obligatoire
         if ($platform == 1 && empty(trim((string)($training_data['result'] ?? '')))) {
             return false;
+        }
+        // Pour la formation présentielle (platform 100), résultat et nombre max de participants obligatoires
+        if ($platform == 100) {
+            $resultVal = trim((string)($training_data['result'] ?? ''));
+            if ($resultVal === '') {
+                return false;
+            }
+            $maxAtt = $training_data['max_attendancy'] ?? null;
+            if (!isset($training_data['max_attendancy']) || trim((string)$maxAtt) === '') {
+                return false;
+            }
         }
 
         $training = new Training();
@@ -1541,10 +1552,21 @@ class TrainingController extends Controller
         return true;
     }
 
-    private function updateTraining(Training $training, Array $training_data, int $duration_metric, int $platform): bool {
+    private function updateTraining(Training $training, array $training_data, int $duration_metric, int $platform): bool {
         // Pour la formation en ligne (platform 1), le résultat est obligatoire
         if ($platform == 1 && empty(trim((string)($training_data['result'] ?? '')))) {
             return false;
+        }
+        // Pour la formation présentielle (platform 100), résultat et nombre max de participants obligatoires
+        if ($platform == 100) {
+            $resultVal = trim((string)($training_data['result'] ?? ''));
+            if ($resultVal === '') {
+                return false;
+            }
+            $maxAtt = $training_data['max_attendancy'] ?? null;
+            if (!isset($training_data['max_attendancy']) || trim((string)$maxAtt) === '') {
+                return false;
+            }
         }
 
         $training->name = $training_data['name'];
