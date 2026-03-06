@@ -234,6 +234,8 @@ class AppController extends Controller
                 $user_training->prev_attestations = serialize($prev_attestations);
 
                 $user_training = AppController::set_result_trainer($user_training);
+
+                $user_training->expired = null;
             }
             else
             {
@@ -319,6 +321,11 @@ class AppController extends Controller
                     $activity->save();
                 }
             }
+        }
+
+        if (!isset($assigned_training))
+        {
+            $assigned_training = false;
         }
 
         return ['user_training' => $user_training, 'assigned_training' => $assigned_training];

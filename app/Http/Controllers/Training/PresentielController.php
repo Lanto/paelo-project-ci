@@ -475,9 +475,12 @@ class PresentielController extends Controller
                     $completed_user_training = $completed_assigned_training->user_training;
                     if ($completed_user_training->exists())
                     {
-                        $completed_user_training->refresh_date = $refresh_date;
-                        $completed_user_training->save();
-                        $completed_user_trainings[] = $completed_user_training;
+                        if ($completed_user_training->category_id)
+                        {
+                            $completed_user_training->expired = 0;
+                            $completed_user_training->save();
+                            $completed_user_trainings[] = $completed_user_training;
+                        }
                     }
                 }
                 if (count($completed_user_trainings))

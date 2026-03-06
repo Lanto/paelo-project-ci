@@ -23,7 +23,7 @@ Route::middleware('auth', 'access')->group(function ()
     Route::post('/{locale}/save_setting', [OtherController::class, 'save_setting'])
         ->name('other.save-setting');
     
-    Route::get('/{locale}/download/{filename}', [OtherController::class, 'download'])
+    Route::get('/{locale}/download/{filename}/{id?}', [OtherController::class, 'download'])
         ->name('other.download');
 
     Route::post('/{locale}/apply_setting', [OtherController::class, 'apply_setting'])

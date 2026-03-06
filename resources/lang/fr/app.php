@@ -1331,6 +1331,8 @@ return [
     "maximum" => "Maximum",
     "expiry_date" => "Date d'expiration",
     "nothing_reassigned" => "Rien n’a été réattribué",
+    "trainings_reassigned" => "Formations réassignées avec succès.",
+
     'drag_to_reorder' => 'Glisser pour réorganiser',
     'success' => 'Succès',
     'error' => 'Erreur',

@@ -218,7 +218,8 @@ class CompetencyCardsRequestController extends Controller
      * @param int $id
      * @return \Symfony\Component\HttpFoundation\BinaryFileResponse|\Illuminate\Http\RedirectResponse
      */
-    public function download($locale, $id)
+// ✅ Nouvelle méthode avec un nom spécifique
+    public function downloadCompetencyCard($locale, $id)
     {
         try {
             $competencyCard = CompetencyCard::where('id', $id)
@@ -236,6 +237,7 @@ class CompetencyCardsRequestController extends Controller
             }
 
             return response()->download($filePath, basename($competencyCard->curriculum));
+            
         } catch (\Exception $e) {
             return redirect()->back()->with('error', __('users.download_failed') . ': ' . $e->getMessage());
         }

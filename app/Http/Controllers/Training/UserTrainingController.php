@@ -57,6 +57,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\UserTrainingQueue;
 use App\Models\RList;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Artisan;
 
 class UserTrainingController extends Controller
 {
@@ -4231,8 +4232,8 @@ class UserTrainingController extends Controller
                 }
 
                 $start_date = $assigned_date ?: date('Y-m-d');
-                $end_date = $refresh ? date('Y-m-d', strtotime("+$refresh year")) : null;
-                $end_date = $due_date ?: $end_date;
+                $refresh_date = $refresh ? date('Y-m-d', strtotime("+$refresh year")) : null;
+                $end_date = $due_date ?: null;
 
                 $queue = new UserTrainingQueue();
                 $queue->user_id = $user->id;
@@ -4258,7 +4259,7 @@ class UserTrainingController extends Controller
                         ->get();
                     foreach ($completed_user_trainings as $completed_user_training)
                     {
-                        $completed_user_training->refresh_date = $end_date;
+                        $completed_user_training->expired = 0;
                         $completed_user_training->save();
                     }
                 }
@@ -4266,14 +4267,36 @@ class UserTrainingController extends Controller
 
             if ($success_count > 0) 
             {
+                Artisan::call('training:queue-assign', ['priority' => 1]);
+
                 $users = collect($users);
                 $trainings = collect($trainings);
                 LogService::logTrainingAssignmentGroup($users, $trainings, Auth::user());
-                return redirect()->back()->with('success', __('app.trainings_queued_message_info'));
+                return redirect()->back()->with('success', __('app.trainings_reassigned'));
             }
             else 
             {
                 return redirect()->back()->with('warning', __('app.nothing_reassigned'));
+            }
+        }
+        else if ($bulk_action_type == 'hide')
+        {
+            $success_count = 0;
+            foreach ($user_trainings as $user_training)
+            {
+                $user_training->expired = 0;
+                $user_training->save();
+
+                $success_count++;
+            }
+
+            if ($success_count)
+            {
+                return redirect()->back()->with('success', __('message.successfully_deleted'));
+            }
+            else 
+            {
+                return redirect()->back()->with('warning', __('message.not_found'));
             }
         }
 
@@ -4349,6 +4372,7 @@ class UserTrainingController extends Controller
         $qb_user_trainings = $qb_user_trainings->leftJoin('training AS training_assigned', 'training_assigned.id', '=', 'assigned_training.training_id');
         $qb_user_trainings = $qb_user_trainings->leftJoin('users', 'users.id', '=', 'user_training.user_id');
         $qb_user_trainings = $qb_user_trainings->where('users.is_deleted', 0)->where('users.status', '!=', 0);
+        $qb_user_trainings = $qb_user_trainings->where('assigned_training.company_id', $this->company->id);
         $qb_user_trainings = $qb_user_trainings->where(function ($query) use ($category_id, $platform_id)
         {
             $query->where(function ($query_user_training) use ($category_id, $platform_id)
@@ -4369,6 +4393,7 @@ class UserTrainingController extends Controller
             });
         });
         $qb_user_trainings = $qb_user_trainings->whereNotNull('user_training.refresh_date');
+        $qb_user_trainings = $qb_user_trainings->whereRaw('IFNULL(user_training.expired, 1) = 1');
         $qb_user_trainings = $qb_user_trainings->whereDate('user_training.refresh_date', '<=', Carbon::now()->addMonth());
         $qb_user_trainings = $qb_user_trainings->groupBy('user_training.id');
 

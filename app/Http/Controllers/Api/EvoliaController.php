@@ -105,7 +105,13 @@ class EvoliaController
         }
 
         $is_create = false;
-        $user = User::where('ref', $uid)->first();
+        $user = User::where('company_id', $this->company_id)
+            ->where(function ($query) use ($uid, $pin) 
+            {
+                $query->where('ref', $uid)
+                    ->orWhere('uid', $pin);
+            })
+            ->first();
         if ($user)
         {
             if ($status == 'deleted')
@@ -135,6 +141,13 @@ class EvoliaController
             $password = Str::random(10);
             $user->password = Hash::make($password);
             $user->password_plain = $password;
+        }
+        else 
+        {
+            if (!$user->ref)
+            {
+                $user->ref = $uid;
+            }
         }
         $user->uid = $pin;
         $user->fname = $firstName;

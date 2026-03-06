@@ -21,14 +21,23 @@ class CompetencyServiceController extends Controller
     }
 
 
-    public function list()
+        public function list()
     {
-        $services = TrainingService::where('company_id', $this->company->id)->get();
+        // Services de l'entreprise courante avec leurs compétences
+        $services = TrainingService::with('competencies')
+            ->where('company_id', $this->company->id)
+            ->get();
+        
+        // Compétences de l'entreprise courante
         $competencies = Competency::where('company_id', $this->company->id)->get();
-        $services = TrainingService::with('competencies')->get();
-        $otherServices = TrainingService::where('company_id', '!=', $this->company->id)->get();
+        
+        // Autres services (entreprises différentes)
+        $otherServices = TrainingService::where('company_id', '!=', $this->company->id)
+            ->with('competencies')
+            ->get();
 
-        return view('management.competency_cards.competency_service_list', compact('services', 'competencies', 'otherServices'));
+        return view('management.competency_cards.competency_service_list', 
+            compact('services', 'competencies', 'otherServices'));
     }
 
     /**
@@ -284,40 +293,33 @@ class CompetencyServiceController extends Controller
      * @param int $id
      * @return \Symfony\Component\HttpFoundation\BinaryFileResponse|\Illuminate\Http\RedirectResponse
      */
-    public function download($locale, $id)
+    public function download($locale, $filename, $id = false)
     {
-        try {
-            $service = TrainingService::where('id', $id)
-                ->where('company_id', $this->company->id)
-                ->firstOrFail();
-            
-            if (!$service->curriculum) {
-                return redirect()->back()->with('error', __('users.file_not_found'));
-            }
+        // Handle backward compatibility: if $id is false, use $filename as ID
+        $serviceId = $id === false ? $filename : $id;
 
-            $path = storage_path('app/public/' . $service->curriculum);
-            
-            if (!file_exists($path)) {
-                return redirect()->back()->with('error', __('users.file_not_found'));
-            }
+        $service = TrainingService::findOrFail($serviceId);
 
-            // Get file extension
-            $extension = pathinfo($service->curriculum, PATHINFO_EXTENSION);
-            
-            // For PDF and DOCX files, force download
-            if (in_array(strtolower($extension), ['pdf', 'docx'])) {
-                return response()->download($path, basename($service->curriculum));
-            }
-            
-            // For images, open in new tab
-            if (in_array(strtolower($extension), ['jpg', 'jpeg', 'png'])) {
-                return response()->file($path);
-            }
-
-            // Default fallback
-            return response()->download($path, basename($service->curriculum));
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', __('users.download_failed') . ': ' . $e->getMessage());
+        if (!$service->curriculum) {
+            return redirect()->back()->with('error', 'File not found');
         }
+
+        $path = storage_path('app/public/' . $service->curriculum);
+
+        if (!file_exists($path)) {
+            return redirect()->back()->with('error', 'File not found');
+        }
+
+        $extension = pathinfo($service->curriculum, PATHINFO_EXTENSION);
+
+        if (in_array(strtolower($extension), ['pdf', 'docx'])) {
+            return response()->download($path, basename($service->curriculum));
+        }
+
+        if (in_array(strtolower($extension), ['jpg', 'jpeg', 'png'])) {
+            return response()->file($path);
+        }
+
+        return response()->download($path, basename($service->curriculum));
     }
 }

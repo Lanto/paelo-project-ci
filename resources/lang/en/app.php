@@ -1311,6 +1311,7 @@ return [
     "maximum" => "Maximum",
     "expiry_date" => "Expiry date",
     "nothing_reassigned" => "Nothing was reassigned",
+    "trainings_reassigned" => "Trainings reassigned successfully.",
 
     'drag_to_reorder' => 'Drag to reorder',
     'success' => 'Success',

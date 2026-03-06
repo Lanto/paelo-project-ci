@@ -110,4 +110,5 @@ return [
     "confirmation_user_training_delete" => "Please note that once you confirm, this information will be permanently deleted and cannot be recovered.",
     "confirmation_user_training_reassign" => "Please note that once confirmed, all selected trainings will be reassigned!",
     "expired_training_presentiel_note" => "<p><strong>Note:</strong></p><p>Automatic reassignment does not apply to in-person training sessions. To renew a training, you must create a new session and enroll users in it in order to issue them a new certificate.</p><p>Once the reassignment is completed, confirm the action in the “Action” column; expired trainings will then be removed from the display.</p>",
+    "confirmation_delete" => "Are you sure you want to delete it?",
 ];
