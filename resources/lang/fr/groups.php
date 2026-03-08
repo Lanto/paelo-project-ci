@@ -44,4 +44,5 @@ return [
     'user_management' => 'Gestion du groupe',
     'users_required' => 'Veuillez choisir au moins un utilisateur.',
     'clear' => 'Reinitialiser',
+    'matricule_ids' => "Veuillez saisir une liste d'identifiants séparés par des virgules pour ajouter ces utilisateurs au groupe",
 ];

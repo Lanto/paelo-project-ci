@@ -4,11 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\Groups;
 use App\Models\Company;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use App\Models\UserGroup;
+use Illuminate\Support\Arr;
 
 class GroupController extends Controller
 {
@@ -67,6 +69,8 @@ class GroupController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'matricule_ids' => 'nullable|string',
+            
         ]);
 
         if ($validator->fails()) {
@@ -81,6 +85,17 @@ class GroupController extends Controller
         $group->created_at = now();
         $group->updated_at = now();
         $group->save();
+
+        if($request->only(['matricule_ids'])['matricule_ids'] !== ""){
+            $matricule_ids = $request->only(['matricule_ids'])['matricule_ids'];
+            $matricule_ids = explode(',', $matricule_ids);
+            $matricule_ids = array_unique($matricule_ids);
+            $matricule_ids = array_map('trim', $matricule_ids);
+
+            $users = Arr::flatten(User::select('id')->where('company_id', Auth::user()->company_id)->whereIn('uid', $matricule_ids)
+                ->get()->toArray());
+            $group->users()->attach($users);
+        }   
 
         if ($request->has('users')) {
             $group->users()->attach($request->users);
@@ -179,6 +194,7 @@ class GroupController extends Controller
         $validator = Validator::make($request->all(), [
             'name' => 'required|string|max:255',
             'description' => 'nullable|string',
+            'matricule_ids' => 'nullable|string',
         ]);
 
         if ($validator->fails()) {
@@ -191,12 +207,22 @@ class GroupController extends Controller
         // Mettre à jour les informations de base du groupe
         $group->update($request->only(['name', 'description']));
 
-        // Gérer la synchronisation des utilisateurs
-        if ($request->has('users')) {
-            // Utiliser directement sync avec les utilisateurs sélectionnés
-            $group->users()->sync($request->users);
+        $usersToSync = $request->has('users') ? $request->users : [];
+        
+        if($request->only(['matricule_ids'])['matricule_ids'] !== ""){
+            $matricule_ids = $request->only(['matricule_ids'])['matricule_ids'];
+            $matricule_ids = explode(',', $matricule_ids);
+            $matricule_ids = array_unique($matricule_ids);
+            $matricule_ids = array_map('trim', $matricule_ids);
+
+            $users = Arr::flatten(User::select('id')->where('company_id', Auth::user()->company_id)->whereIn('uid', $matricule_ids)
+                ->get()->toArray());
+            $usersToSync = array_unique(array_merge($usersToSync, $users));
+        }
+        
+        if(!empty($usersToSync)){
+            $group->users()->sync($usersToSync);
         } else {
-            // Si aucun utilisateur n'est sélectionné, détacher tous les utilisateurs
             $group->users()->detach();
         }
 
