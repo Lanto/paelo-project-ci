@@ -7,174 +7,149 @@
 <div class="main-content container-fluid">
     <h1>{{ __('menus.dashboard') }}</h1>
     <div class="row">
-        <h2 class="align-items-stretch">{{ __('menus.trainings') }}</h2>
-
-        <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
-            <div class="card w-100 position-relative overflow-hidden">
-                <div class="card-body">
-                    <div class="d-flex align-items-end justify-content-between">
-                        <div>
-                            <h4 class="card-title">{{ $assign_trainings }}</h4>
-                            <p class="card-subtitle"><a href="{{ route('assigned-training.filter', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                    {{ __('menus.result_and_training_follow_up') }}
-
-                                </a></p>
-                        </div>
-                        <span class="text-success fw-normal">{{ ($assign_trainings*1)/100 }} %</span>
-                    </div>
-                </div>
-                <div id="widgest-chart-1"></div>
-            </div>
-        </div>
-        @if(auth()->user()->role_user->role_id != 3 && auth()->user()->role_user->role_id != 2)
-            <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
-                <div class="card w-100 position-relative overflow-hidden">
-                    <div class="card-body p-4">
-                        <div class="d-flex align-items-end justify-content-between mb-3">
-                            <div>
-                              
-                                <p class="card-subtitle">
-                                    @if (in_array(auth()->user()->role_user->role_id, [1, 2, 5]))
-                                    <a href="{{ route('dashboard.supervisor', [$locale]) }}" class="btn btn-info m-1">
-                                        <i class="ti ti-dashboard fs-4"></i>
-                                        {{ __('app.supervisor_dashboard') }}
-                                    </a>
-                                    @endif
-                                </p>
-                            </div>
-                         
-                        </div>
-                        <div id="widgest-chart-2" class="ms-n2"></div>
-                    </div>
-                </div>
-            </div>
-        @endif
-        @if(auth()->user()->role_user->role->id != 6 && auth()->user()->role_user->role_id != 3 && auth()->user()->role_user->role_id != 2)
-            <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
-                <div class="card w-100 position-relative overflow-hidden">
-                    <div class="card-body">
-                        <div class="d-flex align-items-end justify-content-between">
-                            <div>
-                  
-                                <p class="card-subtitle">
-                                 @if (in_array(auth()->user()->role_user->role_id, [1, 2, 5]))
-                                    <a href="{{ route('dashboard.itinerary-job', [$locale]) }}" class="btn btn-success m-1">
-                                        <i class="ti ti-gauge fs-4"></i>
-                                        {{ __('app.itinerary_job_dashboard') }} <br>({{ __('app.training_matrix') }})
-                                    </a>
-                                    @endif
-                                </p>
-                                
-                            </div>
-                          
-                        </div>
-                    </div>
-                    <div id="widgest-chart-3"></div>
-                </div>
-            </div>
-        @endif
-        @if(auth()->user()->role_user->role_id != 6)
-            <div class="col-sm-6 col-lg-3 d-flex align-items-stretch">
-                <div class="card w-100 position-relative overflow-hidden">
-                    <div class="card-body p-4">
-                        <div class="mb-7 pb-8">
-                            <h4 class="card-title mt-1">{{ $training_demandes}}</h4>
-                            <p class="card-subtitle"><a href="{{ route('training-demand.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                    {{ __('app.training_requests') }}
-
-                                </a></p>
-                        </div>
-                        <span class="text-success fw-normal">{{ ($training_demandes*1)/100 }} %</span>
-                        <div id="widgest-chart-4" class="ms-n2"></div>
-                    </div>
-                </div>
-            </div>
-        @endif
-        @if (in_array(auth()->user()->role_user->role_id, [1, 2, 5]))
-        <!--
         <div class="col-12">
             <div class="card">
-                <div class="card-body text-center">
-                    @if (in_array(auth()->user()->role_user->role_id, [1, 2, 5]))
-                    <a href="{{ route('dashboard.supervisor', [$locale]) }}" class="btn btn-info m-1">
-                        <i class="ti ti-dashboard fs-4"></i>
-                        {{ __('app.supervisor_dashboard') }}
-                    </a>
-                    @endif
-                    @if (in_array(auth()->user()->role_user->role_id, [1, 2, 5]))
-                    <a href="{{ route('dashboard.itinerary-job', [$locale]) }}" class="btn btn-success m-1">
-                        <i class="ti ti-gauge fs-4"></i>
-                        {{ __('app.itinerary_job_dashboard') }} ({{ __('app.training_matrix') }})
-                    </a>
-                    @endif
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-4 pb-8">
+                        <h2 class="align-items-stretch">{{ __('menus.trainings') }}</h2>
+                    </div>
+                    <div class="row">
+                        <div class="col-sm-6 col-lg-4 d-flex align-items-stretch">
+                            <div class="card w-100 position-relative overflow-hidden">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-end justify-content-between">
+                                        <div>
+                                            <p class="card-subtitle">
+                                                <a href="{{ route('assigned-training.filter', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                                    {{ __('menus.result_and_training_follow_up') }}
+                                                </a>
+                                            </p>
+                                        </div>
+                                        <span class="text-success fw-normal">
+                                            <span class="text-body fw-bold">{{ $assign_trainings }} </span> 
+                                            ({{ ($assign_trainings*1)/100 }} %)
+                                        </span>
+                                    </div>
+                                </div>
+                                <div id="widgest-chart-1"></div>
+                            </div>
+                        </div>
+                        @if(auth()->user()->role_user->role_id != 3 && auth()->user()->role_user->role_id != 2)
+                        <div class="col-sm-6 col-lg-4 d-flex align-items-stretch">
+                            <div class="card w-100 position-relative overflow-hidden">
+                                <div class="card-body p-4">
+                                    <div class="d-flex align-items-end justify-content-between mb-3">
+                                        <div>
+                                            <p class="card-subtitle">
+                                                @if (in_array(auth()->user()->role_user->role_id, [1, 2, 5]))
+                                                <a href="{{ route('dashboard.supervisor', [$locale]) }}" class="btn btn-info m-1">
+                                                    <i class="ti ti-dashboard fs-4"></i>
+                                                    {{ __('app.supervisor_dashboard') }}
+                                                </a>
+                                                @endif
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div id="widgest-chart-2" class="ms-n2"></div>
+                                </div>
+                            </div>
+                        </div>
+                        @endif
+                        @if(auth()->user()->role_user->role->id != 6 && auth()->user()->role_user->role_id != 3 && auth()->user()->role_user->role_id != 2)
+                        <div class="col-sm-6 col-lg-4 d-flex align-items-stretch">
+                            <div class="card w-100 position-relative overflow-hidden">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-end justify-content-between">
+                                        <div>
+                                            <p class="card-subtitle">
+                                                @if (in_array(auth()->user()->role_user->role_id, [1, 2, 5]))
+                                                <a href="{{ route('dashboard.itinerary-job', [$locale]) }}" class="btn btn-success m-1">
+                                                    <i class="ti ti-gauge fs-4"></i>
+                                                    {{ __('app.itinerary_job_dashboard') }} <br/> ({{ __('app.training_matrix') }})
+                                                </a>
+                                                @endif
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="widgest-chart-3"></div>
+                            </div>
+                        </div>
+                        @endif
+                    </div>
                 </div>
             </div>
-        </div>-->
-        @endif
+        </div>
         @if(auth()->user()->role_user->role_id != 3)
         <div class="col-12">
             <div class="card">
                 <div class="card-body p-4">
                     <div class="d-flex align-items-center justify-content-between mb-4 pb-8">
-                        <h4 class="card-title mb-0">{{ __('app.report') }}</h4>
-
+                        <h2 class="align-items-stretch">{{ __('app.report') }}</h2>
                     </div>
                     <div class="row">
-                            <div class="col-md-4 d-flex align-items-stretch">
-                                <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
-                                    <div class="card-body">
-                                        <div id="widgest-chart-5"></div>
-                                        <div class="d-flex align-items-end justify-content-between mt-7">
-                                            <div>
-                                                <p class="card-subtitle"><a href="{{ route('competency.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                                        {{ __('menus.competency_cards') }}
-
-                                                    </a></p>
-                                                <h4 class="mb-0 fw-semibold">{{ $competancy_cards }}</h4>
-                                            </div>
-                                            <span class="text-success fw-normal">{{ ($competancy_cards*1)/100 }} %</span>
+                        <div class="col-md-4 d-flex align-items-stretch">
+                            <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
+                                <div class="card-body">
+                                    <div id="widgest-chart-5"></div>
+                                    <div class="d-flex align-items-end justify-content-between mt-7">
+                                        <div>
+                                            <p class="card-subtitle">
+                                                <a href="{{ route('competency.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                                    {{ __('menus.competency_cards') }}
+                                                </a>
+                                            </p>
                                         </div>
+                                        <span class="text-success fw-normal">
+                                            <span class="text-body fw-bold">{{ $competancy_cards }} </span> 
+                                            ({{ ($competancy_cards*1)/100 }} %)
+                                        </span>
                                     </div>
                                 </div>
                             </div>
-                            @if(auth()->user()->role_user->role->id != 6 )                           
-                                <div class="col-md-4 d-flex align-items-stretch">
-                                    <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
-                                        <div class="card-body">
-                                            <div id="widgest-chart-6"></div>
-                                            <div class="d-flex align-items-end justify-content-between mt-7">
-                                                <div>
-                                                    <p class="card-subtitle"><a href="{{ route('training-report.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                                            {{ __('menus.statistics_and_training_reports') }}
-
-                                                        </a></p>
-                                                    <h4 class="mb-0 fw-semibold">{{ $training_reports }}</h4>
-                                                </div>
-                                                <span class="text-success fw-normal">{{ ($training_reports*1)/100 }} %</span>
-                                            </div>
+                        </div>
+                        @if(auth()->user()->role_user->role->id != 6 )                           
+                        <div class="col-md-4 d-flex align-items-stretch">
+                            <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
+                                <div class="card-body">
+                                    <div id="widgest-chart-6"></div>
+                                    <div class="d-flex align-items-end justify-content-between mt-7">
+                                        <div>
+                                            <p class="card-subtitle">
+                                                <a href="{{ route('training-report.list', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                                    {{ __('menus.statistics_and_training_reports') }}
+                                                </a>
+                                            </p>
                                         </div>
-                                    </div>
-                                </div>
-                            @endif
-                      
-                            <div class="col-md-4 d-flex align-items-stretch">
-                                <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
-                                    <div class="card-body">
-                                        <div id="current-years"></div>
-                                        <div class="d-flex align-items-end justify-content-between mt-7">
-                                            <div>
-                                                <p class="card-subtitle"><a href="{{ route('users.list', [$locale,0]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
-                                                        {{ __('app.user') }}
-
-                                                    </a></p>
-                                                <h4 class="mb-0 fw-semibold">{{ $users }}</h4>
-                                            </div>
-                                            <span class="text-success fw-normal">{{ ($users*1)/100 }} %</span>
-                                        </div>
+                                        <span class="text-success fw-normal">
+                                            <span class="text-body fw-bold">{{ $training_reports }} </span> 
+                                            ({{ ($training_reports*1)/100 }} %)
+                                        </span>
                                     </div>
                                 </div>
                             </div>
-                     
+                        </div>
+                        @endif
+                        <div class="col-md-4 d-flex align-items-stretch">
+                            <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
+                                <div class="card-body">
+                                    <div id="current-years"></div>
+                                    <div class="d-flex align-items-end justify-content-between mt-7">
+                                        <div>
+                                            <p class="card-subtitle">
+                                                <a href="{{ route('users.list', [$locale,0]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
+                                                    {{ __('app.user') }}
+                                                </a>
+                                            </p>
+                                        </div>
+                                        <span class="text-success fw-normal">
+                                            <span class="text-body fw-bold">{{ $users }} </span> 
+                                            ({{ ($users*1)/100 }} %)
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -182,6 +157,8 @@
     </div>
     @endif
 </div>
+
+
 <script>
 // =====================================
 // Current Year Chart

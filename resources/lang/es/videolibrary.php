@@ -70,4 +70,9 @@ return [
     'voici_vos_informations' => 'Aquí están sus datos de conexión',
     'votre_compte_a_ete_cree_avec_succes' => 'Su cuenta ha sido creada con éxito',
     'watch_video' => 'Ver vídeo',
+    "domaine_access" => "Si su enlace no es de Youtube, contacte a support@paelo.ca para tener su dominio autorizado en nuestro servidor",
+    "add_video" => "Agregar un vídeo a la biblioteca",
+    "video_name" => "Nombre del vídeo",
+    "order_display" => "Orden de visualización",
+    "url_video_and_upload" => "La biblioteca de vídeos admite una URL externa o un vídeo subido. Al agregar una URL externa, no podrá subir un archivo de vídeo",
 ];

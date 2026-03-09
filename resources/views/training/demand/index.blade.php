@@ -6,10 +6,9 @@
     @if (!$is_closed)
     <div class="d-md-flex align-items-center justify-content-between">
         <div class="mb-4 mb-md-0">
-            <div class="card">
+            <div class="card" style="height: 245px;">
                 <div class="card-body">
                     <h4 class="mb-4 card-title">{{ __('app.steps') }}</h4>
-                    <br />
                     <div class="row gap-2">
                         <div class="col-md-3 border text-center p-4">
                             {{ __('app.1st_step_make_a_training_demand') }}
@@ -37,7 +36,7 @@
             <h4 class="fs-6 mb-0">&nbsp;&nbsp;&nbsp;</h4>
         </div>
         <div class="mb-4 mb-md-0">
-            <div class="card">
+            <div class="card" style="height: 245px;">
                 <div class="card-body">
                     <h4 class="mb-4 card-title">{{ __('app.legend') }}</h4>
                     <div class="row gap-2">
@@ -251,6 +250,13 @@
                                 $name = $training_demand->training->name ?? '';
                                 $message_question = __('message.confirmation_delete_item');
                                 $message_warning = '';
+                                if (in_array($user->role_user->role_id, [2]))
+                                {
+                                    if ($training_demand->applicant_id != $user->id && !in_array($user->id, $training_demand->level2_ids))
+                                    {
+                                        continue;
+                                    }
+                                }
                                 @endphp
                                 <tr>
                                     <td class="table-reference" style="display:none">{{ $training_demand->id }}</td>

@@ -167,13 +167,23 @@ class AppController extends Controller
         
         if ($is_user_training)
         {
-            if ($user_training->training->result == 1 && $user_training->attestation &&  $user_training->attest_date)
+            if ($user_training->training->result == 1 && $user_training->attestation && $user_training->attest_date)
             {
                 $completed = true;
+                $progress = 100;
             }
             if ($user_training->training->result == 2 && $user_training->certification && $user_training->cert_date)
             {
                 $completed = true;
+                $progress = 100;
+            }
+            if (!$completed)
+            {
+                if (($user_training->attestation && $user_training->attest_date) || ($user_training->certification && $user_training->cert_date))
+                {
+                    $completed = true;
+                    $progress = 100;
+                }
             }
         }
 

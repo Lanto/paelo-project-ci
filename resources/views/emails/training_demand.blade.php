@@ -52,7 +52,7 @@
         </div>
 
         <p style="margin: 15px 0 5px 0;"><strong>Lieu de la formation :</strong><br>
-        {{ $training_demand->location ?? 'Non défini' }}</p>
+        {{ $training_demand->training_location->name ?? 'Non défini' }}</p>
     </div>
 
     <div style="margin: 30px 0;">
@@ -125,7 +125,7 @@
 
         <div style="margin: 15px 0;">
             <p style="margin: 5px 0;"><strong>Training Location:</strong><br>
-            {{ $training_demand->location ?? 'Not defined' }}</p>
+            {{ $training_demand->training_location->name ?? 'Not defined' }}</p>
         </div>
     </div>
 

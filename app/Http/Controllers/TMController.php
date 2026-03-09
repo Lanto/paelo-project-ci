@@ -881,7 +881,7 @@ class TMController extends Controller
                     $result_legend['all_assigned']++;
                     if ($assigned_training)
                     {
-                        $completed_info = AppController::completed_info($assigned_training->user_training);
+                        $completed_info = AppController::completed_info($assigned_training->user_training, true);
                         $value = $completed_info['progress'];
                         if ($value == 0)
                         {

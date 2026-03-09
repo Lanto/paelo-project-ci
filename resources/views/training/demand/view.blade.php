@@ -62,7 +62,7 @@
         </tr>
         <tr>
             <td class="text-end fw-bold">{{ __('app.training_location') }}</td>
-            <td class="text-start fw-normal">{{ $training_demand->location }}</td>
+            <td class="text-start fw-normal">{{ $training_demand->training_location->name ?? '' }}</td>
         </tr>
     </table>
 </div>
