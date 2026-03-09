@@ -121,10 +121,16 @@
 
             Array.prototype.forEach.call(elements, function(el) {
                 let field = el.id.slice(0, -7);
+                let row = document.getElementById(field + "_row");
+
+                // Ignorer les champs masqués (théorie/pratique en LMS, etc.)
+                if (row && (row.style.display === "none" || (window.getComputedStyle && window.getComputedStyle(row).display === "none"))) {
+                    return;
+                }
 
                 if (el.checked == true) {
                     let val = document.getElementById(field);
-                    if (val.value === "") {
+                    if (val && val.value === "") {
                         valid = false;
                         document.getElementById(field + "_errors").innerHTML =
                             "{{ __('app.trainings_import_validate_empty_field') }}";
@@ -210,6 +216,11 @@
                     practice_duration.style.display = "none";
                     practice_exam.style.display = "none";
                     location.style.display = "flex";
+                    // Décocher et vider pour ne pas bloquer la validation (champs non utilisés en LMS)
+                    if (document.getElementById('requires_theory_exists')) { document.getElementById('requires_theory_exists').checked = false; }
+                    if (document.getElementById('requires_theory')) { document.getElementById('requires_theory').value = ''; document.getElementById('requires_theory_errors').innerHTML = ''; }
+                    if (document.getElementById('requires_practice_exists')) { document.getElementById('requires_practice_exists').checked = false; }
+                    if (document.getElementById('requires_practice')) { document.getElementById('requires_practice').value = ''; document.getElementById('requires_practice_errors').innerHTML = ''; }
                     break;
                 case "2":
                     main.style.display = "block";
@@ -389,13 +400,13 @@
 
                                 <x-import-field field_name="threshold" translation_file="app" default="threshold_default" />
 
-                                <x-import-field :required="true" field_name="requires_theory" translation_file="app"
+                                <x-import-field field_name="requires_theory" translation_file="app"
                                     notes="boolean_notes" />
                                 <x-import-field field_name="duration_th" translation_file="app"
                                     translation="import_duration_th" />
                                 <x-import-field field_name="needs_exam_th" translation_file="app" notes="boolean_notes" />
 
-                                <x-import-field :required="true" field_name="requires_practice" translation_file="app"
+                                <x-import-field field_name="requires_practice" translation_file="app"
                                     notes="boolean_notes" />
                                 <x-import-field field_name="duration_pr" translation_file="app"
                                     translation="import_duration_pr" />

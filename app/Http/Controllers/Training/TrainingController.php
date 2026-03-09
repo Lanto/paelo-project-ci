@@ -1304,13 +1304,15 @@ class TrainingController extends Controller
             $model = [];
             $match = [];
 
-            $duration_metric = $input['duration_metric'];
-            $platform = $input['platform'];
-            
+            $duration_metric = (int) ($input['duration_metric'] ?? 1);
+            $platform = (int) ($input['platform'] ?? 0);
+
             foreach($input as $field => $value){
                 if(substr($field, -7, 7) === "_exists"){
-                    if($input[substr($field, 0, -7)] !== null){
-                        $model[substr($field, 0, -7)] = strtolower($input[substr($field, 0, -7)]);
+                    $fieldName = substr($field, 0, -7);
+                    $colName = $input[$fieldName] ?? null;
+                    if ($colName !== null && trim((string)$colName) !== '') {
+                        $model[$fieldName] = strtolower(trim((string)$colName));
                     }
                 }
                 if(substr($field, 0, 6) === "match_"){
@@ -1321,11 +1323,17 @@ class TrainingController extends Controller
             $data = $this->convertToNamedArray($this->handleFileUpload($request), $model);
             
             [$inserted, $failure, $updated] = $this->handleTrainingsArray($data, $model, $match, $duration_metric, $platform);
-            
+
+            $msg = 'Import completed. '.$inserted.' successfully imported. '.$updated.' successfully updated. '.$failure.' were not imported due to errors.';
+            if ($inserted + $updated === 0 && $failure > 0) {
+                return redirect()->route('training.import', $locale)
+                    ->with('error', $msg . ' ' . (__('app.trainings_import_error_check_columns') ?: 'Vérifiez les en-têtes des colonnes (Nom, Préfixe, Résultat, etc.).'))
+                    ->with('success', $msg);
+            }
+            return redirect()->route('training.import', $locale)->with('success', $msg);
         }
-        
-        return redirect()->route('training.import', $locale)->with('success', 
-        'Import completed. '.$inserted.' successfully imported. '.$updated.' successfully updated. '.$failure.' were not imported due to erros');
+
+        return redirect()->route('training.import', $locale)->with('success', 'Import completed. No file uploaded or file could not be read.');
     }
 
 
@@ -1335,44 +1343,52 @@ class TrainingController extends Controller
         $updated = 0;
 
         foreach($data as $d){
-            $training_exists = false;
-            
             $training_data = [];
-            
             foreach($model as $field => $field_name){
-                if(array_key_exists($field, $d)){
-                    $training_data[$field] = trim($d[$field]);
+                if (array_key_exists($field, $d)) {
+                    $training_data[$field] = trim((string)($d[$field] ?? ''));
                 }
             }
-            
+
+            $name_val = trim((string)($training_data['name'] ?? ''));
+            if ($name_val === '') {
+                $failure++;
+                continue;
+            }
+
             $training = null;
-            
             foreach($match as $m){
+                $val = isset($d[$m]) ? trim((string)$d[$m]) : '';
                 if(null === $training){
-                    $training = Training::where($m, trim($d[$m]));
+                    $training = Training::where($m, $val);
                 } else {
-                    $training = $training->where($m, trim($d[$m]));
+                    $training = $training->where($m, $val);
                 }
             }
-            
+
             if(null !== $training){
                 $training = $training->first();
             }
-            
+
             $training_exists = (null !== $training);
-            // dd($model);
-            if(!$training_exists){
-                if($this->addTraining($training_data, $duration_metric, $platform)) {
-                    $inserted++;
-                } else{
-                    $failure++;
+
+            try {
+                if(!$training_exists){
+                    if($this->addTraining($training_data, $duration_metric, $platform)) {
+                        $inserted++;
+                    } else {
+                        $failure++;
+                    }
+                } else {
+                    if($this->updateTraining($training, $training_data, $duration_metric, $platform)) {
+                        $updated++;
+                    } else {
+                        $failure++;
+                    }
                 }
-            } else {
-                if($this->updateTraining($training, $training_data, $duration_metric, $platform)) {
-                    $updated++;
-                } else{
-                    $failure++;
-                }
+            } catch (\Throwable $e) {
+                $failure++;
+                \Log::warning('Training import row failed', ['name' => $name_val, 'error' => $e->getMessage()]);
             }
         }
         return [$inserted, $failure, $updated];
@@ -1408,20 +1424,32 @@ class TrainingController extends Controller
 
         $training->company_id = Auth::user()->company_id;
 
-        $training->name = trim($training_data['name']);
-        $training->prefix = trim($training_data['prefix'] ?? '');
+        $name = trim((string)($training_data['name'] ?? ''));
+        if ($name === '') {
+            return false;
+        }
+        $training->name = $name;
+        $training->prefix = trim((string)($training_data['prefix'] ?? ''));
         $training->setPlatformCategory($platform);
 
         if ($training->platform_id == 1 && ($training->category_id == 1 || $training->category_id == 2)) {
-            $training->setTheory(1);
-            $training->setPractice(0);
+            // LMS en ligne : toujours théorique OUI, pratique NON (ignorer les colonnes Excel)
+            $training->requires_theory = 1;
+            $training->requires_practice = 0;
         } else {
-            if(array_key_exists('requires_theory', $training_data)){
+            if (array_key_exists('requires_theory', $training_data)) {
                 $training->setTheory($training_data['requires_theory']);
             }
-            
-            if(array_key_exists('requires_practice', $training_data)){
+
+            if (array_key_exists('requires_practice', $training_data)) {
                 $training->setPractice($training_data['requires_practice']);
+            }
+
+            if ($training->requires_theory === null) {
+                $training->setTheory(1);
+            }
+            if ($training->requires_practice === null) {
+                $training->setPractice(0);
             }
         }
 
@@ -1534,22 +1562,56 @@ class TrainingController extends Controller
             $training->setField(TrainingLevel::class, 'training_level_id', $training_data['training_level_id']);
         }
 
-        if(array_key_exists('signer_id', $training_data)){
-            $v = trim((string)($training_data['signer_id'] ?? ''));
-            if ($v === '') {
-                $training->signer_id = 0;
-            } elseif (is_numeric($v)) {
-                $training->signer_id = (int) $v;
-            } else {
-                $signer = TrainingSigner::where(['company_id' => $training->company_id, 'name' => $v])->first();
-                $training->signer_id = $signer ? $signer->id : 0;
-            }
+        if (array_key_exists('signer_id', $training_data)) {
+            $training->signer_id = $this->resolveSignerId($training->company_id, trim((string)($training_data['signer_id'] ?? '')));
         }
 
-        
         if(!$training->save()) return false;
-        
+
         return true;
+    }
+
+    /**
+     * Résout un signataire et retourne l'id à enregistrer dans training.signer_id.
+     * training.signer_id doit toujours être l'id du TrainingSigner (table training_signers), pas le user_id.
+     * Cherche par ID numérique, par nom dans training_signers, ou par "Prénom Nom" dans users puis firstOrCreate TrainingSigner.
+     */
+    private function resolveSignerId(int $company_id, string $value): int {
+        if ($value === '') {
+            return 0;
+        }
+        if (is_numeric($value)) {
+            $s = TrainingSigner::where(['company_id' => $company_id, 'id' => (int) $value])->first();
+            return $s ? (int) $s->id : 0;
+        }
+        $v = trim(preg_replace('/\s+/', ' ', $value));
+
+        $signer = TrainingSigner::where('company_id', $company_id)
+            ->where(function ($q) use ($v) {
+                $q->where('name', $v)
+                    ->orWhereRaw('LOWER(TRIM(name)) = ?', [strtolower($v)]);
+            })
+            ->first();
+        if ($signer) {
+            return (int) $signer->id;
+        }
+
+        $user = User::where('company_id', $company_id)
+            ->where(function ($q) use ($v) {
+                $q->whereRaw('LOWER(CONCAT(TRIM(fname), \' \', TRIM(lname))) = ?', [strtolower($v)])
+                    ->orWhereRaw('LOWER(TRIM(name)) = ?', [strtolower($v)]);
+            })
+            ->first();
+        if ($user) {
+            $fullName = trim(preg_replace('/\s+/', ' ', $user->fname . ' ' . $user->lname));
+            $signer = TrainingSigner::firstOrCreate(
+                ['company_id' => $company_id, 'user_id' => $user->id],
+                ['name' => $fullName]
+            );
+            return (int) $signer->id;
+        }
+
+        return 0;
     }
 
     private function updateTraining(Training $training, array $training_data, int $duration_metric, int $platform): bool {
@@ -1569,9 +1631,17 @@ class TrainingController extends Controller
             }
         }
 
-        $training->name = $training_data['name'];
-        $training->prefix = $training_data['prefix'] ?? '';
+        $name = trim((string)($training_data['name'] ?? ''));
+        if ($name === '') {
+            return false;
+        }
+        $training->name = $name;
+        $training->prefix = trim((string)($training_data['prefix'] ?? ''));
 
+        if ($platform == 1) {
+            $training->requires_theory = 1;
+            $training->requires_practice = 0;
+        }
 
         $training->details = trim(str_replace(array("\n","\r"), '', $training_data['details'] ?? ''));
 
@@ -1683,20 +1753,12 @@ class TrainingController extends Controller
             $training->setField(TrainingLevel::class, 'training_level_id', $training_data['training_level_id']);
         }
 
-        if(array_key_exists('signer_id', $training_data)){
-            $v = trim((string)($training_data['signer_id'] ?? ''));
-            if ($v === '') {
-                $training->signer_id = 0;
-            } elseif (is_numeric($v)) {
-                $training->signer_id = (int) $v;
-            } else {
-                $signer = TrainingSigner::where(['company_id' => $training->company_id, 'name' => $v])->first();
-                $training->signer_id = $signer ? $signer->id : 0;
-            }
+        if (array_key_exists('signer_id', $training_data)) {
+            $training->signer_id = $this->resolveSignerId($training->company_id, trim((string)($training_data['signer_id'] ?? '')));
         }
 
         if(!$training->save()) return false;
-        
+
         // Mettre à jour tous les modules associés à ce training si is_immutable a changé
         if(array_key_exists('is_immutable', $training_data)){
             $modules = Module::whereIn('id', function($query) use ($training) {
@@ -1755,26 +1817,49 @@ class TrainingController extends Controller
     }
 
 
+    /** Colonnes Excel (EN/FR) mappées vers le champ du modèle si pas trouvé dans le formulaire */
+    private const IMPORT_COLUMN_ALIASES = [
+        'name' => 'name', 'nom' => 'name',
+        'prefix' => 'prefix', 'préfixe' => 'prefix', 'prefixe' => 'prefix',
+        'result' => 'result', 'résultat' => 'result', 'resultat' => 'result',
+        'signer_id' => 'signer_id', 'signataire' => 'signer_id', 'signer' => 'signer_id',
+    ];
+
     private function convertToNamedArray(Array $data, $model): Array {
         $index = null;
         $keys = array_shift($data);
-        $keys = array_map('strtolower', $keys);
+        $keys = array_map(function($k) {
+            return trim(strtolower((string)$k));
+        }, $keys);
+
+        $model_trimmed = array_map(function($v) {
+            return trim((string)$v);
+        }, $model);
 
         $new_keys = [];
         foreach($keys as $k){
-            // if($k === "") continue;
-            $new_keys[] = array_search($k, $model);
+            $found = array_search($k, $model_trimmed);
+            if ($found !== false) {
+                $new_keys[] = $found;
+            } else {
+                $new_keys[] = (self::IMPORT_COLUMN_ALIASES[$k] ?? $k);
+            }
         }
-        
-        //to declare new set of array
+
         $named = [];
-        // to loop the remaining array 
         foreach($data as $ln => $vals) {
-            $vals = array_map('trim', $vals);
-            $key = !is_null($index) ? $vals[$index] : $ln;
-            $named[strtolower($key)] = array_combine($new_keys, $vals);
+            $vals = array_map('trim', array_map('strval', $vals));
+            $key = !is_null($index) ? ($vals[$index] ?? $ln) : $ln;
+            $combined = @array_combine($new_keys, $vals);
+            if ($combined === false) {
+                $combined = [];
+                for ($i = 0; $i < min(count($new_keys), count($vals)); $i++) {
+                    $combined[$new_keys[$i]] = $vals[$i] ?? '';
+                }
+            }
+            $named[is_string($key) ? strtolower($key) : $ln] = $combined;
         }
-                
+
         return $named;
     }
 

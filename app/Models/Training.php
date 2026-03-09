@@ -294,11 +294,15 @@ class Training extends Model
     }
 
     public function setTheoryDuration($value, $format = 1){
-        if($format == 1){
-            $this->duration_th = intval(trim(str_replace(array("\n","\r"), '', $value)));
+        $format = (int) $format;
+        $cleaned = trim(str_replace(array("\n","\r"), '', (string)$value));
+        if ($cleaned === '') {
+            return;
         }
-        if($format == 2){
-            $this->duration_th = intval(floatval(trim(str_replace(array("\n","\r"), '', $value))) * 60);
+        if ($format === 2) {
+            $this->duration_th = (int) round(floatval($cleaned) * 60);
+        } else {
+            $this->duration_th = (int) $cleaned;
         }
     }
 
@@ -331,11 +335,15 @@ class Training extends Model
     }
 
     public function setPracticeDuration($value, $format = 1){
-        if($format == 1){
-            $this->duration_pr = intval(trim(str_replace(array("\n","\r"), '', $value)));
+        $format = (int) $format;
+        $cleaned = trim(str_replace(array("\n","\r"), '', (string)$value));
+        if ($cleaned === '') {
+            return;
         }
-        if($format == 2){
-            $this->duration_pr = intval(floatval(trim(str_replace(array("\n","\r"), '', $value))) * 60);
+        if ($format === 2) {
+            $this->duration_pr = (int) round(floatval($cleaned) * 60);
+        } else {
+            $this->duration_pr = (int) $cleaned;
         }
     }
 
