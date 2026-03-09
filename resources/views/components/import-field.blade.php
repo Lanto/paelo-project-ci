@@ -12,7 +12,7 @@
 <div class="row" style="margin-top: 25px;" id="{{ $field_name }}_row" style="display: inline-block;">
     <div class="col-lg-2">
         <input type="checkbox" id="{{ $field_name }}_exists" name="{{ $field_name }}_exists"
-            {{ $disabled ? 'disabled checked' : '' }} class="exists" />
+            {{ $disabled ? 'disabled checked' : ($required ? 'checked' : '') }} class="exists" />
     </div>
     <div class="col-lg-5">
         <label class="control-label" for="{{ $field_name }}"

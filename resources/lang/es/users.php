@@ -443,6 +443,7 @@ return [
     "refuse_temporary_user" => "Usuario temporal rechazado",
     "authorized_date" => "Fecha de autorización",
     "approval_date"   => "Fecha de aprobación",
+    "approval_success" => "Aprobación realizada correctamente.",
     "approved_by" => "Aprobado por",
     "overall" => "Global",
     "not_validated" => "No validado",
