@@ -2533,6 +2533,7 @@ class UserController extends Controller
         $sections = Section::where('company_id', $this->user->company_id)->get();
         $employers = Employer::where('company_id', $this->user->company_id)->get();
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
+        $subjobs = Subjob::where('company_id', $this->company->id)->get();
         if ($job_status->isEmpty()) {
             $job_status = WorkStatus::where('company_id', 1)->get();
         }

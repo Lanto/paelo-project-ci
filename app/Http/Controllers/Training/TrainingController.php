@@ -1965,14 +1965,13 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
             }
 
             $start_date = date('Y-m-d');
-            $end_date = $refresh ? date('Y-m-d', strtotime("+$refresh year")) : null;
 
             $queue = new UserTrainingQueue();
             $queue->user_id = $user->id;
             $queue->category_id = $training->category_id;
             $queue->training_id = $training->id;
             $queue->date_start = $start_date;
-            $queue->date_due = $end_date;
+            $queue->date_due = null;
             $queue->training_group_id = 0;
             $queue->job_training_group_id = 0;
             $queue->company_id = $this->company->id;

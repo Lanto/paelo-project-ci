@@ -70,4 +70,9 @@ return [
     'voici_vos_informations' => 'Here is your login information',
     'votre_compte_a_ete_cree_avec_succes' => 'Your account has been successfully created',
     'watch_video' => 'Watch Video',
+    "domaine_access" => "If your link is not Youtube, contact support@paelo.ca to have your domain authorized on our server",
+    "add_video" => "Add a video to the library",
+    "video_name" => "Video Name",
+    "order_display" => "Order of display",
+    "url_video_and_upload" => "The video library supports either an external URL or an uploaded video. By adding an external URL, you will not be able to upload a video file",
 ];

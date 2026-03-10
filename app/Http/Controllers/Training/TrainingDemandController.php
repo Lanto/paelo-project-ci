@@ -51,8 +51,15 @@ class TrainingDemandController extends Controller
         $is_closed = $request->is_closed ?? false;
         $is_closed = $request->input('is_closed') ?? $is_closed;
 
-        $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->get();
-        $data['platforms'] = Platform::get();
+        $users_qb = User::where('company_id', $this->company->id)
+                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+                ->select('id', 'lname', 'fname', 'ref', 'nas', 'uid');
+        if (in_array($this->user->role_user->role_id, [2]))
+        {
+            $users_qb = $users_qb->where('id', $this->user->id);
+        }
+        $data['users'] = $users_qb->get();
+        $data['platforms'] = Platform::whereIn('id', [1, 2])->get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
         $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
         $training_demand_levels = TrainingDemandLevel::where('company_id', $this->company->id)->get();
@@ -137,7 +144,7 @@ class TrainingDemandController extends Controller
         $this->set_qb('training_name', 'training.name', 'like', $training_demands_qb);
         $this->set_qb('team_id', 'training_demand.team_id', '=', $training_demands_qb);
 
-        $training_demands_qb = $training_demands_qb->orderBy('training_demand.id', 'desc');
+        $training_demands_qb = $training_demands_qb->orderBy('training_demand.demand_date', 'desc');
 
         return $training_demands_qb;
     }
@@ -186,7 +193,7 @@ class TrainingDemandController extends Controller
         $data['presentiel_id'] = $presentiel_id;
 
         $data['users'] = User::where('company_id', $this->company->id)->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)->select('id', 'lname', 'fname', 'ref', 'nas', 'uid')->get();
-        $data['platforms'] = Platform::get();
+        $data['platforms'] = Platform::whereIn('id', [1, 2])->get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
         $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
         $training_demand_levels = TrainingDemandLevel::where('company_id', $this->company->id)->get();
@@ -467,6 +474,7 @@ class TrainingDemandController extends Controller
                 $training_demand->level2_approval = true;
             }
         }
+        $training_demand->level2_ids = $level2;
         if (count($level3))
         {
             foreach (User::whereIn('id', $level3)->get() as $user)

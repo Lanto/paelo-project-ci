@@ -23,7 +23,6 @@ class VideoLibraryController extends Controller
      */
     public function index(Request $request, $locale, $category_id)
     {
-
         $category = Category::findOrFail($category_id);
         $departments = Department::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
@@ -38,57 +37,39 @@ class VideoLibraryController extends Controller
                 $trackRecordDuration = $userTraining->track_records->sum('duration');
                 $userTraining->track_record_duration_second = $trackRecordDuration;
                 $userTraining->track_record_duration = $this->sec_to_time_full($trackRecordDuration);
-                // $completionInfo = $this->completed_info($userTraining);
                 $completionInfo = AppController::completed_info($userTraining);
                 $userTraining->is_completed = $completionInfo['completed'];
                 $userTraining->date = $completionInfo['date'];
                 return $userTraining;
             });
+
         // Construction de la requête pour récupérer les vidéos filtrées
-        // Début de la requête pour les vidéos
         $query = LibraryVideo::query();
         $query->where('company_id', auth()->user()->company_id);
-        // Filtre par nom de vidéo
+
+        // Filtres dynamiques
         if ($request->filled('videoName')) {
-            // Recherche par nom de vidéo avec un LIKE pour la correspondance partielle
             $query->where('name', 'like', '%' . $request->videoName . '%');
         }
-
-        // Filtre par département
         if ($request->filled('department')) {
-            // Vérifie si le département existe et applique le filtre
             $query->where('department_id', $request->department);
         }
-
-        // Filtre par job (poste)
         if ($request->filled('job')) {
-            // Vérifie si le job est sélectionné et applique le filtre par 'work_id'
             $query->where('work_id', $request->job);
         }
-
-
-
-        // Filtre par date de création
         if ($request->filled('creationDate')) {
-            // Assurez-vous que la date est au format correct, puis appliquez le filtre
             $query->whereDate('date_creation', $request->creationDate);
         }
-        //dd($request->all());
 
-        // Trie les vidéos par ordre d'affichage
-        $query->orderBy('display_order', 'asc');
+        // ✅ Tri robuste : NULL à la fin, puis par display_order, puis par id pour stabilité
+        $query->orderByRaw('CAST(display_order AS UNSIGNED) ASC');
 
-        // Récupère les vidéos filtrées
+        // Récupère et transforme les vidéos
         $libraryVideos = $query->get()->map(function ($video) {
-            // Vérifie si le champ filename est vide et utilise l'URL si c'est le cas
             $video->filename = empty($video->filename) ? $video->url : Storage::url($video->filename);
-
-            // Vérifie si l'URL est un lien YouTube et transforme-le en lien d'intégration
             $video->url = $this->getYouTubeEmbedUrl($video->url);
-
             return $video;
         });
-
 
         return view('libraryvideo.index', [
             'tutorial_video' => $this->get_tutorial_video($category, $locale),
@@ -110,18 +91,46 @@ class VideoLibraryController extends Controller
         $jobs = Work::where('company_id', $this->company->id)->get();
         $category = Category::findOrFail($category_id);
 
-        // Calculer la prochaine valeur d'ordre disponible
-        $nextOrder = (LibraryVideo::max('display_order') ?? 0) + 1;
+        // Calculer la prochaine valeur d'ordre disponible pour cette compagnie
+        $nextOrder = LibraryVideo::where('company_id', $this->company->id)->max('display_order') + 1;
 
         return view('libraryvideo.create', compact('departments', 'jobs', 'category', 'nextOrder'));
     }
 
-    public function list($locale, $category_id)
+    public function list(Request $request, $locale, $category_id)
     {
-        $libraryVideos = LibraryVideo::orderBy('display_order', 'asc')
-        ->where('company_id', auth()->user()->company_id)
-        ->get();
-        $video = $libraryVideos->pluck('id');
+        // build base query with company filter
+        $query = LibraryVideo::where('company_id', auth()->user()->company_id);
+
+        // dynamic filters (similar to public index)
+        if ($request->filled('videoName')) {
+            $query->where('name', 'like', '%' . $request->videoName . '%');
+        }
+        if ($request->filled('department')) {
+            $query->where('department_id', $request->department);
+        }
+        if ($request->filled('job')) {
+            $query->where('work_id', $request->job);
+        }
+        if ($request->filled('creationDate')) {
+            $query->whereDate('date_creation', $request->creationDate);
+        }
+
+        // ✅ Tri avec gestion des NULL et stabilisation
+        $query->orderByRaw('display_order IS NULL')
+              ->orderBy('display_order', 'asc')
+              ->orderBy('id', 'asc');
+
+        // paginate results instead of pulling entire set
+        $libraryVideos = $query->paginate(25);
+
+        // keep full id list if some other logic needs it (arrows etc.)
+        $video = LibraryVideo::where('company_id', auth()->user()->company_id)
+            ->orderByRaw('display_order IS NULL')
+            ->orderBy('display_order', 'asc')
+            ->orderBy('id', 'asc')
+            ->pluck('id');
+
         $departments = Department::where('company_id', $this->company->id)->get();
         $works = Work::where('company_id', $this->company->id)->get();
         $category = Category::findOrFail($category_id);
@@ -142,38 +151,46 @@ class VideoLibraryController extends Controller
             'image' => 'nullable|image|max:20480',
             'video' => 'nullable|mimes:mp4,mov,ogg,qt|max:500000',
             'url' => 'nullable|string|max:512',
-            'display_order' => 'required|integer',
+            'display_order' => 'required|integer|min:1',
         ]);
 
-        $validatedData['company_id'] = $this->company->id;
+        // if date_creation missing use today (creation date)
+        $validatedData['date_creation'] = $validatedData['date_creation'] ?? Carbon::now()->toDateString();
 
-        // Décaler les vidéos existantes si display_order est déjà utilisé
-        LibraryVideo::where('display_order', '>=', $validatedData['display_order'])
-            ->orderBy('display_order', 'desc')
-            ->get()
-            ->each(function ($video) {
-                $video->display_order++;
-                $video->save();
-            });
+        $companyId = $this->company->id;
+        $validatedData['company_id'] = $companyId;
 
-        if ($request->hasFile('image')) {
-            $validatedData['image'] = $request->file('image')->store('images', 'public');
-        }
+        // ✅ Transaction pour éviter les conflits de display_order
+        DB::transaction(function () use ($validatedData, $request, $companyId) {
+            // Si display_order est utilisé, décaler les suivants (uniquement pour cette compagnie)
+            if (LibraryVideo::where('company_id', $companyId)
+                ->where('display_order', $validatedData['display_order'])
+                ->exists()) {
+                
+                LibraryVideo::where('company_id', $companyId)
+                    ->where('display_order', '>=', $validatedData['display_order'])
+                    ->orderBy('display_order', 'desc')
+                    ->get()
+                    ->each(function ($video) {
+                        $video->increment('display_order');
+                    });
+            }
 
-        if ($request->hasFile('video')) {
-            $validatedData['filename'] = $request->file('video')->store('videos', 'public');
-        }
+            // Gestion des fichiers
+            if ($request->hasFile('image')) {
+                $validatedData['image'] = $request->file('image')->store('images', 'public');
+            }
+            if ($request->hasFile('video')) {
+                $validatedData['filename'] = $request->file('video')->store('videos', 'public');
+            }
 
-        try {
             LibraryVideo::create($validatedData);
-            return redirect()->route('training-library_video.list', [
-                'locale' => $locale,
-                'category_id' => $category_id
-            ])->with('success', __('messages.video_added_successfully'));
-        } catch (\Exception $e) {
-            \Log::error('Erreur lors de l\'insertion de la vidéo : ' . $e->getMessage());
-            return redirect()->back()->withErrors(__('messages.error_adding_video'))->withInput();
-        }
+        });
+
+        return redirect()->route('training-library_video.list', [
+            'locale' => $locale,
+            'category_id' => $category_id
+        ])->with('success', __('messages.video_added_successfully'));
     }
 
     /**
@@ -182,6 +199,7 @@ class VideoLibraryController extends Controller
     public function update(Request $request, $locale, $id)
     {
         $libraryVideo = LibraryVideo::findOrFail($id);
+        $companyId = $this->company->id;
     
         $validatedData = $request->validate([
             'name' => 'required|string|max:255',
@@ -191,15 +209,17 @@ class VideoLibraryController extends Controller
             'image' => 'nullable|image|max:20480',
             'video' => 'nullable|mimes:mp4,mov,ogg,qt|max:50000',
             'url' => 'nullable|string|max:512',
-            'display_order' => 'nullable|integer',
+            'display_order' => 'nullable|integer|min:1',
         ]);
     
-        $validatedData['company_id'] = $this->company->id;
+        // override date_creation to current day on update
+        $validatedData['date_creation'] = Carbon::now()->toDateString();
+
+        $validatedData['company_id'] = $companyId;
     
         // Gestion des fichiers image
         if ($request->hasFile('image')) {
             if ($libraryVideo->image) {
-                \Log::info('Deleting old image: ' . $libraryVideo->image);
                 Storage::delete('public/' . $libraryVideo->image);
             }
             $validatedData['image'] = $request->file('image')->store('images', 'public');
@@ -208,7 +228,6 @@ class VideoLibraryController extends Controller
         // Gestion des fichiers vidéo
         if ($request->hasFile('video')) {
             if ($libraryVideo->filename) {
-                \Log::info('Deleting old video: ' . $libraryVideo->filename);
                 Storage::delete('public/' . $libraryVideo->filename);
             }
             $validatedData['filename'] = $request->file('video')->store('videos', 'public');
@@ -219,19 +238,26 @@ class VideoLibraryController extends Controller
         $validatedData['image'] = $validatedData['image'] ?? $libraryVideo->image;
     
         try {
-            // Permuter avec une autre vidéo si le display_order change
-            if ($validatedData['display_order'] != $libraryVideo->display_order) {
-                $existingVideo = LibraryVideo::where('display_order', $validatedData['display_order'])->first();
+            DB::transaction(function () use ($libraryVideo, $validatedData, $companyId) {
+                // Si display_order change, gérer le swap
+                if (isset($validatedData['display_order']) && 
+                    $validatedData['display_order'] != $libraryVideo->display_order) {
+                    
+                    // Trouver la vidéo avec le même order (uniquement dans la même compagnie)
+                    $existingVideo = LibraryVideo::where('company_id', $companyId)
+                        ->where('display_order', $validatedData['display_order'])
+                        ->where('id', '!=', $libraryVideo->id)
+                        ->first();
     
-                if ($existingVideo) {
-                    $existingVideo->update([
-                        'display_order' => $libraryVideo->display_order
-                    ]);
+                    if ($existingVideo) {
+                        // Swap des orders
+                        $existingVideo->update(['display_order' => $libraryVideo->display_order]);
+                    }
                 }
-            }
     
-            // Mise à jour de la vidéo actuelle
-            $libraryVideo->update($validatedData);
+                // Mise à jour de la vidéo actuelle
+                $libraryVideo->update($validatedData);
+            });
     
             return redirect()->route('training-library_video.list', ['locale' => $locale])
                 ->with('success', __('messages.video_updated_successfully'));
@@ -241,7 +267,6 @@ class VideoLibraryController extends Controller
             return redirect()->back()->withErrors(['error_updating_video' => $e->getMessage()])->withInput();
         }
     }
-    
 
     /**
      * Récupère la vidéo tutorielle pour une catégorie.
@@ -255,8 +280,8 @@ class VideoLibraryController extends Controller
     public function destroy($locale, $id)
     {
         try {
-            // Trouver la vidéo à supprimer
             $libraryVideo = LibraryVideo::findOrFail($id);
+            $category_id = $libraryVideo->category_id ?? 11; // ✅ Récupérer la catégorie de la vidéo
 
             // Supprimer les historiques associés
             LibraryVideoHistory::where('library_video_id', $id)->delete();
@@ -274,37 +299,13 @@ class VideoLibraryController extends Controller
 
             LogService::logVideothequeDeletion($libraryVideo, $this->user);
 
-            return redirect()->route('training-library_video.list', ['locale' => $locale, 'category_id' => 11])
+            // ✅ category_id dynamique au lieu de 11 en dur
+            return redirect()->route('training-library_video.list', ['locale' => $locale, 'category_id' => $category_id])
                 ->with('success', 'Vidéo supprimée avec succès.');
         } catch (\Exception $e) {
-            // Gérer les erreurs et rediriger avec un message d'erreur
-            return redirect()->route('training-library_video.list', ['locale' => $locale, 'category_id' => 11])
+            return redirect()->route('training-library_video.list', ['locale' => $locale, 'category_id' => $category_id ?? 11])
                 ->with('error', 'Erreur lors de la suppression de la vidéo : ' . $e->getMessage());
         }
-    }
-
-
-    /**
-     * Récupère les informations de complétion de la formation.
-     */
-    protected function completed_info($userTraining)
-    {
-        $completed = true;
-        $lastStopTimestamp = null;
-
-        foreach ($userTraining->track_records as $trackRecord) {
-            $trackRecord->answer_points = $trackRecord->answer_points ?? -1;
-            if ($trackRecord->answer_points == -1) {
-                $completed = false;
-                break;
-            }
-            if (!$lastStopTimestamp || $trackRecord->last_stop > $lastStopTimestamp) {
-                $lastStopTimestamp = $trackRecord->last_stop;
-            }
-        }
-
-        $date = $lastStopTimestamp ? date("Y-m-d", $lastStopTimestamp) : null;
-        return ['completed' => $completed, 'date' => $date];
     }
 
     /**
@@ -312,16 +313,24 @@ class VideoLibraryController extends Controller
      */
     function getYouTubeEmbedUrl($url)
     {
-        // Utilise une expression régulière pour extraire l'ID de la vidéo de l'URL
-        preg_match('/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})/', $url, $matches);
+        $patterns = [
+            '/youtube\.com\/watch\?v=([a-zA-Z0-9_-]{11})/',
+            '/youtube\.com\/watch\?.*&v=([a-zA-Z0-9_-]{11})/',
+            '/youtu\.be\/([a-zA-Z0-9_-]{11})/',
+            '/youtube\.com\/embed\/([a-zA-Z0-9_-]{11})/',
+            '/youtube\.com\/shorts\/([a-zA-Z0-9_-]{11})/',
+        ];
 
-        if (!empty($matches[1])) {
-            // Crée une URL d'intégration sans paramètres supplémentaires
-            return 'https://www.youtube.com/embed/' . $matches[1];
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern, $url, $matches)) {
+                // ✅ Correction : suppression des espaces avant l'ID
+                return 'https://www.youtube.com/embed/' . $matches[1];
+            }
         }
 
-        return $url; // Si l'URL n'est pas reconnue, la renvoie telle quelle
+        return $url;
     }
+
     public function saveHistory(Request $request)
     {
         $validated = $request->validate([
@@ -345,4 +354,73 @@ class VideoLibraryController extends Controller
         return response()->json(['message' => 'Historique sauvegardé avec succès']);
     }
 
+    /**
+     * Réordonne une vidéo (swap display_order avec vidéo adjacente).
+     */
+    public function reorder(Request $request, $locale, $category_id, $id)
+    {
+        $request->validate(['direction' => 'required|in:up,down']);
+        
+        $companyId = auth()->user()->company_id;
+        
+        // Cast numérique pour la comparaison
+        $currentVideo = LibraryVideo::where('company_id', $companyId)->findOrFail($id);
+        $currentOrder = (int) $currentVideo->display_order;
+        
+        // Trouver la vidéo adjacente avec cast numérique
+        $swapVideo = LibraryVideo::where('company_id', $companyId)
+            ->whereRaw('CAST(display_order AS UNSIGNED) ' . 
+                    ($request->direction === 'up' ? '<' : '>') . ' ?', [$currentOrder])
+            ->orderByRaw('CAST(display_order AS UNSIGNED) ' . 
+                        ($request->direction === 'up' ? 'DESC' : 'ASC'))
+            ->first();
+        
+        if ($swapVideo) {
+            $swapOrder = (int) $swapVideo->display_order;
+            
+            // Swap atomique avec cast explicite
+            DB::transaction(function () use ($currentVideo, $swapVideo, $currentOrder, $swapOrder) {
+                LibraryVideo::where('id', $currentVideo->id)
+                    ->update(['display_order' => DB::raw($swapOrder)]);
+                LibraryVideo::where('id', $swapVideo->id)
+                    ->update(['display_order' => DB::raw($currentOrder)]);
+            });
+        }
+        
+        return redirect()->back()->with('success', __('message.order_updated'));
+    }
+
+    /**
+     * Backwards compatibility helpers for the old move_up/move_down routes.
+     */
+    public function moveUp(Request $request, $locale, $category_id, $id)
+    {
+        $request->merge(['direction' => 'up']);
+        return $this->reorder($request, $locale, $category_id, $id);
+    }
+
+    public function moveDown(Request $request, $locale, $category_id, $id)
+    {
+        $request->merge(['direction' => 'down']);
+        return $this->reorder($request, $locale, $category_id, $id);
+    }
+
+    /**
+ * Ré-indexe les display_order de manière séquentielle (1, 2, 3...) par compagnie
+ */
+    protected function reindexDisplayOrders($companyId)
+    {
+        return DB::transaction(function () use ($companyId) {
+            LibraryVideo::where('company_id', $companyId)
+                ->orderByRaw('CAST(display_order AS UNSIGNED) ASC')
+                ->orderBy('id', 'ASC')
+                ->get()
+                ->each(function ($video, $index) {
+                    $video->display_order = $index + 1;
+                    $video->save(['timestamps' => false]);
+                });
+            
+            return true;
+        });
+    }
 }

@@ -79,6 +79,11 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
             ->name('training-library_video.destroy');
         Route::post('/dashboard/library_video/savehistory', [VideoLibraryController::class, 'saveHistory'])
             ->name('training-library_video.saveHistory');
+        // Reordering route used by up/down arrows in the list view
+        Route::put('/dashboard/{category_id}/library-video/{id}/reorder', [VideoLibraryController::class, 'reorder'])
+            ->name('training-library_video.reorder');
+
+        // legacy move routes (not currently used by video list)
         Route::post('/dashboard/{category_id}/library-video/{id}/move-up', [VideoLibraryController::class, 'moveUp'])->name('training-library_video.move_up');
         Route::post('/dashboard/{category_id}/library-video/{id}/move-down', [VideoLibraryController::class, 'moveDown'])->name('training-library_video.move_down');
     });
