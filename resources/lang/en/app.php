@@ -1317,4 +1317,6 @@ return [
     'success' => 'Success',
     'error' => 'Error',
     'error_occurred' => 'An error occurred',
+
+    "exam_locked_after_the_first_attempt" => "Exam locked after the first attempt",
 ];

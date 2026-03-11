@@ -136,8 +136,8 @@
                                                         </td>
                                                     </tr>
                                                     <tr>
-                                                        <td class="fw-bold text-muted">{{ __('app.team') }}</td>                                                        
-                                                        <td class="border-end">{{ $user->team_id ? $teams->find($user->team_id)['name'] : '' }}</td>
+                                                        <td class="fw-bold text-muted">{{ __('app.team') }}</td>
+                                                        <td class="border-end">{{ optional($teams->find($user->team_id))->name ?? '' }}</td>
                                                         <td class="fw-bold text-muted">{{ __('app.location_division') }}</td>
                                                         @php $location = $user->location_id ? $locations->find($user->location_id) : null; @endphp
                                                         <td>{{ $location ? $location['name'] : '' }}</td>

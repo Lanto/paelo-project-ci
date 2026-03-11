@@ -506,6 +506,7 @@ class TrainingPurchaseController extends Controller
                     $this->not_found();
                 }
 
+                $users_in_group_existing = array_unique($users_in_group_existing);
                 $count_user_in_group = count($users_in_group_existing);
                 $used_credit = $training->cost * $count_user_in_group;
                 $available_credit = $this->data['available_credit'];

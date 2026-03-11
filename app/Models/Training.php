@@ -64,7 +64,8 @@ class Training extends Model
         'creator_id',
         'major_update',
         'is_archived',
-        'signature_required'
+        'signature_required',
+        'exam_locked'
     ];
 
     /**

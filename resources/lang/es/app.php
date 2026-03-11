@@ -1161,4 +1161,6 @@ return [
     "expiry_date" => "Fecha de caducidad",
     "nothing_reassigned" => "No se reasignó nada",
     "trainings_reassigned" => "Trainings reassigned successfully.",
+
+    "exam_locked_after_the_first_attempt" => "Examen bloqueado después del primer intento",
 ];

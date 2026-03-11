@@ -226,6 +226,12 @@
                                 <label class="form-check-label" for="signature_required">{{ __('app.signature_required') }}</label>
                             </div>
                         </div>
+                        <div class="col-md-4">
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="exam_locked" name="exam_locked" value="1" placeholder="{{ __('app.exam_locked_after_the_first_attempt') }}" {{ old('exam_locked') ? 'checked' : (isset($training) && $training->exam_locked ? 'checked' : '') }}>
+                                <label class="form-check-label" for="exam_locked">{{ __('app.exam_locked_after_the_first_attempt') }}</label>
+                            </div>
+                        </div>
                     </div>
                     <hr>
                     <div class="row">

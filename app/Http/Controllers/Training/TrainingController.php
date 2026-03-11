@@ -452,6 +452,7 @@ class TrainingController extends Controller
             $data['is_immutable'] = intval($data['is_immutable'] ?? '0');
             $data['notification'] = intval($data['notification'] ?? '0');
             $data['signature_required'] = intval($data['signature_required'] ?? '0');
+            $data['exam_locked'] = intval($data['exam_locked'] ?? '0');
 
             try 
             {
