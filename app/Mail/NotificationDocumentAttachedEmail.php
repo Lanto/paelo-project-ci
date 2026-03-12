@@ -11,6 +11,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Storage;
 
 class NotificationDocumentAttachedEmail extends Mailable
 {
@@ -51,12 +52,19 @@ class NotificationDocumentAttachedEmail extends Mailable
         $documentUrls = [];
         if (isset($this->data['documents']) && is_array($this->data['documents'])) {
             foreach ($this->data['documents'] as $fileName => $filePath) {
+                // Lien via la route Laravel de téléchargement (application) avec base fixe
                 if (isset($this->data['userTraining']) && $this->data['userTraining']->id) {
-                    $documentUrls[$fileName] = route('track-record.download-document', [
+                    // Génère seulement le chemin relatif: /fr/track-record/{id}/download/{filename}
+                    $relativePath = route('track-record.download-document', [
                         'locale' => 'fr',
                         'user_training_id' => $this->data['userTraining']->id,
-                        'filename' => rawurlencode($fileName)
-                    ]);
+                        'filename' => $fileName,
+                    ], false);
+
+                    // Base URL de ton appli (vhost Apache)
+                    $baseUrl = 'http://paelo.laravel';
+
+                    $documentUrls[$fileName] = rtrim($baseUrl, '/') . $relativePath;
                 }
             }
         }
@@ -84,8 +92,8 @@ class NotificationDocumentAttachedEmail extends Mailable
         
         if (isset($this->data['documents']) && is_array($this->data['documents'])) {
             foreach ($this->data['documents'] as $fileName => $filePath) {
-                if (file_exists($filePath)) {
-                    $attachments[] = Attachment::fromPath($filePath)
+                if (Storage::exists($filePath)) {
+                    $attachments[] = Attachment::fromPath(Storage::path($filePath))
                         ->as($fileName);
                 }
             }

@@ -3822,7 +3822,7 @@ class UserController extends Controller
             \Log::info("Superviseur(s) assigné(s): " . ($user->supervisor ?? 'NULL'));
         }
 
-        $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
+        $user->ref = hash('sha256', $user->username . '-' . $user->company_id );
 
         $user->generateRandomPassword();
         if (!$user->save()) return false;
