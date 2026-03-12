@@ -143,7 +143,7 @@
                                     <th>{{ __("app.date_of_training") }}</th>
                                     <th>{{ __("app.training_location") }}</th>
                                     @if (!$is_closed)
-                                        @if (!$training_demand_level1)
+                                        @if ($training_demand_level2 || $training_demand_level3)
                                         <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
                                         @endif
                                     @endif
@@ -228,7 +228,7 @@
                                     <th></th>
                                     <th></th>
                                     @if (!$is_closed)
-                                        @if (!$training_demand_level1)
+                                        @if ($training_demand_level2 || $training_demand_level3)
                                         <th class="sticky-search-button">
                                             <a class="btn bg-danger-subtle text-danger" href="{{ route('training-demand.list', $locale) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
                                                 <i class="ti ti-filter-off fs-4"></i>
@@ -286,7 +286,7 @@
                                     <td>{{ $training_demand->start_date }}</td>
                                     <td>{{ $training_demand->training_location?->name ?? '-' }}</td>
                                     @if (!$is_closed)
-                                        @if (!$training_demand_level1)
+                                        @if ($training_demand_level2 || $training_demand_level3)
                                         <td class="table-actions sticky-search-button">
                                             <a href="javascript:void(0)" class="text-primary form-view" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-view" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                                 <i class="ti ti-eye fs-5"></i>
@@ -303,7 +303,7 @@
                                                             <i class="ti ti-trash fs-5"></i>
                                                         </a>
                                                     @endif
-                                                    @if ($is_level4 || auth()->id() == $training_demand->applicant_id || $training_demand_level3)
+                                                    @if ($training_demand_level4 || auth()->id() == $training_demand->applicant_id || $training_demand_level3)
                                                     <a href="javascript:void(0)" class="text-primary form-edit" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                                         <i class="ti ti-edit fs-5"></i>
                                                     </a>

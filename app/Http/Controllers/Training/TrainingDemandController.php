@@ -109,14 +109,11 @@ class TrainingDemandController extends Controller
         $data['count_declined'] = $count_declined;
         $data['count_pending'] = $count_pending;
         $data['is_closed'] = $is_closed;
-
-        $training_demand_levels = TrainingDemandLevel::where('user_id', $this->user->id)
-                                    ->where('level', 4)
-                                    ->get();
-        $data['is_level4'] = count($training_demand_levels);
+        
         $data['training_demand_level1'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 1)->first();
         $data['training_demand_level2'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 2)->first();
         $data['training_demand_level3'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
+        $data['training_demand_level4'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 4)->first();
         
         return view('training.demand.index', $data);
     }

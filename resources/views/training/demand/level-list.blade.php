@@ -47,7 +47,7 @@
                                 <th>{{ __("app.training_request_step_1_notification") }}</th>
                                 <th>{{ __("app.training_request_step_2_notification") }}</th>
                                 <th>{{ __("app.training_request_step_3_notification") }}</th>
-                                @if (!$training_demand_level1)
+                                @if ($training_demand_level3)
                                 <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
                                 @endif
                             </tr>
