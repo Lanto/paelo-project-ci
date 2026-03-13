@@ -6,6 +6,7 @@ use App\Http\Controllers\Training\UserFormController;
 use App\Models\UserForm;
 use App\Models\UserTraining;
 use App\Models\Company;
+use App\Services\AttestationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -61,95 +62,14 @@ class PDFController extends Controller
             return $this->not_found();
         }
 
-        // Sécurité : s'assurer que l'utilisateur a accès à cette formation
         $this->check_company($user_training);
 
-        // Récupération des relations
-        $training = $user_training->training;
-        $department = $training->department;
-
-        // ✅ Récupérer l'utilisateur assigné à la formation, PAS l'utilisateur courant
-        $assigned_user = $user_training->user; // L'utilisateur pour qui l'attestation est générée
-
-        $company = Company::select('logo')->find($this->company->id);
-
-        if ($company && $company->logo && Storage::exists('public/' . $company->logo)) {
-            $logo_path = storage_path('app/public/' . $company->logo);
-        } else {
-            $logo_path = public_path('assets/images/logos/dark-logo.png'); // .png uniquement !
+        $result = AttestationService::generate($user_training, $this->company);
+        if (!$result) {
+            return $this->not_found();
         }
 
-        // ✅ Titre propre pour le nom du PDF - utiliser l'utilisateur assigné
-        $title = $assigned_user->fname . " " . $assigned_user->lname . " - " . $training->name;
-        $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
-
-        // Trainer via trainer_name & trainer_title
-        $trainer = $this->get_trainer($user_training);
-        $trainer_name = $trainer['trainer_name'];
-        $trainer_title = $trainer['trainer_title'];
-
-        // Date d'attestation via attest_date
-        $attest_date = Carbon::parse($user_training->attest_date)->format('d M Y');
-        //$attest_date = $user_training->attest_date ?? '';
-
-        // Date d'expiration de la formation via due_date
-        $refresh_date = $user_training->refresh_date  ? Carbon::parse($user_training->refresh_date)->format('d M Y')  : '';
-
-        // ✅ Données passées à la vue - utiliser l'utilisateur assigné
-        $data = [
-            'user_training' => $user_training,
-            'training' => $training,
-            'title' => $title,
-            'department' => $department,
-            'logo_path' => $logo_path,
-            'user' => $assigned_user, // ✅ Utiliser l'utilisateur assigné à la formation
-            'company' => $this->company,
-            'trainer_name' => $trainer_name,
-            'trainer_title' => $trainer_title,
-            'attest_date' => $attest_date,
-            'refresh_date' => $refresh_date,
-        ];
-
-        // Vérifier si c'est APSM-FI-25 qui nécessite la fonction spéciale
-        if ($training->prefix === 'APSM-FI-25') {
-            // Rediriger vers la fonction spéciale APSM UNIQUEMENT pour APSM-FI-25
-            return $this->user_training_attestation_apsm($request);
-        }
-
-        // Logique pour toutes les autres formations
-        $prefix_parts = explode("I-", $training->prefix);
-
-        if ($training->company_id == 54) {
-            $pdf = Pdf::loadView('pdf.user-training-attestation-endeavour', $data);
-        } elseif ($training->company_id == 65) {
-            $pdf = Pdf::loadView('pdf.user-training-attestation-windfall', $data);
-        } elseif ($prefix_parts[0] == "APSM-F") {
-            // Chemin de l'image de fond (comme pour le logo, on utilise un chemin absolu)
-            $background_image_path = public_path('images/APSM_TMD_Attestation_3 (1).jpg');
-
-            // Initialiser la variable pour éviter les erreurs dans la vue
-            $data['background_image_path'] = '';
-
-            if (file_exists($background_image_path)) {
-                $data['background_image_path'] = $background_image_path;
-            } else {
-                // Log pour déboguer en développement
-                \Log::warning("Image de fond introuvable: {$background_image_path}");
-            }
-            $pdf = Pdf::loadView('pdf.user-training-attestation-apsm', $data);
-        } else {
-            if ($training->company->pdf_attestation) {
-                // Charger la vue dans la table companies
-                $pdf = Pdf::loadView($training->company->pdf_attestation, $data);
-            } else {
-                // Utiliser la vue normale pour toutes les autres formations
-                $pdf = Pdf::loadView('pdf.user-training-attestation', $data);
-            }
-        }
-
-        $pdf->setPaper('letter', 'landscape');
-
-        return $pdf->stream("$title.pdf");
+        return $result['pdf']->stream($result['title'] . '.pdf');
     }
 
     /**
@@ -164,57 +84,14 @@ class PDFController extends Controller
             return $this->not_found();
         }
 
-        // Sécurité : s'assurer que l'utilisateur a accès à cette formation
         $this->check_company($user_training);
 
-        // Récupération des relations
-        $training = $user_training->training;
-        $department = $training->department;
-
-        // ✅ Récupérer l'utilisateur assigné à la formation, PAS l'utilisateur courant
-        $assigned_user = $user_training->user;
-
-        $company = Company::select('logo')->find($this->company->id);
-
-        if ($company && $company->logo && Storage::exists('public/' . $company->logo)) {
-            $logo_path = storage_path('app/public/' . $company->logo);
-        } else {
-            $logo_path = public_path('assets/images/logos/dark-logo.png');
+        $result = AttestationService::generateApsmTmd($user_training, $this->company);
+        if (!$result) {
+            return $this->not_found();
         }
 
-        // ✅ Titre propre pour le nom du PDF - utiliser l'utilisateur assigné
-        $title = $assigned_user->fname . " " . $assigned_user->lname . " - " . $training->name;
-        $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
-
-        // ✅ Données passées à la vue - utiliser l'utilisateur assigné
-        $data = [
-            'user_training' => $user_training,
-            'training' => $training,
-            'title' => $title,
-            'department' => $department,
-            'logo_path' => $logo_path,
-            'user' => $assigned_user, // ✅ Utiliser l'utilisateur assigné à la formation
-            'company' => $this->company,
-        ];
-
-        // Chemin de l'image de fond (comme pour le logo, on utilise un chemin absolu)
-        $background_image_path = public_path('images/APSM_TMD_Competency_Card.jpg');
-
-        // Initialiser la variable pour éviter les erreurs dans la vue
-        $data['background_image_path'] = '';
-
-        if (file_exists($background_image_path)) {
-            $data['background_image_path'] = $background_image_path;
-        } else {
-            // Log pour déboguer en développement
-            \Log::warning("Image de fond introuvable: {$background_image_path}");
-        }
-
-        // Utiliser une vue spéciale pour ce préfixe
-        $pdf = Pdf::loadView('pdf.user-training-attestation-apsm-tmd', $data);
-        $pdf->setPaper('letter', 'landscape');
-
-        return $pdf->stream("$title.pdf");
+        return $result['pdf']->stream($result['title'] . '.pdf');
     }
 
     /**

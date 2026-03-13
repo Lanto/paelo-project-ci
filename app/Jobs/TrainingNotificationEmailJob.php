@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Http\Controllers\Controller;
 use App\Mail\NotificationCompletedEmail;
 use App\Mail\NotificationDocumentAttachedEmail;
 use App\Mail\TrainingNotificationEmail;
@@ -9,9 +10,11 @@ use App\Models\Notification;
 use App\Models\User;
 use App\Models\Training;
 use App\Models\UserTraining;
+use App\Services\AttestationService;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 
 class TrainingNotificationEmailJob implements ShouldQueue
 {
@@ -57,6 +60,38 @@ class TrainingNotificationEmailJob implements ShouldQueue
 
             switch ($notify_on) {
                 case Notification::NOTIFY_ON_COMPLETED:
+                    $data = $data ?? [];
+                    // Recharger la notification depuis la BDD pour avoir la valeur à jour de "Pièces jointes"
+                    $notification = Notification::find($this->notification->id);
+                    $attachmentsConfig = $notification !== null
+                        ? (int) $notification->attachments
+                        : (int) ($this->notification->attachments ?? Notification::ATTACHMENTS_NONE);
+
+                    // Pièces jointes : documents uniquement si "Documents" (4) est choisi
+                    $data['documents_training'] = [];
+                    $data['documents_user_training'] = [];
+                    if ($attachmentsConfig === Notification::ATTACHMENTS_DOCUMENTS) {
+                        $data['documents_training'] = Controller::unserialize_static($training->documents ?? '');
+                        $data['documents_user_training'] = Controller::unserialize_static($userTraining->documents ?? '');
+                    }
+
+                    // Pièces jointes : attestation uniquement si "Attestation" (1) ou "Attestation + Réponses" (2)
+                    $data['attestation_file'] = null;
+                    if ($attachmentsConfig === Notification::ATTACHMENTS_ATTESTATION
+                        || $attachmentsConfig === Notification::ATTACHMENTS_ATTESTATION_AND_ANSWERS) {
+                        try {
+                            $attestationPath = $this->generateAttestationPdf($userTraining);
+                            if ($attestationPath) {
+                                $data['attestation_file'] = $attestationPath;
+                            }
+                        } catch (\Throwable $e) {
+                            \Log::error('Erreur génération attestation PDF pour notification complétée : ' . $e->getMessage(), [
+                                'user_training_id' => $userTraining->id ?? null,
+                            ]);
+                        }
+                    }
+
+                    $data['attachments_config'] = $attachmentsConfig;
                     $mailBuilder->send(new NotificationCompletedEmail($user, $training, $userTraining->user, $data));
                     break;
                 case Notification::NOTIFY_ON_DOCUMENT_ATTACHED:
@@ -68,5 +103,25 @@ class TrainingNotificationEmailJob implements ShouldQueue
                     break;
             }
         }
+    }
+
+    /**
+     * Génère l'attestation (même PDF que /user-training/view-attestation) et la sauvegarde pour la PJ.
+     * Retourne le chemin relatif Storage ou null en cas d'erreur.
+     */
+    private function generateAttestationPdf(UserTraining $userTraining): ?string
+    {
+        $result = AttestationService::generate($userTraining, $userTraining->company ?? null);
+        if (!$result) {
+            return null;
+        }
+
+        $title = $result['title'];
+        $safeTitle = preg_replace('/[^A-Za-z0-9\- ]/', '', $title) ?: 'attestation';
+        $relativePath = 'public/attestations/' . $userTraining->id . '-' . time() . '-' . $safeTitle . '.pdf';
+
+        Storage::put($relativePath, $result['pdf']->output());
+
+        return $relativePath;
     }
 }
