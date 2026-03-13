@@ -12,11 +12,21 @@
         </div>
         @endif
         @if(Auth::user()->username == 'strainer1')
-        <div class="mb-4">
-            <a href="{{ route('inspections.index', [$locale]) }}" class="btn btn-primary d-inline-flex align-items-center gap-1 fs-3 py-2 px-9">
-                <i class="ti ti-file-text fs-4"></i>
-                {{ __('inspection.inspection_reports_management') }}
-            </a>
+        <div class="mb-4 d-flex justify-content-end gap-2">
+            <div class="d-flex w-100">
+                <div class="me-auto">
+                    <a href="{{ route('inspections.index', [$locale]) }}" class="btn btn-primary d-inline-flex align-items-center gap-1 fs-3 py-2 px-9">
+                        <i class="ti ti-file-text fs-4"></i>
+                        {{ __('inspection.inspection_reports_management') }}
+                    </a>
+                </div>
+                <div class="ms-auto">
+                    <a href="{{ route('user-inspections.stats', [$locale]) }}" class="btn btn-secondary d-inline-flex align-items-center gap-1 fs-3 py-2 px-9">
+                        <i class="ti ti-chart-bar fs-4"></i>
+                        {{ __('inspection.inspection_stats') }}
+                    </a>
+                </div>
+            </div>
         </div>
         @endif
         <!-- Tableau des inspections vierges -->

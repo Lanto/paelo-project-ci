@@ -170,6 +170,11 @@ return [
     'no_components' => 'No components found',
     'details_reordered_success' => 'Details reordered successfully',
     'no_details' => 'No details found',
-        'inspection_duplicated_success' => 'Inspection report duplicated successfully',
-
+    'inspection_duplicated_success' => 'Inspection report duplicated successfully',
+    'inspection_stats' => 'Inspection stats',
+    'completed_inspections' => 'Completed inspections',
+    'non_conformities' => 'Non-conformities',
+    'pending_inspections' => 'Pending inspections',
+    'not_resolved' => 'Not resolved',
+    'user_name' => 'User name',
 ];

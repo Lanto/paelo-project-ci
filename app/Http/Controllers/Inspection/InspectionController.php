@@ -614,4 +614,26 @@ class InspectionController extends Controller
             ->route('inspections.edit', [$locale, 'inspection' => $newInspection->id])
             ->with('success', __('inspection.inspection_duplicated_success'));
     }
+
+    public function userInspectionsStats($locale)
+    {
+        $user = auth()->user();
+        $userInspections = UserInspection::where('user_id', $user->id)
+        ->where('company_id', $user->company_id)
+        ->with('inspection', 'user', 'nonConformities')
+        ->get();
+        
+        $inspectionsStats = [
+            'all' => $userInspections->count(),
+            'non_conformities' => $userInspections->where('status', 'Non Conformity')->count(),
+            'pending_inspections' => $userInspections->where(function ($inspection) {
+                return $inspection->resolution_date && $inspection->due_date && $inspection->resolution_date > $inspection->due_date;
+            })->count(),
+            'completed' => $userInspections->where('status', 'Completed')->count(),
+            'in_progress' => $userInspections->where('status', 'In Progress')->count(),
+            'not_started' => $userInspections->where('status', 'Assigned')->count(),
+        ];     
+
+        return view('inspection.user-inspections.statistics', compact('inspectionsStats', 'userInspections'));
+    }
 }

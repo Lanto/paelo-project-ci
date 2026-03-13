@@ -57,5 +57,15 @@ class UserInspection extends Model
     {
         return $this->hasMany(UserInspectionDetail::class, 'user_inspection_id');
     }
+
+    /**
+     * Get the non conformity
+     * 
+     * @return HasMany
+     */
+    public function nonConformities(): HasMany
+{
+    return $this->hasMany(InspectionNonConformity::class, 'user_inspection_id');
+}
 }
 
