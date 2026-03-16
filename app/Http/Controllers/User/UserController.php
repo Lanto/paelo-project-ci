@@ -733,6 +733,24 @@ class UserController extends Controller
             
             $user = new User($validatedData);
 
+            // ✅ 4.b Unicité du username par compagnie
+            // Si aucun username fourni ou s'il existe déjà pour cette compagnie,
+            // on génère automatiquement un username unique avec suffixe numérique.
+            if (empty($user->username)) {
+                $user->setUsername($user->lname ?? '', $user->fname ?? '');
+            } else {
+                $usernameAlreadyExists = User::where('company_id', $user->company_id)
+                    ->where('username', $user->username)
+                    ->exists();
+
+                if ($usernameAlreadyExists) {
+                    $user->username = $user->generateUsername($user->lname ?? '', $user->fname ?? '');
+                }
+            }
+
+            // Met à jour le ref selon le username final et la compagnie
+            $user->ref = hash('sha256', ($user->username ?? '') . '-' . ($user->company_id ?? ''));
+
             // ✅ 5. Règle du statut : 66/69 → status = 1, sinon logique par défaut
             if ($companyId === '66' || $companyId === '69') {
                 $user->status = 1;
