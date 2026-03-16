@@ -265,26 +265,20 @@ class AppController extends Controller
             $user_training->save();
 
             // Notifications "Lors de l’achèvement" : catégories Procédure (2) et Carnet (3)
-            // Ces catégories peuvent être complétées hors du flux TrackRecordController::store().
+            // On envoie la notification ici, au moment où l'attestation/certif est enregistrée.
             try {
-                $categoryId = $user_training->training->category_id ?? null;
-                if (in_array((int) $categoryId, [2, 3], true)) {
-                    $completedToday =
-                        (!empty($user_training->attest_date) && $user_training->attest_date === $date)
-                        || (!empty($user_training->cert_date) && $user_training->cert_date === $date);
+                $categoryId = (int) ($user_training->training->category_id ?? 0);
+                if (in_array($categoryId, [2, 3], true)) {
+                    $notification = \App\Models\Notification::where('training_id', $user_training->training_id)
+                        ->where('notify_on', \App\Models\Notification::NOTIFY_ON_COMPLETED)
+                        ->first();
 
-                    if ($completedToday) {
-                        $notification = \App\Models\Notification::where('training_id', $user_training->training_id)
-                            ->where('notify_on', \App\Models\Notification::NOTIFY_ON_COMPLETED)
-                            ->first();
-
-                        if ($notification) {
-                            \App\Jobs\TrainingNotificationEmailJob::dispatch(
-                                $notification,
-                                $user_training,
-                                \App\Models\Notification::NOTIFY_ON_COMPLETED
-                            );
-                        }
+                    if ($notification) {
+                        \App\Jobs\TrainingNotificationEmailJob::dispatch(
+                            $notification,
+                            $user_training,
+                            \App\Models\Notification::NOTIFY_ON_COMPLETED
+                        );
                     }
                 }
             } catch (\Throwable $e) {
