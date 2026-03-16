@@ -49,26 +49,6 @@ class NotificationDocumentAttachedEmail extends Mailable
      */
     public function content(): Content
     {
-        $documentUrls = [];
-        if (isset($this->data['documents']) && is_array($this->data['documents'])) {
-            foreach ($this->data['documents'] as $fileName => $filePath) {
-                // Lien via la route Laravel de téléchargement (application) avec base fixe
-                if (isset($this->data['userTraining']) && $this->data['userTraining']->id) {
-                    // Génère seulement le chemin relatif: /fr/track-record/{id}/download/{filename}
-                    $relativePath = route('track-record.download-document', [
-                        'locale' => 'fr',
-                        'user_training_id' => $this->data['userTraining']->id,
-                        'filename' => $fileName,
-                    ], false);
-
-                    // Base URL de ton appli (vhost Apache)
-                    $baseUrl = 'http://paelo.laravel';
-
-                    $documentUrls[$fileName] = rtrim($baseUrl, '/') . $relativePath;
-                }
-            }
-        }
-        
         return new Content(
             view: 'emails.notification_document_attached',
             with: [
@@ -76,7 +56,6 @@ class NotificationDocumentAttachedEmail extends Mailable
                 'userAssigned' => $this->userAssigned,
                 'training' => $this->training,
                 'documents' => $this->data['documents'] ?? [],
-                'documentUrls' => $documentUrls,
             ],
         );
     }
