@@ -1342,4 +1342,5 @@ return [
     'error_occurred' => 'Une erreur est survenue',
 
     "exam_locked_after_the_first_attempt" => "Bloqué l'examen après 1er essaie",
+    "delete_itinerary" => "Supprimer Itinéraire",
 ];

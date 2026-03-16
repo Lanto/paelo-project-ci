@@ -4096,7 +4096,7 @@ class UserController extends Controller
     public function countActiveUsers()
     {
         return User::where('company_id', $this->company->id)
-            ->whereIn('users.status', [1, 3,-10])
+            ->whereIn('users.status', [1, 2, 3])
             ->where('users.is_deleted', 0)
             ->count();
     }
@@ -4112,7 +4112,7 @@ class UserController extends Controller
     public function countAllUsers()
     {
         return User::where('company_id', $this->company->id)
-            ->whereIn('users.status', [1, 3,-10, 0])
+            ->where(['>', 'status', 0])
             ->where('users.is_deleted', 0)
             ->count();
     }

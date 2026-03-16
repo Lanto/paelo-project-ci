@@ -1161,4 +1161,5 @@ return [
     "trainings_reassigned" => "As formações foram reatribuídas com sucesso.",
 
     "exam_locked_after_the_first_attempt" => "Exame bloqueado após a primeira tentativa",
+    "delete_itinerary" => "Excluir Itinerário",
 ];
