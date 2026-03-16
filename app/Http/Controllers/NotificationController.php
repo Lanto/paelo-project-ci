@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\Auth;
 
 class NotificationController extends Controller
 {
-    const CATEGORIES_INCLUDED = [1,2,3,6,7];
+    /** Catégories proposées pour "Programmer une notification" (inclut Procédure et Carnet) */
+    const CATEGORIES_INCLUDED = [1, 2, 3, 4, 5, 6, 7];
     
     /**
      * Display a listing of the resource.
@@ -47,10 +48,12 @@ class NotificationController extends Controller
         
         $userList = $users->pluck('full_name', 'id');
         
-        // Récupérer les catégories
-        // Get only categories NOT in the provided array
+        // Récupérer les catégories (inclut Procédure et Carnet)
         $categories = Category::whereIn('id', self::CATEGORIES_INCLUDED)->get();
-        $catList = $categories->pluck('code', 'id');
+        $catList = $categories->mapWithKeys(function ($cat) {
+            $label = $cat->code ?? $cat->new_name ?? $cat->cat_name ?? 'category_' . $cat->id;
+            return [$cat->id => $label];
+        });
         
         // Récupérer les formations par catégorie
         $trainings = [];

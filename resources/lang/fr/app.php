@@ -511,6 +511,7 @@ return [
     "minority" => "Minorité",
     "user_status" => "Statut de l'utilisateur",
     "training_prefix" => "Préfixe de formation",
+    "prefix_already_used" => "Le préfixe :prefix est déjà utilisé pour une autre formation de cette compagnie.",
     "assigned_date" => "Date d'assignation",
     "completion_date" => "Date d'achèvement",
     "refresh_date" => "Date de renouvellement",

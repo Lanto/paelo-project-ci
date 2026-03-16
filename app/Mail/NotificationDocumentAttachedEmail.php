@@ -11,6 +11,7 @@ use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Address;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Storage;
 
 class NotificationDocumentAttachedEmail extends Mailable
 {
@@ -48,19 +49,6 @@ class NotificationDocumentAttachedEmail extends Mailable
      */
     public function content(): Content
     {
-        $documentUrls = [];
-        if (isset($this->data['documents']) && is_array($this->data['documents'])) {
-            foreach ($this->data['documents'] as $fileName => $filePath) {
-                if (isset($this->data['userTraining']) && $this->data['userTraining']->id) {
-                    $documentUrls[$fileName] = route('track-record.download-document', [
-                        'locale' => 'fr',
-                        'user_training_id' => $this->data['userTraining']->id,
-                        'filename' => rawurlencode($fileName)
-                    ]);
-                }
-            }
-        }
-        
         return new Content(
             view: 'emails.notification_document_attached',
             with: [
@@ -68,7 +56,6 @@ class NotificationDocumentAttachedEmail extends Mailable
                 'userAssigned' => $this->userAssigned,
                 'training' => $this->training,
                 'documents' => $this->data['documents'] ?? [],
-                'documentUrls' => $documentUrls,
             ],
         );
     }
@@ -84,8 +71,8 @@ class NotificationDocumentAttachedEmail extends Mailable
         
         if (isset($this->data['documents']) && is_array($this->data['documents'])) {
             foreach ($this->data['documents'] as $fileName => $filePath) {
-                if (file_exists($filePath)) {
-                    $attachments[] = Attachment::fromPath($filePath)
+                if (Storage::exists($filePath)) {
+                    $attachments[] = Attachment::fromPath(Storage::path($filePath))
                         ->as($fileName);
                 }
             }

@@ -1382,14 +1382,15 @@ class TrackRecordController extends Controller
         $user_training = UserTraining::find($user_training_id);
         
         if (!$user_training) {
-            abort(404);
+            abort(404, __('message.not_found'));
         }
 
         $decodedFilename = rawurldecode($filename);
         
-        $documents = unserialize($user_training->documents);
+        // Utiliser le helper générique pour éviter les erreurs d'unserialize
+        $documents = $this->unserialize($user_training->documents);
         
-        if (!is_array($documents) || !isset($documents[$decodedFilename])) {
+        if (!is_array($documents) || !array_key_exists($decodedFilename, $documents)) {
             abort(404, __('message.file_not_found'));
         }
         

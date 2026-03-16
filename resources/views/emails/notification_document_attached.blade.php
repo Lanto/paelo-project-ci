@@ -26,14 +26,8 @@
             @foreach ($documents as $fileName => $filePath)
                 <div style="margin: 10px 0; padding: 10px; background-color: #f5f5f5; border-radius: 4px;">
                     <span style="font-size: 16px; color: #333; display: block; margin-bottom: 5px;">
-                        {{ $fileName }}
+                        {{ $fileName }} (voir pièce jointe)
                     </span>
-                    @if(isset($documentUrls[$fileName]))
-                        <a href="{{ $documentUrls[$fileName] }}" 
-                           style="display: inline-block; padding: 8px 16px; background-color: #1976d2; color: white; text-decoration: none; border-radius: 4px; font-size: 14px; margin-top: 5px;">
-                            Télécharger
-                        </a>
-                    @endif
                 </div>
             @endforeach
             </p>
@@ -67,14 +61,8 @@
             @foreach ($documents as $fileName => $filePath)
                 <div style="margin: 10px 0; padding: 10px; background-color: #f5f5f5; border-radius: 4px;">
                     <span style="font-size: 16px; color: #333; display: block; margin-bottom: 5px;">
-                        {{ $fileName }}
+                        {{ $fileName }} (see attachment)
                     </span>
-                    @if(isset($documentUrls[$fileName]))
-                        <a href="{{ $documentUrls[$fileName] }}" 
-                           style="display: inline-block; padding: 8px 16px; background-color: #1976d2; color: white; text-decoration: none; border-radius: 4px; font-size: 14px; margin-top: 5px;">
-                            Download
-                        </a>
-                    @endif
                 </div>
             @endforeach
             </p>

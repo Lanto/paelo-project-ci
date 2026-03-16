@@ -377,7 +377,7 @@ class TrainingController extends Controller
             'platform_id' => 'required',
             'name' => 'required',
             'prefix' => 'required',
-            'result' => 'required'
+              'result' => 'required',
         ];
         if ($training)
         {
@@ -389,7 +389,29 @@ class TrainingController extends Controller
             unset($validation['result']);
         }
 
+        // Validation de base
         $validated = $request->validate($validation);
+
+        // Validation métier : préfixe unique par compagnie
+        // (uniquement si un prefix est fourni)
+        $prefix = trim((string) $request->input('prefix', ''));
+        if ($prefix !== '') {
+            $existingPrefixQuery = Training::where('company_id', $this->company->id)
+                ->where('prefix', $prefix);
+
+            // En mode édition, on exclut la formation en cours
+            if ($training && $training->id) {
+                $existingPrefixQuery->where('id', '!=', $training->id);
+            }
+
+            if ($existingPrefixQuery->exists()) {
+                return redirect()->back()
+                    ->withErrors([
+                        'prefix' => __('app.prefix_already_used', ['prefix' => $prefix]),
+                    ])
+                    ->withInput();
+            }
+        }
 
         $data = $request->all();
         unset($data['_token']);
@@ -1361,9 +1383,11 @@ class TrainingController extends Controller
             foreach($match as $m){
                 $val = isset($d[$m]) ? trim((string)$d[$m]) : '';
                 if(null === $training){
-                    $training = Training::where($m, $val);
+                    $training = Training::where('company_id', $this->company->id)
+                                        ->where($m, $val);
                 } else {
-                    $training = $training->where($m, $val);
+                    $training = $training->where('company_id', $this->company->id)
+                                        ->where($m, $val);
                 }
             }
 
