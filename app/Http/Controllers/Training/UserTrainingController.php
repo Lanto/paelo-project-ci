@@ -1856,6 +1856,7 @@ class UserTrainingController extends Controller
                     ->where('training.company_id', $this->company->id)
                     ->where('training.active', 1)
                     ->where('training.paid', 0)
+                    ->where('training.platform_id', 1)
                     // ->where('training.disable', 0)
                     ->orderBy('training.name', 'ASC');
                 
@@ -2160,6 +2161,7 @@ class UserTrainingController extends Controller
      */
     public function create_filters_group($locale, $category_id, Request $request)
     {
+            
         \Log::info('=== DÉBUT create_filters_group ===');
         \Log::info('URL complète:', ['url' => $request->fullUrl()]);
         \Log::info('Paramètres de route:', ['category_id' => $category_id]);
@@ -2277,9 +2279,12 @@ class UserTrainingController extends Controller
                 ->where('training.company_id', $this->company->id)
                 ->where('training.active', 1)
                 ->where('training.paid', 0)
+                ->where('training.platform_id', 1)
                 // ->where('training.disable', 0)
                 ->orderBy('training.name', 'ASC')
                 ->get();
+
+          
 
             // Récupérer les informations des filtres pour l'affichage
             $filters_info = [];
