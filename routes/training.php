@@ -13,6 +13,7 @@ use App\Http\Controllers\Training\FormController;
 use App\Http\Controllers\Training\FormFieldController;
 use App\Http\Controllers\Training\FormImageController;
 use App\Http\Controllers\Training\JobTrainingController;
+use App\Http\Controllers\Training\JobTrainingSelectionController;
 use App\Http\Controllers\Training\ModuleController;
 use App\Http\Controllers\Training\PresentielController;
 use App\Http\Controllers\Training\ReportController;
@@ -37,6 +38,7 @@ use App\Http\Controllers\Training\UserFormController;
 use App\Http\Controllers\Training\UserGroupController;
 use App\Http\Controllers\Training\UserReportController;
 use App\Http\Controllers\Training\UserTrainingController;
+use App\Http\Controllers\Training\UserTrainingJobController;
 use App\Models\TrainingDemandLevel;
 use Illuminate\Support\Facades\Route;
 
@@ -646,6 +648,12 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('job-training.training.select');
         Route::delete('{id}/detach', [JobTrainingController::class, 'training_detach'])
             ->name('job-training.training.detach');
+    });
+
+    Route::prefix('user-training-job')->group(function ()
+    {
+        Route::delete('/{user_id}', [UserTrainingJobController::class, 'destroy'])
+            ->name('user-training-job.destroy');
     });
 
     Route::prefix('training-demand')->group(function ()
