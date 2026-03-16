@@ -61,87 +61,21 @@
                                                 </tbody>
                                             </table>
                                         </th>
+                                        <th class="align-middle text-center fs-5 {{ match($i%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}" width="25">
+                                            @php
+                                            $action = route('user-training-job.destroy', [$locale, $user->id]);
+                                            $id = $job_training_group_id;
+                                            $name = $job_training_group_name;
+                                            $message_question = __('message.confirmation_delete_item');
+                                            $message_warning = __('message.confirmation_delete_itinerary_display');
+                                            @endphp
+                                            <a href="javascript:void(0)" class="text-danger delete m-3" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ addslashes($message_warning) }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" data-bs-toggle-tooltip="{{ __('app.delete_itinerary') }}">
+                                                <i class="ti ti-trash fs-5"></i>
+                                            </a>
+                                        </th>
                                     </tr>
                                     @php $i++; @endphp
                                     @endforeach
-                                </tbody>
-                            </table>
-                            <br>
-                            <table class="table mb-0 display text-nowrap table-bordered table-wrapper d-none">
-                                <thead class="{{ $setting->table_thead_class }}">
-                                    <tr>
-                                        @php $i = 0; @endphp
-                                        @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
-                                        @php $job_training_group_name = $job_training_group_data['name']; $job_training_group_vals = $job_training_group_data['vals']; $j = count($job_training_group_vals); @endphp
-                                        @foreach ($job_training_group_vals as $type_id => $categories)
-                                        @php $category_name = $categories['name']; $category_vals = $categories['vals']; $j++; @endphp
-                                        @endforeach
-                                        <th colspan="{{ $j }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}">
-                                            {{ $job_training_group_name }}
-                                        </th>
-                                        @php $i++; @endphp
-                                        @endforeach
-                                    </tr>
-                                    <tr>
-                                        @php $i = 0; @endphp
-                                        @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
-                                        @php $job_training_group_vals = $job_training_group_data['vals'] ?? []; @endphp
-                                        @foreach ($job_training_group_vals as $type_id => $categories)
-                                        @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
-                                        <th colspan="{{ count($category_vals) }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}">
-                                            {{ $category_name }}
-                                        </th>
-                                        @php $i++; @endphp
-                                        @endforeach
-                                        @endforeach
-                                    </tr>
-                                    <tr class="table-info">
-                                        @php $i = 0; @endphp
-                                        @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
-                                        @php $job_training_group_vals = $job_training_group_data['vals'] ?? []; @endphp
-                                        @foreach ($job_training_group_vals as $type_id => $categories)
-                                        @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
-                                        @foreach ($category_vals as $training)
-                                        <th class="text-center {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
-                                            {{ $training->name }}
-                                        </th>
-                                        @php $i++; @endphp
-                                        @endforeach
-                                        @endforeach
-                                        @endforeach
-                                    </tr>
-                                </thead>
-                                <tbody class="{{ $setting->table_tbody_class }}">
-                                    @foreach ($result_users as $user_id => $line_user)
-                                    <tr>
-                                        @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
-                                        @php $i = 0; @endphp
-                                        @php $job_training_group_vals = $job_training_group_data['vals'] ?? []; @endphp
-                                        @foreach ($job_training_group_vals as $type_id => $categories)
-                                        @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
-                                        @foreach ($category_vals as $training_id => $training)
-                                        @php $state = $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] ?? false; @endphp
-                                        @if ($state)
-                                        <td class="text-center {{ $state['color'] }}"
-                                            data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}">
-                                            {{ $state['value'] }}%
-                                        </td>
-                                        @else
-                                        <td class="text-center bg-light"></td>
-                                        @endif
-                                        @endforeach
-                                        @php $i++; @endphp
-                                        @endforeach
-                                        @endforeach
-                                    </tr>
-                                    @endforeach
-                                    @if (!count($result_users))
-                                    <tr>
-                                        <td colspan="3">
-                                            {{ __('app.no_results_found') }}
-                                        </td>
-                                    </tr>
-                                    @endif
                                 </tbody>
                             </table>
                         </div>
