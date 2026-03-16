@@ -1383,9 +1383,11 @@ class TrainingController extends Controller
             foreach($match as $m){
                 $val = isset($d[$m]) ? trim((string)$d[$m]) : '';
                 if(null === $training){
-                    $training = Training::where($m, $val);
+                    $training = Training::where('company_id', $this->company->id)
+                                        ->where($m, $val);
                 } else {
-                    $training = $training->where($m, $val);
+                    $training = $training->where('company_id', $this->company->id)
+                                        ->where($m, $val);
                 }
             }
 
