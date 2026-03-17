@@ -298,10 +298,12 @@ class UserFormController extends Controller
             $assigned_training->save();
         }
 
-        $data = $request->all();
+        $data_all = $request->all();
+        $data = $data_all;
         unset($data['_token']);
         unset($data['assigned_training_id']);
         unset($data['user_form_id']);
+        unset($data['is_submitted']);
         
         // Get form to identify image fields (type 21) and checkbox fields (type 8)
         if (!isset($user_form) || !$user_form)
@@ -336,6 +338,7 @@ class UserFormController extends Controller
         }
         
         $data_user_form = [];
+        $is_submitted = $data_all['is_submitted'] ?? 0;
         foreach ($data as $key => $val)
         {
             if (in_array($key, array('signature', 'signature_i', 'signature_s')))
@@ -375,6 +378,12 @@ class UserFormController extends Controller
         }
         $data_user_form['answers'] = serialize($answers);
 
+        // Marquer le formulaire comme complété si soumis
+        if ($is_submitted && $user_form) {
+            $data_user_form['completed'] = 1;
+            $data_user_form['completed_date'] = date('Y-m-d');
+        }
+
         if (!isset($user_form) || !$user_form)
         {
             $user_form = UserForm::find($user_form_id);
@@ -389,13 +398,26 @@ class UserFormController extends Controller
             $this->not_found();
         }        
         
+        // Après sauvegarde d'un formulaire présentiel assigné,
+        // rediriger vers la page de la session présentielle.
         if ($assigned_training_id)
         {
-            return redirect()->route('user-form.edit-form', [$locale, $assigned_training_id])->with('success', __('message.successfully_registered'));
+            $assigned_training = AssignedTraining::find($assigned_training_id);
+            $presentiel_id = $assigned_training ? $assigned_training->presentiel_id : null;
+
+            if ($presentiel_id) {
+                return redirect()->route('presentiel.view', [$locale, $presentiel_id])
+                    ->with('success', __('message.successfully_registered'));
+            }
+
+            // Fallback : si la session n'est pas trouvée, revenir au dossier utilisateur
+            return redirect()->route('users.view', [$locale, $user_form->user_id])
+                ->with('success', __('message.successfully_registered'));
         }
         else
         {
-            return redirect()->route('user-form.edit-form-id', [$locale, $user_form->id])->with('success', __('message.successfully_registered'));
+            return redirect()->route('user-form.edit-form-id', [$locale, $user_form->id])
+                ->with('success', __('message.successfully_registered'));
         }
     }
 
