@@ -891,6 +891,7 @@ return [
     'if_not_requested_ignore' => 'If you did not request this action, please ignore this email and your account will remain locked for security reasons.',
     'contact_support_if_needed' => 'If you need assistance, please contact our support team.',
     'all_rights_reserved' => 'All rights reserved.',
+    'unarchive_training_contact_support' => 'If you need to unarchive a training, please contact',
     "logged_in_as_user" => "You are now logged in as the selected user",
     "error_creating_zip" => "Error creating ZIP file",
     "employe_category" => "Employe Category",

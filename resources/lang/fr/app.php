@@ -882,6 +882,7 @@ return [
     'if_not_requested_ignore' => 'Si vous n\'avez pas demandé cette action, veuillez ignorer cet e-mail et votre compte restera bloqué pour des raisons de sécurité.',
     'contact_support_if_needed' => 'Si vous avez besoin d\'aide, veuillez contacter notre équipe d\'assistance.',
     'all_rights_reserved' => 'Tous droits réservés.',
+    'unarchive_training_contact_support' => 'Si vous souhaitez désarchiver une formation, veuillez contacter',
     "logged_in_as_user" => "Vous êtes maintenant connecté en tant qu'utilisateur sélectionné",
     "error_creating_zip" => "Erreur lors de la création d'un fichier ZIP",
     "employe_category" => "Catégorie d'employés",

@@ -142,9 +142,15 @@
                         </div>
                     </div>
                 </div>
-            </div>
-        </div>
+            </div>           
+        </div>       
     </div>
+@if ($is_archived)
+        <div class="alert alert-warning py-4 px-4 my-3 text-center" role="alert" style="font-size: 1.1rem;">
+            <strong>{{ __('app.unarchive_training_contact_support') }}</strong>
+            <a href="mailto:support@paelo.ca" class="fw-bold text-decoration-underline">support@paelo.ca</a>
+        </div>
+    @endif
     @php
     $class_disable_training = "table-danger";
     $class_paid_training = "table-warning";
