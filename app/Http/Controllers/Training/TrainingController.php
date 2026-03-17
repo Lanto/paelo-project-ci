@@ -357,8 +357,10 @@ class TrainingController extends Controller
         {
             $this->not_found();
         }
+        // Ne proposer en copie que les modules non archivés
         $data['all_modules'] = Module::where('company_id', $this->company->id)
                                     ->where('category_id', $training->category_id)
+                                    ->where('is_archived', 0)
                                     ->get();
 
         return view('training.view', $data);
@@ -915,6 +917,12 @@ class TrainingController extends Controller
             $training->is_archived = 1;
             $training->save();
 
+            // Archiver aussi tous les modules liés à cette formation
+            $moduleIds = $training->modules()->pluck('modules.id')->all();
+            if (!empty($moduleIds)) {
+                Module::whereIn('id', $moduleIds)->update(['is_archived' => 1]);
+            }
+
             return redirect()->back()->with('success', __('message.successfully_registered'));
         }
         else
@@ -935,6 +943,12 @@ class TrainingController extends Controller
         {
             $training->is_archived = 0;
             $training->save();
+
+            // Désarchiver aussi tous les modules liés à cette formation
+            $moduleIds = $training->modules()->pluck('modules.id')->all();
+            if (!empty($moduleIds)) {
+                Module::whereIn('id', $moduleIds)->update(['is_archived' => 0]);
+            }
 
             return redirect()->back()->with('success', __('message.successfully_registered'));
         }
