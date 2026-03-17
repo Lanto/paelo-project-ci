@@ -263,15 +263,15 @@
                                     <td>{{ $training_demand->applicant->fname }} {{ $training_demand->applicant->lname }}</td>
                                     <td>{{ $training_demand->level2 }}</td>
                                     <td>{{ $training_demand->level3 }}</td>
-                                    <td class="{{ $decision_status_bg[$training_demand->status] ?? '' }}">
-                                        @if ($training_demand->status == -1) {{ $training_demand->refusal_raison_level2 }} @endif
-                                        @if ($training_demand->status == 1) {{ $training_demand->completed_date }} @endif
-                                        @if ($training_demand->status == 0) {{ $decision_status[$training_demand->status] ?? '' }} @endif
-                                    </td>
                                     <td class="{{ $decision_status_bg[$training_demand->decision_made] ?? '' }}">
                                         @if ($training_demand->decision_made == -1) {{ $training_demand->refusal_raison_level3 }} @endif
                                         @if ($training_demand->decision_made == 1) {{ $training_demand->decision_date }} @endif
                                         @if ($training_demand->decision_made == 0) {{ $decision_status[$training_demand->decision_made] ?? '' }} @endif
+                                    </td>
+                                    <td class="{{ $decision_status_bg[$training_demand->status] ?? '' }}">
+                                        @if ($training_demand->status == -1) {{ $training_demand->refusal_raison_level2 }} @endif
+                                        @if ($training_demand->status == 1) {{ $training_demand->completed_date }} @endif
+                                        @if ($training_demand->status == 0) {{ $decision_status[$training_demand->status] ?? '' }} @endif
                                     </td>
                                     <td>{{ $training_demand->demand_date }}</td>
                                     <td>
@@ -303,7 +303,7 @@
                                                             <i class="ti ti-trash fs-5"></i>
                                                         </a>
                                                     @endif
-                                                    @if ($training_demand_level4 || auth()->id() == $training_demand->applicant_id || $training_demand_level3)
+                                                    @if (in_array(auth()->id(), $training_demand->level2_ids) || $training_demand_level3 || $training_demand_level4 || auth()->id() == $training_demand->applicant_id)
                                                     <a href="javascript:void(0)" class="text-primary form-edit" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
                                                         <i class="ti ti-edit fs-5"></i>
                                                     </a>

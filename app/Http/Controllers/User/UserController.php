@@ -579,7 +579,13 @@ class UserController extends Controller
             }
         }
 
+  
         $langues = Langs::all();
+        $order = [3, 1,2,4];
+        $langues = $langues->sortBy(function($langue) use ($order) {
+            return array_search($langue->id, $order) ?? 999;
+        })->values(); 
+
         //$is_temporary = $request->session()->get('management.users.list.is_temporary');
         $is_temporary = $request->session()->get('management.users.list.is_temporary', 0); // Valeur par défaut 0
 

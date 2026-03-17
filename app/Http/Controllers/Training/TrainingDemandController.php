@@ -18,6 +18,7 @@ use App\Models\TrainingDemand;
 use App\Models\TrainingDemandLevel;
 use App\Models\TrainingLocation;
 use App\Models\User;
+use App\Models\UserTraining;
 use App\Services\LogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -82,27 +83,24 @@ class TrainingDemandController extends Controller
         Session::put('training_demand_filter', $request_data);
         
         $training_demands = $this->get_qb($is_closed)->paginate($this->setting->paginate);
-        
-        $count_approved = 0;
-        $count_declined = 0;
-        $count_pending = 0;
         foreach ($training_demands as $i => $training_demand)
         {
-            switch ($training_demand->status)
-            {
-                case 'approved':
-                    $count_approved++;
-                    break;
-                case 'declined':
-                    $count_declined++;
-                    break;
-                case 'pending':
-                    $count_pending++;
-                    break;
-            }
             $training_demand = $this->set_level($training_demand);
             $training_demands[$i] = $training_demand;
         }
+        
+        $count_training_demand = TrainingDemand::where('company_id', $this->company->id)
+            ->where(DB::raw('IFNULL(is_closed, 0)'), $is_closed)
+            ->selectRaw('
+                SUM(status = 0) as pending,
+                SUM(status = 1) as approved,
+                SUM(status = -1) as declined
+            ')
+            ->first();
+        $count_approved = $count_training_demand->approved;
+        $count_declined = $count_training_demand->declined;
+        $count_pending = $count_training_demand->pending;
+
         $data['decision_status'] = [0 => __('app.Pending'), 1 => __('app.Approved'), -1 => __('app.Declined')];
         $data['training_demands'] = $training_demands;
         $data['count_approved'] = $count_approved;
@@ -327,6 +325,7 @@ class TrainingDemandController extends Controller
                 $data['company_id'] = $this->company->id;
                 $data['applicant_id'] = $this->user->id;
                 $data['user_id'] = $this->user->id;
+                $data['decision_made'] = 0;
                 $data['status'] = 0;
                 $training_demand = TrainingDemand::create($data);
 
@@ -556,31 +555,61 @@ class TrainingDemandController extends Controller
             $trainer = Trainer::where('company_id', $this->company->id)->where('user_id', $this->user->id)->first();
             $trainer_id = $trainer ? $trainer->id : 0;
             $trainees = [];
-            foreach ($training_demand->users as $user) $trainees[] = $user->id;
+            foreach ($training_demand->users as $user) 
+            {
+                $trainees[] = $user->id;
+            }
 
-            $presentiel = new Presentiel();
-            $presentiel->company_id = $this->company->id;
-            $presentiel->training_id = $training->id;
-            $presentiel->cost = $training->cost;
-            $presentiel->duration = $training->duration_th + $training->duration_pr;
-            $presentiel->start_date = $training_demand->start_date;
-            $presentiel->trainees = serialize($trainees);
-            $presentiel->trainer_id = $trainer_id;
-            $presentiel->training_demand_id = $training_demand->id;
-            $presentiel->training_location_id = $training_demand->training_location_id;
-            $presentiel->show_to_calendar = 1;
-            $presentiel->save();
+            $presentiel = Presentiel::where('training_id', $training->id)
+                ->where('company_id', $this->company->id)
+                ->where('start_date', $start_date)
+                ->where('completed', 0)
+                ->first();
+            
+            if ($presentiel)
+            {
+                $trainees_presentiel = $this->unserialize($presentiel->trainees);
+                $trainees = array_merge($trainees, $trainees_presentiel);
+                $trainees = array_unique($trainees);
+                $presentiel->trainees = serialize($trainees);
+                $presentiel->save();
+            }
+            else
+            {
+                $presentiel = new Presentiel();
+                $presentiel->company_id = $this->company->id;
+                $presentiel->training_id = $training->id;
+                $presentiel->cost = $training->cost;
+                $presentiel->duration = $training->duration_th + $training->duration_pr;
+                $presentiel->start_date = $training_demand->start_date;
+                $presentiel->trainees = serialize($trainees);
+                $presentiel->trainer_id = $trainer_id;
+                $presentiel->training_demand_id = $training_demand->id;
+                $presentiel->training_location_id = $training_demand->training_location_id;
+                $presentiel->show_to_calendar = 1;
+                $presentiel->save();
+
+                $activities_presentiel = $presentielController->create_activities_presentiel($presentiel);
+            }
 
             $training_demand->presentiel_id = $presentiel->id;
             $training_demand->save();
-
-            $activities_presentiel = $presentielController->create_activities_presentiel($presentiel);
         }
 
         foreach ($training_demand->users as $user)
         {
             if (in_array($training->platform_id, [1]))
             {
+                $existing_assignment = UserTraining::where('user_id', $user->id)
+                    ->where('training_id', $training->id)
+                    ->where('attestation', '!=', 1)
+                    ->where('certification', '!=', 1)
+                    ->first();
+                if ($existing_assignment)
+                {
+                    continue;
+                }
+
                 if (in_array($training->category_id, $this->training_category_ids))
                 {
                     $userTrainingController = new UserTrainingController($request);
@@ -602,6 +631,19 @@ class TrainingDemandController extends Controller
             {
                 $presentiel = $training_demand->presentiel;
                 
+                $existing_assignment = false;
+                foreach ($presentiel->assigned_training as $assigned_training)
+                {
+                    if ($assigned_training->user_id == $user->id)
+                    {
+                        $existing_assignment = true;
+                    }
+                }
+                if ($existing_assignment)
+                {
+                    continue;
+                }
+                
                 $trainees = [$user->id];
                 $assigned_trainings = $presentielController->create_assigned_training($presentiel, $trainees, true);
 
@@ -616,7 +658,7 @@ class TrainingDemandController extends Controller
 
                 if ($presentiel->show_to_calendar)
                 {
-
+                    
                 }
 
                 LogService::logTrainingAssignment($user, $training);

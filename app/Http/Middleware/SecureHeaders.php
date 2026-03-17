@@ -26,20 +26,20 @@ class SecureHeaders
         // --- CSP ---
         $cspDirectives = [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://code.jquery.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.datatables.net https://www.googletagmanager.com https://js.stripe.com https://unpkg.com",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://code.jquery.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.datatables.net https://www.googletagmanager.com https://js.stripe.com https://unpkg.com https://consentcdn.cookiebot.com",
+            
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net https://code.jquery.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.datatables.net",
-            "img-src 'self' data: https://www.google-analytics.com https://*.stripe.com https://www.googletagmanager.com",
+            
+            "img-src 'self' data: https://www.google-analytics.com https://*.stripe.com https://www.googletagmanager.com https://consentcdn.cookiebot.com",
+            
             "font-src 'self' data: https://fonts.gstatic.com https://fonts.bunny.net https://cdnjs.cloudflare.com",
-            "frame-src 'self' https://view.officeapps.live.com https://js.stripe.com https://my.matterport.com https://www.youtube.com https://youtube.com https://youtu.be",
+            
+            "frame-src 'self' https://view.officeapps.live.com https://js.stripe.com https://my.matterport.com https://www.youtube.com https://youtube.com https://youtu.be https://consent.cookiebot.com",
+            
             "frame-ancestors 'self'",
             "form-action 'self'",
         ];
 
-        // 🎯 Ajout de localhost pour frame-src en environnement local
-       /* if (app()->isLocal()) {
-            $cspDirectives[4] .= ' http://localhost:* https://localhost:*';
-        }
-*/
         $connectSrc = [
             "'self'",
             'https://www.google-analytics.com',
@@ -51,15 +51,19 @@ class SecureHeaders
             'https://cdn.jsdelivr.net',
             'https://unpkg.com',
             'https://cdnjs.cloudflare.com',
+            'https://consentcdn.cookiebot.com',
+            'https://consent.cookiebot.com',
         ];
 
         if (app()->isLocal()) {
+        
             $cspDirectives[1] .= ' http://localhost:* ws://localhost:*';
             $connectSrc[] = 'http://localhost:*';
             $connectSrc[] = 'ws://localhost:*';
         }
 
         $cspDirectives[] = 'connect-src ' . implode(' ', $connectSrc);
+        
         $response->headers->set('Content-Security-Policy', implode('; ', $cspDirectives));
 
         return $response;
