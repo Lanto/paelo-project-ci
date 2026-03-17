@@ -1361,16 +1361,18 @@ class UserController extends Controller
         if ($isSupervisor) {
             $allTrainees = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
                 ->groupBy('users.id', 'users.fname', 'users.lname')
                 ->orderBy('users.lname')
                 ->get();
 
             $query = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
                 ->groupBy('users.id', 'users.fname', 'users.lname');
 
             if ($search) {
@@ -1381,16 +1383,18 @@ class UserController extends Controller
         } else if ($isInstructor) {
             $allTrainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
                 ->groupBy('users.id', 'users.fname', 'users.lname')
                 ->orderBy('users.lname')
                 ->get();
 
             $query = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
                 ->groupBy('users.id', 'users.fname', 'users.lname');
 
             if ($search) {
@@ -1399,13 +1403,15 @@ class UserController extends Controller
 
             $trainees = $query->get();
         } else {
-            $allTrainees = User::select('id', 'fname', 'lname')
+            $allTrainees = User::select('id', 'fname', 'lname', 'uid')
                 ->where('company_id', $this->user->company_id)
+                ->where('is_deleted', 0)
                 ->orderBy('lname')
                 ->get();
 
-            $query = User::select('id', 'fname', 'lname')
-                ->where('company_id', $this->user->company_id);
+            $query = User::select('id', 'fname', 'lname', 'uid')
+                ->where('company_id', $this->user->company_id)
+                ->where('is_deleted', 0);
 
             if ($search) {
                 $query->where('id', $search);
