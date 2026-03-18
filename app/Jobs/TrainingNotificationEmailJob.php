@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Models\Training;
 use App\Models\UserTraining;
 use App\Services\AttestationService;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
@@ -91,6 +92,21 @@ class TrainingNotificationEmailJob implements ShouldQueue
                         }
                     }
 
+                    // Pièces jointes : feuille d'examen (réponses) uniquement si "Attestation + Réponses" (2)
+                    $data['exam_sheet_file'] = null;
+                    if ($attachmentsConfig === Notification::ATTACHMENTS_ATTESTATION_AND_ANSWERS) {
+                        try {
+                            $examSheetPath = $this->generateExamSheetPdf($userTraining);
+                            if ($examSheetPath) {
+                                $data['exam_sheet_file'] = $examSheetPath;
+                            }
+                        } catch (\Throwable $e) {
+                            \Log::error('Erreur génération feuille d\'examen PDF pour notification complétée : ' . $e->getMessage(), [
+                                'user_training_id' => $userTraining->id ?? null,
+                            ]);
+                        }
+                    }
+
                     $data['attachments_config'] = $attachmentsConfig;
                     $mailBuilder->send(new NotificationCompletedEmail($user, $training, $userTraining->user, $data));
                     break;
@@ -121,6 +137,34 @@ class TrainingNotificationEmailJob implements ShouldQueue
         $relativePath = 'public/attestations/' . $userTraining->id . '-' . time() . '-' . $safeTitle . '.pdf';
 
         Storage::put($relativePath, $result['pdf']->output());
+
+        return $relativePath;
+    }
+
+    /**
+     * Génère la feuille d'examen (même PDF que /user-training/view-exam-sheet) et la sauvegarde pour la PJ.
+     * Retourne le chemin relatif Storage ou null en cas d'erreur.
+     */
+    private function generateExamSheetPdf(UserTraining $userTraining): ?string
+    {
+        $training = $userTraining->training;
+        if (!$training) {
+            return null;
+        }
+
+        $assignedUser = $userTraining->user;
+        $title = trim(($assignedUser->fname ?? '') . ' ' . ($assignedUser->lname ?? '') . ' - ' . $training->name);
+        $safeTitle = preg_replace('/[^A-Za-z0-9\- ]/', '', $title) ?: 'exam-sheet';
+
+        $pdf = Pdf::loadView('pdf.user-training-exam-sheet', [
+            'user_training' => $userTraining,
+            'training' => $training,
+            'title' => $safeTitle,
+        ]);
+        $pdf->setPaper('letter', 'landscape');
+
+        $relativePath = 'public/exam-sheets/' . $userTraining->id . '-' . time() . '-' . $safeTitle . '.pdf';
+        Storage::put($relativePath, $pdf->output());
 
         return $relativePath;
     }

@@ -101,6 +101,15 @@ class NotificationCompletedEmail extends Mailable
             }
         }
 
+        // Joindre la feuille d'examen (réponses) seulement si "Attestation + Réponses" (2)
+        if ($config === Notification::ATTACHMENTS_ATTESTATION_AND_ANSWERS) {
+            $examSheetFile = $this->data['exam_sheet_file'] ?? null;
+            if ($examSheetFile && Storage::exists($examSheetFile)) {
+                $attachments[] = Attachment::fromPath(Storage::path($examSheetFile))
+                    ->as('Feuille d\'examen - ' . ($this->userAssigned->fname ?? '') . ' ' . ($this->userAssigned->lname ?? '') . '.pdf');
+            }
+        }
+
         return $attachments;
     }
 }
