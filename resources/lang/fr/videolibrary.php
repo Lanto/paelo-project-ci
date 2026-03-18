@@ -70,4 +70,9 @@ return [
     'voici_vos_informations' => 'Voici vos informations de connexion',
     'votre_compte_a_ete_cree_avec_succes' => 'Votre compte a été créé avec succés',
     'watch_video' => 'Voir la vidéo',
+    "domaine_access" => "Si votre lien n'est pas Youtube , contactez support@paelo.ca afin d'autoriser votre domaine sur notre serveur",
+    "add_video" => "Ajouter une vidéo à la bibliothèque",
+    "video_name" => "Nom de la vidéo",
+    "order_display" => "Ordre d'affichage",
+    "url_video_and_upload" => "La bibliothèque vidéo supporte soit une URL externe ou une vidéo téléversée. En ajoutant une URL externe, vous ne pourrez pas téléverser de fichier vidéo",
 ];

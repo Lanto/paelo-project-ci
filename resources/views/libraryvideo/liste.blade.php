@@ -15,31 +15,111 @@
     <section class="section">
         <div class="card">
             <div class="card-header">
-                <a class="btn btn-outline-success" href="{{ route('training-library_video.create', [$locale, $category->id])  }}">{{ __('users.add_video') }}</a>
+                <a class="btn btn-outline-success" href="{{ route('training-library_video.create', [$locale, $category->id])  }}">{{ __('videolibrary.add_video') }}</a>
                 <a href="{{ route('training-library_video.index', [$locale, $category->id]) }}" class="btn btn-secondary">{{ __("users.back") }}</a>
             </div>
 
-            <div class="card-body table-responsive">
-                <table id="default_order" class="table table-striped table-bordered display text-nowrap">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>{{ __('other.action') }}</th>
-                            <th>{{ __('menus.name_video') }}</th>
-                            <th>{{ __('menus.departments') }}</th>
-                            <th>{{ __('menus.jobs') }}</th>
-                            <th>{{ __('users.Date_of_issue') }}</th>
-                            <th>{{ __('other.file') }}</th>
-                            <th>{{ __('other.image') }}</th>
-                        </tr>
-                    </thead>
+            <div class="card-body">
+                <div class="mt-3 ms-2 me-2">
+                    @if ($libraryVideos->hasPages())
+                        {{ $libraryVideos->appends(request()->query())->withPath(route('training-library_video.list', ['locale' => $locale, 'category_id' => $category->id]))->links() }}
+                    @else
+                        <div class="mb-3 text-muted">
+                            {{ __('pagination.Showing') }} {{ $libraryVideos->firstItem() }} 
+                            {{ __('pagination.to') }} {{ $libraryVideos->lastItem() }}
+                            {{ __('pagination.of') }} {{ $libraryVideos->total() }} {{ __('pagination.results') }}
+                        </div>
+                    @endif
+                </div>
 
-                    <tbody>
-                        @foreach($libraryVideos as $location)
-                        <tr>
-                            <td>{{ $location->id }}</td>
+                <!-- filters inside table header -->
+                <form action="{{ route('training-library_video.list', [$locale, $category->id]) }}" method="GET" id="form-search">
+                <div class="table-responsive" id="table-library">
+                    <table class="table table-striped table-bordered text-nowrap">
+                        <thead>
+
+                            <tr>
+                                <th>#</th>
+                                <th>{{ __('other.action') }}</th>
+                                <th>{{ __('videolibrary.order_display') }}</th>
+                                <th>{{ __('menus.name_video') }}</th>
+                                <th>{{ __('menus.departments') }}</th>
+                                <th>{{ __('menus.jobs') }}</th>
+                                <th>{{ __('users.Date_of_issue') }}</th>
+                                <th>{{ __('other.file') }}</th>
+                                <th>{{ __('other.image') }}</th>
+                            </tr>
+                                <tr class="bg-light">
+                                <th><!-- empty for id --></th>
+                                <th class="p-1">
+                                    <a href="{{ route('training-library_video.list', [$locale, $category->id]) }}" class="btn bg-danger-subtle text-danger"><i class="ti ti-filter-off fs-4"></i></a>
+                                    <button type="submit" class="btn bg-success-subtle text-success"><i class="ti ti-search fs-4"></i></button>
+                                </th> 
+                                
+                                <th><!-- order_display has no filter --></th>
+                                <th class="p-1">
+                                    <input type="text" name="videoName" class="form-control form-control-sm" placeholder="{{ __('menus.name_video') }}" value="{{ request('videoName') }}">
+                                </th>
+                                <th class="p-1">
+                                    <select name="department" class="form-select form-select-sm">
+                                        <option value="">&mdash;</option>
+                                        @foreach($departments as $dept)
+                                        <option value="{{ $dept->id }}" {{ request('department') == $dept->id ? 'selected' : '' }}>{{ $dept->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </th>
+                                <th class="p-1">
+                                    <select name="job" class="form-select form-select-sm">
+                                        <option value="">&mdash;</option>
+                                        @foreach($works as $work)
+                                        <option value="{{ $work->id }}" {{ request('job') == $work->id ? 'selected' : '' }}>{{ $work->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </th>
+                                <th class="p-1">
+                                    <input type="date" name="creationDate" class="form-control form-control-sm" value="{{ request('creationDate') }}">
+                                </th>
+                                <th><!-- actions column --></th>
+                                <th><!-- image column --></th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach($libraryVideos as $location)
+                            <tr>
+                                <td>{{ $location->id }}</td>
                             <td>
                                 <div class="btn-location">
+                                    @php
+                                        $firstId = $video->first();
+                                        $lastId = $video->last();
+                                    @endphp
+                                    @if ($location->id !== $firstId)
+                                    <!-- Up Arrow -->
+                                    <form action="{{ route('training-library_video.reorder', [$locale, $category->id, $location->id]) }}" method="POST" style="display: inline;">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="hidden" name="direction" value="up">
+                                        <button type="submit" class="btn icon btn-info" title="{{ __('app.move_up') }}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
+                                                <path d="M7 14l5-5 5 5z"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                    @endif
+                                    @if ($location->id !== $lastId)
+                                    <!-- Down Arrow -->
+                                    <form action="{{ route('training-library_video.reorder', [$locale, $category->id, $location->id]) }}" method="POST" style="display: inline;">
+                                        @csrf
+                                        @method('PUT')
+                                        <input type="hidden" name="direction" value="down">
+                                        <button type="submit" class="btn icon btn-info" title="{{ __('app.move_down') }}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
+                                                <path d="M7 10l5 5 5-5z"/>
+                                            </svg>
+                                        </button>
+                                    </form>
+                                    @endif
                                     <!-- Edit Button -->
                                     <a href="javascript:void(0)" class="btn icon btn-warning open-edit-modal"
                                         data-id="{{ $location->id }}"
@@ -67,6 +147,7 @@
                                     </form>
                                 </div>
                             </td>
+                            <td>{{ $location->display_order }}</td>
                             <td>{{ $location->name }}</td>
                             <td>{{ $location->department->name }}</td>
                             <td>{{ $location->work->name }}</td>
@@ -89,6 +170,12 @@
                         @endforeach
                     </tbody>
                 </table>
+                </form>
+                <div class="mt-3">
+                    @if ($libraryVideos->hasPages())
+                        {{ $libraryVideos->appends(request()->query())->links() }}
+                    @endif
+                </div>
             </div>
         </div>
     </section>

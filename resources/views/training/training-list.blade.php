@@ -228,7 +228,7 @@ foreach ($is_visible_training_list as $var => $val)
                                             </a>
                                             @endif
                                         @else
-                                            @if (!$training->is_immutable || $user->username == 'strainer1')
+                                            @if ($user->username == 'strainer1')
                                             <a href="#" class="text-primary view" data-id="{{ $training->id }}" data-name="{{ $training->name }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-training-confirmation-unarchive" onclick="open_dialig_unarchive(this)" data-bs-toggle-tooltip="{{ __('title.unarchive') }}">
                                                 <i class="ti ti-file-zip fs-5"></i>
                                             </a>

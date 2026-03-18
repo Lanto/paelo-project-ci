@@ -510,6 +510,7 @@ return [
     "minority" => "Minority",
     "user_status" => "User Status",
     "training_prefix" => "Training Prefix",
+    "prefix_already_used" => "The prefix :prefix is already used for another training in this company.",
     "assigned_date" => "Assigned Date",
     "completion_date" => "Completion Date",
     "refresh_date" => "Refresh Date",
@@ -890,6 +891,7 @@ return [
     'if_not_requested_ignore' => 'If you did not request this action, please ignore this email and your account will remain locked for security reasons.',
     'contact_support_if_needed' => 'If you need assistance, please contact our support team.',
     'all_rights_reserved' => 'All rights reserved.',
+    'unarchive_training_contact_support' => 'If you need to unarchive a training, please contact',
     "logged_in_as_user" => "You are now logged in as the selected user",
     "error_creating_zip" => "Error creating ZIP file",
     "employe_category" => "Employe Category",
@@ -1311,9 +1313,13 @@ return [
     "maximum" => "Maximum",
     "expiry_date" => "Expiry date",
     "nothing_reassigned" => "Nothing was reassigned",
+    "trainings_reassigned" => "Trainings reassigned successfully.",
 
     'drag_to_reorder' => 'Drag to reorder',
     'success' => 'Success',
     'error' => 'Error',
     'error_occurred' => 'An error occurred',
+
+    "exam_locked_after_the_first_attempt" => "Exam locked after the first attempt",
+    "delete_itinerary" => "Delete Itinerary",
 ];

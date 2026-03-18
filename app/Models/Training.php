@@ -64,7 +64,8 @@ class Training extends Model
         'creator_id',
         'major_update',
         'is_archived',
-        'signature_required'
+        'signature_required',
+        'exam_locked'
     ];
 
     /**
@@ -279,8 +280,8 @@ class Training extends Model
     }
 
     public function setTheoryExam($value, $save = false){
-        if(trim($value) == ''){
-            $this->needs_exam_th = NULL;
+        if(trim((string) $value) === ''){
+            $this->needs_exam_th = 0;
         } elseif (
             trim(strtolower($value)) == 'yes' ||
             trim(strtolower($value)) == 'oui' ||
@@ -294,11 +295,15 @@ class Training extends Model
     }
 
     public function setTheoryDuration($value, $format = 1){
-        if($format == 1){
-            $this->duration_th = intval(trim(str_replace(array("\n","\r"), '', $value)));
+        $format = (int) $format;
+        $cleaned = trim(str_replace(array("\n","\r"), '', (string)$value));
+        if ($cleaned === '') {
+            return;
         }
-        if($format == 2){
-            $this->duration_th = intval(floatval(trim(str_replace(array("\n","\r"), '', $value))) * 60);
+        if ($format === 2) {
+            $this->duration_th = (int) round(floatval($cleaned) * 60);
+        } else {
+            $this->duration_th = (int) $cleaned;
         }
     }
 
@@ -317,8 +322,8 @@ class Training extends Model
     }
 
     public function setPracticeExam($value){
-        if(trim($value) == ''){
-            $this->needs_exam_pr = NULL;
+        if(trim((string) $value) === ''){
+            $this->needs_exam_pr = 0;
         } elseif (
             trim(strtolower($value)) == 'yes' ||
             trim(strtolower($value)) == 'oui' ||
@@ -331,17 +336,21 @@ class Training extends Model
     }
 
     public function setPracticeDuration($value, $format = 1){
-        if($format == 1){
-            $this->duration_pr = intval(trim(str_replace(array("\n","\r"), '', $value)));
+        $format = (int) $format;
+        $cleaned = trim(str_replace(array("\n","\r"), '', (string)$value));
+        if ($cleaned === '') {
+            return;
         }
-        if($format == 2){
-            $this->duration_pr = intval(floatval(trim(str_replace(array("\n","\r"), '', $value))) * 60);
+        if ($format === 2) {
+            $this->duration_pr = (int) round(floatval($cleaned) * 60);
+        } else {
+            $this->duration_pr = (int) $cleaned;
         }
     }
 
     public function setRestrictFF($value){
-        if(trim($value) == ''){
-            $this->task_video_restrict_fstforward = NULL;
+        if(trim((string) $value) === ''){
+            $this->task_video_restrict_fstforward = 0;
         } elseif (
             trim(strtolower($value)) == 'yes' ||
             trim(strtolower($value)) == 'oui' ||
@@ -354,8 +363,8 @@ class Training extends Model
     }
 
     public function setRandomize($value){
-        if(trim($value) == ''){
-            $this->randomize = NULL;
+        if(trim((string) $value) === ''){
+            $this->randomize = 0;
         } elseif (
             trim(strtolower($value)) == 'yes' ||
             trim(strtolower($value)) == 'oui' ||
@@ -368,8 +377,8 @@ class Training extends Model
     }
 
     public function setDisable($value){
-        if(trim($value) == ''){
-            $this->disable = NULL;
+        if(trim((string) $value) === ''){
+            $this->disable = 0;
         } elseif (
             trim(strtolower($value)) == 'yes' ||
             trim(strtolower($value)) == 'oui' ||
@@ -396,8 +405,8 @@ class Training extends Model
     }
 
     public function setContractorAssign($value){
-        if(trim($value) == ''){
-            $this->contractor_assign = NULL;
+        if(trim((string) $value) === ''){
+            $this->contractor_assign = 0;
         } elseif (
             trim(strtolower($value)) == 'yes' ||
             trim(strtolower($value)) == 'oui' ||
@@ -411,8 +420,9 @@ class Training extends Model
 
     public function setField($class, $field_name, $value){
         
-        if($value === "" || $value === null){
-            $this->department_id = null;
+        if(trim((string) $value) === '' || $value === null){
+            $this->{$field_name} = 0;
+            return;
         }
         $entry = null;
         $entry = $class::where(['company_id' => $this->company_id, 'name' => $value])->first();

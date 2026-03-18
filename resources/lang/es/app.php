@@ -890,11 +890,14 @@ return [
     'training_name' => 'Nombre de la formación',
     'training_passed' => 'Formación aprobada',
     'training_prefix' => 'Prefijo de formación',
+    'prefix_already_used' => 'El prefijo :prefix ya se utiliza para otra formación de esta empresa.',
+    'trainings.prefix_already_used' => 'El prefijo :prefix ya se utiliza para otra formación de esta empresa.',
     'training_report' => 'Informe de formación',
     'training_reports' => 'Informes de formación',
     'training_request_step_1_notification' => 'Notificación de solicitud de formación paso 1',
     'training_request_step_2_notification' => 'Notificación de solicitud de formación paso 2',
     'training_request_step_3_notification' => 'Notificación de solicitud de formación paso 3',
+    'unarchive_training_contact_support' => 'Si desea desarchivar una formación, por favor contacte con',
     'training_requests' => 'Solicitudes de formación',
     'training_service' => 'Servicio de formación',
     'training_status' => 'Estado de la formación',
@@ -1160,4 +1163,8 @@ return [
     "maximum" => "Máximo",
     "expiry_date" => "Fecha de caducidad",
     "nothing_reassigned" => "No se reasignó nada",
+    "trainings_reassigned" => "Trainings reassigned successfully.",
+
+    "exam_locked_after_the_first_attempt" => "Examen bloqueado después del primer intento",
+    "delete_itinerary" => "Eliminar Itinerario",
 ];

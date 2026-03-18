@@ -45,6 +45,10 @@ class TrackRecordController extends Controller
         {
             $this->check_company($user_training);
             
+            if ($user_training->training->randomize && !$user_training->training->exam_locked)
+            {
+                $user_training->training->randomize = false;
+            }
             $data['user_training'] = $user_training;
 
             $track_records = [];
@@ -161,6 +165,7 @@ class TrackRecordController extends Controller
             $user_training->estimated_time_second = $estimated_time_second;
 
             $theory_completed = true;
+            $exam_attempt = true;
             $blink_exam_module_id = false;
             foreach($status_modules as $module_id => $st_module)
             {
@@ -177,9 +182,13 @@ class TrackRecordController extends Controller
                     {
                         $blink_exam_module_id = $module_id;
                     }
+                    if ($st_module['completed'] == false)
+                    {
+                        $exam_attempt = false;
+                    }
                 }
             }
-
+            
             $user_training_modules = [];
             foreach ($user_training->user_training_modules as $user_training_module)
             {
@@ -197,6 +206,7 @@ class TrackRecordController extends Controller
             $data['status_tasks'] = $status_tasks;
             $data['completed_training'] = $score >= 80 && $completed;
             $data['theory_completed'] = $theory_completed;
+            $data['exam_attempt'] = $exam_attempt;
             $data['blink_exam_module_id'] = $blink_exam_module_id;
             $data['user_training_modules'] = $user_training_modules;
             $data['ct'] = $request->ct ?? false;
@@ -349,6 +359,10 @@ class TrackRecordController extends Controller
                     break;
                 }
                 $i++;
+            }
+            if ($track_record->user_training->training->randomize && !$track_record->user_training->training->exam_locked)
+            {
+                $track_record->user_training->training->randomize = false;
             }
             if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam')
             {
@@ -847,7 +861,7 @@ class TrackRecordController extends Controller
         $track_record = TrackRecord::find($track_record_id);
         if ($track_record) 
         {
-            if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam')
+            if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam' && $track_record->user_training->training->exam_locked)
             {
                 $next_track_record_id = false;
                 $next_track_record_object = false;
@@ -892,7 +906,7 @@ class TrackRecordController extends Controller
             {
                 if ($track_record->module->id == $next_track_record_object->module->id)
                 {
-                    if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam')
+                    if ($track_record->user_training->training->randomize && $track_record->module->type == 'Exam' && $track_record->user_training->training->exam_locked)
                     {
                         return redirect()->route('track-record.randomize', [$locale, $next_track_record_id]);
                     }
@@ -1368,14 +1382,15 @@ class TrackRecordController extends Controller
         $user_training = UserTraining::find($user_training_id);
         
         if (!$user_training) {
-            abort(404);
+            abort(404, __('message.not_found'));
         }
 
         $decodedFilename = rawurldecode($filename);
         
-        $documents = unserialize($user_training->documents);
+        // Utiliser le helper générique pour éviter les erreurs d'unserialize
+        $documents = $this->unserialize($user_training->documents);
         
-        if (!is_array($documents) || !isset($documents[$decodedFilename])) {
+        if (!is_array($documents) || !array_key_exists($decodedFilename, $documents)) {
             abort(404, __('message.file_not_found'));
         }
         

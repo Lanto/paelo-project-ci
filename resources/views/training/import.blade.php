@@ -121,10 +121,16 @@
 
             Array.prototype.forEach.call(elements, function(el) {
                 let field = el.id.slice(0, -7);
+                let row = document.getElementById(field + "_row");
+
+                // Ignorer les champs masqués (théorie/pratique en LMS, etc.)
+                if (row && (row.style.display === "none" || (window.getComputedStyle && window.getComputedStyle(row).display === "none"))) {
+                    return;
+                }
 
                 if (el.checked == true) {
                     let val = document.getElementById(field);
-                    if (val.value === "") {
+                    if (val && val.value === "") {
                         valid = false;
                         document.getElementById(field + "_errors").innerHTML =
                             "{{ __('app.trainings_import_validate_empty_field') }}";
@@ -167,7 +173,7 @@
             let restrict_ff = document.getElementById("task_video_restrict_fstforward_row");
             let randomize = document.getElementById("randomize_row");
             let disable = document.getElementById("disable_row");
-            let cost = document.getElementById("cost_row");
+            let signer = document.getElementById("signer_id_row");
             let self = document.getElementById("self_assign_row");
             let contractor = document.getElementById("contractor_assign_row");
             let form = document.getElementById("form_id_row");
@@ -197,7 +203,7 @@
                     restrict_ff.style.display = "flex";
                     randomize.style.display = "flex";
                     disable.style.display = "flex";
-                    cost.style.display = "flex";
+                    if (signer) signer.style.display = "flex";
                     self.style.display = "flex";
                     contractor.style.display = "flex";
                     form.style.display = "flex";
@@ -210,6 +216,11 @@
                     practice_duration.style.display = "none";
                     practice_exam.style.display = "none";
                     location.style.display = "flex";
+                    // Décocher et vider pour ne pas bloquer la validation (champs non utilisés en LMS)
+                    if (document.getElementById('requires_theory_exists')) { document.getElementById('requires_theory_exists').checked = false; }
+                    if (document.getElementById('requires_theory')) { document.getElementById('requires_theory').value = ''; document.getElementById('requires_theory_errors').innerHTML = ''; }
+                    if (document.getElementById('requires_practice_exists')) { document.getElementById('requires_practice_exists').checked = false; }
+                    if (document.getElementById('requires_practice')) { document.getElementById('requires_practice').value = ''; document.getElementById('requires_practice_errors').innerHTML = ''; }
                     break;
                 case "2":
                     main.style.display = "block";
@@ -225,7 +236,7 @@
                     restrict_ff.style.display = "none";
                     randomize.style.display = "none";
                     disable.style.display = "none";
-                    cost.style.display = "none";
+                    if (signer) signer.style.display = "none";
                     self.style.display = "none";
                     contractor.style.display = "none";
                     form.style.display = "none";
@@ -248,12 +259,12 @@
                     restrict_ff.style.display = "none";
                     randomize.style.display = "none";
                     disable.style.display = "none";
-                    cost.style.display = "flex";
+                    if (signer) signer.style.display = "none";
                     self.style.display = "none";
                     contractor.style.display = "none";
                     form.style.display = "none";
                     survey.style.display = "none";
-                    // following.style.display = "none";
+                    if (following) following.style.display = "none";
                     location.style.display = "flex";
                     theory.style.display = "flex";
                     theory_duration.style.display = "flex";
@@ -380,24 +391,22 @@
                                 <x-import-field :required="true" field_name="prefix" :disabled="true"
                                     translation_file="app" />
 
-                                <x-import-field field_name="cost" translation_file="app" />
-
-                                <x-import-field field_name="max_attendancy" translation_file="app" />
+                                <x-import-field :required="true" field_name="max_attendancy" translation_file="app" />
 
                                 <x-import-field field_name="refresh" translation_file="app" />
 
-                                <x-import-field field_name="result" translation_file="app" notes="result_notes"
+                                <x-import-field :required="true" field_name="result" translation_file="app" notes="result_notes"
                                     default="result_default" />
 
                                 <x-import-field field_name="threshold" translation_file="app" default="threshold_default" />
 
-                                <x-import-field :required="true" field_name="requires_theory" translation_file="app"
+                                <x-import-field field_name="requires_theory" translation_file="app"
                                     notes="boolean_notes" />
                                 <x-import-field field_name="duration_th" translation_file="app"
                                     translation="import_duration_th" />
                                 <x-import-field field_name="needs_exam_th" translation_file="app" notes="boolean_notes" />
 
-                                <x-import-field :required="true" field_name="requires_practice" translation_file="app"
+                                <x-import-field field_name="requires_practice" translation_file="app"
                                     notes="boolean_notes" />
                                 <x-import-field field_name="duration_pr" translation_file="app"
                                     translation="import_duration_pr" />
@@ -409,6 +418,8 @@
 
                                 <x-import-field field_name="task_video_restrict_fstforward" translation_file="app"
                                     notes="boolean_notes" />
+
+                                <x-import-field field_name="signer_id" translation_file="app" translation="signer" />
 
                                 <x-import-field field_name="details" translation_file="app" />
 

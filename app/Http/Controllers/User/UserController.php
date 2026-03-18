@@ -579,7 +579,13 @@ class UserController extends Controller
             }
         }
 
+  
         $langues = Langs::all();
+        $order = [3, 1,2,4];
+        $langues = $langues->sortBy(function($langue) use ($order) {
+            return array_search($langue->id, $order) ?? 999;
+        })->values(); 
+
         //$is_temporary = $request->session()->get('management.users.list.is_temporary');
         $is_temporary = $request->session()->get('management.users.list.is_temporary', 0); // Valeur par défaut 0
 
@@ -732,6 +738,24 @@ class UserController extends Controller
             unset($validatedData['role_id']);
             
             $user = new User($validatedData);
+
+            // ✅ 4.b Unicité du username par compagnie
+            // Si aucun username fourni ou s'il existe déjà pour cette compagnie,
+            // on génère automatiquement un username unique avec suffixe numérique.
+            if (empty($user->username)) {
+                $user->setUsername($user->lname ?? '', $user->fname ?? '');
+            } else {
+                $usernameAlreadyExists = User::where('company_id', $user->company_id)
+                    ->where('username', $user->username)
+                    ->exists();
+
+                if ($usernameAlreadyExists) {
+                    $user->username = $user->generateUsername($user->lname ?? '', $user->fname ?? '');
+                }
+            }
+
+            // Met à jour le ref selon le username final et la compagnie
+            $user->ref = hash('sha256', ($user->username ?? '') . '-' . ($user->company_id ?? ''));
 
             // ✅ 5. Règle du statut : 66/69 → status = 1, sinon logique par défaut
             if ($companyId === '66' || $companyId === '69') {
@@ -1343,16 +1367,18 @@ class UserController extends Controller
         if ($isSupervisor) {
             $allTrainees = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
                 ->groupBy('users.id', 'users.fname', 'users.lname')
                 ->orderBy('users.lname')
                 ->get();
 
             $query = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
                 ->groupBy('users.id', 'users.fname', 'users.lname');
 
             if ($search) {
@@ -1363,16 +1389,18 @@ class UserController extends Controller
         } else if ($isInstructor) {
             $allTrainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
                 ->groupBy('users.id', 'users.fname', 'users.lname')
                 ->orderBy('users.lname')
                 ->get();
 
             $query = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
+                ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
-                ->select('users.id', 'users.fname', 'users.lname')
+                ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
                 ->groupBy('users.id', 'users.fname', 'users.lname');
 
             if ($search) {
@@ -1381,13 +1409,15 @@ class UserController extends Controller
 
             $trainees = $query->get();
         } else {
-            $allTrainees = User::select('id', 'fname', 'lname')
+            $allTrainees = User::select('id', 'fname', 'lname', 'uid')
                 ->where('company_id', $this->user->company_id)
+                ->where('is_deleted', 0)
                 ->orderBy('lname')
                 ->get();
 
-            $query = User::select('id', 'fname', 'lname')
-                ->where('company_id', $this->user->company_id);
+            $query = User::select('id', 'fname', 'lname', 'uid')
+                ->where('company_id', $this->user->company_id)
+                ->where('is_deleted', 0);
 
             if ($search) {
                 $query->where('id', $search);
@@ -2533,6 +2563,7 @@ class UserController extends Controller
         $sections = Section::where('company_id', $this->user->company_id)->get();
         $employers = Employer::where('company_id', $this->user->company_id)->get();
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
+        $subjobs = Subjob::where('company_id', $this->company->id)->get();
         if ($job_status->isEmpty()) {
             $job_status = WorkStatus::where('company_id', 1)->get();
         }
@@ -3821,7 +3852,7 @@ class UserController extends Controller
             \Log::info("Superviseur(s) assigné(s): " . ($user->supervisor ?? 'NULL'));
         }
 
-        $user->ref = hash('sha256', $user->username . '-' . $user->company_id);
+        $user->ref = hash('sha256', $user->username . '-' . $user->company_id );
 
         $user->generateRandomPassword();
         if (!$user->save()) return false;
@@ -4095,7 +4126,7 @@ class UserController extends Controller
     public function countActiveUsers()
     {
         return User::where('company_id', $this->company->id)
-            ->whereIn('users.status', [1, 3,-10])
+            ->whereIn('users.status', [1, 2, 3])
             ->where('users.is_deleted', 0)
             ->count();
     }
@@ -4111,7 +4142,7 @@ class UserController extends Controller
     public function countAllUsers()
     {
         return User::where('company_id', $this->company->id)
-            ->whereIn('users.status', [1, 3,-10, 0])
+            ->where(['>', 'status', 0])
             ->where('users.is_deleted', 0)
             ->count();
     }

@@ -72,18 +72,27 @@
                     </h5>
                 </div>
                 <div class="card-body">
+                    
                     @if($competencyUser->certification && Storage::disk('public')->exists($competencyUser->certification))
                         @php
-                            $fileExtension = pathinfo($competencyUser->certification, PATHINFO_EXTENSION);
-                            $isPdf = strtolower($fileExtension) === 'pdf';
-                            $fileUrl = asset('storage/' . $competencyUser->certification);
+                            $files = null;
+                            $fileUrl = "";
+                            $isDir = is_dir('storage/' . $competencyUser->certification);
+                            if($isDir){
+                                $files = Storage::disk('public')->files($competencyUser->certification);
+                                $isPdf = false;
+                            } else {
+                                $fileExtension = pathinfo($competencyUser->certification, PATHINFO_EXTENSION);
+                                $isPdf = strtolower($fileExtension) === 'pdf';
+                                $fileUrl = asset('storage/' . $competencyUser->certification);
+                            }
                         @endphp
 
-                        @if($isPdf)
+                        @if(!$isDir && $isPdf)
                             <div class="ratio ratio-16x9 mb-3">
                                 <iframe src="{{ $fileUrl }}" class="rounded" allowfullscreen></iframe>
                             </div>
-                        @else
+                        @elseif(!$isDir && !$isPdf)
                             <div class="text-center">
                                 <img src="{{ $fileUrl }}" 
                                      class="img-fluid rounded shadow-sm" 
@@ -91,14 +100,34 @@
                                      style="max-height: 300px;"
                                      onerror="this.onerror=null; this.src='{{ asset('images/no-image.png') }}';">
                             </div>
+                        @elseif($isDir)
+                            @foreach($files as $file)
+                                <div class="text-center">
+                                    <img src="{{ asset('storage/' . $file) }}" 
+                                         class="img-fluid rounded shadow-sm" 
+                                         alt="{{ __('users.certification') }}"
+                                         style="max-height: 300px;"
+                                         onerror="this.onerror=null; this.src='{{ asset('images/no-image.png') }}';">
+                                </div>
+                            @endforeach
                         @endif
                         <div class="text-center mt-3">
-                            <a href="{{ $fileUrl }}" 
-                               class="btn btn-primary" 
-                               target="_blank"
-                               download="{{ basename($competencyUser->certification) }}">
-                                <i class="fas fa-download me-1"></i> {{ __('users.download_certificate') }}
-                            </a>
+                            @if($isDir)
+                                @foreach($files as $file)
+                                    <a href="{{ asset('storage/' . $file) }}" 
+                                       class="btn btn-primary me-2 mb-2" 
+                                       download="{{ basename($file) }}">
+                                        <i class="fas fa-download me-1"></i> {{ __('users.download_certificate') }} ({{ basename($file) }})
+                                    </a>
+                                @endforeach
+                            @else
+                                <a href="{{ $fileUrl }}" 
+                                   class="btn btn-primary" 
+                                   target="_blank"
+                                   download="{{ basename($competencyUser->certification) }}">
+                                    <i class="fas fa-download me-1"></i> {{ __('users.download_certificate') }}
+                                </a>
+                            @endif
                         </div>
                     @else
                         <div class="alert alert-warning mb-0">

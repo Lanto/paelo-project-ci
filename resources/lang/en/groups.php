@@ -44,4 +44,5 @@ return [
     'user_management' => 'Group Management',
     'users_required' => 'Please select at least one user.',
     'clear' => 'Clear',
+    'matricule_ids' => "Please enter a list of comma-separated IDs to add those users to the group",
 ];

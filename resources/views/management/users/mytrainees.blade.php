@@ -19,6 +19,9 @@
                                             @foreach($allTrainees as $trainee)
                                                 <option value="{{ $trainee->id }}" {{ ($search ?? '') == $trainee->id ? 'selected' : '' }}>
                                                     {{ $trainee->fname }} {{ $trainee->lname }}
+                                                    @if(!empty($trainee->uid))
+                                                        [{{ str_pad($trainee->uid, 3, '0', STR_PAD_LEFT) }}]
+                                                    @endif
                                                 </option>
                                             @endforeach
                                         </select>
@@ -50,7 +53,12 @@
                             <tbody>
                             @forelse($trainees as $trainee)
                                 <tr>
-                                    <td>{{ $trainee->fname }} {{ $trainee->lname }} </td>
+                                    <td>
+                                        {{ $trainee->fname }} {{ $trainee->lname }}
+                                        @if(!empty($trainee->uid))
+                                            [{{ str_pad($trainee->uid, 3, '0', STR_PAD_LEFT) }}]
+                                        @endif
+                                    </td>
                                     
                                 @if($isSupervisor || $isInstructor)
                                     <td>

@@ -116,7 +116,7 @@
                                 <select class="form-select" id="requires_practice" name="requires_practice" aria-label="{{ __('app.requires_practice') }}">
                                     <option></option>
                                     @foreach ($yes_or_no_lists as $yes_or_no)
-                                    <option value="{{ $yes_or_no->id }}" {{ old('requires_practice') === $yes_or_no->id ? 'selected' : (isset($training) && $training->requires_theory === $yes_or_no->id ? 'selected' : '') }}>{{ __("app.$yes_or_no->name") }}</option>
+                                    <option value="{{ $yes_or_no->id }}" {{ old('requires_practice') === $yes_or_no->id ? 'selected' : (isset($training) && (string)$training->requires_practice === (string)$yes_or_no->id ? 'selected' : '') }}>{{ __("app.$yes_or_no->name") }}</option>
                                     @endforeach
                                 </select>
                                 <label for="requires_practice">{{ __('app.requires_practice') }}</label>
@@ -226,6 +226,12 @@
                                 <label class="form-check-label" for="signature_required">{{ __('app.signature_required') }}</label>
                             </div>
                         </div>
+                        <div class="col-md-4">
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="exam_locked" name="exam_locked" value="1" placeholder="{{ __('app.exam_locked_after_the_first_attempt') }}" {{ old('exam_locked') ? 'checked' : (isset($training) && $training->exam_locked ? 'checked' : '') }}>
+                                <label class="form-check-label" for="exam_locked">{{ __('app.exam_locked_after_the_first_attempt') }}</label>
+                            </div>
+                        </div>
                     </div>
                     <hr>
                     <div class="row">
@@ -308,9 +314,12 @@
                         <div class="col-md-6">
                             <div class="form-floating mb-3">
                                 <select class="form-select" id="signer_id" name="signer_id" aria-label="{{ __('app.signer') }}">
-                                    <option></option>
+                                    @php
+                                        $current_signer_id = old('signer_id') !== null ? (int)old('signer_id') : (isset($training) ? (int)$training->signer_id : -1);
+                                    @endphp
+                                    <option value="" {{ $current_signer_id === 0 || $current_signer_id === -1 ? 'selected' : '' }}>{{ __('app.none') ?? 'Aucun' }}</option>
                                     @foreach ($signers as $signer)
-                                    <option value="{{ $signer->id }}" {{ old('signer_id') == $signer->id ? 'selected' : (isset($training) && $training->signer_id == $signer->id ? 'selected' : '') }}>{{ $signer->name }}</option>
+                                    <option value="{{ $signer->id }}" {{ $current_signer_id === (int)$signer->id ? 'selected' : '' }}>{{ $signer->name }}</option>
                                     @endforeach
                                 </select>
                                 <label for="signer_id">{{ __('app.signer') }}</label>

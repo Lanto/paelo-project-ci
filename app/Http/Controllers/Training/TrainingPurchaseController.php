@@ -50,36 +50,42 @@ class TrainingPurchaseController extends Controller
 
         $data = [];
 
-        $training_credit_exchange_rate = TrainingCreditExchangeRate::where('active', 1)->orderBy('id', 'desc')->first();
-        $this->training_credit_exchange_rate = $training_credit_exchange_rate;
-        $credit = $training_credit_exchange_rate->credit;
-        $dollar = $training_credit_exchange_rate->dollar;
-        $rate = $credit ? round($dollar / $credit, 4) : 0;
+        if (isset($this->user))
+        {
+            $training_credit_exchange_rate = TrainingCreditExchangeRate::where('active', 1)->orderBy('id', 'desc')->first();
+            $this->training_credit_exchange_rate = $training_credit_exchange_rate;
+            $credit = $training_credit_exchange_rate->credit;
+            $dollar = $training_credit_exchange_rate->dollar;
+            $rate = $credit ? round($dollar / $credit, 4) : 0;
 
-        $stripe_customer_id = false;
-        $stripe_type = false;
-        if ($this->user->company->stripe_customer_id) {
-            $stripe_customer_id = $this->user->company->stripe_customer_id;
-            $stripe_type = 'company';
-        } else if ($this->user->stripe_customer_id) {
-            $stripe_customer_id = $this->user->stripe_customer_id;
-            $stripe_type = 'user';
+            $stripe_customer_id = false;
+            $stripe_type = false;
+            if ($this->user->company->stripe_customer_id) 
+            {
+                $stripe_customer_id = $this->user->company->stripe_customer_id;
+                $stripe_type = 'company';
+            } 
+            else if ($this->user->stripe_customer_id) 
+            {
+                $stripe_customer_id = $this->user->stripe_customer_id;
+                $stripe_type = 'user';
+            }
+
+            $available_credit = TrainingCreditPurchase::where('company_id', $this->company->id)->where('paid', 1)->sum('credit');
+            $unpaid_credit = TrainingCreditPurchase::where('company_id', $this->company->id)->where('paid', 0)->sum('credit');
+            $used_credit = TrainingCreditUsage::where('company_id', $this->company->id)->sum('credit');
+            $available_credit = $available_credit - $used_credit;
+
+            $data['stripe_type'] = $stripe_type;
+            $data['stripe_customer_id'] = $stripe_customer_id;
+            $data['credit'] = $credit;
+            $data['dollar'] = $dollar;
+            $data['rate'] = $rate;
+            $data['available_credit'] = $available_credit;
+            $data['unpaid_credit'] = $unpaid_credit;
+            $data['used_credit'] = $used_credit;
+            $data['rate'] = $rate;
         }
-
-        $available_credit = TrainingCreditPurchase::where('company_id', $this->company->id)->where('paid', 1)->sum('credit');
-        $unpaid_credit = TrainingCreditPurchase::where('company_id', $this->company->id)->where('paid', 0)->sum('credit');
-        $used_credit = TrainingCreditUsage::where('company_id', $this->company->id)->sum('credit');
-        $available_credit = $available_credit - $used_credit;
-
-        $data['stripe_type'] = $stripe_type;
-        $data['stripe_customer_id'] = $stripe_customer_id;
-        $data['credit'] = $credit;
-        $data['dollar'] = $dollar;
-        $data['rate'] = $rate;
-        $data['available_credit'] = $available_credit;
-        $data['unpaid_credit'] = $unpaid_credit;
-        $data['used_credit'] = $used_credit;
-        $data['rate'] = $rate;
 
         $this->data = $data;
     }
@@ -506,6 +512,7 @@ class TrainingPurchaseController extends Controller
                     $this->not_found();
                 }
 
+                $users_in_group_existing = array_unique($users_in_group_existing);
                 $count_user_in_group = count($users_in_group_existing);
                 $used_credit = $training->cost * $count_user_in_group;
                 $available_credit = $this->data['available_credit'];
@@ -578,5 +585,38 @@ class TrainingPurchaseController extends Controller
         }
 
         return response()->json(['status' => 'success']);
+    }
+
+    /**
+     * retrieve_invoice
+     */
+    public function retrieve_invoice()
+    {
+        Stripe::setApiKey(env('STRIPE_SECRET'));
+
+        $training_credit_purchases = TrainingCreditPurchase::where('paid', 0)
+            ->whereNotNull('invoice_id')
+            ->where('invoice_id', '!=', '')
+            ->orderBy('id', 'desc')
+            ->get();
+        foreach ($training_credit_purchases as $training_credit_purchase)
+        {
+            try 
+            {
+                $invoice = Invoice::retrieve($training_credit_purchase->invoice_id);
+                print_r($training_credit_purchase->invoice_id);
+            } 
+            catch (\Exception $e) 
+            {
+                $invoice = false;
+                print_r($e->getMessage());
+            }
+
+            if ($invoice)
+            {
+                $training_credit_purchase->paid = $invoice->paid;
+                $training_credit_purchase->save();
+            }
+        }
     }
 }

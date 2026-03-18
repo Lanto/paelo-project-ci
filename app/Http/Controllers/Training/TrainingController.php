@@ -357,8 +357,10 @@ class TrainingController extends Controller
         {
             $this->not_found();
         }
+        // Ne proposer en copie que les modules non archivés
         $data['all_modules'] = Module::where('company_id', $this->company->id)
                                     ->where('category_id', $training->category_id)
+                                    ->where('is_archived', 0)
                                     ->get();
 
         return view('training.view', $data);
@@ -377,7 +379,7 @@ class TrainingController extends Controller
             'platform_id' => 'required',
             'name' => 'required',
             'prefix' => 'required',
-            'result' => 'required'
+              'result' => 'required',
         ];
         if ($training)
         {
@@ -389,7 +391,29 @@ class TrainingController extends Controller
             unset($validation['result']);
         }
 
+        // Validation de base
         $validated = $request->validate($validation);
+
+        // Validation métier : préfixe unique par compagnie
+        // (uniquement si un prefix est fourni)
+        $prefix = trim((string) $request->input('prefix', ''));
+        if ($prefix !== '') {
+            $existingPrefixQuery = Training::where('company_id', $this->company->id)
+                ->where('prefix', $prefix);
+
+            // En mode édition, on exclut la formation en cours
+            if ($training && $training->id) {
+                $existingPrefixQuery->where('id', '!=', $training->id);
+            }
+
+            if ($existingPrefixQuery->exists()) {
+                return redirect()->back()
+                    ->withErrors([
+                        'prefix' => __('app.prefix_already_used', ['prefix' => $prefix]),
+                    ])
+                    ->withInput();
+            }
+        }
 
         $data = $request->all();
         unset($data['_token']);
@@ -452,6 +476,7 @@ class TrainingController extends Controller
             $data['is_immutable'] = intval($data['is_immutable'] ?? '0');
             $data['notification'] = intval($data['notification'] ?? '0');
             $data['signature_required'] = intval($data['signature_required'] ?? '0');
+            $data['exam_locked'] = intval($data['exam_locked'] ?? '0');
 
             try 
             {
@@ -892,6 +917,12 @@ class TrainingController extends Controller
             $training->is_archived = 1;
             $training->save();
 
+            // Archiver aussi tous les modules liés à cette formation
+            $moduleIds = $training->modules()->pluck('modules.id')->all();
+            if (!empty($moduleIds)) {
+                Module::whereIn('id', $moduleIds)->update(['is_archived' => 1]);
+            }
+
             return redirect()->back()->with('success', __('message.successfully_registered'));
         }
         else
@@ -912,6 +943,12 @@ class TrainingController extends Controller
         {
             $training->is_archived = 0;
             $training->save();
+
+            // Désarchiver aussi tous les modules liés à cette formation
+            $moduleIds = $training->modules()->pluck('modules.id')->all();
+            if (!empty($moduleIds)) {
+                Module::whereIn('id', $moduleIds)->update(['is_archived' => 0]);
+            }
 
             return redirect()->back()->with('success', __('message.successfully_registered'));
         }
@@ -1304,13 +1341,15 @@ class TrainingController extends Controller
             $model = [];
             $match = [];
 
-            $duration_metric = $input['duration_metric'];
-            $platform = $input['platform'];
-            
+            $duration_metric = (int) ($input['duration_metric'] ?? 1);
+            $platform = (int) ($input['platform'] ?? 0);
+
             foreach($input as $field => $value){
                 if(substr($field, -7, 7) === "_exists"){
-                    if($input[substr($field, 0, -7)] !== null){
-                        $model[substr($field, 0, -7)] = strtolower($input[substr($field, 0, -7)]);
+                    $fieldName = substr($field, 0, -7);
+                    $colName = $input[$fieldName] ?? null;
+                    if ($colName !== null && trim((string)$colName) !== '') {
+                        $model[$fieldName] = strtolower(trim((string)$colName));
                     }
                 }
                 if(substr($field, 0, 6) === "match_"){
@@ -1321,11 +1360,17 @@ class TrainingController extends Controller
             $data = $this->convertToNamedArray($this->handleFileUpload($request), $model);
             
             [$inserted, $failure, $updated] = $this->handleTrainingsArray($data, $model, $match, $duration_metric, $platform);
-            
+
+            $msg = 'Import completed. '.$inserted.' successfully imported. '.$updated.' successfully updated. '.$failure.' were not imported due to errors.';
+            if ($inserted + $updated === 0 && $failure > 0) {
+                return redirect()->route('training.import', $locale)
+                    ->with('error', $msg . ' ' . (__('app.trainings_import_error_check_columns') ?: 'Vérifiez les en-têtes des colonnes (Nom, Préfixe, Résultat, etc.).'))
+                    ->with('success', $msg);
+            }
+            return redirect()->route('training.import', $locale)->with('success', $msg);
         }
-        
-        return redirect()->route('training.import', $locale)->with('success', 
-        'Import completed. '.$inserted.' successfully imported. '.$updated.' successfully updated. '.$failure.' were not imported due to erros');
+
+        return redirect()->route('training.import', $locale)->with('success', 'Import completed. No file uploaded or file could not be read.');
     }
 
 
@@ -1335,52 +1380,77 @@ class TrainingController extends Controller
         $updated = 0;
 
         foreach($data as $d){
-            $training_exists = false;
-            
             $training_data = [];
-            
             foreach($model as $field => $field_name){
-                if(array_key_exists($field, $d)){
-                    $training_data[$field] = trim($d[$field]);
+                if (array_key_exists($field, $d)) {
+                    $training_data[$field] = trim((string)($d[$field] ?? ''));
                 }
             }
-            
+
+            $name_val = trim((string)($training_data['name'] ?? ''));
+            if ($name_val === '') {
+                $failure++;
+                continue;
+            }
+
             $training = null;
-            
             foreach($match as $m){
+                $val = isset($d[$m]) ? trim((string)$d[$m]) : '';
                 if(null === $training){
-                    $training = Training::where($m, trim($d[$m]));
+                    $training = Training::where('company_id', $this->company->id)
+                                        ->where($m, $val);
                 } else {
-                    $training = $training->where($m, trim($d[$m]));
+                    $training = $training->where('company_id', $this->company->id)
+                                        ->where($m, $val);
                 }
             }
-            
+
             if(null !== $training){
                 $training = $training->first();
             }
-            
+
             $training_exists = (null !== $training);
-            // dd($model);
-            if(!$training_exists){
-                if($this->addTraining($training_data, $duration_metric, $platform)) {
-                    $inserted++;
-                } else{
-                    $failure++;
+
+            try {
+                if(!$training_exists){
+                    if($this->addTraining($training_data, $duration_metric, $platform)) {
+                        $inserted++;
+                    } else {
+                        $failure++;
+                    }
+                } else {
+                    if($this->updateTraining($training, $training_data, $duration_metric, $platform)) {
+                        $updated++;
+                    } else {
+                        $failure++;
+                    }
                 }
-            } else {
-                if($this->updateTraining($training, $training_data, $duration_metric, $platform)) {
-                    $updated++;
-                } else{
-                    $failure++;
-                }
+            } catch (\Throwable $e) {
+                $failure++;
+                \Log::warning('Training import row failed', ['name' => $name_val, 'error' => $e->getMessage()]);
             }
         }
         return [$inserted, $failure, $updated];
     }
 
 
-    private function addTraining(Array $training_data, int $duration_metric, int $platform): bool {
-        
+    private function addTraining(array $training_data, int $duration_metric, int $platform): bool {
+        // Pour la formation en ligne (platform 1), le résultat est obligatoire
+        if ($platform == 1 && empty(trim((string)($training_data['result'] ?? '')))) {
+            return false;
+        }
+        // Pour la formation présentielle (platform 100), résultat et nombre max de participants obligatoires
+        if ($platform == 100) {
+            $resultVal = trim((string)($training_data['result'] ?? ''));
+            if ($resultVal === '') {
+                return false;
+            }
+            $maxAtt = $training_data['max_attendancy'] ?? null;
+            if (!isset($training_data['max_attendancy']) || trim((string)$maxAtt) === '') {
+                return false;
+            }
+        }
+
         $training = new Training();
 
         $training->is_archived = 0;
@@ -1393,31 +1463,47 @@ class TrainingController extends Controller
 
         $training->company_id = Auth::user()->company_id;
 
-        $training->name = trim($training_data['name']);
-        $training->prefix = trim($training_data['prefix']);
+        $name = trim((string)($training_data['name'] ?? ''));
+        if ($name === '') {
+            return false;
+        }
+        $training->name = $name;
+        $training->prefix = trim((string)($training_data['prefix'] ?? ''));
         $training->setPlatformCategory($platform);
 
         if ($training->platform_id == 1 && ($training->category_id == 1 || $training->category_id == 2)) {
-            $training->setTheory(1);
-            $training->setPractice(0);
+            // LMS en ligne : toujours théorique OUI, pratique NON (ignorer les colonnes Excel)
+            $training->requires_theory = 1;
+            $training->requires_practice = 0;
         } else {
-            if(array_key_exists('requires_theory', $training_data)){
+            if (array_key_exists('requires_theory', $training_data)) {
                 $training->setTheory($training_data['requires_theory']);
             }
-            
-            if(array_key_exists('requires_practice', $training_data)){
+
+            if (array_key_exists('requires_practice', $training_data)) {
                 $training->setPractice($training_data['requires_practice']);
+            }
+
+            if ($training->requires_theory === null) {
+                $training->setTheory(1);
+            }
+            if ($training->requires_practice === null) {
+                $training->setPractice(0);
             }
         }
 
-        $training->details = trim(str_replace(array("\n","\r"), '', $training_data['details']));
+        $training->details = trim(str_replace(array("\n","\r"), '', $training_data['details'] ?? ''));
 
         if(array_key_exists('needs_exam_th', $training_data)){
             $training->setTheoryExam($training_data['needs_exam_th']);
+        } else {
+            $training->needs_exam_th = 0;
         }
 
         if(array_key_exists('needs_exam_pr', $training_data)){
             $training->setPracticeExam($training_data['needs_exam_pr']);
+        } else {
+            $training->needs_exam_pr = 0;
         }
 
         if(array_key_exists('result', $training_data)){
@@ -1436,14 +1522,20 @@ class TrainingController extends Controller
 
         if(array_key_exists('task_video_restrict_fstforward', $training_data)){
             $training->setRestrictFF($training_data['task_video_restrict_fstforward']);
+        } else {
+            $training->task_video_restrict_fstforward = 0;
         }
 
         if(array_key_exists('randomize', $training_data)){
             $training->setRandomize($training_data['randomize']);
+        } else {
+            $training->randomize = 0;
         }
 
         if(array_key_exists('disable', $training_data)){
             $training->setDisable($training_data['disable']);
+        } else {
+            $training->disable = 0;
         }
 
         if(array_key_exists('self_assign', $training_data)){
@@ -1452,6 +1544,8 @@ class TrainingController extends Controller
 
         if(array_key_exists('contractor_assign', $training_data)){
             $training->setContractorAssign($training_data['contractor_assign']);
+        } else {
+            $training->contractor_assign = 0;
         }
 
         if(array_key_exists('is_immutable', $training_data)){
@@ -1486,6 +1580,8 @@ class TrainingController extends Controller
 
         if(array_key_exists('department_id', $training_data)){
             $training->setField(Department::class, 'department_id', $training_data['department_id']);
+        } else {
+            $training->department_id = 0;
         }
 
         if(array_key_exists('subdepartment_id', $training_data)){
@@ -1505,27 +1601,99 @@ class TrainingController extends Controller
             $training->setField(TrainingLevel::class, 'training_level_id', $training_data['training_level_id']);
         }
 
-        
+        if (array_key_exists('signer_id', $training_data)) {
+            $training->signer_id = $this->resolveSignerId($training->company_id, trim((string)($training_data['signer_id'] ?? '')));
+        }
+
         if(!$training->save()) return false;
-        
+
         return true;
     }
 
-    private function updateTraining(Training $training, Array $training_data, int $duration_metric, int $platform): bool {
-        
+    /**
+     * Résout un signataire et retourne l'id à enregistrer dans training.signer_id.
+     * training.signer_id doit toujours être l'id du TrainingSigner (table training_signers), pas le user_id.
+     * Cherche par ID numérique, par nom dans training_signers, ou par "Prénom Nom" dans users puis firstOrCreate TrainingSigner.
+     */
+    private function resolveSignerId(int $company_id, string $value): int {
+        if ($value === '') {
+            return 0;
+        }
+        if (is_numeric($value)) {
+            $s = TrainingSigner::where(['company_id' => $company_id, 'id' => (int) $value])->first();
+            return $s ? (int) $s->id : 0;
+        }
+        $v = trim(preg_replace('/\s+/', ' ', $value));
 
-        $training->name = $training_data['name'];
-        $training->prefix = $training_data['prefix'];
+        $signer = TrainingSigner::where('company_id', $company_id)
+            ->where(function ($q) use ($v) {
+                $q->where('name', $v)
+                    ->orWhereRaw('LOWER(TRIM(name)) = ?', [strtolower($v)]);
+            })
+            ->first();
+        if ($signer) {
+            return (int) $signer->id;
+        }
 
+        $user = User::where('company_id', $company_id)
+            ->where(function ($q) use ($v) {
+                $q->whereRaw('LOWER(CONCAT(TRIM(fname), \' \', TRIM(lname))) = ?', [strtolower($v)])
+                    ->orWhereRaw('LOWER(TRIM(name)) = ?', [strtolower($v)]);
+            })
+            ->first();
+        if ($user) {
+            $fullName = trim(preg_replace('/\s+/', ' ', $user->fname . ' ' . $user->lname));
+            $signer = TrainingSigner::firstOrCreate(
+                ['company_id' => $company_id, 'user_id' => $user->id],
+                ['name' => $fullName]
+            );
+            return (int) $signer->id;
+        }
 
-        $training->details = trim(str_replace(array("\n","\r"), '', $training_data['details']));
+        return 0;
+    }
+
+    private function updateTraining(Training $training, array $training_data, int $duration_metric, int $platform): bool {
+        // Pour la formation en ligne (platform 1), le résultat est obligatoire
+        if ($platform == 1 && empty(trim((string)($training_data['result'] ?? '')))) {
+            return false;
+        }
+        // Pour la formation présentielle (platform 100), résultat et nombre max de participants obligatoires
+        if ($platform == 100) {
+            $resultVal = trim((string)($training_data['result'] ?? ''));
+            if ($resultVal === '') {
+                return false;
+            }
+            $maxAtt = $training_data['max_attendancy'] ?? null;
+            if (!isset($training_data['max_attendancy']) || trim((string)$maxAtt) === '') {
+                return false;
+            }
+        }
+
+        $name = trim((string)($training_data['name'] ?? ''));
+        if ($name === '') {
+            return false;
+        }
+        $training->name = $name;
+        $training->prefix = trim((string)($training_data['prefix'] ?? ''));
+
+        if ($platform == 1) {
+            $training->requires_theory = 1;
+            $training->requires_practice = 0;
+        }
+
+        $training->details = trim(str_replace(array("\n","\r"), '', $training_data['details'] ?? ''));
 
         if(array_key_exists('needs_exam_th', $training_data)){
             $training->setTheoryExam($training_data['needs_exam_th']);
+        } else {
+            $training->needs_exam_th = 0;
         }
 
         if(array_key_exists('needs_exam_pr', $training_data)){
             $training->setPracticeExam($training_data['needs_exam_pr']);
+        } else {
+            $training->needs_exam_pr = 0;
         }
 
         if(array_key_exists('result', $training_data)){
@@ -1544,14 +1712,20 @@ class TrainingController extends Controller
 
         if(array_key_exists('task_video_restrict_fstforward', $training_data)){
             $training->setRestrictFF($training_data['task_video_restrict_fstforward']);
+        } else {
+            $training->task_video_restrict_fstforward = 0;
         }
 
         if(array_key_exists('randomize', $training_data)){
             $training->setRandomize($training_data['randomize']);
+        } else {
+            $training->randomize = 0;
         }
 
         if(array_key_exists('disable', $training_data)){
             $training->setDisable($training_data['disable']);
+        } else {
+            $training->disable = 0;
         }
 
         if(array_key_exists('self_assign', $training_data)){
@@ -1560,6 +1734,8 @@ class TrainingController extends Controller
 
         if(array_key_exists('contractor_assign', $training_data)){
             $training->setContractorAssign($training_data['contractor_assign']);
+        } else {
+            $training->contractor_assign = 0;
         }
 
         if(array_key_exists('is_immutable', $training_data)){
@@ -1596,6 +1772,8 @@ class TrainingController extends Controller
 
         if(array_key_exists('department_id', $training_data)){
             $training->setField(Department::class, 'department_id', $training_data['department_id']);
+        } else {
+            $training->department_id = 0;
         }
 
         if(array_key_exists('subdepartment_id', $training_data)){
@@ -1614,8 +1792,12 @@ class TrainingController extends Controller
             $training->setField(TrainingLevel::class, 'training_level_id', $training_data['training_level_id']);
         }
 
+        if (array_key_exists('signer_id', $training_data)) {
+            $training->signer_id = $this->resolveSignerId($training->company_id, trim((string)($training_data['signer_id'] ?? '')));
+        }
+
         if(!$training->save()) return false;
-        
+
         // Mettre à jour tous les modules associés à ce training si is_immutable a changé
         if(array_key_exists('is_immutable', $training_data)){
             $modules = Module::whereIn('id', function($query) use ($training) {
@@ -1641,17 +1823,32 @@ class TrainingController extends Controller
         $path = $request->file('trainings_file')->store('documents', 'public');
         $filePath = Storage::path("public/" . $path);
 
-        if($extension == 'xlsx'){
+        if ($extension === 'xlsx') {
             $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xlsx();
-        } elseif($extension == 'xls'){
+        } elseif ($extension === 'xls') {
             $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xls();
+        } else {
+            Storage::delete("public/" . $path);
+            return [];
         }
 
         $reader->setReadDataOnly(true);
-        $reader->setLoadSheetsOnly([$sheet_name]);
+
+        // Charger le fichier puis choisir la bonne feuille de manière sûre
         $datasheet = $reader->load($filePath);
-        $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
-        $data = $sheet->toArray();
+
+        if ($sheet_name) {
+            $sheet = $datasheet->getSheetByName($sheet_name);
+            if ($sheet === null) {
+                // Si la feuille demandée n'existe pas, on prend la première
+                $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
+            }
+        } else {
+            // Aucun nom de feuille fourni : on prend simplement la première
+            $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
+        }
+
+        $data = $sheet ? $sheet->toArray() : [];
 
         Storage::delete("public/" . $path);
 
@@ -1659,26 +1856,49 @@ class TrainingController extends Controller
     }
 
 
+    /** Colonnes Excel (EN/FR) mappées vers le champ du modèle si pas trouvé dans le formulaire */
+    private const IMPORT_COLUMN_ALIASES = [
+        'name' => 'name', 'nom' => 'name',
+        'prefix' => 'prefix', 'préfixe' => 'prefix', 'prefixe' => 'prefix',
+        'result' => 'result', 'résultat' => 'result', 'resultat' => 'result',
+        'signer_id' => 'signer_id', 'signataire' => 'signer_id', 'signer' => 'signer_id',
+    ];
+
     private function convertToNamedArray(Array $data, $model): Array {
         $index = null;
         $keys = array_shift($data);
-        $keys = array_map('strtolower', $keys);
+        $keys = array_map(function($k) {
+            return trim(strtolower((string)$k));
+        }, $keys);
+
+        $model_trimmed = array_map(function($v) {
+            return trim((string)$v);
+        }, $model);
 
         $new_keys = [];
         foreach($keys as $k){
-            // if($k === "") continue;
-            $new_keys[] = array_search($k, $model);
+            $found = array_search($k, $model_trimmed);
+            if ($found !== false) {
+                $new_keys[] = $found;
+            } else {
+                $new_keys[] = (self::IMPORT_COLUMN_ALIASES[$k] ?? $k);
+            }
         }
-        
-        //to declare new set of array
+
         $named = [];
-        // to loop the remaining array 
         foreach($data as $ln => $vals) {
-            $vals = array_map('trim', $vals);
-            $key = !is_null($index) ? $vals[$index] : $ln;
-            $named[strtolower($key)] = array_combine($new_keys, $vals);
+            $vals = array_map('trim', array_map('strval', $vals));
+            $key = !is_null($index) ? ($vals[$index] ?? $ln) : $ln;
+            $combined = @array_combine($new_keys, $vals);
+            if ($combined === false) {
+                $combined = [];
+                for ($i = 0; $i < min(count($new_keys), count($vals)); $i++) {
+                    $combined[$new_keys[$i]] = $vals[$i] ?? '';
+                }
+            }
+            $named[is_string($key) ? strtolower($key) : $ln] = $combined;
         }
-                
+
         return $named;
     }
 
@@ -1965,14 +2185,13 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
             }
 
             $start_date = date('Y-m-d');
-            $end_date = $refresh ? date('Y-m-d', strtotime("+$refresh year")) : null;
 
             $queue = new UserTrainingQueue();
             $queue->user_id = $user->id;
             $queue->category_id = $training->category_id;
             $queue->training_id = $training->id;
             $queue->date_start = $start_date;
-            $queue->date_due = $end_date;
+            $queue->date_due = null;
             $queue->training_group_id = 0;
             $queue->job_training_group_id = 0;
             $queue->company_id = $this->company->id;

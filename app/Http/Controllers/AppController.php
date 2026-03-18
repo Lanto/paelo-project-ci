@@ -167,13 +167,23 @@ class AppController extends Controller
         
         if ($is_user_training)
         {
-            if ($user_training->training->result == 1 && $user_training->attestation &&  $user_training->attest_date)
+            if ($user_training->training->result == 1 && $user_training->attestation && $user_training->attest_date)
             {
                 $completed = true;
+                $progress = 100;
             }
             if ($user_training->training->result == 2 && $user_training->certification && $user_training->cert_date)
             {
                 $completed = true;
+                $progress = 100;
+            }
+            if (!$completed)
+            {
+                if (($user_training->attestation && $user_training->attest_date) || ($user_training->certification && $user_training->cert_date))
+                {
+                    $completed = true;
+                    $progress = 100;
+                }
             }
         }
 
@@ -234,6 +244,8 @@ class AppController extends Controller
                 $user_training->prev_attestations = serialize($prev_attestations);
 
                 $user_training = AppController::set_result_trainer($user_training);
+
+                $user_training->expired = null;
             }
             else
             {
@@ -251,6 +263,29 @@ class AppController extends Controller
 
             $user_training->progress = 100;
             $user_training->save();
+
+            // Notifications "Lors de l’achèvement" : catégories Procédure (2) et Carnet (3)
+            // On envoie la notification ici, au moment où l'attestation/certif est enregistrée.
+            try {
+                $categoryId = (int) ($user_training->training->category_id ?? 0);
+                if (in_array($categoryId, [2, 3], true)) {
+                    $notification = \App\Models\Notification::where('training_id', $user_training->training_id)
+                        ->where('notify_on', \App\Models\Notification::NOTIFY_ON_COMPLETED)
+                        ->first();
+
+                    if ($notification) {
+                        \App\Jobs\TrainingNotificationEmailJob::dispatch(
+                            $notification,
+                            $user_training,
+                            \App\Models\Notification::NOTIFY_ON_COMPLETED
+                        );
+                    }
+                }
+            } catch (\Throwable $e) {
+                \Log::error('Erreur envoi notification complétion (procédure/carnet) : ' . $e->getMessage(), [
+                    'user_training_id' => $user_training->id ?? null,
+                ]);
+            }
 
             if ($user_training->training->result == 1 || $assigned_training_result == 1)
             {
@@ -319,6 +354,11 @@ class AppController extends Controller
                     $activity->save();
                 }
             }
+        }
+
+        if (!isset($assigned_training))
+        {
+            $assigned_training = false;
         }
 
         return ['user_training' => $user_training, 'assigned_training' => $assigned_training];
