@@ -897,6 +897,7 @@ return [
     'training_request_step_1_notification' => 'Notificação de solicitação de formação passo 1',
     'training_request_step_2_notification' => 'Notificação de solicitação de formação passo 2',
     'training_request_step_3_notification' => 'Notificação de solicitação de formação passo 3',
+    'unarchive_training_contact_support' => 'Se pretender desarquivar uma formação, por favor contacte',
     'training_requests' => 'Solicitações de formação',
     'training_service' => 'Serviço de formação',
     'training_status' => 'Estado da formação',

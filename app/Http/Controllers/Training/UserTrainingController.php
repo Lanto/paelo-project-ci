@@ -92,6 +92,7 @@ class UserTrainingController extends Controller
                             ->whereNull('user_training.id')
                             ->where('training.category_id', $category->id)
                             ->where('training.company_id', $this->company->id)
+                            ->where('training.is_archived', 0)
                             ->where('training.active', 1)
                             ->where('training.paid', 0)
                             // ->where('training.disable', 0)
@@ -239,6 +240,7 @@ class UserTrainingController extends Controller
             $trainings = Training::select('training.*')
                 ->where('training.category_id', $category->id)
                 ->where('training.company_id', $this->company->id)
+                ->where('training.is_archived', 0)
                 ->where('training.active', 1)
                 ->where('training.paid', 0)
                 // ->where('training.disable', 0)
@@ -1854,8 +1856,10 @@ class UserTrainingController extends Controller
                 $trainings = Training::select('training.*')
                     ->where('training.category_id', $category->id)
                     ->where('training.company_id', $this->company->id)
+                    ->where('training.is_archived', 0)
                     ->where('training.active', 1)
                     ->where('training.paid', 0)
+                    ->where('training.platform_id', 1)
                     // ->where('training.disable', 0)
                     ->orderBy('training.name', 'ASC');
                 
@@ -1942,15 +1946,16 @@ class UserTrainingController extends Controller
                 ->where('company_id', $this->company->id)
                 ->where('is_archived', 0)
                 ->get();
-        } else {
-            // Pour les autres catégories, récupérer les formations
-            $items = Training::whereIn('id', $training_ids)
-                ->where('category_id', $category->id)
-                ->where('company_id', $this->company->id)
-                ->where('active', 1)
-                // ->where('disable', 0)
-                ->get();
-        }
+            } else {
+                // Pour les autres catégories, récupérer les formations
+                $items = Training::whereIn('id', $training_ids)
+                    ->where('category_id', $category->id)
+                    ->where('company_id', $this->company->id)
+                    ->where('is_archived', 0)
+                    ->where('active', 1)
+                    // ->where('disable', 0)
+                    ->get();
+            }
 
         if ($items->isEmpty()) {
             return redirect()->route('training.user-assign.groups', [$locale])->with('error', __('app.no_valid_trainings_selected'));
@@ -2039,6 +2044,7 @@ class UserTrainingController extends Controller
             $trainings = Training::select('training.*')
                 ->where('training.category_id', $category->id)
                 ->where('training.company_id', $this->company->id)
+                ->where('training.is_archived', 0)
                 ->where('training.active', 1)
                 ->where('training.paid', 0)
                 // ->where('training.disable', 0)
@@ -2103,6 +2109,7 @@ class UserTrainingController extends Controller
         $trainings = Training::whereIn('id', $training_ids)
             ->where('category_id', $category->id)
             ->where('company_id', $this->company->id)
+            ->where('is_archived', 0)
             ->where('active', 1)
             // ->where('disable', 0)
             ->get();
@@ -2160,6 +2167,7 @@ class UserTrainingController extends Controller
      */
     public function create_filters_group($locale, $category_id, Request $request)
     {
+            
         \Log::info('=== DÉBUT create_filters_group ===');
         \Log::info('URL complète:', ['url' => $request->fullUrl()]);
         \Log::info('Paramètres de route:', ['category_id' => $category_id]);
@@ -2277,9 +2285,12 @@ class UserTrainingController extends Controller
                 ->where('training.company_id', $this->company->id)
                 ->where('training.active', 1)
                 ->where('training.paid', 0)
+                ->where('training.platform_id', 1)
                 // ->where('training.disable', 0)
                 ->orderBy('training.name', 'ASC')
                 ->get();
+
+          
 
             // Récupérer les informations des filtres pour l'affichage
             $filters_info = [];
@@ -2468,6 +2479,7 @@ class UserTrainingController extends Controller
             $trainings = Training::join('job_training_selection', 'training.id', '=', 'job_training_selection.training_id')
                 ->where('job_training_selection.job_training_group_id', $job_itinerary_id)
                 ->where('training.company_id', $this->company->id)
+                ->where('training.is_archived', 0)
                 ->where('training.active', 1)
                 ->where('training.disable', 0)
                 ->select('training.*')
@@ -2946,6 +2958,7 @@ class UserTrainingController extends Controller
         $trainings = Training::whereIn('id', $training_ids)
             ->where('category_id', $category->id)
             ->where('company_id', $this->company->id)
+            ->where('is_archived', 0)
             ->where('active', 1)
             // ->where('disable', 0)
             ->get();
@@ -3148,6 +3161,7 @@ class UserTrainingController extends Controller
             $trainings = Training::join('training_selection', 'training.id', '=', 'training_selection.training_id')
                 ->where('training_selection.training_group_id', $trainingGroup->id)
                 ->where('training.company_id', $this->company->id)
+                ->where('training.is_archived', 0)
                 ->where('training.active', 1)
                 ->where('training.disable', 0)
                 ->orderBy('training.name', 'ASC')
@@ -3217,6 +3231,7 @@ class UserTrainingController extends Controller
         $trainings = Training::join('training_selection', 'training.id', '=', 'training_selection.training_id')
             ->where('training_selection.training_group_id', $training_group_id)
             ->where('training.company_id', $this->company->id)
+            ->where('training.is_archived', 0)
             ->where('training.active', 1)
             ->where('training.disable', 0)
             ->select('training.*')
@@ -3416,6 +3431,7 @@ class UserTrainingController extends Controller
         $trainings = Training::join('training_selection', 'training.id', '=', 'training_selection.training_id')
             ->where('training_selection.training_group_id', $training_group_id)
             ->where('training.company_id', $this->company->id)
+            ->where('training.is_archived', 0)
             ->where('training.active', 1)
             ->select('training.*')
             ->get();
@@ -3569,6 +3585,7 @@ class UserTrainingController extends Controller
         $trainings = Training::join('training_selection', 'training.id', '=', 'training_selection.training_id')
             ->where('training_selection.training_group_id', $training_group_id)
             ->where('training.company_id', $this->company->id)
+            ->where('training.is_archived', 0)
             ->where('training.active', 1)
             ->select('training.*')
             ->get();
@@ -3855,6 +3872,7 @@ class UserTrainingController extends Controller
         $trainings = Training::join('job_training_selection', 'training.id', '=', 'job_training_selection.training_id')
             ->where('job_training_selection.job_training_group_id', $job_itinerary_id)
             ->where('training.company_id', $this->company->id)
+            ->where('training.is_archived', 0)
             ->where('training.active', 1)
             ->select('training.*')
             ->get();

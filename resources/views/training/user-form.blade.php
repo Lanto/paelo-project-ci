@@ -3,6 +3,7 @@
 @section('content')
 @php use Illuminate\Support\Facades\Storage; @endphp
 
+
 <style>
     /* Variables CSS */
     :root {
@@ -626,7 +627,7 @@
                                             <option value=""></option>
                                             @foreach ($trainees as $trainee)
                                             @php $selected = $assigned_training->user->id == $trainee->id ? 'selected' : ''; @endphp;
-                                            <option value="{{ $trainee->id }}" {{ $selected }}>[{{ $trainee->ref }}] {{ $trainee->fname }} {{ $trainee->lname }}</option>
+                                            <option value="{{ $trainee->id }}" {{ $selected }}>[{{ $trainee->uid }}] {{ $trainee->fname }} {{ $trainee->lname }}</option>
                                             @endforeach
                                         </select>
                                         <label for="trainer_id">{{ __('app.trainee') }}</label>
