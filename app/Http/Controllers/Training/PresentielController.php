@@ -322,7 +322,22 @@ class PresentielController extends Controller
 
                     if (!$do_not_send_notification_to_trainer)
                     {
-
+                        $trainer = $presentiel->trainer;
+                        $training_location_name = $presentiel->training_location->name ?? '';
+                        $trainee = $trainer->user_id ?? false;
+                        if ($trainee)
+                        {
+                            $data = [
+                                'training_name' => $training->name,
+                                'trainer_name' => $trainer->fname . ' ' . $trainer->lname,
+                                'start_date' => $presentiel->start_date,
+                                'end_date' => $presentiel->end_date,
+                                'time_start' => $presentiel->time_start,
+                                'time_stop' => $presentiel->time_stop,
+                                'training_location_name' => $training_location_name,
+                            ];
+                            TrainingEmailPresentielJob::dispatch($trainee, $data);
+                        }
                     }
                 }
             }
