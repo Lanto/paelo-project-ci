@@ -125,6 +125,12 @@
                                         @if($detailCount > 0)
                                             @foreach($component->details as $detailIndex => $detail)
                                                 <tr class="row-level-5 level-{{ $levelIndex }}" data-detail-id="{{ $detail->id }}">
+                                                    @php
+                                                        // Récupérer la valeur is_conform depuis userInspectionDetailsMap
+                                                        $userInspectionDetail = isset($userInspectionDetailsMap[$detail->id]) ? $userInspectionDetailsMap[$detail->id] : null;
+                                                        $isConformValue = $userInspectionDetail ? ($userInspectionDetail['is_conform'] ?? 1) : 1;
+                                                        $isConform = $isConformValue == 1 || $isConformValue === true || $isConformValue === '1';
+                                                    @endphp
                                                     @if(!$levelRowDisplayed && $locationIndex == 0 && $componentIndex == 0 && $detailIndex == 0)
                                                         <td class="level-name row-level-2" rowspan="{{ $levelRowCount }}">
                                                             <strong>{{ $level->level_name }}</strong>
@@ -145,29 +151,12 @@
                                                         </td>
                                                     @endif
 
-                                                    <td class="task-name">
+                                                    <td class="task-name" style="{{ !$isConform ? 'background-color:rgba(222, 121, 131, 0.71) !important;' : '' }}">
                                                         <strong>{{ $detail->details_name }}</strong>
                                                     </td>
                                                     <td class="text-center">
-                                                        @php
-                                                            // Récupérer la valeur is_conform depuis userInspectionDetailsMap
-                                                            $userInspectionDetail = isset($userInspectionDetailsMap[$detail->id]) ? $userInspectionDetailsMap[$detail->id] : null;
-                                                            $isConformValue = $userInspectionDetail ? ($userInspectionDetail['is_conform'] ?? 1) : 1;
-                                                            $isConform = $isConformValue == 1 || $isConformValue === true || $isConformValue === '1';
-                                                        @endphp
                                                         <div class="d-flex align-items-center justify-content-center gap-2">
-                                                            <button
-                                                                type="button"
-                                                                class="btn btn-link p-0 status-toggle-btn{{ $isConform ? ' conform' : ' non-conform' }}"
-                                                                data-detail-id="{{ $detail->id }}"
-                                                                onclick="toggleConformStatus(this)"
-                                                                title="{{ __('inspection.table.conform') }}">
-                                                                @if($isConform)
-                                                                    <i class="ti ti-check fs-4"></i>
-                                                                @else
-                                                                    <i class="ti ti-x fs-4"></i>
-                                                                @endif
-                                                            </button>
+                                                            
                                                             @if(!$isConform)
                                                                 <button
                                                                     type="button"
@@ -176,6 +165,19 @@
                                                                     onclick="openNonConformityFormFromButton(this)"
                                                                     title="{{ __('inspection.fill_non_conformity_form') }}">
                                                                     <i class="ti ti-file-text fs-4"></i>
+                                                                </button>
+                                                            @else
+                                                                <button
+                                                                    type="button"
+                                                                    class="btn btn-link p-0 status-toggle-btn{{ $isConform ? ' conform' : ' non-conform' }}"
+                                                                    data-detail-id="{{ $detail->id }}"
+                                                                    onclick="toggleConformStatus(this)"
+                                                                    title="{{ __('inspection.table.conform') }}">
+                                                                    @if($isConform)
+                                                                        <i class="ti ti-check fs-4"></i>
+                                                                    @else
+                                                                        <i class="ti ti-x fs-4"></i>
+                                                                    @endif
                                                                 </button>
                                                             @endif
                                                         </div>
@@ -1188,11 +1190,14 @@
             if (data && data.success) {
                 // Trouver la ligne du tableau correspondante
                 const detailRow = currentButton.closest('tr');
+                console.log(newStatus);
 
                 // Mettre à jour l'icône et les classes
+                // Mettre à jour le fond de la cellule task-name
+                updateTaskNameBackground(detailRow, newStatus === 1);
+
                 if (newStatus === 1) {
-                    icon.classList.remove('ti-x', 'text-danger');
-                    icon.classList.add('ti-check', 'text-success');
+                    currentButton.style.display = '';
                     currentButton.classList.remove('non-conform');
                     currentButton.classList.add('conform');
 
@@ -1202,8 +1207,8 @@
                         formButton.remove();
                     }
                 } else {
-                    icon.classList.remove('ti-check', 'text-success');
-                    icon.classList.add('ti-x', 'text-danger');
+                    // Cacher le bouton status si newStatus == 0 (non conforme)
+                    currentButton.style.display = 'none';
                     currentButton.classList.remove('conform');
                     currentButton.classList.add('non-conform');
 
@@ -1674,19 +1679,33 @@
             return;
         }
 
-        const statusButton = detailRow.querySelector('.status-toggle-btn');
-        if (!statusButton) {
-            return;
-        }
+        let statusButton = detailRow.querySelector('.status-toggle-btn');
+        const buttonContainer = detailRow.querySelector('.d-flex.align-items-center');
 
-        const icon = statusButton.querySelector('i');
+        // Mettre à jour le fond de la cellule task-name
+        updateTaskNameBackground(detailRow, newStatus === 1);
 
-        // Mettre à jour l'icône et les classes
         if (newStatus === 1) {
-            icon.classList.remove('ti-x');
-            icon.classList.add('ti-check');
-            statusButton.classList.remove('non-conform');
-            statusButton.classList.add('conform');
+            // Si le status-toggle-btn n'existe pas (item non-conforme au chargement), le créer
+            if (!statusButton) {
+                statusButton = document.createElement('button');
+                statusButton.type = 'button';
+                statusButton.className = 'btn btn-link p-0 status-toggle-btn conform';
+                statusButton.setAttribute('data-detail-id', detailId);
+                statusButton.setAttribute('onclick', 'toggleConformStatus(this)');
+                statusButton.setAttribute('title', '{{ __("inspection.table.conform") }}');
+                statusButton.innerHTML = '<i class="ti ti-check fs-4"></i>';
+                if (buttonContainer) {
+                    buttonContainer.appendChild(statusButton);
+                }
+            } else {
+                statusButton.style.display = '';
+                const icon = statusButton.querySelector('i');
+                icon.classList.remove('ti-x');
+                icon.classList.add('ti-check');
+                statusButton.classList.remove('non-conform');
+                statusButton.classList.add('conform');
+            }
 
             // Supprimer le bouton form car l'élément est maintenant conforme
             const formButton = detailRow.querySelector('.form-toggle-btn');
@@ -1694,28 +1713,27 @@
                 formButton.remove();
             }
         } else if (newStatus === 0) {
-            // Mettre à jour à non conforme
-            icon.classList.remove('ti-check');
-            icon.classList.add('ti-x');
-            statusButton.classList.remove('conform');
-            statusButton.classList.add('non-conform');
+            if (statusButton) {
+                // Cacher le status-toggle-btn
+                statusButton.style.display = 'none';
+                const icon = statusButton.querySelector('i');
+                icon.classList.remove('ti-check');
+                icon.classList.add('ti-x');
+                statusButton.classList.remove('conform');
+                statusButton.classList.add('non-conform');
+            }
 
             // S'assurer que le bouton form existe pour permettre l'édition de la non-conformité
             let formButton = detailRow.querySelector('.form-toggle-btn');
-            if (!formButton) {
-                // Créer le bouton form s'il n'existe pas avec les bonnes classes
-                // Chercher le conteneur flex qui contient le bouton status
-                const buttonContainer = statusButton.parentElement;
-                if (buttonContainer && buttonContainer.classList.contains('d-flex')) {
-                    formButton = document.createElement('button');
-                    formButton.type = 'button';
-                    formButton.className = 'btn btn-link p-0 form-toggle-btn';
-                    formButton.setAttribute('data-detail-id', detailId);
-                    formButton.setAttribute('onclick', 'openNonConformityFormFromButton(this)');
-                    formButton.setAttribute('title', '{{ __("inspection.fill_non_conformity_form") }}');
-                    formButton.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
-                    buttonContainer.appendChild(formButton);
-                }
+            if (!formButton && buttonContainer) {
+                formButton = document.createElement('button');
+                formButton.type = 'button';
+                formButton.className = 'btn btn-link p-0 form-toggle-btn';
+                formButton.setAttribute('data-detail-id', detailId);
+                formButton.setAttribute('onclick', 'openNonConformityFormFromButton(this)');
+                formButton.setAttribute('title', '{{ __("inspection.fill_non_conformity_form") }}');
+                formButton.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
+                buttonContainer.appendChild(formButton);
             }
         }
 
@@ -1754,6 +1772,18 @@
         }
 
         return allConform;
+    }
+
+    // Mettre à jour la couleur de fond de la cellule task-name selon la conformité
+    function updateTaskNameBackground(detailRow, isConform) {
+        const taskNameCell = detailRow.querySelector('.task-name');
+        if (taskNameCell) {
+            if (isConform) {
+                taskNameCell.style.removeProperty('background-color');
+            } else {
+                taskNameCell.style.setProperty('background-color', 'rgba(222, 121, 131, 0.71)', 'important');
+            }
+        }
     }
 
     // Fonction pour mettre à jour l'état de la case à cocher selon la conformité

@@ -620,12 +620,12 @@ class InspectionController extends Controller
         $user = auth()->user();
         $userInspections = UserInspection::where('user_id', $user->id)
         ->where('company_id', $user->company_id)
-        ->with('inspection', 'user', 'nonConformities')
+        ->with('inspection', 'user', 'nonConformities.responsible')
         ->get();
         
         $inspectionsStats = [
             'all' => $userInspections->count(),
-            'non_conformities' => $userInspections->where('status', 'Non Conformity')->count(),
+            'non_conformities' => $userInspections->flatMap(fn($ui) => $ui->nonConformities)->count(),
             'pending_inspections' => $userInspections->where(function ($inspection) {
                 return $inspection->resolution_date && $inspection->due_date && $inspection->resolution_date > $inspection->due_date;
             })->count(),
@@ -635,5 +635,116 @@ class InspectionController extends Controller
         ];     
 
         return view('inspection.user-inspections.statistics', compact('inspectionsStats', 'userInspections'));
+    }
+
+    public function userInspectionsStatsExport($locale)
+    {
+        $user = auth()->user();
+        $userInspections = UserInspection::where('user_id', $user->id)
+            ->where('company_id', $user->company_id)
+            ->with('inspection', 'user', 'nonConformities.responsible')
+            ->get();
+
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $spreadsheet->getProperties()
+            ->setTitle(__('inspection.inspection_stats'))
+            ->setCreator($user->fname . ' ' . $user->lname);
+
+        // Listes des Inspections complétées
+        $sheet1 = $spreadsheet->getActiveSheet();
+        $sheet1->setTitle(mb_substr(__('inspection.completed_inspections'), 0, 31));
+
+        $headers1 = [
+            __('inspection.inspection_name'),
+            __('inspection.user_name'),
+            __('inspection.employee_name'),
+            __('inspection.inspection_date'),
+            __('inspection.status'),
+        ];
+
+        foreach ($headers1 as $col => $label) {
+            $cell = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col + 1) . '1';
+            $sheet1->setCellValue($cell, $label);
+            $sheet1->getStyle($cell)->getFont()->setBold(true);
+            $sheet1->getStyle($cell)->getFill()
+                ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                ->getStartColor()->setARGB('FF4472C4');
+            $sheet1->getStyle($cell)->getFont()->getColor()->setARGB('FFFFFFFF');
+        }
+
+        $row = 2;
+        foreach ($userInspections->where('status', 'Completed')->sortByDesc('updated_at') as $ui) {
+            $sheet1->setCellValue('A' . $row, $ui->inspection?->inspection_name ?? '-');
+            $sheet1->setCellValue('B' . $row, $ui->user ? $ui->user->fname . ' ' . $ui->user->lname : '-');
+            $sheet1->setCellValue('C' . $row, $ui->employee_name ?? '-');
+            $sheet1->setCellValue('D' . $row, $ui->inspection_date?->format('Y-m-d') ?? $ui->updated_at?->format('Y-m-d') ?? '-');
+            $sheet1->setCellValue('E' . $row, $ui->status);
+            $row++;
+        }
+
+        foreach (range('A', 'E') as $col) {
+            $sheet1->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        // Liste des Non-conformités
+        $sheet2 = $spreadsheet->createSheet();
+        $sheet2->setTitle(mb_substr(__('inspection.non_conformities'), 0, 31));
+
+        $headers2 = [
+            __('inspection.inspections'),
+            __('inspection.table.level_name'),
+            __('inspection.table.location_name'),
+            __('inspection.table.component_name'),
+            __('inspection.table.details_name'),
+            __('inspection.observation_date'),
+            __('inspection.deadline_date'),
+            __('inspection.resolution_date'),
+            __('inspection.responsible'),
+            __('inspection.status'),
+        ];
+
+        foreach ($headers2 as $col => $label) {
+            $cell = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col + 1) . '1';
+            $sheet2->setCellValue($cell, $label);
+            $sheet2->getStyle($cell)->getFont()->setBold(true);
+            $sheet2->getStyle($cell)->getFill()
+                ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                ->getStartColor()->setARGB('FF4472C4');
+            $sheet2->getStyle($cell)->getFont()->getColor()->setARGB('FFFFFFFF');
+        }
+
+        $row = 2;
+        foreach ($userInspections->filter(fn($ui) => $ui->nonConformities->whereNotNull('level_name')->isNotEmpty())->sortByDesc('updated_at') as $ui) {
+            $ncs = $ui->nonConformities->whereNotNull('level_name');
+            foreach ($ncs as $nc) {
+                $sheet2->setCellValue('A' . $row, $ui->inspection?->inspection_name ?? '-');
+                $sheet2->setCellValue('B' . $row, $nc->level_name ?? '-');
+                $sheet2->setCellValue('C' . $row, $nc->location_name ?? '-');
+                $sheet2->setCellValue('D' . $row, $nc->component_name ?? '-');
+                $sheet2->setCellValue('E' . $row, $nc->detail_name ?? '-');
+                $sheet2->setCellValue('F' . $row, $nc->observation_date?->format('Y-m-d') ?? '-');
+                $sheet2->setCellValue('G' . $row, $nc->deadline_date?->format('Y-m-d') ?? '-');
+                $sheet2->setCellValue('H' . $row, $nc->resolution_date?->format('Y-m-d') ?? '-');
+                $sheet2->setCellValue('I' . $row, $nc->responsible ? $nc->responsible->fname . ' ' . $nc->responsible->lname : '-');
+                $sheet2->setCellValue('J' . $row, $nc->resolved ? __('inspection.resolved') : __('inspection.not_resolved'));
+                $row++;
+            }
+        }
+
+        foreach (range('A', 'J') as $col) {
+            $sheet2->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        $spreadsheet->setActiveSheetIndex(0);
+
+        $filename = 'inspection_stats_' . now()->format('Y-m-d_H-i-s') . '.xlsx';
+        $writer   = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="' . $filename . '"');
+        header('Cache-Control: max-age=0');
+
+        $writer->save('php://output');
+        exit;
     }
 }
