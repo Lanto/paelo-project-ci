@@ -21,9 +21,11 @@ use App\Models\Subdepartment;
 use App\Models\Team;
 use App\Models\Trainer;
 use App\Models\Training;
+use App\Models\Notification;
 use App\Models\WorkStatus;
 use App\Models\User;
 use App\Models\UserTraining;
+use App\Jobs\TrainingNotificationEmailJob;
 use App\Services\LogService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use DateTime;
@@ -42,6 +44,18 @@ use Illuminate\Support\Facades\Storage;
 class AssignedTrainingController extends Controller
 {
     protected $request_data;
+
+    private function sendCompletionNotificationIfConfigured(UserTraining $user_training): void
+    {
+        $notification = Notification::where('training_id', $user_training->training_id)
+            ->where('notify_on', Notification::NOTIFY_ON_COMPLETED)
+            ->first();
+
+        if ($notification) {
+            // Utiliser l'envoi synchrone ici pour que ça marche même si aucun worker de queue ne tourne.
+            TrainingNotificationEmailJob::dispatchSync($notification, $user_training, Notification::NOTIFY_ON_COMPLETED);
+        }
+    }
 
     /**
      * contruct
@@ -105,6 +119,9 @@ class AssignedTrainingController extends Controller
                 {
                     $track_record = AppController::save_track_record($track_record);
                 }
+
+                // Déclencher la notification "on completion" (attestation/certification manuelle)
+                $this->sendCompletionNotificationIfConfigured($user_training);
 
                 if ($user_training->reassigned)
                 {
@@ -493,6 +510,9 @@ class AssignedTrainingController extends Controller
 
             $user_training = $assigned_training->user_training;
 
+            $previousAttestDate = $assigned_training->attest_date;
+            $previousCertDate = $assigned_training->cert_date;
+
             $assigned_training->trainer_id = $trainer_id;
             if ($assigned_training->training->result == 2) {
                 $assigned_training->cert_date = $cert_date;
@@ -533,6 +553,14 @@ class AssignedTrainingController extends Controller
             if ($user_training && isset($user_training->category_id))
             {
                 $user_training->save();
+            }
+
+            // Déclencher la notification "on completion" aussi pour attestation/certification manuelle
+            // (uniquement lors du passage de vide -> renseigné, pour éviter les doublons).
+            $attestationJustAdded = empty($previousAttestDate) && !empty($assigned_training->attest_date);
+            $certificationJustAdded = empty($previousCertDate) && !empty($assigned_training->cert_date);
+            if (($attestationJustAdded || $certificationJustAdded) && $user_training) {
+                $this->sendCompletionNotificationIfConfigured($user_training);
             }
 
             return redirect()->route('assigned-training.result', $parameters)->with('success', __('message.successfully_registered'));
