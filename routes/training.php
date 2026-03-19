@@ -27,6 +27,7 @@ use App\Http\Controllers\Training\TrainingController;
 use App\Http\Controllers\Training\TrainingCostController;
 use App\Http\Controllers\Training\TrainingCostTypeController;
 use App\Http\Controllers\Training\TrainingLevelController;
+use App\Http\Controllers\Training\TrainingSignerController;
 use App\Http\Controllers\Training\TrainingDemandController;
 use App\Http\Controllers\Training\TrainingDemandLevelController;
 use App\Http\Controllers\Training\TrainingGroupController;
@@ -630,6 +631,20 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-level.destroy');
         Route::get('/get', [AppController::class, 'get_object'])
             ->name('training-level.get');
+    });
+
+    Route::prefix('training-signer')->group(function ()
+    {
+        Route::get('/', [TrainingSignerController::class, 'index'])
+            ->name('training-signer.list');
+        Route::get('/create', [TrainingSignerController::class, 'create'])
+            ->name('training-signer.create');
+        Route::post('/', [TrainingSignerController::class, 'store'])
+            ->name('training-signer.store');
+        Route::post('/company-signer', [TrainingSignerController::class, 'updateCompanySigner'])
+            ->name('training-signer.company-signer.store');
+        Route::delete('/', [TrainingSignerController::class, 'destroy'])
+            ->name('training-signer.destroy');
     });
 
     Route::prefix('job-training')->group(function ()
