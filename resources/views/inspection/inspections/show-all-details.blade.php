@@ -151,7 +151,8 @@
                                                         </td>
                                                     @endif
 
-                                                    <td class="task-name" style="{{ !$isConform ? 'background-color:rgba(222, 121, 131, 0.71) !important;' : '' }}">
+                                                    <td class="task-name" style="{{ !$isConform ? 'background-color:rgba(222, 121, 131, 0.71) !important;' : '' }}"
+                                                        title="{{ $level->level_name }} › {{ $location->location_name }} › {{ $component->component_name }}">
                                                         <strong>{{ $detail->details_name }}</strong>
                                                     </td>
                                                     <td class="text-center">
