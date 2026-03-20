@@ -152,7 +152,7 @@
                                                     @endif
 
                                                     <td class="task-name" style="{{ !$isConform ? 'background-color:rgba(222, 121, 131, 0.71) !important;' : '' }}"
-                                                        title="{{ $level->level_name }} › {{ $location->location_name }} › {{ $component->component_name }}">
+                                                        title="{{ $level->level_name }} > {{ $location->location_name }} > {{ $component->component_name }}">
                                                         <strong>{{ $detail->details_name }}</strong>
                                                     </td>
                                                     <td class="text-center">
@@ -557,12 +557,12 @@
 <style>
     /* Design neutre pour hommes de chantier */
     body {
-        background: #f5f5f5;
+        background: var(--bs-body-bg);
     }
 
     /* Panneau de détails de l'inspection - style comme l'image */
     .inspection-details-panel {
-        background: white;
+        background: var(--bs-body-bg);
         border-radius: 4px;
         box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         overflow: hidden;
@@ -584,7 +584,7 @@
     }
 
     .inspection-details-body {
-        background: white;
+        background: var(--bs-body-bg);
         padding: 0;
     }
 
@@ -595,7 +595,7 @@
     }
 
     .inspection-details-table tr {
-        border-bottom: 1px solid #e0e0e0;
+        border-bottom: 1px solid var(--bs-border-color);
     }
 
     .inspection-details-table tr:last-child {
@@ -604,19 +604,19 @@
 
     .inspection-details-table .detail-label {
         padding: 12px 16px;
-        background: white;
-        color: #424242;
+        background: var(--bs-body-bg);
+        color: var(--bs-body-color);
         font-weight: 500;
         font-size: 0.95rem;
         width: 30%;
         vertical-align: middle;
-        border-right: 1px solid #e0e0e0;
+        border-right: 1px solid var(--bs-border-color);
     }
 
     .inspection-details-table .detail-value {
         padding: 12px 16px;
-        background: white;
-        color: #212121;
+        background: var(--bs-body-bg);
+        color: var(--bs-body-color);
         font-size: 0.95rem;
         vertical-align: middle;
     }
@@ -627,7 +627,7 @@
         border-radius: 20px;
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
         overflow: hidden;
-        background: white;
+        background: var(--bs-body-bg);
         position: relative;
         margin: 20px 0;
     }
@@ -641,13 +641,13 @@
         border-radius: 16px;
         overflow: hidden;
         box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-        background: white;
-        border: 1px solid rgba(255, 255, 255, 0.8);
+        background: var(--bs-body-bg);
+        border: 1px solid var(--bs-border-color);
     }
 
     .inspection-table {
         margin-bottom: 0;
-        background: white;
+        background: var(--bs-body-bg);
         border-collapse: collapse;
         width: 100%;
     }
@@ -690,10 +690,10 @@
     .inspection-table tbody td {
         padding: 16px 24px;
         vertical-align: middle;
-        border: 1px solid #e0e0e0;
+        border: 1px solid var(--bs-border-color);
         font-size: 0.95rem;
         transition: all 0.2s ease;
-        background: white;
+        background: var(--bs-body-bg);
         text-align: center;
     }
 
@@ -730,8 +730,8 @@
     .level-12 td,
     .level-13 td,
     .level-14 td {
-        background: #f8f9fa !important;
-        border-color: #dee2e6 !important;
+        background: var(--bs-secondary-bg) !important;
+        border-color: var(--bs-border-color) !important;
     }
 
     .level-0 .level-name,
@@ -794,7 +794,7 @@
     .level-14 .location-name,
     .level-14 .component-name,
     .level-14 .task-name {
-        background: #f8f9fa !important;
+        background: var(--bs-secondary-bg) !important;
     }
 
     .level-0 .level-name,
@@ -815,7 +815,7 @@
         border-left: 4px solid #6c757d !important;
         font-weight: 700;
         font-size: 1.1rem;
-        color: #343a40;
+        color: var(--bs-body-color);
         vertical-align: middle;
         text-align: center;
         padding: 20px 24px !important;
@@ -836,12 +836,12 @@
     .level-12:hover td,
     .level-13:hover td,
     .level-14:hover td {
-        background: #e9ecef !important;
+        background: var(--bs-tertiary-bg) !important;
     }
 
-    /* Colonne Conform - toujours fond blanc pour la visibilité des boutons */
+    /* Colonne Conform - fond adapté au thème */
     .inspection-table tbody td:last-child {
-        background: white !important;
+        background: var(--bs-body-bg) !important;
     }
 
     /* Styles généraux pour les noms de location et component */
@@ -864,7 +864,7 @@
     .task-name {
         font-weight: 500;
         font-size: 0.95rem;
-        color: #424242;
+        color: var(--bs-body-color);
         line-height: 1.6;
         text-align: center;
     }
@@ -977,13 +977,13 @@
     /* Card header amélioré */
     .card-title {
         font-weight: 700;
-        color: #1e293b;
+        color: var(--bs-body-color);
         font-size: 1.5rem;
         letter-spacing: -0.02em;
     }
 
     .card-subtitle {
-        color: #64748b;
+        color: var(--bs-secondary-color);
         font-size: 0.9375rem;
         font-weight: 500;
     }
@@ -995,7 +995,7 @@
     }
 
     .inspection-table-wrapper::-webkit-scrollbar-track {
-        background: #f5f5f5;
+        background: var(--bs-secondary-bg);
         border-radius: 4px;
     }
 
@@ -1039,7 +1039,7 @@
 
     /* Amélioration de la lisibilité */
     .inspection-table tbody tr:focus-within {
-        background: #e3f2fd !important;
+        background: rgba(33, 150, 243, 0.1) !important;
     }
 
     /* Style pour la case à cocher de complétion */

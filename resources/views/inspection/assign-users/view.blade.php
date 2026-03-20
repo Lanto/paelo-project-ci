@@ -96,14 +96,14 @@
                         <label for="inspection_id" class="form-label">{{ __('inspection.select_inspection') }}</label>
                         <select class="form-select" id="inspection_id" name="inspection_id" required>
                             <option value="">{{ __('inspection.select_inspection') }}</option>
-                            @foreach (\App\Models\Inspection::all() as $inspection)
+                            @foreach (\App\Models\Inspection::where('company_id', $user->company_id)->get() as $inspection)
                                 @php
                                     $alreadyAssigned = $user_inspections->contains(function($ui) use ($inspection) {
                                         return $ui->inspection_id == $inspection->id;
                                     });
                                 @endphp
                                 @if (!$alreadyAssigned)
-                                <option value="{{ $inspection->id }}">{{ $inspection->inspection_name }}</option>
+                                    <option value="{{ $inspection->id }}">{{ $inspection->inspection_name }}</option>
                                 @endif
                             @endforeach
                         </select>
