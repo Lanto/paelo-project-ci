@@ -23,7 +23,9 @@
                 <div class="row">
                     <div class="col-md-12">
                         <div id="user_list">
-                            <!-- La liste des utilisateurs sera chargée ici dynamiquement -->
+                            <div class="alert alert-light border mt-2 mb-0">
+                                Sélectionnez une catégorie puis une formation pour afficher les utilisateurs concernés.
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -157,16 +159,20 @@
     function loadFilteredUsers() {
         const filters = {
             training_category_id: $('#training_category_id').val(),
-            training_id: $('#training_id').val(),
-            department_id: $('#department_id').val(),
-            subdepartment_id: $('#subdepartment_id').val(),
-            employer_id: $('#employer_id').val(),
-            job_id: $('#job_id').val(),
-            location_id: $('#location_id').val(),
-            section_id: $('#section_id').val(),
-            employe_category_id: $('#employe_category_id').val(),
-            team_id: $('#team_id').val()
+            training_id: $('#training_id').val()
         };
+
+        if (!filters.training_id || !filters.training_category_id) {
+            $('#user_list').empty();
+            $('#send_reminder').prop('disabled', true);
+            return;
+        }
+
+        $('#user_list').html(`
+            <div class="alert alert-light border mt-2">
+                Chargement des utilisateurs...
+            </div>
+        `);
 
         $.ajax({
             url: '{{ route("training-reminder.get-filtered-users", $locale) }}',
@@ -175,15 +181,25 @@
             success: function(response) {
                 const userList = $('#user_list');                
 
-                if (response.count.length > 0) {
+                if ((response.count || 0) > 0) {
+                    const usersHtml = (response.users || []).map(user =>
+                        `<li class="list-group-item d-flex align-items-center">
+                            <span class="badge bg-light text-dark border me-2">#${user.id}</span>
+                            <span>${user.fname ?? ''} ${user.lname ?? ''}</span>
+                        </li>`
+                    ).join('');
+
                     userList.empty();
                     userList.append(`
-                        <div class="form-check">
-                            <div class="alert alert-info mt-3">
-                                <p><strong>Total d'utilisateurs trouvés:</strong> ${response.count[0].total_users}</p>
-                                <p><strong>Utilisateurs avec courriel:</strong> ${response.count[0].users_with_email}</p>
-                                <p><strong>Utilisateurs sans courriel perso:</strong> ${response.count[0].users_without_email_perso}</p>
-                                <p><strong>Utilisateurs sans courriel pro:</strong> ${response.count[0].users_without_email_pro}</p>
+                        <div class="card border-info mt-2">
+                            <div class="card-header bg-info-subtle d-flex justify-content-between align-items-center">
+                                <strong>Utilisateurs concernés</strong>
+                                <span class="badge bg-info">${response.count}</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <ul class="list-group list-group-flush" style="max-height: 280px; overflow-y: auto;">
+                                    ${usersHtml}
+                                </ul>
                             </div>
                         </div>
                     `);
@@ -191,14 +207,21 @@
                 } else {
                     userList.empty();
                     userList.append(`
-                        <div class="alert alert-danger mt-3">
-                            <p>Aucun utilisateur trouvé</p>
+                        <div class="alert alert-warning border mt-2 mb-0">
+                            Aucun utilisateur trouvé pour cette formation.
                         </div>
                     `);
                     $('#send_reminder').prop('disabled', true);
                 }
             },
             error: function(xhr) {
+                const userList = $('#user_list');
+                userList.empty();
+                userList.append(`
+                    <div class="alert alert-danger border mt-2 mb-0">
+                        Une erreur est survenue lors du chargement des utilisateurs.
+                    </div>
+                `);
                 console.error('Erreur lors du chargement des utilisateurs:', xhr);
             }
         });
@@ -207,26 +230,21 @@
     function resetForm() {
         const userList = $('#user_list');
         userList.empty();
-        $('#send_reminder').prop('disabled', false);
+        $('#send_reminder').prop('disabled', true);
     }
 
     // Attacher les gestionnaires d'événements aux sélecteurs
     $(document).ready(function() {
-        const selectors = [
-            '#training_category_id',
-            '#training_id',
-            '#department_id',
-            '#subdepartment_id',
-            '#employer_id',
-            '#job_id',
-            '#location_id',
-            '#section_id',
-            '#category_id',
-            '#team_id'
-        ];
+        $('#send_reminder').prop('disabled', true);
 
-        selectors.forEach(selector => {
-            $(selector).on('change', loadFilteredUsers);
+        $('#training_id').on('change', loadFilteredUsers);
+        $('#training_category_id').on('change', function() {
+            $('#user_list').html(`
+                <div class="alert alert-light border mt-2 mb-0">
+                    Sélectionnez une formation pour afficher les utilisateurs concernés.
+                </div>
+            `);
+            $('#send_reminder').prop('disabled', true);
         });
     });
 </script>
