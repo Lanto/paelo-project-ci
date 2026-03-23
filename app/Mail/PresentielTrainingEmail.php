@@ -2,10 +2,12 @@
 
 namespace App\Mail;
 
+use App\Http\Controllers\AppController;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -56,6 +58,17 @@ class PresentielTrainingEmail extends Mailable
      */
     public function attachments(): array
     {
-        return [];
+        $title = $this->data['training_name'];
+        $start_date = $this->data['start_date'] . ' ' . $this->data['time_start'] . ':00';
+        $end_date = $this->data['end_date'] . ' ' . $this->data['time_stop'] . ':00';
+        $description = $this->data['comments'] ?? '';
+        $location = $this->data['training_location_name'];
+
+        $ics_content = AppController::generate_ics($title, $start_date, $end_date, $description, $location);
+
+        return [
+            Attachment::fromData(fn () => $ics_content, 'event.ics')
+                ->withMime('text/calendar; charset=UTF-8; method=REQUEST'),
+        ];
     }
 }

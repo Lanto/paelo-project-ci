@@ -11,6 +11,13 @@ class UKGService
 {
     protected $endpoint;
     protected $CustomerApiKey;
+    protected $endpoint_message;
+    protected $http_code;
+
+    protected $ServiceId;
+    protected $ClientAccessKey;
+    protected $Token;
+    protected $InstanceKey;
 
     /**
      * __construct
@@ -22,46 +29,383 @@ class UKGService
     }
 
     /**
-     * authenticate
+     * login
      */
-    public function authenticate()
+    public function login()
     {
         $CustomerApiKey = $this->CustomerApiKey;
         $Password       = env('API_UKG_PASSWORD');
         $UserAPIkey     = env('API_UKG_USER_API_KEY');
         $UserName       = env('API_UKG_USERNAME');
 
-        $soapEnvelope = <<<XML
+        $soap_envelope = <<<XML
             <?xml version="1.0" encoding="utf-8"?>
-            <s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" 
-                        xmlns:a="http://www.w3.org/2005/08/addressing"
-                        xmlns:i="http://www.w3.org/2001/XMLSchema-instance"
-                        xmlns:h="http://www.ultipro.com/services/loginservice"
-                        xmlns:ct="http://www.ultipro.com/contracts">
-            <s:Header>
-                <a:Action s:mustUnderstand="1">http://www.ultipro.com/services/loginservice/ILoginService/Authenticate</a:Action>
-                <h:ClientAccessKey>{$CustomerApiKey}</h:ClientAccessKey>
-                <h:Password>{$Password}</h:Password>
-                <h:UserAccessKey>{$UserAPIkey}</h:UserAccessKey>
-                <h:UserName>{$UserName}</h:UserName>
-            </s:Header>
-            <s:Body>
-                <ct:TokenRequest />
-            </s:Body>
+            <s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://www.w3.org/2005/08/addressing"> 
+                <s:Header> 
+                    <a:Action s:mustUnderstand="1">http://www.ultipro.com/dataservices/bidata/2/IBIDataService/LogOn</a:Action>  
+                    <a:To s:mustUnderstand="1">https://servicehost/services/BiDataService</a:To>  
+                </s:Header> 
+                <s:Body> 
+                    <LogOn xmlns="http://www.ultipro.com/dataservices/bidata/2">   
+                    <logOnRequest xmlns:i="http://www.w3.org/2001/XMLSchema-instance"> 
+                        <UserName>{$UserName}</UserName>  
+                        <Password>{$Password}</Password>  
+                        <ClientAccessKey>{$CustomerApiKey}</ClientAccessKey>  
+                        <UserAccessKey>{$UserAPIkey}</UserAccessKey>  
+                    </logOnRequest> 
+                    </LogOn> 
+                </s:Body> 
             </s:Envelope>
             XML;
         
+        // curl exec
+        $response = $this->curl_exec('/services/BIDataService', $soap_envelope);
+        if ($response instanceof \Illuminate\Http\JsonResponse)
+        {
+            return $response;
+        }
+        $xml = $response;
+
+        // xml processing
+        $xml->registerXPathNamespace('s', 'http://www.w3.org/2003/05/soap-envelope');
+        $xml->registerXPathNamespace('u', 'http://www.ultipro.com/dataservices/bidata/2');
+
+        $result = $xml->xpath('//u:LogOnResult')[0];
+
+        $data = [];
+        foreach ($result->children() as $key => $value) 
+        {
+            $data[$key] = (string) $value;
+        }
+
+        $Status = $data['Status'] ?? false;
+        if (strtolower($Status) !== 'ok') 
+        {
+            $message = $this->endpoint_message . "Authentification failed";
+            Log::info($message);
+            return response()->json([
+                "success" => false,
+                "message" => $message,
+            ], $this->http_code);
+        }
+        
+        $this->ServiceId = $data['ServiceId'] ?? false;
+        $this->ClientAccessKey = $data['ClientAccessKey'] ?? false;
+        $this->Token = $data['Token'] ?? false;
+        $this->InstanceKey = $data['InstanceKey'] ?? false;
+        
+        return response()->json([
+            "success" => true,
+            "data" => $data,
+        ], $this->http_code);
+    }
+
+    /**
+     * GetReportList
+     */
+    public function GetReportList()
+    {
+        $soap_envelope = <<<XML
+            <?xml version="1.0" encoding="utf-8"?>
+            <s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://www.w3.org/2005/08/addressing"> 
+                <s:Header> 
+                    <a:Action s:mustUnderstand="1">http://www.ultipro.com/dataservices/bidata/2/IBIDataService/GetReportList</a:Action>  
+                    <a:To s:mustUnderstand="1">https://servicehost/services/BiDataService</a:To>  
+                </s:Header> 
+                <s:Body> 
+                    <GetReportList xmlns="http://www.ultipro.com/dataservices/bidata/2"> 
+                    <context xmlns:i="http://www.w3.org/2001/XMLSchema-instance"> 
+                        <ServiceId>{$this->ServiceId}</ServiceId>  
+                        <ClientAccessKey>{$this->ClientAccessKey}</ClientAccessKey>
+                        <!-- GUID, unique per user session -->
+                        <Token>{$this->Token}</Token>
+                        <Status>Ok</Status>
+                        <StatusMessage i:nil="true" />
+                        <!-- GUID, unique per user session  -->
+                        <InstanceKey>{$this->InstanceKey}</InstanceKey>
+                    </context> 
+                    </GetReportList> 
+                </s:Body> 
+            </s:Envelope>
+            XML;
+        
+        // curl exec
+        $response = $this->curl_exec('/services/BIDataService', $soap_envelope);
+        if ($response instanceof \Illuminate\Http\JsonResponse)
+        {
+            return $response;
+        }
+        $xml = $response;
+    }
+
+    /**
+     * GetReportParameters
+     */
+    public function GetReportParameters()
+    {
+        $soap_envelope = <<<XML
+            <?xml version="1.0" encoding="utf-8"?>
+            <s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://www.w3.org/2005/08/addressing"> 
+                <s:Header> 
+                    <a:Action s:mustUnderstand="1">http://www.ultipro.com/dataservices/bidata/2/IBIDataService/GetReportParameters</a:Action>  
+                    <a:To s:mustUnderstand="1">https://servicehost/services/BiDataService</a:To>  
+                </s:Header> 
+                <s:Body> 
+                    <GetReportParameters xmlns="http://www.ultipro.com/dataservices/bidata/2"> 
+                    <reportPath>/content/folder[@name='zzzCompany Folders']/folder[@name='The Heico Companies, LLC.']/folder[@name='UKG Pro']/folder[@name='Paelo Data']/report[@name='Paelo Data']</reportPath>  
+                    <context xmlns:i="http://www.w3.org/2001/XMLSchema-instance"> 
+                        <ServiceId>{$this->ServiceId}</ServiceId>  
+                        <ClientAccessKey>{$this->ClientAccessKey}</ClientAccessKey>
+                        <!-- GUID, unique per user session -->  
+                        <Token>{$this->Token}</Token>
+                        <Status>Ok</Status>  
+                        <StatusMessage i:nil="true" />
+                        <!-- GUID, unique per user session -->
+                        <InstanceKey>{$this->InstanceKey}</InstanceKey>
+                    </context> 
+                    </GetReportParameters> 
+                </s:Body> 
+            </s:Envelope>
+            XML;
+        
+        // curl exec
+        $response = $this->curl_exec('/services/BIDataService', $soap_envelope);
+        if ($response instanceof \Illuminate\Http\JsonResponse)
+        {
+            return $response;
+        }
+        $xml = $response;
+    }
+
+    /**
+     * ExecuteReport
+     */
+    public function ExecuteReport()
+    {
+        $soap_envelope = <<<XML
+            <?xml version="1.0" encoding="utf-8"?>
+            <s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://www.w3.org/2005/08/addressing"> 
+                <s:Header> 
+                    <a:Action s:mustUnderstand="1">http://www.ultipro.com/dataservices/bidata/2/IBIDataService/ExecuteReport</a:Action>  
+                    <a:To s:mustUnderstand="1">https://servicehost/services/BiDataService</a:To>  
+                </s:Header> 
+                <s:Body> 
+                    <ExecuteReport xmlns="http://www.ultipro.com/dataservices/bidata/2"> 
+                        <request xmlns:i="http://www.w3.org/2001/XMLSchema-instance"> 
+                            <ReportPath>/content/folder[@name='zzzCompany Folders']/folder[@name='The Heico Companies, LLC.']/folder[@name='UKG Pro']/folder[@name='Paelo Data']/report[@name='Paelo Data']</ReportPath>  
+                            <ReportParameters> 
+                                <ReportParameter> 
+                                    <Name>Month</Name>  
+                                    <Value>1</Value>  
+                                    <Required>false</Required>  
+                                    <DataType>xsdDouble</DataType>  
+                                    <MultiValued>true</MultiValued>  
+                                </ReportParameter> 
+                            </ReportParameters> 
+                        </request> 
+                        <context xmlns:i="http://www.w3.org/2001/XMLSchema-instance"> 
+                            <ServiceId>{$this->ServiceId}</ServiceId>  
+                            <ClientAccessKey>{$this->ClientAccessKey}</ClientAccessKey>
+                            <Token>{$this->Token}</Token>
+                            <Status>Ok</Status>
+                            <StatusMessage i:nil="true" />
+                            <InstanceKey>{$this->InstanceKey}</InstanceKey> 
+                        </context> 
+                    </ExecuteReport> 
+                </s:Body> 
+            </s:Envelope>
+            XML;
+        
+        // curl exec
+        $response = $this->curl_exec('/services/BIDataService', $soap_envelope);
+        if ($response instanceof \Illuminate\Http\JsonResponse)
+        {
+            return $response;
+        }
+        $xml = $response;
+
+        // xml processing
+        $xml->registerXPathNamespace('s', 'http://www.w3.org/2003/05/soap-envelope');
+        $xml->registerXPathNamespace('u', 'http://www.ultipro.com/dataservices/bidata/2');
+
+        $result = $xml->xpath('//u:ExecuteReportResult')[0];
+
+        $data = [];
+        foreach ($result->children() as $key => $value) 
+        {
+            $val = (string) $value;
+            $data[$key] = $val === '' ? null : $val;
+        }
+
+        $Status = $data['Status'] ?? false;
+        if (strtolower($Status) !== 'success') 
+        {
+            $message = $this->endpoint_message . "Authentification failed";
+            Log::info($message);
+            return response()->json([
+                "success" => false,
+                "message" => $message,
+            ], $this->http_code);
+        }
+        
+        return response()->json([
+            "success" => true,
+            "data" => $data,
+        ], $this->http_code);
+    }
+
+    /**
+     * ReportStream
+     */
+    public function ReportStream($ReportKey, $ReportRetrievalUri)
+    {
+        $soap_envelope = <<<XML
+            <?xml version="1.0" encoding="utf-8"?>
+            <s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://www.w3.org/2005/08/addressing">
+                <s:Header>
+                    <a:Action s:mustUnderstand="1">http://www.ultipro.com/dataservices/bistream/2/IBIStreamService/RetrieveReport</a:Action>
+                    <h:ReportKey xmlns:h="http://www.ultipro.com/dataservices/bistream/2" xmlns="http://www.ultipro.com/dataservices/bistream/2">{$ReportKey}</h:ReportKey>
+                    <a:To s:mustUnderstand="1">{$ReportRetrievalUri}</a:To>
+                </s:Header>
+                <s:Body xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+                    <RetrieveReportRequest xmlns="http://www.ultipro.com/dataservices/bistream/2"/>
+                </s:Body>
+            </s:Envelope>
+            XML;
+        
+        // curl exec
+        $response = $this->curl_exec('/services/BIStreamingService', $soap_envelope);
+        if ($response instanceof \Illuminate\Http\JsonResponse)
+        {
+            return $response;
+        }
+        $xml = $response;
+
+        // xml processing
+        $xml->registerXPathNamespace('s', 'http://www.w3.org/2003/05/soap-envelope');
+        $xml->registerXPathNamespace('h', 'http://www.ultipro.com/dataservices/bistream/2');
+        $xml->registerXPathNamespace('b', 'http://www.ultipro.com/dataservices/bistream/2');
+
+        $Status = (string) $xml->xpath('//h:Status')[0] ?? false;
+        if (strtolower($Status) !== 'completed')
+        {
+            $message = $this->endpoint_message . "Authentification failed";
+            Log::info($message);
+            return response()->json([
+                "success" => false,
+                "message" => $message,
+            ], $this->http_code);
+        }
+        
+        $ReportStream = (string) $xml->xpath('//b:ReportStream')[0] ?? false;
+        $ReportStreamXML = base64_decode($ReportStream);
+        $xml_data = simplexml_load_string($ReportStreamXML);
+        $columns = [];
+        foreach ($xml_data->metadata->item as $item) 
+        {
+            $columns[] = (string) $item['name'];
+        }
+        $data = [];
+        foreach ($xml_data->data->row as $row) 
+        {
+            $row_data = [];
+            $i = 0;
+            foreach ($row->value as $value) 
+            {
+                $columnName = $columns[$i];
+                $row_data[$columnName] = (string) $value;
+                $i++;
+            }
+            $data[] = $row_data;
+        }
+
+        return response()->json([
+            "success" => true,
+            "data" => $data,
+        ], $this->http_code);
+    }
+
+    /**
+     * Logoff
+     */
+    public function Logoff()
+    {
+        $soap_envelope = <<<XML
+            <?xml version="1.0" encoding="utf-8"?>
+            <s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://www.w3.org/2005/08/addressing"> 
+                <s:Header> 
+                    <a:Action s:mustUnderstand="1">http://www.ultipro.com/dataservices/bidata/2/IBIDataService/LogOff</a:Action>  
+                    <a:To s:mustUnderstand="1">http://servicehost/services/BiDataService</a:To>  
+                </s:Header> 
+                <s:Body> 
+                    <LogOff xmlns="http://www.ultipro.com/dataservices/bidata/2"> 
+                    <context xmlns:i="http://www.w3.org/2001/XMLSchema-instance"> 
+                        <ServiceId>{$this->ServiceId}</ServiceId>  
+                        <ClientAccessKey>{$this->ClientAccessKey}</ClientAccessKey>  
+                        <Token>{$this->Token}</Token>  
+                        <Status>Ok</Status>  
+                        <StatusMessage i:nil="true" />  
+                        <InstanceKey>{$this->InstanceKey}</InstanceKey>  
+                    </context> 
+                    </LogOff> 
+                </s:Body> 
+            </s:Envelope>
+            XML;
+        
+        // curl exec
+        $response = $this->curl_exec('/services/BIDataService', $soap_envelope);
+        if ($response instanceof \Illuminate\Http\JsonResponse)
+        {
+            return $response;
+        }
+        $xml = $response;
+
+        // xml processing
+        $xml->registerXPathNamespace('s', 'http://www.w3.org/2003/05/soap-envelope');
+        $xml->registerXPathNamespace('u', 'http://www.ultipro.com/dataservices/bidata/2');
+
+        $result = $xml->xpath('//u:LogOffResult')[0];
+
+        $data = [];
+        foreach ($result->children() as $key => $value) 
+        {
+            $val = (string) $value;
+            $data[$key] = $val === '' ? null : $val;
+        }   
+
+        $Status = $data['Status'] ?? false;
+        if (strtolower($Status) !== 'loggedoff') 
+        {
+            $message = $this->endpoint_message . "LogOff failed";
+            Log::info($message);
+            return response()->json([
+                "success" => false,
+                "message" => $message,
+            ], $this->http_code);
+        }
+        
+        return response()->json([
+            "success" => true,
+            "data" => $data,
+        ], $this->http_code);
+    }
+
+
+    /**
+     * curl_exec
+     */
+    protected function curl_exec($endpoint, $soap_envelope)
+    {
         $headers = [
             "Content-Type: application/soap+xml; charset=utf-8",
-            "SOAPAction: http://www.ultipro.com/services/loginservice/ILoginService/Authenticate",
-            "Content-Length: " . strlen($soapEnvelope)
+            "Content-Length: " . strlen($soap_envelope)
         ];
 
         $curl = curl_init();
         $curl_options = [
-            CURLOPT_URL => $this->endpoint . '/services/LoginService',
+            CURLOPT_URL => $this->endpoint . $endpoint,
             CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $soapEnvelope,
+            CURLOPT_POSTFIELDS => $soap_envelope,
             CURLOPT_HTTPHEADER => $headers,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_SSL_VERIFYPEER => true,
@@ -73,31 +417,39 @@ class UKGService
         curl_setopt_array($curl, $curl_options);
         $response = curl_exec($curl);
         $http_code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+        $this->http_code = $http_code;
         $header_size = curl_getinfo($curl, CURLINFO_HEADER_SIZE);
         $response_headers = substr($response, 0, $header_size);
         $response_body = substr($response, $header_size);
         $curl_error = curl_error($curl);
         
+        // var_dump($response_body);
+
+        $endpoint_message = '[' . $curl_options[CURLOPT_URL] . '] ';
+        $this->endpoint_message = $endpoint_message;
+
         // curl errro
         if ($curl_error)
         {
-            Log::info($curl_error);
+            $message = $endpoint_message . $curl_error;
+            Log::info($message);
             return response()->json([
                 "success" => false,
-                "message" => $curl_error,
+                "message" => $message,
             ], $http_code);
         }
 
         // http code errors
         if ($http_code != 200) 
         {
-            Log::info(substr($response_body, 0, 500));
+            $message = $endpoint_message . substr($response_body, 0, 500);
+            Log::info($message);
             return response()->json([
                 "success" => false,
-                "message" => substr($response_body, 0, 500),
+                "message" => $message,
             ], $http_code);
         }
-
+        
         // xml load
         libxml_use_internal_errors(true);
         $xml = simplexml_load_string($response_body);
@@ -105,146 +457,19 @@ class UKGService
         // xml parsing error
         if ($xml === false) 
         {
-            Log::info("Error parsing XML");
+            $message = $endpoint_message . "Error parsing XML";
+            Log::info($message);
             foreach (libxml_get_errors() as $err) 
             {
-                Log::info($err->message);
+                $message = $endpoint_message . $err->message;
+                Log::info($message);
             }
             return response()->json([
                 "success" => false,
-                "message" => 'Error parsing XML',
-            ], $http_code);
-        }
-
-        // xml processing
-        $namespaces = $xml->getNamespaces(true);
-        foreach ($namespaces as $prefix => $ns) 
-        {
-            $xml->registerXPathNamespace($prefix ?: 'ns', $ns);
-        }
-        $xml->registerXPathNamespace('ct', 'http://www.ultipro.com/contracts');
-        $xml->registerXPathNamespace('h', 'http://www.ultipro.com/services/loginservice');
-        $status = $xml->xpath('//h:Status')[0] ?? $xml->xpath('//ct:Status')[0] ?? null;
-        $message = $xml->xpath('//h:StatusMessage')[0] ?? null;
-        $token = $xml->xpath('//h:Token')[0] ?? $xml->xpath('//ct:Token')[0] ?? null;
-        $status_value = (string) ($status ?? '');
-        $message_value = (string) ($message ?? '');
-        $token_value = (string) ($token ?? '');
-        Log::info($message_value);
-        if (strtolower($status_value) !== 'ok') 
-        {
-            Log::info("Authentification failed");
-            return response()->json([
-                "success" => false,
-                "message" => 'Authentification failed',
+                "message" => $message,
             ], $http_code);
         }
         
-        return response()->json([
-            "success" => true,
-            "token" => $token_value,
-        ], $http_code);
-    }
-
-    /**
-     * employments
-     */
-    public function employments($token)
-    {
-        $endpoint = $this->endpoint . '/services/employeeemploymentinformation';
-        $customerApiKey = $this->CustomerApiKey;
-
-        $soapEnvelope = <<<XML
-            <?xml version="1.0" encoding="utf-8"?>
-            <s:Envelope xmlns:a="http://www.w3.org/2005/08/addressing" xmlns:s="http://www.w3.org/2003/05/soap-envelope">
-                <s:Header>
-                    <a:Action s:mustUnderstand="1">http://www.ultipro.com/services/employeeemploymentinformation/IEmployeeEmploymentInformation/FindEmploymentInformations</a:Action>
-                    <ultiproToken xmlns="http://www.ultipro.com/foundation/authentication/ultiproToken">{$token}</ultiproToken> 
-                    <ClientAccessKey xmlns="http://www.ultipro.com/foundation/authentication/clientaccesskey">{$customerApiKey}</ClientAccessKey> 
-                </s:Header>
-                <s:Body>
-                    <FindEmploymentInformations xmlns="http://www.ultipro.com/services/employeeemploymentinformation">
-                        <query xmlns:b="http://www.ultipro.com/contracts" xmlns:i="http://www.w3.org/2001/XMLSchema-instance">
-                            <b:CompanyCode /> 
-                            <b:CompanyName /> 
-                            <b:Country /> 
-                            <b:EmployeeNumber /> 
-                            <b:FirstName>like (a%)</b:FirstName> 
-                            <b:FormerName /> 
-                            <b:FullOrPartTime /> 
-                            <b:Job /> 
-                            <b:LastHire /> 
-                            <b:LastName /> 
-                            <b:Location /> 
-                            <b:OrganizationLevel1 /> 
-                            <b:OrganizationLevel2 /> 
-                            <b:OrganizationLevel3 /> 
-                            <b:OrganizationLevel4 /> 
-                            <b:OriginalHire /> 
-                            <b:PageNumber /> 
-                            <b:PageSize /> 
-                            <b:PayGroup /> 
-                            <b:Status /> 
-                            <b:SupervisorLastName /> 
-                            <b:TerminationDate /> 
-                            <b:TimeClockId /> 
-                        </query>
-                    </FindEmploymentInformations>
-                </s:Body>
-            </s:Envelope>
-            XML;
-        
-        $headers = [
-            "Content-Type: application/soap+xml; charset=utf-8",
-            "SOAPAction: http://www.ultipro.com/services/employeeemploymentinformation/IEmployeeEmploymentInformation/FindEmploymentInformations",
-            "Content-Length: " . strlen($soapEnvelope)
-        ];
-
-        $curl = curl_init();
-        $curl_options = [
-            CURLOPT_URL => $endpoint,
-            CURLOPT_POST => true,
-            CURLOPT_POSTFIELDS => $soapEnvelope,
-            CURLOPT_HTTPHEADER => $headers,
-            CURLOPT_RETURNTRANSFER => true,
-            CURLOPT_SSL_VERIFYPEER => true,
-            CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_TIMEOUT => 30,
-            CURLOPT_FOLLOWLOCATION => false,
-            CURLOPT_HEADER => true
-        ];
-        curl_setopt_array($curl, $curl_options);
-        $response = curl_exec($curl);
-        $http_code = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-        $header_size = curl_getinfo($curl, CURLINFO_HEADER_SIZE);
-        $response_headers = substr($response, 0, $header_size);
-        $response_body = substr($response, $header_size);
-        $curl_error = curl_error($curl);
-
-        // curl errro
-        if ($curl_error)
-        {
-            Log::info($curl_error);
-            return response()->json([
-                "success" => false,
-                "message" => $curl_error,
-            ], $http_code);
-        }
-
-        // http code errors
-        if ($http_code != 200) 
-        {
-            Log::info(substr($response_body, 0, 500));
-            return response()->json([
-                "success" => false,
-                "message" => substr($response_body, 0, 500),
-            ], $http_code);
-        }
-
-        // xml load
-        libxml_use_internal_errors(true);
-        $xml = simplexml_load_string($response_body);
-        
-        return $response;
+        return $xml;
     }
 }

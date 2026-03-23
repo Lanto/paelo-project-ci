@@ -466,4 +466,27 @@ class AppController extends Controller
 
         return $track_record;
     }
+    
+    /**
+     * generate_ics
+     */
+    public static function generate_ics($title, $start_date, $end_date, $description, $location)
+    {
+        $start = date('Ymd\THis', strtotime($start_date));
+        $end = date('Ymd\THis', strtotime($end_date));
+
+        return "BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//PAELO//FR
+BEGIN:VEVENT
+UID:" . uniqid() . "
+DTSTAMP:" . gmdate('Ymd\THis\Z') . "
+DTSTART:$start
+DTEND:$end
+SUMMARY:$title
+DESCRIPTION:$description
+LOCATION:$location
+END:VEVENT
+END:VCALENDAR";
+    }
 }
