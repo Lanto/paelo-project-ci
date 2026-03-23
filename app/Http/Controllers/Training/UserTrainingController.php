@@ -1709,7 +1709,17 @@ class UserTrainingController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('training.reminder.create', compact('trainingCategories', 'departments', 'subdepartments', 'jobs', 'locations', 'sections', 'teams', 'employeCategories'));
+        return view('training.reminder.create', compact(
+            'trainingCategories',
+            'departments',
+            'subdepartments',
+            'employers',
+            'jobs',
+            'locations',
+            'sections',
+            'teams',
+            'employeCategories'
+        ));
     }
 
     public function store_reminder(Request $request)
@@ -1717,17 +1727,41 @@ class UserTrainingController extends Controller
         $request->validate([
             'training_category_id' => 'required',
             'training_id' => 'required',
+            'date_send' => 'required|date',
         ]);
 
         $query = $this->getFilteredUsersQuery($request);
 
-        $data = $query->select('users.id')->distinct()->get();
+        $query->where(function ($q) {
+            $q->where(function ($sq) {
+                $sq->where('user_training.attestation', 0)
+                    ->orWhereNull('user_training.attestation');
+            })->where(function ($sq) {
+                $sq->where('user_training.certification', 0)
+                    ->orWhereNull('user_training.certification');
+            });
+        });
 
-        foreach($data as $user) {
-            dispatch(new FriendlyReminderToCompleteMailJob($user->id));
+        $data = $query->select('users.id')->distinct()->get();
+        $count = $data->count();
+        $sendAt = Carbon::parse($request->date_send, config('app.timezone'))->startOfDay();
+
+        if ($sendAt->lt(Carbon::now(config('app.timezone')))) {
+            $sendAt = Carbon::now(config('app.timezone'));
         }
 
-        return redirect()->back()->with('success', __('message.successfully_registered'));
+        foreach($data as $user) {
+            dispatch((new FriendlyReminderToCompleteMailJob($user->id))->delay($sendAt));
+        }
+
+        $locale = $request->route('locale') ?? app()->getLocale();
+        $successMessage = __('message.successfully_registered') .
+            ' - Utilisateurs concernes: ' . $count .
+            ' - Date d\'envoi: ' . $sendAt->format('Y-m-d H:i');
+
+        return redirect()
+            ->route('training-reminder.create', ['locale' => $locale])
+            ->with('success', $successMessage);
     }
 
     public function getFilteredUsers(Request $request)
@@ -1777,6 +1811,38 @@ class UserTrainingController extends Controller
 
         if ($request->training_id) {
             $query->where('user_training.training_id', $request->training_id);
+        }
+
+        if ($request->department_id) {
+            $query->where('users.department_id', $request->department_id);
+        }
+
+        if ($request->subdepartment_id) {
+            $query->where('users.subdepartment_id', $request->subdepartment_id);
+        }
+
+        if ($request->employer_id) {
+            $query->where('users.employer_id', $request->employer_id);
+        }
+
+        if ($request->job_id) {
+            $query->where('users.work_id', $request->job_id);
+        }
+
+        if ($request->location_id) {
+            $query->where('users.location_id', $request->location_id);
+        }
+
+        if ($request->section_id) {
+            $query->where('users.section_id', $request->section_id);
+        }
+
+        if ($request->employe_category_id) {
+            $query->where('users.employe_category_id', $request->employe_category_id);
+        }
+
+        if ($request->team_id) {
+            $query->where('users.team_id', $request->team_id);
         }
 
         return $query;
