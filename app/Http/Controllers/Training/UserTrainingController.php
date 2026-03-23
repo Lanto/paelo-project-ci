@@ -10,6 +10,7 @@ use App\Jobs\FriendlyReminderToCompleteMailJob;
 use App\Jobs\GroupTrainingEmailJob;
 use App\Jobs\SendEmailJob;
 use App\Jobs\TrainingEmailJob;
+use App\Jobs\TrainingNotificationEmailJob;
 use App\Mail\AssignTrainingEmail;
 use App\Mail\ApsmTrainingEmail;
 use App\Mail\FriendlyReminderMail;
@@ -32,6 +33,7 @@ use App\Models\TrainingSelection;
 use App\Models\User;
 use App\Models\UserTraining;
 use App\Models\UserTrainingModule;
+use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use App\Models\Instructor;
@@ -1566,6 +1568,15 @@ class UserTrainingController extends Controller
             if ($user_training->reassigned)
             {
                 TrackRecordController::reassign($user_training);
+            }
+
+            // Notification "on completion" configurée dans /{locale}/notifications
+            // Cas assign-users/view : ajout manuel attestation/certification via user-training.add-result
+            $notification = Notification::where('training_id', $user_training->training_id)
+                ->where('notify_on', Notification::NOTIFY_ON_COMPLETED)
+                ->first();
+            if ($notification) {
+                TrainingNotificationEmailJob::dispatchSync($notification, $user_training, Notification::NOTIFY_ON_COMPLETED);
             }
 
             // Envoyer une notification si c'est une formation APSM (préfixe commençant par APSM-F)
