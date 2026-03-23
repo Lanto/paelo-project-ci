@@ -17,3 +17,5 @@ public/assets/images/backgrounds/
 public/assets
 .htaccess
 chmod_loop.sh
+.postman
+postman
