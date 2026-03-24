@@ -64,7 +64,13 @@ class PasswordResetLinkController extends Controller
 
         LogService::logAccountReinitializedPassword($user);
 
-        $this->sendPasswordResetLink($user);
+        try {
+            $this->sendPasswordResetLink($user);
+        } catch (\Throwable $e) {
+            return back()
+                ->withInput()
+                ->with('popup_warning', __('auth.unblock_notification_not_sent_invalid_email'));
+        }
 
         return back()->with('status', __('WE HAVE SENT AN ACCOUNT RECOVERY LINK TO THE EMAIL ADDRESS ASSOCIATED WITH YOUR ACCOUNT. WE INVITE YOU TO CHECK YOUR INBOX AND ALSO YOUR JUNK MAIL IF NECESSARY.'));
                     
