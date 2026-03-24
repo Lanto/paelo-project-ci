@@ -6,6 +6,9 @@ use App\Http\Controllers\Training\UserFormController;
 use App\Models\UserForm;
 use App\Models\UserTraining;
 use App\Models\Company;
+use App\Models\Signer;
+use App\Models\TrainingSigner;
+use App\Models\User;
 use App\Services\AttestationService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -115,7 +118,8 @@ class PDFController extends Controller
         if ($user_training) {
             $this->check_company($user_training);
 
-            $title = $this->user->fname . " " . $this->user->lname . " - " . $user_training->training->name;
+            $assigned_user = $user_training->user;
+            $title = ($assigned_user->fname ?? '') . " " . ($assigned_user->lname ?? '') . " - " . $user_training->training->name;
             $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title);
             $training = $user_training->training;
             $department = $training->department;
@@ -124,6 +128,7 @@ class PDFController extends Controller
             $trainer = $this->get_trainer($user_training);
             $trainer_name = $trainer['trainer_name'];
             $trainer_title = $trainer['trainer_title'];
+            $signer_name = $this->resolve_signer_name($training, 'certification');
 
             // Date de certification via cert_date
             $cert_date = Carbon::parse($user_training->cert_date)->format('d M Y');
@@ -135,11 +140,13 @@ class PDFController extends Controller
             $due_date = Carbon::parse($user_training->due_date ?? '')->format('d M Y');
 
             $data['user_training'] = $user_training;
+            $data['user'] = $assigned_user;
             $data['training'] = $user_training->training;
             $data['title'] = $title;
             $data['logo_path'] = $logo_path;
             $data['trainer_name'] = $trainer_name;
             $data['trainer_title'] = $trainer_title;
+            $data['signer_name'] = $signer_name;
             $data['cert_date'] = $cert_date;
             $data['attest_date'] = $attest_date;
             $data['refresh_date'] = $refresh_date;
@@ -352,5 +359,50 @@ class PDFController extends Controller
         $trainer_title = $trainer_title ?: 'trainer';
 
         return ['trainer_name' => $trainer_name, 'trainer_title' => $trainer_title];
+    }
+
+    protected function resolve_signer_name($training, string $type): string
+    {
+        // 1) Signataire specifique a la formation (training_signers.id)
+        $trainingSignerId = (int) ($training->signer_id ?? 0);
+        if ($trainingSignerId > 0) {
+            $trainingSigner = TrainingSigner::where('id', $trainingSignerId)
+                ->where('company_id', $this->company->id)
+                ->first();
+
+            if ($trainingSigner) {
+                $trainingSignerName = trim((string) ($trainingSigner->name ?? ''));
+                if ($trainingSignerName !== '') {
+                    return $trainingSignerName;
+                }
+
+                if (!empty($trainingSigner->user_id)) {
+                    $user = User::where('company_id', $this->company->id)
+                        ->where('id', (int) $trainingSigner->user_id)
+                        ->first();
+                    if ($user) {
+                        $fullName = trim(($user->fname ?? '') . ' ' . ($user->lname ?? ''));
+                        if ($fullName !== '') {
+                            return $fullName;
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2) Signataire global de l'entreprise (signers.attestation / signers.certification)
+        $companySigner = Signer::where('company_id', $this->company->id)->first();
+        $fallbackUserId = (int) ($companySigner->{$type} ?? 0);
+        if ($fallbackUserId > 0) {
+            $user = User::where('company_id', $this->company->id)
+                ->where('id', $fallbackUserId)
+                ->first();
+            if ($user) {
+                $fullName = trim(($user->fname ?? '') . ' ' . ($user->lname ?? ''));
+                return $fullName !== '' ? $fullName : trim((string) ($user->name ?? ''));
+            }
+        }
+
+        return '';
     }
 }

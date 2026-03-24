@@ -35,6 +35,7 @@ return [
     'message' => 'Message',
     'new_password' => 'New Password',
     'no_email_found' => 'No email address found for this account. Please contact an administrator.',
+    'unblock_notification_not_sent_invalid_email' => 'The notification could not be sent because the email linked to the entered user account is not valid.',
     'old_password' => 'Old Password',
     'or' => 'OR',
     'password' => 'Password',
