@@ -67,10 +67,17 @@ class UnblockAccountController extends Controller
         
         // Envoyer le code par email
         if ($user->email) {
-            Mail::to($user->email)->send(new UnblockAccountMail($user));
+            try {
+                Mail::to($user->email)->send(new UnblockAccountMail($user));
+            } catch (\Throwable $e) {
+                return redirect()->back()
+                    ->withInput()
+                    ->with('popup_warning', __('auth.unblock_notification_not_sent_invalid_email'));
+            }
+
             return redirect()->route('unblock.account', [
-                'locale' => $locale, 
-                'code' => 1, 
+                'locale' => $locale,
+                'code' => 1,
                 'user_id' => $user->id
             ])->with('success', __('auth.unblock_code_sent'));
         } else {

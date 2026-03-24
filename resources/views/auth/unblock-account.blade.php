@@ -43,6 +43,12 @@
         {{ session('error') }}
     </div>
     @endif
+
+    @if(session('popup_warning'))
+    <script>
+        alert(@json(session('popup_warning')));
+    </script>
+    @endif
     
     @if($errors->any() && !$errors->has('company_id'))
     <div class="alert alert-danger text-center mb-4">
