@@ -604,7 +604,7 @@ class TrainingPurchaseController extends Controller
             try 
             {
                 $invoice = Invoice::retrieve($training_credit_purchase->invoice_id);
-                print_r($training_credit_purchase->invoice_id);
+                print_r($invoice->id . PHP_EOL);
             } 
             catch (\Exception $e) 
             {
@@ -614,7 +614,8 @@ class TrainingPurchaseController extends Controller
 
             if ($invoice)
             {
-                $training_credit_purchase->paid = $invoice->paid;
+                $paid = isset($invoice->status) && $invoice->status == 'paid' ? true : false;
+                $training_credit_purchase->paid = $paid;
                 $training_credit_purchase->save();
             }
         }

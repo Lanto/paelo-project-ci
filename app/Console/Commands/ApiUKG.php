@@ -28,14 +28,6 @@ class ApiUKG extends Command
     {
         $ukgController = new UKGController();
 
-        $token = $ukgController->login();
-        var_dump($token);
-        exit;
-        if ($token)
-        {
-            $result = $ukgController->get_employments($token);
-
-            print_r($result);
-        }
+        $ukgController->execute();
     }
 }

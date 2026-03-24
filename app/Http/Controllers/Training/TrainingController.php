@@ -398,15 +398,7 @@ class TrainingController extends Controller
         // (uniquement si un prefix est fourni)
         $prefix = trim((string) $request->input('prefix', ''));
         if ($prefix !== '') {
-            $existingPrefixQuery = Training::where('company_id', $this->company->id)
-                ->where('prefix', $prefix);
-
-            // En mode édition, on exclut la formation en cours
-            if ($training && $training->id) {
-                $existingPrefixQuery->where('id', '!=', $training->id);
-            }
-
-            if ($existingPrefixQuery->exists()) {
+            if ($this->trainingPrefixExistsForCompany($this->company->id, $prefix, $training?->id)) {
                 return redirect()->back()
                     ->withErrors([
                         'prefix' => __('app.prefix_already_used', ['prefix' => $prefix]),
@@ -1469,6 +1461,11 @@ class TrainingController extends Controller
         }
         $training->name = $name;
         $training->prefix = trim((string)($training_data['prefix'] ?? ''));
+
+        // Préfixe unique par compagnie (import Excel)
+        if ($training->prefix !== '' && $this->trainingPrefixExistsForCompany($training->company_id, $training->prefix, null)) {
+            return false;
+        }
         $training->setPlatformCategory($platform);
 
         if ($training->platform_id == 1 && ($training->category_id == 1 || $training->category_id == 2)) {
@@ -1677,6 +1674,11 @@ class TrainingController extends Controller
         $training->name = $name;
         $training->prefix = trim((string)($training_data['prefix'] ?? ''));
 
+        // Préfixe unique par compagnie (import Excel) - exclure la formation courante
+        if ($training->prefix !== '' && $this->trainingPrefixExistsForCompany((int) $training->company_id, $training->prefix, (int) $training->id)) {
+            return false;
+        }
+
         if ($platform == 1) {
             $training->requires_theory = 1;
             $training->requires_practice = 0;
@@ -1813,6 +1815,27 @@ class TrainingController extends Controller
         }
         
         return true;
+    }
+
+    /**
+     * Vérifie si un préfixe est déjà utilisé par une autre formation de la même compagnie.
+     * Comparaison insensible à la casse et au trim, pour éviter les doublons "ABC" vs " abc ".
+     */
+    private function trainingPrefixExistsForCompany(int $companyId, string $prefix, ?int $excludeTrainingId = null): bool
+    {
+        $p = trim($prefix);
+        if ($p === '') {
+            return false;
+        }
+
+        $q = Training::where('company_id', $companyId)
+            ->whereRaw('LOWER(TRIM(prefix)) = ?', [strtolower($p)]);
+
+        if ($excludeTrainingId) {
+            $q->where('id', '!=', $excludeTrainingId);
+        }
+
+        return $q->exists();
     }
 
 

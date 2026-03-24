@@ -24,6 +24,7 @@ use App\Http\Controllers\MeetingActivityController;
 use App\Http\Controllers\Clasify_Organise\EquipmentController;
 use App\Http\Controllers\Clasify_Organise\JobFamilyController;
 use App\Http\Controllers\MeetingThemeController;
+use App\Http\Controllers\Training\TrainingSignerController;
 
 use Illuminate\Support\Facades\Route;
 
@@ -334,5 +335,11 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/clasify_and_organise/job_family/{id}/edit', [JobFamilyController::class, 'edit'])->name('job-family.edit');
         Route::put('/management/clasify_and_organise/job_family/{id}', [JobFamilyController::class, 'update'])->name('job-family.update');
         Route::delete('/management/clasify_and_organise/job_family/{id}', [JobFamilyController::class, 'destroy'])->name('job-family.destroy');
+    });
+
+    // Proof of success (management)
+    Route::prefix('{locale}')->group(function () {
+        Route::get('/management/proof_of_success', [TrainingSignerController::class, 'index'])
+            ->name('management.proof_of_success');
     });
 });
