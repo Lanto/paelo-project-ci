@@ -186,4 +186,5 @@ return [
     'inspections_to_complete_and_close' => 'Inspections fermées',
     'closed' => 'Fermée',
     'completed' => 'Complétée',
+    'not_completed' => 'Inspection non complétée',
 ];

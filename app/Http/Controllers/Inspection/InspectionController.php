@@ -268,7 +268,7 @@ class InspectionController extends Controller
             }])
             ->orderBy('assigned_date', 'desc')
             ->get();
-            
+
         // Séparer en deux catégories
         $inspections_to_complete = collect();
         $blank_inspections = collect();
@@ -295,7 +295,7 @@ class InspectionController extends Controller
             }
         }
 
-        
+
         // Les années disponibles commencent à 2026 jusqu'à l'année courante
         $currentYear = now()->year;
         $availableYears = collect(range(2026, $currentYear))->sortDesc()->values();
@@ -652,6 +652,7 @@ class InspectionController extends Controller
         $userInspections = UserInspection::where('user_id', $user->id)
             ->where('company_id', $user->company_id)
             ->with('inspection', 'user', 'nonConformities.responsible')
+            ->orderBy('assigned_date', 'desc')
             ->get();
 
         $inspectionsStats = [
@@ -661,9 +662,19 @@ class InspectionController extends Controller
                 return $inspection->resolution_date && $inspection->due_date && $inspection->resolution_date > $inspection->due_date;
             })->count(),
             'completed' => $userInspections->where('status', 'Completed')->count(),
-            'in_progress' => $userInspections->where('status', 'In Progress')->count(),
-            'not_started' => $userInspections->where('status', 'Assigned')->count(),
+            'assigned' => $userInspections->where('status', 'Assigned')->whereNull('deleted_at')->whereNotNull('expiration_date')->count(),
+            'not_completed' => $userInspections->where(function ($inspection) {
+                return strtolower($inspection->status) === 'closed'
+                    && strtolower($inspection->status) !== 'completed';
+            })->count(),
         ];
+
+        $test = $userInspections->where(function ($inspection) {
+            return strtolower($inspection->status) === 'closed'
+                && strtolower($inspection->status) !== 'completed';
+        });
+
+        // dd($test);
 
         return view('inspection.user-inspections.statistics', compact('inspectionsStats', 'userInspections'));
     }
