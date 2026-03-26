@@ -76,6 +76,7 @@ class InspectionAssignController extends Controller
         $validatedData = $request->validate([
             'user_id' => 'required|exists:users,id',
             'inspection_id' => 'required|exists:inspections,id',
+            'periodicity' => 'required|in:1,3',
         ]);
 
         // Check if already assigned
@@ -90,6 +91,8 @@ class InspectionAssignController extends Controller
         $userInspection = new UserInspection();
         $userInspection->user_id = $validatedData['user_id'];
         $userInspection->inspection_id = $validatedData['inspection_id'];
+        $userInspection->periodicity = $validatedData['periodicity'];
+        $userInspection->expiration_date = now()->addMonths((int)$validatedData['periodicity'])->toDateString();
         $userInspection->assigned_date = now();
         $userInspection->status = 'Assigned';
         $userInspection->company_id = $this->company->id;
@@ -112,4 +115,3 @@ class InspectionAssignController extends Controller
         return redirect()->back()->with('error', __('inspection.not_found'));
     }
 }
-

@@ -48,7 +48,7 @@ class InspectionController extends Controller
             'inspection_name' => 'required|string|max:255',
         ]);
 
-        if($validatedData) {
+        if ($validatedData) {
             $user = auth()->user();
             $companyId = isset($this->company) && $this->company ? $this->company->id : ($user ? $user->company_id : null);
 
@@ -78,16 +78,16 @@ class InspectionController extends Controller
         // Charger toutes les données hiérarchiques avec eager loading
         // S'assurer de charger TOUS les niveaux même s'ils n'ont pas d'enfants
         $inspection->load([
-            'levels' => function($query) {
+            'levels' => function ($query) {
                 $query->orderBy('position');
             },
-            'levels.locations' => function($query) {
+            'levels.locations' => function ($query) {
                 $query->orderBy('position');
             },
-            'levels.locations.components' => function($query) {
+            'levels.locations.components' => function ($query) {
                 $query->orderBy('position');
             },
-            'levels.locations.components.details' => function($query) {
+            'levels.locations.components.details' => function ($query) {
                 $query->orderBy('position');
             }
         ]);
@@ -168,7 +168,7 @@ class InspectionController extends Controller
                 $locationHasDetails = false;
                 foreach ($location->components as $component) {
                     $detailCount = $component->details->count();
-                    if($detailCount > 0) {
+                    if ($detailCount > 0) {
                         $locationHasDetails = true;
                         $levelHasRows = true;
                         $totalDetails += $detailCount;
@@ -180,13 +180,13 @@ class InspectionController extends Controller
                     }
                 }
                 // Si la location n'a pas de composants, la compter quand même
-                if($location->components->count() == 0) {
+                if ($location->components->count() == 0) {
                     $totalDetails += 1;
                     $levelHasRows = true;
                 }
             }
             // Si le level n'a pas de locations, le compter quand même
-            if($level->locations->count() == 0) {
+            if ($level->locations->count() == 0) {
                 $totalDetails += 1;
             }
         }
@@ -211,7 +211,7 @@ class InspectionController extends Controller
             'inspection_name' => 'required|string|max:255',
         ]);
 
-        if($validatedData) {
+        if ($validatedData) {
             $inspection->inspection_name = $validatedData['inspection_name'];
             $inspection->save();
         }
@@ -230,7 +230,7 @@ class InspectionController extends Controller
             'inspection_date' => 'required|date',
         ]);
 
-        if($validatedData) {
+        if ($validatedData) {
             $userInspection->employee_name = $validatedData['employee_name'];
             $userInspection->inspection_date = $validatedData['inspection_date'];
             $userInspection->save();
@@ -259,11 +259,17 @@ class InspectionController extends Controller
         // Récupérer toutes les inspections de l'utilisateur (y compris les complétées)
         // Ne pas filtrer par company_id pour afficher toutes les inspections assignées
         $allUserInspections = \App\Models\UserInspection::where('user_id', $user->id)
-            ->with(['inspection' => function($query) {
+            ->where(function ($query) {
+                $query->whereNotNull('expiration_date')
+                ->orWhere('expiration_date', '>=', now()->toDateString());
+            })
+            ->with(['inspection' => function ($query) {
                 $query->with(['levels.locations.components.details']);
             }])
             ->orderBy('assigned_date', 'desc')
             ->get();
+
+        dd($allUserInspections);
 
         // Séparer en deux catégories
         $inspections_to_complete = collect();
@@ -414,19 +420,19 @@ class InspectionController extends Controller
 
         // Charger toutes les données hiérarchiques
         $inspection->load([
-            'levels' => function($query) {
+            'levels' => function ($query) {
                 $query->orderBy('position');
             },
-            'levels.locations' => function($query) {
+            'levels.locations' => function ($query) {
                 $query->orderBy('position');
             },
-            'levels.locations.components' => function($query) {
+            'levels.locations.components' => function ($query) {
                 $query->orderBy('position');
             },
-            'levels.locations.components.details' => function($query) {
+            'levels.locations.components.details' => function ($query) {
                 $query->orderBy('position');
             },
-            'levels.locations.components.details.nonConformity' => function($query) use ($userInspection) {
+            'levels.locations.components.details.nonConformity' => function ($query) use ($userInspection) {
                 $query->where('user_inspection_id', $userInspection->id)
                     ->with(['responsible', 'resolvedBy']);
             }
@@ -448,17 +454,17 @@ class InspectionController extends Controller
             foreach ($level->locations as $location) {
                 foreach ($location->components as $component) {
                     $detailCount = $component->details->count();
-                    if($detailCount > 0) {
+                    if ($detailCount > 0) {
                         $totalDetails += $detailCount;
                     } else {
                         $totalDetails += 1;
                     }
                 }
-                if($location->components->count() == 0) {
+                if ($location->components->count() == 0) {
                     $totalDetails += 1;
                 }
             }
-            if($level->locations->count() == 0) {
+            if ($level->locations->count() == 0) {
                 $totalDetails += 1;
             }
         }
@@ -473,7 +479,7 @@ class InspectionController extends Controller
     {
         try {
             // Récupérer tous les détails de l'inspection
-            $allDetails = \App\Models\InspectionDetail::whereHas('component.location.level', function($query) use ($inspection) {
+            $allDetails = \App\Models\InspectionDetail::whereHas('component.location.level', function ($query) use ($inspection) {
                 $query->where('inspection_id', $inspection->id);
             })->get();
 
@@ -619,10 +625,10 @@ class InspectionController extends Controller
     {
         $user = auth()->user();
         $userInspections = UserInspection::where('user_id', $user->id)
-        ->where('company_id', $user->company_id)
-        ->with('inspection', 'user', 'nonConformities.responsible')
-        ->get();
-        
+            ->where('company_id', $user->company_id)
+            ->with('inspection', 'user', 'nonConformities.responsible')
+            ->get();
+
         $inspectionsStats = [
             'all' => $userInspections->count(),
             'non_conformities' => $userInspections->flatMap(fn($ui) => $ui->nonConformities)->count(),
@@ -632,7 +638,7 @@ class InspectionController extends Controller
             'completed' => $userInspections->where('status', 'Completed')->count(),
             'in_progress' => $userInspections->where('status', 'In Progress')->count(),
             'not_started' => $userInspections->where('status', 'Assigned')->count(),
-        ];     
+        ];
 
         return view('inspection.user-inspections.statistics', compact('inspectionsStats', 'userInspections'));
     }

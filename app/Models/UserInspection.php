@@ -21,11 +21,15 @@ class UserInspection extends Model
         'company_id',
         'employee_name',
         'inspection_date',
+        'periodicity',
+        'expiration_date',
     ];
 
     protected $casts = [
         'assigned_date' => 'date',
         'inspection_date' => 'date',
+        'periodicity' => 'integer',
+        'expiration_date' => 'date',
     ];
 
     /**

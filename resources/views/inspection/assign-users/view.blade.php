@@ -36,6 +36,7 @@
                                 <th>{{ __('inspection.inspections') }}</th>
                                 <th>{{ __('inspection.assigned_date') }}</th>
                                 <th>{{ __('inspection.status') }}</th>
+                                <th>{{ __('inspection.periodicity') }}</th>
                                 <th class="table-actions">{{ __("app.actions") }}</th>
                             </tr>
                         </thead>
@@ -57,6 +58,7 @@
                                         {{ $user_inspection->status }}
                                     </span>
                                 </td>
+                                <td>{{ $user_inspection->periodicity == 1 ? __('inspection.monthly') : __('inspection.quarterly') }}</td>
                                 <td class="sticky-search-button">
                                     <form action="{{ route('inspection-assign-users.destroy', [$locale, $user_inspection->id]) }}" method="POST" class="d-inline">
                                         @csrf
@@ -106,6 +108,14 @@
                                     <option value="{{ $inspection->id }}">{{ $inspection->inspection_name }}</option>
                                 @endif
                             @endforeach
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="periodicity" class="form-label">{{ __('inspection.assignment_periodicity') }}</label>
+                        <select class="form-select" id="periodicity" name="periodicity" required>
+                            <option value="">{{ __('inspection.select_periodicity') }}</option>
+                            <option value="1">{{ __('inspection.monthly') }}</option>
+                            <option value="3">{{ __('inspection.quarterly') }}</option>
                         </select>
                     </div>
                 </div>
