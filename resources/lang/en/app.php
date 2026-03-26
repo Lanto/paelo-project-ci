@@ -1322,4 +1322,5 @@ return [
 
     "exam_locked_after_the_first_attempt" => "Exam locked after the first attempt",
     "delete_itinerary" => "Delete Itinerary",
+    "not_started_yet" => "Not started yet",
 ];

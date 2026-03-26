@@ -1167,4 +1167,5 @@ return [
 
     "exam_locked_after_the_first_attempt" => "Examen bloqueado después del primer intento",
     "delete_itinerary" => "Eliminar Itinerario",
+    "not_started_yet" => "Aún no iniciado",
 ];

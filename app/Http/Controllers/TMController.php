@@ -872,7 +872,7 @@ class TMController extends Controller
         {
             $result_stats['users'][$user_id] = $user_id;
             $result[$user_id] = [];
-            foreach ($users_trainings[$user_id] as $type_id => $users_training)
+            foreach (($users_trainings[$user_id] ?? []) as $type_id => $users_training)
             {
                 foreach ($users_training as $training_id => $assigned_training)
                 {
@@ -900,7 +900,9 @@ class TMController extends Controller
                         }
                     }
                     $result[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
-                    $result_itinerary_job[$user_id][$assigned_training->job_training_group_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
+                    if (!empty($assigned_training->job_training_group_id)) {
+                        $result_itinerary_job[$user_id][$assigned_training->job_training_group_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
+                    }
                     $result_trainings_vals[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
                     $result_stats['trainings'][$training_id] = $training_id;
                 }
@@ -965,7 +967,7 @@ class TMController extends Controller
                         $exist_job_training_group_ids[$job_training_group_id] = $job_training_group_id;
                     }
                 }
-                if (!count($result_itinerary_job[$user_id]))
+                if (!count($result_itinerary_job[$user_id] ?? []))
                 {
                     if (count($request_data))
                     {
@@ -991,10 +993,13 @@ class TMController extends Controller
             {
                 foreach ($result_itinerary_job as $user_id => $itinerary_job)
                 {
-                    $user_training_jobs = UserTrainingJob::where('user_id', $user->id)->get();
+                    $user_training_jobs = UserTrainingJob::where('user_id', $user_id)->get();
                     foreach ($user_training_jobs as $user_training_job) 
                     {
                         $job_training_group = $user_training_job->job_training_group;
+                        if (!$job_training_group) {
+                            continue;
+                        }
                         $job_training_group_id = $job_training_group->id;
                         if (!array_key_exists($job_training_group_id, $job_training_groups)) 
                         {
@@ -1010,7 +1015,7 @@ class TMController extends Controller
                                 'vals' => $vals_categories
                             ];
                             
-                            $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] = $result_trainings_vals[$user_id][$type_id][$training->id] ?? false;
+                            $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] = data_get($result_trainings_vals, $user_id . '.' . $type_id . '.' . $training->id, false);
                         }
                     }
                 }
@@ -1025,7 +1030,7 @@ class TMController extends Controller
                     {
                         foreach ($trainings as $training_id => $vals)
                         {
-                            $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] = $result_trainings_vals[$user_id][$type_id][$training_id] ?? false;
+                            $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] = data_get($result_trainings_vals, $user_id . '.' . $type_id . '.' . $training_id, false);
                         }
                     }
                 }

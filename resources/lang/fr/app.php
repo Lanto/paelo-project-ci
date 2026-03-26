@@ -1345,4 +1345,5 @@ return [
 
     "exam_locked_after_the_first_attempt" => "Bloqué l'examen après 1er essaie",
     "delete_itinerary" => "Supprimer Itinéraire",
+    "not_started_yet" => "Pas encore commencé",
 ];
