@@ -261,16 +261,14 @@ class InspectionController extends Controller
         $allUserInspections = \App\Models\UserInspection::where('user_id', $user->id)
             ->where(function ($query) {
                 $query->whereNotNull('expiration_date')
-                ->orWhere('expiration_date', '>=', now()->toDateString());
+                    ->orWhere('expiration_date', '>=', now()->toDateString());
             })
             ->with(['inspection' => function ($query) {
                 $query->with(['levels.locations.components.details']);
             }])
             ->orderBy('assigned_date', 'desc')
             ->get();
-
-        dd($allUserInspections);
-
+            
         // Séparer en deux catégories
         $inspections_to_complete = collect();
         $blank_inspections = collect();

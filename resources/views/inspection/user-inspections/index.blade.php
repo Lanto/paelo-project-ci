@@ -81,7 +81,7 @@
                     <div class="mb-4 mb-md-0">
                         <h4 class="card-title">
                             <iconify-icon icon="material-symbols-light:inspection-outline"></iconify-icon>
-                            {{ __("inspection.inspections_to_complete") }}
+                            {{ __("inspection.inspections_to_complete_and_close") }}
                         </h4>
                         <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ $inspections_to_complete->count() }}</b> {{ __('inspection.inspection_items') }}</div>
                     </div>
@@ -92,6 +92,8 @@
                             <tr>
                                 <th>{{ __("inspection.inspections") }}</th>
                                 <th>{{ __('inspection.last_modified_date') }}</th>
+                                <th>{{ __('inspection.expiration_date') }}</th>
+                                <th>{{ __('inspection.status') }}</th>
                                 <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                         </thead>
@@ -100,6 +102,20 @@
                             <tr style="vertical-align: middle">
                                 <td>{{ $user_inspection->inspection->inspection_name }}</td>
                                 <td>{{ $user_inspection->updated_at ? $user_inspection->updated_at->format('Y-m-d') : ($user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-') }}</td>
+                                <td>{{ $user_inspection->expiration_date ? $user_inspection->expiration_date->format('Y-m-d') : '-' }}</td>
+                                <td>
+                                    @if(strtolower($user_inspection->status) === 'completed')
+                                        <span class="badge bg-success">
+                                            {{ __('inspection.' . strtolower($user_inspection->status)) }}
+                                        </span>
+                                    @elseif(strtolower($user_inspection->status) === 'closed')
+                                        <span class="badge bg-danger">
+                                            {{ __('inspection.' . strtolower($user_inspection->status)) }}
+                                        </span>
+                                    @else
+                                        {{ __('inspection.' . strtolower($user_inspection->status)) }}
+                                    @endif
+                                </td>
                                 <td class="sticky-search-button">
                                     @if($user_inspection->status == 'Completed')
                                         <a href="{{ route('user-inspections.view-completed', [$locale, 'userInspection' => $user_inspection->id]) }}" class="text-primary view" title="{{ __('inspection.view_completed_inspection') }}">

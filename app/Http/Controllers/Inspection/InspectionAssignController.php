@@ -58,7 +58,20 @@ class InspectionAssignController extends Controller
         if ($user) {
             $this->check_company($user);
             $data["user"] = $user;
-            $data["user_inspections"] = $user->user_inspections()->with('inspection')->where('status', '!=', 'Completed')->get();
+            $data["user_inspections"] = $user->user_inspections()
+                ->with('inspection')
+                ->whereIn('id', function ($query) use ($user) {
+                    $query->selectRaw('MAX(id)')
+                        ->from('user_inspections')
+                        ->where('user_id', $user->id)
+                        ->whereNull('deleted_at')
+                        ->groupBy('inspection_id');
+                })
+                ->where(function ($query) {
+                    $query->whereNotNull('expiration_date')
+                        ->orWhere('expiration_date', '>=', now());
+                })
+                ->get();
             $data["locale"] = $locale;
 
             $data['is_assign'] = true;
@@ -82,6 +95,8 @@ class InspectionAssignController extends Controller
         // Check if already assigned
         $existing = UserInspection::where('user_id', $validatedData['user_id'])
             ->where('inspection_id', $validatedData['inspection_id'])
+            ->where('expiration_date', '>=', now())
+            ->whereNull('deleted_at')
             ->first();
 
         if ($existing) {

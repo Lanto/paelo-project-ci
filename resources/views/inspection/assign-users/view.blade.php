@@ -35,6 +35,7 @@
                             <tr>
                                 <th>{{ __('inspection.inspections') }}</th>
                                 <th>{{ __('inspection.assigned_date') }}</th>
+                                <th>{{ __('inspection.expiration_date') }}</th>
                                 <th>{{ __('inspection.status') }}</th>
                                 <th>{{ __('inspection.periodicity') }}</th>
                                 <th class="table-actions">{{ __("app.actions") }}</th>
@@ -49,6 +50,7 @@
                                     </a>
                                 </td>
                                 <td>{{ $user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-' }}</td>
+                                <td>{{ $user_inspection->expiration_date ? $user_inspection->expiration_date->format('Y-m-d') : '-' }}</td>
                                 <td>
                                     <span class="badge 
                                         @if($user_inspection->status == 'Completed') bg-success

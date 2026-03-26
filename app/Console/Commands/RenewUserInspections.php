@@ -17,7 +17,9 @@ class RenewUserInspections extends Command
         // Récupère toutes les inspections qui ont une date d'échéance passée
         $expired = UserInspection::whereNotNull('periodicity')
             ->whereNotNull('expiration_date')
+            ->where('status', '!=', 'Closed')
             ->where('expiration_date', '<=', Carbon::today())
+            ->whereNull('deleted_at')
             ->get();
 
         // dd($expired);
@@ -25,7 +27,7 @@ class RenewUserInspections extends Command
         foreach ($expired as $ui) {
             // Calcule la prochaine date d'assignation selon la périodicité (en mois)
             $nextDate = $ui->expiration_date->addMonths((int)$ui->periodicity);
-            
+
             UserInspection::create([
                 'user_id'       => $ui->user_id,
                 'inspection_id' => $ui->inspection_id,
@@ -35,6 +37,10 @@ class RenewUserInspections extends Command
                 'company_id'    => $ui->company_id,
                 'expiration_date' => $nextDate
             ]);
+
+            //close the previous user inspection
+            $ui->status = 'Closed';
+            $ui->save();
 
             $this->info("Nouvelle inspection créée pour user_id={$ui->user_id}, inspection_id={$ui->inspection_id}");
         }

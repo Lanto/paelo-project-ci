@@ -183,4 +183,7 @@ return [
     'quarterly' => 'Trimestriel',
     'periodicity' => 'Périodicité',
     'expiration_date' => 'Date d\'échéance',
+    'inspections_to_complete_and_close' => 'Inspections fermées',
+    'closed' => 'Fermée',
+    'completed' => 'Complétée',
 ];

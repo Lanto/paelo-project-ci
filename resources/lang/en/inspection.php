@@ -183,4 +183,7 @@ return [
     'quarterly' => 'Quarterly',
     'periodicity' => 'Periodicity',
     'expiration_date' => 'Expiration date',
+    'inspections_to_complete_and_close' => 'Closed inspections',
+    'closed' => 'Closed',
+    'completed' => 'Completed',
 ];
