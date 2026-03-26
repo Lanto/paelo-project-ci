@@ -260,7 +260,6 @@
                 if ((response.count || 0) > 0) {
                     const usersHtml = (response.users || []).map(user =>
                         `<li class="list-group-item d-flex align-items-center">
-                            <span class="badge bg-light text-dark border me-2">#${user.id}</span>
                             <span>${user.fname ?? ''} ${user.lname ?? ''}</span>
                         </li>`
                     ).join('');
