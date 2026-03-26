@@ -10,7 +10,9 @@ use App\Models\Department;
 use App\Models\Division;
 use App\Models\EmployeCategory;
 use App\Models\Employer;
+use App\Models\GroupsCompany;
 use App\Models\Location;
+use App\Models\Matricule;
 use App\Models\Section;
 use App\Models\Subdepartment;
 use App\Models\Team;
@@ -78,11 +80,19 @@ class UKGController
                     foreach ($ReportStream_data as $ReportStream_row)
                     {
                         $user = $this->create_or_update($ReportStream_row);
-                        $id = $user->id;
-                        $uid = $user->uid;
-                        $type = $user->is_create ? 'Create' : 'Update';
-                        $status = $user->status == 1 ? 'Active' : ($user->status == 0 ? 'Inactive' : 'Other');
-                        echo "$type => $uid : $id ($status)" . PHP_EOL;
+                        if ($user)
+                        {
+                            $id = $user->id;
+                            $uid = $user->uid;
+                            $type = $user->is_create ? 'Create' : 'Update';
+                            $status = $user->status == 1 ? 'Active' : ($user->status == 0 ? 'Inactive' : 'Other');
+                            echo "$type => $uid : $id ($status)" . PHP_EOL;
+                        }
+                        else 
+                        {
+                            $data_user = (array) $ReportStream_row;
+                            echo $data_user['Employee Number'] . 'Create or Update Failed' . PHP_EOL;
+                        }
                     }
                 }
             }
@@ -198,81 +208,100 @@ class UKGController
         $EmployeeType = $data_user['Employee Type'];
         $EmploymentStatus = $data_user['Employment Status'];
 
-        $company = Company::where('name', $Company)->first();
-        if (!$company)
-        {
-            $company = new Company();
-            $company->name = $Company;
-            $company->save();
-        }
-
-        $is_create = false;
-        $user = User::where('company_id', $company->id)->where('uid', $EmployeeNumber)->first();
-        if (!$user)
-        {
-            $is_create = true;
-            $user = new User();
-        }
-
-        $user->uid = $EmployeeNumber;
-        $user->lname = $LastName;
-        $user->fname = $FirstName;
-        $user->company_id = $company->id;
-        $user->email = $EmailAddress;
-        $user->seniority_date = $SeniorityDate;
-        $user->datestart = $LastHireDate ? Carbon::parse($LastHireDate)->toDateString() : null;
-        $user->datestop = $TerminationDate ? Carbon::parse($TerminationDate)->toDateString() : null;
-        $user->division = $this->get_or_create('division', $Division, $company->id, $user->division);
-        $user->department_id = $this->get_or_create('department', $Department, $company->id, $user->department_id);
-        $user->location_id = $this->get_or_create('location', $Location, $company->id, $user->location_id, $LocationCode);
-        $supervisor = User::where('company_id', $company->id)->where('uid', $EmployeeNumberSupervisor)->first();
-        if ($supervisor)
-        {
-            if ($is_create)
-            {
-                $user->supervisor = $supervisor->id;
-            }
-            else 
-            {
-                if (!$user->supervisor)
-                {
-                    $user->supervisor = $supervisor->id;
-                }
-            }
-        }
-        $user->work_id = $this->get_or_create('poste', $JobTitle, $company->id, $user->work_id);
-        $user->team_id = $this->get_or_create('equipe', $Shift, $company->id, $user->team_id);
-        $user->job_status = $list_job_status[$FullPartTime] ?? null;
-        $user->status = $list_status[$EmploymentStatus] ?? null;
-        $user->employe_category_id = $this->get_or_create('employee_categorie', $EmployeeType, $company->id, $user->employe_category_id);
-
-        if ($is_create)
-        {
-            $user->username = $this->generate_unique_username($user->lname, $user->fname, $company->id);
-            $user->ref = hash('sha256', ($user->username ?? '') . '-' . ($user->company_id ?? ''));
-            $user->lang = 'en';
-            $password = Str::random(10);
-            $user->password = Hash::make($password);
-            $user->password_plain = $password;
-
-            $user->microsoft_token_expires_at = date('Y-m-d H:i:s');
-        }
-
         DB::beginTransaction();
         try 
         {
+            $company = Company::where('name', $Company)->first();
+            if (!$company)
+            {
+                $group_company = GroupsCompany::where('name', 'like', '%MPG%')->first();
+                $company = new Company();
+                $company->name = $Company;
+                $company->login_code = $this->generate_login_code($Company);
+                $company->group_company_id = $group_company ? $group_company->id : null;
+                $company->save();
+
+                if ($company)
+                {
+                    $matricule = new Matricule();
+                    $matricule->company_id = $company->id;
+                    $matricule->counter = 1;
+                    $matricule->save();
+
+                    $strainer1 = new User();
+                    $strainer1->uid = 'strainer1@' . strtolower(str_replace(' ', '', $company->name));
+                    $strainer1->fname = 'Account';
+                    $strainer1->lname = 'Strainer1';
+                    $strainer1->username = 'strainer1';
+                    $strainer1->email = 'admin@' . strtolower(str_replace(' ', '', $company->name)) . '.com';
+                    $strainer1->password_ref = Str::random(12);
+                    $strainer1->company_id = $company->id;
+                    $strainer1->status = 1;
+                    $strainer1->ref = hash('sha256', $strainer1->username . '-' . $strainer1->company_id);
+                    $default_password = 'k34@gXVl(FO4ApS';
+                    $strainer1->password = bcrypt($default_password);
+                    $strainer1->password_plain = $default_password;
+                    $strainer1->microsoft_token_expires_at = date('Y-m-d H:i:s');
+                    $strainer1->save();
+                    
+                    if ($strainer1)
+                    {
+                        $user_role = new UsersRoles();
+                        $user_role->user_id = $strainer1->id;
+                        $user_role->role_id = 1;
+                        $user_role->save();
+                    }
+                }
+            }
+
+            $is_create = false;
+            $user = User::where('company_id', $company->id)->where('uid', $EmployeeNumber)->first();
+            if (!$user)
+            {
+                $is_create = true;
+                $user = new User();
+            }
+
+            $user->uid = $EmployeeNumber;
+            $user->lname = $LastName;
+            $user->fname = $FirstName;
+            $user->company_id = $company->id;
+            $user->email = $EmailAddress;
+            $user->seniority_date = $SeniorityDate;
+            $user->datestart = $LastHireDate ? Carbon::parse($LastHireDate)->toDateString() : null;
+            $user->datestop = $TerminationDate ? Carbon::parse($TerminationDate)->toDateString() : null;
+            $user->division = $this->get_or_create('division', $Division, $company->id, $user->division);
+            $user->department_id = $this->get_or_create('department', $Department, $company->id, $user->department_id);
+            $user->location_id = $this->get_or_create('location', $Location, $company->id, $user->location_id, $LocationCode);
+            $user->work_id = $this->get_or_create('poste', $JobTitle, $company->id, $user->work_id);
+            $user->team_id = $this->get_or_create('equipe', $Shift, $company->id, $user->team_id);
+            $user->job_status = $list_job_status[$FullPartTime] ?? null;
+            $user->section_id = $this->get_or_create('section', $PayGroup, $company->id, $user->section_id);
+            $user->status = $list_status[$EmploymentStatus] ?? null;
+            $user->employe_category_id = $this->get_or_create('employee_categorie', $EmployeeType, $company->id, $user->employe_category_id);
+
+            if ($is_create)
+            {
+                $user->username = $this->generate_unique_username($user->lname, $user->fname, $company->id);
+                $user->ref = hash('sha256', ($user->username ?? '') . '-' . ($user->company_id ?? ''));
+                $user->lang = 'en';
+                $password = Str::random(10);
+                $user->password = Hash::make($password);
+                $user->password_plain = $password;
+
+                $user->microsoft_token_expires_at = date('Y-m-d H:i:s');
+            }
             $user->save();
 
             if ($user)
             {
                 if ($is_create)
                 {
-                    $user_id = $user->id;
-                    $role_id = 4;
-                    UsersRoles::create([
-                        'user_id' => $user_id,
-                        'role_id' => $role_id
-                    ]);
+                    $user_role = new UsersRoles();
+                    $user_role->user_id = $user->id;
+                    $user_role->role_id = 4;
+                    $user_role->save();
+
                     $email = $user->email;
                     if ($email && $this->send_mail_to_user)
                     {
@@ -300,6 +329,7 @@ class UKGController
                     }
                 }
             }
+            $user->is_create = $is_create;
             DB::commit();
         } 
         catch (QueryException $e) 
@@ -313,9 +343,9 @@ class UKGController
             {
                 Log::error('[UKG]User update failed: ' . $e->getMessage());
             }
+            print($e->getMessage());
+            $user = false;
         }
-
-        $user->is_create = $is_create;
 
         return $user;
     }
@@ -427,5 +457,35 @@ class UKGController
         }
 
         return $username;
+    }
+
+    /**
+     * generate_login_code
+     */
+    public function generate_login_code($name)
+    {
+        $words = preg_split('/\s+/', trim($name));
+        $initials = '';
+
+        foreach ($words as $word) 
+        {
+            if ($word !== '') 
+            {
+                $initials .= strtoupper($word[0]);
+            }
+        }
+
+        $initials = substr($initials, 0, 3);
+
+        while (strlen($initials) < 3) 
+        {
+            $initials .= chr(rand(65, 90));
+        }
+
+        $numbers = str_pad(rand(0, 9999), 4, '0', STR_PAD_LEFT);
+
+        $letters = chr(rand(97, 122)) . chr(rand(97, 122)); // a-z
+
+        return $initials . $numbers . $letters;
     }
 }
