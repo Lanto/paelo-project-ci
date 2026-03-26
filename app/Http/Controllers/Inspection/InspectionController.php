@@ -252,7 +252,7 @@ class InspectionController extends Controller
     /**
      * Display inspections assigned to the current user
      */
-    public function userInspections($locale)
+    public function userInspections(Request $request, $locale)
     {
         $user = auth()->user();
 
@@ -295,7 +295,34 @@ class InspectionController extends Controller
             }
         }
 
-        return view('inspection.user-inspections.index', compact('inspections_to_complete', 'blank_inspections'));
+        
+        // Les années disponibles commencent à 2026 jusqu'à l'année courante
+        $currentYear = now()->year;
+        $availableYears = collect(range(2026, $currentYear))->sortDesc()->values();
+
+        // Filtres année / mois sur les inspections à compléter/clôturées
+        $filterYear  = $request->filled('year')  ? (int) $request->year  : null;
+        $filterMonth = $request->filled('month') ? (int) $request->month : null;
+
+        if ($filterYear || $filterMonth) {
+            $inspections_to_complete = $inspections_to_complete->filter(function ($ui) use ($filterYear, $filterMonth) {
+                $date = $ui->assigned_date ?? $ui->created_at;
+                if (!$date) {
+                    return false;
+                }
+                if ($filterYear  && $date->year  !== $filterYear)  return false;
+                if ($filterMonth && $date->month !== $filterMonth) return false;
+                return true;
+            });
+        }
+
+        return view('inspection.user-inspections.index', compact(
+            'inspections_to_complete',
+            'blank_inspections',
+            'filterYear',
+            'filterMonth',
+            'availableYears',
+        ));
     }
 
     /**

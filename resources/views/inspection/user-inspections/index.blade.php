@@ -86,11 +86,42 @@
                         <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ $inspections_to_complete->count() }}</b> {{ __('inspection.inspection_items') }}</div>
                     </div>
                 </div>
+
+                <form method="GET" action="{{ route('user-inspections.index', [$locale]) }}" class="row g-4 align-items-end mb-3">
+                    <div class="col-auto">
+                        <label class="form-label mb-1">{{ __('app.year') }}</label>
+                        <select name="year" class="form-select" onchange="this.form.submit()">
+                            <option value="">{{ __('app.all') }}</option>
+                            @foreach($availableYears as $year)
+                                <option value="{{ $year }}" @selected($filterYear === $year)>{{ $year }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <label class="form-label mb-1">{{ __('app.month') }}</label>
+                        <select name="month" class="form-select" onchange="this.form.submit()">
+                            <option value="">{{ __('app.all') }}</option>
+                            @foreach(range(1, 12) as $m)
+                                <option value="{{ $m }}" @selected($filterMonth === $m)>
+                                    {{ ucfirst(\Carbon\Carbon::create()->month($m)->translatedFormat('F')) }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @if($filterYear || $filterMonth)
+                    <div class="col-auto">
+                        <a href="{{ route('user-inspections.index', [$locale]) }}" class="btn btn-outline-secondary">
+                            <i class="ti ti-x"></i> {{ __('app.reset') }}
+                        </a>
+                    </div>
+                    @endif
+                </form>
                 <div class="{{ $setting->table_div_class }}">
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
                                 <th>{{ __("inspection.inspections") }}</th>
+                                <th>{{ __('inspection.assigned_date') }}</th>   
                                 <th>{{ __('inspection.last_modified_date') }}</th>
                                 <th>{{ __('inspection.expiration_date') }}</th>
                                 <th>{{ __('inspection.status') }}</th>
@@ -101,6 +132,7 @@
                             @forelse ($inspections_to_complete as $user_inspection)
                             <tr style="vertical-align: middle">
                                 <td>{{ $user_inspection->inspection->inspection_name }}</td>
+                                <td>{{ $user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-' }}</td>
                                 <td>{{ $user_inspection->updated_at ? $user_inspection->updated_at->format('Y-m-d') : ($user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-') }}</td>
                                 <td>{{ $user_inspection->expiration_date ? $user_inspection->expiration_date->format('Y-m-d') : '-' }}</td>
                                 <td>

@@ -622,6 +622,8 @@ return [
     "create_users" => "Créer des utilisateurs",
     "users" => "Utilisateurs",
     "reset" => "Réinitialiser",
+    "year" => "Année",
+    "month" => "Mois",
     "scan_code" => "Scanner le code",
     "department" => "Département",
     "subdepartment" => "Sous-département",
