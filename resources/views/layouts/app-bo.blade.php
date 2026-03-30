@@ -25,6 +25,14 @@
     <!-- Favicon icon-->
     <link rel="shortcut icon" href="{{url('assets/images/favicon-paelo.png')}}" type="image/x-icon">
 
+    <!-- PWA -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#6777ef">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Paelo">
+
     <!-- Core Css -->
     <link rel="stylesheet" href="{{ url ('assets/css/styles.css') }}" />
     <link rel="stylesheet" href="{{ url ('assets/libs/datatables.net-bs5/css/dataTables.bootstrap5.min.css') }}" />
@@ -280,6 +288,51 @@ $datatableTranslations = [
     <script src="{{ url('assets/js/datatable/datatable-basic.init.js') }}"></script>
     <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
 
+    <!-- PWA: Service Worker + Offline Indicator -->
+    <div id="pwa-offline-bar" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#e53935;color:#fff;text-align:center;padding:8px 16px;font-size:13px;z-index:99999;box-shadow:0 -2px 8px rgba(0,0,0,.2);">
+        <i class="ti ti-wifi-off me-1"></i>
+        Hors ligne &mdash; Les modifications seront synchronisées à la reconnexion.
+    </div>
+
+    <script>
+    (function () {
+        // ---- Service Worker registration ----
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(function (reg) {
+                        reg.addEventListener('updatefound', function () {
+                            var nw = reg.installing;
+                            nw.addEventListener('statechange', function () {
+                                if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+                                    nw.postMessage({ type: 'SKIP_WAITING' });
+                                }
+                            });
+                        });
+                    })
+                    .catch(function (err) {
+                        console.warn('Service Worker registration failed:', err);
+                    });
+
+            // Forward SW messages as custom DOM events
+            navigator.serviceWorker.addEventListener('message', function (event) {
+                if (event.data && event.data.type === 'SYNC_COMPLETE') {
+                    window.dispatchEvent(new CustomEvent('pwa-sync-complete', { detail: event.data }));
+                }
+            });
+            }
+        }
+
+        // ---- Offline / Online indicator ----
+        var bar = document.getElementById('pwa-offline-bar');
+        function updateBar() {
+            if (bar) bar.style.display = navigator.onLine ? 'none' : 'block';
+        }
+        window.addEventListener('online',  updateBar);
+        window.addEventListener('offline', updateBar);
+        document.addEventListener('DOMContentLoaded', updateBar);
+    })();
+    </script>
 
 </body>
 

@@ -124,7 +124,12 @@
 
                                         @if($detailCount > 0)
                                             @foreach($component->details as $detailIndex => $detail)
-                                                <tr class="row-level-5 level-{{ $levelIndex }}" data-detail-id="{{ $detail->id }}">
+                                                <tr class="row-level-5 level-{{ $levelIndex }}"
+                                                    data-detail-id="{{ $detail->id }}"
+                                                    data-level-name="{{ $level->level_name }}"
+                                                    data-location-name="{{ $location->location_name }}"
+                                                    data-component-name="{{ $component->component_name }}"
+                                                    data-detail-name="{{ $detail->details_name }}">
                                                     @php
                                                         // Récupérer la valeur is_conform depuis userInspectionDetailsMap
                                                         $userInspectionDetail = isset($userInspectionDetailsMap[$detail->id]) ? $userInspectionDetailsMap[$detail->id] : null;
@@ -1076,6 +1081,109 @@
     let currentButton = null;
     let currentDetailName = '';
 
+    // ======== PWA — Offline helpers ========
+
+    const _PAELO_DB = 'paelo_offline_v1';
+    const _PAELO_DB_VER = 2;
+
+    function _openOfflineDB() {
+        return new Promise(function (resolve, reject) {
+            var req = indexedDB.open(_PAELO_DB, _PAELO_DB_VER);
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror  = function () { reject(req.error); };
+        });
+    }
+
+    async function _queueConform(detailId, statusValue, url, bodyParams) {
+        var db = await _openOfflineDB();
+        return new Promise(function (resolve, reject) {
+            var tx = db.transaction(['conform_queue', 'conform_states'], 'readwrite');
+            tx.objectStore('conform_queue').add({ url: url, body: bodyParams });
+            tx.objectStore('conform_states').put({ stateKey: 'detail_' + detailId, detailId: detailId, is_conform: statusValue });
+            tx.oncomplete = resolve;
+            tx.onerror    = function () { reject(tx.error); };
+        });
+    }
+
+    async function _queueNc(detailId, url, csrfToken, fields) {
+        var db = await _openOfflineDB();
+        return new Promise(function (resolve, reject) {
+            var item = Object.assign({ url: url, csrfToken: csrfToken, detailId: detailId }, fields);
+            var tx = db.transaction(['nc_queue', 'nc_states'], 'readwrite');
+            tx.objectStore('nc_queue').add(item);
+            tx.objectStore('nc_states').put(Object.assign({ detailId: detailId }, fields));
+            tx.oncomplete = resolve;
+            tx.onerror    = function () { reject(tx.error); };
+        });
+    }
+
+    async function _queueComplete(url, csrfToken) {
+        var db = await _openOfflineDB();
+        return new Promise(function (resolve, reject) {
+            var tx = db.transaction('complete_queue', 'readwrite');
+            tx.objectStore('complete_queue').add({ url: url, csrfToken: csrfToken });
+            tx.oncomplete = resolve;
+            tx.onerror    = function () { reject(tx.error); };
+        });
+    }
+
+    async function _registerBgSync(tag) {
+        if (!('serviceWorker' in navigator)) return;
+        try {
+            var reg = await navigator.serviceWorker.ready;
+            if (reg.sync) await reg.sync.register(tag);
+        } catch (e) {
+            console.warn('Background sync not available:', e);
+        }
+    }
+
+    // Applique les états conform en attente (offline) à l'UI au chargement de la page
+    async function _applyOfflineConformStates() {
+        try {
+            var db = await _openOfflineDB();
+            var states = await new Promise(function (resolve, reject) {
+                var tx  = db.transaction('conform_states', 'readonly');
+                var req = tx.objectStore('conform_states').getAll();
+                req.onsuccess = function () { resolve(req.result); };
+                req.onerror   = function () { reject(req.error); };
+            });
+            states.forEach(function (state) {
+                var row = document.querySelector('tr[data-detail-id="' + state.detailId + '"]');
+                if (!row) return;
+                var btn = row.querySelector('.status-toggle-btn');
+                if (!btn) return;
+                var isConform = state.is_conform === 1 || state.is_conform === true;
+                if (isConform) {
+                    btn.style.display = '';
+                    btn.classList.remove('non-conform');
+                    btn.classList.add('conform');
+                    var fb = row.querySelector('.form-toggle-btn');
+                    if (fb) fb.remove();
+                } else {
+                    btn.style.display = 'none';
+                    btn.classList.add('non-conform');
+                    btn.classList.remove('conform');
+                }
+                updateTaskNameBackground(row, isConform);
+            });
+            if (states.length) updateCompletionCheckboxState();
+        } catch (e) {
+            console.warn('Could not apply offline conform states:', e);
+        }
+    }
+
+    // Lire un File en base64 (pour nc_queue)
+    function _readFileAsB64(file) {
+        return new Promise(function (resolve) {
+            if (!file) { resolve(null); return; }
+            var reader = new FileReader();
+            reader.onload = function (e) { resolve(e.target.result); };
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // ======== Fin helpers offline ========
+
     // Ouvrir le modal au lieu de basculer directement
     function toggleConformStatus(button) {
         const detailId = button.getAttribute('data-detail-id');
@@ -1147,6 +1255,49 @@
             params: params.toString(),
             url: url
         });
+
+        // === OFFLINE : queue + mise à jour UI optimiste ===
+        if (!navigator.onLine) {
+            var _savedDetailId = currentDetailId;
+            var _savedButton   = currentButton;
+
+            _queueConform(_savedDetailId, statusValue, url, params.toString())
+                .then(function () { return _registerBgSync('sync-conform-updates'); })
+                .catch(function (e) { console.error('Offline queue conform error:', e); });
+
+            // Mise à jour UI
+            var _detailRow = _savedButton.closest('tr');
+            updateTaskNameBackground(_detailRow, newStatus === 1);
+            if (newStatus === 1) {
+                _savedButton.style.display = '';
+                _savedButton.classList.remove('non-conform');
+                _savedButton.classList.add('conform');
+                var _fb = _detailRow.querySelector('.form-toggle-btn');
+                if (_fb) _fb.remove();
+            } else {
+                _savedButton.style.display = 'none';
+                _savedButton.classList.remove('conform');
+                _savedButton.classList.add('non-conform');
+                if (!_detailRow.querySelector('.form-toggle-btn')) {
+                    var _nc = document.createElement('button');
+                    _nc.type = 'button';
+                    _nc.className = 'btn btn-link p-0 form-toggle-btn';
+                    _nc.setAttribute('data-detail-id', _savedDetailId);
+                    _nc.setAttribute('onclick', 'openNonConformityFormFromButton(this)');
+                    _nc.setAttribute('title', '{{ __("inspection.fill_non_conformity_form") }}');
+                    _nc.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
+                    _savedButton.parentElement.appendChild(_nc);
+                }
+            }
+            var _sm = bootstrap.Modal.getInstance(document.getElementById('conformStatusModal'));
+            if (_sm) _sm.hide();
+            updateCompletionCheckboxState();
+            currentDetailId  = null;
+            currentButton    = null;
+            currentDetailName = '';
+            return;
+        }
+        // === FIN OFFLINE ===
 
         // Désactiver les boutons du modal
         const modalButtons = document.querySelectorAll('#conformStatusModal .btn');
@@ -1285,12 +1436,37 @@
         });
     }
 
+    // Charge le formulaire NC en mode offline (depuis les attributs data du tableau)
+    function _openNcFormOffline(detailId, button) {
+        var row = document.querySelector('tr[data-detail-id="' + detailId + '"]');
+        document.getElementById('auto_level_name').textContent     = (row && row.getAttribute('data-level-name'))     || '-';
+        document.getElementById('auto_location_name').textContent  = (row && row.getAttribute('data-location-name'))  || '-';
+        document.getElementById('auto_component_name').textContent = (row && row.getAttribute('data-component-name')) || '-';
+        document.getElementById('auto_detail_name').textContent    = (row && row.getAttribute('data-detail-name'))    || '-';
+        document.getElementById('nonConformityForm').reset();
+        document.getElementById('resolved_image_preview').style.display   = 'none';
+        document.getElementById('resolved_image_upload').style.display    = 'none';
+        document.getElementById('resolved_image_section').style.display   = 'none';
+        document.getElementById('resolution_section').style.display       = 'none';
+        document.getElementById('has_non_conform_image').checked = true;
+        document.getElementById('no_resolved_image').checked = true;
+        document.getElementById('nonConformityForm').setAttribute('data-detail-id', detailId);
+        var modal = new bootstrap.Modal(document.getElementById('nonConformityModal'));
+        modal.show();
+    }
+
     // Ouvrir le formulaire de non-conformité depuis le bouton
     function openNonConformityFormFromButton(button) {
         const detailId = button.getAttribute('data-detail-id');
         if (!detailId) {
             console.error('Missing detail ID');
             alert('{{ __("inspection.error_loading_form") }}');
+            return;
+        }
+
+        // Mode offline : utiliser les données du DOM
+        if (!navigator.onLine) {
+            _openNcFormOffline(detailId, button);
             return;
         }
 
@@ -1622,6 +1798,45 @@
             .replace(':locale', '{{ app()->getLocale() }}')
             .replace(':detailId', detailId);
 
+        // === OFFLINE : queue la NC dans IndexedDB ===
+        if (!navigator.onLine) {
+            const _ncImageOpt = document.querySelector('input[name="non_conform_image_option"]:checked');
+            const _resImageOpt = document.querySelector('input[name="resolved_image_option"]:checked');
+            const _ncFile  = document.getElementById('non_conform_image').files[0];
+            const _resFile = document.getElementById('resolved_image').files[0];
+            Promise.all([
+                (_ncImageOpt && _ncImageOpt.value === '1') ? _readFileAsB64(_ncFile) : Promise.resolve(null),
+                (_resImageOpt && _resImageOpt.value === '1' && resolvedCheckbox.checked) ? _readFileAsB64(_resFile) : Promise.resolve(null),
+            ]).then(function (_imgs) {
+                var _fields = {
+                    description:          document.getElementById('description').value || '',
+                    observation_date:     document.getElementById('observation_date').value || '',
+                    deadline_date:        document.getElementById('deadline_date').value || '',
+                    responsible_id:       document.getElementById('responsible_id').value || '',
+                    resolved:             resolvedCheckbox.checked ? 1 : 0,
+                    resolved_by_id:       resolvedCheckbox.checked ? (document.getElementById('resolved_by_id').value || '') : '',
+                    resolution_date:      resolvedCheckbox.checked ? (document.getElementById('resolution_date').value || '') : '',
+                    resolution_comments:  resolvedCheckbox.checked ? (document.getElementById('resolution_comments').value || '') : '',
+                    non_conform_image_b64:  _imgs[0] || null,
+                    non_conform_image_name: _ncFile  ? _ncFile.name  : null,
+                    resolved_image_b64:     _imgs[1] || null,
+                    resolved_image_name:    _resFile ? _resFile.name : null,
+                };
+                _queueNc(detailId, url, csrfToken, _fields)
+                    .then(function () { return _registerBgSync('sync-nc-updates'); })
+                    .catch(function (e) { console.error('Offline queue NC error:', e); });
+            });
+
+            // Fermer le modal et mettre à jour l'UI
+            const _ncModal = bootstrap.Modal.getInstance(document.getElementById('nonConformityModal'));
+            if (_ncModal) _ncModal.hide();
+            updateConformStatusAfterSave(0);
+            saveButton.disabled = false;
+            saveButton.textContent = '{{ __("app.save") }}';
+            return;
+        }
+        // === FIN OFFLINE ===
+
         fetch(url, {
             method: 'POST',
             body: formData,
@@ -1852,6 +2067,17 @@
             .replace(':locale', locale)
             .replace(':inspection', inspectionId);
 
+        // === OFFLINE : queue la complétion ===
+        if (!navigator.onLine && completed) {
+            _queueComplete(url, csrfToken)
+                .then(function () { return _registerBgSync('sync-complete-inspection'); })
+                .catch(function (e) { console.error('Offline queue complete error:', e); });
+            const _redirectUrl = '{{ route("user-inspections.index", [$locale]) }}?success=' + encodeURIComponent('{{ __("inspection.inspection_marked_completed") }}');
+            window.location.href = _redirectUrl;
+            return;
+        }
+        // === FIN OFFLINE ===
+
         fetch(url, {
             method: 'POST',
             headers: {
@@ -2010,6 +2236,21 @@
             imageDisplay.classList.remove('d-none');
         }, 'image/jpeg', 0.95); // 0.95 = qualité JPEG
     }
+
+    // === Initialisation PWA offline ===
+    document.addEventListener('DOMContentLoaded', function () {
+        // Appliquer les états conform en attente de sync
+        _applyOfflineConformStates();
+
+        // Notification quand la sync PWA réussit
+        window.addEventListener('pwa-sync-complete', function (e) {
+            var detail = e.detail || {};
+            if (detail.queue === 'conform') {
+                // Recharger la page pour obtenir les données fraîches du serveur
+                window.location.reload();
+            }
+        });
+    });
 
 </script>
 @endpush

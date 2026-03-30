@@ -1,0 +1,21 @@
+{
+    "name": "PAELO",
+    "short_name": "Paelo",
+    "description": "Application de gestion de formation et sécurité",
+    "start_url": "/fr/user-inspections",
+    "scope": "/",
+    "display": "standalone",
+    "background_color": "#6777ef",
+    "theme_color": "#6777ef",
+    "lang": "fr",
+    "orientation": "portrait-primary",
+    "categories": ["productivity", "utilities"],
+    "icons": [
+        {
+            "src": "/assets/images/favicon-paelo.png",
+            "sizes": "512x512",
+            "type": "image/png",
+            "purpose": "any maskable"
+        }
+    ]
+}

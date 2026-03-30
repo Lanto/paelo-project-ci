@@ -10,6 +10,11 @@ use App\Http\Controllers\Inspection\InspectionAssignController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('auth', 'access')->group(function () {
+    // Route de lancement PWA (sans préfixe locale) — redirige vers la liste d'inspections de l'utilisateur
+    Route::get('/pwa/inspections', function () {
+        return redirect()->route('user-inspections.index', [app()->getLocale()]);
+    })->name('pwa.inspections');
+
     Route::prefix('{locale}')->group(function () {
         Route::prefix('inspections')->group(function () {
             // Routes pour les inspections
