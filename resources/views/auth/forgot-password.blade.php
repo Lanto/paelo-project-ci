@@ -9,6 +9,11 @@
     
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
+    @if(session('popup_warning'))
+    <script>
+        alert(@json(session('popup_warning')));
+    </script>
+    @endif
     
     
     <form method="POST" action="{{ route('password.email', ['locale' => app()->getLocale()]) }}" onsubmit="return validateForm()">

@@ -35,6 +35,7 @@ return [
     'message' => 'Mensagem',
     'new_password' => 'Nova senha',
     'no_email_found' => 'Nenhum endereço de email encontrado para esta conta. Por favor, entre em contato com um administrador.',
+    'unblock_notification_not_sent_invalid_email' => 'A notificação não pôde ser enviada porque o email associado à conta do usuário informado não é válido.',
     'old_password' => 'Senha antiga',
     'or' => 'OU',
     'password' => 'Senha',

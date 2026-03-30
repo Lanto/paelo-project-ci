@@ -24,6 +24,7 @@ class TrainingDemandLevelController extends Controller
         $data['training_demand_level1'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 1)->first();
         $data['training_demand_level2'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 2)->first();
         $data['training_demand_level3'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
+        $data['training_demand_level4'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 4)->first();
         
         return view('training.demand.level-list', $data);
     }
@@ -127,5 +128,27 @@ class TrainingDemandLevelController extends Controller
         {
             return redirect()->route('training-demand-level.list', [$locale])->with('error', __('message.error_deleting'));
         }
+    }
+
+    /**
+     * store_step_notification
+     */
+    public function store_step_notification(Request $request)
+    {
+        $request_data = $request->all();
+        unset($request_data['_token']);
+        $id = $request_data['id'];
+        $name = $request_data['name'];
+        $is_checked = $request_data['is_checked'];
+
+        $training_demand_level = TrainingDemandLevel::where('id', $id)->first();
+        if (!$training_demand_level)
+        {
+           return false;
+        }
+        $training_demand_level->$name = $is_checked;
+        $training_demand_level->save();
+
+        return true;
     }
 }
