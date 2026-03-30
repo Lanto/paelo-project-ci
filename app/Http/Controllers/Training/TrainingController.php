@@ -51,6 +51,9 @@ class TrainingController extends Controller
 {
     protected $data;
     protected $request_data;
+    private const IMPORT_ASSIGNABLE_CATEGORIES = [
+        'online_training' => 'Formation en ligne',
+    ];
 
     /**
      * contruct
@@ -1318,6 +1321,300 @@ class TrainingController extends Controller
 
     public function import(): View{
         return view('training.import');
+    }
+
+    public function importOnlineUsers(): View
+    {
+        return view('training.import-online-users', [
+            'categories' => self::IMPORT_ASSIGNABLE_CATEGORIES,
+            'selectedCategory' => 'online_training',
+        ]);
+    }
+
+    public function importOnlineUsersHandle($locale, Request $request): RedirectResponse
+    {
+        $inserted = 0;
+        $ignored = 0;
+        $failure = 0;
+
+        if (!$request->hasFile('online_users_file')) {
+            return redirect()->route('training.import-online-users', $locale)
+                ->with('error', 'Aucun fichier sélectionné.');
+        }
+
+        $input = $request->input();
+        $selectedCategory = (string) ($input['import_category'] ?? 'online_training');
+        if (!array_key_exists($selectedCategory, self::IMPORT_ASSIGNABLE_CATEGORIES)) {
+            return redirect()->route('training.import-online-users', $locale)
+                ->with('error', 'Catégorie invalide.');
+        }
+        if ($selectedCategory !== 'online_training') {
+            return redirect()->route('training.import-online-users', $locale)
+                ->with('error', 'Pour le moment, seul l\'import de Formation en ligne est activé.');
+        }
+        $model = [];
+
+        foreach ($input as $field => $value) {
+            if (substr($field, -7, 7) === "_exists") {
+                $fieldName = substr($field, 0, -7);
+                $colName = $input[$fieldName] ?? null;
+                if ($colName !== null && trim((string) $colName) !== '') {
+                    $model[$fieldName] = strtolower(trim((string) $colName));
+                }
+            }
+        }
+
+        $rawData = $this->handleOnlineUsersFileUpload($request);
+        if (empty($rawData)) {
+            return redirect()->route('training.import-online-users', $locale)
+                ->with('error', 'Le fichier est vide ou illisible.');
+        }
+
+        $data = $this->convertOnlineUsersToNamedArray($rawData, $model);
+        [$inserted, $ignored, $failure] = $this->handleOnlineUsersTrainingsArray($data, $selectedCategory);
+
+        $msg = "Import terminé. {$inserted} ajoutées, {$ignored} ignorées (déjà assignées), {$failure} en erreur.";
+        return redirect()->route('training.import-online-users', $locale)->with('success', $msg);
+    }
+
+    private function handleOnlineUsersTrainingsArray(array $data, string $category): array
+    {
+        $inserted = 0;
+        $ignored = 0;
+        $failure = 0;
+        $today = date('Y-m-d');
+
+        foreach ($data as $row) {
+            try {
+                $uid = trim((string) ($row['uid'] ?? ''));
+                $prefix = trim((string) ($row['training_prefix'] ?? ''));
+
+                if ($uid === '' || $prefix === '') {
+                    $failure++;
+                    continue;
+                }
+
+                $user = User::where('company_id', $this->company->id)
+                    ->where('uid', $uid)
+                    ->first();
+
+                if (!$user) {
+                    $failure++;
+                    continue;
+                }
+
+                $trainingQuery = Training::where('company_id', $this->company->id)
+                    ->whereRaw('LOWER(TRIM(prefix)) = ?', [strtolower($prefix)]);
+
+                if ($category === 'online_training') {
+                    $trainingQuery->where('platform_id', 1);
+                }
+
+                $training = $trainingQuery->first();
+
+                if (!$training) {
+                    $failure++;
+                    continue;
+                }
+
+                $alreadyAssigned = UserTraining::where('company_id', $this->company->id)
+                    ->where('user_id', $user->id)
+                    ->where('training_id', $training->id)
+                    ->exists();
+
+                if ($alreadyAssigned) {
+                    $ignored++;
+                    continue;
+                }
+
+                $assignedDate = $this->parseExcelDateValue($row['assigned_date'] ?? null) ?: $today;
+                $attestDate = $this->parseExcelDateValue($row['attest_date'] ?? null);
+                $certDate = $this->parseExcelDateValue($row['cert_date'] ?? null);
+                $durationMinutes = (int) trim((string) ($row['duration_minutes'] ?? 0));
+
+                /** @var UserTrainingController $userTrainingController */
+                $userTrainingController = app(UserTrainingController::class);
+                [$userTraining, $assignedTraining] = $userTrainingController->store_template(
+                    $training,
+                    $user,
+                    $assignedDate,
+                    null,
+                    null,
+                    []
+                );
+
+                if ($durationMinutes > 0) {
+                    $firstTrack = $userTraining->track_records()->orderBy('id')->first();
+                    if ($firstTrack) {
+                        $firstTrack->duration = $durationMinutes * 60;
+                        $firstTrack->save();
+                    }
+                }
+
+                if ($attestDate || $certDate) {
+                    if ($attestDate) {
+                        $userTraining->attestation = max(1, (int) $userTraining->attestation);
+                        $userTraining->attest_assigner = Auth::id();
+                        $userTraining->attest_date = $attestDate;
+                    }
+                    if ($certDate) {
+                        $userTraining->certification = max(1, (int) $userTraining->certification);
+                        $userTraining->cert_assigner = Auth::id();
+                        $userTraining->cert_date = $certDate;
+                    }
+                    $userTraining->progress = 100;
+                    $userTraining->save();
+
+                    $assignedTraining->attest_date = $attestDate ?: $assignedTraining->attest_date;
+                    $assignedTraining->cert_date = $certDate ?: $assignedTraining->cert_date;
+                    $assignedTraining->status = 'Completed';
+                    $assignedTraining->completed = $attestDate ?: $certDate;
+                    $assignedTraining->training_passed = 1;
+                    $assignedTraining->save();
+
+                }
+
+                $inserted++;
+            } catch (\Throwable $e) {
+                $failure++;
+                \Log::warning('Import formation en ligne utilisateur: ligne ignorée', [
+                    'row' => $row,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
+
+        return [$inserted, $ignored, $failure];
+    }
+
+    private function handleOnlineUsersFileUpload(Request $request): array
+    {
+        $sheetName = $request->input('worksheet');
+        $extension = $request->file('online_users_file')->clientExtension();
+        $path = $request->file('online_users_file')->store('documents', 'public');
+        $filePath = Storage::path("public/" . $path);
+
+        if ($extension === 'xlsx') {
+            $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xlsx();
+        } elseif ($extension === 'xls') {
+            $reader = new \PhpOffice\PhpSpreadsheet\Reader\Xls();
+        } else {
+            Storage::delete("public/" . $path);
+            return [];
+        }
+
+        $reader->setReadDataOnly(true);
+        $datasheet = $reader->load($filePath);
+
+        if ($sheetName) {
+            $sheet = $datasheet->getSheetByName($sheetName);
+            if ($sheet === null) {
+                $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
+            }
+        } else {
+            $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
+        }
+
+        $data = $sheet ? $sheet->toArray() : [];
+        Storage::delete("public/" . $path);
+
+        return $data;
+    }
+
+    private function convertOnlineUsersToNamedArray(array $data, array $model): array
+    {
+        if (empty($data)) {
+            return [];
+        }
+
+        $header = array_shift($data);
+        if (!is_array($header)) {
+            return [];
+        }
+
+        $header = array_map(function ($k) {
+            return trim(strtolower((string) $k));
+        }, $header);
+
+        $aliases = [
+            'matricule id' => 'uid',
+            'matricule' => 'uid',
+            'uid' => 'uid',
+            'préfixe de la formation' => 'training_prefix',
+            'prefixe de la formation' => 'training_prefix',
+            'prefix' => 'training_prefix',
+            'training prefix' => 'training_prefix',
+            'date d\'assignation' => 'assigned_date',
+            'assigned date' => 'assigned_date',
+            'date d\'attestation' => 'attest_date',
+            'date attestation' => 'attest_date',
+            'date de certification' => 'cert_date',
+            'date certification' => 'cert_date',
+            'durée' => 'duration_minutes',
+            'duree' => 'duration_minutes',
+            'duration' => 'duration_minutes',
+        ];
+
+        $modelTrimmed = array_map(function ($v) {
+            return trim(strtolower((string) $v));
+        }, $model);
+
+        $mappedKeys = [];
+        foreach ($header as $key) {
+            $found = array_search($key, $modelTrimmed, true);
+            if ($found !== false) {
+                $mappedKeys[] = $found;
+            } else {
+                $mappedKeys[] = $aliases[$key] ?? $key;
+            }
+        }
+
+        $rows = [];
+        foreach ($data as $line) {
+            if (!is_array($line)) {
+                continue;
+            }
+
+            $values = array_map(function ($v) {
+                return is_string($v) ? trim($v) : $v;
+            }, $line);
+
+            $combined = @array_combine($mappedKeys, $values);
+            if ($combined === false) {
+                continue;
+            }
+
+            $rows[] = $combined;
+        }
+
+        return $rows;
+    }
+
+    private function parseExcelDateValue($value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        if (is_numeric($value) && (float) $value > 0) {
+            try {
+                $date = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject((float) $value);
+                return $date ? $date->format('Y-m-d') : null;
+            } catch (\Throwable $e) {
+                return null;
+            }
+        }
+
+        $str = trim((string) $value);
+        if ($str === '') {
+            return null;
+        }
+
+        $timestamp = strtotime($str);
+        if ($timestamp === false) {
+            return null;
+        }
+        return date('Y-m-d', $timestamp);
     }
 
 
