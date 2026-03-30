@@ -2,12 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use App\Services\LogService;
+use Carbon\Carbon;
 use DateTime;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use stdClass;
 
 class AppController extends Controller
@@ -472,8 +475,9 @@ class AppController extends Controller
      */
     public static function generate_ics($title, $start_date, $end_date, $description, $location)
     {
-        $start = date('Ymd\THis', strtotime($start_date));
-        $end = date('Ymd\THis', strtotime($end_date));
+        $timezone = env('APP_TIMEZONE', 'America/Montreal');
+        $start = Carbon::parse($start_date, $timezone)->setTimezone('UTC')->format('Ymd\THis\Z');
+        $end = Carbon::parse($end_date, $timezone)->setTimezone('UTC')->format('Ymd\THis\Z');
 
         return "BEGIN:VCALENDAR
 VERSION:2.0
@@ -488,5 +492,27 @@ DESCRIPTION:$description
 LOCATION:$location
 END:VEVENT
 END:VCALENDAR";
+    }
+
+    /**
+     * generate_unique_username
+     */
+    public static function generate_unique_username($fname, $lname, $company_id)
+    {
+        $fname = Str::slug(trim($fname), '_');
+        $lname = Str::slug(trim($lname), '_');
+        
+        $base_username = Str::lower($lname .  '.' . $fname);
+
+        $username = $base_username;
+
+        $counter = 1;
+        while (User::where('username', $username)->where('company_id', $company_id)->exists()) 
+        {
+            $username = $base_username . $counter;
+            $counter = $counter + 1;
+        }
+
+        return $username;
     }
 }

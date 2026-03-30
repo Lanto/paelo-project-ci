@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
 use App\Mail\UserCreated;
 use App\Mail\UserReactivated;
@@ -282,7 +283,7 @@ class UKGController
 
             if ($is_create)
             {
-                $user->username = $this->generate_unique_username($user->lname, $user->fname, $company->id);
+                $user->username = AppController::generate_unique_username($user->fname, $user->lname, $user->company_id );
                 $user->ref = hash('sha256', ($user->username ?? '') . '-' . ($user->company_id ?? ''));
                 $user->lang = 'en';
                 $password = Str::random(10);
@@ -438,25 +439,6 @@ class UKGController
         }
 
         return $id;
-    }
-
-    /**
-     * generate_unique_username
-     */
-    protected function generate_unique_username($fname, $lname, $company_id)
-    {
-        $base_username = Str::lower(Str::slug($fname . '.' . $lname, '.'));
-
-        $username = $base_username;
-
-        $counter = 1;
-        while (User::where('username', $username)->where('company_id', $company_id)->exists()) 
-        {
-            $username = $base_username . $counter;
-            $counter++;
-        }
-
-        return $username;
     }
 
     /**

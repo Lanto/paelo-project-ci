@@ -871,7 +871,7 @@ class TrainingDemandController extends Controller
 
             if ($req_notification)
             {
-                $email = $user->email ? $user->email : $user->email2;
+                $email = $user->emails ? $user->email : $user->email2;
                 if ($email)
                 {
                     $mailBuilder = Mail::to($email);

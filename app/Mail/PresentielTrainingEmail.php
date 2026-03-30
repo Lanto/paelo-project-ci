@@ -59,8 +59,8 @@ class PresentielTrainingEmail extends Mailable
     public function attachments(): array
     {
         $title = $this->data['training_name'];
-        $start_date = $this->data['start_date'] . ' ' . $this->data['time_start'] . ':00';
-        $end_date = $this->data['end_date'] . ' ' . $this->data['time_stop'] . ':00';
+        $start_date = $this->data['start_date'] . ' ' . $this->data['time_start'];
+        $end_date = $this->data['end_date'] . ' ' . $this->data['time_stop'];
         $description = $this->data['comments'] ?? '';
         $location = $this->data['training_location_name'];
 
