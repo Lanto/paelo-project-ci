@@ -1526,6 +1526,7 @@ class TrainingController extends Controller
                     $assignedTraining->completed = 1;
                     $assignedTraining->training_passed = 1;
                     $assignedTraining->save();
+                    $this->markAssignedTrainingActivitiesCompleted($assignedTraining, $durationMinutes);
 
                 }
                 if (!$attestDate && !$certDate && $completionDate) {
@@ -1550,6 +1551,7 @@ class TrainingController extends Controller
                         $assignedTraining->attest_date = $completionDate;
                     }
                     $assignedTraining->save();
+                    $this->markAssignedTrainingActivitiesCompleted($assignedTraining, $durationMinutes);
                 }
 
                 DB::commit();
@@ -1578,6 +1580,22 @@ class TrainingController extends Controller
     private function normalizeTrainingPrefix($value): string
     {
         return strtolower(trim((string) $value));
+    }
+
+    private function markAssignedTrainingActivitiesCompleted($assignedTraining, int $durationMinutes = 0): void
+    {
+        if (!$assignedTraining) {
+            return;
+        }
+
+        foreach ($assignedTraining->activities as $activity) {
+            if ($durationMinutes > 0 && (int) $activity->duration <= 0) {
+                $activity->duration = $durationMinutes * 60;
+            }
+            $activity->completed = 1;
+            $activity->status = 'Completed';
+            $activity->save();
+        }
     }
 
     private function handleOnlineUsersFileUpload(Request $request): array
