@@ -2298,8 +2298,12 @@ class UserController extends Controller
 
         LogService::logAccountReinitializedPassword($user);
 
-        // Send email with temporary password
-        $this->sendReinitializePasswordEmail($user, $tempPassword);
+        // Send email with temporary password (email, then fallback to email2)
+        $recipientEmail = $this->resolveUserEmail($user);
+        if ($recipientEmail === null) {
+            return redirect()->back()->with('warning', __('app.no_email_found'));
+        }
+        $this->sendReinitializePasswordEmail($user, $tempPassword, $recipientEmail);
 
         return redirect()->back()->with('success', __('auth.temporary_password_sent'));
     }
@@ -2335,9 +2339,30 @@ class UserController extends Controller
         return $password;
     }
 
-    private function sendReinitializePasswordEmail(User $user, $tempPassword)
+    private function sendReinitializePasswordEmail(User $user, $tempPassword, string $recipientEmail)
     {
-        Mail::to($user->email)->send(new ReinitializePasswordMail($user, $tempPassword));
+        Mail::to($recipientEmail)->send(new ReinitializePasswordMail($user, $tempPassword));
+    }
+
+    private function hasValidEmail(?string $email): bool
+    {
+        if (!$email) {
+            return false;
+        }
+
+        return filter_var(trim($email), FILTER_VALIDATE_EMAIL) !== false;
+    }
+
+    private function resolveUserEmail(User $user): ?string
+    {
+        $candidates = [$user->email, $user->email2];
+        foreach ($candidates as $candidate) {
+            if ($this->hasValidEmail($candidate)) {
+                return trim((string) $candidate);
+            }
+        }
+
+        return null;
     }
 
     /**
