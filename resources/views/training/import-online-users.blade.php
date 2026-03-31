@@ -32,6 +32,46 @@
         <div class="page-title text-center">
             <h3>Import de données de formation</h3>
         </div>
+        @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+        @if (session('error'))
+            <div class="alert alert-danger">
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @if (session('import_report'))
+            <div class="card import-card mb-3">
+                <div class="card-body">
+                    <h5>Rapport d'import ({{ count(session('import_report')) }} lignes)</h5>
+                    <div class="table-responsive">
+                        <table class="table table-sm table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Matricule</th>
+                                    <th>Préfixe</th>
+                                    <th>Statut</th>
+                                    <th>Détail</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (session('import_report') as $line)
+                                    <tr>
+                                        <td>{{ $line['uid'] ?? '' }}</td>
+                                        <td>{{ $line['training_prefix'] ?? '' }}</td>
+                                        <td>{{ $line['status'] ?? '' }}</td>
+                                        <td>{{ $line['reason'] ?? '' }}</td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        @endif
 
         <div class="col-md-12 col-lg-12 d-flex align-items-stretch">
             <div class="card import-card w-100">

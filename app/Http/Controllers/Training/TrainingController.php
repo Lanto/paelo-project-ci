@@ -1333,23 +1333,27 @@ class TrainingController extends Controller
 
     public function importOnlineUsersHandle($locale, Request $request): RedirectResponse
     {
+        // Import volumineux (ex: 3000+ lignes)
+        @set_time_limit(0);
+        @ini_set('memory_limit', '512M');
+
         $inserted = 0;
         $ignored = 0;
         $failure = 0;
 
         if (!$request->hasFile('online_users_file')) {
-            return redirect()->route('training.import-online-users', $locale)
+            return redirect()->route('training.import-online-users', ['locale' => $locale])
                 ->with('error', 'Aucun fichier sélectionné.');
         }
 
         $input = $request->input();
         $selectedCategory = (string) ($input['import_category'] ?? 'online_training');
         if (!array_key_exists($selectedCategory, self::IMPORT_ASSIGNABLE_CATEGORIES)) {
-            return redirect()->route('training.import-online-users', $locale)
+            return redirect()->route('training.import-online-users', ['locale' => $locale])
                 ->with('error', 'Catégorie invalide.');
         }
         if ($selectedCategory !== 'online_training') {
-            return redirect()->route('training.import-online-users', $locale)
+            return redirect()->route('training.import-online-users', ['locale' => $locale])
                 ->with('error', 'Pour le moment, seul l\'import de Formation en ligne est activé.');
         }
         $model = [];
@@ -1366,15 +1370,17 @@ class TrainingController extends Controller
 
         $rawData = $this->handleOnlineUsersFileUpload($request);
         if (empty($rawData)) {
-            return redirect()->route('training.import-online-users', $locale)
+            return redirect()->route('training.import-online-users', ['locale' => $locale])
                 ->with('error', 'Le fichier est vide ou illisible.');
         }
 
-        $data = $this->convertOnlineUsersToNamedArray($rawData, $model);
-        [$inserted, $ignored, $failure] = $this->handleOnlineUsersTrainingsArray($data, $selectedCategory);
+        $data = $this->normalizeOnlineUsersImportData($rawData, $model);
+        [$inserted, $ignored, $failure, $report] = $this->handleOnlineUsersTrainingsArray($data, $selectedCategory);
 
         $msg = "Import terminé. {$inserted} ajoutées, {$ignored} ignorées (déjà assignées), {$failure} en erreur.";
-        return redirect()->route('training.import-online-users', $locale)->with('success', $msg);
+        return redirect()->route('training.import-online-users', ['locale' => $locale])
+            ->with('success', $msg)
+            ->with('import_report', array_slice($report, 0, 500));
     }
 
     private function handleOnlineUsersTrainingsArray(array $data, string $category): array
@@ -1382,55 +1388,104 @@ class TrainingController extends Controller
         $inserted = 0;
         $ignored = 0;
         $failure = 0;
+        $report = [];
         $today = date('Y-m-d');
+
+        // Préchargements pour limiter les requêtes SQL ligne par ligne
+        $uids = [];
+        $prefixes = [];
+        foreach ($data as $row) {
+            $uid = trim((string) ($row['uid'] ?? ''));
+            $prefix = $this->normalizeTrainingPrefix($row['training_prefix'] ?? '');
+            if ($uid !== '') {
+                $uids[$uid] = true;
+            }
+            if ($prefix !== '') {
+                $prefixes[$prefix] = true;
+            }
+        }
+
+        $usersByUid = User::where('company_id', $this->company->id)
+            ->whereIn('uid', array_keys($uids))
+            ->get()
+            ->keyBy('uid');
+
+        $trainingQuery = Training::where('company_id', $this->company->id);
+        if ($category === 'online_training') {
+            $trainingQuery->where('platform_id', 1);
+        }
+        // Important: on charge toutes les colonnes nécessaires à store_template()
+        // (category_id, platform_id, name, etc.) pour éviter les NULL sur category_id.
+        $trainings = $trainingQuery->get();
+        $trainingsByPrefix = [];
+        foreach ($trainings as $training) {
+            $key = $this->normalizeTrainingPrefix($training->prefix);
+            if ($key !== '' && isset($prefixes[$key])) {
+                $trainingsByPrefix[$key] = $training;
+            }
+        }
+
+        $existingPairs = [];
+        $userIds = $usersByUid->pluck('id')->all();
+        $trainingIds = array_map(function ($t) {
+            return (int) $t->id;
+        }, array_values($trainingsByPrefix));
+        if (!empty($userIds) && !empty($trainingIds)) {
+            $existing = UserTraining::where('company_id', $this->company->id)
+                ->whereIn('user_id', $userIds)
+                ->whereIn('training_id', $trainingIds)
+                ->get(['user_id', 'training_id']);
+            foreach ($existing as $item) {
+                $existingPairs[$item->user_id . ':' . $item->training_id] = true;
+            }
+        }
 
         foreach ($data as $row) {
             try {
+                DB::beginTransaction();
                 $uid = trim((string) ($row['uid'] ?? ''));
-                $prefix = trim((string) ($row['training_prefix'] ?? ''));
+                $prefix = $this->normalizeTrainingPrefix($row['training_prefix'] ?? '');
 
                 if ($uid === '' || $prefix === '') {
                     $failure++;
+                    $report[] = ['uid' => $uid, 'training_prefix' => $prefix, 'status' => 'error', 'reason' => 'Matricule ou préfixe vide'];
+                    DB::rollBack();
                     continue;
                 }
 
-                $user = User::where('company_id', $this->company->id)
-                    ->where('uid', $uid)
-                    ->first();
+                $user = $usersByUid->get($uid);
 
                 if (!$user) {
                     $failure++;
+                    $report[] = ['uid' => $uid, 'training_prefix' => $prefix, 'status' => 'error', 'reason' => 'Utilisateur introuvable'];
+                    DB::rollBack();
                     continue;
                 }
 
-                $trainingQuery = Training::where('company_id', $this->company->id)
-                    ->whereRaw('LOWER(TRIM(prefix)) = ?', [strtolower($prefix)]);
-
-                if ($category === 'online_training') {
-                    $trainingQuery->where('platform_id', 1);
-                }
-
-                $training = $trainingQuery->first();
+                $training = $trainingsByPrefix[$prefix] ?? null;
 
                 if (!$training) {
                     $failure++;
+                    $report[] = ['uid' => $uid, 'training_prefix' => $prefix, 'status' => 'error', 'reason' => 'Formation introuvable'];
+                    DB::rollBack();
                     continue;
                 }
 
-                $alreadyAssigned = UserTraining::where('company_id', $this->company->id)
-                    ->where('user_id', $user->id)
-                    ->where('training_id', $training->id)
-                    ->exists();
+                $pairKey = $user->id . ':' . $training->id;
+                $alreadyAssigned = isset($existingPairs[$pairKey]);
 
                 if ($alreadyAssigned) {
                     $ignored++;
+                    $report[] = ['uid' => $uid, 'training_prefix' => $prefix, 'status' => 'ignored', 'reason' => 'Déjà assignée'];
+                    DB::rollBack();
                     continue;
                 }
 
                 $assignedDate = $this->parseExcelDateValue($row['assigned_date'] ?? null) ?: $today;
                 $attestDate = $this->parseExcelDateValue($row['attest_date'] ?? null);
                 $certDate = $this->parseExcelDateValue($row['cert_date'] ?? null);
-                $durationMinutes = (int) trim((string) ($row['duration_minutes'] ?? 0));
+                $completionDate = $this->parseExcelDateValue($row['completion_date'] ?? null);
+                $durationMinutes = $this->parseDurationToMinutes($row['duration_minutes'] ?? null);
 
                 /** @var UserTrainingController $userTrainingController */
                 $userTrainingController = app(UserTrainingController::class);
@@ -1468,15 +1523,48 @@ class TrainingController extends Controller
                     $assignedTraining->attest_date = $attestDate ?: $assignedTraining->attest_date;
                     $assignedTraining->cert_date = $certDate ?: $assignedTraining->cert_date;
                     $assignedTraining->status = 'Completed';
-                    $assignedTraining->completed = $attestDate ?: $certDate;
+                    $assignedTraining->completed = 1;
                     $assignedTraining->training_passed = 1;
                     $assignedTraining->save();
 
                 }
+                if (!$attestDate && !$certDate && $completionDate) {
+                    if ((int) $training->result === 2) {
+                        $userTraining->certification = max(1, (int) $userTraining->certification);
+                        $userTraining->cert_assigner = Auth::id();
+                        $userTraining->cert_date = $completionDate;
+                    } else {
+                        $userTraining->attestation = max(1, (int) $userTraining->attestation);
+                        $userTraining->attest_assigner = Auth::id();
+                        $userTraining->attest_date = $completionDate;
+                    }
+                    $userTraining->progress = 100;
+                    $userTraining->save();
 
+                    $assignedTraining->status = 'Completed';
+                    $assignedTraining->completed = 1;
+                    $assignedTraining->training_passed = 1;
+                    if ((int) $training->result === 2) {
+                        $assignedTraining->cert_date = $completionDate;
+                    } else {
+                        $assignedTraining->attest_date = $completionDate;
+                    }
+                    $assignedTraining->save();
+                }
+
+                DB::commit();
+                $existingPairs[$pairKey] = true; // Empêche les doublons dans le même import
                 $inserted++;
+                $report[] = ['uid' => $uid, 'training_prefix' => $prefix, 'status' => 'inserted', 'reason' => 'Ajoutée'];
             } catch (\Throwable $e) {
+                DB::rollBack();
                 $failure++;
+                $report[] = [
+                    'uid' => trim((string) ($row['uid'] ?? '')),
+                    'training_prefix' => trim((string) ($row['training_prefix'] ?? '')),
+                    'status' => 'error',
+                    'reason' => $e->getMessage(),
+                ];
                 \Log::warning('Import formation en ligne utilisateur: ligne ignorée', [
                     'row' => $row,
                     'error' => $e->getMessage(),
@@ -1484,7 +1572,12 @@ class TrainingController extends Controller
             }
         }
 
-        return [$inserted, $ignored, $failure];
+        return [$inserted, $ignored, $failure, $report];
+    }
+
+    private function normalizeTrainingPrefix($value): string
+    {
+        return strtolower(trim((string) $value));
     }
 
     private function handleOnlineUsersFileUpload(Request $request): array
@@ -1509,10 +1602,10 @@ class TrainingController extends Controller
         if ($sheetName) {
             $sheet = $datasheet->getSheetByName($sheetName);
             if ($sheet === null) {
-                $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
+                $sheet = $this->findOnlineUsersBestSheet($datasheet);
             }
         } else {
-            $sheet = $datasheet->getSheet($datasheet->getFirstSheetIndex());
+            $sheet = $this->findOnlineUsersBestSheet($datasheet);
         }
 
         $data = $sheet ? $sheet->toArray() : [];
@@ -1540,9 +1633,13 @@ class TrainingController extends Controller
             'matricule id' => 'uid',
             'matricule' => 'uid',
             'uid' => 'uid',
+            'matricule_id' => 'uid',
             'préfixe de la formation' => 'training_prefix',
             'prefixe de la formation' => 'training_prefix',
+            'préfixe' => 'training_prefix',
+            'prefixe' => 'training_prefix',
             'prefix' => 'training_prefix',
+            'préfixe formation' => 'training_prefix',
             'training prefix' => 'training_prefix',
             'date d\'assignation' => 'assigned_date',
             'assigned date' => 'assigned_date',
@@ -1550,9 +1647,17 @@ class TrainingController extends Controller
             'date attestation' => 'attest_date',
             'date de certification' => 'cert_date',
             'date certification' => 'cert_date',
+            'date de réussite' => 'completion_date',
+            'date de reussite' => 'completion_date',
+            'date réussite' => 'completion_date',
+            'date reussite' => 'completion_date',
             'durée' => 'duration_minutes',
             'duree' => 'duration_minutes',
             'duration' => 'duration_minutes',
+            'durée réel' => 'duration_minutes',
+            'durée réelle' => 'duration_minutes',
+            'duree reel' => 'duration_minutes',
+            'duree reelle' => 'duration_minutes',
         ];
 
         $modelTrimmed = array_map(function ($v) {
@@ -1590,6 +1695,68 @@ class TrainingController extends Controller
         return $rows;
     }
 
+    private function normalizeOnlineUsersImportData(array $rawData, array $model): array
+    {
+        if ($this->isOnlineUsersMatrixFormat($rawData)) {
+            return $this->convertOnlineUsersMatrixToRows($rawData);
+        }
+
+        return $this->convertOnlineUsersToNamedArray($rawData, $model);
+    }
+
+    private function isOnlineUsersMatrixFormat(array $data): bool
+    {
+        if (count($data) < 4) {
+            return false;
+        }
+
+        $row2col1 = strtolower(trim((string) ($data[1][0] ?? '')));
+        $row3col1 = strtolower(trim((string) ($data[2][0] ?? '')));
+
+        return str_contains($row2col1, 'formation') && str_contains($row3col1, 'préfixe')
+            || str_contains($row2col1, 'formation') && str_contains($row3col1, 'prefix');
+    }
+
+    private function convertOnlineUsersMatrixToRows(array $data): array
+    {
+        // Format matrice attendu:
+        // Ligne 2: noms de formations (col 1..N)
+        // Ligne 3: préfixes de formation (col 1..N)
+        // Lignes suivantes: col 0 = matricule, col 1..N = date/valeur si la formation est présente
+        $prefixes = $data[2] ?? [];
+        $rows = [];
+
+        for ($r = 3; $r < count($data); $r++) {
+            $line = $data[$r] ?? [];
+            $uid = trim((string) ($line[0] ?? ''));
+            if ($uid === '') {
+                continue;
+            }
+
+            for ($c = 1; $c < count($prefixes); $c++) {
+                $prefix = trim((string) ($prefixes[$c] ?? ''));
+                if ($prefix === '') {
+                    continue;
+                }
+
+                $cell = $line[$c] ?? null;
+                if ($cell === null || trim((string) $cell) === '') {
+                    continue;
+                }
+
+                // On transforme la cellule de matrice en "une ligne = une formation utilisateur"
+                $rows[] = [
+                    'uid' => $uid,
+                    'training_prefix' => $prefix,
+                    // Par défaut, la date présente dans la cellule est utilisée comme date d'assignation
+                    'assigned_date' => $cell,
+                ];
+            }
+        }
+
+        return $rows;
+    }
+
     private function parseExcelDateValue($value): ?string
     {
         if ($value === null || $value === '') {
@@ -1615,6 +1782,56 @@ class TrainingController extends Controller
             return null;
         }
         return date('Y-m-d', $timestamp);
+    }
+
+    private function parseDurationToMinutes($value): int
+    {
+        if ($value === null || $value === '') {
+            return 0;
+        }
+
+        if (is_numeric($value)) {
+            $num = (float) $value;
+            // Excel stocke souvent les heures en fraction de jour (ex: 0.5 = 12h)
+            if ($num > 0 && $num < 1) {
+                return (int) round($num * 24 * 60);
+            }
+            // Sinon, on suppose déjà en minutes
+            return (int) round($num);
+        }
+
+        $str = trim((string) $value);
+        if ($str === '') {
+            return 0;
+        }
+
+        if (preg_match('/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/', $str, $m)) {
+            $h = (int) $m[1];
+            $min = (int) $m[2];
+            $sec = isset($m[3]) ? (int) $m[3] : 0;
+            return (int) round(($h * 60) + $min + ($sec / 60));
+        }
+
+        return (int) preg_replace('/\D+/', '', $str);
+    }
+
+    private function findOnlineUsersBestSheet($spreadsheet)
+    {
+        foreach ($spreadsheet->getWorksheetIterator() as $ws) {
+            $row = $ws->rangeToArray('A1:H1', null, true, true, true);
+            $rowVals = array_values($row[1] ?? []);
+            $normalized = array_map(function ($v) {
+                return trim(strtolower((string) $v));
+            }, $rowVals);
+
+            $hasMatricule = in_array('matricule', $normalized, true) || in_array('uid', $normalized, true);
+            $hasPrefixe = in_array('prefixe', $normalized, true) || in_array('préfixe', $normalized, true) || in_array('prefix', $normalized, true);
+            if ($hasMatricule && $hasPrefixe) {
+                return $ws;
+            }
+        }
+
+        return $spreadsheet->getSheet($spreadsheet->getFirstSheetIndex());
     }
 
 
