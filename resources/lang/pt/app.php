@@ -103,6 +103,8 @@ return [
     'advanced_filters' => 'Filtros avançados',
     'age' => 'Idade',
     'all' => 'Todos',
+    'year' => 'Ano',
+    'month' => 'Mês',
     'all_done' => 'Tudo concluído',
     'all_rights_reserved' => 'Todos os direitos reservados.',
     'all_training' => 'Todas as formações',

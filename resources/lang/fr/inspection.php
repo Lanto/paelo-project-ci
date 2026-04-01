@@ -118,9 +118,9 @@ return [
     'error_saving' => 'Erreur lors de l\'enregistrement',
     'fill_non_conformity_form' => 'Remplir le formulaire de non-conformité',
     'inspections_to_complete' => 'Rapport d\'inspection complété',
-    'blank_inspections' => 'Rapport d\'inspection',
+    'blank_inspections' => 'Rapport d\'inspection courant',
     'no_inspections_to_complete' => 'Aucun rapport d\'inspection complété',
-    'no_blank_inspections' => 'Aucun rapport d\'inspection vierge',
+    'no_blank_inspections' => 'Aucun rapport d\'inspection courant',
     'my_inspections' => 'Mon rapport d\'inspection',
     'no_inspections_assigned' => 'Aucune inspection assignée',
     'assigned_date' => 'Date d\'assignation',
@@ -177,6 +177,14 @@ return [
     'pending_inspections' => 'Inspections en attente',
     'not_resolved' => 'Non résolue',
     'user_name' => 'Nom de l\'utilisateur',
-
+    'assignment_periodicity' => 'Périodicité d\'assignation',
+    'select_periodicity' => 'Sélectionner une périodicité',
+    'monthly' => 'Mensuel',
+    'quarterly' => 'Trimestriel',
+    'periodicity' => 'Périodicité',
+    'expiration_date' => 'Date d\'échéance',
+    'inspections_to_complete_and_close' => 'Inspections fermées',
+    'closed' => 'Fermée',
+    'completed' => 'Complétée',
+    'not_completed' => 'Inspection non complétée',
 ];
-

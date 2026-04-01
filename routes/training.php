@@ -711,6 +711,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-demand-level.store');
         Route::delete('/', [TrainingDemandLevelController::class, 'destroy'])
             ->name('training-demand-level.destroy');
+        Route::post('/step_notification', [TrainingDemandLevelController::class, 'store_step_notification'])
+                ->name('training-demand-level.store-step-notification');
     });
 
     Route::prefix('training-group')->group(function ()

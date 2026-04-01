@@ -77,15 +77,15 @@
                     <table class="table inspection-table">
                         <thead>
                             <tr>
-                                <th style="width: 20%;">{{ __('inspection.level') }}</th>
-                                <th style="width: 20%;">{{ __('inspection.table.location_name') }}</th>
-                                <th style="width: 20%;">{{ __('inspection.table.component_name') }}</th>
-                                <th style="width: 30%;">{{ __('inspection.table.details_name') }}</th>
-                                <th class="text-center" style="width: 10%;">{{ __('inspection.table.conform') }}</th>
+                                <th style="width: 20%;z-index:auto">{{ __('inspection.level') }}</th>
+                                <th style="width: 20%;z-index:auto">{{ __('inspection.table.location_name') }}</th>
+                                <th style="width: 20%;z-index:auto">{{ __('inspection.table.component_name') }}</th>
+                                <th style="width: 30%;z-index:auto">{{ __('inspection.table.details_name') }}</th>
+                                <th class="text-center" style="width: 10%;z-index:auto">{{ __('inspection.table.conform') }}</th>
                             </tr>
                         </thead>
-                        <tbody>
                             @foreach($inspection->levels as $levelIndex => $level)
+                            <tbody>
                                 @php
                                     // Calculer le nombre total de lignes pour ce level
                                     $levelRowCount = 0;
@@ -258,6 +258,7 @@
                                         </td>
                                     </tr>
                                 @endif
+                            </tbody>
                             @endforeach
 
                             @if($totalDetails === 0)
@@ -270,7 +271,6 @@
                                     </td>
                                 </tr>
                             @endif
-                        </tbody>
                     </table>
                 </div>
 
@@ -1058,6 +1058,14 @@
 
     .form-check-label:hover {
         cursor: pointer;
+    }
+
+    .inspection-table tbody:hover td.component-name, 
+    .inspection-table tbody:hover td.location-name, 
+    .inspection-table tbody:hover td.level-name, 
+    .inspection-table tbody:hover td.task-name:hover {
+        background: var(--bs-tertiary-bg) !important;
+        border: 2px solid var(--bs-secondary-color) !important;
     }
 </style>
 @endpush

@@ -46,7 +46,8 @@
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
                                 <th>{{ __("inspection.inspections") }}</th>
-                                <th>{{ __('inspection.last_modified_date') }}</th>
+                                <th>{{ __('inspection.periodicity') }}</th>
+                                <th>{{ __('inspection.expiration_date') }}</th>
                                 <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                         </thead>
@@ -54,7 +55,8 @@
                             @forelse ($blank_inspections as $user_inspection)
                             <tr style="vertical-align: middle">
                                 <td>{{ $user_inspection->inspection->inspection_name }}</td>
-                                <td>{{ $user_inspection->updated_at ? $user_inspection->updated_at->format('Y-m-d') : ($user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-') }}</td>
+                                <td>{{ $user_inspection->periodicity == 1 ? __('inspection.monthly') : __('inspection.quarterly') }}</td>
+                                <td>{{ $user_inspection->expiration_date ? $user_inspection->expiration_date->format('Y-m-d') : '-' }}</td>
                                 <td class="sticky-search-button">
                                     <a href="{{ route('inspections.show-all-details', [$locale, 'inspection' => $user_inspection->inspection]) }}" class="text-primary view" title="{{ __('inspection.inspection_all_details') }}">
                                         <i class="ti ti-list-check fs-5 text-info" title="{{ __('inspection.inspection_all_details') }}"></i>
@@ -79,17 +81,50 @@
                     <div class="mb-4 mb-md-0">
                         <h4 class="card-title">
                             <iconify-icon icon="material-symbols-light:inspection-outline"></iconify-icon>
-                            {{ __("inspection.inspections_to_complete") }}
+                            {{ __("inspection.inspections_to_complete_and_close") }}
                         </h4>
                         <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ $inspections_to_complete->count() }}</b> {{ __('inspection.inspection_items') }}</div>
                     </div>
                 </div>
+
+                <form method="GET" action="{{ route('user-inspections.index', [$locale]) }}" class="row g-4 align-items-end mb-3">
+                    <div class="col-auto">
+                        <label class="form-label mb-1">{{ __('app.year') }}</label>
+                        <select name="year" class="form-select" onchange="this.form.submit()">
+                            <option value="">{{ __('app.all') }}</option>
+                            @foreach($availableYears as $year)
+                                <option value="{{ $year }}" @selected($filterYear === $year)>{{ $year }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-auto">
+                        <label class="form-label mb-1">{{ __('app.month') }}</label>
+                        <select name="month" class="form-select" onchange="this.form.submit()">
+                            <option value="">{{ __('app.all') }}</option>
+                            @foreach(range(1, 12) as $m)
+                                <option value="{{ $m }}" @selected($filterMonth === $m)>
+                                    {{ ucfirst(\Carbon\Carbon::create()->month($m)->translatedFormat('F')) }}
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+                    @if($filterYear || $filterMonth)
+                    <div class="col-auto">
+                        <a href="{{ route('user-inspections.index', [$locale]) }}" class="btn btn-outline-secondary">
+                            <i class="ti ti-x"></i> {{ __('app.reset') }}
+                        </a>
+                    </div>
+                    @endif
+                </form>
                 <div class="{{ $setting->table_div_class }}">
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
                                 <th>{{ __("inspection.inspections") }}</th>
+                                <th>{{ __('inspection.assigned_date') }}</th>   
                                 <th>{{ __('inspection.last_modified_date') }}</th>
+                                <th>{{ __('inspection.expiration_date') }}</th>
+                                <th>{{ __('inspection.status') }}</th>
                                 <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                             </tr>
                         </thead>
@@ -97,7 +132,22 @@
                             @forelse ($inspections_to_complete as $user_inspection)
                             <tr style="vertical-align: middle">
                                 <td>{{ $user_inspection->inspection->inspection_name }}</td>
+                                <td>{{ $user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-' }}</td>
                                 <td>{{ $user_inspection->updated_at ? $user_inspection->updated_at->format('Y-m-d') : ($user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-') }}</td>
+                                <td>{{ $user_inspection->expiration_date ? $user_inspection->expiration_date->format('Y-m-d') : '-' }}</td>
+                                <td>
+                                    @if(strtolower($user_inspection->status) === 'completed')
+                                        <span class="badge bg-success">
+                                            {{ __('inspection.' . strtolower($user_inspection->status)) }}
+                                        </span>
+                                    @elseif(strtolower($user_inspection->status) === 'closed')
+                                        <span class="badge bg-danger">
+                                            {{ __('inspection.' . strtolower($user_inspection->status)) }}
+                                        </span>
+                                    @else
+                                        {{ __('inspection.' . strtolower($user_inspection->status)) }}
+                                    @endif
+                                </td>
                                 <td class="sticky-search-button">
                                     @if($user_inspection->status == 'Completed')
                                         <a href="{{ route('user-inspections.view-completed', [$locale, 'userInspection' => $user_inspection->id]) }}" class="text-primary view" title="{{ __('inspection.view_completed_inspection') }}">

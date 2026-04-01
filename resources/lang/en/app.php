@@ -624,6 +624,8 @@ return [
     "create_users" => "Create Users",
     "users" => "Users",
     "reset" => "Reset",
+    "year" => "Year",
+    "month" => "Month",
     "scan_code" => "Scan Code",
     "department" => "Department",
     "subdepartment" => "Subdepartment",

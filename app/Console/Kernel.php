@@ -31,6 +31,11 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:api-evolia')
             ->dailyAt('20:00')
             ->sendOutputTo(storage_path('logs/api-evolia.log'));
+
+        // app/Console/Commands/RenewUserInspections.php
+        $schedule->command('app:renew-user-inspections')
+            ->dailyAt('00:01')
+            ->sendOutputTo(storage_path('logs/renew-user-inspections.log'));
     }
 
     /**

@@ -35,7 +35,7 @@
                         </div>
                     </div>
                     <div class="row mb-4">
-                        <div class="col-md-4 mb-3 mb-md-0">
+                        <div class="col-md-3 mb-3 mb-md-0">
                             <div class="card border-primary shadow-sm h-100">
                                 <div class="card-body d-flex align-items-center h-100">
                                     <div class="me-3 d-flex align-items-center justify-content-center" style="min-width:48px;">
@@ -48,7 +48,20 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-4 mb-3 mb-md-0">
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            <div class="card border-primary shadow-sm h-100">
+                                <div class="card-body d-flex align-items-center h-100">
+                                    <div class="me-3 d-flex align-items-center justify-content-center" style="min-width:48px;">
+                                        <i class="ti ti-clipboard-list fs-2 text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h3 class="fw-bold mb-1">{{ $inspectionsStats['not_completed'] ?? 0 }}</h3>
+                                        <p class="mb-0 text-muted">{{ __('inspection.not_completed') }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-3 mb-3 mb-md-0">
                             <div class="card border-success shadow-sm h-100">
                                 <div class="card-body d-flex align-items-center h-100">
                                     <div class="me-3 d-flex align-items-center justify-content-center" style="min-width:48px;">
@@ -61,14 +74,14 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="card border-warning shadow-sm h-100">
                                 <div class="card-body d-flex align-items-center h-100">
                                     <div class="me-3 d-flex align-items-center justify-content-center" style="min-width:48px;">
                                         <i class="ti ti-alert-triangle fs-2 text-warning"></i>
                                     </div>
                                     <div>
-                                        <h3 class="fw-bold mb-1">{{ $inspectionsStats['pending_inspections'] ?? 0 }}</h3>
+                                        <h3 class="fw-bold mb-1">{{ $inspectionsStats['assigned'] ?? 0 }}</h3>
                                         <p class="mb-0 text-muted">{{ __('inspection.pending_inspections') }}</p>
                                     </div>
                                 </div>
@@ -127,7 +140,19 @@
                                         <td>{{ $inspection->user ? $inspection->user->fname . ' ' . $inspection->user->lname : '-' }}</td>
                                         <td>{{ $inspection->employee_name ?? '-' }}</td>
                                         <td>{{ $inspection->inspection_date?->format('Y-m-d') ?? $inspection->updated_at?->format('Y-m-d') ?? '-' }}</td>
-                                        <td>{{ $inspection->status }}</td>
+                                        <td>
+                                            @if(strtolower($inspection->status) === 'completed')
+                                                <span class="badge bg-success">
+                                                    {{ __('inspection.' . strtolower($inspection->status)) }}
+                                                </span>
+                                            @elseif(strtolower($inspection->status) === 'closed')
+                                                <span class="badge bg-danger">
+                                                    {{ __('inspection.' . strtolower($inspection->status)) }}
+                                                </span>
+                                            @else
+                                                {{ __('inspection.' . strtolower($inspection->status)) }}
+                                            @endif
+                                        </td>
                                     </tr>
                                 @endforeach
                                 </tbody>

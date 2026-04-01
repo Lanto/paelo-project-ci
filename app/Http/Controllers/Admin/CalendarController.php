@@ -8,7 +8,9 @@ use App\Models\Location;
 use App\Models\Presentiel;
 use App\Models\Subdepartment;
 use App\Models\Trainer;
+use App\Models\TrainingDemandLevel;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 
@@ -68,7 +70,7 @@ class CalendarController extends Controller
                 'start' => $presentiel->start_date . 'T' . ($presentiel->time_start ?? '00:00:00'),
                 'end' => $presentiel->end_date .  'T' . ($presentiel->time_stop ?? '23:59:59'),
                 'extendedProps' => [
-                    'calendar' => $presentiel->reccuring_calendar ? 'Warning' : 'Primary',
+                    'calendar' => $presentiel->reccuring_calendar ? 'Warning' : 'Success',
                     'description' => $description
                 ]
             ];
@@ -83,16 +85,14 @@ class CalendarController extends Controller
             }
             $training = $presentiel->training;
             $trainings[$training->id] = $training;
-            /*
-            $departments[$training->department->id] = $training->department;
-            $subdepartments[$training->subdepartment->id] = $training->subdepartment;
-            $locations[$training->location->id] = $training->location;
-            */
+            
             $trainers[$presentiel->trainer->id] = $presentiel->trainer;
         }
         $departments = Department::where('company_id', $this->company->id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
         $locations = Location::where('company_id', $this->company->id)->get();
+
+        $training_demand_levels = TrainingDemandLevel::where('user_id', $this->user->id)->whereIn('level', [1, 2, 3, 4])->get();
 
         $data['parameters'] = $parameters;
         $data['presentiels'] = $presentiels;
@@ -104,6 +104,7 @@ class CalendarController extends Controller
         $data['subdepartments'] = $subdepartments;
         $data['locations'] = $locations;
         $data['trainers'] = $trainers;
+        $data['training_demand_levels'] = $training_demand_levels;
 
         return view('admin.calendar', $data);
     }
@@ -159,5 +160,38 @@ class CalendarController extends Controller
         $data['training_locations'] = [];
 
         return view('training.presentiel.view-tpl', $data);
+    }
+
+    /**
+     * generate_recurent_dates
+     */
+    public static function generate_recurent_dates($start_date, $interval = 1, $duration = 1)
+    {
+        $dates = [];
+        
+        $current = Carbon::parse($start_date);
+        $end = (clone $current)->addMonths($duration);
+
+        while ($current <= $end) 
+        {
+            $date = $current->copy()->format('Y-m-d');
+            $dates[] = $date;
+            switch ($interval)
+            {
+                case 1:
+                    $current->addMonth();
+                    break;
+                case 2:
+                    $current->addWeeks(2);
+                    break;
+                case 4:
+                    $current->addWeek();
+                    break;
+                default:
+                    break;
+            }
+        }
+
+        return $dates;
     }
 }

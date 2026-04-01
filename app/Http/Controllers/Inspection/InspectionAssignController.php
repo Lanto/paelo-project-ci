@@ -58,7 +58,20 @@ class InspectionAssignController extends Controller
         if ($user) {
             $this->check_company($user);
             $data["user"] = $user;
-            $data["user_inspections"] = $user->user_inspections()->with('inspection')->where('status', '!=', 'Completed')->get();
+            $data["user_inspections"] = $user->user_inspections()
+                ->with('inspection')
+                ->whereIn('id', function ($query) use ($user) {
+                    $query->selectRaw('MAX(id)')
+                        ->from('user_inspections')
+                        ->where('user_id', $user->id)
+                        ->whereNull('deleted_at')
+                        ->groupBy('inspection_id');
+                })
+                ->where(function ($query) {
+                    $query->whereNotNull('expiration_date')
+                        ->orWhere('expiration_date', '>=', now());
+                })
+                ->get();
             $data["locale"] = $locale;
 
             $data['is_assign'] = true;
@@ -76,11 +89,14 @@ class InspectionAssignController extends Controller
         $validatedData = $request->validate([
             'user_id' => 'required|exists:users,id',
             'inspection_id' => 'required|exists:inspections,id',
+            'periodicity' => 'required|in:1,3',
         ]);
 
         // Check if already assigned
         $existing = UserInspection::where('user_id', $validatedData['user_id'])
             ->where('inspection_id', $validatedData['inspection_id'])
+            ->where('expiration_date', '>=', now())
+            ->whereNull('deleted_at')
             ->first();
 
         if ($existing) {
@@ -90,6 +106,8 @@ class InspectionAssignController extends Controller
         $userInspection = new UserInspection();
         $userInspection->user_id = $validatedData['user_id'];
         $userInspection->inspection_id = $validatedData['inspection_id'];
+        $userInspection->periodicity = $validatedData['periodicity'];
+        $userInspection->expiration_date = now()->addMonths((int)$validatedData['periodicity'])->toDateString();
         $userInspection->assigned_date = now();
         $userInspection->status = 'Assigned';
         $userInspection->company_id = $this->company->id;
@@ -112,4 +130,3 @@ class InspectionAssignController extends Controller
         return redirect()->back()->with('error', __('inspection.not_found'));
     }
 }
-
