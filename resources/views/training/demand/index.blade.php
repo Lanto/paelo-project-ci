@@ -103,7 +103,7 @@
                             </ul>
                         </div>
                         @endif 
-                        @if ($training_demand_level1 || $training_demand_level2 || $training_demand_level3 || $training_demand_level4)
+                        @if ($has_create_training_demande)
                         <a href="{{ route('training-demand.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-browser-x fs-4"></i>
                             {{ __("app.create_demand_of_non_recurrente_training") }}

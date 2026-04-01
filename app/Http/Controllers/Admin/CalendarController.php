@@ -93,6 +93,7 @@ class CalendarController extends Controller
         $locations = Location::where('company_id', $this->company->id)->get();
 
         $training_demand_levels = TrainingDemandLevel::where('user_id', $this->user->id)->whereIn('level', [1, 2, 3, 4])->get();
+        $training_demand_level_st = TrainingDemandLevel::where('user_id', $this->user->id)->whereIn('level', [3, 4])->get();
 
         $data['parameters'] = $parameters;
         $data['presentiels'] = $presentiels;
@@ -105,6 +106,7 @@ class CalendarController extends Controller
         $data['locations'] = $locations;
         $data['trainers'] = $trainers;
         $data['training_demand_levels'] = $training_demand_levels;
+        $data['training_demand_level_st'] = $training_demand_level_st;
 
         return view('admin.calendar', $data);
     }

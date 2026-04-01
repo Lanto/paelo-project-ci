@@ -260,6 +260,10 @@ class PresentielController extends Controller
             {
                 $data['trainees'] = serialize($trainees);
             }
+            else 
+            {
+                $data['trainees'] = serialize([]);
+            }
 
             if ($presentiel)
             {
@@ -298,7 +302,7 @@ class PresentielController extends Controller
                 $date2 = Carbon::parse($end_date);
                 $days = (int) $date1->diffInDays($date2);
                 
-                foreach ($start_dates as $start_date)
+                foreach ($start_dates as $i => $start_date)
                 {
                     $start_date_c = Carbon::parse($start_date);
                     $end_date_c = $start_date_c->copy()->addDays($days);
@@ -310,6 +314,34 @@ class PresentielController extends Controller
                     $presentiel = Presentiel::create($data);
                     if ($presentiel)
                     {
+                        if (!$do_not_send_notification_to_trainer)
+                        {
+                            $trainer = $presentiel->trainer;
+                            $training_location_name = $presentiel->training_location->name ?? '';
+                            $trainee = $trainer->user_id ?? false;
+                            if ($trainee)
+                            {
+                                $data_mail = [
+                                    'training_name' => $training->name,
+                                    'trainer_name' => $trainer->fname . ' ' . $trainer->lname,
+                                    'start_date' => $presentiel->start_date,
+                                    'end_date' => $presentiel->end_date,
+                                    'time_start' => $presentiel->time_start,
+                                    'time_stop' => $presentiel->time_stop,
+                                    'training_location_name' => $training_location_name,
+                                ];
+                                TrainingEmailPresentielJob::dispatch($trainee, $data_mail);
+                            }
+                        }
+
+                        if ($i > 0)
+                        {
+                            $presentiel->trainees = serialize([]);
+                            $presentiel->save();
+
+                            continue;
+                        }
+
                         $assigned_trainings = $this->create_assigned_training($presentiel, $trainees, true);
                         $activities_presentiel = $this->create_activities_presentiel($presentiel);
                         // $user_trainings = $this->create_user_training($presentiel, $trainees);
@@ -327,26 +359,6 @@ class PresentielController extends Controller
                             $trainer = $presentiel->trainer;
                             $training_location_name = $presentiel->training_location->name ?? '';
                             foreach ($trainees as $trainee)
-                            {
-                                $data_mail = [
-                                    'training_name' => $training->name,
-                                    'trainer_name' => $trainer->fname . ' ' . $trainer->lname,
-                                    'start_date' => $presentiel->start_date,
-                                    'end_date' => $presentiel->end_date,
-                                    'time_start' => $presentiel->time_start,
-                                    'time_stop' => $presentiel->time_stop,
-                                    'training_location_name' => $training_location_name,
-                                ];
-                                TrainingEmailPresentielJob::dispatch($trainee, $data_mail);
-                            }
-                        }
-
-                        if (!$do_not_send_notification_to_trainer)
-                        {
-                            $trainer = $presentiel->trainer;
-                            $training_location_name = $presentiel->training_location->name ?? '';
-                            $trainee = $trainer->user_id ?? false;
-                            if ($trainee)
                             {
                                 $data_mail = [
                                     'training_name' => $training->name,

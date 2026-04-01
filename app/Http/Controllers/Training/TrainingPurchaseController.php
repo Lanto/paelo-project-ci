@@ -179,7 +179,7 @@ class TrainingPurchaseController extends Controller
                 'email_from' => $email_from,
                 'email_to' => $email_to,
                 'email_request' => $email_request,
-                'user' => auth()->user()
+                'user' => $this->user
             ];
             dispatch(new TrainingPurchaseQuoteEmail($data));
             return redirect()->back()->with('success', __('app.request_quote_for_adding_credits_send'));
@@ -281,6 +281,12 @@ class TrainingPurchaseController extends Controller
                 $training_credit_purchase->invoice_url = $final_invoice->invoice_url ?? $final_invoice->invoice_pdf;
                 $training_credit_purchase->payment_url = $final_invoice->hosted_invoice_url;
                 $training_credit_purchase->save();
+
+                $payment_url = $training_credit_purchase->payment_url ?? false;
+                if ($payment_url)
+                {
+                    return redirect()->back()->with('success', __('message.successfully_registered'))->with('payment_url', $payment_url);
+                }
 
                 return redirect()->back()->with('success', __('message.successfully_registered'));
             }

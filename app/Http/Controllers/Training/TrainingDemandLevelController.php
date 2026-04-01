@@ -17,6 +17,7 @@ class TrainingDemandLevelController extends Controller
         $data = array();
         
         $training_demand_levels = TrainingDemandLevel::where('company_id', $this->company->id)
+                            ->orderBy('level', 'desc')
                             ->paginate($this->setting->paginate);
         
         $data['training_demand_levels'] = $training_demand_levels;

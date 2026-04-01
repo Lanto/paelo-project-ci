@@ -53,4 +53,5 @@ return [
     "October" => "octobre",
     "November" => "novembre",
     "December" => "décembre",
+    "course_has_reached_maximum_capacity" => "Le parcours a atteint sa capacité maximale",
 ];

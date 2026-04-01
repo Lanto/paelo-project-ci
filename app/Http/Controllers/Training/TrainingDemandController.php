@@ -114,7 +114,8 @@ class TrainingDemandController extends Controller
         $data['training_demand_level2'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 2)->first();
         $data['training_demand_level3'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
         $data['training_demand_level4'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 4)->first();
-        
+        $data['has_create_training_demande'] = $data['training_demand_level1'] || $data['training_demand_level2'] || $data['training_demand_level3'] || $data['training_demand_level4'];
+
         return view('training.demand.index', $data);
     }
 
@@ -207,6 +208,13 @@ class TrainingDemandController extends Controller
         $data['training_demand_level1'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 1)->first();
         $data['training_demand_level2'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 2)->first();
         $data['training_demand_level3'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
+        $data['training_demand_level4'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 4)->first();
+        $data['has_create_training_demande'] = $data['training_demand_level1'] || $data['training_demand_level2'] || $data['training_demand_level3'] || $data['training_demand_level4'];
+
+        if (!$data['has_create_training_demande'])
+        {
+            return redirect()->back()->with('error', __('message.unauthorized_access'));
+        }
 
         return view('training.demand.add', $data);
     }
