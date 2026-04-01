@@ -1152,7 +1152,7 @@
                 if (!row) return;
                 var btn = row.querySelector('.status-toggle-btn');
                 if (!btn) return;
-                var isConform = state.is_conform === 1 || state.is_conform === true;
+                var isConform = state.isConform === 1 || state.isConform === true || state.isConform === '1' || state.isConform === 'true';
                 if (isConform) {
                     btn.style.display = '';
                     btn.classList.remove('non-conform');
