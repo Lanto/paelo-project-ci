@@ -1413,6 +1413,8 @@ class TrainingController extends Controller
         $trainingQuery = Training::where('company_id', $this->company->id);
         if ($category === 'online_training') {
             $trainingQuery->where('platform_id', 1);
+            // "Formation en ligne" = catégorie 1 uniquement (évite d'assigner un carnet/procédure au même préfixe).
+            $trainingQuery->where('category_id', 1);
         }
         // Important: on charge toutes les colonnes nécessaires à store_template()
         // (category_id, platform_id, name, etc.) pour éviter les NULL sur category_id.
@@ -1445,6 +1447,12 @@ class TrainingController extends Controller
                 DB::beginTransaction();
                 $uid = trim((string) ($row['uid'] ?? ''));
                 $prefix = $this->normalizeTrainingPrefix($row['training_prefix'] ?? '');
+
+                // Ignorer les lignes complètement vides (souvent présentes en fin de feuille Excel).
+                if ($uid === '' && $prefix === '') {
+                    DB::rollBack();
+                    continue;
+                }
 
                 if ($uid === '' || $prefix === '') {
                     $failure++;
@@ -1486,6 +1494,9 @@ class TrainingController extends Controller
                 $certDate = $this->parseExcelDateValue($row['cert_date'] ?? null);
                 $completionDate = $this->parseExcelDateValue($row['completion_date'] ?? null);
                 $durationMinutes = $this->parseDurationToMinutes($row['duration_minutes'] ?? null);
+                $isCertificationTraining = ((int) ($training->result ?? 0) === 2);
+                $effectiveAttestDate = $isCertificationTraining ? null : ($attestDate ?: $certDate);
+                $effectiveCertDate = $isCertificationTraining ? ($certDate ?: $attestDate) : null;
 
                 /** @var UserTrainingController $userTrainingController */
                 $userTrainingController = app(UserTrainingController::class);
@@ -1506,30 +1517,43 @@ class TrainingController extends Controller
                     }
                 }
 
-                if ($attestDate || $certDate) {
-                    if ($attestDate) {
+                if ($effectiveAttestDate || $effectiveCertDate) {
+                    $completionRefDate = $effectiveCertDate ?: $effectiveAttestDate;
+                    $refreshDate = $this->computeRefreshDateFromCompletion($training, $completionRefDate);
+                    $this->markUserTrainingModulesAndTasksCompleted($userTraining, $completionRefDate);
+
+                    if ($effectiveAttestDate) {
                         $userTraining->attestation = max(1, (int) $userTraining->attestation);
                         $userTraining->attest_assigner = Auth::id();
-                        $userTraining->attest_date = $attestDate;
+                        $userTraining->attest_date = $effectiveAttestDate;
                     }
-                    if ($certDate) {
+                    if ($effectiveCertDate) {
                         $userTraining->certification = max(1, (int) $userTraining->certification);
                         $userTraining->cert_assigner = Auth::id();
-                        $userTraining->cert_date = $certDate;
+                        $userTraining->cert_date = $effectiveCertDate;
                     }
                     $userTraining->progress = 100;
+                    if ($refreshDate) {
+                        $userTraining->refresh_date = $refreshDate;
+                    }
                     $userTraining->save();
 
-                    $assignedTraining->attest_date = $attestDate ?: $assignedTraining->attest_date;
-                    $assignedTraining->cert_date = $certDate ?: $assignedTraining->cert_date;
+                    $assignedTraining->attest_date = $effectiveAttestDate ?: $assignedTraining->attest_date;
+                    $assignedTraining->cert_date = $effectiveCertDate ?: $assignedTraining->cert_date;
+                    $assignedTraining->result = 100;
                     $assignedTraining->status = 'Completed';
                     $assignedTraining->completed = 1;
                     $assignedTraining->training_passed = 1;
+                    if ($refreshDate) {
+                        $assignedTraining->refresh_date = $refreshDate;
+                    }
                     $assignedTraining->save();
                     $this->markAssignedTrainingActivitiesCompleted($assignedTraining, $durationMinutes);
 
                 }
-                if (!$attestDate && !$certDate && $completionDate) {
+                if (!$effectiveAttestDate && !$effectiveCertDate && $completionDate) {
+                    $refreshDate = $this->computeRefreshDateFromCompletion($training, $completionDate);
+                    $this->markUserTrainingModulesAndTasksCompleted($userTraining, $completionDate);
                     if ((int) $training->result === 2) {
                         $userTraining->certification = max(1, (int) $userTraining->certification);
                         $userTraining->cert_assigner = Auth::id();
@@ -1540,15 +1564,22 @@ class TrainingController extends Controller
                         $userTraining->attest_date = $completionDate;
                     }
                     $userTraining->progress = 100;
+                    if ($refreshDate) {
+                        $userTraining->refresh_date = $refreshDate;
+                    }
                     $userTraining->save();
 
                     $assignedTraining->status = 'Completed';
                     $assignedTraining->completed = 1;
                     $assignedTraining->training_passed = 1;
+                    $assignedTraining->result = 100;
                     if ((int) $training->result === 2) {
                         $assignedTraining->cert_date = $completionDate;
                     } else {
                         $assignedTraining->attest_date = $completionDate;
+                    }
+                    if ($refreshDate) {
+                        $assignedTraining->refresh_date = $refreshDate;
                     }
                     $assignedTraining->save();
                     $this->markAssignedTrainingActivitiesCompleted($assignedTraining, $durationMinutes);
@@ -1582,6 +1613,22 @@ class TrainingController extends Controller
         return strtolower(trim((string) $value));
     }
 
+    private function computeRefreshDateFromCompletion($training, ?string $completionDate): ?string
+    {
+        $refreshYears = (int) ($training->refresh ?? 0);
+        if ($refreshYears <= 0 || !$completionDate) {
+            return null;
+        }
+
+        try {
+            $date = new \DateTime($completionDate);
+            $date->modify('+' . $refreshYears . ' year');
+            return $date->format('Y-m-d');
+        } catch (\Throwable $e) {
+            return null;
+        }
+    }
+
     private function markAssignedTrainingActivitiesCompleted($assignedTraining, int $durationMinutes = 0): void
     {
         if (!$assignedTraining) {
@@ -1595,6 +1642,37 @@ class TrainingController extends Controller
             $activity->completed = 1;
             $activity->status = 'Completed';
             $activity->save();
+        }
+    }
+
+    private function markUserTrainingModulesAndTasksCompleted($userTraining, ?string $completionDate): void
+    {
+        if (!$userTraining || !$completionDate) {
+            return;
+        }
+
+        $timestamp = strtotime($completionDate) ?: time();
+
+        foreach ($userTraining->track_records as $trackRecord) {
+            if ((int) $userTraining->category_id === 2) {
+                // 3 = tâche maîtrisée (complétée) pour les vues qui distinguent l'état final.
+                $trackRecord->trainee = 3;
+            } else {
+                $trackRecord->answer_points = $trackRecord->task_id ?? $trackRecord->answer_points;
+            }
+            if (!$trackRecord->last_start) {
+                $trackRecord->last_start = $timestamp;
+            }
+            if (!$trackRecord->last_stop) {
+                $trackRecord->last_stop = $timestamp;
+            }
+            $trackRecord->save();
+        }
+
+        foreach ($userTraining->user_training_modules as $module) {
+            $module->completion_date = $completionDate;
+            $module->score = 100;
+            $module->save();
         }
     }
 
@@ -1695,6 +1773,18 @@ class TrainingController extends Controller
         $rows = [];
         foreach ($data as $line) {
             if (!is_array($line)) {
+                continue;
+            }
+
+            // Ignore les lignes vides (toutes les cellules nulles/vides).
+            $hasContent = false;
+            foreach ($line as $cell) {
+                if ($cell !== null && trim((string) $cell) !== '') {
+                    $hasContent = true;
+                    break;
+                }
+            }
+            if (!$hasContent) {
                 continue;
             }
 

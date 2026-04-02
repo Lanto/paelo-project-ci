@@ -128,6 +128,14 @@
                             <x-import-field field_name="attest_date" translation_file="app" translation="date_attestation" />
                             <x-import-field field_name="cert_date" translation_file="app" translation="date_certification" />
                             <x-import-field field_name="duration_minutes" translation_file="app" translation="duration" />
+                            <div class="row" style="margin-top: 5px;">
+                                <div class="col-lg-2"></div>
+                                <div class="col-lg-10">
+                                    <p style="color:#0d6efd; font-style:italic; margin:0;">
+                                        Format de durée attendu : <b>hh:mm:ss</b> (exemple : <b>04:30:00</b>)
+                                    </p>
+                                </div>
+                            </div>
 
                             <div class="row" style="margin-top: 25px;">
                                 <div class="col-md-3"></div>
