@@ -14,6 +14,20 @@
     $currentCertificationUser = isset($company_signer)
         ? ($users->firstWhere('id', (int) ($company_signer->certification ?? 0)) ?? null)
         : null;
+
+    // Listes déroulantes attestation / certificat : uniquement superformateur (1) et formateur (5)
+    $users->loadMissing(['roles', 'role_user']);
+    $trainerRoleIds = [1, 5];
+    $signerDropdownUsers = $users->filter(function ($user) use ($trainerRoleIds) {
+        foreach ($user->roles as $role) {
+            if (in_array((int) $role->id, $trainerRoleIds, true)) {
+                return true;
+            }
+        }
+        $primaryRoleId = (int) (optional($user->role_user)->role_id ?? 0);
+
+        return in_array($primaryRoleId, $trainerRoleIds, true);
+    })->values();
 @endphp
 
 <div class="main-content container-fluid">
@@ -78,7 +92,7 @@
                         id="proof-attestation"
                         role="tabpanel"
                         aria-labelledby="proof-attestation-tab">
-                        @if (!count($users))
+                        @if (!count($signerDropdownUsers))
                             <div class="alert alert-warning mt-3 mb-0">
                                 Aucun utilisateur disponible.
                             </div>
@@ -100,7 +114,7 @@
                                         <div class="col-md-10">
                                             <select class="form-select select2" id="attestation_user_id" name="user_id" required>
                                                 <option value="">Selectionner un utilisateur...</option>
-                                                @foreach ($users as $user)
+                                                @foreach ($signerDropdownUsers as $user)
                                                     <option value="{{ $user->id }}" {{ (int) ($company_signer->attestation ?? 0) === (int) $user->id ? 'selected' : '' }}>
                                                         {{ $user->fullnames }}
                                                     </option>
@@ -122,7 +136,7 @@
                         id="proof-certification"
                         role="tabpanel"
                         aria-labelledby="proof-certification-tab">
-                        @if (!count($users))
+                        @if (!count($signerDropdownUsers))
                             <div class="alert alert-warning mt-3 mb-0">
                                 Aucun utilisateur disponible.
                             </div>
@@ -144,7 +158,7 @@
                                         <div class="col-md-10">
                                             <select class="form-select select2" id="certification_user_id" name="user_id" required>
                                                 <option value="">Selectionner un utilisateur...</option>
-                                                @foreach ($users as $user)
+                                                @foreach ($signerDropdownUsers as $user)
                                                     <option value="{{ $user->id }}" {{ (int) ($company_signer->certification ?? 0) === (int) $user->id ? 'selected' : '' }}>
                                                         {{ $user->fullnames }}
                                                     </option>
