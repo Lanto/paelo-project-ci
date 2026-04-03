@@ -1666,7 +1666,11 @@ class UserTrainingController extends Controller
 
     public function create_reminder()
     {
-        $trainingCategories = Category::where('code', '!=', 'lockout_sheets')->select('id', 'cat_name', 'new_name')->get();
+        $trainingCategories = Category::where('code', '!=', 'lockout_sheets')
+            ->select('id', 'cat_name', 'new_name')
+            ->orderBy('id')
+            ->limit(3)
+            ->get();
 
         
         $departments = Department::select('id', 'name')
@@ -1718,8 +1722,10 @@ class UserTrainingController extends Controller
 
         $data = $query->select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.email2')->get();
 
-        foreach($data as $user) {
-            dispatch(new FriendlyReminderToCompleteMailJob($user->id));
+        $managerMessage = $request->input('message');
+
+        foreach ($data as $user) {
+            dispatch(new FriendlyReminderToCompleteMailJob($user->id, is_string($managerMessage) ? $managerMessage : null));
         }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));
