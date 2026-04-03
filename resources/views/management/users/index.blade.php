@@ -39,6 +39,11 @@ foreach ($is_visible_list as $var => $val)
                         @endphp
                         <p class="text-muted">{{ $active }} {{ __('users.active_users') }} {{ __('users.out_of') }} {{ $max }}</p>
                     </div>
+                    @if(auth()->user()->company_id == 10000008)
+                    <div class="alert alert-info mt-3">
+                        <strong>{{ __('users.evolia_sync_notification') }}</strong>
+                    </div>
+                    @endif
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         @if(auth()->user()->role_user->role_id != 2)
                         <div class="d-flex align-items-center justify-content-between gap-6">
@@ -67,6 +72,7 @@ foreach ($is_visible_list as $var => $val)
                             </div>
                             @endif
 
+
                         <a href="{{ route('users.export', array_merge([$locale], request()->query())) }}" 
                         class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-file-export fs-4"></i>
@@ -76,6 +82,7 @@ foreach ($is_visible_list as $var => $val)
                                 <i class="ti ti-plus fs-4"></i>
                                 {{ __('users.create_users') }}
                             </a>
+                                           
 
                         </div>
                         @endif
@@ -93,6 +100,7 @@ foreach ($is_visible_list as $var => $val)
                             </div>
                             @endif
                     </div>
+
                     <div class="{{ $setting->table_div_class }}" id="table-users">
                         <table class="{{ $setting->table_class }}" id="table-users">
                             <thead class="{{ $setting->table_thead_class }}">

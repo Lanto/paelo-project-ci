@@ -466,4 +466,6 @@ return [
     "create_job_family" => "Create job family",
     "update_job_family" => "Update job family",
     "date_of_birth" => "Date of Birth",
+
+    'evolia_sync_notification' => 'NOT : User information is automatically synchronized with EVOLIA every day at 12:00 and 20:00.',
 ];

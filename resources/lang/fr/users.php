@@ -464,4 +464,6 @@ return [
     
     // port of attach
     "port_attach_id" => "Port d'attache",
+
+    'evolia_sync_notification' => 'NOTE : Les informations des utilisateurs sont synchronisées automatiquement avec EVOLIA chaque jour à 12h00 et à 20h00.',
 ];
