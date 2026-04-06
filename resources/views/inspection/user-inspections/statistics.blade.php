@@ -3,12 +3,16 @@
 
 @section('content')
     @php
-        $allFilterNcs     = $userInspections->flatMap(fn($ui) => $ui->nonConformities->whereNotNull('level_name'));
-        $ncFilterReports  = $userInspections->filter(fn($ui) => $ui->nonConformities->whereNotNull('level_name')->isNotEmpty())->map(fn($ui) => $ui->inspection?->inspection_name ?? '-')->unique()->sort()->values();
-        $ncFilterLevels   = $allFilterNcs->pluck('level_name')->filter()->unique()->sort()->values();
-        $ncFilterLocs     = $allFilterNcs->pluck('location_name')->filter()->unique()->sort()->values();
-        $ncFilterComps    = $allFilterNcs->pluck('component_name')->filter()->unique()->sort()->values();
-        $ncFilterDetails  = $allFilterNcs->pluck('detail_name')->filter()->unique()->sort()->values();
+        $allFilterNcs          = $userInspections->flatMap(fn($ui) => $ui->nonConformities->whereNotNull('level_name'));
+        $ncFilterReports       = $userInspections->filter(fn($ui) => $ui->nonConformities->whereNotNull('level_name')->isNotEmpty())->map(fn($ui) => $ui->inspection?->inspection_name ?? '-')->unique()->sort()->values();
+        $ncFilterLevels        = $allFilterNcs->pluck('level_name')->filter()->unique()->sort()->values();
+        $ncFilterLocs          = $allFilterNcs->pluck('location_name')->filter()->unique()->sort()->values();
+        $ncFilterComps         = $allFilterNcs->pluck('component_name')->filter()->unique()->sort()->values();
+        $ncFilterDetails       = $allFilterNcs->pluck('detail_name')->filter()->unique()->sort()->values();
+
+        $completedInspections  = $userInspections->whereIn('status', ['Completed', 'Closed']);
+        $cFilterInspections    = $completedInspections->map(fn($ui) => $ui->inspection?->inspection_name)->filter()->unique()->sort()->values();
+        $cFilterUsers          = $completedInspections->map(fn($ui) => $ui->user ? trim($ui->user->fname . ' ' . $ui->user->lname) : null)->filter()->unique()->sort()->values();
     @endphp
     <div class="main-content container-fluid">
         <section class="section">
@@ -94,7 +98,7 @@
                             <button class="nav-link active" id="tab-completed-btn" data-bs-toggle="tab" data-bs-target="#tab-completed" type="button" role="tab">
                                 <i class="ti ti-clipboard-check me-1"></i>
                                 {{ __('inspection.completed_inspections') }}
-                                <span class="badge bg-primary ms-1" id="count-completed">{{ $userInspections->where('status', 'Completed')->count() }}</span>
+                                <span class="badge bg-primary ms-1" id="count-completed">{{ $userInspections->whereIn('status', ['Completed', 'Closed'])->count() }}</span>
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
@@ -111,13 +115,24 @@
                         {{-- Onglet 1 : Inspections complétées --}}
                         <div class="tab-pane fade show active" id="tab-completed" role="tabpanel">
                         <div class="row mb-3 g-2 mt-1">
-                            <div class="col-md-4">
-                                <input type="text" id="filter-inspection-name" class="form-control"
-                                       placeholder="{{ __('inspection.inspection_name') }}">
+                            <div class="col-md">
+                                <select id="filter-inspection-name" class="form-select">
+                                    <option value="">{{ __('inspection.inspection_name') }}</option>
+                                    @foreach($cFilterInspections as $v)
+                                        <option value="{{ strtolower($v) }}">{{ $v }}</option>
+                                    @endforeach
+                                </select>
                             </div>
-                            <div class="col-md-4">
-                                <input type="text" id="filter-user-name" class="form-control"
-                                       placeholder="{{ __('inspection.user_name') }}">
+                            <div class="col-md">
+                                <select id="filter-user-name" class="form-select">
+                                    <option value="">{{ __('inspection.user_name') }}</option>
+                                    @foreach($cFilterUsers as $v)
+                                        <option value="{{ strtolower($v) }}">{{ $v }}</option>
+                                    @endforeach
+                                </select>
+                            </div>
+                            <div class="col-md-auto">
+                                <button class="btn btn-secondary" id="completed-filter-reset">{{ __('app.reset') }}</button>
                             </div>
                         </div>
                         <div class="{{ $setting->table_div_class }}">
@@ -132,7 +147,7 @@
                                 </tr>
                                 </thead>
                                 <tbody class="{{ $setting->table_tbody_class }}">
-                                @foreach ($userInspections->where('status', 'Completed')->sortByDesc('updated_at') as $inspection)
+                                @foreach ($userInspections->whereIn('status', ['Completed', 'Closed'])->sortByDesc('updated_at') as $inspection)
                                     <tr style="vertical-align: middle"
                                     data-inspection="{{ strtolower($inspection->inspection?->inspection_name ?? '') }}"
                                     data-user="{{ strtolower(trim(($inspection->user->fname ?? '') . ' ' . ($inspection->user->lname ?? ''))) }}">
@@ -400,15 +415,20 @@
 
     // --- Tableau 1 : Inspections complétées ---
     function applyFilters() {
-        const inspectionFilter = document.getElementById('filter-inspection-name').value.toLowerCase().trim();
-        const userFilter       = document.getElementById('filter-user-name').value.toLowerCase().trim();
+        const inspectionFilter = document.getElementById('filter-inspection-name').value;
+        const userFilter       = document.getElementById('filter-user-name').value;
         completedPaginator.setFilter(row =>
-            (row.dataset.inspection ?? '').includes(inspectionFilter) &&
-            (row.dataset.user       ?? '').includes(userFilter)
+            (!inspectionFilter || (row.dataset.inspection ?? '') === inspectionFilter) &&
+            (!userFilter       || (row.dataset.user       ?? '') === userFilter)
         );
     }
-    document.getElementById('filter-inspection-name').addEventListener('input', applyFilters);
-    document.getElementById('filter-user-name').addEventListener('input', applyFilters);
+    document.getElementById('filter-inspection-name').addEventListener('change', applyFilters);
+    document.getElementById('filter-user-name').addEventListener('change', applyFilters);
+    document.getElementById('completed-filter-reset')?.addEventListener('click', () => {
+        document.getElementById('filter-inspection-name').value = '';
+        document.getElementById('filter-user-name').value = '';
+        completedPaginator.setFilter(null);
+    });
 
     // --- Tableau 2 : Non-conformités ---
     function applyNcFilters() {
