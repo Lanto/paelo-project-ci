@@ -149,7 +149,7 @@
                                     @endif
                                 </td>
                                 <td class="sticky-search-button">
-                                    @if($user_inspection->status == 'Completed')
+                                    @if($user_inspection->status == 'Completed' || $user_inspection->status == 'Closed')
                                         <a href="{{ route('user-inspections.view-completed', [$locale, 'userInspection' => $user_inspection->id]) }}" class="text-primary view" title="{{ __('inspection.view_completed_inspection') }}">
                                             <i class="ti ti-eye fs-5"></i>
                                         </a>

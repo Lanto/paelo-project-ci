@@ -280,7 +280,7 @@ class InspectionController extends Controller
             }
 
             // Si l'inspection est complétée, elle va dans "à compléter"
-            if ($userInspection->status == 'Completed') {
+            if ($userInspection->status == 'Completed' || $userInspection->status == 'Closed') {
                 $inspections_to_complete->push($userInspection);
                 continue;
             }
@@ -438,6 +438,7 @@ class InspectionController extends Controller
         $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
             ->where('id', $userInspectionId)
             ->where('status', 'Completed')
+            ->orWhere('status', 'Closed')
             ->with('user')
             ->firstOrFail();
 

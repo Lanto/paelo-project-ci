@@ -18,6 +18,7 @@ class RenewUserInspections extends Command
         $expired = UserInspection::whereNotNull('periodicity')
             ->whereNotNull('expiration_date')
             ->where('status', '!=', 'Closed')
+            ->where('status', '!=', 'Completed')
             ->where('expiration_date', '<=', Carbon::today())
             ->whereNull('deleted_at')
             ->get();

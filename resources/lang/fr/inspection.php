@@ -172,7 +172,7 @@ return [
     'no_details' => 'Aucun détail trouvé',
     'inspection_duplicated_success' => 'Le rapport d\'inspection a été dupliqué avec succès',
     'inspection_stats' => 'Statistiques des inspections',
-    'completed_inspections' => 'Inspections complétées',
+    'completed_inspections' => 'Inspections fermées',
     'non_conformities' => 'Non-conformités',
     'pending_inspections' => 'Inspections en attente',
     'not_resolved' => 'Non résolue',
