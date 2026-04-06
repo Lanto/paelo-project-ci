@@ -2274,7 +2274,7 @@ class UserTrainingController extends Controller
         {
             // Construire la requête pour récupérer les utilisateurs selon les filtres
             $usersQuery = User::where('company_id', $this->company->id)
-                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+                ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
             // Appliquer tous les filtres
             if ($department_id) {
@@ -2611,7 +2611,7 @@ class UserTrainingController extends Controller
 
             // Construire la requête pour récupérer les utilisateurs selon les filtres
             $usersQuery = User::where('company_id', $this->company->id)
-                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+                ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
             // Appliquer tous les filtres
             if ($department_id) {
@@ -2799,7 +2799,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
         // Appliquer tous les filtres
         if ($department_id) {
@@ -2949,7 +2949,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
         // Appliquer tous les filtres
         if ($department_id) {
@@ -3603,7 +3603,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
         // Appliquer les filtres
         if ($department_id) {
@@ -3759,7 +3759,7 @@ class UserTrainingController extends Controller
 
         // Récupérer les utilisateurs du groupe
         $users = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+            ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0)
             ->whereHas('user_groups', function($query) use ($user_group_id) {
                 $query->where('group_id', $user_group_id);
             })
@@ -3805,7 +3805,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
         // Appliquer tous les filtres
         if ($department_id) {
@@ -3999,7 +3999,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
         // Appliquer tous les filtres
         if ($department_id) {
