@@ -300,9 +300,10 @@ class InspectionController extends Controller
         $currentYear = now()->year;
         $availableYears = collect(range(2026, $currentYear))->sortDesc()->values();
 
-        // Filtres année / mois sur les inspections à compléter/clôturées
-        $filterYear  = $request->filled('year')  ? (int) $request->year  : null;
-        $filterMonth = $request->filled('month') ? (int) $request->month : null;
+        // Filtres année / mois / statut sur les inspections à compléter/clôturées
+        $filterYear   = $request->filled('year')   ? (int) $request->year   : null;
+        $filterMonth  = $request->filled('month')  ? (int) $request->month  : null;
+        $filterStatus = $request->filled('status') ? $request->status       : null;
 
         if ($filterYear || $filterMonth) {
             $inspections_to_complete = $inspections_to_complete->filter(function ($ui) use ($filterYear, $filterMonth) {
@@ -316,11 +317,18 @@ class InspectionController extends Controller
             });
         }
 
+        if ($filterStatus) {
+            $inspections_to_complete = $inspections_to_complete->filter(
+                fn($ui) => strtolower($ui->status) === strtolower($filterStatus)
+            );
+        }
+
         return view('inspection.user-inspections.index', compact(
             'inspections_to_complete',
             'blank_inspections',
             'filterYear',
             'filterMonth',
+            'filterStatus',
             'availableYears',
         ));
     }
