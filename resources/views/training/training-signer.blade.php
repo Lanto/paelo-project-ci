@@ -193,6 +193,17 @@
                             </div>
                         </div>
 
+                        <div class="proof-signer-legend mb-3">
+                            <span class="proof-signer-legend-item me-3">
+                                <span class="proof-signer-legend-color proof-signer-legend-color-internal"></span>
+                                Compte existant
+                            </span>
+                            <span class="proof-signer-legend-item">
+                                <span class="proof-signer-legend-color proof-signer-legend-color-external"></span>
+                                Signataire externe
+                            </span>
+                        </div>
+
                         <div class="{{ $setting->table_div_class }}">
                             <table class="{{ $setting->table_class }}">
                                 <thead class="{{ $setting->table_thead_class }}">
@@ -204,7 +215,7 @@
                                 </thead>
                                 <tbody class="{{ $setting->table_tbody_class }}">
                                     @forelse ($signers as $index => $signer)
-                                        <tr>
+                                        <tr class="{{ !empty($signer->user_id) ? 'proof-signer-internal-row' : 'proof-signer-external-row' }}">
                                             <td>{{ $index + 1 }}</td>
                                             <td>{{ $signer->name }}</td>
                                             <td class="table-actions">
@@ -236,5 +247,45 @@
         </div>
     </section>
 </div>
+
+<style>
+    .proof-signer-internal-row td {
+        background-color: #e6f4ea !important;
+    }
+
+    .proof-signer-external-row td {
+        background-color: #fff8e1 !important;
+    }
+
+    .proof-signer-legend {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 0.9rem;
+    }
+
+    .proof-signer-legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .proof-signer-legend-color {
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        border: 1px solid #cfd8dc;
+        display: inline-block;
+    }
+
+    .proof-signer-legend-color-internal {
+        background-color: #e6f4ea;
+    }
+
+    .proof-signer-legend-color-external {
+        background-color: #fff8e1;
+    }
+</style>
 
 @endsection

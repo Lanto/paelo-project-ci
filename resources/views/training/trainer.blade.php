@@ -21,6 +21,16 @@
                         </a>
                     </div>
                 </div>
+                <div class="trainer-legend mb-3">
+                    <span class="trainer-legend-item me-3">
+                        <span class="trainer-legend-color trainer-legend-color-internal"></span>
+                        Compte existant
+                    </span>
+                    <span class="trainer-legend-item">
+                        <span class="trainer-legend-color trainer-legend-color-external"></span>
+                        Formateur externe
+                    </span>
+                </div>
                 <div class="{{ $setting->table_div_class }}">
                     <table class="{{ $setting->table_class }}">
                         <thead class="{{ $setting->table_thead_class }}">
@@ -41,7 +51,7 @@
                             $message_question = __('message.confirmation_delete_item');
                             $message_warning = '';
                             @endphp
-                            <tr>
+                            <tr class="{{ (!empty($trainer->user_id) && (int) $trainer->user_id > 0) ? 'trainer-internal-row' : 'trainer-external-row' }}">
                                 <td class="table-reference" style="display: none;">{{ $trainer->id }}</td>
                                 <td>{{ $trainer->lname }}</td>
                                 <td>{{ $trainer->fname }}</td>
@@ -133,6 +143,46 @@
         </div>
     </div>
 </form>
+
+<style>
+    .trainer-internal-row td {
+        background-color: #e6f4ea !important;
+    }
+
+    .trainer-external-row td {
+        background-color: #fff8e1 !important;
+    }
+
+    .trainer-legend {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 0.9rem;
+    }
+
+    .trainer-legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .trainer-legend-color {
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        border: 1px solid #cfd8dc;
+        display: inline-block;
+    }
+
+    .trainer-legend-color-internal {
+        background-color: #e6f4ea;
+    }
+
+    .trainer-legend-color-external {
+        background-color: #fff8e1;
+    }
+</style>
 
 <!-- Javascript -->
 <script type="text/javascript">
