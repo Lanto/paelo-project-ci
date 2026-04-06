@@ -3754,7 +3754,7 @@ class UserController extends Controller
         if (!array_key_exists('username', $user_data)) {
             $user->setUsername($user_data['lname'], $user_data['fname']);
         } else {
-            $user->username = $user_data['username'];
+            $user->username = $this->generateUniqueUsernameForImport(trim((string) $user_data['username']), $user->company_id);
         }
 
         if (array_key_exists('corporate_e_mail', $user_data) && trim((string) $user_data['corporate_e_mail']) !== '') {
@@ -3877,7 +3877,7 @@ class UserController extends Controller
             \Log::info("Superviseur(s) assigné(s): " . ($user->supervisor ?? 'NULL'));
         }
 
-        $user->ref = hash('sha256', $user->username . '-' . $user->company_id );
+        $user->ref = $this->generateUniqueRefForImport($user->username, $user->company_id);
 
         $user->generateRandomPassword();
         if (!$user->save()) return false;
@@ -3898,6 +3898,39 @@ class UserController extends Controller
         }
 
         return true;
+    }
+
+    private function generateUniqueUsernameForImport(string $baseUsername, int $companyId): string
+    {
+        $candidate = trim($baseUsername);
+        if ($candidate === '') {
+            $candidate = 'user';
+        }
+
+        $i = 0;
+        while (
+            User::where('company_id', $companyId)
+                ->where('username', $candidate)
+                ->exists()
+        ) {
+            $i++;
+            $candidate = trim($baseUsername) !== '' ? trim($baseUsername) . $i : 'user' . $i;
+        }
+
+        return $candidate;
+    }
+
+    private function generateUniqueRefForImport(string $username, int $companyId): string
+    {
+        $attempt = 0;
+        $ref = hash('sha256', $username . '-' . $companyId);
+
+        while (User::where('ref', $ref)->exists()) {
+            $attempt++;
+            $ref = hash('sha256', $username . '-' . $companyId . '-' . $attempt);
+        }
+
+        return $ref;
     }
 
     private function updateUser(User $user, array $user_data, $notify_users)
