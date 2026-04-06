@@ -27,6 +27,7 @@ use App\Models\UserTraining;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\File;
 use App\Models\LiveReading;
 use App\Models\User;
 use App\Models\Groups;
@@ -2483,12 +2484,15 @@ class TrainingController extends Controller
         $dst_company = intval($request->post('destination'));
         $trainings = $request->post('training_id');
 
+        DB::beginTransaction();
         $training_ids = $this->createTrainingRecords($trainings, $src_company, $dst_company);
-
+        
         $module_ids = $this->createModuleRecords($training_ids, $src_company, $dst_company);
-
+        
         $task_ids = $this->createTaskRecords($module_ids, $src_company, $dst_company);
-
+        
+        // DB::rollback();
+        DB::commit();
         return redirect()->route('training.copy', [$locale])->with('success', __('message.successfully_registered'));
     }
 
@@ -2601,6 +2605,7 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
     foreach($module_ids as $src_module_id => $dst_module_id){
         $src_tasks = Task::where(['module_id' => $src_module_id])->get();
         foreach ($src_tasks as $src_task){
+            
             $dst_task = new Task();
             $image = [];
             foreach($src_task->getAttributes() as $key => $value){
@@ -2619,9 +2624,14 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
                                 $name = array_key_first($array);
                                 $path = $array[$name];
                                 $new_path = str_replace($src_company_path, $dst_company_path, $path);
-                                if(is_file($path) && !is_file($new_path)){
-                                    Storage::copy($path, $new_path);
+                                if(is_file(storage_path() . "/app/" . $path) && !is_file(storage_path() . "/app/" . $new_path)){
+                                    try{
+                                        File::copy(storage_path() . "/app/" . $path, storage_path() . "/app/" . $new_path);
+                                    } catch (Exception $e){
+                                        dd($e);
+                                    }
                                 }
+                                // dd([storage_path(), $new_path, !is_file(storage_path() . "/app/" . $new_path), is_file(storage_path() . "/app/" . $path), $path]);
                                 $image[$name] = $new_path;
                                 $dst_task->data_path = serialize($image);
                             } else {
@@ -2640,7 +2650,7 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
                                 foreach($array as $name => $path){
                                     $new_path = str_replace($src_company_path, $dst_company_path, $path);
                                     if(is_file($path) && !is_file($new_path)){
-                                        Storage::copy($path, $new_path);
+                                        File::copy($path, $new_path);
                                     }
                                     $documents[$name] = $new_path;
                                 }
@@ -2653,6 +2663,10 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
                         }
                         continue 2;
 
+                    case 'module_id':
+                        $dst_task->{$key} = $dst_module_id;
+                        break;
+                        
                     default:
                         $dst_task->{$key} = $src_task->{$key};
                         break;
@@ -2660,6 +2674,7 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
             }
 
             $dst_task->save();
+            // dd(["SRC" => $src_task, "DST" => $dst_task]);
             $task_ids[$src_task->id] = $src_task->id;
             $this->createAnswerRecords($src_task->id, $dst_task->id, $src_company, $dst_company);
         }
