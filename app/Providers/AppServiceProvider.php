@@ -41,7 +41,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
-        URL::forceScheme('https');
+        if (!App::environment('local')) {
+            URL::forceScheme('https');
+        }
         View::composer('layouts.app-bo', function ($view) 
         {
             $menus_left = array();
