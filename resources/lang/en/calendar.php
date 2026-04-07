@@ -53,4 +53,5 @@ return [
     "October" => "October",
     "November" => "November",
     "December" => "December",
+    "course_has_reached_maximum_capacity" => "The course has reached its maximum capacity",
 ];

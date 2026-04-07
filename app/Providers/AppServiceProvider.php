@@ -18,6 +18,7 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use SocialiteProviders\Manager\SocialiteWasCalled;
 use SocialiteProviders\Azure\Provider as AzureProvider;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
 
 
 
@@ -40,7 +41,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Paginator::useBootstrapFive();
-        
+        if (!App::environment('local')) {
+            URL::forceScheme('https');
+        }
         View::composer('layouts.app-bo', function ($view) 
         {
             $menus_left = array();

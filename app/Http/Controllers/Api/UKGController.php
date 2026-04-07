@@ -191,6 +191,7 @@ class UKGController
         $EmployeeNumber = $data_user['Employee Number'];
         $LastName = $data_user['Last Name'];
         $FirstName = $data_user['First Name'];
+        $CompanyCode = $data_user['Company Code'];
         $Company = $data_user['Company'];
         $EmailAddress = $data_user['Email Address'];
         $SeniorityDate = $data_user['Seniority Date'];
@@ -200,8 +201,10 @@ class UKGController
         $Department = $data_user['Department'];
         $LocationCode = $data_user['Location Code'];
         $Location = $data_user['Location'];
+        $PreferredLanguageForPayStatement = $data_user['Preferred Language For Pay Statement'];
         $SupervisorName = $data_user['Supervisor Name'];
         $EmployeeNumberSupervisor = $data_user['Employee Number (Supervisor)'];
+        $EmailSupervisor = $data_user['Email (Supervisor)'];
         $JobTitle = $data_user['Job Title'];
         $Shift = $data_user['Shift'];
         $FullPartTime = $data_user['Full/Part Time'];
@@ -212,12 +215,13 @@ class UKGController
         DB::beginTransaction();
         try 
         {
-            $company = Company::where('name', $Company)->first();
+            $company = Company::where('code', $CompanyCode)->first();
             if (!$company)
             {
                 $group_company = GroupsCompany::where('name', 'like', '%MPG%')->first();
                 $company = new Company();
                 $company->name = $Company;
+                $company->code = $CompanyCode;
                 $company->login_code = $this->generate_login_code($Company);
                 $company->group_company_id = $group_company ? $group_company->id : null;
                 $company->save();
@@ -255,6 +259,48 @@ class UKGController
                 }
             }
 
+            $supervisor = User::where('company_id', $company->id)->where('uid', $EmployeeNumberSupervisor)->first();
+            if (!$supervisor && $EmployeeNumberSupervisor)
+            {
+                $supervisor_names = array_map('trim', explode(',', $SupervisorName));
+                $supervisor_fname = $supervisor_names[0] ?? null;
+                $supervisor_lname  = $supervisor_names[1] ?? null;
+
+                $supervisor = new User();
+                $supervisor->uid = $EmployeeNumberSupervisor;
+                $supervisor->fname = $supervisor_fname;
+                $supervisor->lname = $supervisor_lname;
+                $supervisor->company_id = $company->id;
+                $supervisor->email = $EmailSupervisor;
+                $supervisor->username = AppController::generate_unique_username($supervisor->fname, $supervisor->lname, $company->id);
+                $supervisor->ref = hash('sha256', ($supervisor->username ?? '') . '-' . ($supervisor->company_id ?? ''));
+                $supervisor->lang = 'fr';
+                $password = Str::random(10);
+                $supervisor->password_ref = Str::random(12);
+                $supervisor->password = Hash::make($password);
+                $supervisor->password_plain = $password;
+                $supervisor->microsoft_token_expires_at = date('Y-m-d H:i:s');
+                $supervisor->status = 1;
+                $supervisor->save();
+                
+                if ($supervisor)
+                {
+                    $user_role = new UsersRoles();
+                    $user_role->user_id = $supervisor->id;
+                    $user_role->role_id = 4;
+                    $user_role->save();
+
+                    $email = $supervisor->email;
+                    if ($email && $this->send_mail_to_user)
+                    {
+                        $mailBuilder = Mail::to($email);
+                        $mailBuilder->send(new UserCreated($supervisor, $supervisor->password, $email));
+                    }
+
+                    LogService::logUserCreation($supervisor, $this->user_id);
+                }
+            }
+
             $is_create = false;
             $user = User::where('company_id', $company->id)->where('uid', $EmployeeNumber)->first();
             if (!$user)
@@ -271,8 +317,8 @@ class UKGController
             $user->seniority_date = $SeniorityDate;
             $user->datestart = $LastHireDate ? Carbon::parse($LastHireDate)->toDateString() : null;
             $user->datestop = $TerminationDate ? Carbon::parse($TerminationDate)->toDateString() : null;
-            $user->division = $this->get_or_create('division', $Division, $company->id, $user->division);
-            $user->department_id = $this->get_or_create('department', $Department, $company->id, $user->department_id);
+            $user->department_id = $this->get_or_create('department', $Division, $company->id, $user->department_id);
+            $user->subdepartment_id = $this->get_or_create('subdepartment', $Department, $company->id, $user->subdepartment_id);
             $user->location_id = $this->get_or_create('location', $Location, $company->id, $user->location_id, $LocationCode);
             $user->work_id = $this->get_or_create('poste', $JobTitle, $company->id, $user->work_id);
             $user->team_id = $this->get_or_create('equipe', $Shift, $company->id, $user->team_id);
@@ -280,12 +326,28 @@ class UKGController
             $user->section_id = $this->get_or_create('section', $PayGroup, $company->id, $user->section_id);
             $user->status = $list_status[$EmploymentStatus] ?? null;
             $user->employe_category_id = $this->get_or_create('employee_categorie', $EmployeeType, $company->id, $user->employe_category_id);
+            if ($supervisor && $supervisor->id)
+            {
+                if ($is_create)
+                {
+                    $user->supervisor = $supervisor->id;
+                }
+                else 
+                {
+                    if (!$user->supervisor)
+                    {
+                        $user->supervisor = $supervisor->id;
+                    }
+                }
+            }
 
             if ($is_create)
             {
-                $user->username = AppController::generate_unique_username($user->fname, $user->lname, $user->company_id );
+                $langs = ['French' => 'fr', 'English' => 'en', 'Spanish' => 'es', 'Portuguese' => 'pt'];
+
+                $user->username = AppController::generate_unique_username($user->fname, $user->lname, $user->company_id);
                 $user->ref = hash('sha256', ($user->username ?? '') . '-' . ($user->company_id ?? ''));
-                $user->lang = 'en';
+                $user->lang = $langs[$PreferredLanguageForPayStatement] ?? 'fr';
                 $password = Str::random(10);
                 $user->password = Hash::make($password);
                 $user->password_plain = $password;

@@ -10,6 +10,7 @@
         font-size: 14px;
     }
 </style>
+@php $all_paid = 1; @endphp
 <div class="main-content container-fluid">
     <section class="section">
         <div class="card">
@@ -60,6 +61,13 @@
                         </a>
                     </div>
                 </div>
+                @if (session('payment_url'))
+                <div class="text-center mt-3">
+                    <div class="card-border badge border-info">
+                        <h5 class="text-info mt-2 ms-3 me-3">{{ __('message.stripe_payment_in_progress') }}</h5>
+                    </div>
+                </div>
+                @endif
                 <div class="mt-3">
                     @if ($training_credit_purchases->total() <= $training_credit_purchases->perPage())
                     <p>{{ __('pagination.Showing') }} {{ $training_credit_purchases->total() }} {{ __('pagination.results') }}</p>
@@ -90,6 +98,7 @@
                             $name = $training_credit_purchase->credit . ' ' . __('app.credits') . " (" . $training_credit_purchase->company->name . ")";
                             $message_question = __('message.confirmation_delete_item');
                             $message_warning = '';
+                            if (!$training_credit_purchase->paid) $all_paid = 0;
                             @endphp
                             <tr>
                                 <td>{{ $training_credit_purchase->date }}</td>
@@ -373,6 +382,18 @@
             let id = $("#dialog-confirm-payment").data('id');
             $("#confirm-payment-id").val(id);
         });
+
+        var payment_url = "{{ session('payment_url') }}";
+        if (payment_url) {
+            window.open(payment_url, "_blank");
+        }
+
+        var all_paid = "{{ $all_paid }}";
+        if (all_paid == "0") {
+           setInterval(function() {
+                window.location.reload();
+            }, 300000);
+        }
     });
 </script>
 @endsection

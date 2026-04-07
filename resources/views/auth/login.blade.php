@@ -74,6 +74,9 @@
         font-weight: bold !important;
     }
 </style>
+
+
+@if (!isset($showMicrosoftSSO) || !$showMicrosoftSSO)
 <div class="card-body">
     <div id="login-langue" class="dropdown nav-icon-hover-bg dark">
         <button class="dropdown-toggle btn btn-info" type="button" data-bs-toggle="dropdown" style="padding: 3px 10px;">
@@ -303,8 +306,31 @@
     });
 </script>
 @endif
+@endif
 
 @if (isset($showMicrosoftSSO) && $showMicrosoftSSO)
+<div id="login-langue" class="dropdown nav-icon-hover-bg dark">
+        <button class="dropdown-toggle btn btn-info" type="button" data-bs-toggle="dropdown" style="padding: 3px 10px;">
+            <img src="{{ url('assets/images/flag/icon-flag-'.$locale.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
+            {{ __(strtoupper($locale)) }}
+        </button>
+        <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
+            <div class="message-body">
+                @foreach ($langs as $lang)
+                <a href="{{ url('/'.$lang->code.$uri) }}" class="d-flex align-items-center gap-2 px-4 dropdown-item">
+                    <div class="position-relative">
+                        <img src="{{ url('assets/images/flag/icon-flag-'.$lang->code.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
+                    </div>
+                    <p class="mb-0 fs-3">&nbsp;{{ __($lang->name) }}</p>
+                </a>
+                @endforeach
+            </div>
+        </div>
+    </div>
+    <div class="text-center mb-3">
+        <img src="{{url('assets/images/favicon.svg')}}" height="100" class='mb-3'>
+        <h3>{{ __('auth.login') }}</h3>
+    </div>
 <div class="divider">
     <div class="divider-text">{{ __('auth.or') }}</div>
 </div>
