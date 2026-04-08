@@ -1504,6 +1504,38 @@ class UserController extends Controller
             ->where('assigned_training.user_id', $trainee_id)
             ->get();
 
+        // Get all assigned trainings for global tab (including non-completed)
+        // Use both user_training and assigned_training to cover all historical assignment flows.
+        $assigned_trainings_from_user_training = UserTraining::join('training', 'user_training.training_id', '=', 'training.id')
+            ->where('user_training.user_id', $trainee_id)
+            ->whereNotNull('user_training.training_id')
+            ->select(
+                'user_training.training_id',
+                'training.result',
+                'training.name as training_name'
+            )
+            ->orderBy('training.name')
+            ->get();
+
+        $assigned_trainings_from_assigned_training = AssignedTraining::join('training', 'assigned_training.training_id', '=', 'training.id')
+            ->where('assigned_training.user_id', $trainee_id)
+            ->whereNotNull('assigned_training.training_id')
+            ->select(
+                'assigned_training.training_id',
+                DB::raw('COALESCE(assigned_training.result, training.result) as result'),
+                'training.name as training_name'
+            )
+            ->orderBy('training.name')
+            ->get();
+
+        $assigned_trainings = $assigned_trainings_from_user_training
+            ->concat($assigned_trainings_from_assigned_training)
+            ->unique(function ($item) {
+                return $item->training_id . '-' . (string) $item->result;
+            })
+            ->sortBy('training_name')
+            ->values();
+
         // Get competency cards for the selected trainee only
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
@@ -1597,6 +1629,7 @@ class UserController extends Controller
             'evaluations' => $evaluations,
             'training_groups' => $training_groups,
             'job_itineraries' => $job_itineraries,
+            'assigned_trainings' => $assigned_trainings,
             'competencyUsers' => $competencyUsers,
             'services' => $services,
             'users' => $users,
