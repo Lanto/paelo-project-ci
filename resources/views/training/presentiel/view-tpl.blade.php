@@ -597,25 +597,39 @@
 </script>
 
 @if ($is_modal)
+@php
+$now_attendancy = count($assigned_training) ?? 0;
+$max_attendancy = $presentiel->training->max_attendancy ?? 0;
+@endphp
 <script type="text/javascript">
     $(function() {
         setTimeout(function(){
             const start_date = '{{ $presentiel->start_date }}';
             const cur_date = '{{ date("Y-m-d") }}';
             if (cur_date < start_date) {
-                $('#register_participant').show();
-                $('#message_register_participant').hide();
+                const now_attendancy = '{{ $now_attendancy }}';
+                const max_attendancy = '{{ $max_attendancy }}';
+                if (now_attendancy >= max_attendancy) {
+                    $('#register_participant').hide();
+                    $('#message_register_participant').hide();
+                    $('#course_has_reached_maximum_capacity').show();
+                } else {
+                    $('#register_participant').show();
+                    $('#message_register_participant').hide();
+                    $('#course_has_reached_maximum_capacity').hide();
 
-                var route = "{{ route('training-demand.create-calendar', [$locale, '__training_id__', '__presentiel_id__']) }}";
-                var training_id = "{{ $presentiel->training->id }}";
-                var presentiel_id = "{{ $presentiel->id }}";
-                var href = route;
-                var href = href.replace('__training_id__', training_id);
-                var href = href.replace('__presentiel_id__', presentiel_id);
-                $("#register_participant").attr("href", href);
+                    var route = "{{ route('training-demand.create-calendar', [$locale, '__training_id__', '__presentiel_id__']) }}";
+                    var training_id = "{{ $presentiel->training->id }}";
+                    var presentiel_id = "{{ $presentiel->id }}";
+                    var href = route;
+                    var href = href.replace('__training_id__', training_id);
+                    var href = href.replace('__presentiel_id__', presentiel_id);
+                    $("#register_participant").attr("href", href);
+                }
             } else {
                 $('#register_participant').hide();
                 $('#message_register_participant').show();
+                $('#course_has_reached_maximum_capacity').hide();
             }
         }, 0);
     });

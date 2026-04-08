@@ -87,15 +87,19 @@ class LiveReadingController extends Controller
             ->get();
         $data['search_trainings'] = $search_trainings;
 
-        $trainers = DB::table('users')
+        $qb_trainers = DB::table('users')
             ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
             ->whereIn('users_roles.role_id', [1, 2, 3, 5, 6, 7])
             ->where('users.status', '=', 1)
             ->where('users.company_id', $this->company->id)
             ->select(['users.id', 'users.fname', 'users.lname'])
             ->orderBy('users.fname', 'asc')
-            ->orderBy('users.lname', 'asc')
-            ->get();
+            ->orderBy('users.lname', 'asc');
+        if (!in_array($this->user->role_user->role_id, [1]))
+        {
+            $qb_trainers = $qb_trainers->where('users.id', $this->user->id);
+        }
+        $trainers = $qb_trainers->get();
         $data['trainers'] = $trainers;
         $data['completeds'] = ["1" => __('app.yes'), "0" => __('app.no')];
 
@@ -123,6 +127,10 @@ class LiveReadingController extends Controller
             $qb_live_reading = $date ? $qb_live_reading->where('live_readings.date', $date) : $qb_live_reading;
             $qb_live_reading = $completed !== false ? $qb_live_reading->where('live_readings.completed', $completed) : $qb_live_reading;
         }
+        if (!in_array($this->user->role_user->role_id, [1]))
+        {
+            $qb_live_reading = $qb_live_reading->where('trainer_id', $this->user->id);
+        }
 
         $live_readings = $qb_live_reading->orderBy('id', 'desc')->paginate($this->setting->paginate);
 
@@ -135,11 +143,30 @@ class LiveReadingController extends Controller
             );
         }
 
+        $qb_count_live_reading = LiveReading::selectRaw('
+                SUM(live_readings.completed = 0) AS count_not_completed,
+                SUM(live_readings.completed = 1) AS count_completed,
+                SUM(live_readings.completed = 0 OR completed = 1) AS count_total
+            ')
+            ->leftJoin('training', 'training.id', '=', 'live_readings.training_id')
+            ->where('training.company_id', $this->company->id);
+        if (!in_array($this->user->role_user->role_id, [1]))
+        {
+            $qb_count_live_reading = $qb_count_live_reading->where('live_readings.trainer_id', $this->user->id);
+        }
+        $count_live_reading = $qb_count_live_reading->first();
+        $count_not_completed = $count_live_reading->count_not_completed;
+        $count_completed = $count_live_reading->count_completed;
+        $count_total = $count_live_reading->count_total;
+
         $data['search'] = $search;
         $data['live_readings'] = $live_readings;
         $data['categories'] = $categories;
         $data['track_records'] = $track_records;
-
+        $data['count_not_completed'] = $count_not_completed;
+        $data['count_completed'] = $count_completed;
+        $data['count_total'] = $count_total;
+        
         return view('training.live-reading.index', $data);
     }
 

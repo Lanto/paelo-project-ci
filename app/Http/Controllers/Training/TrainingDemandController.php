@@ -61,11 +61,16 @@ class TrainingDemandController extends Controller
         {
             $users_qb = $users_qb->where('id', $this->user->id);
         }
+        $users_qb = $users_qb->orderBy('lname', 'asc')->orderBy('fname', 'asc');
         $data['users'] = $users_qb->get();
         $data['platforms'] = Platform::whereIn('id', [1, 2])->get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
         $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
-        $training_demand_levels = TrainingDemandLevel::where('company_id', $this->company->id)->get();
+        $training_demand_levels = TrainingDemandLevel::select('training_demand_levels.*')
+            ->leftJoin('users', 'users.id', '=', 'training_demand_levels.user_id')
+            ->where('training_demand_levels.company_id', $this->company->id)
+            ->orderBy('users.lname', 'asc')->orderBy('users.fname', 'asc')
+            ->get();
         $data['users_level1'] = [];
         $data['users_level2'] = [];
         $data['users_level3'] = [];
@@ -114,7 +119,8 @@ class TrainingDemandController extends Controller
         $data['training_demand_level2'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 2)->first();
         $data['training_demand_level3'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
         $data['training_demand_level4'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 4)->first();
-        
+        $data['has_create_training_demande'] = $data['training_demand_level1'] || $data['training_demand_level2'] || $data['training_demand_level3'] || $data['training_demand_level4'];
+
         return view('training.demand.index', $data);
     }
 
@@ -141,7 +147,8 @@ class TrainingDemandController extends Controller
         $this->set_qb('training_name', 'training.name', 'like', $training_demands_qb);
         $this->set_qb('team_id', 'training_demand.team_id', '=', $training_demands_qb);
 
-        $training_demands_qb = $training_demands_qb->orderBy('training_demand.demand_date', 'desc');
+        $training_demands_qb = $training_demands_qb->orderBy('training_demand.demand_date', 'desc')
+            ->orderBy('training_demand.id', 'desc');
 
         return $training_demands_qb;
     }
@@ -207,6 +214,13 @@ class TrainingDemandController extends Controller
         $data['training_demand_level1'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 1)->first();
         $data['training_demand_level2'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 2)->first();
         $data['training_demand_level3'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
+        $data['training_demand_level4'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 4)->first();
+        $data['has_create_training_demande'] = $data['training_demand_level1'] || $data['training_demand_level2'] || $data['training_demand_level3'] || $data['training_demand_level4'];
+
+        if (!$data['has_create_training_demande'])
+        {
+            return redirect()->back()->with('error', __('message.unauthorized_access'));
+        }
 
         return view('training.demand.add', $data);
     }
@@ -308,6 +322,7 @@ class TrainingDemandController extends Controller
             if (array_search('select_all', $user_ids)) unset($user_ids[array_search('select_all', $user_ids)]);
             if (array_search('select_all', $training_ids)) unset($training_ids[array_search('select_all', $training_ids)]);
 
+            $training_demand_level1 = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 1)->first();
             $training_demand_level2 = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 2)->first();
             $training_demand_level3 = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
 
@@ -336,9 +351,6 @@ class TrainingDemandController extends Controller
 
                     if ($training_demand && $user_id)
                     {
-                        $this->send_notification_email('email.training_demand_req_l1_to_l2', $training_demand);
-                        $this->send_notification_email('email.training_demand_req_l2_to_l3', $training_demand);
-
                         $training_demand->users()->attach([$user_id]);
                         if ($training_demand_level3)
                         {
@@ -346,12 +358,10 @@ class TrainingDemandController extends Controller
                             $training_demand->decision_made = 1;
                             $training_demand->completed_date = date('Y-m-d');
                             $training_demand->status = 1;
-                            $training_demand->is_closed = 1;
+                            // $training_demand->is_closed = 1;
                             $training_demand->save();
 
                             $this->assignTraining($request, $training_demand);
-                            
-                            $this->send_notification_email('email.training_demand_app_l3_to_l1l2', $training_demand);
                         }
                         else if ($training_demand_level2)
                         {
@@ -359,7 +369,18 @@ class TrainingDemandController extends Controller
                             $training_demand->decision_made = 1;
                             $training_demand->save();
 
-                            $this->send_notification_email('email.training_demand_app_l2_to_l1', $training_demand);
+                            $this->send_notification_email('emails.training_demand_req_l2_to_l3', $training_demand);
+                        }
+                        else if ($training_demand_level1)
+                        {
+                            if (count($level2))
+                            {
+                                $this->send_notification_email('emails.training_demand_req_l1_to_l2', $training_demand);
+                            }
+                            else if (count($level3))
+                            {
+                                $this->send_notification_email('emails.training_demand_req_l1_to_l3', $training_demand);
+                            }
                         }
 
                         if (!count($level2) && count($level3))
@@ -388,13 +409,13 @@ class TrainingDemandController extends Controller
                         $training_demand->decision_date = date("Y-m-d");
                     }
 
-                    $this->send_notification_email('email.training_demand_app_l2_to_l1', $training_demand);
+                    $this->send_notification_email('emails.training_demand_app_l2_to_l1', $training_demand);
                 }
                 else 
                 {
                     if ($training_demand->decision_made == -1)
                     {
-                        $this->send_notification_email('email.training_demand_ref_l2l3_to_l1l2', $training_demand);
+                        $this->send_notification_email('emails.training_demand_ref_l2l3_to_l1l2', $training_demand);
                     }
                     $training_demand->decision_date = null;
                 }
@@ -409,17 +430,17 @@ class TrainingDemandController extends Controller
                         $training_demand->completed_date = date("Y-m-d");
                         $this->assignTraining($request, $training_demand);
                     }
-                    $training_demand->is_closed = 1;
+                    // $training_demand->is_closed = 1;
                     
-                    $this->send_notification_email('email.training_demand_app_l3_to_l1l2', $training_demand);
+                    $this->send_notification_email('emails.training_demand_app_l3_to_l1l2', $training_demand);
                 }
                 else 
                 {
                     if ($training_demand->status == -1)
                     {
-                        $training_demand->is_closed = 1;
+                        // $training_demand->is_closed = 1;
 
-                        $this->send_notification_email('email.training_demand_ref_l2l3_to_l1l2', $training_demand);
+                        $this->send_notification_email('emails.training_demand_ref_l2l3_to_l1l2', $training_demand);
                     }
                     $training_demand->completed_date = null;
                 }
@@ -690,11 +711,6 @@ class TrainingDemandController extends Controller
                     }
                 }
 
-                if ($presentiel->show_to_calendar)
-                {
-                    
-                }
-
                 LogService::logTrainingAssignment($user, $training);
                 dispatch(new TrainingEmailJob('new_training', $user, $training, null));
             }
@@ -800,36 +816,50 @@ class TrainingDemandController extends Controller
         $user_level2 = User::whereIn('id', $level2)->get();
         $user_level3 = User::whereIn('id', $level3)->get();
 
+        $training_demand_level3 = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
+
         switch ($model) 
         {
-            case 'email.training_demand_req_l1_to_l2':
-                $subject = 'PAELO - Demande de formation soumise par un 1er niveau : à envoyer au 2ème niveau';
+            // Demande de formation soumise par un 1er niveau : à envoyer au 2ème niveau
+            case 'emails.training_demand_req_l1_to_l2':
+                $subject = "PAELO - Nouvelle demande de formation / New training request";
                 $users = $user_level2;
                 $levels = [2];
                 break;
 
-            case 'email.training_demand_req_l2_to_l3':
-                $subject = 'PAELO - Demande de formation soumise par un 2er niveau : à envoyer au 3ème niveau';
+            // Demande de formation soumise par un 1er niveau : à envoyer au 3ème niveau
+            case 'emails.training_demand_req_l1_to_l3':
+                $subject = "PAELO - Nouvelle demande de formation / New training request";
+                $users = $user_level3;
+                $levels = [3];
+                break;
+            
+            // Demande de formation soumise par un 2er niveau : à envoyer au 3ème niveau
+            case 'emails.training_demand_req_l2_to_l3':
+                $subject = "PAELO - Nouvelle demande de formation / New training request";
                 $users = $user_level3;
                 $levels = [3];
                 break;
 
-            case 'email.training_demand_app_l2_to_l1':
-                $subject = 'PAELO - Demande de formation approuvée par le 2ème niveau : à envoyer au 1er niveau';
+            // Demande de formation approuvée par le 2ème niveau : à envoyer au 1er niveau
+            case 'emails.training_demand_app_l2_to_l1':
+                $subject = "PAELO - Approbation d'une demande de formation / Training request approval";
                 $users = $user_level1;
                 $levels = [1];
                 break;
 
-            case 'email.training_demand_app_l3_to_l1l2':
-                $subject = 'PAELO - Demande de formation approuvée par le 3ème niveau : à envoyer au 1er et 2ème niveau';
+            // Demande de formation approuvée par le 3ème niveau : à envoyer au 1er et 2ème niveau
+            case 'emails.training_demand_app_l3_to_l1l2':
+                $subject = "PAELO - Approbation d'une demande de formation / Training request approval";
                 $users = $user_level1->merge($user_level2);
                 $levels = [1, 2];
                 break;
 
-            case 'email.training_demand_ref_l2l3_to_l1l2':
-                $subject = 'PAELO - Demande de formation refusée au 2ème ou 3ème niveau : à envoyer au 1er et 2ème niveau';
-                $users = $user_level1->merge($user_level2);
-                $levels = [1, 2];
+            // Demande de formation refusée au 2ème ou 3ème niveau : à envoyer au 1er et 2ème niveau
+            case 'emails.training_demand_ref_l2l3_to_l1l2':
+                $subject = "PAELO - Refus d'une demande de formation / Training request refusal";
+                $users = $training_demand_level3 ? $user_level1->merge($user_level2) : $user_level1;
+                $levels = $training_demand_level3 ? [1, 2] : [1];
                 break;
             
             default:
@@ -871,7 +901,7 @@ class TrainingDemandController extends Controller
 
             if ($req_notification)
             {
-                $email = $user->emails ? $user->email : $user->email2;
+                $email = $user->email ? $user->email : $user->email2;
                 if ($email)
                 {
                     $mailBuilder = Mail::to($email);
@@ -884,6 +914,14 @@ class TrainingDemandController extends Controller
                     if($mailBuilder != null) 
                     {
                         $mailBuilder->send(new TrainingDemandNotificationEmail($data));
+
+                        if (app()->environment('local')) 
+                        {
+                            $data_send_mail = $data;
+                            $data_send_mail['email'] = $email;
+                            $data_send_mail['date'] = date('Y-m-d H:i:s');
+                            file_put_contents(storage_path('logs/send-mail.log'), print_r($data_send_mail, true), FILE_APPEND);
+                        }
                     } 
                 }
             }

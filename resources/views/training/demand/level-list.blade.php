@@ -43,14 +43,14 @@
                     <table class="table mb-0 table-hover display">
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
-                                <th class="table-reference">#</th>
-                                <th>{{ __("app.user") }}</th>
-                                <th>{{ __("app.level") }}</th>
-                                <th style="width: 15%; text-align: center;">{{ __("app.training_request_step_1_notification") }}</th>
-                                <th style="width: 15%; text-align: center;">{{ __("app.training_request_step_2_notification") }}</th>
-                                <th style="width: 15%; text-align: center;">{{ __("app.training_request_step_3_notification") }}</th>
+                                <!-- <th class="table-reference">#</th> -->
+                                <th class="align-middle">{{ __("app.user") }}</th>
+                                <th class="align-middle">{{ __("app.level") }}</th>
+                                <th class="text-center">{{ __("app.training_request_step_1_notification") }}</th>
+                                <th class="text-center">{{ __("app.training_request_step_2_notification") }}</th>
+                                <th class="text-center">{{ __("app.training_request_step_3_notification") }}</th>
                                 @if ($training_demand_level3)
-                                <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
+                                <th class="table-actions sticky-search-button align-middle">{{ __("app.actions") }}</th>
                                 @endif
                             </tr>
                         </thead>
@@ -66,9 +66,9 @@
                             $hide = in_array(auth()->user()->role_user->role->id, [1]) || $training_demand_level3 ? '' : $hide;
                             @endphp
                             <tr>
-                                <td class="table-reference">{{ $training_demand_level->id }}</td>
-                                <td>{{ $training_demand_level->user->fname }} {{ $training_demand_level->user->lname }}</td>
-                                <td>{{ $levels[$training_demand_level->level] ?? '' }}</td>
+                                <!-- <td class="table-reference">{{ $training_demand_level->id }}</td> -->
+                                <td nowrap>{{ $training_demand_level->user->fname }} {{ $training_demand_level->user->lname }}</td>
+                                <td nowrap>{{ $levels[$training_demand_level->level] ?? '' }}</td>
                                 <td class="text-center">
                                     <div class="form-switch">
                                         <input class="form-check-input success switch-checkbox-visible-step-notification" {{ $hide }} 

@@ -268,6 +268,21 @@
                     <div class="tab-content mt-4" id="categoryTabsContent">
                         <!-- Overall Tab -->
                         <div class="tab-pane fade show active" id="overall" role="tabpanel">
+                            @php
+                                $overallTrainings = $trainings->concat($Othertrainings ?? collect());
+                                $attestationTrainings = $overallTrainings->filter(fn ($training) => (bool) $training->attestation);
+                                $certificationTrainings = $overallTrainings->filter(fn ($training) => (bool) $training->certification);
+                                $totalTime = 0;
+                                foreach ($overallTrainings as $training) {
+                                    foreach (($training->trackRecords ?? []) as $track) {
+                                        $totalTime += (int) ($track->duration ?? 0);
+                                    }
+                                }
+                                $hours = floor($totalTime / 3600);
+                                $minutes = floor(($totalTime % 3600) / 60);
+                                $seconds = $totalTime % 60;
+                                $formattedTotalTime = sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
+                            @endphp
                             @if(isset($overall_progress))
                                 <div class="mb-4">
                                     <h4 class="mb-3">{{ __('app.progress') }}</h4>
@@ -296,44 +311,25 @@
                                         <tr>
                                             <td>
                                                 <ul class="list-group">
-                                                    @foreach($trainings as $training)
-                                                        @if($training->attestation)
-                                                            <li class="list-group-item">{{ $training->name }}</li>
-                                                        @endif
-                                                    @endforeach
+                                                    @forelse($attestationTrainings as $training)
+                                                        <li class="list-group-item">{{ $training->training_name }}</li>
+                                                    @empty
+                                                        <li class="list-group-item text-muted">{{ __('app.no_results_found') }}</li>
+                                                    @endforelse
                                                 </ul>
                                             </td>
                                             <td>
                                                 <ul class="list-group">
-                                                    @foreach($trainings as $training)
-                                                        @if($training->certification)
-                                                            <li class="list-group-item">{{ $training->name }}</li>
-                                                        @endif
-                                                    @endforeach
+                                                    @forelse($certificationTrainings as $training)
+                                                        <li class="list-group-item">{{ $training->training_name }}</li>
+                                                    @empty
+                                                        <li class="list-group-item text-muted">{{ __('app.no_results_found') }}</li>
+                                                    @endforelse
                                                 </ul>
                                             </td>
                                             <td class="text-center">
                                                 <div class="time-display">
-                                                    @php
-                                                        $totalTime = 0;
-                                                        if($trainings->isEmpty()) {
-                                                            echo '00:00:00';
-                                                        } else {
-                                                            foreach($trainings as $training) {    
-                                                                if($training->trackRecords == null) {
-                                                                    echo '00:00:00';
-                                                                } else {
-                                                                    foreach($training->trackRecords as $track) {
-                                                                        $totalTime += $track->duration;
-                                                                    }
-                                                                }
-                                                            }
-                                                        }
-                                                        $hours = floor($totalTime / 3600);
-                                                        $minutes = floor(($totalTime % 3600) / 60);
-                                                        $seconds = $totalTime % 60;
-                                                        echo sprintf('%02d:%02d:%02d', $hours, $minutes, $seconds);
-                                                    @endphp
+                                                    {{ $formattedTotalTime }}
                                                 </div>
                                             </td>
                                         </tr>
@@ -352,7 +348,7 @@
                                         @foreach($trainings as $training)
                                             <h4>
                                                 <a href="{{ route('user-training.manage-trainee', [$locale, $training->id]) }}">
-                                                    {{ $training->name }}
+                                                    {{ $training->training_name }}
                                                 </a>
                                             </h4>
 
@@ -398,7 +394,7 @@
                                             <div class="mb-2">
                                                 <b>{{ __('Supervisors') }}:</b>
                                                 @foreach($supervisors as $supervisor)
-                                                    @if($supervisor->is_primary)
+                                                    @if($supervisor->prime)
                                                         <u>{{ $supervisor->fname }} {{ $supervisor->lname }}</u>{{ !$loop->last ? ',' : '' }}
                                                     @else
                                                         {{ $supervisor->fname }} {{ $supervisor->lname }}{{ !$loop->last ? ',' : '' }}
@@ -409,7 +405,7 @@
                                             <div class="mb-3">
                                                 <b>{{ __('Instructors') }}:</b>
                                                 @foreach($instructors as $instructor)
-                                                    @if($instructor->is_primary)
+                                                    @if($instructor->prime)
                                                         <u>{{ $instructor->fname }} {{ $instructor->lname }}</u>{{ !$loop->last ? ',' : '' }}
                                                     @else
                                                         {{ $instructor->fname }} {{ $instructor->lname }}{{ !$loop->last ? ',' : '' }}
@@ -430,7 +426,7 @@
                                     
                                         @foreach($categoryTrainings as $training)
                                         <a href="{{ route('user-training.manage-trainee', [$locale, $training->id]) }}">
-                                            {{ $training->name }}
+                                            {{ $training->training_name }}
                                         </a>
                                             <div class="mb-3">
                                                 {{ __('Progress') }}: {{ round($training->progress, 2) }}%
@@ -476,7 +472,8 @@
                                             
                                                 @php
                                                     $progress = 0;
-                                                    if($group->platform->id == 1) {
+                                                    $platformId = optional($group->platform)->id;
+                                                    if($platformId == 1) {
                                                         // Calculate progress for platform type 1 using Trackrecord percentage
                                                         $progress = intval(100 * UserTraining::percentageTasksCheckedBy($group->id, 'trainee')) > 0 
                                                             ? intval(100 * UserTraining::percentageTasksCheckedBy($group->id, 'trainee')) 
@@ -488,17 +485,17 @@
                                                         $progress = $totalActivities > 0 ? intval((100 * $completedActivities) / $totalActivities) : 0;
                                                     }
                                                     
-                                                    $status = $progress > 0 ? $group->status : 'Not started yet';
+                                                    $status = $progress > 0 ? ($group->status ?? 'In Progress') : 'Not started yet';
                                                     $bgColor = $status === 'Completed' ? 'rgb(66, 245, 102)' : 
                                                              (($status === 'In Progress' && $progress > 0) ? 'rgb(230, 245, 66)' : 'rgb(245, 87, 66)');
                                                 @endphp
                                                 <tr style="background-color: {{ $bgColor }}">
-                                                    <td>{{ $group->training_group->name }}</td>
-                                                    <td>{{ $group->training_group->description }}</td>
-                                                    <td>{{ $group->category->cat_name }}</td>
-                                                    <td>{{ $group->training->name }}</td>
-                                                    <td>{{ $group->platform->type }}</td>
-                                                    <td>{{ __($status) }}</td>
+                                                    <td>{{ optional($group->training_group)->name ?? '-' }}</td>
+                                                    <td>{{ optional($group->training_group)->description ?? '-' }}</td>
+                                                    <td>{{ optional($group->category)->cat_name ?? '-' }}</td>
+                                                    <td>{{ optional($group->training)->name ?? '-' }}</td>
+                                                    <td>{{ optional($group->platform)->type ?? '-' }}</td>
+                                                    <td>{{ $status === 'Not started yet' ? __('app.not_started_yet') : __($status) }}</td>
                                                     <td>
                                                         <label for="progress-{{ $group->id }}">{{ $progress }}%</label><br>
                                                         <progress id="progress-{{ $group->id }}" value="{{ $progress }}" max="100">{{ $progress }}</progress>
@@ -517,85 +514,62 @@
 
                         <!-- Job Itinerary Tab -->
                         <div class="tab-pane fade" id="job-itinerary" role="tabpanel">
-                            <div class="{{ $setting->table_div_class }}" id="table-wrapper" style="overflow: auto;">
-                                <table class="table mb-0 display text-nowrap table-bordered table-wrapper">
-                                    <thead class="{{ $setting->table_thead_class }}">
-                                        <tr>
-                                            @php $i = 0; @endphp
-                                            @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
-                                            @php $job_training_group_name = $job_training_group_data['name']; $job_training_group_vals = $job_training_group_data['vals']; $j = count($job_training_group_vals); @endphp
-                                                @foreach ($job_training_group_vals as $type_id => $categories)
-                                                    @php $category_name = $categories['name']; $category_vals = $categories['vals']; $j++; @endphp
-                                                @endforeach
-                                                <td colspan="{{ $j }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}">
-                                                    {{ $job_training_group_name }}
-                                                </td>
-                                            @php $i++; @endphp
-                                            @endforeach
-                                        </tr>
-                                        <tr>
-                                            @php $i = 0; @endphp
-                                            @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
-                                                @php $job_training_group_vals = $job_training_group_data['vals'] ?? []; @endphp
-                                                @foreach ($job_training_group_vals as $type_id => $categories)
-                                                    @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
-                                                    <td colspan="{{ count($category_vals) }}" class="text-center fs-5 {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}">
-                                                        {{ $category_name }}
+                            <h3>{{ __('menus.job_itinerary') }} : {{ $trainee->fname }} {{ $trainee->lname }}</h3>
+                            <br>
+                            @if(isset($job_itineraries) && count($job_itineraries))
+                                <div class="table-responsive">
+                                    <table class="table table-bordered">
+                                        <thead>
+                                            <tr>
+                                                <th>{{ __('menus.job_itinerary') }}</th>
+                                                <th>{{ __('app.description') }}</th>
+                                                <th>{{ __('menus.categories') }}</th>
+                                                <th>{{ __('users.training_name') }}</th>
+                                                <th>{{ __('app.platform') }}</th>
+                                                <th>{{ __('app.status') }}</th>
+                                                <th>{{ __('app.progress') }}</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach($job_itineraries as $itinerary)
+                                                @php
+                                                    $progress = 0;
+                                                    $platformId = optional($itinerary->platform)->id;
+                                                    if ($platformId == 1) {
+                                                        $progress = intval(100 * UserTraining::percentageTasksCheckedBy($itinerary->id, 'trainee')) > 0
+                                                            ? intval(100 * UserTraining::percentageTasksCheckedBy($itinerary->id, 'trainee'))
+                                                            : 0;
+                                                    } else {
+                                                        $totalActivities = $itinerary->activities->count();
+                                                        $completedActivities = $itinerary->activities->where('status', 'Completed')->count();
+                                                        $progress = $totalActivities > 0 ? intval((100 * $completedActivities) / $totalActivities) : 0;
+                                                    }
+
+                                                    $status = $progress > 0 ? ($itinerary->status ?? 'In Progress') : 'Not started yet';
+                                                    $bgColor = $status === 'Completed' ? 'rgb(66, 245, 102)' :
+                                                             (($status === 'In Progress' && $progress > 0) ? 'rgb(230, 245, 66)' : 'rgb(245, 87, 66)');
+                                                @endphp
+                                                <tr style="background-color: {{ $bgColor }}">
+                                                    <td>{{ optional($itinerary->job_training_group)->name ?? '-' }}</td>
+                                                    <td>{{ optional($itinerary->job_training_group)->description ?? '-' }}</td>
+                                                    <td>{{ optional($itinerary->category)->cat_name ?? '-' }}</td>
+                                                    <td>{{ optional($itinerary->training)->name ?? '-' }}</td>
+                                                    <td>{{ optional($itinerary->platform)->type ?? '-' }}</td>
+                                                    <td>{{ $status === 'Not started yet' ? __('app.not_started_yet') : __($status) }}</td>
+                                                    <td>
+                                                        <label for="progress-itinerary-{{ $itinerary->id }}">{{ $progress }}%</label><br>
+                                                        <progress id="progress-itinerary-{{ $itinerary->id }}" value="{{ $progress }}" max="100">{{ $progress }}</progress>
                                                     </td>
-                                                    @php $i++; @endphp
-                                                @endforeach
+                                                </tr>
                                             @endforeach
-                                        </tr>
-                                        <tr class="table-info">
-                                            @php $i = 0; @endphp
-                                            @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
-                                                @php $job_training_group_vals = $job_training_group_data['vals'] ?? []; @endphp
-                                                @foreach ($job_training_group_vals as $type_id => $categories)
-                                                    @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
-                                                    @foreach ($category_vals as $training)
-                                                        <td class="text-center {{ match($i%3) {0 => 'table-success', 1 => 'table-warning', 2 => 'table-danger'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
-                                                            {{ $training->name }}
-                                                        </td>
-                                                        @php $i++; @endphp
-                                                    @endforeach
-                                                @endforeach
-                                            @endforeach
-                                        </tr>
-                                    </thead>
-                                    <tbody class="{{ $setting->table_tbody_class }}">
-                                        @foreach ($result_users as $user_id => $line_user)
-                                        <tr>
-                                            @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
-                                                @php $i = 0; @endphp
-                                                @php $job_training_group_vals = $job_training_group_data['vals'] ?? []; @endphp
-                                                @foreach ($job_training_group_vals as $type_id => $categories)
-                                                    @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
-                                                    @foreach ($category_vals as $training_id => $training)
-                                                        @php $state = $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] ?? false; @endphp
-                                                        @if ($state)
-                                                        <td class="text-center {{ $state['color'] }}" 
-                                                            data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}">
-                                                            {{ $state['value'] }}%
-                                                        </td>
-                                                        @else
-                                                        <td class="text-center bg-light"></td>
-                                                        @endif
-                                                    @endforeach
-                                                    @php $i++; @endphp
-                                                @endforeach
-                                            @endforeach
-                                        </tr>
-                                        @endforeach
-                                        @if (!count($result_users))
-                                        <tr>
-                                            <td colspan="3">
-                                                {{ __('app.no_results_found') }}
-                                            </td>
-                                        </tr>
-                                        @endif
-                                    </tbody>
-                                </table>
-                            </div>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @else
+                                <div class="alert alert-info">
+                                    {{ __('app.no_results_found') }}
+                                </div>
+                            @endif
                         </div>
 
                         <!-- Competency Cards Tab -->

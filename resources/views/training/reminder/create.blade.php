@@ -67,7 +67,7 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label for="training_id" class="form-label">{{ __("app.training") }}</label>
-                            <select name="training_id" id="training_id" class="form-control" disabled>
+                            <select name="training_id" id="training_id" class="form-control select2-reminder-training-id" style="width: 100%;" disabled>
                                 <option value="">{{ __("app.select_training") }}</option>
                             </select>
                         </div>
@@ -181,15 +181,16 @@
                     <div class="row">
                         <div class="col-md-12 mb-3">
                             <label for="date_send" class="form-label">{{ __("app.date_send") }}</label>
-                            <input type="date" name="date_send" id="date_send" class="form-control">
+                            <input type="hidden" name="date_send" value="{{ old('date_send', now()->format('Y-m-d')) }}">
+                            <input type="date" id="date_send" class="form-control bg-light" value="{{ old('date_send', now()->format('Y-m-d')) }}" disabled aria-readonly="true" tabindex="-1">
                         </div>
                     </div>
                     <div class="row">
-                        <div class="col-md-12">
-                            <button type="reset" class="btn btn-secondary me-2" onclick="resetForm()">{{ __("app.reset") }}</button>
+                        <div class="col-md-12 d-flex justify-content-between align-items-center">
                             <button type="submit" class="btn btn-success" id="send_reminder">
                                 <i class="ti ti-send me-1"></i>{{ __("app.save") }}
                             </button>
+                            <button type="reset" class="btn btn-secondary" onclick="resetForm()">{{ __("app.reset") }}</button>
                         </div>
                     </div>
                 </form>
@@ -201,22 +202,46 @@
 
 @section('scripts')
 <script>
+    function trainingIdSelect2Opts(disabled) {
+        return {
+            width: '100%',
+            disabled: !!disabled
+        };
+    }
+
+    function destroyTrainingIdSelect2() {
+        const $el = $('#training_id');
+        if ($el.length && $el.data('select2')) {
+            $el.select2('destroy');
+        }
+    }
+
+    function initTrainingIdSelect2(disabled) {
+        const $el = $('#training_id');
+        if (typeof $.fn.select2 === 'undefined') {
+            return;
+        }
+        $el.select2(trainingIdSelect2Opts(disabled));
+    }
+
     function loadTrainings(categoryId) {
-        const trainingSelect = document.getElementById('training_id');
-        trainingSelect.disabled = true;
-        trainingSelect.innerHTML = '<option value="">{{ __("app.select_training") }}</option>';
-        
+        const $trainingSelect = $('#training_id');
+        destroyTrainingIdSelect2();
+        $trainingSelect.prop('disabled', true);
+        $trainingSelect.html('<option value="">{{ __("app.select_training") }}</option>');
+        initTrainingIdSelect2(true);
+
         if (categoryId) {
             fetch(`{{ route('trainings.get-by-category', ['locale' => $locale, 'category_id' => '__CATEGORY_ID__']) }}`.replace('__CATEGORY_ID__', categoryId))
                 .then(response => response.json())
                 .then(data => {
+                    destroyTrainingIdSelect2();
+                    $trainingSelect.html('<option value="">{{ __("app.select_training") }}</option>');
                     data.forEach(training => {
-                        const option = document.createElement('option');
-                        option.value = training.id;
-                        option.textContent = training.name;
-                        trainingSelect.appendChild(option);
+                        $trainingSelect.append($('<option></option>').attr('value', training.id).text(training.name));
                     });
-                    trainingSelect.disabled = false;
+                    $trainingSelect.prop('disabled', false);
+                    initTrainingIdSelect2(false);
                 })
                 .catch(error => {
                     console.error('Error loading trainings:', error);
@@ -310,7 +335,9 @@
 
     function resetFilters() {
         $('#training_category_id').val('');
+        destroyTrainingIdSelect2();
         $('#training_id').prop('disabled', true).html('<option value="">{{ __("app.select_training") }}</option>');
+        initTrainingIdSelect2(true);
         $('#department_id').val('');
         $('#subdepartment_id').val('');
         $('#employer_id').val('');
@@ -348,6 +375,9 @@
     $(document).ready(function() {
         $('#send_reminder').prop('disabled', true);
 
+        destroyTrainingIdSelect2();
+        initTrainingIdSelect2($('#training_id').prop('disabled'));
+
         $('#apply_filters_btn').on('click', loadFilteredUsers);
         $('#reset_filters_btn').on('click', resetFilters);
 
@@ -357,7 +387,7 @@
                     Sélectionnez une formation pour afficher les utilisateurs concernés.
                 </div>
             `);
-            $('#training_id').val('');
+            $('#training_id').val('').trigger('change');
             $('#send_reminder').prop('disabled', true);
         });
     });

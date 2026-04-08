@@ -13,12 +13,16 @@ class FriendlyReminderToCompleteMailJob implements ShouldQueue
     use Queueable;
 
     public $user_id;
+
+    public ?string $managerMessage;
+
     /**
      * Create a new job instance.
      */
-    public function __construct($user_id)
+    public function __construct($user_id, ?string $managerMessage = null)
     {
         $this->user_id = $user_id;
+        $this->managerMessage = $managerMessage;
     }
 
     /**
@@ -40,7 +44,7 @@ class FriendlyReminderToCompleteMailJob implements ShouldQueue
         }
 
         if($mailBuilder != null) {
-            $mailBuilder->send(new FriendlyReminderToCompleteMail($user));
+            $mailBuilder->send(new FriendlyReminderToCompleteMail($user, $this->managerMessage));
         }
     }
 }

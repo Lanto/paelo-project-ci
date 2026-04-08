@@ -103,7 +103,7 @@
                             </ul>
                         </div>
                         @endif 
-                        @if ($training_demand_level1 || $training_demand_level2 || $training_demand_level3 || $training_demand_level4)
+                        @if ($has_create_training_demande)
                         <a href="{{ route('training-demand.create', [$locale]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-browser-x fs-4"></i>
                             {{ __("app.create_demand_of_non_recurrente_training") }}
@@ -144,10 +144,8 @@
                                     <th>{{ __("app.team") }}</th>
                                     <th>{{ __("app.date_of_training") }}</th>
                                     <th>{{ __("app.training_location") }}</th>
-                                    @if (!$is_closed)
-                                        @if ($training_demand_level2 || $training_demand_level3)
-                                        <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
-                                        @endif
+                                    @if ($training_demand_level2 || $training_demand_level3)
+                                    <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
                                     @endif
                                 </tr>
                             </thead>
@@ -229,17 +227,15 @@
                                     </th>
                                     <th></th>
                                     <th></th>
-                                    @if (!$is_closed)
-                                        @if ($training_demand_level2 || $training_demand_level3)
-                                        <th class="sticky-search-button">
-                                            <a class="btn bg-danger-subtle text-danger" href="{{ route('training-demand.list', $locale) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
-                                                <i class="ti ti-filter-off fs-4"></i>
-                                            </a>
-                                            <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
-                                                <i class="ti ti-search fs-4"></i>
-                                            </button>
-                                        </th>
-                                        @endif
+                                    @if ($training_demand_level2 || $training_demand_level3)
+                                    <th class="sticky-search-button">
+                                        <a class="btn bg-danger-subtle text-danger" href="{{ route('training-demand.list', $locale) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                            <i class="ti ti-filter-off fs-4"></i>
+                                        </a>
+                                        <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                            <i class="ti ti-search fs-4"></i>
+                                        </button>
+                                    </th>
                                     @endif
                                 </tr>
                             </thead>
@@ -259,6 +255,8 @@
                                         continue;
                                     }
                                 }
+                                $training_demand->refusal_raison_level2 = $training_demand->refusal_raison_level2 ?: ($decision_status[$training_demand->decision_made] ?? '');
+                                $training_demand->refusal_raison_level3 = $training_demand->refusal_raison_level3 ?: ($decision_status[$training_demand->status] ?? '');
                                 @endphp
                                 <tr>
                                     <td class="table-reference" style="display:none">{{ $training_demand->id }}</td>
@@ -266,12 +264,12 @@
                                     <td>{{ $training_demand->level2 }}</td>
                                     <td>{{ $training_demand->level3 }}</td>
                                     <td class="{{ $decision_status_bg[$training_demand->decision_made] ?? '' }}">
-                                        @if ($training_demand->decision_made == -1) {{ $training_demand->refusal_raison_level3 }} @endif
+                                        @if ($training_demand->decision_made == -1) {{ $training_demand->refusal_raison_level2 }} @endif
                                         @if ($training_demand->decision_made == 1) {{ $training_demand->decision_date }} @endif
                                         @if ($training_demand->decision_made == 0) {{ $decision_status[$training_demand->decision_made] ?? '' }} @endif
                                     </td>
                                     <td class="{{ $decision_status_bg[$training_demand->status] ?? '' }}">
-                                        @if ($training_demand->status == -1) {{ $training_demand->refusal_raison_level2 }} @endif
+                                        @if ($training_demand->status == -1) {{ $training_demand->refusal_raison_level3 }} @endif
                                         @if ($training_demand->status == 1) {{ $training_demand->completed_date }} @endif
                                         @if ($training_demand->status == 0) {{ $decision_status[$training_demand->status] ?? '' }} @endif
                                     </td>
@@ -287,9 +285,9 @@
                                     <td>{{ $training_demand->team->name }}</td>
                                     <td>{{ $training_demand->start_date }}</td>
                                     <td>{{ $training_demand->training_location?->name ?? '-' }}</td>
-                                    @if (!$is_closed)
-                                        @if ($training_demand_level2 || $training_demand_level3)
-                                        <td class="table-actions sticky-search-button">
+                                    @if ($training_demand_level2 || $training_demand_level3)
+                                    <td class="table-actions sticky-search-button">
+                                        @if (!$is_closed)
                                             <a href="javascript:void(0)" class="text-primary form-view" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-view" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                                 <i class="ti ti-eye fs-5"></i>
                                             </a>
@@ -299,21 +297,31 @@
                                             </a>
                                             @endif
                                             @if (!$training_demand->is_closed)
-                                                @if(auth()->user()->role_user->role->id != 3 )
+                                                @if(auth()->user()->role_user->role->id != 3)
                                                     @if(auth()->user()->role_user->role->id != 5)
                                                         <a href="javascript:void(0)" class="text-danger delete" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                                             <i class="ti ti-trash fs-5"></i>
                                                         </a>
                                                     @endif
                                                     @if (in_array(auth()->id(), $training_demand->level2_ids) || $training_demand_level3 || $training_demand_level4 || auth()->id() == $training_demand->applicant_id)
-                                                    <a href="javascript:void(0)" class="text-primary form-edit" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
-                                                        <i class="ti ti-edit fs-5"></i>
-                                                    </a>
+                                                        @if ($training_demand->status != 1)
+                                                            <a href="javascript:void(0)" class="text-primary form-edit" data-id="{{ $training_demand->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
+                                                                <i class="ti ti-edit fs-5"></i>
+                                                            </a>
+                                                        @endif
                                                     @endif
                                                 @endif  
                                             @endif
-                                        </td>
+                                        @else
+                                            @if(auth()->user()->role_user->role->id != 3)
+                                                @if(auth()->user()->role_user->role->id != 5)
+                                                    <a href="javascript:void(0)" class="text-danger delete" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
+                                                        <i class="ti ti-trash fs-5"></i>
+                                                    </a>
+                                                @endif
+                                            @endif
                                         @endif
+                                    </td>
                                     @endif
                                 </tr>
                                 @endforeach
