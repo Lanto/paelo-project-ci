@@ -1103,7 +1103,8 @@ class TMController extends Controller
 
         $data['platforms'] = Platform::whereIn("id", [1, 2, 5])->get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 4, 5, 6])->get();
-        $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
+        $company_ids = Company::where('is_admin_paid_training', 1)->orWhere('id', $this->company->id)->pluck('id');
+        $data['trainings'] = Training::whereIn('company_id', $company_ids)->where('active', 1)->select('id', 'name', 'prefix')->get();
         $data['training_status'] = ['In Progress' => __('app.in_progress'), 'Need for Practice' => __('app.need_for_practice'), 'Completed' => __('app.completed')];
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
         $data['equipements'] = Equipement::where('company_id', $this->company->id)->get();

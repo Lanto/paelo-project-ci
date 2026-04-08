@@ -30,17 +30,10 @@
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         @if (in_array($user->role_user->role_id, [1]))
                             @if (!$company->is_admin_paid_training)
-                            <span
-                                class="d-inline-block"
-                                data-bs-toggle="tooltip"
-                                title="cette fonctionnalité n'est pas encore disponible"
-                                style="cursor: not-allowed;"
-                            >
-                                <button type="button" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" disabled>
-                                    <i class="ti ti-file-dollar fs-4"></i>
-                                    {{ __("app.buy_credits_by_bank_card") }}
-                                </button>
-                            </span>
+                            <a href="#" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-buy-credits" id="dialog-buy-credits">
+                                <i class="ti ti-file-dollar fs-4"></i>
+                                {{ __("app.buy_credits_by_bank_card") }}
+                            </a>
                             @endif
                             @if (Auth::user()->username == 'strainer1' && $company->is_admin_paid_training)
                             <a href="#" class="btn btn-warning d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-add-credits" id="dialog-add-credits">

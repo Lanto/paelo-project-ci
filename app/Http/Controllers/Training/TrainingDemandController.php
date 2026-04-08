@@ -61,11 +61,16 @@ class TrainingDemandController extends Controller
         {
             $users_qb = $users_qb->where('id', $this->user->id);
         }
+        $users_qb = $users_qb->orderBy('lname', 'asc')->orderBy('fname', 'asc');
         $data['users'] = $users_qb->get();
         $data['platforms'] = Platform::whereIn('id', [1, 2])->get();
         $data['categories'] = Category::whereIn("id", [1, 2, 3, 6])->get();
         $data['trainings'] = Training::where('company_id', $this->company->id)->where('active', 1)->select('id', 'name', 'prefix')->get();
-        $training_demand_levels = TrainingDemandLevel::where('company_id', $this->company->id)->get();
+        $training_demand_levels = TrainingDemandLevel::select('training_demand_levels.*')
+            ->leftJoin('users', 'users.id', '=', 'training_demand_levels.user_id')
+            ->where('training_demand_levels.company_id', $this->company->id)
+            ->orderBy('users.lname', 'asc')->orderBy('users.fname', 'asc')
+            ->get();
         $data['users_level1'] = [];
         $data['users_level2'] = [];
         $data['users_level3'] = [];
