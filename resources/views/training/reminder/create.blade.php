@@ -164,6 +164,13 @@
                     </div>
                     <div class="row">
                         <div class="col-md-12">
+                            <div class="alert border text-center py-2 mb-2" style="background-color: #f8f9fa; color: #212529; border-color: #dee2e6;">
+                                {{ __('app.reminder_active_uncompleted_note') }}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
                             <div id="user_list">
                                 <div class="alert alert-light border mt-2 mb-0">
                                     Sélectionnez une catégorie puis une formation, puis cliquez sur "Appliquer les filtres".

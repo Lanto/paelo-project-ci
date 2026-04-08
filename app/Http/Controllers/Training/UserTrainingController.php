@@ -1720,7 +1720,10 @@ class UserTrainingController extends Controller
     {
         $query = $this->getFilteredUsersQuery($request);
 
-        $data = $query->select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.email2')->get();
+        $data = $query
+            ->select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.email2')
+            ->distinct('users.id')
+            ->get();
 
         $managerMessage = $request->input('message');
 
@@ -1744,14 +1747,6 @@ class UserTrainingController extends Controller
         }
 
         $query = $this->getFilteredUsersQuery($request);
-
-        $query->where(function ($q) {
-            $q->where('user_training.attestation', 0)
-              ->orWhereNull('user_training.attestation');
-        })->where(function ($q) {
-            $q->where('user_training.certification', 0)
-              ->orWhereNull('user_training.certification');
-        });
 
         $count = (clone $query)->distinct('users.id')->count('users.id');
 
@@ -1803,7 +1798,19 @@ class UserTrainingController extends Controller
     private function getFilteredUsersQuery(Request $request)
     {
         $query = UserTraining::query()
-            ->join('users', 'user_training.user_id', '=', 'users.id');
+            ->join('users', 'user_training.user_id', '=', 'users.id')
+            ->where('users.company_id', $this->company->id)
+            ->where('users.is_deleted', 0)
+            ->where('users.status', User::STATUS_ACTIVE)
+            ->where('user_training.active', 1)
+            ->where(function ($q) {
+                $q->where('user_training.attestation', 0)
+                    ->orWhereNull('user_training.attestation');
+            })
+            ->where(function ($q) {
+                $q->where('user_training.certification', 0)
+                    ->orWhereNull('user_training.certification');
+            });
 
         if ($request->training_category_id) {
             $query->where('category_id', $request->training_category_id);
