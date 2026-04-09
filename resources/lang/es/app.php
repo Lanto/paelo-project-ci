@@ -1173,4 +1173,5 @@ return [
     "exam_locked_after_the_first_attempt" => "Examen bloqueado después del primer intento",
     "delete_itinerary" => "Eliminar Itinerario",
     "not_started_yet" => "Aún no iniciado",
+    "reminder_active_uncompleted_note" => "Tenga en cuenta que aqui solo se muestran los usuarios activos con la formacion seleccionada marcada como no completada en su cuenta.",
 ];

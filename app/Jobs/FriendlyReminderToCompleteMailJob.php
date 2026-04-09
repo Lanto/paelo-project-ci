@@ -39,10 +39,6 @@ class FriendlyReminderToCompleteMailJob implements ShouldQueue
             $mailBuilder = Mail::to($email);
         }
 
-        if($mailBuilder != null && !is_null($user->email2) && $email != $user->email2) {
-            $mailBuilder->cc($user->email2);
-        }
-
         if($mailBuilder != null) {
             $mailBuilder->send(new FriendlyReminderToCompleteMail($user, $this->managerMessage));
         }

@@ -1351,4 +1351,5 @@ return [
     "exam_locked_after_the_first_attempt" => "Bloqué l'examen après 1er essaie",
     "delete_itinerary" => "Supprimer Itinéraire",
     "not_started_yet" => "Pas encore commencé",
+    "reminder_active_uncompleted_note" => "A noter que seuls les utilisateurs actifs ayant la formation selectionnée marquée comme non completée dans leur compte sont affichés ici.",
 ];

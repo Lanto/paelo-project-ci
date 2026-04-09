@@ -269,11 +269,12 @@
                         <!-- Overall Tab -->
                         <div class="tab-pane fade show active" id="overall" role="tabpanel">
                             @php
-                                $overallTrainings = $trainings->concat($Othertrainings ?? collect());
-                                $attestationTrainings = $overallTrainings->filter(fn ($training) => (bool) $training->attestation);
-                                $certificationTrainings = $overallTrainings->filter(fn ($training) => (bool) $training->certification);
+                                $overallTrainings = $assigned_trainings ?? collect();
+                                $attestationTrainings = $overallTrainings->filter(fn ($training) => (int) ($training->result ?? 0) === 1);
+                                $certificationTrainings = $overallTrainings->filter(fn ($training) => (int) ($training->result ?? 0) === 2);
+                                $timeTrainings = $trainings->concat($Othertrainings ?? collect());
                                 $totalTime = 0;
-                                foreach ($overallTrainings as $training) {
+                                foreach ($timeTrainings as $training) {
                                     foreach (($training->trackRecords ?? []) as $track) {
                                         $totalTime += (int) ($track->duration ?? 0);
                                     }
