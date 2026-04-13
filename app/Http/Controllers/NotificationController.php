@@ -22,7 +22,12 @@ class NotificationController extends Controller
      */
     public function index(Request $request)
     {
+        $companyId = Auth::user()->company_id;
+
         $notifications = Notification::with(['user', 'category', 'employer', 'department', 'training'])
+            ->whereHas('user', function ($query) use ($companyId) {
+                $query->where('company_id', $companyId);
+            })
             ->orderBy('id', 'desc')
             ->paginate(20);
         
