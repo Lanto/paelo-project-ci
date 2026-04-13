@@ -269,7 +269,13 @@
                                 <td>{{ $completed_tasks_list_a_i_s[$module->id]["i"] ?? 0 }}</td>
                                 <td>{{ $completed_tasks_list_a_i_s[$module->id]["s"] ?? 0 }}</td>
                                 @endif
-                                <td>{{ count($module->tasks) }}</td>
+                                <td>
+                                    @if ($category_id == 2)
+                                        {{ count($user_training->track_records) }}
+                                    @else
+                                        {{ count($module->tasks) }}
+                                    @endif
+                                </td>
                                 @if ($category_id == 1)
                                     @if (!$user_training_module->completion_date)
                                     <td class="table-actions">
