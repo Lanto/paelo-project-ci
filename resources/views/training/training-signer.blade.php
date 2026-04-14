@@ -249,12 +249,34 @@
 </div>
 
 <style>
+    :root {
+        --proof-signer-internal-bg: #86efac;
+        --proof-signer-internal-bg-hover: #4ade80;
+        --proof-signer-internal-text: #052e16;
+        --proof-signer-internal-legend-border: #22c55e;
+
+        --proof-signer-external-bg: #fff176;
+        --proof-signer-external-bg-hover: #ffeb3b;
+        --proof-signer-external-text: #4a3b00;
+        --proof-signer-external-legend-border: #d4c100;
+    }
+
     .proof-signer-internal-row td {
-        background-color: #e6f4ea !important;
+        background-color: var(--proof-signer-internal-bg) !important;
+        color: var(--proof-signer-internal-text);
     }
 
     .proof-signer-external-row td {
-        background-color: #fff8e1 !important;
+        background-color: var(--proof-signer-external-bg) !important;
+        color: var(--proof-signer-external-text);
+    }
+
+    .proof-signer-internal-row:hover td {
+        background-color: var(--proof-signer-internal-bg-hover) !important;
+    }
+
+    .proof-signer-external-row:hover td {
+        background-color: var(--proof-signer-external-bg-hover) !important;
     }
 
     .proof-signer-legend {
@@ -280,11 +302,81 @@
     }
 
     .proof-signer-legend-color-internal {
-        background-color: #e6f4ea;
+        background-color: var(--proof-signer-internal-bg);
+        border-color: var(--proof-signer-internal-legend-border);
     }
 
     .proof-signer-legend-color-external {
-        background-color: #fff8e1;
+        background-color: var(--proof-signer-external-bg);
+        border-color: var(--proof-signer-external-legend-border);
+    }
+
+    [data-bs-theme="dark"] .proof-signer-internal-row td {
+        background-color: var(--proof-signer-internal-bg) !important;
+        color: var(--proof-signer-internal-text) !important;
+    }
+
+    [data-bs-theme="dark"] .proof-signer-external-row td {
+        background-color: var(--proof-signer-external-bg) !important;
+        color: var(--proof-signer-external-text) !important;
+    }
+
+    [data-bs-theme="dark"] .proof-signer-internal-row:hover td {
+        background-color: var(--proof-signer-internal-bg-hover) !important;
+    }
+
+    [data-bs-theme="dark"] .proof-signer-external-row:hover td {
+        background-color: var(--proof-signer-external-bg-hover) !important;
+    }
+
+    [data-bs-theme="dark"] .proof-signer-internal-row a,
+    [data-bs-theme="dark"] .proof-signer-external-row a {
+        color: inherit !important;
+    }
+
+    [data-bs-theme="dark"] .proof-signer-legend-color-internal {
+        background-color: var(--proof-signer-internal-bg);
+        border-color: var(--proof-signer-internal-legend-border);
+    }
+
+    [data-bs-theme="dark"] .proof-signer-legend-color-external {
+        background-color: var(--proof-signer-external-bg);
+        border-color: var(--proof-signer-external-legend-border);
+    }
+
+    @media (prefers-color-scheme: dark) {
+        .proof-signer-internal-row td {
+            background-color: var(--proof-signer-internal-bg) !important;
+            color: var(--proof-signer-internal-text) !important;
+        }
+
+        .proof-signer-external-row td {
+            background-color: var(--proof-signer-external-bg) !important;
+            color: var(--proof-signer-external-text) !important;
+        }
+
+        .proof-signer-internal-row:hover td {
+            background-color: var(--proof-signer-internal-bg-hover) !important;
+        }
+
+        .proof-signer-external-row:hover td {
+            background-color: var(--proof-signer-external-bg-hover) !important;
+        }
+
+        .proof-signer-internal-row a,
+        .proof-signer-external-row a {
+            color: inherit !important;
+        }
+
+        .proof-signer-legend-color-internal {
+            background-color: var(--proof-signer-internal-bg);
+            border-color: var(--proof-signer-internal-legend-border);
+        }
+
+        .proof-signer-legend-color-external {
+            background-color: var(--proof-signer-external-bg);
+            border-color: var(--proof-signer-external-legend-border);
+        }
     }
 </style>
 

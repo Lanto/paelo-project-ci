@@ -11,6 +11,9 @@ return [
     '3rd_level_decision_status' => 'Estado da decisão de 3.º nível',
     '3rd_level_treatment' => 'Tratamento do 3.º nível',
     '3rd_step_final_approval_training_departement' => '3.ª etapa: Aprovação final (departamento de formação)',
+    "refusal_raison" => "Razão da recusa",
+    "refusal_raison_level2" => "Razão da recusa 2.º nível",
+    "refusal_raison_level3" => "Razão da recusa 3.º nível",
     'Approved' => 'Aprovado',
     'Assign to User' => 'Atribuir ao Utilizador',
     'CSV' => 'CSV',
@@ -1171,4 +1174,5 @@ return [
     "exam_locked_after_the_first_attempt" => "Exame bloqueado após a primeira tentativa",
     "delete_itinerary" => "Excluir Itinerário",
     "not_started_yet" => "Ainda não iniciado",
+    "reminder_active_uncompleted_note" => "Note que apenas os usuarios ativos com a formacao selecionada marcada como nao concluida na conta sao exibidos aqui.",
 ];

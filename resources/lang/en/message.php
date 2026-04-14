@@ -112,5 +112,5 @@ return [
     "expired_training_presentiel_note" => "<p><strong>Note:</strong></p><p>Automatic reassignment does not apply to in-person training sessions. To renew a training, you must create a new session and enroll users in it in order to issue them a new certificate.</p><p>Once the reassignment is completed, confirm the action in the “Action” column; expired trainings will then be removed from the display.</p>",
     "confirmation_delete" => "Are you sure you want to delete it?",
     "confirmation_delete_itinerary_display" => "This action only clears the itinerary history display. The assigned trainings remain intact. Complete deletion of the trainings requires manual removal from the user's training page.",
-    "stripe_payment_in_progress" => "Payment processing is in progress and should be completed within the next 5 minutes.",
+    "stripe_payment_in_progress" => "The credit card purchase confirmation is being updated in PAELO in about 5 minutes.",
 ];

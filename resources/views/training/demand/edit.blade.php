@@ -121,6 +121,22 @@
             </div>
         </div>
     </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-floating mb-3" id="div_refusal_raison_level2">
+                <textarea class="form-control" id="refusal_raison_level2" name="refusal_raison_level2" placeholder="{{ __('app.refusal_raison_level2') }}" style="height: 75px;">{{ $training_demand->refusal_raison_level2 }}</textarea>
+                <label for="refusal_raison_level2">{{ __('app.refusal_raison_level2') }}</label>
+            </div>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-12">
+            <div class="form-floating mb-3" id="div_refusal_raison_level3">
+                <textarea class="form-control" id="refusal_raison_level3" name="refusal_raison_level3" placeholder="{{ __('app.refusal_raison_level3') }}" style="height: 75px;">{{ $training_demand->refusal_raison_level3 }}</textarea>
+                <label for="refusal_raison_level3">{{ __('app.refusal_raison_level3') }}</label>
+            </div>
+        </div>
+    </div>
 </div>
 
 @if ($training_demand_level2)
@@ -128,6 +144,7 @@
     $(function() {
         $("#submit_level2").show();
         $("#div_decision_made").show();
+        $("#div_refusal_raison_level2").show();
 
         $("#div_select2_level3").show();
         $("#select2_level3").val(<?=json_encode($training_demand->level3_ids); ?>).trigger("change");
@@ -138,6 +155,7 @@
     $(function() {
         $("#submit_level2").hide();
         $("#div_decision_made").hide();
+        $("#div_refusal_raison_level2").hide();
 
         $("#div_select2_level3").hide();
         $("#select2_level3").val([]).trigger("change");
@@ -150,6 +168,7 @@
     $(function() {
         $("#submit_level3").show();
         $("#div_status").show();
+        $("#div_refusal_raison_level3").show();
     });
 </script>
 @else 
@@ -157,6 +176,33 @@
     $(function() {
         $("#submit_level3").hide();
         $("#div_status").hide();
+        $("#div_refusal_raison_level3").hide();
     });
 </script>
 @endif
+
+<script type="text/javascript">
+    $(function() {
+        $("select#decision_made").change(function() {
+            var decision_made = $(this).val();
+            if (decision_made == "-1") {
+                $("#div_refusal_raison_level2").show();
+                $("#refusal_raison_level2").val("{{ $training_demand->refusal_raison_level2 }}");
+            } else {
+                $("#div_refusal_raison_level2").hide();
+                $("#refusal_raison_level2").val('');
+            }
+        }).change();
+
+        $("select#status").change(function() {
+            var status = $(this).val();
+            if (status == "-1") {
+                $("#div_refusal_raison_level3").show();
+                $("#refusal_raison_level3").val("{{ $training_demand->refusal_raison_level3 }}");
+            } else {
+                $("#div_refusal_raison_level3").hide();
+                $("#refusal_raison_level3").val('');
+            }
+        }).change();
+    });
+</script>
