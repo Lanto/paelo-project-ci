@@ -10,6 +10,7 @@ use App\Models\InspectionLevel;
 use App\Models\InspectionLocation;
 use App\Models\InspectionNonConformity;
 use App\Models\UserInspection;
+use App\Models\UserInspectionDetail;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
@@ -442,10 +443,8 @@ class InspectionController extends Controller
         }
 
         // Récupérer l'inspection de l'utilisateur
-        $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
+        $userInspection = UserInspection::where('user_id', $user->id)
             ->where('id', $userInspectionId)
-            ->where('status', 'Completed')
-            ->orWhere('status', 'Closed')
             ->with('user')
             ->firstOrFail();
 
@@ -472,14 +471,13 @@ class InspectionController extends Controller
         ]);
 
         // Charger les UserInspectionDetail pour cette UserInspection
-        $userInspectionDetails = \App\Models\UserInspectionDetail::where('user_inspection_id', $userInspection->id)
+        $userInspectionDetails = UserInspectionDetail::where('user_inspection_id', $userInspection->id)
             ->get()
             ->keyBy('inspection_detail_id');
 
-        $userInspectionDetailsMap = [];
-        foreach ($userInspectionDetails as $detailId => $userInspectionDetail) {
-            $userInspectionDetailsMap[$detailId] = $userInspectionDetail->is_conform ?? 1;
-        }
+        $userInspectionDetailsMap = $userInspectionDetails->mapWithKeys(function ($detail) {
+            return [$detail->inspection_detail_id => $detail->is_conform ?? 1];
+        });
 
         // Compter le total de détails
         $totalDetails = 0;
@@ -657,8 +655,7 @@ class InspectionController extends Controller
     public function userInspectionsStats($locale)
     {
         $user = auth()->user();
-        $userInspections = UserInspection::where('user_id', $user->id)
-            ->where('company_id', $user->company_id)
+        $userInspections = UserInspection::where('company_id', $user->company_id)
             ->with('inspection', 'user', 'nonConformities.responsible')
             ->orderBy('assigned_date', 'desc')
             ->get();
@@ -682,8 +679,7 @@ class InspectionController extends Controller
     public function userInspectionsStatsExport($locale)
     {
         $user = auth()->user();
-        $userInspections = UserInspection::where('user_id', $user->id)
-            ->where('company_id', $user->company_id)
+        $userInspections = UserInspection::where('company_id', $user->company_id)
             ->with('inspection', 'user', 'nonConformities.responsible')
             ->get();
 
