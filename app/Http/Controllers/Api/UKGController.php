@@ -219,6 +219,7 @@ class UKGController
         $EmployeeType = $data_user['Employee Type'];
         $EmploymentStatus = $data_user['Employment Status'];
 
+        $is_create = false;
         DB::beginTransaction();
         try 
         {
