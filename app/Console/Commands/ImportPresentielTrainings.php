@@ -98,7 +98,7 @@ class ImportPresentielTrainings extends Command
                         $trainingCodeCount++;
                     }
                 }
-                if ($hasTrainingCodes || !empty(array_filter($testHeaders))) {
+                if ($hasTrainingCodes && $trainingCodeCount >= 1) {
                     $headers = $testHeaders;
                     $detectedHeaderRow = $headerRow;
                     $foundHeaderRow = true;
@@ -185,7 +185,7 @@ class ImportPresentielTrainings extends Command
                         $shouldIgnore = true;
                     }
                     
-                    if (!$shouldIgnore) {
+                    if (!$shouldIgnore && $isTrainingCode) {
                         $trainingColumns[$colIndex] = $headerStr;
                     }
                 }

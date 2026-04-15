@@ -43,10 +43,13 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\View\View;
 use PhpParser\Node\Expr\Cast\Double;
 use Illuminate\Support\Facades\Input;
 use Illuminate\Support\Facades\Redirect;
+use PhpOffice\PhpSpreadsheet\IOFactory;
+use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 
 class TrainingController extends Controller
 {
@@ -1382,6 +1385,243 @@ class TrainingController extends Controller
         return redirect()->route('training.import-online-users', ['locale' => $locale])
             ->with('success', $msg)
             ->with('import_report', array_slice($report, 0, 500));
+    }
+
+    public function importPresentielTrainings(): View
+    {
+        return view('training.import-presentiel-trainings');
+    }
+
+    public function importPresentielTrainingsHandle($locale, Request $request): RedirectResponse|View
+    {
+        $request->validate([
+            'presentiel_file' => 'required|file|mimes:xlsx,xls,csv',
+            'worksheet' => 'nullable|string|max:255',
+            'profile_col' => 'nullable|string|max:5|regex:/^[A-Za-z]+$/',
+            'header_row' => 'nullable|integer|min:0',
+        ]);
+
+        try {
+            @set_time_limit(0);
+            @ini_set('memory_limit', '512M');
+
+            $uploadedFile = $request->file('presentiel_file');
+            $tempPath = $uploadedFile->storeAs(
+                'imports/presentiel',
+                uniqid('presentiel_', true) . '.' . $uploadedFile->getClientOriginalExtension()
+            );
+
+            $absolutePath = storage_path('app/' . $tempPath);
+            $worksheet = trim((string) $request->input('worksheet', ''));
+            $sheet = 0;
+            $profileColLetter = strtoupper(trim((string) $request->input('profile_col', 'A')));
+            $profileCol = Coordinate::columnIndexFromString($profileColLetter) - 1;
+            $headerRow = (int) $request->input('header_row', 0);
+            $companyId = (int) $this->company->id;
+
+            if ($worksheet !== '') {
+                $spreadsheet = IOFactory::load($absolutePath);
+                $sheetByName = $spreadsheet->getSheetByName($worksheet);
+                $sheetIndex = $sheetByName ? $spreadsheet->getIndex($sheetByName) : null;
+
+                if ($sheetIndex === null || $sheetIndex === false || $sheetIndex < 0) {
+                    @unlink($absolutePath);
+                    return view('training.import-presentiel-trainings', [
+                        'import_error' => "La feuille '{$worksheet}' est introuvable dans le fichier.",
+                    ]);
+                }
+
+                $sheet = (int) $sheetIndex;
+            }
+
+            $params = [
+                'file' => $absolutePath,
+                '--sheet' => $sheet,
+                '--profile-col' => $profileCol,
+                '--header-row' => $headerRow,
+                '--company_id' => $companyId,
+            ];
+
+            $exitCode = Artisan::call('training:import-presentiel', $params);
+            $output = Artisan::output();
+            $structuredReport = $this->buildPresentielImportReport($output);
+
+            // Nettoyage du fichier temporaire d'import
+            @unlink($absolutePath);
+
+            if ($exitCode !== 0) {
+                return view('training.import-presentiel-trainings', [
+                    'import_error' => "L'import a échoué (code {$exitCode}).",
+                    'import_console_output' => $output,
+                    'import_structured_report' => $structuredReport,
+                ]);
+            }
+
+            return view('training.import-presentiel-trainings', [
+                'import_success' => 'Import présentiel terminé avec succès.',
+                'import_console_output' => $output,
+                'import_structured_report' => $structuredReport,
+            ]);
+        } catch (\Throwable $e) {
+            return view('training.import-presentiel-trainings', [
+                'import_error' => "Erreur pendant l'import : " . $e->getMessage(),
+            ]);
+        }
+    }
+
+    private function buildPresentielImportReport(string $output): array
+    {
+        $summary = [
+            'file' => null,
+            'header_row' => null,
+            'header_codes' => null,
+            'trainings_found' => null,
+            'trainings_list' => [],
+            'collected_trainings' => null,
+            'processed' => null,
+            'created' => null,
+            'updated' => null,
+            'presentiel_sessions' => null,
+            'skipped' => null,
+            'errors' => null,
+        ];
+        $missingRows = [];
+        $missingRowsDetailed = [];
+        $sessionsByTraining = [];
+        $currentTrainingCode = null;
+
+        $lines = preg_split('/\r\n|\r|\n/', $output) ?: [];
+        foreach ($lines as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+
+            if (preg_match('/^Lecture du fichier\s*:\s*(.+)$/u', $line, $m)) {
+                $summary['file'] = trim($m[1]);
+                continue;
+            }
+            if (preg_match('/^En-têtes trouvés à la ligne\s+(\d+)\s+avec\s+(\d+)\s+codes de formation$/u', $line, $m)) {
+                $summary['header_row'] = (int) $m[1];
+                $summary['header_codes'] = (int) $m[2];
+                continue;
+            }
+            if (preg_match('/^Nombre de formations trouvées\s*:\s*(\d+)$/u', $line, $m)) {
+                $summary['trainings_found'] = (int) $m[1];
+                continue;
+            }
+            if (preg_match('/^Formations\s*:\s*(.+)$/u', $line, $m)) {
+                $summary['trainings_list'] = array_values(array_filter(array_map('trim', explode(',', $m[1]))));
+                continue;
+            }
+            if (preg_match('/^Nombre de formations avec données collectées\s*:\s*(\d+)$/u', $line, $m)) {
+                $summary['collected_trainings'] = (int) $m[1];
+                continue;
+            }
+            if (preg_match('/^Formation\s+(.+)\s*:\s*(\d+)\s+utilisateurs trouvés$/u', $line, $m)) {
+                $currentTrainingCode = trim($m[1]);
+                if (!isset($sessionsByTraining[$currentTrainingCode])) {
+                    $sessionsByTraining[$currentTrainingCode] = [
+                        'training_prefix' => $currentTrainingCode,
+                        'users_count' => (int) $m[2],
+                        'start_date' => null,
+                        'end_date' => null,
+                        'session_status' => 'inconnu',
+                    ];
+                } else {
+                    $sessionsByTraining[$currentTrainingCode]['users_count'] = (int) $m[2];
+                }
+                continue;
+            }
+            if ($currentTrainingCode && preg_match('/^→\s*Date de début.*:\s*(\d{4}-\d{2}-\d{2})$/u', $line, $m)) {
+                $sessionsByTraining[$currentTrainingCode]['start_date'] = $m[1];
+                continue;
+            }
+            if ($currentTrainingCode && preg_match('/^→\s*Date de fin.*:\s*(\d{4}-\d{2}-\d{2})$/u', $line, $m)) {
+                $sessionsByTraining[$currentTrainingCode]['end_date'] = $m[1];
+                continue;
+            }
+            if (preg_match('/^→\s*Session créée pour\s+(.+)$/u', $line, $m)) {
+                $code = trim($m[1]);
+                if (!isset($sessionsByTraining[$code])) {
+                    $sessionsByTraining[$code] = [
+                        'training_prefix' => $code,
+                        'users_count' => null,
+                        'start_date' => null,
+                        'end_date' => null,
+                        'session_status' => 'créée',
+                    ];
+                } else {
+                    $sessionsByTraining[$code]['session_status'] = 'créée';
+                }
+                continue;
+            }
+            if (preg_match('/^→\s*Session existante trouvée pour\s+(.+),/u', $line, $m)) {
+                $code = trim($m[1]);
+                if (!isset($sessionsByTraining[$code])) {
+                    $sessionsByTraining[$code] = [
+                        'training_prefix' => $code,
+                        'users_count' => null,
+                        'start_date' => null,
+                        'end_date' => null,
+                        'session_status' => 'existante',
+                    ];
+                } else {
+                    $sessionsByTraining[$code]['session_status'] = 'existante';
+                }
+                continue;
+            }
+            if (preg_match('/^Formations traitées\s*:\s*(\d+)$/u', $line, $m)) {
+                $summary['processed'] = (int) $m[1];
+                continue;
+            }
+            if (preg_match('/^Formations créées\s*:\s*(\d+)$/u', $line, $m)) {
+                $summary['created'] = (int) $m[1];
+                continue;
+            }
+            if (preg_match('/^Formations mises à jour\s*:\s*(\d+)$/u', $line, $m)) {
+                $summary['updated'] = (int) $m[1];
+                continue;
+            }
+            if (preg_match('/^Sessions présentielles créées\s*:\s*(\d+)$/u', $line, $m)) {
+                $summary['presentiel_sessions'] = (int) $m[1];
+                continue;
+            }
+            if (preg_match('/^Lignes ignorées\s*:\s*(\d+)$/u', $line, $m)) {
+                $summary['skipped'] = (int) $m[1];
+                continue;
+            }
+            if (preg_match('/^Erreurs\s*:\s*(\d+)$/u', $line, $m)) {
+                $summary['errors'] = (int) $m[1];
+                continue;
+            }
+            if (preg_match('/^Formation non trouvée pour le code\s*:\s*(.+)\s+\(matricule\s+(.+)\)$/u', $line, $m)) {
+                $code = trim($m[1]);
+                $uid = trim($m[2]);
+                $key = $uid . '|' . $code;
+                $missingRowsDetailed[] = [
+                    'uid' => $uid,
+                    'training_prefix' => $code,
+                    'status' => 'error',
+                    'reason' => 'Formation introuvable dans la base',
+                ];
+                if (!isset($missingRows[$key])) {
+                    $missingRows[$key] = [
+                        'uid' => $uid,
+                        'training_code' => $code,
+                        'occurrences' => 0,
+                    ];
+                }
+                $missingRows[$key]['occurrences']++;
+            }
+        }
+
+        return [
+            'summary' => $summary,
+            'missing_trainings' => array_values($missingRows),
+            'sessions' => array_values($sessionsByTraining),
+            'import_report' => $missingRowsDetailed,
+        ];
     }
 
     private function handleOnlineUsersTrainingsArray(array $data, string $category): array
