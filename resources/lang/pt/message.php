@@ -110,5 +110,5 @@ return [
     "expired_training_presentiel_note" => "<p><strong>Nota:</strong></p><p>A reatribuição automática não se aplica às formações presenciais. Para renovar uma formação, é necessário criar uma nova sessão e inscrever os utilizadores para lhes atribuir um novo certificado.</p><p>Após a reatribuição, confirme a ação na coluna « Ação »; as formações expiradas serão então removidas da visualização.</p>",
     "confirmation_delete" => "Tem certeza de que deseja excluí-lo?",
     "confirmation_delete_itinerary_display" => "Esta ação apenas limpa a exibição do histórico do itinerário. Os treinamentos atribuídos permanecem intactos. A exclusão completa dos treinamentos requer a remoção manual na página de treinamento do usuário.",
-    "stripe_payment_in_progress" => "O processamento do pagamento está em andamento e deverá ser concluído nos próximos 5 minutos.",
+    "stripe_payment_in_progress" => "A confirmação da compra com cartão de crédito está sendo atualizada no PAELO em cerca de 5 minutos.",
 ];

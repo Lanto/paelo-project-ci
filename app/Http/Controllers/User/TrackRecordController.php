@@ -44,6 +44,11 @@ class TrackRecordController extends Controller
         if ($user_training) 
         {
             $this->check_company($user_training);
+
+            if ($user_training->training->category_id == 2 && count($user_training->track_records) > 1)
+            {
+                $user_training->track_records = collect([$user_training->track_records->last()]);
+            }
             
             if ($user_training->training->randomize && !$user_training->training->exam_locked)
             {
@@ -396,6 +401,7 @@ class TrackRecordController extends Controller
                     return redirect()->back()->with($error, $message);
                 }
                 $scorm_data = ScromController::get_scorm_data($scorm_manifest, $track_record);
+                $data['data_path'] = $scorm_manifest['manifest_path'];
                 $data['scorm_manifest'] = $scorm_manifest;
                 $data['scorm_data'] = $scorm_data;
                 $data['scorm_debug'] = $request->debug ? true : false;

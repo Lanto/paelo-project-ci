@@ -110,5 +110,5 @@ return [
     "expired_training_presentiel_note" => "<p><strong>Nota:</strong></p><p>La reasignación automática no se aplica a las formaciones presenciales. Para renovar una formación, debe crear una nueva sesión e inscribir a los usuarios para otorgarles un nuevo certificado.</p><p>Una vez realizada la reasignación, confirme la acción en la columna « Acción »; las formaciones caducadas se eliminarán de la visualización.</p>",
     "confirmation_delete" => "¿Está seguro de que desea eliminarlo?",
     "confirmation_delete_itinerary_display" => "Esta acción solo limpia la visualización del historial del itinerario. Las formaciones asignadas permanecen intactas. La eliminación completa de las formaciones requiere la eliminación manual desde la página de formación del usuario.",
-    "stripe_payment_in_progress" => "El procesamiento del pago está en curso y debería completarse en los próximos 5 minutos.",
+    "stripe_payment_in_progress" => "La confirmación de la compra con tarjeta de crédito se actualiza en PAELO en aproximadamente 5 minutos.",
 ];

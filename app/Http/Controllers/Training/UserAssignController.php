@@ -517,7 +517,7 @@ class UserAssignController extends Controller
     public function getUserCount(Request $request, $locale)
     {
         $query = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
+            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
         
         // Appliquer tous les filtres
         if ($request->get('department')) {

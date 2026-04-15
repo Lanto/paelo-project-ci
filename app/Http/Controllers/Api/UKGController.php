@@ -57,7 +57,6 @@ class UKGController
         echo 'login' . PHP_EOL;
         $login = $this->login();
         $login_success = $login->success;
-        $login_data = $login->data;
 
         if ($login_success)
         {
@@ -102,7 +101,15 @@ class UKGController
             echo 'Logoff' . PHP_EOL;
             $Logoff = $this->Logoff();
             $Logoff_success = $Logoff->success;
-            $Logoff_data = $Logoff->data;
+            if (!$Logoff_success)
+            {
+                print_r($Logoff->message);
+            }
+        }
+        else 
+        {
+            print_r($login->message);
+            echo PHP_EOL;
         }
     }
 
@@ -212,6 +219,7 @@ class UKGController
         $EmployeeType = $data_user['Employee Type'];
         $EmploymentStatus = $data_user['Employment Status'];
 
+        $is_create = false;
         DB::beginTransaction();
         try 
         {
