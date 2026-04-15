@@ -17,6 +17,7 @@ return [
     'detail_delete_success' => 'Inspection detail deleted successfully',
     'detail_items' => 'specific points',
     'detail_update_success' => 'Inspection detail updated successfully',
+    'status_queued_offline' => 'Status saved offline — will sync when online',
     'details_management' => 'Specific Points',
     'edit_inspection' => 'Edit Inspection report',
     'edit_inspection_component' => 'Edit Inspection Component',

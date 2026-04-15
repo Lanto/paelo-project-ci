@@ -314,13 +314,46 @@ $datatableTranslations = [
                         console.warn('Service Worker registration failed:', err);
                     });
 
-            // Forward SW messages as custom DOM events
-            navigator.serviceWorker.addEventListener('message', function (event) {
-                if (event.data && event.data.type === 'SYNC_COMPLETE') {
-                    window.dispatchEvent(new CustomEvent('pwa-sync-complete', { detail: event.data }));
-                }
+                // Forward SW messages as custom DOM events
+                navigator.serviceWorker.addEventListener('message', function (event) {
+                    if (event.data && event.data.type === 'SYNC_COMPLETE') {
+                        window.dispatchEvent(new CustomEvent('pwa-sync-complete', { detail: event.data }));
+                    }
+                    if (event.data && event.data.type === 'CONFORM_QUEUED') {
+                        window.dispatchEvent(new CustomEvent('pwa-conform-queued', { detail: event.data }));
+                    }
+                });
+
+                // Pré-cache des pages d'inspection dès que le SW est actif
+                navigator.serviceWorker.ready.then(function () {
+                    _pwaPrefetchInspectionPages();
+                });
             });
-            }
+        }
+
+        // ---- Pré-cache des pages d'inspection (depuis toutes les pages) ----
+        function _pwaPrefetchInspectionPages() {
+            if (!navigator.onLine || !navigator.serviceWorker.controller) return;
+
+            var prefetchUrl = '{{ route("pwa.inspection-urls", ["locale" => app()->getLocale()]) }}';
+
+            fetch(prefetchUrl, {
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '',
+                }
+            })
+            .then(function (res) { return res.ok ? res.json() : null; })
+            .then(function (data) {
+                if (data && data.urls && data.urls.length && navigator.serviceWorker.controller) {
+                    navigator.serviceWorker.controller.postMessage({
+                        type: 'PREFETCH_PAGES',
+                        urls: data.urls,
+                    });
+                }
+            })
+            .catch(function () { /* ignore — offline ou erreur réseau */ });
         }
 
         // ---- Offline / Online indicator ----
@@ -328,9 +361,54 @@ $datatableTranslations = [
         function updateBar() {
             if (bar) bar.style.display = navigator.onLine ? 'none' : 'block';
         }
-        window.addEventListener('online',  updateBar);
+        window.addEventListener('online', function () {
+            updateBar();
+            _pwaDispatchSync();
+        });
         window.addEventListener('offline', updateBar);
         document.addEventListener('DOMContentLoaded', updateBar);
+
+        // ---- Sync au retour en ligne ----
+        function _pwaDispatchSync() {
+            if (!('serviceWorker' in navigator)) return;
+            var _DB_NAME    = 'paelo_offline_v1';
+            var _DB_VER     = 6;
+            var _SYNC_TAGS  = ['sync-conform-updates', 'sync-nc-updates', 'sync-complete-inspection'];
+            var _STORES     = ['conform_queue', 'nc_queue', 'complete_queue', 'details_queue'];
+
+            var req = indexedDB.open(_DB_NAME, _DB_VER);
+            req.onerror  = function () { /* ignore */ };
+            req.onsuccess = function () {
+                var db      = req.result;
+                var pending = 0;
+                var checked = 0;
+                _STORES.forEach(function (store) {
+                    try {
+                        var tx  = db.transaction(store, 'readonly');
+                        var cnt = tx.objectStore(store).count();
+                        cnt.onsuccess = function () {
+                            if (cnt.result > 0) pending++;
+                            checked++;
+                            if (checked === _STORES.length && pending > 0) {
+                                navigator.serviceWorker.ready.then(function (reg) {
+                                    if (reg.sync) {
+                                        _SYNC_TAGS.forEach(function (tag) {
+                                            reg.sync.register(tag).catch(function () {});
+                                        });
+                                    }
+                                    if (navigator.serviceWorker.controller) {
+                                        navigator.serviceWorker.controller.postMessage({ type: 'TRIGGER_SYNC_ALL' });
+                                    }
+                                });
+                            }
+                        };
+                        cnt.onerror = function () { checked++; };
+                    } catch (e) {
+                        checked++;
+                    }
+                });
+            };
+        }
     })();
     </script>
 

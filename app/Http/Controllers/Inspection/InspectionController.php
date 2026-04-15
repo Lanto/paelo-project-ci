@@ -789,4 +789,44 @@ class InspectionController extends Controller
         $writer->save('php://output');
         exit;
     }
+
+    /**
+     * Retourne la liste des URLs des pages d'inspection de l'utilisateur courant.
+     * Utilisé par le service worker PWA pour pré-cacher les pages offline.
+     */
+    public function pwaInspectionUrls($locale)
+    {
+        $user = auth()->user();
+
+        $userInspections = UserInspection::where('user_id', $user->id)
+            ->select('id', 'inspection_id', 'status')
+            ->with(['inspection:id'])
+            ->get();
+
+        $urls = [];
+
+        foreach ($userInspections as $ui) {
+            if (!$ui->inspection) {
+                continue;
+            }
+
+            // Page de complétion (show-all-details) pour les inspections non complétées
+            if ($ui->status !== 'Completed') {
+                $urls[] = route('inspections.show-all-details', [
+                    'locale'     => $locale,
+                    'inspection' => $ui->inspection_id,
+                ]);
+            }
+
+            // Page de visualisation des inspections complétées
+            if ($ui->status === 'Completed') {
+                $urls[] = route('user-inspections.view-completed', [
+                    'locale'          => $locale,
+                    'userInspection'  => $ui->id,
+                ]);
+            }
+        }
+
+        return response()->json(['urls' => $urls]);
+    }
 }

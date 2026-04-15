@@ -17,6 +17,7 @@ return [
     'detail_delete_success' => 'Détail d\'inspection supprimé avec succès',
     'detail_items' => 'points spécifiques',
     'detail_update_success' => 'Détail d\'inspection mis à jour avec succès',
+    'status_queued_offline' => 'Statut enregistré hors ligne — sera synchronisé',
     'details_management' => 'Points spécifiques',
     'edit_inspection' => 'Modifier le rapport d\'inspection',
     'edit_inspection_component' => 'Modifier le composant d\'inspection',

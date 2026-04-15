@@ -16,6 +16,11 @@ Route::middleware('auth', 'access')->group(function () {
     })->name('pwa.inspections');
 
     Route::prefix('{locale}')->group(function () {
+        // URLs à pré-cacher par le service worker PWA
+        Route::get('/pwa/inspection-urls', [InspectionController::class, 'pwaInspectionUrls'])->name('pwa.inspection-urls');
+    });
+
+    Route::prefix('{locale}')->group(function () {
         Route::prefix('inspections')->group(function () {
             // Routes pour les inspections
             Route::get('', [InspectionController::class, 'index'])->name('inspections.index');

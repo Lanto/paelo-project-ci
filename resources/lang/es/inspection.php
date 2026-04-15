@@ -17,6 +17,7 @@ return [
     'detail_delete_success' => 'Detalle de inspección eliminado con éxito',
     'detail_items' => 'puntos específicos',
     'detail_update_success' => 'Detalle de inspección actualizado con éxito',
+    'status_queued_offline' => 'Estado guardado sin conexión — se sincronizará',
     'details_management' => 'Puntos específicos',
     'edit_inspection' => 'Editar inspección',
     'edit_inspection_component' => 'Editar componente de inspección',

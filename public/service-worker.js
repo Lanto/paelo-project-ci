@@ -3,7 +3,7 @@
  * Handles caching for inspection module offline mode
  */
 
-const CACHE_VERSION = 'v2';
+const CACHE_VERSION = 'v4';
 const STATIC_CACHE = `paelo-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `paelo-pages-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline.html';
@@ -11,6 +11,7 @@ const OFFLINE_PAGE = '/offline.html';
 const SYNC_TAG_CONFORM   = 'sync-conform-updates';
 const SYNC_TAG_NC        = 'sync-nc-updates';
 const SYNC_TAG_COMPLETE  = 'sync-complete-inspection';
+const SYNC_TAG_DETAILS   = 'sync-details-updates';
 
 const STATIC_PRECACHE = [
     '/offline.html',
@@ -20,7 +21,7 @@ const STATIC_PRECACHE = [
 // ======== IndexedDB helpers ========
 
 const DB_NAME    = 'paelo_offline_v1';
-const DB_VERSION = 2;
+const DB_VERSION = 6;
 
 function openDB() {
     return new Promise((resolve, reject) => {
@@ -33,17 +34,25 @@ function openDB() {
             if (!db.objectStoreNames.contains('conform_states')) {
                 db.createObjectStore('conform_states', { keyPath: 'stateKey' });
             }
-            // v2: non-conformity queue (pending saves to server)
             if (!db.objectStoreNames.contains('nc_queue')) {
                 db.createObjectStore('nc_queue', { keyPath: 'id', autoIncrement: true });
             }
-            // v2: nc_states — current NC data per detail_id (for offline modal pre-fill)
             if (!db.objectStoreNames.contains('nc_states')) {
                 db.createObjectStore('nc_states', { keyPath: 'detailId' });
             }
-            // v2: complete_queue — pending complete-inspection actions
             if (!db.objectStoreNames.contains('complete_queue')) {
                 db.createObjectStore('complete_queue', { keyPath: 'id', autoIncrement: true });
+            }
+            if (db.objectStoreNames.contains('inspections_sync_queue')) {
+                db.deleteObjectStore('inspections_sync_queue');
+            }
+            db.createObjectStore('inspections_sync_queue', { keyPath: 'id' });
+            if (!db.objectStoreNames.contains('inspections_meta')) {
+                db.createObjectStore('inspections_meta', { keyPath: 'key' });
+            }
+            // v6 : file d'attente pour la modification des détails d'inspection
+            if (!db.objectStoreNames.contains('details_queue')) {
+                db.createObjectStore('details_queue', { keyPath: 'id', autoIncrement: true });
             }
         };
         req.onsuccess = () => resolve(req.result);
@@ -102,7 +111,16 @@ self.addEventListener('fetch', (event) => {
     // Skip cross-origin requests
     if (url.origin !== self.location.origin) return;
 
-    // Skip non-GET (mutations handled by page-side JS queues)
+    // POST : mise à jour du statut de conformité — interceptée pour gestion offline
+    if (
+        request.method === 'POST' &&
+        url.pathname.match(/\/detail\/[^/]+\/update-conform-status/)
+    ) {
+        event.respondWith(handleConformStatusRequest(request));
+        return;
+    }
+
+    // Skip autres méthodes non-GET (gérées côté page)
     if (request.method !== 'GET') return;
 
     // Offline inspection data API — network first, cache fallback
@@ -111,11 +129,9 @@ self.addEventListener('fetch', (event) => {
         return;
     }
 
-    // Inspector pages — network first, offline page fallback
-    if (
-        url.pathname.match(/\/(fr|en|es|pt)\/user-inspections/) ||
-        url.pathname.match(/\/(fr|en|es|pt)\/inspections\/show-all-details\//)
-    ) {
+    // Toutes les navigations HTML — network first, offline page fallback
+    // Couvre les pages inspection spécifiques ET toutes les autres pages non cachées
+    if (request.mode === 'navigate') {
         event.respondWith(networkFirstWithOfflineFallback(request));
         return;
     }
@@ -183,6 +199,68 @@ async function cacheFirstWithNetwork(request) {
     }
 }
 
+// ======== Conform Status — POST handler ========
+
+/**
+ * Intercepte les POST vers /detail/{id}/update-conform-status.
+ * - Si le réseau répond OK : retourne la réponse serveur.
+ * - Sinon : enfile la requête dans conform_queue + conform_states (IndexedDB),
+ *   enregistre un Background Sync et retourne une réponse JSON synthétique.
+ */
+async function handleConformStatusRequest(request) {
+    const url    = new URL(request.url);
+    const cloned = request.clone();
+    const body   = await cloned.text();
+
+    try {
+        const response = await fetch(request);
+        if (response.ok) return response;
+        throw new Error('http-' + response.status);
+    } catch {
+        await queueConformRequest(url, body);
+        self.registration.sync.register(SYNC_TAG_CONFORM).catch(() => {});
+        await notifyClients({ type: 'CONFORM_QUEUED' });
+
+        return new Response(
+            JSON.stringify({ success: true, offline: true, queued: true }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+    }
+}
+
+async function queueConformRequest(url, body) {
+    const db = await openDB();
+    const params    = new URLSearchParams(body);
+    const isConform = parseInt(params.get('is_conform') ?? '0', 10);
+
+    // Extraire l'ID du détail depuis l'URL (/detail/22/update-conform-status)
+    const match    = url.pathname.match(/\/detail\/([^/]+)\/update-conform-status/);
+    const detailId = match ? match[1] : null;
+
+    await new Promise((resolve, reject) => {
+        const stores = ['conform_queue'];
+        if (detailId) stores.push('conform_states');
+
+        const tx = db.transaction(stores, 'readwrite');
+
+        tx.objectStore('conform_queue').add({
+            url:  url.toString(),
+            body: body,
+        });
+
+        if (detailId) {
+            tx.objectStore('conform_states').put({
+                stateKey:   'detail_' + detailId,
+                detailId:   detailId,
+                is_conform: isConform,
+            });
+        }
+
+        tx.oncomplete = resolve;
+        tx.onerror    = () => reject(tx.error);
+    });
+}
+
 // ======== Background Sync ========
 
 self.addEventListener('sync', (event) => {
@@ -194,6 +272,9 @@ self.addEventListener('sync', (event) => {
     }
     if (event.tag === SYNC_TAG_COMPLETE) {
         event.waitUntil(syncCompleteInspection());
+    }
+    if (event.tag === SYNC_TAG_DETAILS) {
+        event.waitUntil(syncDetailsUpdates());
     }
 });
 
@@ -319,6 +400,45 @@ async function syncCompleteInspection() {
     await notifyClients({ type: 'SYNC_COMPLETE', queue: 'complete', results });
 }
 
+// ---- Sync: inspection details (date + employee name) ----
+
+async function syncDetailsUpdates() {
+    const queue = await dbGetAll('details_queue');
+    const results = { success: 0, failed: 0 };
+
+    for (const item of queue) {
+        try {
+            const body = new URLSearchParams({
+                _token:          item.csrfToken,
+                _method:         'PUT',
+                inspection_date: item.inspection_date,
+                employee_name:   item.employee_name,
+            }).toString();
+
+            const response = await fetch(item.url, {
+                method: 'POST',
+                body,
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest',
+                },
+                redirect: 'manual',
+            });
+            // 200, 302 ou opaqueredirect = succès
+            if (response.ok || response.status === 0 || response.type === 'opaqueredirect') {
+                await dbDelete('details_queue', item.id);
+                results.success++;
+            } else {
+                results.failed++;
+            }
+        } catch {
+            results.failed++;
+        }
+    }
+
+    await notifyClients({ type: 'SYNC_COMPLETE', queue: 'details', results });
+}
+
 // ======== Helpers ========
 
 function base64ToBlob(dataUrl) {
@@ -343,4 +463,46 @@ self.addEventListener('message', (event) => {
     if (event.data?.type === 'SKIP_WAITING') {
         self.skipWaiting();
     }
+    if (event.data?.type === 'PREFETCH_PAGES') {
+        event.waitUntil(prefetchPages(event.data.urls || []));
+    }
+    if (event.data?.type === 'TRIGGER_SYNC_ALL') {
+        event.waitUntil(triggerAllSyncs());
+    }
 });
+
+/**
+ * Pré-cache une liste de pages HTML (appel depuis la page cliente).
+ * Utilisé pour rendre les pages show-all-details disponibles offline
+ * sans que l'utilisateur ait besoin de les visiter manuellement.
+ */
+async function prefetchPages(urls) {
+    if (!urls.length) return;
+    const cache = await caches.open(PAGES_CACHE);
+    await Promise.allSettled(
+        urls.map(async (url) => {
+            try {
+                const response = await fetch(url, { credentials: 'include' });
+                if (response.ok) {
+                    await cache.put(url, response.clone());
+                }
+            } catch {
+                // Offline ou erreur réseau — ignorer silencieusement
+            }
+        })
+    );
+}
+
+/**
+ * Déclenche toutes les syncs manuellement.
+ * Fallback pour les navigateurs sans support Background Sync natif
+ * et pour un déclenchement immédiat au retour en ligne.
+ */
+async function triggerAllSyncs() {
+    await Promise.allSettled([
+        syncConformUpdates(),
+        syncNcUpdates(),
+        syncCompleteInspection(),
+        syncDetailsUpdates(),
+    ]);
+}

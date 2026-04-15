@@ -1,65 +1,368 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" data-bs-theme="light" data-color-theme="Blue_Theme">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hors connexion - PAELO</title>
+    <meta name="theme-color" content="#6777ef">
+    <title>Hors connexion — Paelo</title>
+    <link rel="shortcut icon" href="/assets/images/favicon-paelo.png" type="image/x-icon">
+    <link rel="stylesheet" href="/assets/css/styles.css">
+    <link rel="stylesheet" href="/assets/css/app-bo.css">
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body {
+            height: 100%;
+        }
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background: #f5f5f5;
+            background: var(--bs-body-bg, #f4f6fa);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        /* ---- Topbar ---- */
+        .offline-topbar {
+            background: var(--bs-body-bg, #fff);
+            border-bottom: 1px solid var(--bs-border-color, #e5e7eb);
+            padding: 0 1.5rem;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,.06);
+            flex-shrink: 0;
+        }
+        .offline-topbar img {
+            height: 36px;
+            width: auto;
+        }
+        .offline-topbar .app-name {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--bs-body-color, #1e293b);
+            letter-spacing: -.02em;
+        }
+        .offline-badge {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: .4rem;
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fcd34d;
+            border-radius: 999px;
+            padding: .3rem .9rem;
+            font-size: .8rem;
+            font-weight: 600;
+        }
+        .offline-badge svg {
+            flex-shrink: 0;
+        }
+
+        /* ---- Main ---- */
+        .offline-main {
+            flex: 1;
             display: flex;
             align-items: center;
             justify-content: center;
-            min-height: 100vh;
+            padding: 2rem 1rem;
         }
-        .container {
+
+        .offline-card {
+            background: var(--bs-body-bg, #fff);
+            border-radius: 20px;
+            box-shadow: 0 8px 40px rgba(0,0,0,.1);
+            padding: 3rem 2.5rem 2.5rem;
+            max-width: 460px;
+            width: 100%;
             text-align: center;
-            padding: 2.5rem;
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
-            max-width: 420px;
-            width: 90%;
         }
-        .icon { font-size: 4rem; margin-bottom: 1.25rem; }
-        h1 { color: #1e293b; font-size: 1.6rem; margin-bottom: 0.75rem; }
-        p { color: #64748b; font-size: 1rem; line-height: 1.6; margin-bottom: 1.75rem; }
-        .btn {
-            display: inline-block;
-            background: #6777ef;
-            color: white;
-            border: none;
-            padding: 0.8rem 2rem;
+
+        .offline-icon-wrap {
+            width: 88px;
+            height: 88px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.75rem;
+        }
+        .offline-icon-wrap svg {
+            color: #6c757d;
+        }
+
+        .offline-card h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--bs-body-color, #1e293b);
+            margin-bottom: .6rem;
+            letter-spacing: -.02em;
+        }
+        .offline-card p {
+            color: var(--bs-secondary-color, #64748b);
+            font-size: .975rem;
+            line-height: 1.65;
+            margin-bottom: 0;
+        }
+
+        /* ---- Pending sync badge ---- */
+        .pending-sync-box {
+            display: none;
+            margin: 1.5rem 0;
+            background: var(--bs-secondary-bg, #f8fafc);
+            border: 1px solid var(--bs-border-color, #e2e8f0);
+            border-radius: 12px;
+            padding: 1rem 1.25rem;
+        }
+        .pending-sync-box.visible {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            text-align: left;
+        }
+        .pending-sync-icon {
+            width: 40px;
+            height: 40px;
             border-radius: 10px;
-            cursor: pointer;
-            font-size: 1rem;
+            background: #fef3c7;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: #d97706;
+        }
+        .pending-sync-text {
+            font-size: .875rem;
+            color: var(--bs-body-color, #374151);
+        }
+        .pending-sync-text strong {
+            display: block;
+            font-weight: 600;
+            margin-bottom: .1rem;
+        }
+        .pending-sync-text span {
+            color: var(--bs-secondary-color, #6b7280);
+        }
+
+        /* ---- Divider ---- */
+        .offline-divider {
+            border: none;
+            border-top: 1px solid var(--bs-border-color, #e5e7eb);
+            margin: 1.75rem 0;
+        }
+
+        /* ---- Actions ---- */
+        .offline-actions {
+            display: flex;
+            flex-direction: column;
+            gap: .75rem;
+        }
+        .btn-offline-primary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+            background: #6c757d;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            padding: .85rem 1.5rem;
+            font-size: .975rem;
             font-weight: 600;
             text-decoration: none;
-            transition: background 0.2s;
+            cursor: pointer;
+            transition: background .2s, transform .15s;
         }
-        .btn:hover { background: #5563d0; }
-        .back-link {
-            display: block;
-            margin-top: 1rem;
-            color: #94a3b8;
-            font-size: 0.9rem;
+        .btn-offline-primary:hover {
+            background: #5a6268;
+            color: #fff;
+            transform: translateY(-1px);
+        }
+        .btn-offline-secondary {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: .5rem;
+            background: transparent;
+            color: var(--bs-secondary-color, #64748b);
+            border: 1px solid var(--bs-border-color, #e2e8f0);
+            border-radius: 10px;
+            padding: .75rem 1.5rem;
+            font-size: .925rem;
+            font-weight: 500;
             text-decoration: none;
+            cursor: pointer;
+            transition: background .2s, border-color .2s;
         }
-        .back-link:hover { color: #64748b; }
+        .btn-offline-secondary:hover {
+            background: var(--bs-secondary-bg, #f1f5f9);
+            border-color: #6c757d;
+            color: var(--bs-body-color, #374151);
+        }
+
+        /* ---- Footer ---- */
+        .offline-footer {
+            text-align: center;
+            padding: 1.25rem;
+            font-size: .8rem;
+            color: var(--bs-secondary-color, #94a3b8);
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <div class="icon">📶</div>
-        <h1>Hors connexion</h1>
-        <p>
-            Cette page n'est pas disponible sans connexion internet.<br>
-            Les inspections consultées récemment restent accessibles.
-        </p>
-        <button class="btn" onclick="window.location.reload()">Réessayer</button>
-        <a href="javascript:history.back()" class="back-link">← Retour à la page précédente</a>
-    </div>
+
+    <!-- Topbar -->
+    <header class="offline-topbar">
+        <img src="/assets/images/logos/light-logo.svg" alt="Paelo" onerror="this.style.display='none'; document.getElementById('app-name-text').style.display='block';">
+        <span class="app-name" id="app-name-text" style="display:none;">Paelo</span>
+        <div class="offline-badge">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+                <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+                <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+                <path d="M10.71 5.05A16 16 0 0 1 22.56 9"></path>
+                <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+                <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                <line x1="12" y1="20" x2="12.01" y2="20"></line>
+            </svg>
+            Hors ligne
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="offline-main">
+        <div class="offline-card">
+
+            <!-- Icon -->
+            <div class="offline-icon-wrap">
+                <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="1" y1="1" x2="23" y2="23"></line>
+                    <path d="M16.72 11.06A10.94 10.94 0 0 1 19 12.55"></path>
+                    <path d="M5 12.55a10.94 10.94 0 0 1 5.17-2.39"></path>
+                    <path d="M10.71 5.05A16 16 0 0 1 22.56 9"></path>
+                    <path d="M1.42 9a15.91 15.91 0 0 1 4.7-2.88"></path>
+                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path>
+                    <line x1="12" y1="20" x2="12.01" y2="20"></line>
+                </svg>
+            </div>
+
+            <h1>Page non disponible</h1>
+            <p>
+                Cette page n'est pas accessible sans connexion internet.<br>
+                Vos inspections récentes restent disponibles en mode hors ligne.
+            </p>
+
+            <!-- Pending sync info -->
+            <div class="pending-sync-box" id="pendingSyncBox">
+                <div class="pending-sync-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <polyline points="1 20 1 14 7 14"></polyline>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                    </svg>
+                </div>
+                <div class="pending-sync-text">
+                    <strong id="pendingSyncTitle">Modifications en attente</strong>
+                    <span id="pendingSyncDetail">Seront synchronisées à la reconnexion.</span>
+                </div>
+            </div>
+
+            <hr class="offline-divider">
+
+            <div class="offline-actions">
+                <a href="/fr/user-inspections" class="btn-offline-primary">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    Mes inspections
+                </a>
+                <button class="btn-offline-secondary" onclick="window.location.reload()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="23 4 23 10 17 10"></polyline>
+                        <polyline points="1 20 1 14 7 14"></polyline>
+                        <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                    </svg>
+                    Réessayer
+                </button>
+                <button class="btn-offline-secondary" onclick="history.back()">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    Retour
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <footer class="offline-footer">
+        Paelo &mdash; Les données seront synchronisées automatiquement à la reconnexion.
+    </footer>
+
+    <script>
+    (function () {
+        var DB_NAME    = 'paelo_offline_v1';
+        var DB_VERSION = 6;
+        var STORES     = ['conform_queue', 'nc_queue', 'complete_queue'];
+
+        function checkPendingItems() {
+            try {
+                var req = indexedDB.open(DB_NAME, DB_VERSION);
+                req.onerror = function () { /* ignore */ };
+                req.onsuccess = function () {
+                    var db      = req.result;
+                    var total   = 0;
+                    var checked = 0;
+
+                    STORES.forEach(function (store) {
+                        try {
+                            var tx  = db.transaction(store, 'readonly');
+                            var cnt = tx.objectStore(store).count();
+                            cnt.onsuccess = function () {
+                                total += cnt.result;
+                                checked++;
+                                if (checked === STORES.length) {
+                                    showPendingBadge(total);
+                                }
+                            };
+                            cnt.onerror = function () { checked++; };
+                        } catch (e) {
+                            checked++;
+                        }
+                    });
+                };
+            } catch (e) { /* ignore */ }
+        }
+
+        function showPendingBadge(total) {
+            if (total <= 0) return;
+            var box    = document.getElementById('pendingSyncBox');
+            var title  = document.getElementById('pendingSyncTitle');
+            var detail = document.getElementById('pendingSyncDetail');
+            if (!box) return;
+
+            var label = total === 1
+                ? '1 modification en attente'
+                : total + ' modifications en attente';
+
+            title.textContent  = label;
+            detail.textContent = 'Seront envoyées automatiquement à la reconnexion.';
+            box.classList.add('visible');
+        }
+
+        // Retour automatique si on revient en ligne
+        window.addEventListener('online', function () {
+            window.location.reload();
+        });
+
+        checkPendingItems();
+    })();
+    </script>
 </body>
 </html>

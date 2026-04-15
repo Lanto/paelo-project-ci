@@ -37,7 +37,7 @@
                                 </tr>
                                 <tr>
                                     <td class="detail-label">{{ __('inspection.last_modified_date') }}</td>
-                                    <td class="detail-value">
+                                    <td class="detail-value" id="detail-inspection-date">
                                         {{ $userInspection->inspection_date ? $userInspection->inspection_date->format('Y-m-d') : '-' }}
                                     </td>
                                 </tr>
@@ -47,7 +47,7 @@
                                 </tr>
                                 <tr>
                                     <td class="detail-label">{{ __('inspection.employee_name') }}</td>
-                                    <td class="detail-value">{{ $userInspection->employee_name }}</td>
+                                    <td class="detail-value" id="detail-employee-name">{{ $userInspection->employee_name }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -1084,13 +1084,43 @@
     // ======== PWA — Offline helpers ========
 
     const _PAELO_DB = 'paelo_offline_v1';
-    const _PAELO_DB_VER = 2;
+    const _PAELO_DB_VER = 6;
 
     function _openOfflineDB() {
         return new Promise(function (resolve, reject) {
             var req = indexedDB.open(_PAELO_DB, _PAELO_DB_VER);
+            req.onupgradeneeded = function (e) {
+                var db = e.target.result;
+                if (!db.objectStoreNames.contains('conform_queue'))
+                    db.createObjectStore('conform_queue', { keyPath: 'id', autoIncrement: true });
+                if (!db.objectStoreNames.contains('conform_states'))
+                    db.createObjectStore('conform_states', { keyPath: 'stateKey' });
+                if (!db.objectStoreNames.contains('nc_queue'))
+                    db.createObjectStore('nc_queue', { keyPath: 'id', autoIncrement: true });
+                if (!db.objectStoreNames.contains('nc_states'))
+                    db.createObjectStore('nc_states', { keyPath: 'detailId' });
+                if (!db.objectStoreNames.contains('complete_queue'))
+                    db.createObjectStore('complete_queue', { keyPath: 'id', autoIncrement: true });
+                if (db.objectStoreNames.contains('inspections_sync_queue'))
+                    db.deleteObjectStore('inspections_sync_queue');
+                db.createObjectStore('inspections_sync_queue', { keyPath: 'id' });
+                if (!db.objectStoreNames.contains('inspections_meta'))
+                    db.createObjectStore('inspections_meta', { keyPath: 'key' });
+                if (!db.objectStoreNames.contains('details_queue'))
+                    db.createObjectStore('details_queue', { keyPath: 'id', autoIncrement: true });
+            };
             req.onsuccess = function () { resolve(req.result); };
             req.onerror  = function () { reject(req.error); };
+        });
+    }
+
+    async function _queueDetails(url, csrfToken, fields) {
+        var db = await _openOfflineDB();
+        return new Promise(function (resolve, reject) {
+            var tx = db.transaction('details_queue', 'readwrite');
+            tx.objectStore('details_queue').add(Object.assign({ url: url, csrfToken: csrfToken }, fields));
+            tx.oncomplete = resolve;
+            tx.onerror    = function () { reject(tx.error); };
         });
     }
 
@@ -1152,7 +1182,7 @@
                 if (!row) return;
                 var btn = row.querySelector('.status-toggle-btn');
                 if (!btn) return;
-                var isConform = state.isConform === 1 || state.isConform === true || state.isConform === '1' || state.isConform === 'true';
+                var isConform = state.is_conform === 1 || state.is_conform === true || state.is_conform === '1' || state.is_conform === 'true';
                 if (isConform) {
                     btn.style.display = '';
                     btn.classList.remove('non-conform');
@@ -1348,11 +1378,19 @@
         .then(data => {
             console.log('Response data:', data);
             if (data && data.success) {
+                // Réponse synthétique du SW (offline/queued) : afficher un indicateur
+                if (data.queued) {
+                    const syncEl = document.getElementById('sync-status');
+                    if (syncEl) {
+                        syncEl.textContent = '{{ __("inspection.status_queued_offline") }}';
+                        syncEl.className   = 'badge bg-warning text-dark';
+                        syncEl.removeAttribute('hidden');
+                    }
+                }
+
                 // Trouver la ligne du tableau correspondante
                 const detailRow = currentButton.closest('tr');
-                console.log(newStatus);
 
-                // Mettre à jour l'icône et les classes
                 // Mettre à jour le fond de la cellule task-name
                 updateTaskNameBackground(detailRow, newStatus === 1);
 
@@ -1361,18 +1399,15 @@
                     currentButton.classList.remove('non-conform');
                     currentButton.classList.add('conform');
 
-                    // Supprimer le bouton form car l'élément est maintenant conforme
                     const formButton = detailRow.querySelector('.form-toggle-btn');
                     if (formButton) {
                         formButton.remove();
                     }
                 } else {
-                    // Cacher le bouton status si newStatus == 0 (non conforme)
                     currentButton.style.display = 'none';
                     currentButton.classList.remove('conform');
                     currentButton.classList.add('non-conform');
 
-                    // Ajouter le bouton form car l'élément est maintenant non conforme
                     const formButton = detailRow.querySelector('.form-toggle-btn');
                     let newFormButton = null;
                     if (!formButton) {
@@ -1390,26 +1425,21 @@
 
                     // Fermer le modal de statut
                     const modal = bootstrap.Modal.getInstance(document.getElementById('conformStatusModal'));
-                    if (modal) {
-                        modal.hide();
-                    }
+                    if (modal) modal.hide();
 
-                    // Ouvrir automatiquement le formulaire de non-conformité après un court délai
-                    setTimeout(() => {
-                        const buttonToUse = formButton || newFormButton;
-                        if (buttonToUse) {
-                            openNonConformityFormFromButton(buttonToUse);
-                        }
-                    }, 300);
+                    // Ouvrir le formulaire NC automatiquement uniquement si la requête est passée sur le serveur
+                    if (!data.queued) {
+                        setTimeout(() => {
+                            const buttonToUse = formButton || newFormButton;
+                            if (buttonToUse) openNonConformityFormFromButton(buttonToUse);
+                        }, 300);
+                    }
                 }
 
                 // Fermer le modal
                 const modal = bootstrap.Modal.getInstance(document.getElementById('conformStatusModal'));
-                if (modal) {
-                    modal.hide();
-                }
+                if (modal) modal.hide();
 
-                // Mettre à jour l'état de la case à cocher après changement de statut
                 updateCompletionCheckboxState();
             } else {
                 console.error('Error response:', data);
@@ -2242,15 +2272,71 @@
         // Appliquer les états conform en attente de sync
         _applyOfflineConformStates();
 
+        // Appliquer les détails en attente de sync (date + nom employé)
+        _applyOfflineDetailsState();
+
+        // Intercepter le formulaire d'édition des détails d'inspection
+        var _detailsForm = document.querySelector('#editInspectionDetailsModal form');
+        if (_detailsForm) {
+            _detailsForm.addEventListener('submit', function (e) {
+                if (navigator.onLine) return; // soumission normale en ligne
+                e.preventDefault();
+
+                var _csrfToken      = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+                var _inspectionDate = document.getElementById('inspection_date').value;
+                var _employeeName   = document.getElementById('employee_name').value;
+                var _url            = _detailsForm.action;
+
+                _queueDetails(_url, _csrfToken, {
+                    inspection_date: _inspectionDate,
+                    employee_name:   _employeeName,
+                })
+                .then(function () { return _registerBgSync('sync-details-updates'); })
+                .catch(function (err) { console.error('Offline queue details error:', err); });
+
+                // UI optimiste : mise à jour des cellules du panel
+                var _dateCell = document.getElementById('detail-inspection-date');
+                var _empCell  = document.getElementById('detail-employee-name');
+                if (_dateCell) _dateCell.textContent = _inspectionDate || '-';
+                if (_empCell)  _empCell.textContent  = _employeeName  || '-';
+
+                // Fermer le modal
+                var _modal = bootstrap.Modal.getInstance(document.getElementById('editInspectionDetailsModal'));
+                if (_modal) _modal.hide();
+            });
+        }
+
         // Notification quand la sync PWA réussit
         window.addEventListener('pwa-sync-complete', function (e) {
             var detail = e.detail || {};
-            if (detail.queue === 'conform') {
+            if (detail.queue === 'conform' || detail.queue === 'details') {
                 // Recharger la page pour obtenir les données fraîches du serveur
                 window.location.reload();
             }
         });
     });
+
+    // Restaurer l'affichage des détails en attente de sync
+    async function _applyOfflineDetailsState() {
+        try {
+            var db = await _openOfflineDB();
+            var items = await new Promise(function (resolve, reject) {
+                var tx  = db.transaction('details_queue', 'readonly');
+                var req = tx.objectStore('details_queue').getAll();
+                req.onsuccess = function () { resolve(req.result); };
+                req.onerror   = function () { reject(req.error); };
+            });
+            if (!items.length) return;
+            // Prendre le dernier item en queue (le plus récent)
+            var last = items[items.length - 1];
+            var _dateCell = document.getElementById('detail-inspection-date');
+            var _empCell  = document.getElementById('detail-employee-name');
+            if (_dateCell && last.inspection_date) _dateCell.textContent = last.inspection_date;
+            if (_empCell  && last.employee_name)   _empCell.textContent  = last.employee_name;
+        } catch (e) {
+            // ignore
+        }
+    }
 
 </script>
 @endpush
