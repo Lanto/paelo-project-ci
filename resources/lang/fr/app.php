@@ -580,6 +580,9 @@ return [
     "platform_name" => "Nom de la plate-forme",
     "attest_date" => "Date d'attestation",
     "cert_date" => "Date du certificat",
+    "date_attestation" => "Date d'attestation",
+    "date_certification" => "Date de certification",
+    "uid" => "Matricule",
     "cat_name" => "Nom de la catégorie",
     "training_passed" => "Formation réussie",
     "create_new_training_demand" => "Créer une nouvelle demande de formation",
@@ -1347,4 +1350,5 @@ return [
 
     "exam_locked_after_the_first_attempt" => "Bloqué l'examen après 1er essaie",
     "delete_itinerary" => "Supprimer Itinéraire",
+    "not_started_yet" => "Pas encore commencé",
 ];

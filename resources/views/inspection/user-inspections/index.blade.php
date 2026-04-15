@@ -108,7 +108,15 @@
                             @endforeach
                         </select>
                     </div>
-                    @if($filterYear || $filterMonth)
+                    <div class="col-auto">
+                        <label class="form-label mb-1">{{ __('inspection.status') }}</label>
+                        <select name="status" class="form-select" onchange="this.form.submit()">
+                            <option value="">{{ __('app.all') }}</option>
+                            <option value="completed" @selected(strtolower($filterStatus ?? '') === 'completed')>{{ __('inspection.completed') }}</option>
+                            <option value="closed" @selected(strtolower($filterStatus ?? '') === 'closed')>{{ __('inspection.closed') }}</option>
+                        </select>
+                    </div>
+                    @if($filterYear || $filterMonth || $filterStatus)
                     <div class="col-auto">
                         <a href="{{ route('user-inspections.index', [$locale]) }}" class="btn btn-outline-secondary">
                             <i class="ti ti-x"></i> {{ __('app.reset') }}
@@ -149,7 +157,7 @@
                                     @endif
                                 </td>
                                 <td class="sticky-search-button">
-                                    @if($user_inspection->status == 'Completed')
+                                    @if($user_inspection->status == 'Completed' || $user_inspection->status == 'Closed')
                                         <a href="{{ route('user-inspections.view-completed', [$locale, 'userInspection' => $user_inspection->id]) }}" class="text-primary view" title="{{ __('inspection.view_completed_inspection') }}">
                                             <i class="ti ti-eye fs-5"></i>
                                         </a>

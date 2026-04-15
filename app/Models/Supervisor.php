@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -20,6 +21,17 @@ class Supervisor extends Model
         'lname'
     ];
 
+    /**
+     * Add default order
+     */
+    protected static function booted(): void
+    {
+        static::addGlobalScope('default_order', function (Builder $builder) 
+        {
+            $builder->orderBy('fname', 'asc')->orderBy('lname', 'asc');
+        });
+    }
+    
     /**
      * Get the user_training
      * 

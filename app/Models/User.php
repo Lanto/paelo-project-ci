@@ -20,6 +20,7 @@ use Endroid\QrCode\Logo\Logo;
 use Endroid\QrCode\RoundBlockSizeMode;
 use Endroid\QrCode\Writer\PngWriter;
 use Endroid\QrCode\Writer\ValidationException;
+use Illuminate\Database\Eloquent\Builder;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
@@ -159,6 +160,17 @@ class User extends Authenticatable
         'seniority_date',
         'supervisor'
     ];
+
+    /**
+     * Add default order
+     */
+    protected static function booted(): void
+    {
+        static::addGlobalScope('default_order', function (Builder $builder) 
+        {
+            $builder->orderBy('fname', 'asc')->orderBy('lname', 'asc');
+        });
+    }
 
     // Allow storing Microsoft SSO fields
     protected $fillable_additions = [
@@ -466,6 +478,8 @@ class User extends Authenticatable
                 $prefix = "PHT";
             } elseif ($company_model->name == 'Agnico Eagle | Projet Minier Wasamac') {
                 $prefix = "AEW";
+            } elseif ($company_model->name == 'Mine Westwood IAMGOLD') {
+                $prefix = "IAM";
             } else {
                 $prefix = mb_substr($company_model->name, 0, 3);
             }

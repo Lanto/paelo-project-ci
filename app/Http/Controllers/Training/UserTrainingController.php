@@ -1666,7 +1666,11 @@ class UserTrainingController extends Controller
 
     public function create_reminder()
     {
-        $trainingCategories = Category::where('code', '!=', 'lockout_sheets')->select('id', 'cat_name', 'new_name')->get();
+        $trainingCategories = Category::where('code', '!=', 'lockout_sheets')
+            ->select('id', 'cat_name', 'new_name')
+            ->orderBy('id')
+            ->limit(3)
+            ->get();
 
         
         $departments = Department::select('id', 'name')
@@ -1709,7 +1713,7 @@ class UserTrainingController extends Controller
             ->orderBy('name')
             ->get();
 
-        return view('training.reminder.create', compact('trainingCategories', 'departments', 'subdepartments', 'jobs', 'locations', 'sections', 'teams', 'employeCategories'));
+        return view('training.reminder.create', compact('trainingCategories','employers', 'departments', 'subdepartments', 'jobs', 'locations', 'sections', 'teams', 'employeCategories'));
     }
 
     public function store_reminder(Request $request)
@@ -1718,8 +1722,10 @@ class UserTrainingController extends Controller
 
         $data = $query->select('users.id', 'users.fname', 'users.lname', 'users.email', 'users.email2')->get();
 
-        foreach($data as $user) {
-            dispatch(new FriendlyReminderToCompleteMailJob($user->id));
+        $managerMessage = $request->input('message');
+
+        foreach ($data as $user) {
+            dispatch(new FriendlyReminderToCompleteMailJob($user->id, is_string($managerMessage) ? $managerMessage : null));
         }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));
@@ -1727,42 +1733,70 @@ class UserTrainingController extends Controller
 
     public function getFilteredUsers(Request $request)
     {
+        if (empty($request->training_id) || empty($request->training_category_id)) {
+            return response()->json([
+                'count' => 0,
+                'count_email' => 0,
+                'count_no_email_perso' => 0,
+                'count_no_email_pro' => 0,
+                'users' => []
+            ]);
+        }
+
         $query = $this->getFilteredUsersQuery($request);
 
-        $query
-        ->where('attestation', 0)
-        ->orWhere('attestation', null)
-        ->where('certification', 0)
-        ->orWhere('certification', null);
+        $query->where(function ($q) {
+            $q->where('user_training.attestation', 0)
+              ->orWhereNull('user_training.attestation');
+        })->where(function ($q) {
+            $q->where('user_training.certification', 0)
+              ->orWhereNull('user_training.certification');
+        });
 
-        $count = $query->clone()->count();
+        $count = (clone $query)->distinct('users.id')->count('users.id');
 
-        $count_email = $query->clone()
-            ->where(function($q) {
-                $q->where('users.email', '!=', null)
-                  ->where('users.email', '<>', '');
+        $count_email = (clone $query)
+            ->where(function ($q) {
+                $q->where(function ($sq) {
+                    $sq->whereNotNull('users.email')
+                       ->where('users.email', '<>', '');
+                })->orWhere(function ($sq) {
+                    $sq->whereNotNull('users.email2')
+                       ->where('users.email2', '<>', '');
+                });
             })
-            ->orWhere(function($q) {
-                $q->where('users.email2', '!=', null)
-                  ->where('users.email2', '<>', '');
+            ->distinct('users.id')
+            ->count('users.id');
+
+        $count_no_email_perso = (clone $query)
+            ->where(function ($q) {
+                $q->whereNull('users.email')
+                  ->orWhere('users.email', '');
             })
-            ->count();
+            ->distinct('users.id')
+            ->count('users.id');
 
-        $count_no_email_perso = $query->clone()
-            ->where('users.email',  null)
-            ->where('users.email', '')
-            ->count();
+        $count_no_email_pro = (clone $query)
+            ->where(function ($q) {
+                $q->whereNull('users.email2')
+                  ->orWhere('users.email2', '');
+            })
+            ->distinct('users.id')
+            ->count('users.id');
 
-        $count_no_email_pro = $query->clone()
-            ->where('users.email2', null)
-            ->where('users.email2', '')
-            ->count();
+        $users = (clone $query)
+            ->select('users.id', 'users.fname', 'users.lname')
+            ->distinct()
+            ->orderBy('users.fname')
+            ->orderBy('users.lname')
+            ->get();
 
         return response()->json([
             'count' => $count,
             'count_email' => $count_email,
             'count_no_email_perso' => $count_no_email_perso,
-            'count_no_email_pro' => $count_no_email_pro
+            'count_no_email_pro' => $count_no_email_pro,
+            'users' => $users
         ]);
     }
 
@@ -2240,7 +2274,7 @@ class UserTrainingController extends Controller
         {
             // Construire la requête pour récupérer les utilisateurs selon les filtres
             $usersQuery = User::where('company_id', $this->company->id)
-                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+                ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
             // Appliquer tous les filtres
             if ($department_id) {
@@ -2577,7 +2611,7 @@ class UserTrainingController extends Controller
 
             // Construire la requête pour récupérer les utilisateurs selon les filtres
             $usersQuery = User::where('company_id', $this->company->id)
-                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+                ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
             // Appliquer tous les filtres
             if ($department_id) {
@@ -2765,7 +2799,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
         // Appliquer tous les filtres
         if ($department_id) {
@@ -2915,7 +2949,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
         // Appliquer tous les filtres
         if ($department_id) {
@@ -3569,7 +3603,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
         // Appliquer les filtres
         if ($department_id) {
@@ -3725,7 +3759,7 @@ class UserTrainingController extends Controller
 
         // Récupérer les utilisateurs du groupe
         $users = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+            ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0)
             ->whereHas('user_groups', function($query) use ($user_group_id) {
                 $query->where('group_id', $user_group_id);
             })
@@ -3771,7 +3805,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
         // Appliquer tous les filtres
         if ($department_id) {
@@ -3965,7 +3999,7 @@ class UserTrainingController extends Controller
 
         // Construire la requête pour récupérer les utilisateurs selon les filtres
         $usersQuery = User::where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
+            ->whereIn('status', [1, 3, -10, 2])->where('is_deleted', 0);
 
         // Appliquer tous les filtres
         if ($department_id) {

@@ -280,7 +280,7 @@ class InspectionController extends Controller
             }
 
             // Si l'inspection est complétée, elle va dans "à compléter"
-            if ($userInspection->status == 'Completed') {
+            if ($userInspection->status == 'Completed' || $userInspection->status == 'Closed') {
                 $inspections_to_complete->push($userInspection);
                 continue;
             }
@@ -300,9 +300,9 @@ class InspectionController extends Controller
         $currentYear = now()->year;
         $availableYears = collect(range(2026, $currentYear))->sortDesc()->values();
 
-        // Filtres année / mois sur les inspections à compléter/clôturées
-        $filterYear  = $request->filled('year')  ? (int) $request->year  : null;
-        $filterMonth = $request->filled('month') ? (int) $request->month : null;
+        $filterYear   = $request->filled('year')   ? (int) $request->year   : null;
+        $filterMonth  = $request->filled('month')  ? (int) $request->month  : null;
+        $filterStatus = $request->filled('status') ? $request->status       : null;
 
         if ($filterYear || $filterMonth) {
             $inspections_to_complete = $inspections_to_complete->filter(function ($ui) use ($filterYear, $filterMonth) {
@@ -316,11 +316,18 @@ class InspectionController extends Controller
             });
         }
 
+        if ($filterStatus) {
+            $inspections_to_complete = $inspections_to_complete->filter(
+                fn($ui) => strtolower($ui->status) === strtolower($filterStatus)
+            );
+        }
+
         return view('inspection.user-inspections.index', compact(
             'inspections_to_complete',
             'blank_inspections',
             'filterYear',
             'filterMonth',
+            'filterStatus',
             'availableYears',
         ));
     }
@@ -438,6 +445,7 @@ class InspectionController extends Controller
         $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
             ->where('id', $userInspectionId)
             ->where('status', 'Completed')
+            ->orWhere('status', 'Closed')
             ->with('user')
             ->firstOrFail();
 
@@ -664,17 +672,9 @@ class InspectionController extends Controller
             'completed' => $userInspections->where('status', 'Completed')->count(),
             'assigned' => $userInspections->where('status', 'Assigned')->whereNull('deleted_at')->whereNotNull('expiration_date')->count(),
             'not_completed' => $userInspections->where(function ($inspection) {
-                return strtolower($inspection->status) === 'closed'
-                    && strtolower($inspection->status) !== 'completed';
+                return strtolower($inspection->status) === 'closed';
             })->count(),
         ];
-
-        $test = $userInspections->where(function ($inspection) {
-            return strtolower($inspection->status) === 'closed'
-                && strtolower($inspection->status) !== 'completed';
-        });
-
-        // dd($test);
 
         return view('inspection.user-inspections.statistics', compact('inspectionsStats', 'userInspections'));
     }
@@ -715,7 +715,7 @@ class InspectionController extends Controller
         }
 
         $row = 2;
-        foreach ($userInspections->where('status', 'Completed')->sortByDesc('updated_at') as $ui) {
+        foreach ($userInspections->whereIn('status', ['Completed', 'Closed'])->sortByDesc('updated_at') as $ui) {
             $sheet1->setCellValue('A' . $row, $ui->inspection?->inspection_name ?? '-');
             $sheet1->setCellValue('B' . $row, $ui->user ? $ui->user->fname . ' ' . $ui->user->lname : '-');
             $sheet1->setCellValue('C' . $row, $ui->employee_name ?? '-');

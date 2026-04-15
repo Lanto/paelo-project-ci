@@ -16,6 +16,9 @@
 
 
     <p class="date">Date:  {{ $cert_date }}</p>
+    <p class="signature-label">
+    {{ __('pdf.signed') }}{{ !empty($signer_name) ? ' : ' . $signer_name : '' }}
+    </p>
     
 
  

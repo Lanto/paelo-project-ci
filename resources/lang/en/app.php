@@ -579,6 +579,9 @@ return [
     "platform_name" => "Platform Name",
     "attest_date" => "Attest Date",
     "cert_date" => "Cert Date",
+    "date_attestation" => "Attestation Date",
+    "date_certification" => "Certification Date",
+    "uid" => "Employee ID",
     "cat_name" => "Cat Name",
     "training_passed" => "Training Passed",
     "create_new_training_demand" => "Create New Training Demand",
@@ -1324,4 +1327,5 @@ return [
 
     "exam_locked_after_the_first_attempt" => "Exam locked after the first attempt",
     "delete_itinerary" => "Delete Itinerary",
+    "not_started_yet" => "Not started yet",
 ];

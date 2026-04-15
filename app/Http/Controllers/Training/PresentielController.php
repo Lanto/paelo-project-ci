@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Training;
 
+use App\Http\Controllers\Admin\CalendarController;
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\User\TrackRecordController;
@@ -29,6 +30,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
 use App\Models\UserTraining;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Mail;
 
 class PresentielController extends Controller
@@ -208,8 +210,6 @@ class PresentielController extends Controller
         $id = $request->input('id') ?? false; // modal
         $presentiel_id = $request->input('presentiel_id') ?? false; // view
         $trainees = $request->input('trainees');
-        // $trainer = Trainer::find($request->input('trainer_id'))->select('fname', 'lname')->first();
-        // $training_location_name = TrainingLocation::find($request->input('training_location_id'))->name ?? '';
 
         if ($presentiel_id)
         {
@@ -260,6 +260,10 @@ class PresentielController extends Controller
             {
                 $data['trainees'] = serialize($trainees);
             }
+            else 
+            {
+                $data['trainees'] = serialize([]);
+            }
 
             if ($presentiel)
             {
@@ -281,62 +285,92 @@ class PresentielController extends Controller
                 $data['show_to_calendar'] = !$dont_show_to_calendar;
                 $data['duration'] = $training->duration_th + $training->duration_pr;
 
-                $presentiel = Presentiel::create($data);
-                if ($presentiel)
+                $reccuring_calendar = $data['reccuring_calendar'];
+                $start_date = $data['start_date'];
+                $end_date = $data['end_date'];
+                $interval = (int) $request->input('interval', null);
+                $duration = (int) $request->input('duration', null);
+                if ($reccuring_calendar && $start_date && $interval && $duration)
                 {
-                    $assigned_trainings = $this->create_assigned_training($presentiel, $trainees, true);
-                    $activities_presentiel = $this->create_activities_presentiel($presentiel);
-                    // $user_trainings = $this->create_user_training($presentiel, $trainees);
+                    $start_dates = CalendarController::generate_recurent_dates($start_date, $interval, $duration);
+                }
+                else 
+                {
+                    $start_dates = [$start_date];
+                }
+                $date1 = Carbon::parse($start_date);
+                $date2 = Carbon::parse($end_date);
+                $days = (int) $date1->diffInDays($date2);
+                
+                foreach ($start_dates as $i => $start_date)
+                {
+                    $start_date_c = Carbon::parse($start_date);
+                    $end_date_c = $start_date_c->copy()->addDays($days);
+                    $end_date = $end_date_c->format('Y-m-d');
 
-                    foreach ($activities_presentiel as $activity_presentiel)
+                    $data['start_date'] = $start_date;
+                    $data['end_date'] = $end_date;
+
+                    $presentiel = Presentiel::create($data);
+                    if ($presentiel)
                     {
-                        foreach ($assigned_trainings as $assigned_training)
+                        if (!$do_not_send_notification_to_trainer)
                         {
-                            $this->create_activity($activity_presentiel, $assigned_training);
+                            $trainer = $presentiel->trainer;
+                            $training_location_name = $presentiel->training_location->name ?? '';
+                            $trainee = $trainer->user_id ?? false;
+                            if ($trainee)
+                            {
+                                $data_mail = [
+                                    'training_name' => $training->name,
+                                    'trainer_name' => $trainer->fname . ' ' . $trainer->lname,
+                                    'start_date' => $presentiel->start_date,
+                                    'end_date' => $presentiel->end_date,
+                                    'time_start' => $presentiel->time_start,
+                                    'time_stop' => $presentiel->time_stop,
+                                    'training_location_name' => $training_location_name,
+                                ];
+                                TrainingEmailPresentielJob::dispatch($trainee, $data_mail);
+                            }
                         }
-                    }
 
-                    if ($presentiel->show_to_calendar)
-                    {
-
-                    }
-
-                    if (!$do_not_send_notification_to_trainees)
-                    {
-                        $trainer = $presentiel->trainer;
-                        $training_location_name = $presentiel->training_location->name ?? '';
-                        foreach ($trainees as $trainee)
+                        if ($i > 0)
                         {
-                            $data = [
-                                'training_name' => $training->name,
-                                'trainer_name' => $trainer->fname . ' ' . $trainer->lname,
-                                'start_date' => $presentiel->start_date,
-                                'end_date' => $presentiel->end_date,
-                                'time_start' => $presentiel->time_start,
-                                'time_stop' => $presentiel->time_stop,
-                                'training_location_name' => $training_location_name,
-                            ];
-                            TrainingEmailPresentielJob::dispatch($trainee, $data);
+                            $presentiel->trainees = serialize([]);
+                            $presentiel->save();
+
+                            continue;
                         }
-                    }
 
-                    if (!$do_not_send_notification_to_trainer)
-                    {
-                        $trainer = $presentiel->trainer;
-                        $training_location_name = $presentiel->training_location->name ?? '';
-                        $trainee = $trainer->user_id ?? false;
-                        if ($trainee)
+                        $assigned_trainings = $this->create_assigned_training($presentiel, $trainees, true);
+                        $activities_presentiel = $this->create_activities_presentiel($presentiel);
+                        // $user_trainings = $this->create_user_training($presentiel, $trainees);
+
+                        foreach ($activities_presentiel as $activity_presentiel)
                         {
-                            $data = [
-                                'training_name' => $training->name,
-                                'trainer_name' => $trainer->fname . ' ' . $trainer->lname,
-                                'start_date' => $presentiel->start_date,
-                                'end_date' => $presentiel->end_date,
-                                'time_start' => $presentiel->time_start,
-                                'time_stop' => $presentiel->time_stop,
-                                'training_location_name' => $training_location_name,
-                            ];
-                            TrainingEmailPresentielJob::dispatch($trainee, $data);
+                            foreach ($assigned_trainings as $assigned_training)
+                            {
+                                $this->create_activity($activity_presentiel, $assigned_training);
+                            }
+                        }
+
+                        if (!$do_not_send_notification_to_trainees)
+                        {
+                            $trainer = $presentiel->trainer;
+                            $training_location_name = $presentiel->training_location->name ?? '';
+                            foreach ($trainees as $trainee)
+                            {
+                                $data_mail = [
+                                    'training_name' => $training->name,
+                                    'trainer_name' => $trainer->fname . ' ' . $trainer->lname,
+                                    'start_date' => $presentiel->start_date,
+                                    'end_date' => $presentiel->end_date,
+                                    'time_start' => $presentiel->time_start,
+                                    'time_stop' => $presentiel->time_stop,
+                                    'training_location_name' => $training_location_name,
+                                ];
+                                TrainingEmailPresentielJob::dispatch($trainee, $data_mail);
+                            }
                         }
                     }
                 }

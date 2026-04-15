@@ -153,6 +153,9 @@ return [
     'assignments' => 'Asignaciones',
     'attached_documents' => 'Documentos adjuntos',
     'attest_date' => 'Fecha de certificación',
+    'date_attestation' => 'Fecha de atestación',
+    'date_certification' => 'Fecha de certificación',
+    'uid' => 'Matrícula',
     'attestation' => 'Certificación',
     'attestation_certification_date' => 'Fecha de certificación',
     'authorized' => 'Autorizado',
@@ -1169,4 +1172,5 @@ return [
 
     "exam_locked_after_the_first_attempt" => "Examen bloqueado después del primer intento",
     "delete_itinerary" => "Eliminar Itinerario",
+    "not_started_yet" => "Aún no iniciado",
 ];

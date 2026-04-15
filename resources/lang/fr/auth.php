@@ -35,6 +35,7 @@ return [
     'message' => 'Message',
     'new_password' => 'Nouveau mot de passe',
     'no_email_found' => 'Aucune adresse électronique n\'a été trouvée pour ce compte. Veuillez contacter un administrateur.',
+    'unblock_notification_not_sent_invalid_email' => 'La notification n\'a pas pu être envoyée car l\'email rattaché au compte de l\'utilisateur entré n\'est pas valide.',
     'old_password' => 'Ancien mot de passe',
     'or' => 'OU',
     'password' => 'Mot de passe',

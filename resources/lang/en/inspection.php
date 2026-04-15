@@ -173,7 +173,7 @@ return [
     'no_details' => 'No details found',
     'inspection_duplicated_success' => 'Inspection report duplicated successfully',
     'inspection_stats' => 'Inspection stats',
-    'completed_inspections' => 'Completed inspections',
+    'completed_inspections' => 'Closed inspections',
     'non_conformities' => 'Non-conformities',
     'pending_inspections' => 'Pending inspections',
     'not_resolved' => 'Not resolved',
@@ -187,5 +187,6 @@ return [
     'inspections_to_complete_and_close' => 'Closed inspections',
     'closed' => 'Closed',
     'completed' => 'Completed',
+    'in_progress' => 'In Progress',
     'not_completed' => 'Inspection not completed',
 ];

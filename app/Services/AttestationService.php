@@ -3,7 +3,10 @@
 namespace App\Services;
 
 use App\Models\Company;
+use App\Models\Signer;
+use App\Models\TrainingSigner;
 use App\Models\Trainer;
+use App\Models\User;
 use App\Models\UserTraining;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
@@ -42,6 +45,7 @@ class AttestationService
         $title = preg_replace('/[^A-Za-z0-9 -]/', '', $title) ?: 'attestation';
 
         $trainer = self::getTrainer($user_training, $company);
+        $signer_name = self::resolveSignerName($training, $company, 'attestation');
 
         $attest_date = $user_training->attest_date
             ? Carbon::parse($user_training->attest_date)->format('d M Y')
@@ -60,6 +64,7 @@ class AttestationService
             'company' => $company,
             'trainer_name' => $trainer['trainer_name'],
             'trainer_title' => $trainer['trainer_title'],
+            'signer_name' => $signer_name,
             'attest_date' => $attest_date,
             'refresh_date' => $refresh_date,
         ];
@@ -168,5 +173,48 @@ class AttestationService
         }
 
         return ['trainer_name' => $trainer_name, 'trainer_title' => $trainer_title];
+    }
+
+    protected static function resolveSignerName($training, ?Company $company, string $type): string
+    {
+        // 1) Signataire specifique a la formation (training_signers.id)
+        $trainingSignerId = (int) ($training->signer_id ?? 0);
+        if ($trainingSignerId > 0) {
+            $trainingSigner = TrainingSigner::where('id', $trainingSignerId)
+                ->where('company_id', (int) ($company->id ?? 0))
+                ->first();
+
+            if ($trainingSigner) {
+                $trainingSignerName = trim((string) ($trainingSigner->name ?? ''));
+                if ($trainingSignerName !== '') {
+                    return $trainingSignerName;
+                }
+
+                if (!empty($trainingSigner->user_id)) {
+                    $user = User::find((int) $trainingSigner->user_id);
+                    if ($user) {
+                        $fullName = trim(($user->fname ?? '') . ' ' . ($user->lname ?? ''));
+                        if ($fullName !== '') {
+                            return $fullName;
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2) Signataire global de l'entreprise (signers.attestation / signers.certification)
+        $companySigner = Signer::where('company_id', (int) ($company->id ?? 0))->first();
+        $fallbackUserId = (int) ($companySigner->{$type} ?? 0);
+        if ($fallbackUserId > 0) {
+            $user = User::where('company_id', (int) ($company->id ?? 0))
+                ->where('id', $fallbackUserId)
+                ->first();
+            if ($user) {
+                $fullName = trim(($user->fname ?? '') . ' ' . ($user->lname ?? ''));
+                return $fullName !== '' ? $fullName : trim((string) ($user->name ?? ''));
+            }
+        }
+
+        return '';
     }
 }

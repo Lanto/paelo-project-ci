@@ -406,12 +406,16 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.preview');
         Route::get('/import', [TrainingController::class, 'import'])
             ->name('training.import');
+        Route::get('/import-online-users', [TrainingController::class, 'importOnlineUsers'])
+            ->name('training.import-online-users');
         Route::get('/copy', [TrainingController::class, 'copy'])
             ->name('training.copy');
         Route::get('/get-trainings', [TrainingController::class, 'getTrainings'])
             ->name('training.get-trainings');
         Route::post('/import-handle', [TrainingController::class, 'importHandle'])
             ->name('training.import-handle');
+        Route::post('/import-online-users-handle', [TrainingController::class, 'importOnlineUsersHandle'])
+            ->name('training.import-online-users-handle');
         Route::post('/copy-handle', [TrainingController::class, 'copyHandle'])
             ->name('training.copy-handle');
         Route::put('/{id}', [TrainingController::class, 'update'])
@@ -707,6 +711,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training-demand-level.store');
         Route::delete('/', [TrainingDemandLevelController::class, 'destroy'])
             ->name('training-demand-level.destroy');
+        Route::post('/step_notification', [TrainingDemandLevelController::class, 'store_step_notification'])
+                ->name('training-demand-level.store-step-notification');
     });
 
     Route::prefix('training-group')->group(function ()

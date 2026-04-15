@@ -24,7 +24,7 @@
                             <th style="display: none;">#</th>
                             <th>{{ __('other.name') }}</th>
                             <th style="display: none;">{{ __('users.company') }}</th>
-                            <th>{{ __('other.action') }}</th>
+                            <th class="text-center table-actions">{{ __('other.action') }}</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -34,7 +34,7 @@
                             <td style="display: none;">{{ $equipment->id }}</td>
                             <td>{{ $equipment->name }}</td>
                             <td style="display: none;">{{ $equipment->company_id}}</td>
-                            <td>
+                            <td class="text-center table-actions">
                                 <div class="btn-location" role="location" aria-label="Equipment Actions">
                                     {{-- Changement : Cible du modal d'édition --}}
                                     <a href="javascript:void(0)" class="btn icon btn-warning" data-bs-toggle-tooltip="{{ __('title.edit') }}" data-bs-toggle="modal" data-bs-target="#edit-equipment-modal-{{ $equipment->id }}">
@@ -188,3 +188,33 @@
 </div>
 @endforeach
 @endsection
+
+
+@push('scripts')
+<script>
+    $(document).ready(function() {
+        if ($.fn.DataTable.isDataTable('#default_order')) {
+            $('#default_order').DataTable().destroy();
+        }
+        
+        var table = $('#default_order').DataTable({
+            "order": [[1, "asc"]],
+            "pageLength": 25,
+            "language": {
+                "search": "{{ __('app.search') }}",
+                "lengthMenu": "{{ __('app.show') }} _MENU_ {{ __('app.entries') }}",
+                "info": "{{ __('app.showing') }} _START_ {{ __('app.to') }} _END_ {{ __('app.of') }} _TOTAL_ {{ __('app.entries') }}",
+                "infoEmpty": "{{ __('app.showing') }} 0 {{ __('app.to') }} 0 {{ __('app.of') }} 0 {{ __('app.entries') }}",
+                "infoFiltered": "({{ __('app.filtered_from') }} _MAX_ {{ __('app.total_entries') }})",
+                "zeroRecords": "{{ __('app.no_matching_records_found') }}",
+                "paginate": {
+                    "first": "{{ __('app.first') }}",
+                    "last": "{{ __('app.last') }}",
+                    "next": "{{ __('app.next') }}",
+                    "previous": "{{ __('app.previous') }}"
+                }
+            }
+        });
+    });
+</script>
+@endpush 

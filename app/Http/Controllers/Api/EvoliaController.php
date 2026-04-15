@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\AppController;
 use App\Mail\UserCreated;
 use App\Mail\UserReactivated;
 use App\Models\Department;
@@ -60,11 +61,14 @@ class EvoliaController
         foreach ($members as $member)
         {
             $user = $this->create_or_update($member);
-            $uid = $member['uid'] ?? false;
-            $id = $user->id;
-            $type = $user->is_create ? 'Create' : 'Update';
-            $status = $user->status == 1 ? 'Active' : ($user->status == 0 ? 'Inactive' : 'Other');
-            echo "$type => $uid : $id ($status)" . PHP_EOL;
+            if ($user && $user->uid)
+            {
+                $uid = $user->uid ?? false;
+                $id = $user->id;
+                $type = $user->is_create ? 'Create' : 'Update';
+                $status = $user->status == 1 ? 'Active' : ($user->status == 0 ? 'Inactive' : 'Other');
+                echo "$type => $uid : $id ($status)" . PHP_EOL;
+            }
         }
     }
 
@@ -73,32 +77,14 @@ class EvoliaController
      */
     protected function create_or_update($member)
     {
-        $uid = $member['uid'];
-        $status = $member['status'];
-        $firstName = $member['firstName'];
-        $lastName = $member['lastName'];
-        $code = $member['code'];
-        $pin = $member['pin'];
-        $email = $member['email'];
-        $phone = $member['phone'];
-        $hiringDate = $member['hiringDate'];
-        $status = $member['status'];
-        $gender = $member['gender'];
-        $birthdate = $member['birthdate'];
-        $homeAddress = $member['homeAddress'];
-        $city = $homeAddress['city'];
-        $country = $homeAddress['country'];
-        $line1 = $homeAddress['line1'];
-        $postalCode = $homeAddress['postalCode'];
-        $state = $homeAddress['state'];
-        $custom = $member['custom'];
-        $company = $custom['company'];
-        $employeeId = $custom['employeeId'];
-        $div = $custom['div'];
-        $serv = $custom['serv'];
-        $dept = $custom['dept'];
-        $sdept = $custom['sdept'];
-
+        $firstName = $member['firstName']; // Prénom
+        $lastName = $member['lastName'];// Nom
+        $pin = $member['pin'];// Matricule
+        $uid = $pin;
+        $email = $member['email'];// Email entreprise
+        $hiringDate = $member['hiringDate'];//date debut
+        $status = $member['status']; // Statut
+        
         if ($status == 'needs_approval')
         {
             return false;
@@ -106,11 +92,7 @@ class EvoliaController
 
         $is_create = false;
         $user = User::where('company_id', $this->company_id)
-            ->where(function ($query) use ($uid, $pin) 
-            {
-                $query->where('ref', $uid)
-                    ->orWhere('uid', $pin);
-            })
+            ->where('uid', $uid)
             ->first();
         if ($user)
         {
@@ -132,37 +114,24 @@ class EvoliaController
             $user = new User();
         }
 
+        $user->uid = $uid;
+        $user->fname = $firstName;
+        $user->lname = $lastName;
+        $user->email = $email;
+        $user->datestart = $hiringDate;
+        $user->company_id = $this->company_id;
         $user->status = $this->status[$status];
         if ($is_create)
         {
-            $user->ref = $uid;
-            $user->username = $this->generate_unique_username($lastName, $firstName, $this->company_id);
+            $user->username = AppController::generate_unique_username($user->fname, $user->lname, $user->company_id );
+            $user->ref = hash('sha256', ($user->username ?? '') . '-' . ($user->company_id ?? ''));
             $user->lang = 'en';
             $password = Str::random(10);
             $user->password = Hash::make($password);
             $user->password_plain = $password;
-        }
-        else 
-        {
-            if (!$user->ref)
-            {
-                $user->ref = $uid;
-            }
-        }
-        $user->uid = $pin;
-        $user->fname = $firstName;
-        $user->lname = $lastName;
-        $user->email = $email;
-        $user->phone_number = $phone;
-        $user->datestart = $hiringDate;
-        $user->sex = $this->sexes[$gender];
-        $user->adress = "$line1, $city, $state $postalCode, $country";
-        $user->dateofbirth = $birthdate;
-        $user->company_id = $this->company_id;
-        $user->division = $div;
-        $user->department_id = $this->get_or_create('dept', $dept);
-        $user->subdepartment_id = $this->get_or_create('sdept', $sdept);
 
+            $user->microsoft_token_expires_at = date('Y-m-d H:i:s');
+        }
         DB::beginTransaction();
         try 
         {
@@ -218,30 +187,13 @@ class EvoliaController
             {
                 Log::error('[Evolia]User update failed: ' . $e->getMessage());
             }
+
+            print($e->getMessage());
         }
 
         $user->is_create = $is_create;
 
         return $user;
-    }
-
-    /**
-     * generate_unique_username
-     */
-    protected function generate_unique_username($fname, $lname, $company_id)
-    {
-        $base_username = Str::lower(Str::slug($fname . '.' . $lname, '.'));
-
-        $username = $base_username;
-
-        $counter = 1;
-        while (User::where('username', $username)->where('company_id', $company_id)->exists()) 
-        {
-            $username = $base_username . $counter;
-            $counter++;
-        }
-
-        return $username;
     }
 
     /**

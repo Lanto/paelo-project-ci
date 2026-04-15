@@ -9,10 +9,10 @@
         <div class="card">
             <div class="card-header">
                 <div class="row">
-                    <div class="col-md-6">
+                    <div class="col-md-4">
                         <h3 class="card-title">{{ __('app.live_readings') }}</h3>
                     </div>
-                    <div class="col-md-6 text-end">
+                    <div class="col-md-8 text-end">
                         
                     </div>
                 </div>
@@ -68,13 +68,32 @@
         <div class="card">
             <div class="card-header">
                 <div class="d-md-flex align-items-center justify-content-between">
-                    <div class="mb-4 mb-md-0">
+                    <div class="col-md-5">
                         <h4 class="card-title">
                             {{ __('app.live_readings_history') }}
                         </h4>
                     </div>
-                    <div class="d-flex align-items-center justify-content-between gap-6">
-                        
+                    <div class="col-md-7 text-end">
+                        <div class="row">
+                            <div class="col-md-4">
+                                <button type="button" class="btn d-flex bg-info-subtle w-100 d-block text-info">
+                                    {{ __('app.total') }}
+                                    <span class="badge ms-auto text-bg-info">{{ $count_total }}</span>
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn d-flex bg-success-subtle w-100 d-block text-success">
+                                    {{ __('app.completed') }}
+                                    <span class="badge ms-auto text-bg-success">{{ $count_completed }}</span>
+                                </button>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="button" class="btn d-flex bg-danger-subtle w-100 d-block text-danger">
+                                    {{ __('app.not_completed') }}
+                                    <span class="badge ms-auto text-bg-danger">{{ $count_not_completed }}</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

@@ -593,7 +593,8 @@ class TrackRecordController extends Controller
                     }
                 }
             }
-            if (in_array($task->answer_type, array(2, 3)))
+
+            if (in_array($task->answer_type, array(2)))
             {
                 $answer_ids = $answer_id;
                 $answered = true;
@@ -622,6 +623,34 @@ class TrackRecordController extends Controller
                     $track_record->answer_points = -1 * $answer_value;
                 }
             }
+
+            if (in_array($task->answer_type, array(3)))
+            {
+                $answer_ids = $answer_id;
+                $answered = true;
+                foreach ($task->answers as $i => $answer)
+                {
+                    if (isset($answer_ids[$i]) && $answer_ids[$i] != $answer->id)
+                    {
+                        $answered = false;
+                    }
+                }
+                
+                $answer_value = 0;
+                foreach ($answer_ids as $answer_id)
+                {
+                    $answer_value += $answer_id;
+                }
+                if ($answered)
+                {
+                    $track_record->answer_points = $answer_value;
+                }
+                else
+                {
+                    $track_record->answer_points = -1 * $answer_value;
+                }
+            }
+
             if (!$task->answer_type || !count($task->answers))
             {
                 $track_record->answer_points = $track_record->task->id;

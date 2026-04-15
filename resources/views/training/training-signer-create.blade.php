@@ -2,6 +2,22 @@
 @section('title', 'Creer un signataire')
 @section('content')
 
+@php
+    // Liste déroulante : uniquement superformateur (1) et formateur (5) — aligné sur preuve de réussite
+    $users->loadMissing(['roles', 'role_user']);
+    $trainerRoleIds = [1, 5];
+    $signerDropdownUsers = $users->filter(function ($user) use ($trainerRoleIds) {
+        foreach ($user->roles as $role) {
+            if (in_array((int) $role->id, $trainerRoleIds, true)) {
+                return true;
+            }
+        }
+        $primaryRoleId = (int) (optional($user->role_user)->role_id ?? 0);
+
+        return in_array($primaryRoleId, $trainerRoleIds, true);
+    })->values();
+@endphp
+
 <div class="main-content container-fluid">
     <section class="section">
         <div class="d-md-flex align-items-center justify-content-between mb-4">
@@ -42,7 +58,7 @@
                             <label for="existing_user_id" class="form-label">Utilisateur existant</label>
                             <select class="form-select select2" id="existing_user_id" name="user_id" aria-label="Utilisateur existant">
                                 <option value="">Selectionner un utilisateur...</option>
-                                @foreach ($users as $user)
+                                @foreach ($signerDropdownUsers as $user)
                                     <option value="{{ $user->id }}" {{ (string) old('user_id') === (string) $user->id ? 'selected' : '' }}>
                                         {{ $user->fullnames }}
                                     </option>

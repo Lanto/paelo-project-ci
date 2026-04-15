@@ -459,4 +459,6 @@ return [
     "job_families" => "Famílias de cargos",
     "create_job_family" => "Criar família de cargos",
     "update_job_family" => "Atualizar família de cargos",
+
+    'evolia_sync_notification' => 'NOTA : As informações dos usuários são sincronizadas automaticamente com EVOLIA todos os dias às 12h00 e às 20h00.',
 ];

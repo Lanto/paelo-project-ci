@@ -15,12 +15,16 @@ class FriendlyReminderToCompleteMail extends Mailable
 
     public $user;
 
+    public ?string $managerMessage;
+
     /**
      * Create a new message instance.
      */
-    public function __construct(User $user)
+    public function __construct(User $user, ?string $managerMessage = null)
     {
         $this->user = $user;
+        $trimmed = $managerMessage !== null ? trim($managerMessage) : '';
+        $this->managerMessage = $trimmed !== '' ? $trimmed : null;
     }
 
     /**
@@ -42,6 +46,7 @@ class FriendlyReminderToCompleteMail extends Mailable
             view: 'emails.users_friendly_reminder_to_complete',
             with: [
                 'user' => $this->user,
+                'managerMessage' => $this->managerMessage,
             ]
         );
     }

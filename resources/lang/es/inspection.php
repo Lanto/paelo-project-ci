@@ -111,5 +111,6 @@ return [
     'view_completed_inspection' => 'Ver Inspección Completada',
     'non_conformity_details' => 'Detalles de No Conformidad',
     'view_image' => 'Ver Imagen',
+    'in_progress' => 'En Progreso',
 ];
 
