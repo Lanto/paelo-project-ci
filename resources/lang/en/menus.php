@@ -192,6 +192,8 @@ return [
     "code_qr_equipment" => "QR Codes Equipment",
     "scheduled_notifications" => "Schedule a notification",
     "training_copy" => "Training Copy",
+    "import_online_users" => "Import Online Users",
+    "import_presentiel_trainings" => "Import Presential Trainings",
     "reports" => "Inspection report",
     "job_family" => "Job family"
 ];
