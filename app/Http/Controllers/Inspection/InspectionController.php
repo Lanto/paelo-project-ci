@@ -395,9 +395,6 @@ class InspectionController extends Controller
             $userInspection->status = 'Completed';
             $userInspection->save();
 
-            // Créer une nouvelle inspection vierge uniquement lorsque le checkbox est coché
-            $this->createNewBlankInspection($user, $inspection, $userInspection);
-
             $message = __('inspection.inspection_marked_completed');
         } else {
             // Si on décoche, remettre à "Assigned" ou "In Progress" selon le contexte
@@ -506,101 +503,6 @@ class InspectionController extends Controller
         }
 
         return view('inspection.user-inspections.view-completed', compact('inspection', 'userInspection', 'totalDetails', 'userInspectionDetailsMap'));
-    }
-
-    /**
-     * Créer une nouvelle inspection vierge après complétion
-     */
-    private function createNewBlankInspection($user, $inspection, $completedUserInspection)
-    {
-        try {
-            // Récupérer tous les détails de l'inspection
-            $allDetails = \App\Models\InspectionDetail::whereHas('component.location.level', function ($query) use ($inspection) {
-                $query->where('inspection_id', $inspection->id);
-            })->get();
-
-            // Si aucun détail n'existe, ne pas créer de copie
-            if ($allDetails->isEmpty()) {
-                return;
-            }
-
-            // Récupérer le company_id
-            $companyId = isset($this->company) && $this->company ? $this->company->id : $user->company_id;
-
-            // Créer une nouvelle UserInspection vierge
-            $newUserInspection = new \App\Models\UserInspection();
-            $newUserInspection->user_id = $user->id;
-            $newUserInspection->inspection_id = $inspection->id;
-            $newUserInspection->assigned_date = now();
-            $newUserInspection->status = 'Assigned';
-            $newUserInspection->company_id = $companyId;
-            $newUserInspection->save();
-
-            \Log::info('New blank user inspection created after checkbox completion', [
-                'user_inspection_id' => $newUserInspection->id,
-                'user_id' => $user->id,
-                'inspection_id' => $inspection->id,
-                'completed_user_inspection_id' => $completedUserInspection->id
-            ]);
-
-            // Créer de nouveaux formulaires de non-conformité vierges pour chaque détail
-            // Les anciens formulaires restent liés à l'ancienne UserInspection (complétée) pour l'historique
-            $createdCount = 0;
-            foreach ($allDetails as $detail) {
-                // Vérifier si un formulaire vierge existe déjà pour cette nouvelle UserInspection
-                $existingNonConformity = InspectionNonConformity::where('inspection_detail_id', $detail->id)
-                    ->where('user_inspection_id', $newUserInspection->id)
-                    ->first();
-
-                // Si aucun formulaire n'existe pour cette nouvelle UserInspection, en créer un vierge
-                if (!$existingNonConformity) {
-                    $newNonConformity = new InspectionNonConformity();
-                    $newNonConformity->inspection_detail_id = $detail->id;
-                    $newNonConformity->user_inspection_id = $newUserInspection->id;
-                    // Tous les autres champs restent null (vierge)
-                    $newNonConformity->save();
-                    $createdCount++;
-                }
-            }
-
-            \Log::info('New blank non-conformity forms created for new blank version', [
-                'inspection_id' => $inspection->id,
-                'user_inspection_id' => $newUserInspection->id,
-                'created_count' => $createdCount
-            ]);
-
-            // Créer les UserInspectionDetail pour la nouvelle version (par défaut à 1 = conforme)
-            $userInspectionDetailsCount = 0;
-            foreach ($allDetails as $detail) {
-                // Vérifier si le UserInspectionDetail existe déjà
-                $existingUserInspectionDetail = \App\Models\UserInspectionDetail::where('user_inspection_id', $newUserInspection->id)
-                    ->where('inspection_detail_id', $detail->id)
-                    ->first();
-
-                // Si n'existe pas, créer avec is_conform = 1 par défaut
-                if (!$existingUserInspectionDetail) {
-                    \App\Models\UserInspectionDetail::create([
-                        'user_inspection_id' => $newUserInspection->id,
-                        'inspection_detail_id' => $detail->id,
-                        'is_conform' => 1,
-                    ]);
-                    $userInspectionDetailsCount++;
-                }
-            }
-
-            \Log::info('User inspection details created for new blank version', [
-                'inspection_id' => $inspection->id,
-                'user_inspection_id' => $newUserInspection->id,
-                'details_count' => $allDetails->count(),
-                'created_count' => $userInspectionDetailsCount
-            ]);
-        } catch (\Exception $e) {
-            \Log::error('Error creating new blank inspection', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            // Ne pas faire échouer la requête si cette création échoue
-        }
     }
 
     public function duplicate($locale, Inspection $inspection)
