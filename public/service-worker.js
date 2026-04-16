@@ -297,6 +297,12 @@ async function syncConformUpdates() {
             });
             if (response.ok) {
                 await dbDelete('conform_queue', item.id);
+                // Supprimer aussi l'entrée conform_states pour éviter qu'elle
+                // ne soit réappliquée à tort lors des rechargements de page ultérieurs
+                const match = item.url.match(/\/detail\/([^/]+)\/update-conform-status/);
+                if (match) {
+                    await dbDelete('conform_states', 'detail_' + match[1]).catch(() => {});
+                }
                 results.success++;
             } else {
                 results.failed++;
@@ -350,6 +356,8 @@ async function syncNcUpdates() {
             });
             if (response.ok) {
                 await dbDelete('nc_queue', item.id);
+                // Nettoyer aussi nc_states une fois la NC synchronisée
+                if (item.detailId) await dbDelete('nc_states', item.detailId);
                 results.success++;
             } else {
                 results.failed++;

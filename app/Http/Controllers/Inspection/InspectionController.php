@@ -191,7 +191,12 @@ class InspectionController extends Controller
             }
         }
 
-        return view('inspection.inspections.show-all-details', compact('inspection', 'totalDetails', 'isCompleted', 'userInspection', 'userInspectionDetailsMap'));
+        $companyId = isset($this->company) && $this->company ? $this->company->id : ($user ? $user->company_id : 1);
+        $users = \App\Models\User::where('company_id', $companyId)
+            ->orderBy('fname')->orderBy('lname')
+            ->get(['id', 'fname', 'lname']);
+
+        return view('inspection.inspections.show-all-details', compact('inspection', 'totalDetails', 'isCompleted', 'userInspection', 'userInspectionDetailsMap', 'users'));
     }
 
     /**
@@ -444,8 +449,6 @@ class InspectionController extends Controller
         // Récupérer l'inspection de l'utilisateur
         $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
             ->where('id', $userInspectionId)
-            ->where('status', 'Completed')
-            ->orWhere('status', 'Closed')
             ->with('user')
             ->firstOrFail();
 

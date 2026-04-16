@@ -1086,6 +1086,9 @@
     const _PAELO_DB = 'paelo_offline_v1';
     const _PAELO_DB_VER = 6;
 
+    // Liste des utilisateurs embarquée dans la page pour usage offline
+    const _OFFLINE_USERS = @json($users ?? []);
+
     function _openOfflineDB() {
         return new Promise(function (resolve, reject) {
             var req = indexedDB.open(_PAELO_DB, _PAELO_DB_VER);
@@ -1167,6 +1170,24 @@
         }
     }
 
+    // Mettre à jour conform_states directement (sans toucher conform_queue)
+    // Utilisé après la sauvegarde d'une NC résolue pour refléter l'état réel
+    async function _writeConformState(detailId, isConformValue) {
+        try {
+            var db = await _openOfflineDB();
+            return new Promise(function (resolve, reject) {
+                var tx = db.transaction('conform_states', 'readwrite');
+                tx.objectStore('conform_states').put({
+                    stateKey:   'detail_' + detailId,
+                    detailId:   detailId,
+                    is_conform: isConformValue,
+                });
+                tx.oncomplete = resolve;
+                tx.onerror    = function () { reject(tx.error); };
+            });
+        } catch (e) { /* ignore */ }
+    }
+
     // Applique les états conform en attente (offline) à l'UI au chargement de la page
     async function _applyOfflineConformStates() {
         try {
@@ -1193,6 +1214,16 @@
                     btn.style.display = 'none';
                     btn.classList.add('non-conform');
                     btn.classList.remove('conform');
+                    if (!row.querySelector('.form-toggle-btn')) {
+                        var _nc = document.createElement('button');
+                        _nc.type = 'button';
+                        _nc.className = 'btn btn-link p-0 form-toggle-btn';
+                        _nc.setAttribute('data-detail-id', state.detailId);
+                        _nc.setAttribute('onclick', 'openNonConformityFormFromButton(this)');
+                        _nc.setAttribute('title', '{{ __("inspection.fill_non_conformity_form") }}');
+                        _nc.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
+                        btn.parentElement.appendChild(_nc);
+                    }
                 }
                 updateTaskNameBackground(row, isConform);
             });
@@ -1210,6 +1241,32 @@
             reader.onload = function (e) { resolve(e.target.result); };
             reader.readAsDataURL(file);
         });
+    }
+
+    // Sauvegarde locale d'un état NC (sans enfile dans nc_queue — juste le state)
+    async function _saveNcState(detailId, fields) {
+        try {
+            var db = await _openOfflineDB();
+            return new Promise(function (resolve, reject) {
+                var tx = db.transaction('nc_states', 'readwrite');
+                tx.objectStore('nc_states').put(Object.assign({ detailId: parseInt(detailId, 10) || detailId }, fields));
+                tx.oncomplete = resolve;
+                tx.onerror    = function () { reject(tx.error); };
+            });
+        } catch (e) { /* ignore */ }
+    }
+
+    // Lecture d'un état NC sauvegardé localement
+    async function _loadNcState(detailId) {
+        try {
+            var db = await _openOfflineDB();
+            return new Promise(function (resolve) {
+                var tx  = db.transaction('nc_states', 'readonly');
+                var req = tx.objectStore('nc_states').get(parseInt(detailId, 10) || detailId);
+                req.onsuccess = function () { resolve(req.result || null); };
+                req.onerror   = function () { resolve(null); };
+            });
+        } catch (e) { return null; }
     }
 
     // ======== Fin helpers offline ========
@@ -1308,7 +1365,8 @@
                 _savedButton.style.display = 'none';
                 _savedButton.classList.remove('conform');
                 _savedButton.classList.add('non-conform');
-                if (!_detailRow.querySelector('.form-toggle-btn')) {
+                var _offlineFb = _detailRow.querySelector('.form-toggle-btn');
+                if (!_offlineFb) {
                     var _nc = document.createElement('button');
                     _nc.type = 'button';
                     _nc.className = 'btn btn-link p-0 form-toggle-btn';
@@ -1317,7 +1375,18 @@
                     _nc.setAttribute('title', '{{ __("inspection.fill_non_conformity_form") }}');
                     _nc.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
                     _savedButton.parentElement.appendChild(_nc);
+                    _offlineFb = _nc;
                 }
+                // Fermer le modal de statut puis ouvrir le modal NC (comme en mode online)
+                var _smNc = bootstrap.Modal.getInstance(document.getElementById('conformStatusModal'));
+                if (_smNc) _smNc.hide();
+                updateCompletionCheckboxState();
+                currentDetailId   = null;
+                currentButton     = null;
+                currentDetailName = '';
+                var _fbToOpen = _offlineFb;
+                setTimeout(function () { openNonConformityFormFromButton(_fbToOpen); }, 300);
+                return;
             }
             var _sm = bootstrap.Modal.getInstance(document.getElementById('conformStatusModal'));
             if (_sm) _sm.hide();
@@ -1466,21 +1535,92 @@
         });
     }
 
-    // Charge le formulaire NC en mode offline (depuis les attributs data du tableau)
-    function _openNcFormOffline(detailId, button) {
+    // Charge le formulaire NC en mode offline, avec restauration depuis nc_states
+    function _populateUserSelects(selectedResponsibleId, selectedResolvedById) {
+        var responsibleSelect = document.getElementById('responsible_id');
+        var resolvedBySelect  = document.getElementById('resolved_by_id');
+
+        // Vider les options existantes (sauf la première)
+        while (responsibleSelect.options.length > 1) responsibleSelect.remove(1);
+        while (resolvedBySelect.options.length > 1)  resolvedBySelect.remove(1);
+
+        _OFFLINE_USERS.forEach(function (user) {
+            var label = (user.fname || '') + ' ' + (user.lname || '');
+            responsibleSelect.add(new Option(label, user.id));
+            resolvedBySelect.add(new Option(label, user.id));
+        });
+
+        if (selectedResponsibleId) responsibleSelect.value = selectedResponsibleId;
+        if (selectedResolvedById)  resolvedBySelect.value  = selectedResolvedById;
+    }
+
+    async function _openNcFormOffline(detailId, button) {
         var row = document.querySelector('tr[data-detail-id="' + detailId + '"]');
         document.getElementById('auto_level_name').textContent     = (row && row.getAttribute('data-level-name'))     || '-';
         document.getElementById('auto_location_name').textContent  = (row && row.getAttribute('data-location-name'))  || '-';
         document.getElementById('auto_component_name').textContent = (row && row.getAttribute('data-component-name')) || '-';
         document.getElementById('auto_detail_name').textContent    = (row && row.getAttribute('data-detail-name'))    || '-';
-        document.getElementById('nonConformityForm').reset();
-        document.getElementById('resolved_image_preview').style.display   = 'none';
-        document.getElementById('resolved_image_upload').style.display    = 'none';
-        document.getElementById('resolved_image_section').style.display   = 'none';
-        document.getElementById('resolution_section').style.display       = 'none';
-        document.getElementById('has_non_conform_image').checked = true;
-        document.getElementById('no_resolved_image').checked = true;
         document.getElementById('nonConformityForm').setAttribute('data-detail-id', detailId);
+
+        // Tenter de restaurer les données sauvegardées localement
+        var saved = await _loadNcState(detailId);
+
+        if (saved) {
+            document.getElementById('nonConformityForm').reset();
+
+            // Peupler les selects depuis la liste embarquée, puis restaurer les valeurs sauvegardées
+            _populateUserSelects(saved.responsible_id || '', saved.resolved_by_id || '');
+
+            document.getElementById('description').value       = saved.description       || '';
+            document.getElementById('observation_date').value  = saved.observation_date  || '';
+            document.getElementById('deadline_date').value     = saved.deadline_date     || '';
+            document.getElementById('resolved').checked        = !!saved.resolved;
+
+            if (saved.resolved) {
+                document.getElementById('resolution_date').value     = saved.resolution_date     || '';
+                document.getElementById('resolution_comments').value = saved.resolution_comments || '';
+            }
+
+            // Image non-conforme (base64 stocké en offline)
+            if (saved.non_conform_image_b64) {
+                document.getElementById('non_conform_image_display').src = saved.non_conform_image_b64;
+                document.getElementById('non_conform_image_preview').style.display = 'block';
+                document.getElementById('has_non_conform_image').checked = true;
+                document.getElementById('no_non_conform_image').checked  = false;
+                document.getElementById('non_conform_image_upload').style.display = 'block';
+            } else {
+                document.getElementById('non_conform_image_preview').style.display = 'none';
+                document.getElementById('has_non_conform_image').checked = true;
+                document.getElementById('no_non_conform_image').checked  = false;
+            }
+
+            // Image résolue (base64 stocké en offline)
+            if (saved.resolved && saved.resolved_image_b64) {
+                document.getElementById('resolved_image_display').src = saved.resolved_image_b64;
+                document.getElementById('resolved_image_preview').style.display = 'block';
+                document.getElementById('has_resolved_image').checked = true;
+                document.getElementById('no_resolved_image').checked  = false;
+                document.getElementById('resolved_image_upload').style.display = 'block';
+            } else {
+                document.getElementById('resolved_image_preview').style.display = 'none';
+                document.getElementById('resolved_image_upload').style.display  = 'none';
+                document.getElementById('no_resolved_image').checked = true;
+                document.getElementById('has_resolved_image').checked = false;
+            }
+
+            toggleResolutionSection();
+        } else {
+            // Aucune donnée sauvegardée : formulaire vierge avec selects peuplés
+            document.getElementById('nonConformityForm').reset();
+            _populateUserSelects(null, null);
+            document.getElementById('resolved_image_preview').style.display = 'none';
+            document.getElementById('resolved_image_upload').style.display  = 'none';
+            document.getElementById('resolved_image_section').style.display = 'none';
+            document.getElementById('resolution_section').style.display     = 'none';
+            document.getElementById('has_non_conform_image').checked = true;
+            document.getElementById('no_resolved_image').checked     = true;
+        }
+
         var modal = new bootstrap.Modal(document.getElementById('nonConformityModal'));
         modal.show();
     }
@@ -1779,6 +1919,19 @@
             return;
         }
 
+        // Capturer les champs texte immédiatement (avant tout async) pour la sauvegarde locale
+        const _resolvedCb = document.getElementById('resolved');
+        const _localNcSnapshot = {
+            description:          document.getElementById('description').value || '',
+            observation_date:     document.getElementById('observation_date').value || '',
+            deadline_date:        document.getElementById('deadline_date').value || '',
+            responsible_id:       document.getElementById('responsible_id').value || '',
+            resolved:             _resolvedCb.checked ? 1 : 0,
+            resolved_by_id:       _resolvedCb.checked ? (document.getElementById('resolved_by_id').value || '') : '',
+            resolution_date:      _resolvedCb.checked ? (document.getElementById('resolution_date').value || '') : '',
+            resolution_comments:  _resolvedCb.checked ? (document.getElementById('resolution_comments').value || '') : '',
+        };
+
         // Créer FormData
         const formData = new FormData();
         formData.append('_token', csrfToken);
@@ -1857,10 +2010,14 @@
                     .catch(function (e) { console.error('Offline queue NC error:', e); });
             });
 
+            // Mise à jour de conform_states selon que la NC est résolue ou non
+            var _offlineIsConform = resolvedCheckbox.checked ? 1 : 0;
+            _writeConformState(detailId, _offlineIsConform).catch(function () {});
+
             // Fermer le modal et mettre à jour l'UI
             const _ncModal = bootstrap.Modal.getInstance(document.getElementById('nonConformityModal'));
             if (_ncModal) _ncModal.hide();
-            updateConformStatusAfterSave(0);
+            updateConformStatusAfterSave(_offlineIsConform);
             saveButton.disabled = false;
             saveButton.textContent = '{{ __("app.save") }}';
             return;
@@ -1885,6 +2042,14 @@
         })
         .then(data => {
             if (data.success) {
+                // Sauvegarder localement pour disponibilité offline ultérieure
+                _saveNcState(detailId, _localNcSnapshot).catch(function () { /* ignore */ });
+
+                // Mettre à jour conform_states avec l'état réel retourné par le serveur
+                // (corrige les cas où un état offline périmé persistait en IndexedDB)
+                var _serverIsConform = (data.is_conform === 1 || data.is_conform === '1') ? 1 : 0;
+                _writeConformState(detailId, _serverIsConform).catch(function () {});
+
                 // Fermer le modal
                 const modal = bootstrap.Modal.getInstance(document.getElementById('nonConformityModal'));
                 if (modal) {
@@ -1892,18 +2057,14 @@
                 }
 
                 // Mettre à jour le statut dans le tableau selon is_conform
-                // Si is_conform = 1 (résolu), mettre à jour à conforme
-                // Si is_conform = 0 (non résolu), mettre à jour à non conforme
                 if (data.is_conform === 1 || data.is_conform === '1') {
                     updateConformStatusAfterSave(1);
                 } else if (data.is_conform === 0 || data.is_conform === '0') {
                     updateConformStatusAfterSave(0);
                 } else {
-                    // Si is_conform n'est pas défini, mettre à jour quand même l'état de la case
                     updateCompletionCheckboxState();
                 }
             } else {
-                // Ne pas afficher d'alerte, juste logger l'erreur
                 console.error('Error saving:', data.message || '{{ __("inspection.error_saving") }}');
             }
         })
