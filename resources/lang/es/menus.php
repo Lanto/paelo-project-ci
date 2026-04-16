@@ -145,5 +145,7 @@ return [
     'statistics' => 'Estadísticas',
     'scheduled_notifications' => 'Programar notificación',
     'inspections' => 'Inspecciones',
+    'import_online_users' => 'Importar usuarios en línea',
+    'import_presentiel_trainings' => 'Importar formaciones presenciales',
     "job_family" => "Familia de puestos"
 ];

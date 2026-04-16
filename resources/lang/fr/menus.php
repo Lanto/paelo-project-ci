@@ -151,6 +151,8 @@ return [
 	"history" => "Historique",
 	"scheduled_notifications" => "Programmer une notification",
 	"training_copy" => "Copier Formation",
+	"import_online_users" => "Importation des données des formations en ligne",
+	"import_presentiel_trainings" => "Importation des données des formations présentielles",
 	"inspections" => "Rapports d'inspections",
 	"inspections" => "Rapport d'inspection",
 	"job_family" => "Famille de poste",

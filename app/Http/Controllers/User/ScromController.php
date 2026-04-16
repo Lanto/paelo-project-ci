@@ -5,6 +5,7 @@ namespace App\Http\Controllers\User;
 use App\Http\Controllers\Controller;
 use App\Models\TrackRecord;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 
 use function Pest\version;
 
@@ -13,8 +14,10 @@ class ScromController extends Controller
     /**
      * parse_manifest
      */
-    public static function parse_manifest($manifest_path) 
+    public static function parse_manifest($manifest_path)
     {
+        $manifest_path = ScromController::get_manifest_path($manifest_path);
+        $manifest_path_dir = $manifest_path;
         $manifest_path .= "imsmanifest.xml";
         $manifest_path = substr($manifest_path, 1);
         if (!file_exists($manifest_path)) 
@@ -56,10 +59,40 @@ class ScromController extends Controller
         if ($preview_image && strpos($preview_image, 'thumbnail') !== false) $preview_image = $preview_image;
         else $preview_image = null;
         $scorm_data['preview_image'] = $preview_image;
+        $scorm_data['manifest_path'] = $manifest_path_dir;
 
         return $scorm_data;
     }
     
+    /**
+     * get_manifest_path
+     */
+    public static function get_manifest_path($manifest_path)
+    {
+        if (!file_exists($manifest_path))
+        {
+            $manifest_path = substr($manifest_path, 1);
+        }
+        
+        if (!file_exists($manifest_path))
+        {
+            $manifest_path = rtrim($manifest_path, '/');
+        }
+
+        if (file_exists($manifest_path))
+        {
+            foreach (File::allFiles($manifest_path) as $file)
+            {
+                if ($file->getFilename() === "imsmanifest.xml")
+                {
+                    return '/' . $file->getPath() . '/';
+                }
+            }
+        }
+
+        return $manifest_path;
+    }
+
     /**
      * get_data_path
      */

@@ -408,6 +408,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.import');
         Route::get('/import-online-users', [TrainingController::class, 'importOnlineUsers'])
             ->name('training.import-online-users');
+        Route::get('/import-presentiel-trainings', [TrainingController::class, 'importPresentielTrainings'])
+            ->name('training.import-presentiel-trainings');
         Route::get('/copy', [TrainingController::class, 'copy'])
             ->name('training.copy');
         Route::get('/get-trainings', [TrainingController::class, 'getTrainings'])
@@ -416,6 +418,8 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('training.import-handle');
         Route::post('/import-online-users-handle', [TrainingController::class, 'importOnlineUsersHandle'])
             ->name('training.import-online-users-handle');
+        Route::post('/import-presentiel-trainings-handle', [TrainingController::class, 'importPresentielTrainingsHandle'])
+            ->name('training.import-presentiel-trainings-handle');
         Route::post('/copy-handle', [TrainingController::class, 'copyHandle'])
             ->name('training.copy-handle');
         Route::put('/{id}', [TrainingController::class, 'update'])

@@ -1504,6 +1504,38 @@ class UserController extends Controller
             ->where('assigned_training.user_id', $trainee_id)
             ->get();
 
+        // Get all assigned trainings for global tab (including non-completed)
+        // Use both user_training and assigned_training to cover all historical assignment flows.
+        $assigned_trainings_from_user_training = UserTraining::join('training', 'user_training.training_id', '=', 'training.id')
+            ->where('user_training.user_id', $trainee_id)
+            ->whereNotNull('user_training.training_id')
+            ->select(
+                'user_training.training_id',
+                'training.result',
+                'training.name as training_name'
+            )
+            ->orderBy('training.name')
+            ->get();
+
+        $assigned_trainings_from_assigned_training = AssignedTraining::join('training', 'assigned_training.training_id', '=', 'training.id')
+            ->where('assigned_training.user_id', $trainee_id)
+            ->whereNotNull('assigned_training.training_id')
+            ->select(
+                'assigned_training.training_id',
+                DB::raw('COALESCE(assigned_training.result, training.result) as result'),
+                'training.name as training_name'
+            )
+            ->orderBy('training.name')
+            ->get();
+
+        $assigned_trainings = $assigned_trainings_from_user_training
+            ->concat($assigned_trainings_from_assigned_training)
+            ->unique(function ($item) {
+                return $item->training_id . '-' . (string) $item->result;
+            })
+            ->sortBy('training_name')
+            ->values();
+
         // Get competency cards for the selected trainee only
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
             ->where('company_id', $this->company->id)
@@ -1597,6 +1629,7 @@ class UserController extends Controller
             'evaluations' => $evaluations,
             'training_groups' => $training_groups,
             'job_itineraries' => $job_itineraries,
+            'assigned_trainings' => $assigned_trainings,
             'competencyUsers' => $competencyUsers,
             'services' => $services,
             'users' => $users,
@@ -3083,6 +3116,11 @@ class UserController extends Controller
         $companies = Company::all();
 
         if ($request->isMethod('post')) {
+            // Ensure empty birth date is treated as null (not required)
+            if ($request->input('dateofbirth') === '') {
+                $request->merge(['dateofbirth' => null]);
+            }
+
             $validatedData = $request->validate([
                 'fname' => 'required|string|max:60',
                 'lname' => 'required|string|max:60',
@@ -3118,41 +3156,6 @@ class UserController extends Controller
                     ->withErrors(['email_required' => __('app.at_least_one_email_required')]);
             }
 
-            // Check if user already exists
-            $existsQuery = User::where([
-                'fname' => $validatedData['fname'],
-                'lname' => $validatedData['lname'],
-                'company_id' => $this->user->company_id
-            ]);
-
-            if (!empty($validatedData['dateofbirth'])) {
-                $existsQuery->where('dateofbirth', $validatedData['dateofbirth']);
-            }
-
-            $exists = $existsQuery->first();
-
-            if ($exists && !$request->has('exists')) {
-                return view('management.users.contractor-create', [
-                    'exists' => $exists,
-                    'companies' => $companies,
-                    'placeofbirths' => $placeofbirths,
-                    'subdepartments' => $subdepartments,
-                    'departments' => $departments,
-                    'employers' => $employers,
-                    'sections' => $sections,
-                    'portofregistrys' => $portofregistrys,
-                    'locations' => $locations,
-                    'teams' => $teams,
-                    'employeeCategories' => $employeeCategories,
-                    'jobs' => $jobs,
-                    'jobs_family' => $jobs_family,
-                    'subjobs' => $subjobs,
-                    'rols' => $rols,
-                    'langues' => $langues,
-                    'company' => $company
-                ]);
-            }
-
             DB::beginTransaction();
             try {
                 // Generate username
@@ -3161,7 +3164,7 @@ class UserController extends Controller
                 $username = str_replace(' ', '_', $username);
 
                 // Ensure unique username
-                $i = 2;
+                $i = 1;
                 $baseUsername = $username;
                 while (User::where('username', $username)->exists()) {
                     $username = $baseUsername . $i;

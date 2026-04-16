@@ -12,4 +12,16 @@ return [
     'proof_of_success' => 'Proof of Success',
     'signed' => 'Signed',
     'valable' => 'Valid until',
+
+    "certificate_of_participation" => "Certificate of Participation",
+    "awarded_to2" => "Awarded to",
+    "user_name" => "User Name",
+    "participated_in_training" => "HAS PARTICIPATED IN THE TRAINING",
+    "training_name" => "Training Name",
+    "certificate_date" => "Certificate Date",
+    "signature_manager" => "Signature Manager",
+    "certificate_of_completion" => "Certificate of Completion",
+    "we_certify_that" => "We certify that",
+    "successfully_completed_training" => "has successfully completed the training",
+    "date" => "Date",
 ];

@@ -594,6 +594,9 @@ return [
     "2nd_level_decision_date" => "Date de la décision de 2ème niveau",
     "3rd_level_decision_status" => "Statut de la décision de 3ème niveau",
     "3rd_level_decision_date" => "Date de la décision de 3ème niveau",
+    "refusal_raison" => "Raison de refus",
+    "refusal_raison_level2" => "Raison de refus 2ème niveau",
+    "refusal_raison_level3" => "Raison de refus 3ème niveau",
     "training_category" => "Catégorie de formation",
     "Pending" => "En attente",
     "Approved" => "Approuvé",
@@ -1351,4 +1354,5 @@ return [
     "exam_locked_after_the_first_attempt" => "Bloqué l'examen après 1er essaie",
     "delete_itinerary" => "Supprimer Itinéraire",
     "not_started_yet" => "Pas encore commencé",
+    "reminder_active_uncompleted_note" => "A noter que seuls les utilisateurs actifs ayant la formation selectionnée marquée comme non completée dans leur compte sont affichés ici.",
 ];

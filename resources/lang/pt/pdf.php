@@ -10,4 +10,16 @@ return [
     'proof_of_success' => 'Comprovante de Conclusão',
     'signed' => 'Assinado',
     'valable' => 'Válido até',
+
+    "certificate_of_participation" => "Certificado de Participacao",
+    "awarded_to2" => "Concedido a",
+    "user_name" => "Nome do usuario",
+    "participated_in_training" => "PARTICIPOU DA FORMACAO",
+    "training_name" => "Nome da formacao",
+    "certificate_date" => "Data do certificado",
+    "signature_manager" => "Responsavel pela assinatura",
+    "certificate_of_completion" => "Certificado de conclusao",
+    "we_certify_that" => "Certificamos que",
+    "successfully_completed_training" => "concluiu com sucesso a formacao",
+    "date" => "Data",
 ];

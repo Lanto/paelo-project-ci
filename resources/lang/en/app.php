@@ -593,6 +593,9 @@ return [
     "2nd_level_decision_date" => "2nd Level Decision Date",
     "3rd_level_decision_status" => "3rd Level Decision Status",
     "3rd_level_decision_date" => "3rd Level Decision Date",
+    "refusal_raison" => "Refusal raison",
+    "refusal_raison_level2" => "Refusal raison 2nd level",
+    "refusal_raison_level3" => "Refusal raison 3rd level",
     "training_category" => "Training Category",
     "Pending" => "Pending",
     "Approved" => "Approved",
@@ -1328,4 +1331,5 @@ return [
     "exam_locked_after_the_first_attempt" => "Exam locked after the first attempt",
     "delete_itinerary" => "Delete Itinerary",
     "not_started_yet" => "Not started yet",
+    "reminder_active_uncompleted_note" => "Please note that only active users with the selected training marked as not completed in their account are displayed here.",
 ];
