@@ -26,6 +26,16 @@
         @if (session('error') || !empty($import_error ?? null))
             <div class="alert alert-danger">
                 {{ $import_error ?? session('error') }}
+                @php($errorDetails = $import_error_details ?? [])
+                @if (!empty($errorDetails))
+                    <hr>
+                    <p style="margin-bottom:6px;"><b>Détails de l'erreur :</b></p>
+                    <ul style="margin-bottom:0;">
+                        @foreach ($errorDetails as $errorLine)
+                            <li>{{ $errorLine }}</li>
+                        @endforeach
+                    </ul>
+                @endif
             </div>
         @endif
 
