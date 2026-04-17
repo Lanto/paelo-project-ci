@@ -174,6 +174,7 @@ return [
     'inspection_duplicated_success' => 'Inspection report duplicated successfully',
     'inspection_stats' => 'Inspection stats',
     'completed_inspections' => 'Closed inspections',
+    'complete_inspections' => 'Complete inspections',
     'non_conformities' => 'Non-conformities',
     'pending_inspections' => 'Pending inspections',
     'not_resolved' => 'Not resolved',

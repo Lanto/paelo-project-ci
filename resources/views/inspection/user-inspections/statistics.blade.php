@@ -47,7 +47,7 @@
                                     </div>
                                     <div>
                                         <h3 class="fw-bold mb-1">{{ $inspectionsStats['completed'] ?? 0 }}</h3>
-                                        <p class="mb-0 text-muted">{{ __('inspection.completed_inspections') }}</p>
+                                        <p class="mb-0 text-muted">{{ __('inspection.complete_inspections') }}</p>
                                     </div>
                                 </div>
                             </div>
