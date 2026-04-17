@@ -15,6 +15,7 @@ return [
     "change_password" => "Change Password",
     "change_security_question" => "Change Security Question",
     "my_qr_code" => "My QR Code",
+    "entrix" => "Entrix",
     "info" => "Info",
     "paelo_upd" => "PAÉLO Update",
     "training_catalogue" => "Training Catalog",
