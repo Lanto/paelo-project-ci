@@ -48,6 +48,7 @@ class InspectionNonConformityController extends Controller
                 $userInspection = UserInspection::where('user_id', $user->id)
                     ->where('inspection_id', $inspectionId)
                     ->where('status', '!=', 'Completed')
+                    ->where('status', '!=', 'Closed')
                     ->where('company_id', $companyId)
                     ->first();
             }
@@ -157,6 +158,7 @@ class InspectionNonConformityController extends Controller
             $userInspection = UserInspection::where('user_id', $user->id)
                 ->where('inspection_id', $inspectionId)
                 ->where('status', '!=', 'Completed')
+                ->where('status', '!=', 'Closed')
                 ->where('company_id', $companyId)
                 ->first();
         }
@@ -194,7 +196,7 @@ class InspectionNonConformityController extends Controller
             $nonConformity->resolved = false;
         }
         $nonConformity->resolution_comments = $request->filled('resolution_comments') ? $request->resolution_comments : null;
-        
+
         // Gérer l'upload de l'image non-conforme
         if ($request->hasFile('non_conform_image')) {
             // Supprimer l'ancienne image si elle existe

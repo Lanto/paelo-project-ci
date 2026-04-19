@@ -107,20 +107,21 @@ class InspectionController extends Controller
                 ->where('inspection_id', $inspection->id)
                 ->where('company_id', $companyId)
                 ->where('status', '!=', 'Completed')
+                ->where('status', '!=', 'Closed')
                 ->with('user')
                 ->orderBy('id', 'desc')
                 ->first();
 
             // Si aucune inspection active n'existe, récupérer la dernière complétée
-            if (!$userInspection) {
-                $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
-                    ->where('inspection_id', $inspection->id)
-                    ->where('company_id', $companyId)
-                    ->where('status', 'Completed')
-                    ->with('user')
-                    ->orderBy('id', 'desc')
-                    ->first();
-            }
+//            if (!$userInspection) {
+//                $userInspection = \App\Models\UserInspection::where('user_id', $user->id)
+//                    ->where('inspection_id', $inspection->id)
+//                    ->where('company_id', $companyId)
+//                    ->where('status', 'Completed')
+//                    ->with('user')
+//                    ->orderBy('id', 'desc')
+//                    ->first();
+//            }
 
             $isCompleted = $userInspection && $userInspection->status === 'Completed';
 

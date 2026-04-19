@@ -1737,6 +1737,7 @@
                     // Réinitialiser le formulaire
                     document.getElementById('nonConformityForm').reset();
                     // document.getElementById('non_conform_image_preview').style.display = 'none';
+                    document.getElementById('non_conform_image_display').src = '';
                     document.getElementById('resolved_image_preview').style.display = 'none';
                     document.getElementById('resolved_image_upload').style.display = 'none';
                     document.getElementById('resolved_image_section').style.display = 'none';
