@@ -93,7 +93,7 @@ class ImportPresentielTrainings extends Command
                 $trainingCodeCount = 0;
                 foreach ($testHeaders as $header) {
                     $headerStr = trim($header ?? '');
-                    if (preg_match('/^[A-Z]{2,4}-\d{2,4}$/i', $headerStr)) {
+                    if ($this->isTrainingHeaderCode($headerStr)) {
                         $hasTrainingCodes = true;
                         $trainingCodeCount++;
                     }
@@ -132,7 +132,7 @@ class ImportPresentielTrainings extends Command
                         if (!empty($headerStr)) {
                             $nonEmptyCount++;
                             // Chercher des codes de formation (format GEN-002, OPE-004, etc.)
-                            if (preg_match('/^[A-Z]{2,4}-\d{2,4}$/i', $headerStr)) {
+                            if ($this->isTrainingHeaderCode($headerStr)) {
                                 $hasTrainingCodes = true;
                                 $trainingCodeCount++;
                             }
@@ -169,7 +169,7 @@ class ImportPresentielTrainings extends Command
                     
                     // Vérifier si c'est un code de formation (format GEN-002, OPE-004, PMC-001, SST-001, CLI-001, etc.)
                     // Format plus flexible : 2-4 lettres, tiret, 2-4 chiffres
-                    $isTrainingCode = preg_match('/^[A-Z]{2,4}-\d{2,4}$/i', $headerStr);
+                    $isTrainingCode = $this->isTrainingHeaderCode($headerStr);
                     
                     // Vérifier si ce n'est pas un en-tête générique à ignorer
                     $shouldIgnore = false;
@@ -746,6 +746,22 @@ class ImportPresentielTrainings extends Command
         }
 
         return null;
+    }
+
+    /**
+     * Détermine si une cellule d'en-tête ressemble à un code de formation.
+     * Exemples acceptés: GEN-002, OPE-004, F-ESS-013, F-ABC-DEF-GHI-001.
+     */
+    private function isTrainingHeaderCode(string $value): bool
+    {
+        $value = trim($value);
+        if ($value === '') {
+            return false;
+        }
+
+        // Au moins une lettre obligatoire pour ne pas confondre avec des dates type 10-04-2010.
+        // Autorise plusieurs segments séparés par des tirets avant le suffixe numérique final.
+        return (bool) preg_match('/^(?=.*[A-Z])[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{2,4}$/i', $value);
     }
 
     /**

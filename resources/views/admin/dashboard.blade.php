@@ -342,7 +342,6 @@ $randomBackground = session('background_image');
 					</div>
 				</div> -->
                 <div class="col-md-12">
-
                     <a href="#" class="btn btn-info w-100 h-100 fs-7" style='font-size:25px' data-bs-toggle="modal" data-bs-target="#modal-dialog-my-qr-code" id="my-qr-code">
                         <svg xmlns="http://www.w3.org/2000/svg" width="50" height="50" fill="currentColor" class="bi bi-qr-code" viewBox="0 0 16 16">
                             <path d="M2 2h2v2H2z" />
@@ -530,7 +529,25 @@ $randomBackground = session('background_image');
                 </div>
             </div>
             @endforeach
-            
+            <div class="col-sm-6 col-xxl-4">
+                <div class="card overflow-hidden rounded-2 border">
+                    <div class="position-relative">
+                        <a href="javascript:void(0)" class="hover-img d-block overflow-hidden">
+                            <div class="card-img-top rounded-0 d-flex align-items-center justify-content-center bg-primary text-white" style="height: 200px;">
+                                <i class="ti ti-apps fs-12"></i>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="card-body pt-3 p-4">
+                        <h6 class="fw-semibold fs-4">{{ __('menus.entrix') }}</h6>
+                        <a href="javascript:void(0)" class="hover-img d-block overflow-hidden">
+                            <div class="d-flex align-items-center justify-content-between">
+                                <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
         </div>
 <!--
         <div class="col-lg-12 text-center mt-4">
