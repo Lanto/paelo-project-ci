@@ -35,7 +35,7 @@ class ApiEvolia extends Command
             'status' => 'active',               // if specified, only members with this status will be returned (Available values : active, inactive) 
             'includeRelationships' => true,     // if true, entities (locations, skills, teams) related to members will also be returned.
             'skip' => 0,                        // Paging attribute, Skips over the specified number of item.
-            'take' => 10                        // Paging attribute, limits the number of item to fetch.
+            'take' => 100                       // Paging attribute, limits the number of item to fetch.
         ];
 
         // Active members
