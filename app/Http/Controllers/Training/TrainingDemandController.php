@@ -9,6 +9,7 @@ use App\Jobs\TrainingEmailJob;
 use App\Mail\TrainingDemandNotificationEmail;
 use App\Models\Category;
 use App\Models\Form;
+use App\Models\Location;
 use App\Models\Platform;
 use App\Models\Presentiel;
 use App\Models\Report;
@@ -216,7 +217,8 @@ class TrainingDemandController extends Controller
         $data['training_demand_level3'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 3)->first();
         $data['training_demand_level4'] = TrainingDemandLevel::where('user_id', $this->user->id)->where('level', 4)->first();
         $data['has_create_training_demande'] = $data['training_demand_level1'] || $data['training_demand_level2'] || $data['training_demand_level3'] || $data['training_demand_level4'];
-
+        $data['locations'] = Location::where('company_id', $this->company->id)->get();
+        
         if (!$data['has_create_training_demande'])
         {
             return redirect()->back()->with('error', __('message.unauthorized_access'));
@@ -399,6 +401,10 @@ class TrainingDemandController extends Controller
             $submit_level3 = $data["submit_level3"] ?? 0;
             $training_demand = TrainingDemand::find($id);
             $training_demand->start_date = $data['start_date'] ?? date("Y-m-d");
+            $level3 = $data["level3"] ?? [];
+            if (array_search('select_all', $level3)) unset($level3[array_search('select_all', $level3)]);
+            $training_demand->level3 = serialize($level3);
+            
             if ($submit_level2)
             {
                 $training_demand->refusal_raison_level2 = $data['refusal_raison_level2'] ?? '';

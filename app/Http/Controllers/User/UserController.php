@@ -4207,7 +4207,7 @@ class UserController extends Controller
             ->where('users.is_deleted', 0)
             ->count();
     }
-     /**
+    /**
      * ajax_search
      */
     public function ajax_search(Request $request)
@@ -4215,15 +4215,25 @@ class UserController extends Controller
         $search = $request->search;
         $ids = $request->ids;
 
+        $company_id = $this->company->id;
         $users_qb = User::select('id', 'lname', 'fname', 'uid', 'nas')
-            ->where('company_id', $this->company->id)
-            ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
-            ->where(function ($query) use ($search)
+            ->where(function ($query) use ($search, $company_id,)
             {
-                $query->where('lname', 'LIKE', "%$search%")
-                    ->Orwhere('fname', 'LIKE', "%$search%")
-                    ->Orwhere('uid', 'LIKE', "%$search%")
-                    ->Orwhere('nas', 'LIKE', "%$search%");
+                $query->where('company_id', $company_id)
+                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+                ->where(function ($query) use ($search)
+                {
+                    $query->where('lname', 'LIKE', "%$search%")
+                        ->Orwhere('fname', 'LIKE', "%$search%")
+                        ->Orwhere('uid', 'LIKE', "%$search%")
+                        ->Orwhere('nas', 'LIKE', "%$search%");
+                });
+
+                $ajax_search_param = session()->get('ajax_search_param', []);
+                foreach ($ajax_search_param as $key => $val)
+                {
+                    $query = $query->where($key, '=', $val);
+                }
             });
         if ($ids)
         {
@@ -4239,5 +4249,25 @@ class UserController extends Controller
                 ];
             })
         );
+    }
+    
+    /**
+     * ajax_search_param
+     */
+    public function ajax_search_param(Request $request)
+    {
+        $request_data = $request->all();
+        
+        $request_data_search = [];
+        foreach ($request_data as $key => $val)
+        {
+            if (!in_array($key, ['_token', 'locale']))
+            {
+                $request_data_search[$key] = $val;
+            }
+        }
+        session()->put('ajax_search_param', $request_data_search);
+
+        return $request_data_search;
     }
 }

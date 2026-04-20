@@ -346,7 +346,10 @@ class TMController extends Controller
         
         $col_user = $this->col_user;
         $sheet->getStyle('A1:' . $columns[$col_user] . $col - 1)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFFF');
-        $sheet->getStyle($columns[$col_user + 1] . '1:' . end($columns) . '2')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFCC');
+        if (isset($columns[$col_user + 1]))
+        {
+            $sheet->getStyle($columns[$col_user + 1] . '1:' . end($columns) . '2')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFCC');
+        }
 
         $filename = "export_dashboard_supervisor_" . date('Ymd_His') . ".xlsx";
 
@@ -629,7 +632,10 @@ class TMController extends Controller
         
         $col_user = $this->col_user;
         $sheet->getStyle('A1:' . $columns[$col_user] . $col - 1)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFFF');
-        $sheet->getStyle($columns[$col_user + 1] . '1:' . end($columns) . '2')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFCC');
+        if (isset($columns[$col_user + 1]))
+        {
+            $sheet->getStyle($columns[$col_user + 1] . '1:' . end($columns) . '2')->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB('FFCCFFCC');
+        }
 
         $filename = "export_dashboard_itinerary_job_" . date('Ymd_His') . ".xlsx";
 

@@ -2,11 +2,11 @@
 @section('title', __("app.itinerary_job_dashboard"))
 @section('content')
 <style>
-    th:nth-child(1), td:nth-child(1) { position: sticky; left: 0; z-index: 8; min-width: 184px; max-width: 184px; }
-    th:nth-child(2), td:nth-child(2) { position: sticky; left: 184px; z-index: 8; min-width: 184px; max-width: 184px; }
-    th:nth-child(3), td:nth-child(3) { position: sticky; left: 368px; z-index: 8; min-width: 184px; max-width: 184px; }
-    th:nth-child(4), td:nth-child(4) { position: sticky; left: 552px; z-index: 8; min-width: 184px; max-width: 184px; }
-    td {text-wrap: auto;}
+    #table-wrapper th:nth-child(1), #table-wrapper td:nth-child(1) { position: sticky; left: 0; z-index: 8; min-width: 184px; max-width: 184px; }
+    #table-wrapper th:nth-child(2), #table-wrapper td:nth-child(2) { position: sticky; left: 184px; z-index: 8; min-width: 184px; max-width: 184px; }
+    #table-wrapper th:nth-child(3), #table-wrapper td:nth-child(3) { position: sticky; left: 368px; z-index: 8; min-width: 184px; max-width: 184px; }
+    #table-wrapper th:nth-child(4), #table-wrapper td:nth-child(4) { position: sticky; left: 552px; z-index: 8; min-width: 184px; max-width: 184px; }
+    #table-wrapper td {text-wrap: auto;}
     .scrool-btn {
         position: fixed;
         bottom: 85px;

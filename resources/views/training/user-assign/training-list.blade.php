@@ -54,8 +54,15 @@ foreach ($is_visible_training_list as $var => $val)
                             <th>{{ __("app.attestation") }}</th>
                             <th>{{ __("app.certification") }}</th>
                             <th class="text-center">{{ __("app.score") }}</th>
+                            @if ($is_visible_training_department_id)
                             <th>{{ __("app.department") }}</th>
+                            @endif
+                            @if ($is_visible_training_subdepartment_id)
                             <th>{{ __("app.sub_department") }}</th>
+                            @endif
+                            @if ($is_visible_training_location_id)
+                            <th>{{ __("app.location_division") }}</th>
+                            @endif
                             <th>{{ __("app.prefix") }}</th>
                             <th>{{ __("app.revision") }}</th>
                             <th>{{ __("app.name") }}</th>
@@ -234,8 +241,15 @@ foreach ($is_visible_training_list as $var => $val)
                                     {{ $user_training->score() }}
                                     @endif
                                 </td>
+                                @if ($is_visible_training_department_id)
                                 <td>{{ $user_training->training->department->name }}</td>
+                                @endif
+                                @if ($is_visible_training_subdepartment_id)
                                 <td>{{ $user_training->training->subdepartment->name }}</td>
+                                @endif
+                                @if ($is_visible_training_location_id)
+                                <td>{{ $user_training->training->location->name }}</td>
+                                @endif
                                 <td>{{ $user_training->training->prefix }}</td>
                                 <td>{{ $user_training->training->rev }}</td>
                                 <td>{{ $user_training->training->name }}</td>

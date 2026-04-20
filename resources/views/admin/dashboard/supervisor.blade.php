@@ -2,11 +2,11 @@
 @section('title', __("app.supervisor_dashboard"))
 @section('content')
 <style>
-    th:nth-child(1), td:nth-child(1) { position: sticky; left: 0; z-index: 8; min-width: 184px; max-width: 184px; }
-    th:nth-child(2), td:nth-child(2) { position: sticky; left: 184px; z-index: 8; min-width: 184px; max-width: 184px; }
-    th:nth-child(3), td:nth-child(3) { position: sticky; left: 368px; z-index: 8; min-width: 184px; max-width: 184px; }
-    th:nth-child(4), td:nth-child(4) { position: sticky; left: 552px; z-index: 8; min-width: 184px; max-width: 184px; }
-    td {text-wrap: auto;}
+    #table-wrapper th:nth-child(1), #table-wrapper td:nth-child(1) { position: sticky; left: 0; z-index: 8; min-width: 184px; max-width: 184px; }
+    #table-wrapper th:nth-child(2), #table-wrapper td:nth-child(2) { position: sticky; left: 184px; z-index: 8; min-width: 184px; max-width: 184px; }
+    #table-wrapper th:nth-child(3), #table-wrapper td:nth-child(3) { position: sticky; left: 368px; z-index: 8; min-width: 184px; max-width: 184px; }
+    #table-wrapper th:nth-child(4), #table-wrapper td:nth-child(4) { position: sticky; left: 552px; z-index: 8; min-width: 184px; max-width: 184px; }
+    #table-wrapper td {text-wrap: auto;}
     .scrool-btn {
         position: fixed;
         bottom: 85px;
@@ -479,6 +479,7 @@ $col_user += $col_training_visible;
                                             <label for="training_status">{{ __('app.training_status') }}</label>
                                         </div>
                                     </div>
+                                    @if ($is_visible_training_department_id)
                                     <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="training_department_id" name="training_department_id" aria-label="{{ __('app.training_department') }}">
@@ -490,6 +491,8 @@ $col_user += $col_training_visible;
                                             <label for="training_department_id">{{ __('app.training_department') }}</label>
                                         </div>
                                     </div>
+                                    @endif
+                                    @if ($is_visible_training_subdepartment_id)
                                     <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="training_subdepartment_id" name="training_subdepartment_id" aria-label="{{ __('app.training_sub_department') }}">
@@ -501,6 +504,8 @@ $col_user += $col_training_visible;
                                             <label for="training_subdepartment_id">{{ __ ('app.training_sub_department') }}</label>
                                         </div>
                                     </div>
+                                    @endif
+                                    @if ($is_visible_training_location_id)
                                     <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="training_location_id" name="training_location_id" aria-label="{{ __('app.training_location_division') }}">
@@ -512,6 +517,7 @@ $col_user += $col_training_visible;
                                             <label for="training_location_id">{{ __('app.training_location_division') }}</label>
                                         </div>
                                     </div>
+                                    @endif
                                     <div class="col-md-3">
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="trainer_id" name="trainer_id" aria-label="{{ __('app.trainer') }}">
@@ -536,14 +542,16 @@ $col_user += $col_training_visible;
                                             <label for="training_demand_team_id">{{ __('app.training_demand_team') }}</label>
                                         </div>
                                     </div>
+                                    <!--
                                     <div class="col-md-3">
                                         <div class="form-floating mb-3">
                                             <input type="text" class="form-control" id="training_demand_id" name="training_demand_id" placeholder="{{ __('app.training_demand_id') }}" />
                                             <label for="training_demand_id">{{ __('app.training_demand_id') }}</label>
                                         </div>
                                     </div>
+                                    -->
+                                    @if ($is_visible_equipement_id)
                                     <div class="col-md-3">
-                                        @if ($is_visible_equipement_id)
                                         <div class="form-floating mb-3 select2-auto-height">
                                             <select class="form-select select2" id="equipement_id" name="equipement_id" aria-label="{{ __('app.equipement') }}">
                                                 <option value="">{{ __('app.select') }} ...</option>
@@ -553,8 +561,8 @@ $col_user += $col_training_visible;
                                             </select>
                                             <label for="equipement_id">{{ __('app.equipement') }}</label>
                                         </div>
-                                        @endif
                                     </div>
+                                    @endif
                                 </div>
                                 <div class="form-actions">
                                     <div class="card-body text-center">

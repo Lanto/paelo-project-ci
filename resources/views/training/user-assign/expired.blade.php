@@ -99,12 +99,21 @@ $route = 'user-training.expired';
                                     <th class="text-center">
                                         {!! TableView::add_sort('user_training.certification', 'app.certification', $data_sort) !!}
                                     </th>
+                                    @if ($is_visible_training_department_id)
                                     <th>
                                         {!! TableView::add_sort("$training_table.department_id", 'app.department', $data_sort) !!}
                                     </th>
+                                    @endif
+                                    @if ($is_visible_training_subdepartment_id)
                                     <th>
                                         {!! TableView::add_sort("$training_table.subdepartment_id", 'app.sub_department', $data_sort) !!}
                                     </th>
+                                    @endif
+                                    @if ($is_visible_training_location_id)
+                                    <th>
+                                        {!! TableView::add_sort("$training_table.location_id", 'app.location_division', $data_sort) !!}
+                                    </th>
+                                    @endif
                                     <th>
                                         {!! TableView::add_sort("$training_table.prefix", 'app.prefix', $data_sort) !!}
                                     </th>
@@ -152,6 +161,7 @@ $route = 'user-training.expired';
                                             @endforeach
                                         </select>
                                     </th>
+                                    @if ($is_visible_training_department_id)
                                     <th>
                                         <select class="form-select" id="department_id" name="department_id">
                                             <option value="">&nbsp;</option>
@@ -160,6 +170,8 @@ $route = 'user-training.expired';
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
+                                    @if ($is_visible_training_subdepartment_id)
                                     <th>
                                         <select class="form-select" id="subdepartment_id" name="subdepartment_id">
                                             <option value="">&nbsp;</option>
@@ -168,6 +180,17 @@ $route = 'user-training.expired';
                                             @endforeach
                                         </select>
                                     </th>
+                                    @endif
+                                    @if ($is_visible_training_location_id)
+                                    <th>
+                                        <select class="form-select" id="location_id" name="location_id">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($locations as $location)
+                                            <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @endif
                                     <th>
                                         <input type="text" class="form-control" id="prefix" name="prefix" />
                                     </th>
@@ -225,8 +248,15 @@ $route = 'user-training.expired';
                                         </div>
                                         {{ $user_training->certification ? $user_training->cert_date : '' }}
                                     </td>
+                                    @if ($is_visible_training_department_id)
                                     <td>{{ $user_training->training->department->name }}</td>
+                                    @endif
+                                    @if ($is_visible_training_subdepartment_id)
                                     <td>{{ $user_training->training->subdepartment->name }}</td>
+                                    @endif
+                                    @if ($is_visible_training_location_id)
+                                    <td>{{ $user_training->training->location->name }}</td>
+                                    @endif
                                     <td>{{ $user_training->training->prefix }}</td>
                                     <td>{{ $user_training->training->rev }}</td>
                                     <td>{{ $user_training->user->fullnames }}</td>

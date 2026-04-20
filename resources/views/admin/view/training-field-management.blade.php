@@ -28,32 +28,32 @@
                             @foreach ($admin_view_trainings as $i => $admin_view_training)
                             <tr>
                                 <td>{{ $i + 1 }}</td>
-                                <td>{{ __("admin." . $admin_view_training->column_name) }}</td>
+                                <td>{{ __("admin." . str_replace('training_', '', $admin_view_training->column_name)) }}</td>
                                 <td class="text-center">
                                     <div class="form-switch">
                                         <input class="form-check-input success switch-checkbox-visible-training"
-                                            data-bs-toggle="tooltip" title="{{ __('admin.visible_in_view_edit_trainings') }} ({{ __('admin.' . $admin_view_training->column_name) }})"
+                                            data-bs-toggle="tooltip" title="{{ __('admin.visible_in_view_edit_trainings') }} ({{ __('admin.' . str_replace('training_', '', $admin_view_training->column_name)) }})"
                                             type="checkbox" name="visible_trainings" data-id="{{ $admin_view_training->id }}" {{ $admin_view_training->visible_trainings ? 'checked' : '' }}>
                                     </div>
                                 </td>
                                 <td class="text-center">
                                     <div class="form-switch">
                                         <input class="form-check-input success switch-checkbox-visible-training"
-                                            data-bs-toggle="tooltip" title="{{ __('admin.visible_in_results_page') }} ({{ __('admin.' . $admin_view_training->column_name) }})"
+                                            data-bs-toggle="tooltip" title="{{ __('admin.visible_in_results_page') }} ({{ __('admin.' . str_replace('training_', '', $admin_view_training->column_name)) }})"
                                             type="checkbox" name="visible_results" data-id="{{ $admin_view_training->id }}" {{ $admin_view_training->visible_results ? 'checked' : '' }}>
                                     </div>
                                 </td>
                                 <td class="text-center">
                                     <div class="form-switch">
                                         <input class="form-check-input success switch-checkbox-visible-training"
-                                            data-bs-toggle="tooltip" title="{{ __('admin.visible_in_supervisor_dashboard') }} ({{ __('admin.' . $admin_view_training->column_name) }})"
+                                            data-bs-toggle="tooltip" title="{{ __('admin.visible_in_supervisor_dashboard') }} ({{ __('admin.' . str_replace('training_', '', $admin_view_training->column_name)) }})"
                                             type="checkbox" name="visible_dashboard" data-id="{{ $admin_view_training->id }}" {{ $admin_view_training->visible_dashboard ? 'checked' : '' }}>
                                     </div>
                                 </td>
                                 <td class="text-center">
                                     <div class="form-switch">
                                         <input class="form-check-input success switch-checkbox-visible-training"
-                                            data-bs-toggle="tooltip" title="{{ __('admin.visible_in_training_folder') }} ({{ __('admin.' . $admin_view_training->column_name) }})"
+                                            data-bs-toggle="tooltip" title="{{ __('admin.visible_in_training_folder') }} ({{ __('admin.' . str_replace('training_', '', $admin_view_training->column_name)) }})"
                                             type="checkbox" name="visible_folder" data-id="{{ $admin_view_training->id }}" {{ $admin_view_training->visible_folder ? 'checked' : '' }}>
                                     </div>
                                 </td>

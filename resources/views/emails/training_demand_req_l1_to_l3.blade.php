@@ -31,7 +31,7 @@
     </div>
 
     <div style="margin: 30px 0;">
-        <p style="font-size: 16px; margin-bottom: 15px;">{{__("mail_training.log_into_your_account", [], 'fr')}}</p>
+        <p style="font-size: 16px; margin-bottom: 15px;">{{__("mail_training.log_into_your_account_approve_or_refuse", [], 'fr')}}</p>
         
         <div style="background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
             <p style="margin: 5px 0;"><strong>{{__("app.company_name", [], 'fr')}}</strong> : {{ $user->company->name }}</p>
@@ -66,7 +66,7 @@
     </div>
 
     <div style="margin: 30px 0;">
-        <p style="font-size: 16px; margin-bottom: 15px;">{{__("mail_training.log_into_your_account", [], 'en')}}</p>
+        <p style="font-size: 16px; margin-bottom: 15px;">{{__("mail_training.log_into_your_account_approve_or_refuse", [], 'en')}}</p>
         
         <div style="background-color: #f8f9fa; padding: 15px; border-radius: 8px; margin: 15px 0;">
             <p style="margin: 5px 0;"><strong>{{__("app.company_name", [], 'en')}}</strong> : {{ $user->company->name }}</p>

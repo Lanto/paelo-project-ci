@@ -19,7 +19,9 @@
                                 <th>#</th>
                                 <th>{{ __("admin.field") }}</th>
                                 <th class="text-center">{{ __("admin.visible_in_supervisor_dashboard") }}</th>
-                                <th class="text-center">{{ __("admin.visible_in_total_information_grid") }}</th>
+                                <!-- 
+                                <th class="text-center">{{ __("admin.visible_in_total_information_grid") }}</th> 
+                                -->
                                 <th class="text-center">{{ __("admin.visible_in_users_grid") }}</th>
                                 <th class="text-center">{{ __("admin.visible_in_results_page") }}</th>
                             </tr>
@@ -37,6 +39,7 @@
                                             {{ in_array($admin_view->column_name, $disabled_columns_full) ? 'disabled readonly' : '' }}>
                                     </div>
                                 </td>
+                                <!--
                                 <td class="text-center">
                                     <div class="form-switch">
                                         <input class="form-check-input success switch-checkbox-visible"
@@ -44,6 +47,7 @@
                                             type="checkbox" name="visible_total" data-id="{{ $admin_view->id }}" {{ $admin_view->visible_total ? 'checked' : '' }}
                                             {{ in_array($admin_view->column_name, $disabled_columns) ? 'disabled readonly' : '' }}>
                                     </div>
+                                -->
                                 </td>
                                 <td class="text-center">
                                     <div class="form-switch">

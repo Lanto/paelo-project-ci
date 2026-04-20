@@ -261,6 +261,7 @@ class TrainingController extends Controller
         $this->set_qb('company_id', 'training.company_id', '=', $training_qb);
         $this->set_qb('department_id', 'training.department_id', '=', $training_qb);
         $this->set_qb('subdepartment_id', 'training.subdepartment_id', '=', $training_qb);
+        $this->set_qb('location_id', 'training.location_id', '=', $training_qb);
         $this->set_qb('prefix', 'training.prefix', 'like', $training_qb);
         $this->set_qb('rev', 'training.rev', 'like', $training_qb);
         $this->set_qb('name', 'training.name', 'like', $training_qb);
@@ -2915,23 +2916,61 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
 
                     case 'data_path':
                         if($src_task->data_path != NULL){
-                            $array = unserialize($src_task->data_path);
-                            if(!empty($array)){
-                                $name = array_key_first($array);
-                                $path = $array[$name];
-                                $new_path = str_replace($src_company_path, $dst_company_path, $path);
-                                if(is_file(storage_path() . "/app/" . $path) && !is_file(storage_path() . "/app/" . $new_path)){
-                                    try{
-                                        File::copy(storage_path() . "/app/" . $path, storage_path() . "/app/" . $new_path);
-                                    } catch (Exception $e){
-                                        dd($e);
+                            if($src_task->data_type == "url"){
+                                $dst_task->data_path = $src_task->data_path;
+                                continue 2;
+                            } else if($src_task->data_type == "scorm"){
+                                $array = unserialize($src_task->data_path);
+                                if(!empty($array)){
+                                    $name = array_key_first($array);
+                                    $path = $array[$name];
+                                    $new_path = str_replace($src_company_path, $dst_company_path, $path);
+                                    if(is_file(storage_path() . "/app/" . $path) && !is_file(storage_path() . "/app/" . $new_path)){
+                                        try{
+                                            File::copy(storage_path() . "/app/" . $path, storage_path() . "/app/" . $new_path);
+                                        } catch (Exception $e){
+                                            dd($e);
+                                        }
                                     }
+
+                                    $data = $array[0];
+                                    $new_data = str_replace($src_company_path, $dst_company_path, $data);
+                                    if(is_dir(storage_path() . "/app/" . $data) && !is_dir(storage_path() . "/app/" . $new_data)){
+                                        try{
+                                            File::copyDirectory(storage_path() . "/app/" . $data, storage_path() . "/app/" . $new_data);
+                                        } catch (Exception $e){
+                                            dd($e);
+                                        }
+                                    }
+                                    $image[$name] = $new_path;
+                                    $image[] = $new_data;
+                                    $dst_task->data_path = serialize($image);
                                 }
-                                // dd([storage_path(), $new_path, !is_file(storage_path() . "/app/" . $new_path), is_file(storage_path() . "/app/" . $path), $path]);
-                                $image[$name] = $new_path;
-                                $dst_task->data_path = serialize($image);
                             } else {
-                                $dst_task->{$key} = $src_task->{$key};    
+                                $array = unserialize($src_task->data_path);
+                                if(!empty($array)){
+                                    $name = array_key_first($array);
+                                    $path = $array[$name];
+                                    $new_path = str_replace($src_company_path, $dst_company_path, $path);
+                                    if(is_file(storage_path() . "/app/" . $path) && !is_file(storage_path() . "/app/" . $new_path)){
+                                        try{
+                                            File::copy(storage_path() . "/app/" . $path, storage_path() . "/app/" . $new_path);
+                                        } catch (Exception $e){
+                                            dd($e);
+                                        }
+                                    }
+                                    // dd([
+                                    //     storage_path(), 
+                                    //     storage_path() . "/app/" . $path,
+                                    //     is_file(storage_path() . "/app/" . $path), 
+                                    //     storage_path() . "/app/" . $new_path, 
+                                    //     is_file(storage_path() . "/app/" . $new_path)
+                                    //     ]);
+                                    $image[$name] = $new_path;
+                                    $dst_task->data_path = serialize($image);
+                                } else {
+                                    $dst_task->{$key} = $src_task->{$key};    
+                                }
                             }
                         } else {
                             $dst_task->{$key} = $src_task->{$key};    

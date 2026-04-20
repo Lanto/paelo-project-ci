@@ -797,6 +797,24 @@ class TrackRecordController extends Controller
             $track_record->save();
 
             $user_training = $track_record->user_training;
+
+            foreach ($user_training->track_records as $track_record_line)
+            {
+                if (!$track_record_line->trainee)
+                {
+                    $track_record_line->trainee = $trainee;
+                    if (!$track_record_line->last_start)
+                    {
+                        $track_record_line->last_start = $last_start;
+                    }
+                    if (!$track_record_line->last_stop)
+                    {
+                        $track_record_line->last_stop = $track_record_line->last_start;
+                    }
+                    $track_record_line->save();
+                }
+            }
+            
             $user_training_id = $user_training->id;
             $completed_info = AppController::completed_info($user_training);
             $completed = $completed_info['completed'];

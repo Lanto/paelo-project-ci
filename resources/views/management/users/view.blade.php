@@ -38,12 +38,14 @@
                     <span class="d-none d-md-block">{{ __('app.training') }} </span>
                 </button>
             </li>
+            @if (!in_array(Auth::user()->role_user->role_id, [2,3, 5]))
             <li class="nav-item" role="presentation">
                 <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-bills-tab" data-bs-toggle="pill" data-bs-target="#pills-bills" type="button" role="tab" aria-controls="pills-bills" aria-selected="false">
                     <i class="ti ti-article me-2 fs-6"></i>
                     <span class="d-none d-md-block">{{ __('users.competency_card') }} </span>
                 </button>
             </li>
+            @endif
             <li class="nav-item" role="presentation">
                 <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-itinerary-tab" data-bs-toggle="pill" data-bs-target="#pills-itinerary" type="button" role="tab" aria-controls="pills-itinerary" aria-selected="false">
                     <i class="ti ti-map me-2 fs-6"></i>

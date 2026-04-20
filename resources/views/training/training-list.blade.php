@@ -71,8 +71,9 @@ foreach ($is_visible_training_list as $var => $val)
                             @if ($group_company_id || $is_training_administrator)
                             <th>{{ __("app.company") }}</th>
                             @endif
-                            <th>{{ __("app.department") }}</th>
-                            <th>{{ __("app.sub_department") }}</th>
+                            @if ($is_visible_training_department_id)<th>{{ __('app.department') }}</th>@endif
+                            @if ($is_visible_training_subdepartment_id)<th>{{ __('app.sub_department') }}</th>@endif
+                            @if ($is_visible_training_location_id)<th>{{ __('app.location_division') }}</th>@endif
                             <th>{{ __("app.prefix") }}</th>
                             <th>{{ __("app.revision") }}</th>
                             <th>{{ __("app.training_name") }}</th>
@@ -115,6 +116,7 @@ foreach ($is_visible_training_list as $var => $val)
                                 </select>
                             </th>
                             @endif
+                            @if ($is_visible_training_department_id)
                             <th>
                                 <select class="form-select" id="department_id-{{ $category_id }}" name="department_id" aria-label="{{ __('app.department') }}">
                                     <option value="">&nbsp;</option>
@@ -123,6 +125,8 @@ foreach ($is_visible_training_list as $var => $val)
                                     @endforeach
                                 </select>
                             </th>
+                            @endif
+                            @if ($is_visible_training_subdepartment_id)
                             <th>
                                 <select class="form-select" id="subdepartment_id-{{ $category_id }}" name="subdepartment_id" aria-label="{{ __('app.sub_department') }}">
                                     <option value="">&nbsp;</option>
@@ -131,6 +135,17 @@ foreach ($is_visible_training_list as $var => $val)
                                     @endforeach
                                 </select>
                             </th>
+                            @endif
+                            @if ($is_visible_training_location_id)
+                            <th>
+                                <select class="form-select" id="location_id-{{ $category_id }}" name="location_id" aria-label="{{ __('app.location_division') }}">
+                                    <option value="">&nbsp;</option>
+                                    @foreach ($locations as $location)
+                                    <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                    @endforeach
+                                </select>
+                            </th>
+                            @endif
                             <th>
                                 <input type="text" class="form-control" id="prefix-{{ $category_id }}" name="prefix" />
                             </th>
@@ -248,8 +263,15 @@ foreach ($is_visible_training_list as $var => $val)
                             @if ($group_company_id || $is_training_administrator)
                             <td>{{ $training->company->name }}</td>
                             @endif
+                            @if ($is_visible_training_department_id)
                             <td>{{ $training->department->name }}</td>
+                            @endif
+                            @if ($is_visible_training_subdepartment_id)
                             <td>{{ $training->subdepartment->name }}</td>
+                            @endif
+                            @if ($is_visible_training_location_id)
+                            <td>{{ $training->location->name }}</td>
+                            @endif
                             <td>{{ $training->prefix }}</td>
                             <td>{{ $training->rev }}</td>
                             <td>{{ $training->name }}</td>

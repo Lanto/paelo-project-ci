@@ -715,6 +715,9 @@ class AssignedTrainingController extends Controller
         $data['head'][] = __("app.training_demand_id");
         $data['head'][] = __("app.training_demand_team");
         $data['head'][] = __("app.platform");
+        if ($is_visible_training_department_id ?? 0) $data['head'][] = __('app.training_department');
+        if ($is_visible_training_subdepartment_id ?? 0) $data['head'][] = __('app.training_sub_department');
+        if ($is_visible_training_location_id ?? 0) $data['head'][] = __('app.training_location_division');
         $data['head'][] = __("app.attestation");
         $data['head'][] = __("app.certification");
         $data['head'][] = __("app.lms");
@@ -778,6 +781,9 @@ class AssignedTrainingController extends Controller
             $data[$assigned_training->id][] = $assigned_training->training_demand->id;
             $data[$assigned_training->id][] = $assigned_training->training_demand->team->name;
             $data[$assigned_training->id][] = $assigned_training->training->platform->type;
+            if ($is_visible_training_department_id ?? 0) $data[$assigned_training->id][] = $assigned_training->training->department->name;
+            if ($is_visible_training_subdepartment_id ?? 0) $data[$assigned_training->id][] = $assigned_training->training->subdepartment->name;
+            if ($is_visible_training_location_id ?? 0) $data[$assigned_training->id][] = $assigned_training->training->location->name;
             $data[$assigned_training->id][] = $assigned_training->attest_date;
             $data[$assigned_training->id][] = $assigned_training->cert_date;
             $data[$assigned_training->id][] = $assigned_training->training->platform->type == 'LMS' && $assigned_training->theory ? __('app.yes') : __('app.no');

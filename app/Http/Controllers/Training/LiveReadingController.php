@@ -635,6 +635,7 @@ class LiveReadingController extends Controller
                 ->where('user_training.user_id', $user_id)
                 ->where('user_training.training_id', $training_id)
                 ->where('track_record.trainee', '=', 0)
+                ->orderBy('track_record.id', 'desc')
                 ->orderBy('track_record.module_order', 'asc')
                 ->orderBy('track_record.task_order', 'asc')
                 ->first();

@@ -4479,6 +4479,7 @@ class UserTrainingController extends Controller
         $this->set_qb('refresh', 'user_training.refresh_date', '=', $qb_user_trainings);
         $this->set_qb('department_id', "$training_table.department_id", '=', $qb_user_trainings);
         $this->set_qb('subdepartment_id', "$training_table.subdepartment_id", '=', $qb_user_trainings);
+         $this->set_qb('location_id', "$training_table.location_id", '=', $qb_user_trainings);
         $this->set_qb('prefix', "$training_table.prefix", 'like', $qb_user_trainings);
         $this->set_qb('rev', "$training_table.rev", 'like', $qb_user_trainings);
         $this->set_qb('prefix', "$training_table.prefix", 'like', $qb_user_trainings);
@@ -4505,6 +4506,7 @@ class UserTrainingController extends Controller
         $data['yes_or_no_lists'] = RList::where('type', 'yes_or_no')->get();
         $data['departments'] = Department::where('company_id', $this->company->id)->get();
         $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->get();
+        $data['locations'] = Location::where('company_id', $this->company->id)->get();
         
         $data['type'] = $type;
         $data['category_id'] = $category_id;

@@ -34,10 +34,10 @@ $cols += $col_training_visible;
 @endphp
 
 <style>
-    th:nth-child(1), td:nth-child(1) { position: sticky; left: 0; z-index: 8; min-width: 184px; max-width: 184px; }
-    th:nth-child(2), td:nth-child(2) { position: sticky; left: 184px; z-index: 8; min-width: 184px; max-width: 184px; }
-    th:nth-child(3), td:nth-child(3) { position: sticky; left: 368px; z-index: 8; min-width: 184px; max-width: 184px; }
-    td {text-wrap: auto;}
+    #table-wrapper th:nth-child(1), #table-wrapper td:nth-child(1) { position: sticky; left: 0; z-index: 8; min-width: 184px; max-width: 184px; }
+    #table-wrapper th:nth-child(2), #table-wrapper td:nth-child(2) { position: sticky; left: 184px; z-index: 8; min-width: 184px; max-width: 184px; }
+    #table-wrapper th:nth-child(3), #table-wrapper td:nth-child(3) { position: sticky; left: 368px; z-index: 8; min-width: 184px; max-width: 184px; }
+    #table-wrapper td {text-wrap: auto;}
     /* Badges du tableau activités : border-radius et texte blanc sur fond noir/sombre */
     table.table-activities-detail .badge { border-radius: 0.5em; }
     table.table-activities-detail .badge.bg-primary,
@@ -90,15 +90,15 @@ $cols += $col_training_visible;
                         {{ $assigned_trainings->appends(request()->query())->links() }}
                     </div>
                     <div class="{{ $setting->table_div_class }}">
-                        <table class="{{ $setting->table_class }} table-result">
+                        <table class="{{ $setting->table_class }} table-result" id="table-wrapper">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
                                     <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
-                                    <th class="sticky-search-button"><i class="ti ti-user-search fs-4"></i> {{ __("app.matricule_id") }}</th>
-                                    <th class="sticky-search-button"><i class="ti ti-user-search fs-4"></i> {{ __("app.full_name") }}</th>
-                                    @if ($is_visible_username)<th><i class="ti ti-user-search fs-4"></i> {{ __("users.username") }}</th>@endif
-                                    @if ($is_visible_role)<th><i class="ti ti-user-search fs-4"></i> {{ __("users.role") }}</th>@endif
-                                    @if ($is_visible_person_id)<th><i class="ti ti-user-search fs-4"></i> {{ __("users.person_id") }}</th>@endif
+                                    <th class="sticky-search-button"><i class="ti ti-user-search text-info fs-4"></i> {{ __("app.matricule_id") }}</th>
+                                    <th class="sticky-search-button"><i class="ti ti-user-search text-info fs-4"></i> {{ __("app.full_name") }}</th>
+                                    @if ($is_visible_username)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __("users.username") }}</th>@endif
+                                    @if ($is_visible_role)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __("users.role") }}</th>@endif
+                                    @if ($is_visible_person_id)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __("users.person_id") }}</th>@endif
                                     <th>{{ __("app.training_name") }}</th>
                                     <th>{{ __("app.duration_of_theory") }}</th>
                                     <th>{{ __("app.duration_of_practice") }}</th>
@@ -110,6 +110,9 @@ $cols += $col_training_visible;
                                         </button>
                                     </th>
                                     <th>{{ __("app.platform") }}</th>
+                                    @if ($is_visible_training_department_id)<th>{{ __('app.training_department') }}</th>@endif
+                                    @if ($is_visible_training_subdepartment_id)<th>{{ __('app.training_sub_department') }}</th>@endif
+                                    @if ($is_visible_training_location_id)<th>{{ __('app.training_location_division') }}</th>@endif
                                     <th>{{ __("app.attestation") }}</th>
                                     <th>{{ __("app.certification") }}</th>
                                     <th>{{ __("app.lms") }}</th>
@@ -118,34 +121,34 @@ $cols += $col_training_visible;
                                     <th>{{ __("app.category") }}</th>
                                     <th>{{ __("app.prefix") }}</th>
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
-                                    @if ($is_visible_email)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.corporate_e_mail') }}</th>@endif
-                                    @if ($is_visible_email2)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.personal_e_mail') }}</th>@endif
+                                    @if ($is_visible_email)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.corporate_e_mail') }}</th>@endif
+                                    @if ($is_visible_email2)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.personal_e_mail') }}</th>@endif
                                     @endif
-                                    @if ($is_visible_department_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.department') }}</th>@endif
-                                    @if ($is_visible_subdepartment_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.sub_department') }}</th>@endif
-                                    @if ($is_visible_employer_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.employer') }}</th>@endif
-                                    @if ($is_visible_supervisor)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.supervisor') }}</th>@endif
-                                    @if ($is_visible_location_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.location_division') }}</th>@endif
-                                    @if ($is_visible_team_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.team') }}</th>@endif
-                                    @if ($is_visible_lang)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.language') }}</th>@endif
+                                    @if ($is_visible_department_id)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.department') }}</th>@endif
+                                    @if ($is_visible_subdepartment_id)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.sub_department') }}</th>@endif
+                                    @if ($is_visible_employer_id)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.employer') }}</th>@endif
+                                    @if ($is_visible_supervisor)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.supervisor') }}</th>@endif
+                                    @if ($is_visible_location_id)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.location_division') }}</th>@endif
+                                    @if ($is_visible_team_id)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.team') }}</th>@endif
+                                    @if ($is_visible_lang)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.language') }}</th>@endif
                                     @if (!in_array(auth()->user()->role_user->role->id, [2, 3, 5]))
-                                    @if ($is_visible_place_of_birth_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.place_of_birth') }}</th>@endif
+                                    @if ($is_visible_place_of_birth_id)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.place_of_birth') }}</th>@endif
                                     @if ($is_visible_dateofbirth)<th>{{ __('users.date_of_birth') }}</th>@endif
-                                    @if ($is_visible_seniority_date)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.seniority_date') }}</th>@endif
+                                    @if ($is_visible_seniority_date)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.seniority_date') }}</th>@endif
                                     @endif
-                                    @if ($is_visible_employe_category_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('app.employee_category') }}</th>@endif
-                                    @if ($is_visible_job_status)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.job_status') }}</th>@endif
-                                    @if ($is_visible_section_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.section') }}</th>@endif
-                                    @if ($is_visible_work_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.job') }}</th>@endif
-                                    @if ($is_visible_sub_job_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('menus.sub_postes') }}</th>@endif
-                                    @if ($is_visible_job_family_id)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.job_family') }}</th>@endif
-                                    @if ($is_visible_minority)<th><i class="ti ti-user-search fs-4"></i> {{ __('app.minority') }}</th>@endif
-                                    @if ($is_visible_sex)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.sex') }}</th>@endif
-                                    @if ($is_visible_status)<th><i class="ti ti-user-search fs-4"></i> {{ __('app.user_status') }}</th>@endif
-                                    @if ($is_visible_datestart)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.start_date') }}</th>@endif
-                                    @if ($is_visible_datestop)<th><i class="ti ti-user-search fs-4"></i> {{ __('users.stop_date') }}</th>@endif
-                                    @if ($is_visible_is_procedure_resp)<th><i class="ti ti-user-search fs-4"></i> {{ __('app.procedure_responsible') }}</th>@endif
-                                    @if ($is_visible_is_lockout_resp)<th><i class="ti ti-user-search fs-4"></i> {{ __('app.lockout_responsible') }}</th>@endif
+                                    @if ($is_visible_employe_category_id)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('app.employee_category') }}</th>@endif
+                                    @if ($is_visible_job_status)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.job_status') }}</th>@endif
+                                    @if ($is_visible_section_id)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.section') }}</th>@endif
+                                    @if ($is_visible_work_id)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.job') }}</th>@endif
+                                    @if ($is_visible_sub_job_id)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('menus.sub_postes') }}</th>@endif
+                                    @if ($is_visible_job_family_id)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.job_family') }}</th>@endif
+                                    @if ($is_visible_minority)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('app.minority') }}</th>@endif
+                                    @if ($is_visible_sex)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.sex') }}</th>@endif
+                                    @if ($is_visible_status)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('app.user_status') }}</th>@endif
+                                    @if ($is_visible_datestart)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.start_date') }}</th>@endif
+                                    @if ($is_visible_datestop)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('users.stop_date') }}</th>@endif
+                                    @if ($is_visible_is_procedure_resp)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('app.procedure_responsible') }}</th>@endif
+                                    @if ($is_visible_is_lockout_resp)<th><i class="ti ti-user-search text-info fs-4"></i> {{ __('app.lockout_responsible') }}</th>@endif
                                     @if ($is_visible_equipement_id)<th>{{ __('app.equipment') }}</th>@endif
                                     <th>{{ __('app.trainer') }}</th>
                                     <th>{{ __('app.assigned_date') }}</th>
@@ -227,6 +230,36 @@ $cols += $col_training_visible;
                                             @endforeach
                                         </select>
                                     </th>
+                                    @if ($is_visible_training_department_id)
+                                    <th>
+                                        <select class="form-select select2" id="training_department_id" name="training_department_id" aria-label="{{ __('app.training_department') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($departments as $department)
+                                            <option value="{{ $department->id }}">{{ $department->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @endif
+                                    @if ($is_visible_training_subdepartment_id)
+                                    <th>
+                                        <select class="form-select select2" id="training_subdepartment_id" name="training_subdepartment_id" aria-label="{{ __('app.training_sub_department') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($subdepartments as $subdepartment)
+                                            <option value="{{ $subdepartment->id }}">{{ $subdepartment->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @endif
+                                    @if ($is_visible_training_location_id)
+                                    <th>
+                                        <select class="form-select select2" id="training_location_id" name="training_location_id" aria-label="{{ __('app.training_location_division') }}">
+                                            <option value="">&nbsp;</option>
+                                            @foreach ($locations as $location)
+                                            <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </th>
+                                    @endif
                                     <th></th>
                                     <th></th>
                                     <th></th>
@@ -554,6 +587,9 @@ $cols += $col_training_visible;
                                         </button>
                                     </td>
                                     <td>{{ $assigned_training->training->platform->type }}</td>
+                                    @if ($is_visible_department_id)<td>{{ $assigned_training->training->department->name }}</td>@endif
+                                    @if ($is_visible_subdepartment_id)<td>{{ $assigned_training->training->subdepartment->name }}</td>@endif
+                                    @if ($is_visible_location_id)<td>{{ $assigned_training->training->location->name }}</td>@endif
                                     <td>{{ $assigned_training->attest_date }}</td>
                                     <td>{{ $assigned_training->cert_date }}</td>
                                     <td class="text-center"><i class="ti ti-{{ $assigned_training->training->platform->type == 'LMS' && $assigned_training->theory ? 'circle-check text-success' : 'circle-x text-danger' }} fs-4"></i></td>

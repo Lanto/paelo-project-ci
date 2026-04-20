@@ -229,6 +229,8 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         {
             Route::get('/users/search', [UserController::class, 'ajax_search'])
                 ->name('ajax.users.search');
+                Route::post('/users/search/param', [UserController::class, 'ajax_search_param'])
+                ->name('ajax.users.search.param');
         });
     });
 });

@@ -63,11 +63,26 @@
                             </div>
                         </div>
                     </div>
+                    @if ($company->demand_require_division)
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-floating mb-3 select2-auto-height">
+                                <select class="form-select select2" id="location_id" aria-label="{{ __('users.location_division') }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
+                                    @foreach ($locations as $location)
+                                    <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                    @endforeach
+                                </select>
+                                <label for="location_id">{{ __('users.location_division') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form mb-3">
                                 <label for="user_ids">{{ __('users.users') }}</label>
-                                <select class="form-select select2 ajax-users-select2-multiple" id="user_ids" name="user_ids[]" aria-label="{{ __('users.users') }}" multiple="multiple">
+                                <select class="form-select select2 ajax-users-select2-multiple" id="user_ids" name="user_ids[]" aria-label="{{ __('users.users') }}" multiple="multiple" {{ $company->demand_require_division ? 'disabled' : '' }}>
                                     
                                 </select>
                                 <div id="error-user_ids" class="alert alert-danger mt-1" style="display: none;">{{ __('app.field_required') }}</div>
@@ -160,7 +175,7 @@
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select select2" id="team_id" name="team_id" aria-label="{{ __('app.team') }}">
+                                <select class="form-select select2" id="team_id" name="team_id" aria-label="{{ __('app.team') }}" {{ $company->demand_require_team ? 'required' : '' }}>
                                     <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($teams as $team)
                                     <option value="{{ $team->id }}">{{ $team->name }}</option>
@@ -269,6 +284,23 @@
                 $("#level2").removeAttr("disabled");
             }
         });
+
+        $("#location_id").change(function() {
+            var location_id = $(this).val();
+            if (location_id) {
+                $("#user_ids").removeAttr("disabled");
+            } else {
+                $("#user_ids").attr("disabled", true);
+            }
+            $.ajax({
+                url: '{{ route("ajax.users.search.param", [$locale]) }}',
+                type: 'POST',
+                data: {
+                    _token: '{{ csrf_token() }}',
+                    location_id: location_id,
+                }
+            });
+        }).change();
     });
 
     function validation() {
@@ -343,7 +375,7 @@
             $("#training_ids").val(["{{ $training_p->id }}"]).trigger('change');
         }, 1000);
 
-        $("#level2").attr("disabled", true);
+        // $("#level2").attr("disabled", true);
 
         $("#training_location_id").attr("disabled", true);
     });
