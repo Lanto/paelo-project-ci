@@ -187,58 +187,8 @@
 <script>
 (function () {
     'use strict';
-
-    var DB_NAME    = 'paelo_offline_v1';
-    var DB_VERSION = 6;
-    var SYNC_TAGS  = ['sync-conform-updates', 'sync-nc-updates', 'sync-complete-inspection'];
-
-    // ---- Déclencher la sync si des items offline sont en attente ----
-    function triggerSyncIfPending() {
-        if (!navigator.onLine || !('serviceWorker' in navigator)) return;
-
-        var req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onerror  = function () { /* ignore */ };
-        req.onsuccess = function () {
-            var db       = req.result;
-            var stores   = ['conform_queue', 'nc_queue', 'complete_queue', 'details_queue'];
-            var pending  = 0;
-            var checked  = 0;
-
-            stores.forEach(function (store) {
-                try {
-                    var tx   = db.transaction(store, 'readonly');
-                    var cnt  = tx.objectStore(store).count();
-                    cnt.onsuccess = function () {
-                        if (cnt.result > 0) pending++;
-                        checked++;
-                        if (checked === stores.length && pending > 0) {
-                            dispatchSync();
-                        }
-                    };
-                    cnt.onerror = function () { checked++; };
-                } catch (e) {
-                    checked++;
-                }
-            });
-        };
-    }
-
-    function dispatchSync() {
-        navigator.serviceWorker.ready.then(function (reg) {
-            if (reg.sync) {
-                Promise.all(SYNC_TAGS.map(function (tag) {
-                    return reg.sync.register(tag).catch(function () {});
-                })).catch(function () {});
-            }
-            // Sync manuelle en complément (fallback ou déclenchement immédiat)
-            if (navigator.serviceWorker.controller) {
-                navigator.serviceWorker.controller.postMessage({ type: 'TRIGGER_SYNC_ALL' });
-            }
-        });
-    }
-
-    document.addEventListener('DOMContentLoaded', triggerSyncIfPending);
-    window.addEventListener('online', triggerSyncIfPending);
+    document.addEventListener('DOMContentLoaded', function () { window.PwaOffline.dispatchSync(); });
+    window.addEventListener('online', function () { window.PwaOffline.dispatchSync(); });
 })();
 </script>
 @endpush

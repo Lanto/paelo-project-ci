@@ -288,6 +288,9 @@ $datatableTranslations = [
     <script src="{{ url('assets/js/datatable/datatable-basic.init.js') }}"></script>
     <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
 
+    <!-- PWA: Offline helpers partagés -->
+    <script src="{{ url('assets/js/pwa-offline.js') }}"></script>
+
     <!-- PWA: Service Worker + Offline Indicator -->
     <div id="pwa-offline-bar" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#e53935;color:#fff;text-align:center;padding:8px 16px;font-size:13px;z-index:99999;box-shadow:0 -2px 8px rgba(0,0,0,.2);">
         <i class="ti ti-wifi-off me-1"></i>
@@ -363,52 +366,10 @@ $datatableTranslations = [
         }
         window.addEventListener('online', function () {
             updateBar();
-            _pwaDispatchSync();
+            window.PwaOffline.dispatchSync();
         });
         window.addEventListener('offline', updateBar);
         document.addEventListener('DOMContentLoaded', updateBar);
-
-        // ---- Sync au retour en ligne ----
-        function _pwaDispatchSync() {
-            if (!('serviceWorker' in navigator)) return;
-            var _DB_NAME    = 'paelo_offline_v1';
-            var _DB_VER     = 6;
-            var _SYNC_TAGS  = ['sync-conform-updates', 'sync-nc-updates', 'sync-complete-inspection'];
-            var _STORES     = ['conform_queue', 'nc_queue', 'complete_queue', 'details_queue'];
-
-            var req = indexedDB.open(_DB_NAME, _DB_VER);
-            req.onerror  = function () { /* ignore */ };
-            req.onsuccess = function () {
-                var db      = req.result;
-                var pending = 0;
-                var checked = 0;
-                _STORES.forEach(function (store) {
-                    try {
-                        var tx  = db.transaction(store, 'readonly');
-                        var cnt = tx.objectStore(store).count();
-                        cnt.onsuccess = function () {
-                            if (cnt.result > 0) pending++;
-                            checked++;
-                            if (checked === _STORES.length && pending > 0) {
-                                navigator.serviceWorker.ready.then(function (reg) {
-                                    if (reg.sync) {
-                                        _SYNC_TAGS.forEach(function (tag) {
-                                            reg.sync.register(tag).catch(function () {});
-                                        });
-                                    }
-                                    if (navigator.serviceWorker.controller) {
-                                        navigator.serviceWorker.controller.postMessage({ type: 'TRIGGER_SYNC_ALL' });
-                                    }
-                                });
-                            }
-                        };
-                        cnt.onerror = function () { checked++; };
-                    } catch (e) {
-                        checked++;
-                    }
-                });
-            };
-        }
     })();
     </script>
 

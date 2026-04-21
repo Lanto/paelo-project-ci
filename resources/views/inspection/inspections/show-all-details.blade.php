@@ -1083,38 +1083,11 @@
 
     // ======== PWA — Offline helpers ========
 
-    const _PAELO_DB = 'paelo_offline_v1';
-    const _PAELO_DB_VER = 6;
-
     // Liste des utilisateurs embarquée dans la page pour usage offline
     const _OFFLINE_USERS = @json($users ?? []);
 
     function _openOfflineDB() {
-        return new Promise(function (resolve, reject) {
-            var req = indexedDB.open(_PAELO_DB, _PAELO_DB_VER);
-            req.onupgradeneeded = function (e) {
-                var db = e.target.result;
-                if (!db.objectStoreNames.contains('conform_queue'))
-                    db.createObjectStore('conform_queue', { keyPath: 'id', autoIncrement: true });
-                if (!db.objectStoreNames.contains('conform_states'))
-                    db.createObjectStore('conform_states', { keyPath: 'stateKey' });
-                if (!db.objectStoreNames.contains('nc_queue'))
-                    db.createObjectStore('nc_queue', { keyPath: 'id', autoIncrement: true });
-                if (!db.objectStoreNames.contains('nc_states'))
-                    db.createObjectStore('nc_states', { keyPath: 'detailId' });
-                if (!db.objectStoreNames.contains('complete_queue'))
-                    db.createObjectStore('complete_queue', { keyPath: 'id', autoIncrement: true });
-                if (db.objectStoreNames.contains('inspections_sync_queue'))
-                    db.deleteObjectStore('inspections_sync_queue');
-                db.createObjectStore('inspections_sync_queue', { keyPath: 'id' });
-                if (!db.objectStoreNames.contains('inspections_meta'))
-                    db.createObjectStore('inspections_meta', { keyPath: 'key' });
-                if (!db.objectStoreNames.contains('details_queue'))
-                    db.createObjectStore('details_queue', { keyPath: 'id', autoIncrement: true });
-            };
-            req.onsuccess = function () { resolve(req.result); };
-            req.onerror  = function () { reject(req.error); };
-        });
+        return window.PwaOffline.openDB();
     }
 
     async function _queueDetails(url, csrfToken, fields) {
@@ -1625,17 +1598,42 @@
         modal.show();
     }
 
+    function getRandomString () {
+        return Math.random().toString(36).substring(2, 15)
+    }
+
+    async function isOnline () {
+        if (!window.navigator.onLine) return false
+
+        // avoid CORS errors with a request to your own origin
+        const url = new URL(window.location.origin)
+
+        // random value to prevent cached responses
+        url.searchParams.set('rand', getRandomString())
+
+        try {
+            const response = await fetch(
+                url.toString(),
+                { method: 'HEAD' },
+            )
+
+            return response.ok
+        } catch {
+            return false
+        }
+    }
+
     // Ouvrir le formulaire de non-conformité depuis le bouton
     function openNonConformityFormFromButton(button) {
         const detailId = button.getAttribute('data-detail-id');
         if (!detailId) {
-            console.error('Missing detail ID');
             alert('{{ __("inspection.error_loading_form") }}');
             return;
         }
 
+
         // Mode offline : utiliser les données du DOM
-        if (!navigator.onLine) {
+        if (!navigator.onLine || !isOnline()) {
             _openNcFormOffline(detailId, button);
             return;
         }

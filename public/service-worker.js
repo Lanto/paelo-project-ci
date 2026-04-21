@@ -20,43 +20,42 @@ const STATIC_PRECACHE = [
 
 // ======== IndexedDB helpers ========
 
-const DB_NAME    = 'paelo_offline_v1';
-const DB_VERSION = 6;
+const DB_NAME = 'paelo_offline_v1';
+
+const DB_STORES = [
+    { name: 'conform_queue',          opts: { keyPath: 'id',       autoIncrement: true } },
+    { name: 'conform_states',         opts: { keyPath: 'stateKey'                      } },
+    { name: 'nc_queue',               opts: { keyPath: 'id',       autoIncrement: true } },
+    { name: 'nc_states',              opts: { keyPath: 'detailId'                      } },
+    { name: 'complete_queue',         opts: { keyPath: 'id',       autoIncrement: true } },
+    { name: 'inspections_sync_queue', opts: { keyPath: 'id'                            } },
+    { name: 'inspections_meta',       opts: { keyPath: 'key'                           } },
+    { name: 'details_queue',          opts: { keyPath: 'id',       autoIncrement: true } },
+];
+
+function ensureStores(db) {
+    DB_STORES.forEach(s => {
+        if (!db.objectStoreNames.contains(s.name))
+            db.createObjectStore(s.name, s.opts);
+    });
+}
 
 function openDB() {
     return new Promise((resolve, reject) => {
-        const req = indexedDB.open(DB_NAME, DB_VERSION);
-        req.onupgradeneeded = (e) => {
-            const db = e.target.result;
-            if (!db.objectStoreNames.contains('conform_queue')) {
-                db.createObjectStore('conform_queue', { keyPath: 'id', autoIncrement: true });
-            }
-            if (!db.objectStoreNames.contains('conform_states')) {
-                db.createObjectStore('conform_states', { keyPath: 'stateKey' });
-            }
-            if (!db.objectStoreNames.contains('nc_queue')) {
-                db.createObjectStore('nc_queue', { keyPath: 'id', autoIncrement: true });
-            }
-            if (!db.objectStoreNames.contains('nc_states')) {
-                db.createObjectStore('nc_states', { keyPath: 'detailId' });
-            }
-            if (!db.objectStoreNames.contains('complete_queue')) {
-                db.createObjectStore('complete_queue', { keyPath: 'id', autoIncrement: true });
-            }
-            if (db.objectStoreNames.contains('inspections_sync_queue')) {
-                db.deleteObjectStore('inspections_sync_queue');
-            }
-            db.createObjectStore('inspections_sync_queue', { keyPath: 'id' });
-            if (!db.objectStoreNames.contains('inspections_meta')) {
-                db.createObjectStore('inspections_meta', { keyPath: 'key' });
-            }
-            // v6 : file d'attente pour la modification des détails d'inspection
-            if (!db.objectStoreNames.contains('details_queue')) {
-                db.createObjectStore('details_queue', { keyPath: 'id', autoIncrement: true });
-            }
+        const probe = indexedDB.open(DB_NAME);
+        probe.onupgradeneeded = (e) => ensureStores(e.target.result);
+        probe.onsuccess = () => {
+            const db = probe.result;
+            const missing = DB_STORES.filter(s => !db.objectStoreNames.contains(s.name));
+            if (missing.length === 0) { resolve(db); return; }
+            const next = db.version + 1;
+            db.close();
+            const upgrade = indexedDB.open(DB_NAME, next);
+            upgrade.onupgradeneeded = (e) => ensureStores(e.target.result);
+            upgrade.onsuccess = () => resolve(upgrade.result);
+            upgrade.onerror   = () => reject(upgrade.error);
         };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => reject(req.error);
+        probe.onerror = () => reject(probe.error);
     });
 }
 
