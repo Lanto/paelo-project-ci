@@ -52,24 +52,33 @@ class EvoliaController
      */
     public function members($query = null)
     {
-        $response = $this->pendingRequest->get($this->server . '/v1/public/members', $query);
-        $response_array = $response->json();
-        $members = $response_array['members'] ?? [];
-        $locations = $response_array['locations'] ?? [];
-        $skills = $response_array['skills'] ?? [];
-        $teams = $response_array['teams'] ?? [];
-        foreach ($members as $member)
-        {
-            $user = $this->create_or_update($member);
-            if ($user && $user->uid)
+        $query = $query ?? [];
+        $query['skip'] = $query['skip'] ?? 0;
+        $query['take'] = $query['take'] ?? 100;
+
+        do {
+            $response = $this->pendingRequest->get($this->server . '/v1/public/members', $query);
+            $response_array = $response->json();
+            $members = $response_array['members'] ?? [];
+            $locations = $response_array['locations'] ?? [];
+            $skills = $response_array['skills'] ?? [];
+            $teams = $response_array['teams'] ?? [];
+
+            foreach ($members as $member)
             {
-                $uid = $user->uid ?? false;
-                $id = $user->id;
-                $type = $user->is_create ? 'Create' : 'Update';
-                $status = $user->status == 1 ? 'Active' : ($user->status == 0 ? 'Inactive' : 'Other');
-                echo "$type => $uid : $id ($status)" . PHP_EOL;
+                $user = $this->create_or_update($member);
+                if ($user && $user->uid)
+                {
+                    $uid = $user->uid ?? false;
+                    $id = $user->id;
+                    $type = $user->is_create ? 'Create' : 'Update';
+                    $status = $user->status == 1 ? 'Active' : ($user->status == 0 ? 'Inactive' : 'Other');
+                    echo "$type => $uid : $id ($status)" . PHP_EOL;
+                }
             }
-        }
+
+            $query['skip'] += $query['take'];
+        } while (!empty($members));
     }
 
     /**
@@ -82,6 +91,12 @@ class EvoliaController
         $pin = $member['pin'];// Matricule
         $uid = $pin;
         $email = $member['email'];// Email entreprise
+        
+        // Nettoyer l'email si c'est au format "Nom <email>"
+        if (preg_match('/<([^>]+)>/', $email, $matches)) {
+            $email = $matches[1];
+        }
+        
         $hiringDate = $member['hiringDate'];//date debut
         $status = $member['status']; // Statut
         

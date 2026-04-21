@@ -34,7 +34,7 @@
                                 <div id="widgest-chart-1"></div>
                             </div>
                         </div>
-                        @if(auth()->user()->role_user->role_id != 3 && auth()->user()->role_user->role_id != 2)
+                        @if(auth()->user()->role_user->role_id != 3)
                         <div class="col-sm-6 col-lg-4 d-flex align-items-stretch">
                             <div class="card w-100 position-relative overflow-hidden">
                                 <div class="card-body p-4">
@@ -55,7 +55,7 @@
                             </div>
                         </div>
                         @endif
-                        @if(auth()->user()->role_user->role->id != 6 && auth()->user()->role_user->role_id != 3 && auth()->user()->role_user->role_id != 2)
+                        @if(auth()->user()->role_user->role->id != 6 && auth()->user()->role_user->role_id != 3)
                         <div class="col-sm-6 col-lg-4 d-flex align-items-stretch">
                             <div class="card w-100 position-relative overflow-hidden">
                                 <div class="card-body">
@@ -87,7 +87,7 @@
                     <div class="d-flex align-items-center justify-content-between mb-4 pb-8">
                         <h2 class="align-items-stretch">{{ __('app.report') }}</h2>
                     </div>
-                    <div class="row">
+                    <div class="row"> @if (in_array(auth()->user()->role_user->role_id, [1, 2, 5]))
                         <div class="col-md-4 d-flex align-items-stretch">
                             <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
                                 <div class="card-body">
@@ -107,7 +107,7 @@
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </div> @endif
                         @if(auth()->user()->role_user->role->id != 6 )                           
                         <div class="col-md-4 d-flex align-items-stretch">
                             <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
