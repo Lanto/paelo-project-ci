@@ -1605,18 +1605,18 @@
     async function isOnline () {
         if (!window.navigator.onLine) return false
 
-        // avoid CORS errors with a request to your own origin
         const url = new URL(window.location.origin)
-
-        // random value to prevent cached responses
         url.searchParams.set('rand', getRandomString())
 
         try {
-            const response = await fetch(
-                url.toString(),
-                { method: 'HEAD' },
-            )
-
+            const controller = new AbortController()
+            const timer = setTimeout(() => controller.abort(), 4000)
+            const response = await fetch(url.toString(), {
+                method: 'HEAD',
+                cache: 'no-store',
+                signal: controller.signal,
+            })
+            clearTimeout(timer)
             return response.ok
         } catch {
             return false
@@ -1624,16 +1624,16 @@
     }
 
     // Ouvrir le formulaire de non-conformité depuis le bouton
-    function openNonConformityFormFromButton(button) {
+    async function openNonConformityFormFromButton(button) {
         const detailId = button.getAttribute('data-detail-id');
         if (!detailId) {
             alert('{{ __("inspection.error_loading_form") }}');
             return;
         }
 
-
-        // Mode offline : utiliser les données du DOM
-        if (!navigator.onLine || !isOnline()) {
+        // Vérification réelle de la connectivité (isOnline() est async — await obligatoire)
+        const online = await isOnline();
+        if (!online) {
             _openNcFormOffline(detailId, button);
             return;
         }
@@ -1757,8 +1757,13 @@
             }
         })
         .catch(error => {
-            console.error('Error loading form:', error);
-            alert(error.message || '{{ __("inspection.error_loading_form") }}');
+            // Réseau coupé entre le check isOnline() et la requête → fallback offline
+            if (!navigator.onLine || error instanceof TypeError) {
+                _openNcFormOffline(detailId, button);
+            } else {
+                console.error('Error loading form:', error);
+                alert(error.message || '{{ __("inspection.error_loading_form") }}');
+            }
         });
     }
 
