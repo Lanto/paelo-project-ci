@@ -705,6 +705,10 @@ class InspectionController extends Controller
         $userInspections = UserInspection::where('user_id', $user->id)
             ->select('id', 'inspection_id', 'status')
             ->with(['inspection:id'])
+            ->where(function ($query) {
+                $query->whereNotNull('expiration_date')
+                    ->orWhere('expiration_date', '>=', now()->toDateString());
+            })
             ->get();
 
         $urls = [];
@@ -715,7 +719,7 @@ class InspectionController extends Controller
             }
 
             // Page de complétion (show-all-details) pour les inspections non complétées
-            if ($ui->status !== 'Completed') {
+            if ($ui->status !== 'Completed' && $ui->inspection->status !== 'Closed') {
                 $urls[] = route('inspections.show-all-details', [
                     'locale'     => $locale,
                     'inspection' => $ui->inspection_id,
@@ -723,7 +727,7 @@ class InspectionController extends Controller
             }
 
             // Page de visualisation des inspections complétées
-            if ($ui->status === 'Completed') {
+            if ($ui->status === 'Completed' || $ui->status === 'Closed') {
                 $urls[] = route('user-inspections.view-completed', [
                     'locale'          => $locale,
                     'userInspection'  => $ui->id,
