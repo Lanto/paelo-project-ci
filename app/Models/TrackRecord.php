@@ -42,7 +42,11 @@ class TrackRecord extends Model
         'comments',
         'comments2',
         'comments3',
-        'scorm_data'
+        'scorm_data',
+        'xapi_statements',
+        'xapi_standard',
+        'xapi_actor_id',
+        'xapi_last_activity'
     ];
 
     /**

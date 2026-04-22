@@ -1248,7 +1248,10 @@ class TrainingController extends Controller
             $track_record_answer->id = $track_record->id . $answer->id;
             $track_record_answers[] = $track_record_answer;
         }
-        $track_record->answers = $track_record_answers;
+        $track_record->setRelation('module', $module);
+        $track_record->setRelation('task', $task);
+        $track_record->setRelation('user_training', $user_training);
+        $track_record->setRelation('answers', collect($track_record_answers));
 
         return $track_record;
     }

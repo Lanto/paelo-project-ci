@@ -55,6 +55,26 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
             ->name('track-record.test');
         Route::post('/store-scorm', [ScromController::class, 'store'])
             ->name('track-record.store.scorm');
+        
+        // xAPI (TinCan) SCORM routes
+        Route::post('/xapi/initialize', [ScromController::class, 'initializeXAPI'])
+            ->name('track-record.xapi.initialize');
+        Route::post('/xapi/statement', [ScromController::class, 'storeXAPIStatement'])
+            ->name('track-record.xapi.statement');
+        Route::get('/xapi/statements/{track_record_id}', [ScromController::class, 'getXAPIStatements'])
+            ->name('track-record.xapi.statements');
+        Route::get('/xapi/summary/{track_record_id}', [ScromController::class, 'getXAPISummary'])
+            ->name('track-record.xapi.summary');
+        Route::post('/xapi/completed', [ScromController::class, 'recordCompletion'])
+            ->name('track-record.xapi.completed');
+        Route::get('/xapi/lrs', [ScromController::class, 'lrsRoot'])
+            ->name('track-record.xapi.lrs.root');
+        Route::get('/xapi/lrs/about', [ScromController::class, 'lrsRoot'])
+            ->name('track-record.xapi.lrs.about');
+        Route::match(['get', 'post'], '/xapi/lrs/statements', [ScromController::class, 'lrsStatements'])
+            ->name('track-record.xapi.lrs.statements');
+        Route::match(['get', 'put', 'post', 'delete'], '/xapi/lrs/activities/state', [ScromController::class, 'lrsState'])
+            ->name('track-record.xapi.lrs.state');
         Route::get('/randomize/{track_record_id}', [TrackRecordController::class, 'randomize'])
             ->name('track-record.randomize');
         Route::get('/{user_training_id}/download/{filename}', [TrackRecordController::class, 'download_document'])
