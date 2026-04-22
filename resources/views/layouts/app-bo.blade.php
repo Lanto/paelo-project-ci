@@ -327,14 +327,14 @@ $datatableTranslations = [
                     }
                 });
 
-                // Pré-cache des pages d'inspection dès que le SW est actif
+                // Pré-cache des pages d'inspection + données NC dès que le SW est actif
                 navigator.serviceWorker.ready.then(function () {
                     _pwaPrefetchInspectionPages();
                 });
             });
         }
 
-        // ---- Pré-cache des pages d'inspection (depuis toutes les pages) ----
+        // ---- Pré-cache des pages d'inspection + données NC (depuis toutes les pages) ----
         function _pwaPrefetchInspectionPages() {
             if (!navigator.onLine || !navigator.serviceWorker.controller) return;
 
@@ -349,11 +349,17 @@ $datatableTranslations = [
             })
             .then(function (res) { return res.ok ? res.json() : null; })
             .then(function (data) {
-                if (data && data.urls && data.urls.length && navigator.serviceWorker.controller) {
+                if (!data) return;
+                // Pré-cache des pages HTML + images via le service worker
+                if (data.urls && data.urls.length && navigator.serviceWorker.controller) {
                     navigator.serviceWorker.controller.postMessage({
                         type: 'PREFETCH_PAGES',
                         urls: data.urls,
                     });
+                }
+                // Pré-cache des données NC (texte + images) dans IndexedDB
+                if (data.nc_items && data.nc_items.length) {
+                    window.PwaOffline.preCacheNcItems(data.nc_items);
                 }
             })
             .catch(function () { /* ignore — offline ou erreur réseau */ });

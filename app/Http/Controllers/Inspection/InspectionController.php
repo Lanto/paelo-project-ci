@@ -704,14 +704,15 @@ class InspectionController extends Controller
 
         $userInspections = UserInspection::where('user_id', $user->id)
             ->select('id', 'inspection_id', 'status')
-            ->with(['inspection:id'])
+            ->with(['inspection:id', 'nonConformities'])
             ->where(function ($query) {
                 $query->whereNotNull('expiration_date')
                     ->orWhere('expiration_date', '>=', now()->toDateString());
             })
             ->get();
 
-        $urls = [];
+        $urls     = [];
+        $ncItems  = [];
 
         foreach ($userInspections as $ui) {
             if (!$ui->inspection) {
@@ -733,8 +734,36 @@ class InspectionController extends Controller
                     'userInspection'  => $ui->id,
                 ]);
             }
+
+            // Données NC pour pré-cache IndexedDB (uniquement inspections actives)
+            if ($ui->relationLoaded('nonConformities') && $ui->nonConformities->isNotEmpty()
+                && !in_array($ui->status, ['Completed', 'Closed'])) {
+                foreach ($ui->nonConformities as $nc) {
+                    $ncItems[] = [
+                        'detail_id'           => $nc->inspection_detail_id,
+                        'description'         => $nc->description,
+                        'observation_date'    => $nc->observation_date  ? $nc->observation_date->format('Y-m-d')  : null,
+                        'deadline_date'       => $nc->deadline_date     ? $nc->deadline_date->format('Y-m-d')     : null,
+                        'responsible_id'      => $nc->responsible_id,
+                        'resolved'            => (bool) $nc->resolved,
+                        'resolved_by_id'      => $nc->resolved_by_id,
+                        'resolution_date'     => $nc->resolution_date   ? $nc->resolution_date->format('Y-m-d')   : null,
+                        'resolution_comments' => $nc->resolution_comments,
+                        'non_conform_image'   => $nc->non_conform_image ? asset('storage/' . $nc->non_conform_image) : null,
+                        'resolved_image'      => $nc->resolved_image    ? asset('storage/' . $nc->resolved_image)    : null,
+                    ];
+
+                    // Ajouter les images au pré-cache SW
+                    if (!empty($nc->non_conform_image)) {
+                        $urls[] = asset('storage/' . $nc->non_conform_image);
+                    }
+                    if (!empty($nc->resolved_image)) {
+                        $urls[] = asset('storage/' . $nc->resolved_image);
+                    }
+                }
+            }
         }
 
-        return response()->json(['urls' => $urls]);
+        return response()->json(['urls' => $urls, 'nc_items' => $ncItems]);
     }
 }

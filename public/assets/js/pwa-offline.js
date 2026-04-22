@@ -103,9 +103,104 @@
         });
     }
 
+    // ---- Pré-cache des données NC (texte + images) dans IndexedDB ----
+
+    function _saveNcState(detailId, fields) {
+        return openDB().then(function (db) {
+            return new Promise(function (resolve, reject) {
+                var tx = db.transaction('nc_states', 'readwrite');
+                tx.objectStore('nc_states').put(Object.assign({ detailId: parseInt(detailId, 10) || detailId }, fields));
+                tx.oncomplete = resolve;
+                tx.onerror    = function () { reject(tx.error); };
+            });
+        });
+    }
+
+    function _hasPendingNc(detailId) {
+        return openDB().then(function (db) {
+            return new Promise(function (resolve) {
+                var tx  = db.transaction('nc_queue', 'readonly');
+                var req = tx.objectStore('nc_queue').getAll();
+                req.onsuccess = function () {
+                    var id = parseInt(detailId, 10) || detailId;
+                    resolve(req.result.some(function (item) {
+                        return parseInt(item.detailId, 10) === id || item.detailId === id;
+                    }));
+                };
+                req.onerror = function () { resolve(false); };
+            });
+        }).catch(function () { return false; });
+    }
+
+    function _blobToBase64(blob) {
+        return new Promise(function (resolve) {
+            var reader = new FileReader();
+            reader.onload = function (e) { resolve(e.target.result); };
+            reader.readAsDataURL(blob);
+        });
+    }
+
+    function _cacheNcItem(item) {
+        var detailId = item.detail_id;
+        return _hasPendingNc(detailId).then(function (hasPending) {
+            if (hasPending) return; // Ne pas écraser les éditions offline en attente
+            var fields = {
+                description:         item.description         || '',
+                observation_date:    item.observation_date     || '',
+                deadline_date:       item.deadline_date        || '',
+                responsible_id:      item.responsible_id       || '',
+                resolved:            !!item.resolved,
+                resolved_by_id:      item.resolved_by_id       || '',
+                resolution_date:     item.resolution_date      || '',
+                resolution_comments: item.resolution_comments  || '',
+            };
+            var p = Promise.resolve();
+            if (item.non_conform_image) {
+                p = p.then(function () {
+                    return fetch(item.non_conform_image).then(function (r) {
+                        if (!r.ok) return;
+                        return r.blob().then(function (b) {
+                            return _blobToBase64(b).then(function (b64) {
+                                fields.non_conform_image_b64  = b64;
+                                fields.non_conform_image_name = item.non_conform_image.split('/').pop();
+                            });
+                        });
+                    }).catch(function () {});
+                });
+            }
+            if (item.resolved_image) {
+                p = p.then(function () {
+                    return fetch(item.resolved_image).then(function (r) {
+                        if (!r.ok) return;
+                        return r.blob().then(function (b) {
+                            return _blobToBase64(b).then(function (b64) {
+                                fields.resolved_image_b64  = b64;
+                                fields.resolved_image_name = item.resolved_image.split('/').pop();
+                            });
+                        });
+                    }).catch(function () {});
+                });
+            }
+            return p.then(function () { return _saveNcState(detailId, fields); });
+        });
+    }
+
+    /**
+     * Pré-cache une liste d'items NC dans IndexedDB pour usage offline.
+     * Les items proviennent de la réponse de pwaInspectionUrls (clé nc_items).
+     * Traitement séquentiel pour ne pas saturer le réseau avec les fetches d'images.
+     */
+    function preCacheNcItems(items) {
+        if (!items || !items.length) return;
+        items.reduce(function (chain, item) {
+            return chain.then(function () { return _cacheNcItem(item); });
+        }, Promise.resolve());
+    }
+
     global.PwaOffline = {
-        openDB:       openDB,
-        dispatchSync: dispatchSync,
+        openDB:           openDB,
+        dispatchSync:     dispatchSync,
+        preCacheNcItems:  preCacheNcItems,
     };
 
 })(window);
