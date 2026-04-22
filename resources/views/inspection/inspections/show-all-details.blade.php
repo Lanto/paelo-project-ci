@@ -1117,7 +1117,7 @@
             var item = Object.assign({ url: url, csrfToken: csrfToken, detailId: detailId }, fields);
             var tx = db.transaction(['nc_queue', 'nc_states'], 'readwrite');
             tx.objectStore('nc_queue').add(item);
-            tx.objectStore('nc_states').put(Object.assign({ detailId: detailId }, fields));
+            tx.objectStore('nc_states').put(Object.assign({ detailId: parseInt(detailId, 10) || detailId }, fields));
             tx.oncomplete = resolve;
             tx.onerror    = function () { reject(tx.error); };
         });
