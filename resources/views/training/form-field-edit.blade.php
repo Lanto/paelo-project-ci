@@ -60,22 +60,22 @@
                             </span>
                         </div>
                         <div class="col-md-12 mb-3 div_type_text div_type_text_12">
-                            <span class="mb-3 badge  bg-default-subtle text-none" style="border: solid 1px #eee;padding: 20px;width: 100%;text-align: left;--bs-badge-color: #000;">
+                            <span class="mb-3 badge  bg-default-subtle text-none" style="border: solid 1px #eee;padding: 22px 28px;width: 100%;text-align: left;--bs-badge-color: #000; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.9; letter-spacing: 0.2px;">
                                 {{ __('app.form_field_title_text_plain') }}
                             </span>
                         </div>
                         <div class="col-md-12 mb-3 div_type_text div_type_text_13">
-                            <span class="mb-3 badge  bg-primary-subtle text-primary" style="padding: 20px;width: 100%;text-align: left;">
+                            <span class="mb-3 badge  bg-primary-subtle text-primary" style="padding: 22px 28px;width: 100%;text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.9; letter-spacing: 0.2px;">
                                 {{ __('app.form_field_title_text_blue') }}
                             </span>
                         </div>
                         <div class="col-md-12 mb-3 div_type_text div_type_text_14">
-                            <span class="mb-3 badge  bg-warning-subtle text-warning" style="padding: 20px;width: 100%;text-align: left;">
+                            <span class="mb-3 badge  bg-warning-subtle text-warning" style="padding: 22px 28px;width: 100%;text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.9; letter-spacing: 0.2px;">
                                 {{ __('app.form_field_title_text_yellow') }}
                             </span>
                         </div>
                         <div class="col-md-12 mb-3 div_type_text div_type_text_15">
-                            <span class="mb-3 badge  bg-danger-subtle text-danger" style="padding: 20px;width: 100%;text-align: left;">
+                            <span class="mb-3 badge  bg-danger-subtle text-danger" style="padding: 22px 28px;width: 100%;text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.9; letter-spacing: 0.2px;">
                                 {{ __('app.form_field_title_text_red') }}
                             </span>
                         </div>
@@ -108,9 +108,16 @@
                             </div>
                         </div>
                         <div class="col-md-12">
-                            <div class="form-floating mb-3">
-                                <input type="text" class="form-control" id="content" name="content" value="{{ old('content') ? : (isset($form_field) ? $form_field->content : '') }}" placeholder="{{ __('app.content') }}" />
-                                <label for="content">{{ __('app.content') }}</label>
+                            <div class="mb-3">
+                                <label for="content" class="form-label">{{ __('app.content') }}</label>
+                                <textarea
+                                    class="form-control"
+                                    id="content"
+                                    name="content"
+                                    rows="1"
+                                    placeholder="{{ __('app.content') }}"
+                                    style="white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.7; min-height: 44px; resize: none; overflow-y: hidden;"
+                                >{{ old('content') ? : (isset($form_field) ? $form_field->content : '') }}</textarea>
                             </div>
                         </div>
                     </div>
@@ -146,6 +153,16 @@
 
 <script type="text/javascript">
     $(function() {
+        const contentTextarea = document.getElementById('content');
+        if (contentTextarea) {
+            const autoResize = function() {
+                contentTextarea.style.height = 'auto';
+                contentTextarea.style.height = contentTextarea.scrollHeight + 'px';
+            };
+            contentTextarea.addEventListener('input', autoResize);
+            autoResize();
+        }
+
         $("select#type").change(function() {
             change_type($(this).val());
         }).change();

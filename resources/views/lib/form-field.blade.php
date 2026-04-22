@@ -47,9 +47,34 @@
         <div class="form-section-cell-horizontal">
             <div class="form-field-label-horizontal">{{ $form_field->field }} @if($required)<span class="text-danger">*</span>@endif</div>
             <div class="form-field-input-container">
-                <input type="text" class="form-field-input" name="field[{{ $form_field->id }}]" value="{{ $answer }}" {{ $required }} {{ $disabled }}/>
+                <textarea
+                    class="form-textarea js-auto-resize-textarea"
+                    name="field[{{ $form_field->id }}]"
+                    rows="2"
+                    style="min-height: 56px; white-space: pre-wrap; overflow-wrap: anywhere;"
+                    {{ $required }}
+                    {{ $disabled }}
+                >{{ $answer }}</textarea>
             </div>
         </div>
+        <script>
+            (function() {
+                const textareas = document.querySelectorAll('.js-auto-resize-textarea');
+                textareas.forEach(function(textarea) {
+                    const resize = function() {
+                        textarea.style.height = 'auto';
+                        textarea.style.height = textarea.scrollHeight + 'px';
+                    };
+
+                    if (!textarea.dataset.autoResizeBound) {
+                        textarea.addEventListener('input', resize);
+                        textarea.dataset.autoResizeBound = '1';
+                    }
+
+                    resize();
+                });
+            })();
+        </script>
         @break
     @case(4)
         <div class="form-section-cell-horizontal">
@@ -129,23 +154,23 @@
         <h5 class="section-title" style="font-size: 17px; padding: 14px 24px; margin: 24px 0 20px 0; background: linear-gradient(135deg, #7b8cde 0%, #6c7dd6 100%); opacity: 0.95;">{{ $form_field->field }}</h5>
         @break
     @case(12)
-        <div class="mb-4 badge bg-light" style="border: 2px solid #e3e8ef; padding: 18px 24px; width: 100%; text-align: left; color: #2c3e50; font-weight: 500; border-radius: 10px; display: block; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);">
-            <i class="ti ti-info-circle me-2" style="color: #6c757d;"></i>{{ $form_field->content }}
+        <div class="mb-4 badge bg-light" style="border: 2px solid #e3e8ef; padding: 22px 28px; width: 100%; text-align: left; color: #2c3e50; font-weight: 500; border-radius: 10px; display: block; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.9; letter-spacing: 0.2px;">
+            <i class="ti ti-info-circle me-2" style="color: #6c757d; margin-right: 10px;"></i>{!! nl2br(e($form_field->content)) !!}
         </div>
         @break
     @case(13)
-        <div class="mb-4 badge bg-primary-subtle text-primary" style="padding: 18px 24px; width: 100%; text-align: left; color: #5d87ff; font-weight: 500; border-radius: 10px; display: block; border: 2px solid rgba(93, 135, 255, 0.2); box-shadow: 0 2px 6px rgba(93, 135, 255, 0.08);">
-            <i class="ti ti-info-circle me-2"></i>{{ $form_field->content }}
+        <div class="mb-4 badge bg-primary-subtle text-primary" style="padding: 22px 28px; width: 100%; text-align: left; color: #5d87ff; font-weight: 500; border-radius: 10px; display: block; border: 2px solid rgba(93, 135, 255, 0.2); box-shadow: 0 2px 6px rgba(93, 135, 255, 0.08); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.9; letter-spacing: 0.2px;">
+            <i class="ti ti-info-circle me-2" style="margin-right: 10px;"></i>{!! nl2br(e($form_field->content)) !!}
         </div>
         @break
     @case(14)
-        <div class="mb-4 badge bg-warning-subtle text-warning" style="padding: 18px 24px; width: 100%; text-align: left; color: #f59f00; font-weight: 500; border-radius: 10px; display: block; border: 2px solid rgba(245, 159, 0, 0.2); box-shadow: 0 2px 6px rgba(245, 159, 0, 0.08);">
-            <i class="ti ti-alert-triangle me-2"></i>{{ $form_field->content }}
+        <div class="mb-4 badge bg-warning-subtle text-warning" style="padding: 22px 28px; width: 100%; text-align: left; color: #f59f00; font-weight: 500; border-radius: 10px; display: block; border: 2px solid rgba(245, 159, 0, 0.2); box-shadow: 0 2px 6px rgba(245, 159, 0, 0.08); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.9; letter-spacing: 0.2px;">
+            <i class="ti ti-alert-triangle me-2" style="margin-right: 10px;"></i>{!! nl2br(e($form_field->content)) !!}
         </div>
         @break
     @case(15)
-        <div class="mb-4 badge bg-danger-subtle text-danger" style="padding: 18px 24px; width: 100%; text-align: left; color: #e74c3c; font-weight: 500; border-radius: 10px; display: block; border: 2px solid rgba(231, 76, 60, 0.2); box-shadow: 0 2px 6px rgba(231, 76, 60, 0.08);">
-            <i class="ti ti-alert-circle me-2"></i>{{ $form_field->content }}
+        <div class="mb-4 badge bg-danger-subtle text-danger" style="padding: 22px 28px; width: 100%; text-align: left; color: #e74c3c; font-weight: 500; border-radius: 10px; display: block; border: 2px solid rgba(231, 76, 60, 0.2); box-shadow: 0 2px 6px rgba(231, 76, 60, 0.08); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.9; letter-spacing: 0.2px;">
+            <i class="ti ti-alert-circle me-2" style="margin-right: 10px;"></i>{!! nl2br(e($form_field->content)) !!}
         </div>
         @break
     @case(16)
