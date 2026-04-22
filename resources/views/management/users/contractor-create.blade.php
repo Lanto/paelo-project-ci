@@ -363,6 +363,22 @@
                                     @enderror
                                 </div>
                             </div>
+                            <div class="col-lg-4">
+                                <div class="form-group">
+                                    <label for="work_id">Poste/Job</label>
+                                    <select class="form-control @error('work_id') is-invalid @enderror" id="work_id" name="work_id">
+                                        <option value="">{{ __('app.select') }}</option>
+                                        @foreach($works as $work)
+                                            <option value="{{ $work->id }}" {{ old('work_id') == $work->id ? 'selected' : '' }}>
+                                                {{ $work->name }}
+                                            </option>
+                                        @endforeach
+                                    </select>
+                                    @error('work_id')
+                                        <span class="invalid-feedback">{{ $message }}</span>
+                                    @enderror
+                                </div>
+                            </div>
                         </div>
                     </fieldset>
 

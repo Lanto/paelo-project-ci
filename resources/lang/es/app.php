@@ -1157,7 +1157,7 @@ return [
     "notification_updated_successfully" => "Notificación actualizada con éxito",
     "notification_deleted_successfully" => "Notificación eliminada con éxito",
     "certify_the_training_for_all_participants" => "Acreditar la formación para todos los participantes",
-    'online_training_and_evaluation' => 'Formação e avaliação online',
+    'online_training_and_evaluation' => 'Formación y evaluación en línea',
 	'interactive_apprentice_booklet' => 'Cuaderno de aprendiz interactivo',
 	'inspection_of_equipment_in_3d' => 'Entorno 3D',
     //Copy training
