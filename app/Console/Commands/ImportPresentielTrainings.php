@@ -91,14 +91,27 @@ class ImportPresentielTrainings extends Command
                 // Vérifier si cette ligne ressemble à des en-têtes (contient des codes comme GEN-002, OPE-004, etc.)
                 $hasTrainingCodes = false;
                 $trainingCodeCount = 0;
-                foreach ($testHeaders as $header) {
+                $nonEmptyCount = 0;
+                $alphaHeaderCount = 0;
+                $usableTrainingHeaders = 0;
+                foreach ($testHeaders as $colIndex => $header) {
                     $headerStr = trim($header ?? '');
+                    if ($headerStr !== '') {
+                        $nonEmptyCount++;
+                    }
+                    if (preg_match('/[A-Za-z]/', $headerStr)) {
+                        $alphaHeaderCount++;
+                    }
                     if ($this->isTrainingHeaderCode($headerStr)) {
                         $hasTrainingCodes = true;
                         $trainingCodeCount++;
                     }
+                    if ($headerStr !== '' && preg_match('/[A-Za-z]/', $headerStr) && $colIndex !== $profileCol) {
+                        $usableTrainingHeaders++;
+                    }
                 }
-                if ($hasTrainingCodes && $trainingCodeCount >= 1) {
+                if ((($hasTrainingCodes && $trainingCodeCount >= 1) || ($nonEmptyCount >= 3 && $alphaHeaderCount >= 1))
+                    && $usableTrainingHeaders >= 1) {
                     $headers = $testHeaders;
                     $detectedHeaderRow = $headerRow;
                     $foundHeaderRow = true;
@@ -116,6 +129,8 @@ class ImportPresentielTrainings extends Command
                     $hasTrainingCodes = false;
                     $trainingCodeCount = 0;
                     $nonEmptyCount = 0;
+                    $alphaHeaderCount = 0;
+                    $usableTrainingHeaders = 0;
                     
                     // Ignorer les lignes qui sont clairement des titres
                     $firstCell = trim($testHeaders[0] ?? '');
@@ -131,16 +146,23 @@ class ImportPresentielTrainings extends Command
                         $headerStr = trim($header ?? '');
                         if (!empty($headerStr)) {
                             $nonEmptyCount++;
+                            if (preg_match('/[A-Za-z]/', $headerStr)) {
+                                $alphaHeaderCount++;
+                            }
                             // Chercher des codes de formation (format GEN-002, OPE-004, etc.)
                             if ($this->isTrainingHeaderCode($headerStr)) {
                                 $hasTrainingCodes = true;
                                 $trainingCodeCount++;
                             }
+                            if ($colIndex != $profileCol && preg_match('/[A-Za-z]/', $headerStr)) {
+                                $usableTrainingHeaders++;
+                            }
                         }
                     }
                     
-                    // Si on trouve au moins 2 codes de formation OU plusieurs colonnes non vides avec des codes
-                    if ($hasTrainingCodes && ($trainingCodeCount >= 2 || ($trainingCodeCount >= 1 && $nonEmptyCount >= 3))) {
+                    // Accepte soit le format "code standard", soit une ligne d'en-têtes métier variés.
+                    if (($hasTrainingCodes && ($trainingCodeCount >= 2 || ($trainingCodeCount >= 1 && $nonEmptyCount >= 3)))
+                        || ($nonEmptyCount >= 3 && $alphaHeaderCount >= 1 && $usableTrainingHeaders >= 1)) {
                         $headers = $testHeaders;
                         $detectedHeaderRow = $i;
                         $foundHeaderRow = true;
@@ -185,7 +207,9 @@ class ImportPresentielTrainings extends Command
                         $shouldIgnore = true;
                     }
                     
-                    if (!$shouldIgnore && $isTrainingCode) {
+                    // Accepte les préfixes variés (pas uniquement AAA-123), mais exige au moins une lettre
+                    // pour éviter de prendre les dates/valeurs purement numériques.
+                    if (!$shouldIgnore && (preg_match('/[A-Za-z]/', $headerStr) || $isTrainingCode)) {
                         $trainingColumns[$colIndex] = $headerStr;
                     }
                 }
@@ -232,7 +256,20 @@ class ImportPresentielTrainings extends Command
                 $row = $data[$rowIndex] ?? [];
                 
                 // Récupérer le matricule utilisateur (uid) depuis la colonne de profil
-                $matricule = isset($row[$profileCol]) ? trim($row[$profileCol]) : null;
+                $matricule = isset($row[$profileCol]) ? trim((string) $row[$profileCol]) : null;
+
+                // Lire le matricule depuis la cellule Excel formatée pour préserver les zéros de tête.
+                try {
+                    $excelProfileCol = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($profileCol + 1);
+                    $excelProfileRow = $rowIndex + 1;
+                    $profileCell = $sheet->getCell($excelProfileCol . $excelProfileRow);
+                    $formattedMatricule = trim((string) $profileCell->getFormattedValue());
+                    if ($formattedMatricule !== '') {
+                        $matricule = $formattedMatricule;
+                    }
+                } catch (\Exception $e) {
+                    // En cas d'erreur, garder la valeur déjà lue depuis le tableau.
+                }
                 
                 if (empty($matricule)) {
                     $progressBar->advance();
