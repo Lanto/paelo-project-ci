@@ -95,7 +95,7 @@
                                         @foreach ($categories as $value => $label)
                                             <option value="{{ $value }}"
                                                 {{ old('import_category', $selectedCategory) === $value ? 'selected' : '' }}>
-                                                {{ $label }}
+                                                {{ __('app.' . $label) }}
                                             </option>
                                         @endforeach
                                     </select>

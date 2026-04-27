@@ -405,6 +405,10 @@ class TrackRecordController extends Controller
                 $data['scorm_manifest'] = $scorm_manifest;
                 $data['scorm_data'] = $scorm_data;
                 $data['scorm_debug'] = $request->debug ? true : false;
+                if (($scorm_manifest['schema'] ?? null) === 'xAPI')
+                {
+                    $data['xapi_launch_context'] = ScromController::get_xapi_launch_context($track_record, $scorm_manifest);
+                }
                 
                 if (!$track_record->scorm_data)
                 {

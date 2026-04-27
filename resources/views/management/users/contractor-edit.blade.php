@@ -2,50 +2,52 @@
 @section('title', __('users.approve'))
 @section('content')
 <style>
-    html, body {
+    .page-users-contractor-edit {
         width: 100%;
-        font-size: 15px !important;
+        font-size: 15px;
         font-weight: normal;
         font-family: 'Montserrat', sans-serif;
     }
 
-    .wrap {
+    .page-users-contractor-edit .wrap {
         width: 80%;
     }
 
-    .users-form, .users-update {
+    .page-users-contractor-edit .users-form,
+    .page-users-contractor-edit .users-update {
         width: 100%;
     }
 
-    .btn1 {
+    .page-users-contractor-edit .btn1 {
         margin-left: 15px;
     }
 
-    .container {
+    .page-users-contractor-edit .container {
         width: 100%;
         margin: 0 auto;
     }
 
-    input, select {
+    .page-users-contractor-edit input,
+    .page-users-contractor-edit select {
         height: 55px !important;
         border-radius: 5px !important;
     }
 
-    .container-fluid {
+    .page-users-contractor-edit.container-fluid {
         padding: 70px !important;
     }
 
-    .users-create {
+    .page-users-contractor-edit .users-create {
         padding: 20px;
         border-radius: 20px;
     }
 
-    legend {
+    .page-users-contractor-edit legend {
         color: rgb(82,200,250);
         font-weight: bold;
     }
 
-    .categ {
+    .page-users-contractor-edit .categ {
         border: 1px solid #ddd;
         padding: 20px;
         border-radius: 10px;
@@ -54,14 +56,15 @@
     }
 
     /* Style pour les champs en lecture seule */
-    input[readonly], select[readonly] {
+    .page-users-contractor-edit input[readonly],
+    .page-users-contractor-edit select[readonly] {
         background-color: #e9ecef !important;
         cursor: not-allowed;
         opacity: 0.8;
     }
 </style>
 
-<div class="container-fluid">
+<div class="page-users-contractor-edit container-fluid">
     <div class="users-form">
         <form method="POST" action="{{ route('users.contractor-update', [$locale, $user->id]) }}" class="user-form" autocomplete="off">
             @csrf
@@ -149,12 +152,12 @@
                             @php
                                 $roleId = optional($user->role_user)->role_id;
                                 $roleName = match($roleId) {
-                                    1 => 'Supertrainer',
-                                    2 => 'Supervisor',
-                                    3 => 'Instructor',
-                                    4 => 'Trainee',
-                                    5 => 'Trainer',
-                                    6 => 'Contractor Responsible',
+                                    1 => __('users.super_Trainer'),
+                                    2 => __('users.supervisor'),
+                                    3 => __('users.instructor'),
+                                    4 => __('users.trainee'),
+                                    5 => __('users.trainer'),
+                                    6 => __('users.contractor_responsible'),
                                     default => '-'
                                 };
                             @endphp
@@ -221,8 +224,8 @@
                             <label for="location">{{ __('users.location') }}</label>
                             <select class="form-control" id="location" name="location" >
                                 <option value="">{{ __('app.select') }}</option>
-                                @foreach($locations as $id => $name)
-                                    <option value="{{ $id }}" {{ $user->location_id == $id ? 'selected' : '' }}>{{ $name->name }}</option>
+                                @foreach($locations as $location)
+                                    <option value="{{ $location->id }}" {{ $user->location_id == $location->id ? 'selected' : '' }}>{{ $location->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -234,8 +237,8 @@
                             <label for="sectionID">{{ __('users.section') }}</label>
                             <select class="form-control" id="sectionID" name="sectionID" >
                                 <option value="">{{ __('app.select') }}</option>
-                                @foreach($sections as $id => $name)
-                                    <option value="{{ $id }}" {{ $user->section_id == $id ? 'selected' : '' }}>{{ $name->name }}</option>
+                                @foreach($sections as $section)
+                                    <option value="{{ $section->id }}" {{ $user->section_id == $section->id ? 'selected' : '' }}>{{ $section->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -245,8 +248,8 @@
                             <label for="position">{{ __('users.position') }}</label>
                             <select class="form-control" id="position" name="position" >
                                 <option value="">{{ __('app.select') }}</option>
-                                @foreach($works as $id => $name)
-                                    <option value="{{ $id }}" {{ $user->work_id == $id ? 'selected' : '' }}>{{ $name->name }}</option>
+                                @foreach($works as $work)
+                                    <option value="{{ $work->id }}" {{ $user->work_id == $work->id ? 'selected' : '' }}>{{ $work->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -262,8 +265,8 @@
                             <label for="employer">{{ __('users.employer') }}</label>
                             <select class="form-control" id="employer" name="employer" readonly>
                                 <option value="">{{ __('app.select') }}</option>
-                                @foreach($employers as $id => $name)
-                                    <option value="{{ $id }}" {{ $user->employer_id == $id ? 'selected' : '' }}>{{ $name->name }}</option>
+                                @foreach($employers as $employer)
+                                    <option value="{{ $employer->id }}" {{ $user->employer_id == $employer->id ? 'selected' : '' }}>{{ $employer->name }}</option>
                                 @endforeach
                             </select>
                             <input type="hidden" name="employer" value="{{ $user->employer_id }}">
@@ -274,8 +277,8 @@
                             <label for="companyID">{{ __('users.company') }}</label>
                             <select class="form-control" id="companyID" name="companyID" readonly>
                                 <option value="">{{ __('app.select') }}</option>
-                                @foreach($companies as $id => $name)
-                                    <option value="{{ $id }}" {{ $user->company_id == $id ? 'selected' : '' }}>{{ $name->name }}</option>
+                                @foreach($companies as $company)
+                                    <option value="{{ $company->id }}" {{ $user->company_id == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
                                 @endforeach
                             </select>
                             <input type="hidden" name="companyID" value="{{ $user->company_id }}">

@@ -35,7 +35,8 @@
                                                         <th class="align-middle text-center fs-5 {{ match($k%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}">
                                                             <table class="table mb-0 display text-nowrap table-bordered table-wrapper">
                                                                 <thead class="{{ $setting->table_thead_class }}">
-                                                                    @php $l = 0; $line_user = $result_users[$user->id]; @endphp
+                                                                   @php   $l = 0; $line_user = $result_users[$user->id] ?? null; // ou [] , 0, etc. selon ton besoin
+                                                                   @endphp
                                                                     @foreach ($category_vals as $training)
                                                                     @php $state = $result_itinerary_job[$user->id][$job_training_group_id][$type_id][$training->id] ?? ($result_trainings_vals[$user->id][$type_id][$training->id] ?? false); @endphp
                                                                     <tr>

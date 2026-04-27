@@ -4,28 +4,72 @@ namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
 use App\Models\TrackRecord;
+use App\Services\XAPIService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
-
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use function Pest\version;
 
 class ScromController extends Controller
 {
+    private function findTrackRecordIncludingSession($track_record_id): ?TrackRecord
+    {
+        $id = intval($track_record_id);
+
+        $track_record = TrackRecord::find($id);
+        if ($track_record)
+        {
+            return $track_record;
+        }
+
+        if ($id < 0)
+        {
+            $sessionTrackRecords = session()->get('track_records', []);
+            $maybe = $sessionTrackRecords[$id] ?? null;
+            return $maybe instanceof TrackRecord ? $maybe : null;
+        }
+
+        return null;
+    }
     /**
      * parse_manifest
      */
     public static function parse_manifest($manifest_path)
     {
-        $manifest_path = ScromController::get_manifest_path($manifest_path);
-        $manifest_path_dir = $manifest_path;
-        $manifest_path .= "imsmanifest.xml";
-        $manifest_path = substr($manifest_path, 1);
-        if (!file_exists($manifest_path)) 
+        $manifest_web_path = ScromController::get_manifest_path($manifest_path);
+        $manifest_path_dir = $manifest_web_path;
+        $manifest_file_path = ScromController::resolve_package_path(rtrim($manifest_web_path, '/') . '/imsmanifest.xml');
+
+        if (!file_exists($manifest_file_path)) 
         {
+            // Fallback for xAPI/TinCan packages without imsmanifest.xml
+            $xapi_launch_path = ScromController::get_xapi_launch_path($manifest_path_dir);
+            if ($xapi_launch_path)
+            {
+                $xapi_package_data = ScromController::get_xapi_package_data($manifest_path_dir);
+                return [
+                    'title' => $xapi_package_data['title'] ?? __('app.xapi_package'),
+                    'schema' => 'xAPI',
+                    'schemaversion' => 'xAPI',
+                    'version' => 2004,
+                    'sco' => [
+                        [
+                            'id' => $xapi_package_data['activity_id'] ?? 'xapi-package',
+                            'launch' => $xapi_launch_path,
+                            'scormType' => 'sco',
+                        ]
+                    ],
+                    'preview_image' => null,
+                    'manifest_path' => $manifest_path_dir,
+                    'xapi' => $xapi_package_data,
+                ];
+            }
+
             return ['error' => 'error_stay', 'message' => __('message.imsmanifest_xml_not_found')];
         }
     
-        $xml = simplexml_load_file($manifest_path);
+        $xml = simplexml_load_file($manifest_file_path);
         $ns = $xml->getNamespaces(true);
         
         if (!$xml->resources->resource)
@@ -69,28 +113,172 @@ class ScromController extends Controller
      */
     public static function get_manifest_path($manifest_path)
     {
-        if (!file_exists($manifest_path))
+        $manifest_path_real = ScromController::resolve_package_path($manifest_path);
+
+        if (!file_exists($manifest_path_real))
         {
-            $manifest_path = substr($manifest_path, 1);
-        }
-        
-        if (!file_exists($manifest_path))
-        {
-            $manifest_path = rtrim($manifest_path, '/');
+            if (str_starts_with($manifest_path_real, '/')) {
+                $manifest_path_real = public_path(ltrim($manifest_path_real, '/'));
+            } elseif (str_starts_with($manifest_path_real, 'storage/')) {
+                $manifest_path_real = public_path($manifest_path_real);
+            }
         }
 
-        if (file_exists($manifest_path))
+        if (!file_exists($manifest_path_real))
         {
-            foreach (File::allFiles($manifest_path) as $file)
+            $manifest_path_real = rtrim($manifest_path_real, '/');
+        }
+
+        if (file_exists($manifest_path_real))
+        {
+            foreach (File::allFiles($manifest_path_real) as $file)
             {
                 if ($file->getFilename() === "imsmanifest.xml")
                 {
-                    return '/' . $file->getPath() . '/';
+                    $manifest_dir = $file->getPath();
+                    $public_path = public_path();
+                    if (str_starts_with($manifest_dir, $public_path)) {
+                        return '/' . trim(str_replace($public_path, '', $manifest_dir), '/') . '/';
+                    }
+                    return '/' . ltrim($manifest_dir, '/') . '/';
                 }
             }
         }
 
+        $public_path = public_path();
+        if (str_starts_with($manifest_path_real, $public_path)) {
+            return '/' . trim(str_replace($public_path, '', $manifest_path_real), '/') . '/';
+        }
+        if (str_starts_with($manifest_path_real, '/storage/')) {
+            return $manifest_path_real;
+        }
+        if (str_starts_with($manifest_path_real, 'storage/')) {
+            return '/' . ltrim($manifest_path_real, '/');
+        }
+
         return $manifest_path;
+    }
+
+    /**
+     * Resolve a storage or URL path to a real filesystem path
+     */
+    public static function resolve_package_path($path)
+    {
+        if (!$path)
+        {
+            return $path;
+        }
+
+        $path = trim($path);
+
+        // If the path starts with http or https, only keep the path portion
+        if (preg_match('/^https?:\/\//', $path))
+        {
+            $path = parse_url($path, PHP_URL_PATH) ?: $path;
+        }
+
+        // If the path is a storage URL, convert it to the public filesystem path
+        if (str_starts_with($path, '/storage/'))
+        {
+            return public_path(ltrim($path, '/'));
+        }
+
+        if (str_starts_with($path, 'storage/'))
+        {
+            return public_path($path);
+        }
+
+        return $path;
+    }
+
+    /**
+ * Detect xAPI/TinCan launch path from a package folder
+ */
+public static function get_xapi_launch_path($package_path)
+{
+    $package_path_real = ScromController::resolve_package_path($package_path);
+    if (!file_exists($package_path_real)) {
+        return false;
+    }
+
+    // Normaliser le chemin de base : supprimer les slashes de fin pour éviter les problèmes de concaténation
+    $base_path = rtrim($package_path_real, '/\\');
+
+    $candidates = [
+        'index_lms.html',
+        'story.html',
+        'story_content/story_html5.html',
+        'html5/story_html5.html',
+        'index.html',
+        'launch.html',
+    ];
+
+    foreach (File::allFiles($package_path_real) as $file)
+    {
+        $pathname = $file->getPathname();
+        
+        // Supprimer le chemin de base avec les deux types de séparateurs possibles
+        $relative = str_replace([$base_path . '/', $base_path . '\\'], '', $pathname);
+        
+        // Normaliser les séparateurs vers des slashes avant et supprimer les slashes en tête
+        $relative = str_replace('\\', '/', $relative);
+        $relative = ltrim($relative, '/');
+        
+        foreach ($candidates as $candidate)
+        {
+            if (stripos($relative, $candidate) !== false)
+            {
+                return $relative; // Retourne un chemin relatif propre : "index_lms.html"
+            }
+        }
+    }
+
+    return false;
+}
+
+    /**
+     * Read xAPI metadata from tincan.xml when available.
+     */
+    public static function get_xapi_package_data($package_path)
+    {
+        $package_path_real = ScromController::resolve_package_path($package_path);
+        $tincan_path = rtrim($package_path_real, '/\\') . DIRECTORY_SEPARATOR . 'tincan.xml';
+
+        if (!file_exists($tincan_path))
+        {
+            return [];
+        }
+
+        try
+        {
+            $xml = simplexml_load_file($tincan_path);
+
+            if (!$xml)
+            {
+                return [];
+            }
+
+            $xml->registerXPathNamespace('tc', 'http://projecttincan.com/tincan.xsd');
+            $activity = $xml->xpath('//tc:activity[tc:launch][1]');
+
+            if (!$activity || !isset($activity[0]))
+            {
+                return [];
+            }
+
+            $activity = $activity[0];
+
+            return [
+                'activity_id' => trim((string) $activity['id']),
+                'title' => trim((string) ($activity->name ?? '')),
+                'launch' => trim((string) ($activity->launch ?? '')),
+            ];
+        }
+        catch (\Throwable $e)
+        {
+            Log::warning('Unable to parse tincan.xml: ' . $e->getMessage());
+            return [];
+        }
     }
 
     /**
@@ -220,6 +408,59 @@ class ScromController extends Controller
     }
 
     /**
+     * Build a standard xAPI launch context for Articulate/Rise packages.
+     */
+    public static function get_xapi_launch_context(TrackRecord $track_record, array $scorm_manifest)
+    {
+        $user = $track_record->user_training->user;
+        $actor = [
+            'objectType' => 'Agent',
+            'name' => trim(($user->fname ?? '') . ' ' . ($user->lname ?? '')),
+            'mbox' => 'mailto:' . ($user->email ?? ('user-' . $user->id . '@paelo.local')),
+        ];
+
+        $scorm_data = json_decode($track_record->scorm_data, true);
+        if (!is_array($scorm_data))
+        {
+            $scorm_data = [];
+        }
+
+        if (!isset($scorm_data['xapi']) || !is_array($scorm_data['xapi']))
+        {
+            $scorm_data['xapi'] = [];
+        }
+
+        if (empty($scorm_data['xapi']['registration']))
+        {
+            $scorm_data['xapi']['registration'] = (string) Str::uuid();
+        }
+
+        $activityId = $scorm_data['xapi']['activity_id']
+            ?? $scorm_manifest['xapi']['activity_id']
+            ?? ($scorm_manifest['sco'][0]['id'] ?? ('paelo-track-record-' . $track_record->id));
+
+        $scorm_data['xapi']['activity_id'] = $activityId;
+
+        $encodedScormData = json_encode($scorm_data);
+        if ($track_record->scorm_data !== $encodedScormData)
+        {
+            $track_record->scorm_data = $encodedScormData;
+            self::persistTrackRecordState($track_record);
+        }
+
+        $token = hash_hmac('sha256', 'xapi-launch|' . $track_record->id, (string) config('app.key'));
+
+        return [
+            'track_record_id' => $track_record->id,
+            'endpoint' => rtrim(route('track-record.xapi.lrs.root', ['locale' => app()->getLocale()]), '/') . '/',
+            'auth' => 'Basic ' . base64_encode($track_record->id . ':' . $token),
+            'actor' => json_encode($actor, JSON_UNESCAPED_SLASHES),
+            'registration' => $scorm_data['xapi']['registration'],
+            'activity_id' => $activityId,
+        ];
+    }
+
+    /**
      * store
      */
     public function store(Request $request)
@@ -250,6 +491,9 @@ class ScromController extends Controller
 
             if ($key == "cmi.core.total_time" || $key == "cmi.total_time")
             {
+                $session_time = 0;
+                $total_time = 0;
+
                 if ($key == "cmi.core.total_time")
                 {
                     $session_time = $this->scormTimeToSecondsWithMilliseconds($scorm_data["cmi"]["cmi.core.session_time"]);
@@ -377,5 +621,648 @@ class ScromController extends Controller
         $seconds = isset($matches[6]) ? floatval($matches[6]) : 0;
     
         return ($hours * 3600) + ($minutes * 60) + $seconds;
+    }
+
+    /**
+     * ========== xAPI METHODS ==========
+     * Handle xAPI (TinCan) SCORM format
+     */
+
+    /**
+     * Store an xAPI statement
+     * POST /scrom/xapi/statement
+     */
+    public function storeXAPIStatement(Request $request)
+    {
+        try {
+            $track_record_id = $request->input('track_record_id');
+            
+            if (!$track_record_id || $track_record_id < 0) {
+                return response()->json(['success' => false, 'error' => 'Invalid track record ID'], 400);
+            }
+
+            $track_record = TrackRecord::find($track_record_id);
+            if (!$track_record) {
+                return response()->json(['success' => false, 'error' => 'Track record not found'], 404);
+            }
+
+            // Get the statement from request
+            $statement_data = $request->input('statement');
+            if (!$statement_data) {
+                return response()->json(['success' => false, 'error' => 'No statement provided'], 400);
+            }
+
+            // Parse and store the statement
+            $statement = XAPIService::parseStatement($statement_data);
+            if (!$statement) {
+                return response()->json(['success' => false, 'error' => 'Invalid statement format'], 400);
+            }
+
+            // Store the statement in database
+            XAPIService::storeStatement($track_record, $statement);
+
+            // Extract and update learning data
+            $learning_data = XAPIService::extractLearningData($statement);
+            $this->updateTrackRecordFromXAPI($track_record, $learning_data);
+
+            // Update last activity
+            $track_record->xapi_last_activity = now();
+            $track_record->save();
+
+            return response()->json(['success' => true, 'message' => 'Statement stored successfully']);
+        } catch (\Exception $e) {
+            Log::error('Error storing xAPI statement: ' . $e->getMessage());
+            return response()->json(['success' => false, 'error' => 'Server error: ' . $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * Get all xAPI statements for a track record
+     * GET /scrom/xapi/statements/{track_record_id}
+     */
+    public function getXAPIStatements($track_record_id)
+    {
+        try {
+            $track_record = $this->findTrackRecordIncludingSession($track_record_id);
+            if (!$track_record) {
+                return response()->json(['success' => false, 'error' => 'Track record not found'], 404);
+            }
+
+            $statements = XAPIService::getStatements($track_record);
+            $summary = XAPIService::getStatementsSummary($track_record);
+
+            return response()->json([
+                'success' => true,
+                'statements' => $statements,
+                'summary' => $summary,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error getting xAPI statements: ' . $e->getMessage());
+            return response()->json(['success' => false, 'error' => 'Server error'], 500);
+        }
+    }
+
+    /**
+     * Initialize xAPI data for a track record
+     * Called when loading a SCORM xAPI package
+     */
+    public function initializeXAPI(Request $request)
+    {
+        try {
+            $track_record_id = $request->input('track_record_id');
+            $scorm_manifest = $request->input('manifest');
+            
+            if (!$track_record_id || $track_record_id < 0) {
+                return response()->json(['success' => false, 'error' => 'Invalid track record ID'], 400);
+            }
+
+            $track_record = TrackRecord::find($track_record_id);
+            if (!$track_record) {
+                return response()->json(['success' => false, 'error' => 'Track record not found'], 404);
+            }
+
+            $user = $track_record->user_training->user;
+            $manifest = $request->input('manifest') ?? [];
+            $xapi_data = self::get_xapi_launch_context($track_record, is_array($manifest) ? $manifest : []);
+            $actor = json_decode($xapi_data['actor'], true) ?? [];
+
+            $track_record->xapi_statements = json_encode([]);
+            $track_record->xapi_standard = 'xAPI';
+            $track_record->xapi_actor_id = $user->id;
+            $track_record->save();
+
+            return response()->json([
+                'success' => true,
+                'actor' => $actor,
+                'registration' => $xapi_data['registration'],
+                'message' => 'xAPI initialized successfully'
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error initializing xAPI: ' . $e->getMessage());
+            return response()->json(['success' => false, 'error' => 'Server error'], 500);
+        }
+    }
+
+    /**
+     * Record a completion statement (common xAPI verb)
+     * POST /scrom/xapi/completed
+     */
+    public function recordCompletion(Request $request)
+    {
+        try {
+            $track_record_id = $request->input('track_record_id');
+            $object = $request->input('object') ?? [];
+            $result = $request->input('result') ?? [];
+
+            if (!$track_record_id || $track_record_id < 0) {
+                return response()->json(['success' => false, 'error' => 'Invalid track record ID'], 400);
+            }
+
+            $track_record = TrackRecord::find($track_record_id);
+            if (!$track_record) {
+                return response()->json(['success' => false, 'error' => 'Track record not found'], 404);
+            }
+
+            $actor = json_decode($track_record->xapi_statements, true) ? json_decode($track_record->xapi_statements, true)[0]['actor'] ?? [] : [];
+            if (empty($actor)) {
+                $user = $track_record->user_training->user;
+                $actor = [
+                    'objectType' => 'Agent',
+                    'mbox' => 'mailto:' . ($user->email ?? 'unknown@example.com'),
+                    'name' => $user->fname . ' ' . $user->lname,
+                ];
+            }
+
+            // Create completed statement
+            $statement = XAPIService::createStatement(
+                actor: $actor,
+                verb: [
+                    'id' => 'http://adlnet.gov/expapi/verbs/completed',
+                    'display' => ['en-US' => 'completed'],
+                ],
+                object: $object ?: [
+                    'id' => url('/') . '/scrom/' . $track_record->id,
+                    'objectType' => 'Activity',
+                    'definition' => [
+                        'name' => ['en-US' => $track_record->task_title ?? 'SCORM Module'],
+                        'description' => ['en-US' => 'SCORM xAPI Module'],
+                    ],
+                ],
+                result: $result ?: [
+                    'completion' => true,
+                    'success' => true,
+                    'duration' => 'PT' . $this->secondsToScorm2004Time($track_record->duration ?? 0),
+                ]
+            );
+
+            // Store the statement
+            XAPIService::storeStatement($track_record, $statement);
+            $track_record->xapi_last_activity = now();
+            $track_record->save();
+
+            return response()->json([
+                'success' => true,
+                'statement' => $statement,
+                'message' => 'Completion recorded successfully'
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error recording completion: ' . $e->getMessage());
+            return response()->json(['success' => false, 'error' => 'Server error'], 500);
+        }
+    }
+
+    /**
+     * Update track record from extracted xAPI learning data
+     */
+    private function updateTrackRecordFromXAPI(TrackRecord $track_record, $learning_data)
+    {
+        try {
+            $scorm_data = json_decode($track_record->scorm_data, true) ?? [];
+
+            if (!isset($scorm_data['cmi'])) {
+                $scorm_data['cmi'] = [];
+            }
+
+            // Map xAPI data to SCORM format
+            $version = $track_record->xapi_standard === 'SCORM2004' ? 2004 : 1;
+
+            if (isset($learning_data['score_raw'])) {
+                if ($version == 1) {
+                    $scorm_data['cmi']['cmi.core.score.raw'] = $learning_data['score_raw'];
+                    if (isset($learning_data['score_max'])) {
+                        $scorm_data['cmi']['cmi.core.score.max'] = $learning_data['score_max'];
+                    }
+                } else {
+                    $scorm_data['cmi']['cmi.score.raw'] = $learning_data['score_raw'];
+                    if (isset($learning_data['score_scaled'])) {
+                        $scorm_data['cmi']['cmi.score.scaled'] = $learning_data['score_scaled'];
+                    }
+                }
+            }
+
+            if (isset($learning_data['completion_status'])) {
+                if ($version == 1) {
+                    $scorm_data['cmi']['cmi.core.lesson_status'] = $learning_data['completion_status'];
+                } else {
+                    $scorm_data['cmi']['cmi.completion_status'] = $learning_data['completion_status'];
+                }
+            }
+
+            if (isset($learning_data['success_status'])) {
+                if (isset($version) && $version == 2004) {
+                    $scorm_data['cmi']['cmi.success_status'] = $learning_data['success_status'];
+                }
+            }
+
+            if (isset($learning_data['session_time'])) {
+                if ($version == 1) {
+                    $scorm_data['cmi']['cmi.core.session_time'] = $learning_data['session_time'];
+                } else {
+                    $scorm_data['cmi']['cmi.session_time'] = $learning_data['session_time'];
+                }
+            }
+
+            $track_record->scorm_data = json_encode($scorm_data);
+            $track_record->save();
+        } catch (\Exception $e) {
+            Log::error('Error updating track record from xAPI: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Get xAPI statements summary with statistics
+     * GET /scrom/xapi/summary/{track_record_id}
+     */
+    public function getXAPISummary($track_record_id)
+    {
+        try {
+            $track_record = $this->findTrackRecordIncludingSession($track_record_id);
+            if (!$track_record) {
+                return response()->json(['success' => false, 'error' => 'Track record not found'], 404);
+            }
+
+            $summary = XAPIService::getStatementsSummary($track_record);
+            $verb_counts = XAPIService::getStatementCountByVerb($track_record);
+
+            return response()->json([
+                'success' => true,
+                'summary' => $summary,
+                'verb_counts' => $verb_counts,
+            ]);
+        } catch (\Exception $e) {
+            Log::error('Error getting xAPI summary: ' . $e->getMessage());
+            return response()->json(['success' => false, 'error' => 'Server error'], 500);
+        }
+    }
+
+    public function lrsRoot()
+    {
+        return response()->json(['version' => ['1.0.3']])
+            ->header('X-Experience-API-Version', '1.0.3');
+    }
+
+    public function lrsStatements(Request $request)
+    {
+        $track_record = $this->resolveLrsTrackRecord($request);
+        if (!$track_record)
+        {
+            return response()->json(['error' => 'Unauthorized'], 401)
+                ->header('X-Experience-API-Version', '1.0.3');
+        }
+
+        if ($request->isMethod('get'))
+        {
+            return response()->json([
+                'statements' => XAPIService::getStatements($track_record),
+                'more' => '',
+            ])->header('X-Experience-API-Version', '1.0.3');
+        }
+
+        $payload = json_decode($request->getContent(), true);
+        $statements = isset($payload[0]) ? $payload : [$payload];
+
+        foreach ($statements as $statement)
+        {
+            if (!is_array($statement))
+            {
+                continue;
+            }
+
+            if (empty($statement['id']))
+            {
+                $statement['id'] = (string) Str::uuid();
+            }
+
+            XAPIService::storeStatement($track_record, $statement);
+            $learning_data = XAPIService::extractLearningData($statement);
+            $this->updateTrackRecordFromXAPI($track_record, $learning_data);
+
+            $verbId = $statement['verb']['id'] ?? null;
+            if (is_string($verbId) && $verbId !== '')
+            {
+                Log::info('LRS Statements STORE: track_record_id=' . $track_record->id . ', verb=' . $verbId);
+            }
+        }
+
+        $track_record->xapi_last_activity = now();
+        self::persistTrackRecordState($track_record);
+
+        return response('', 204)->header('X-Experience-API-Version', '1.0.3');
+    }
+
+    public function lrsState(Request $request)
+    {
+        $track_record = $this->resolveLrsTrackRecord($request);
+        if (!$track_record)
+        {
+            Log::warning('LRS State: Unauthorized access attempt');
+            return response()->json(['error' => 'Unauthorized'], 401)
+                ->header('X-Experience-API-Version', '1.0.3');
+        }
+
+        $stateId = (string) $request->query('stateId', '');
+        $activityId = (string) ($request->query('activityId') ?? $request->query('activity_id') ?? '');
+        $registration = (string) $request->query('registration', '');
+        $agent = $this->parseXapiAgent($request->query('agent'));
+
+        // Some players always send agent; some don't. Use a stable fallback to avoid key mismatches.
+        if (!$agent)
+        {
+            $user = $track_record->user_training->user;
+            $email = $user->email ?? null;
+            if ($email)
+            {
+                $agent = ['mbox' => 'mailto:' . $email];
+            }
+            else
+            {
+                $agent = ['name' => 'user-' . ($user->id ?? $track_record->id)];
+            }
+        }
+
+        if ($activityId === '')
+        {
+            return response()->json(['error' => 'Missing activityId'], 400)
+                ->header('X-Experience-API-Version', '1.0.3');
+        }
+
+        $scorm_data = json_decode($track_record->scorm_data, true);
+        if (!is_array($scorm_data))
+        {
+            $scorm_data = [];
+        }
+
+        if (!isset($scorm_data['xapi']) || !is_array($scorm_data['xapi']))
+        {
+            $scorm_data['xapi'] = [];
+        }
+        if (!isset($scorm_data['xapi']['state']) || !is_array($scorm_data['xapi']['state']))
+        {
+            $scorm_data['xapi']['state'] = [];
+        }
+
+        $states = $scorm_data['xapi']['state'];
+        $stateKey = $this->computeXapiStateKey($activityId, $registration, $stateId, $agent);
+        $agentId = $this->computeXapiAgentId($agent);
+
+        if ($request->isMethod('get'))
+        {
+            if ($stateId === '')
+            {
+                // Minimal support: list all stateIds for this (activity, registration, agent)
+                $prefix = $this->computeXapiStateKeyPrefix($activityId, $registration, $agent);
+                $stateIds = [];
+                foreach ($states as $k => $doc)
+                {
+                    if (!is_string($k) || !str_starts_with($k, $prefix))
+                    {
+                        continue;
+                    }
+                    $sid = substr($k, strlen($prefix));
+                    if ($sid !== '')
+                    {
+                        $stateIds[] = $sid;
+                    }
+                }
+
+                return response()->json($stateIds)
+                    ->header('X-Experience-API-Version', '1.0.3');
+            }
+
+            $doc = $states[$stateKey] ?? null;
+            if (!is_array($doc) || !isset($doc['body_b64']))
+            {
+                // Per spec: missing state doc should be 404 (do not return fake JSON).
+                Log::info('LRS State GET 404: track_record_id=' . $track_record->id . ', activityId=' . $activityId . ', registration=' . $registration . ', stateId=' . $stateId . ', agent=' . $agentId);
+                return response('', 404)->header('X-Experience-API-Version', '1.0.3');
+            }
+
+            $body = base64_decode((string) $doc['body_b64'], true);
+            if ($body === false)
+            {
+                $body = '';
+            }
+
+            $contentType = (string) ($doc['content_type'] ?? 'application/octet-stream');
+            $etag = (string) ($doc['etag'] ?? '');
+            $lastModified = (string) ($doc['updated_at'] ?? '');
+
+            $resp = response($body, 200)
+                ->header('Content-Type', $contentType)
+                ->header('X-Experience-API-Version', '1.0.3');
+
+            if ($etag !== '')
+            {
+                $resp->header('ETag', $etag);
+            }
+            if ($lastModified !== '')
+            {
+                $ts = strtotime($lastModified);
+                if ($ts !== false)
+                {
+                    $resp->header('Last-Modified', gmdate('D, d M Y H:i:s', $ts) . ' GMT');
+                }
+            }
+
+            Log::info('LRS State GET 200: track_record_id=' . $track_record->id . ', activityId=' . $activityId . ', registration=' . $registration . ', stateId=' . $stateId . ', agent=' . $agentId . ', content_type=' . $contentType . ', bytes=' . strlen($body));
+            return $resp;
+        }
+
+        if ($request->isMethod('delete'))
+        {
+            if ($stateId === '')
+            {
+                // Delete all docs for this (activity, registration, agent)
+                $prefix = $this->computeXapiStateKeyPrefix($activityId, $registration, $agent);
+                foreach (array_keys($states) as $k)
+                {
+                    if (is_string($k) && str_starts_with($k, $prefix))
+                    {
+                        unset($states[$k]);
+                    }
+                }
+            }
+            else
+            {
+                unset($states[$stateKey]);
+            }
+
+            $scorm_data['xapi']['state'] = $states;
+            $track_record->scorm_data = json_encode($scorm_data);
+            self::persistTrackRecordState($track_record);
+
+            Log::info('LRS State DELETE 204: track_record_id=' . $track_record->id . ', activityId=' . $activityId . ', registration=' . $registration . ', stateId=' . ($stateId ?: '*') . ', agent=' . $agentId);
+            return response('', 204)->header('X-Experience-API-Version', '1.0.3');
+        }
+
+        if ($stateId === '')
+        {
+            return response()->json(['error' => 'Missing stateId'], 400)
+                ->header('X-Experience-API-Version', '1.0.3');
+        }
+
+        $incomingBody = $request->getContent();
+        $incomingContentType = (string) ($request->header('Content-Type') ?: 'application/octet-stream');
+        $incomingEtag = 'W/"' . sha1($incomingBody) . '"';
+
+        $existing = $states[$stateKey] ?? null;
+        $existingEtag = is_array($existing) ? (string) ($existing['etag'] ?? '') : '';
+
+        // Basic optimistic concurrency support (often ignored by clients, but harmless)
+        $ifMatch = (string) $request->header('If-Match', '');
+        if ($ifMatch !== '' && $existingEtag !== '' && $ifMatch !== $existingEtag)
+        {
+            return response('', 412)->header('X-Experience-API-Version', '1.0.3');
+        }
+        $ifNoneMatch = (string) $request->header('If-None-Match', '');
+        if ($ifNoneMatch === '*' && $existingEtag !== '')
+        {
+            return response('', 412)->header('X-Experience-API-Version', '1.0.3');
+        }
+
+        if ($request->isMethod('post') && is_array($existing))
+        {
+            // Spec POST semantics: attempt to merge JSON objects if both sides are JSON objects.
+            $maybeExisting = null;
+            $maybeIncoming = null;
+            $existingBodyRaw = base64_decode((string) ($existing['body_b64'] ?? ''), true);
+            if ($existingBodyRaw !== false)
+            {
+                $maybeExisting = json_decode($existingBodyRaw, true);
+            }
+            $maybeIncoming = json_decode($incomingBody, true);
+
+            if (is_array($maybeExisting) && is_array($maybeIncoming))
+            {
+                $merged = array_replace_recursive($maybeExisting, $maybeIncoming);
+                $incomingBody = json_encode($merged);
+                $incomingContentType = 'application/json';
+                $incomingEtag = 'W/"' . sha1($incomingBody) . '"';
+            }
+        }
+
+        $states[$stateKey] = [
+            'content_type' => $incomingContentType,
+            'body_b64' => base64_encode($incomingBody),
+            'etag' => $incomingEtag,
+            'updated_at' => now()->toIso8601String(),
+        ];
+
+        $scorm_data['xapi']['state'] = $states;
+        $track_record->xapi_last_activity = now();
+        $track_record->scorm_data = json_encode($scorm_data);
+        self::persistTrackRecordState($track_record);
+
+        Log::info('LRS State ' . strtoupper($request->method()) . ' 204: track_record_id=' . $track_record->id . ', activityId=' . $activityId . ', registration=' . $registration . ', stateId=' . $stateId . ', agent=' . $agentId . ', content_type=' . $incomingContentType . ', bytes=' . strlen($incomingBody));
+        return response('', 204)
+            ->header('X-Experience-API-Version', '1.0.3')
+            ->header('ETag', $incomingEtag);
+    }
+
+    private function parseXapiAgent($agentParam): array
+    {
+        if (!$agentParam)
+        {
+            return [];
+        }
+
+        // agent is usually a JSON string, URL-encoded in query string
+        $raw = is_string($agentParam) ? $agentParam : '';
+        $decoded = json_decode($raw, true);
+        if (!is_array($decoded))
+        {
+            // Some clients send it already decoded or double-encoded; try a second pass
+            $decoded = json_decode(urldecode($raw), true);
+        }
+
+        return is_array($decoded) ? $decoded : [];
+    }
+
+    private function computeXapiStateKeyPrefix(string $activityId, string $registration, array $agent): string
+    {
+        $agentId = $this->computeXapiAgentId($agent);
+        return sha1($activityId . '|' . $registration . '|' . $agentId) . '|';
+    }
+
+    private function computeXapiStateKey(string $activityId, string $registration, string $stateId, array $agent): string
+    {
+        return $this->computeXapiStateKeyPrefix($activityId, $registration, $agent) . $stateId;
+    }
+
+    private function computeXapiAgentId(array $agent): string
+    {
+        if (isset($agent['mbox']) && is_string($agent['mbox']) && $agent['mbox'] !== '')
+        {
+            return strtolower($agent['mbox']);
+        }
+
+        if (isset($agent['account']) && is_array($agent['account']))
+        {
+            $homePage = (string) ($agent['account']['homePage'] ?? '');
+            $name = (string) ($agent['account']['name'] ?? '');
+            if ($homePage !== '' || $name !== '')
+            {
+                return strtolower($homePage . '|' . $name);
+            }
+        }
+
+        if (isset($agent['openid']) && is_string($agent['openid']) && $agent['openid'] !== '')
+        {
+            return strtolower($agent['openid']);
+        }
+
+        if (isset($agent['name']) && is_string($agent['name']) && $agent['name'] !== '')
+        {
+            return strtolower($agent['name']);
+        }
+
+        // Fallback: still make it stable so we don't collide across "unknown" users.
+        return 'unknown';
+    }
+
+    private function resolveLrsTrackRecord(Request $request): ?TrackRecord
+    {
+        $authHeader = (string) $request->header('Authorization', '');
+        if (!str_starts_with($authHeader, 'Basic '))
+        {
+            return null;
+        }
+
+        $decoded = base64_decode(substr($authHeader, 6), true);
+        if (!$decoded || !str_contains($decoded, ':'))
+        {
+            return null;
+        }
+
+        [$trackRecordId, $token] = explode(':', $decoded, 2);
+        $track_record = TrackRecord::find($trackRecordId);
+
+        if (!$track_record && intval($trackRecordId) < 0)
+        {
+            $sessionTrackRecords = session()->get('track_records', []);
+            $track_record = $sessionTrackRecords[$trackRecordId] ?? null;
+        }
+
+        if (!$track_record)
+        {
+            return null;
+        }
+
+        $expected = hash_hmac('sha256', 'xapi-launch|' . $track_record->id, (string) config('app.key'));
+
+        return hash_equals($expected, $token) ? $track_record : null;
+    }
+
+    private static function persistTrackRecordState(TrackRecord $track_record): void
+    {
+        if ((int) $track_record->id < 0)
+        {
+            $track_records = session()->get('track_records', []);
+            $track_records[$track_record->id] = $track_record;
+            session()->put('track_records', $track_records);
+            return;
+        }
+
+        $track_record->save();
     }
 }

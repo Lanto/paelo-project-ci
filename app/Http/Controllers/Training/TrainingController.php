@@ -56,7 +56,9 @@ class TrainingController extends Controller
     protected $data;
     protected $request_data;
     private const IMPORT_ASSIGNABLE_CATEGORIES = [
-        'online_training' => 'Formation en ligne',
+        'online_training' => 'online_training_and_evaluation',
+        'procedure' => 'online_reading_procedures',
+        'carnet' => 'interactive_apprentice_booklet',
     ];
 
     /**
@@ -1246,7 +1248,10 @@ class TrainingController extends Controller
             $track_record_answer->id = $track_record->id . $answer->id;
             $track_record_answers[] = $track_record_answer;
         }
-        $track_record->answers = $track_record_answers;
+        $track_record->setRelation('module', $module);
+        $track_record->setRelation('task', $task);
+        $track_record->setRelation('user_training', $user_training);
+        $track_record->setRelation('answers', collect($track_record_answers));
 
         return $track_record;
     }
@@ -1356,10 +1361,6 @@ class TrainingController extends Controller
         if (!array_key_exists($selectedCategory, self::IMPORT_ASSIGNABLE_CATEGORIES)) {
             return redirect()->route('training.import-online-users', ['locale' => $locale])
                 ->with('error', 'Catégorie invalide.');
-        }
-        if ($selectedCategory !== 'online_training') {
-            return redirect()->route('training.import-online-users', ['locale' => $locale])
-                ->with('error', 'Pour le moment, seul l\'import de Formation en ligne est activé.');
         }
         $model = [];
 
@@ -1623,6 +1624,10 @@ class TrainingController extends Controller
             $trainingQuery->where('platform_id', 1);
             // "Formation en ligne" = catégorie 1 uniquement (évite d'assigner un carnet/procédure au même préfixe).
             $trainingQuery->where('category_id', 1);
+        } elseif ($category === 'procedure') {
+            $trainingQuery->where('category_id', 2);
+        } elseif ($category === 'carnet') {
+            $trainingQuery->where('category_id', 3);
         }
         // Important: on charge toutes les colonnes nécessaires à store_template()
         // (category_id, platform_id, name, etc.) pour éviter les NULL sur category_id.

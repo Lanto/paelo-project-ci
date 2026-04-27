@@ -3106,7 +3106,6 @@ class UserController extends Controller
         $locations = Location::where('company_id', $this->user->company_id)->get();
         $teams = Team::where('company_id', $this->user->company_id)->get();
         $employeeCategories = EmployeCategory::all();
-        $jobs = Work::all();
         $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
         $subjobs = Subjob::where('company_id', $this->user->company_id)->get();
         $rols = Role::all();
@@ -3270,8 +3269,6 @@ class UserController extends Controller
             'locations' => $locations,
             'teams' => $teams,
             'employeeCategories' => $employeeCategories,
-            'works' => $jobs,
-            'jobs' => $jobs,
             'jobs_family' => $jobs_family,
             'subjobs' => $subjobs,
             'rols' => $rols,

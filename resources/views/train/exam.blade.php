@@ -196,12 +196,28 @@
                                 var data_scorm = JSON.parse('{!! $scorm_data !!}');
                                 let _token = "{{ csrf_token() }}";
                                 let _id = "{{ $track_record->id }}";
-                                let _url = "{{ route('track-record.store.scorm', [$locale]) }}";
+                                // Use relative URLs to avoid http/https (or host) mismatches that break cookies in fetch().
+                                let _url = "{{ route('track-record.store.scorm', ['locale' => $locale], false) }}";
+                                let _is_xapi = {{ ($scorm_manifest['schema'] ?? '') === 'xAPI' ? 'true' : 'false' }};
+                                let _xapi_summary_url = "{{ route('track-record.xapi.summary', ['locale' => $locale, 'track_record_id' => $track_record->id], false) }}";
                             </script>
                             <script src="{{ url('assets/js/scorm/function.js') }}"></script>
                             <script src="{{ url('assets/js/scorm/api.js') }}"></script>
                             @foreach($scorm_manifest['sco'] as $i => $line)
-                            @php $launch = $line['launch']; @endphp
+                            @php
+                                $launch = $line['launch'];
+                                $launchQuery = '';
+                                if ($scorm_manifest['schema'] === 'xAPI') {
+                                    $query = $xapi_launch_context ?? ['track_record_id' => $track_record->id];
+                                    if ($scorm_debug) {
+                                        $query['ShowDebug'] = 1;
+                                    }
+                                    $separator = str_contains($launch, '?') ? '&' : '?';
+                                    $launchQuery = $separator . http_build_query($query);
+                                } elseif ($scorm_debug) {
+                                    $launchQuery = '?ShowDebug=1';
+                                }
+                            @endphp
                             <div class="p-3 text-center" id="contentTable" oncontextmenu="return false;">
                                 <div class="mb-1">
                                     <button type="button" class="btn btn-success btn-lg mb-4" onclick="openFullscreen(this);">
@@ -213,7 +229,7 @@
                                 <iframe id="extContent"
                                     width="1024"
                                     height="576"
-                                    src="{{ $data_path }}{{ $launch }}{{ $scorm_debug ? '?ShowDebug=1' : '' }}"
+                                    src="{{ $data_path }}{{ $launch }}{{ $launchQuery }}"
                                     frameborder="0"
                                     allowfullscreen=""
                                     allow-same-origin="">
@@ -230,12 +246,67 @@
                             <script>
                                 document.addEventListener("DOMContentLoaded", function() {
                                     let cont = document.getElementById("extContent");
+                                    let submitButton = document.getElementById("submit_store");
+
+                                    // Lock only xAPI packages; classic SCORM unlock is handled by assets/js/scorm/function.js
+                                    if (_is_xapi && submitButton) {
+                                        submitButton.disabled = true;
+                                    }
+
                                     if (cont) {
                                         var w = document.getElementById("contentTable").offsetWidth;
                                         cont.style.width = 853 * w / 853;
                                         cont.style.height = 480 * w / 853;
                                     }
                                     data = data_scorm;
+
+                                    if (_is_xapi && submitButton) {
+                                        let xapiPoller = null;
+
+                                        const refreshXapiSubmitState = function() {
+                                            fetch(_xapi_summary_url, {
+                                                method: "GET",
+                                                headers: {
+                                                    "X-Requested-With": "XMLHttpRequest",
+                                                    "X-CSRF-TOKEN": _token
+                                                },
+                                                credentials: "same-origin"
+                                            })
+                                                .then(async response => {
+                                                    if (!response.ok) {
+                                                        return null;
+                                                    }
+                                                    const ct = response.headers.get("content-type") || "";
+                                                    if (!ct.includes("application/json")) {
+                                                        // Most common cause: auth redirect to HTML login page (cookies not sent).
+                                                        if (debug) {
+                                                            console.error("xAPI summary non-JSON response", { url: _xapi_summary_url, contentType: ct, status: response.status });
+                                                        }
+                                                        return null;
+                                                    }
+                                                    return response.json();
+                                                })
+                                                .then(result => {
+                                                    if (!result || !result.success || !result.summary) {
+                                                        return;
+                                                    }
+
+                                                    const summary = result.summary;
+                                                    const isCompleted = Boolean(summary.completed || summary.passed);
+
+                                                    submitButton.disabled = !isCompleted;
+
+                                                    if (isCompleted && xapiPoller) {
+                                                        clearInterval(xapiPoller);
+                                                        xapiPoller = null;
+                                                    }
+                                                })
+                                                .catch(error => debug ? console.error("xAPI summary error:", error) : false);
+                                        };
+
+                                        refreshXapiSubmitState();
+                                        xapiPoller = setInterval(refreshXapiSubmitState, 3000);
+                                    }
                                 });
                             </script>
                             @endif
@@ -440,7 +511,7 @@
                                 </a>
                                 @endif
                             @else
-                            <button type="submit" class="btn btn-primary" id="submit_store">
+                            <button type="submit" class="btn btn-primary" id="submit_store" {{ ($task->data_type == 'scorm' && ($scorm_manifest['schema'] ?? '') === 'xAPI') ? 'disabled' : '' }}>
                                 <i class="ti ti-checklist fs-4"></i>
                                 {{ __('app.submit') }}
                             </button>

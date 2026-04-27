@@ -1,45 +1,94 @@
 
+let _paeloScormInitialized = false;
+let _paeloScormLastError = 0;
+
+function _setLastError(code) {
+    _paeloScormLastError = code;
+}
+
+function _getCmi() {
+    if (version === 1) {
+        if (window.API && window.API.cmi) return window.API.cmi;
+    }
+    if (version === 2004) {
+        if (window.API_1484_11 && window.API_1484_11.cmi) return window.API_1484_11.cmi;
+    }
+    return this.cmi || {};
+}
+
 // LMSInitialize
 function LMSInitialize(initializeInput) {
     displayLog("LMSInitialize: " + initializeInput);
-    if (document.getElementById("submit_store")) document.getElementById("submit_store").disabled = true;
+
+    _paeloScormInitialized = true;
+    _setLastError(0);
+
+    // Ensure CMIs exist so LMSGetValue never returns null/undefined for missing maps.
     if (version === 1) {
-        API.cmi = data_scorm['cmi'];
-        if ((this.cmi["cmi.core.lesson_status"] == "completed") || (this.cmi["cmi.core.lesson_status"] == "passed")) {
-            if (document.getElementById("submit_store")) document.getElementById("submit_store").disabled = false;
+        if (window.API) {
+            window.API.cmi = (data_scorm && data_scorm['cmi']) ? data_scorm['cmi'] : (window.API.cmi || {});
         }
     }
     if (version === 2004) {
-        API_1484_11.cmi = data_scorm['cmi'];
-        API_1484_11.adl = data_scorm['adl'];
-        if ((this.cmi["cmi.completion_status"] == "completed" || this.cmi["cmi.completion_status"] == "passed") || this.cmi["cmi.success_status"] == "passed") {
-            if (document.getElementById("submit_store")) document.getElementById("submit_store").disabled = false;
+        if (window.API_1484_11) {
+            window.API_1484_11.cmi = (data_scorm && data_scorm['cmi']) ? data_scorm['cmi'] : (window.API_1484_11.cmi || {});
+            window.API_1484_11.adl = (data_scorm && data_scorm['adl']) ? data_scorm['adl'] : (window.API_1484_11.adl || {});
         }
     }
+
+    // Optional: lock submit until completion only if explicitly enabled by the page.
+    const submit = document.getElementById("submit_store");
+    if (submit && window.PAELO_LOCK_SUBMIT_UNTIL_COMPLETE === true) {
+        submit.disabled = true;
+
+        const cmi = _getCmi();
+        if (version === 1) {
+            const st = cmi["cmi.core.lesson_status"];
+            if (st === "completed" || st === "passed") submit.disabled = false;
+        }
+        if (version === 2004) {
+            const cs = cmi["cmi.completion_status"];
+            const ss = cmi["cmi.success_status"];
+            if (cs === "completed" || cs === "passed" || ss === "passed") submit.disabled = false;
+        }
+    }
+
     return "true";
 }
 
 // LMSGetValue
 function LMSGetValue(varname) {
-    if (this.cmi) {
-        var varvalue = this.cmi[varname];
-    } else {
-        if (this.API) {
-            var varvalue = this.API.cmi[varname];
-        }
-        if (this.API_1484_11) {
-            var varvalue = this.API_1484_11.cmi[varname];
-        }
+    if (!_paeloScormInitialized) {
+        _setLastError(101); // not initialized
+        displayLog("LMSGetValue (not initialized): " + varname);
+        return "";
     }
+
+    _setLastError(0);
+    const cmi = _getCmi();
+    let varvalue = cmi ? cmi[varname] : "";
+
+    // Many runtimes call `.toString()` on the return value; never return null/undefined.
+    if (varvalue === undefined || varvalue === null) {
+        varvalue = "";
+    }
+
     displayLog("LMSGetValue: " + varname + "=" + varvalue);
-    return varvalue;
+    return String(varvalue);
 }
 
 // LMSSetValue
 function LMSSetValue(varname, varvalue) {
     displayLog("LMSSetValue: " + varname + "=" + varvalue);
 
-    this.cmi[varname] = varvalue;
+    if (!_paeloScormInitialized) {
+        _setLastError(101);
+        return "false";
+    }
+
+    _setLastError(0);
+    const cmi = _getCmi();
+    cmi[varname] = varvalue;
 
     var data_body = {};
     data_body[varname] = varvalue;
@@ -63,7 +112,8 @@ function LMSSetValue(varname, varvalue) {
         if (document.getElementById("submit_store")) document.getElementById("submit_store").disabled = false;
     }
 
-    return varname;
+    // SCORM expects "true"/"false" string return values.
+    return "true";
 }
 
 // LMSCommit
@@ -73,20 +123,22 @@ function LMSCommit(commitInput) {
     var data_body = this.cmi;
     store_scorm(data_body);
     */
-    return true;
+    _setLastError(0);
+    return "true";
 }
 
 // LMSFinish
 function LMSFinish(finishInput) {
     displayLog("LMSFinish: " + finishInput);
     // Finish();
-    return true;
+    _setLastError(0);
+    return "true";
 }
 
 // LMSGetLastError
 function LMSGetLastError() {
     displayLog("LMSGetLastError: ");
-    return 0;
+    return _paeloScormLastError;
 }
 
 // LMSGetDiagnostic

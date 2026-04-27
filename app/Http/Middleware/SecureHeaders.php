@@ -48,6 +48,10 @@ class SecureHeaders
             'https://api.iconify.design',
             'https://api.simplesvg.com',
             'https://api.unisvg.com',
+            // Easygenerator xAPI endpoint (SCORM packages may POST statements here)
+            'https://reports.easygenerator.com',
+            'https://reports.easygenerator.com/xApi/statements',
+            'https://reports.easygenerator.com/xApi/',
             'https://cdn.jsdelivr.net',
             'https://unpkg.com',
             'https://cdnjs.cloudflare.com',
