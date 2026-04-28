@@ -7,13 +7,14 @@
         <!-- Guides Card -->
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-body text-center py-3">
-                <a class="text-decoration-none d-inline-flex align-items-center" href="#">
+                <a class="text-decoration-none d-inline-flex align-items-center"    href="{{ route('guide.index', $locale) }}" >
                     <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2">
                         <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
                         <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
                     </svg>
-                    <span class="text-primary fw-medium">{{ __('users.click_guides') }}</span>
+                    <span class="text-primary fw-medium">{{ __('other.guides') }}</span>
                 </a>
+               
             </div>
         </div>
 
@@ -127,11 +128,15 @@
                                 <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
                             </svg>
                         </button>
-                        <p class="mt-3 mb-0 text-muted">{{ __('users.motivation') }}</p>
+                        <p class="mt-3 mb-0 text-muted" align="center">{{ __('users.motivation') }}<br>
+                        © Global Formation Inc. {{ date('Y') }} - <a href="https://apps.paelo.ca/public/Politique_de_confidentialite_et_de_protection_des_renseignements_personnels.pdf" target="_blank" class="no-style">{{ __('layouts.click_here_to_view_our_privacy_and_confidentiality_policy') }}</a></p>
                     </div>
                 </div>
+                
             </div>
         </div>
+        
+    </div>
     </div>
 </div>
 

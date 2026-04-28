@@ -461,4 +461,26 @@ return [
     "update_job_family" => "Atualizar família de cargos",
 
     'evolia_sync_notification' => 'NOTA : As informações dos usuários são sincronizadas automaticamente com EVOLIA todos os dias às 12h00 e às 20h00.',
-];
+
+    "competencies" => "competências",
+    "duplicate" => "Duplicado",
+    "duplicates" => "Duplicados",
+    "find_by" => "Pesquisar por",
+    "selected_user" => "Usuário selecionado",
+    "personal_informations" => "Informações pessoais",
+    "training_informations" => "Informações de treinamento",
+    "user_competency" => "Competências do usuário",
+    "copy_personal_informations" => "Copiar informações pessoais",
+    "move_training_informations" => "Mover informações de treinamento",
+    "move_user_competency" => "Mover competências do usuário",
+    "delete_user" => "Excluir usuário",
+    "issue_date" => "Data de emissão",
+    "this_action_is_not_reversible" => "Esta ação não pode ser desfeita!",
+    "message_copy_personnal_informations" => "Tem certeza de que deseja COPIAR as informações do usuário com ID de funcionário [UID_SCR] para o usuário com ID de funcionário [UID_DST]? Esta ação não pode ser desfeita! Todas as informações do usuário, exceto o ID de funcionário, incluindo as que não são exibidas aqui, serão copiadas!",
+    "message_move_training_informations" => "Tem certeza de que deseja mover as informações de treinamento do usuário com ID de funcionário [UID_SCR] para o usuário com ID de funcionário [UID_DST]? Esta ação não pode ser desfeita!",
+    "message_move_user_competency" => "Tem certeza de que deseja mover as informações de competências do usuário com ID de funcionário [UID_SCR] para o usuário com ID de funcionário [UID_DST]? Esta ação não pode ser desfeita!",
+    "about_txt3" => "Se você tiver alguma dúvida sobre este aplicativo, por favor entre em contato conosco.",
+    "click_guides" => "Clique aqui para ver o guia",
+    "motivation" => "Seu apoio nos motiva todos os dias",
+    "thanks" => "Obrigado por usar o Paélo!",
+    ];

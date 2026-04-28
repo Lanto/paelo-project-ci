@@ -461,4 +461,26 @@ return [
     "update_job_family" => "Actualizar familia de puestos",
 
     'evolia_sync_notification' => 'NOTA : La información de los usuarios se sincroniza automáticamente con EVOLIA todos los días a las 12:00 y a las 20:00.',
-];
+
+    "competencies" => "competencias",
+    "duplicate" => "Duplicado",
+    "duplicates" => "Duplicados",
+    "find_by" => "Buscar por",
+    "selected_user" => "Usuario seleccionado",
+    "personal_informations" => "Información personal",
+    "training_informations" => "Información de formación",
+    "user_competency" => "Competencias del usuario",
+    "copy_personal_informations" => "Copiar información personal",
+    "move_training_informations" => "Mover información de formación",
+    "move_user_competency" => "Mover competencias del usuario",
+    "delete_user" => "Eliminar usuario",
+    "issue_date" => "Fecha de emisión",
+    "this_action_is_not_reversible" => "¡Esta acción no se puede deshacer!",
+    "message_copy_personnal_informations" => "¿Está seguro de que desea COPIAR la información del usuario con ID de empleado [UID_SCR] al usuario con ID de empleado [UID_DST]? ¡Esta acción no se puede deshacer! Toda la información del usuario, excepto el ID de empleado, incluso la que no se muestra aquí, será copiada.",
+    "message_move_training_informations" => "¿Está seguro de que desea mover la información de formación del usuario con ID de empleado [UID_SCR] al usuario con ID de empleado [UID_DST]? ¡Esta acción no se puede deshacer!",
+    "message_move_user_competency" => "¿Está seguro de que desea mover la información de competencias del usuario con ID de empleado [UID_SCR] al usuario con ID de empleado [UID_DST]? ¡Esta acción no se puede deshacer!",
+    "about_txt3" => "Si tiene alguna pregunta sobre esta aplicación, por favor contáctenos.",
+    "click_guides" => "Clique aqui para ver o guia",
+    "motivation" => "Seu apoio nos motiva todos os dias",
+    "thanks" => "Obrigado por usar o Paélo!",
+    ];

@@ -468,4 +468,26 @@ return [
     "date_of_birth" => "Date of Birth",
 
     'evolia_sync_notification' => 'NOT : User information is automatically synchronized with EVOLIA every day at 12:00 and 20:00.',
-];
+
+    "competencies" => "competencies",
+    "duplicate" => "Duplicate",
+    "duplicates" => "Duplicates",
+    "find_by" => "Search by",
+    "selected_user" => "Selected User",
+    "personal_informations" => "Personal Information",
+    "training_informations" => "Training Information",
+    "user_competency" => "User Competencies",
+    "copy_personal_informations" => "Copy Personal Information",
+    "move_training_informations" => "Move Training Information",
+    "move_user_competency" => "Move User Competencies",
+    "delete_user" => "Delete User",
+    "issue_date" => "Issue Date",
+    "this_action_is_not_reversible" => "This action cannot be undone!",
+    "message_copy_personnal_informations" => "Are you sure you want to COPY the information from the user with matriculeID [UID_SCR] to the user with matriculeID [UID_DST]? This action cannot be undone! All user information, except the matriculeID, including information not displayed here, will be copied!",
+    "message_move_training_informations" => "Are you sure you want to move the training information from the user with matriculeID [UID_SCR] to the user with matriculeID [UID_DST]? This action cannot be undone!",
+    "message_move_user_competency" =>"Are you sure you want to move the competency information from the user with matriculeID [UID_SCR] to the user with matriculeID [UID_DST]? This action cannot be undone!",
+    "about_txt3" => "If you have any questions about this application, please contact us.",
+    "click_guides" => "Cliquez ici pour voir le guide",
+    "motivation" => "Your support motivates us every day",
+    "thanks" => "Thank you for using Paélo!",
+    ];

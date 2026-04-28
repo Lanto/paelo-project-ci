@@ -334,6 +334,10 @@
         <?php } ?>
 
         verif_form();
+
+        $('#start_training_purchase').click(function() {
+            $(this).hide();
+        });
     });
 
     function set_change_add() {

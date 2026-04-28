@@ -90,6 +90,11 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/temporary-log', [UserController::class, 'temporary_log'])->name('users.temporary-log');
         Route::get('/management/users/contractor-inventory', [UserController::class, 'contractor_inventory'])->name('users.contractor-inventory');
         Route::get('/management/users/blocked/export', [UserController::class, 'exportBlockedUsers'])->name('users.exportBlocked');
+        Route::get('/management/users/duplicate-find/{id}', [UserController::class, 'duplicate_find'])->name('users.duplicate-find');
+        Route::get('/management/users/duplicate-find-export/{id}', [UserController::class, 'duplicate_find_export'])->name('users.duplicate-find.export');
+        Route::get('/management/users/duplicate-handle/{id1}/{id2}', [UserController::class, 'duplicate_handle'])->name('users.duplicate-handle');
+        Route::post('/management/users/duplicate-handle', [UserController::class, 'duplicate_handle_store'])->name('users.duplicate-handle.store');
+        Route::delete('/management/users/destroy/{id}', [UserController::class, 'destroy'])->name('users.destroy.delete');
     });
 
 
