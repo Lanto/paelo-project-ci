@@ -26,7 +26,7 @@ class SecureHeaders
         // --- CSP ---
         $cspDirectives = [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://code.jquery.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.datatables.net https://www.googletagmanager.com https://js.stripe.com https://unpkg.com https://consentcdn.cookiebot.com",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://code.jquery.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.datatables.net https://www.googletagmanager.com https://js.stripe.com https://unpkg.com https://consentcdn.cookiebot.com https://cloud.scorm.com",
             
             "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net https://code.jquery.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.datatables.net",
             
@@ -52,6 +52,7 @@ class SecureHeaders
             'https://reports.easygenerator.com',
             'https://reports.easygenerator.com/xApi/statements',
             'https://reports.easygenerator.com/xApi/',
+            'https://cloud.scorm.com',
             'https://cdn.jsdelivr.net',
             'https://unpkg.com',
             'https://cdnjs.cloudflare.com',
