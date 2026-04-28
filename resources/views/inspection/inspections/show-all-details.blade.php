@@ -2088,8 +2088,42 @@
             }
         })
         .catch(error => {
-            console.error('Error saving:', error);
-            // Ne pas afficher d'alerte, juste logger l'erreur
+            if (error instanceof TypeError) {
+                // Réseau coupé entre isOnline() et le fetch → fallback offline
+                const _ncImageOpt = document.querySelector('input[name="non_conform_image_option"]:checked');
+                const _resImageOpt = document.querySelector('input[name="resolved_image_option"]:checked');
+                const _ncFile  = document.getElementById('non_conform_image').files[0];
+                const _resFile = document.getElementById('resolved_image').files[0];
+                Promise.all([
+                    (_ncImageOpt && _ncImageOpt.value === '1') ? _readFileAsB64(_ncFile) : Promise.resolve(null),
+                    (_resImageOpt && _resImageOpt.value === '1' && resolvedCheckbox.checked) ? _readFileAsB64(_resFile) : Promise.resolve(null),
+                ]).then(function (_imgs) {
+                    var _fields = {
+                        description:          document.getElementById('description').value || '',
+                        observation_date:     document.getElementById('observation_date').value || '',
+                        deadline_date:        document.getElementById('deadline_date').value || '',
+                        responsible_id:       document.getElementById('responsible_id').value || '',
+                        resolved:             resolvedCheckbox.checked ? 1 : 0,
+                        resolved_by_id:       resolvedCheckbox.checked ? (document.getElementById('resolved_by_id').value || '') : '',
+                        resolution_date:      resolvedCheckbox.checked ? (document.getElementById('resolution_date').value || '') : '',
+                        resolution_comments:  resolvedCheckbox.checked ? (document.getElementById('resolution_comments').value || '') : '',
+                        non_conform_image_b64:  _imgs[0] || null,
+                        non_conform_image_name: _ncFile ? _ncFile.name : null,
+                        resolved_image_b64:     _imgs[1] || null,
+                        resolved_image_name:    _resFile ? _resFile.name : null,
+                    };
+                    _queueNc(detailId, url, csrfToken, _fields)
+                        .then(function () { return _registerBgSync('sync-nc-updates'); })
+                        .catch(function (e) { console.error('Offline queue NC error:', e); });
+                });
+                var _offlineIsConform = resolvedCheckbox.checked ? 1 : 0;
+                _writeConformState(detailId, _offlineIsConform).catch(function () {});
+                const _ncModal = bootstrap.Modal.getInstance(document.getElementById('nonConformityModal'));
+                if (_ncModal) _ncModal.hide();
+                updateConformStatusAfterSave(_offlineIsConform);
+            } else {
+                console.error('Error saving:', error);
+            }
         })
         .finally(() => {
             // Réactiver le bouton
