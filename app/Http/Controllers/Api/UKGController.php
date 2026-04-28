@@ -192,6 +192,7 @@ class UKGController
     {
         $list_status = ['Active' => User::STATUS_ACTIVE, 'Terminated' => User::STATUS_INACTIVE];
         $list_job_status = ['Full Time' => 1, 'Part Time' => 2];
+        $langs = ['French' => 'fr', 'English' => 'en', 'Spanish' => 'es', 'Portuguese' => 'pt'];
 
         $data_user = (array) $data_user;
 
@@ -217,7 +218,7 @@ class UKGController
         $FullPartTime = $data_user['Full/Part Time'];
         $PayGroup = $data_user['Pay Group'];
         $EmployeeType = $data_user['Employee Type'];
-        $EmploymentStatus = $data_user['Employment Status'];
+        $EmploymentStatus = $data_user['Employment Status'] ? 'Terminated' : 'Terminated';
 
         $is_create = false;
         DB::beginTransaction();
@@ -332,34 +333,21 @@ class UKGController
             $user->team_id = $this->get_or_create('equipe', $Shift, $company->id, $user->team_id);
             $user->job_status = $list_job_status[$FullPartTime] ?? null;
             $user->section_id = $this->get_or_create('section', $PayGroup, $company->id, $user->section_id);
-            $user->status = $list_status[$EmploymentStatus] ?? null;
             $user->employe_category_id = $this->get_or_create('employee_categorie', $EmployeeType, $company->id, $user->employe_category_id);
+            $user->lang = $langs[$PreferredLanguageForPayStatement] ?? 'fr';
             if ($supervisor && $supervisor->id)
             {
-                if ($is_create)
-                {
-                    $user->supervisor = $supervisor->id;
-                }
-                else 
-                {
-                    if (!$user->supervisor)
-                    {
-                        $user->supervisor = $supervisor->id;
-                    }
-                }
+                $user->supervisor = $supervisor->id;
             }
 
             if ($is_create)
             {
-                $langs = ['French' => 'fr', 'English' => 'en', 'Spanish' => 'es', 'Portuguese' => 'pt'];
-
+                $user->status = $list_status[$EmploymentStatus] ?? null;
                 $user->username = AppController::generate_unique_username($user->fname, $user->lname, $user->company_id);
                 $user->ref = hash('sha256', ($user->username ?? '') . '-' . ($user->company_id ?? ''));
-                $user->lang = $langs[$PreferredLanguageForPayStatement] ?? 'fr';
                 $password = Str::random(10);
                 $user->password = Hash::make($password);
                 $user->password_plain = $password;
-
                 $user->microsoft_token_expires_at = date('Y-m-d H:i:s');
             }
             $user->save();

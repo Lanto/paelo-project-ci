@@ -1179,7 +1179,7 @@ class UserController extends Controller
         }
 
         return redirect()->route('users.index', [$locale, 0])
-            ->with('success', 'User deleted successfully.');
+            ->with('success', __('message.successfully_deleted'));
     }
     public function __construct(Request $request)
     {
@@ -4266,5 +4266,302 @@ class UserController extends Controller
         session()->put('ajax_search_param', $request_data_search);
 
         return $request_data_search;
+    }
+
+    /**
+     * Find duplicates
+     */
+    public function duplicate_find(Request $request, $locale, $id)
+    {
+        $dateofbirth = $request->input('dateofbirth', 0);
+
+        $selected_user = User::find($id);
+
+        if (!$selected_user)
+        {
+            $this->not_found();
+        }
+        $this->check_company($selected_user);
+
+        $qb_duplicate_users = User::where('fname', $selected_user->fname)
+            ->where('company_id', $this->company->id)
+            ->where('lname', $selected_user->lname)
+            ->where('is_deleted', 0)
+            ->where('id', '!=', $selected_user->id);
+        if ($dateofbirth)
+        {
+            $qb_duplicate_users = $qb_duplicate_users->where('dateofbirth', $selected_user->dateofbirth);
+        }
+        $duplicate_users = $qb_duplicate_users->paginate($this->setting->paginate);
+
+        $data = [
+            'selected_user' => $selected_user, 
+            'duplicate_users' => $duplicate_users,
+            'dateofbirth' => $dateofbirth
+        ];
+        
+        $data['roles'] = Role::where('status', 1)->get();
+        $data['langs'] = Langs::all();
+        $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
+        $data['status'] = [
+            'inactive' => __('users.inactive'),
+            'active'   => __('users.active'),
+        ];
+        $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
+
+        return view('management.users.duplicate-find', $data);
+    }
+
+    /**
+     * Export duplicate users to Excel file
+     */
+    public function duplicate_find_export(Request $request, $locale, $id)
+    {
+        $dateofbirth = $request->dateofbirth ?? 0;
+
+        $selected_user = User::find($id);
+
+        if (!$selected_user)
+        {
+            $this->not_found();
+        }
+        $this->check_company($selected_user);
+
+        $qb_duplicate_users = User::where('fname', $selected_user->fname)
+            ->where('company_id', $this->company->id)
+            ->where('lname', $selected_user->lname)
+            ->where('is_deleted', 0)
+            ->where('id', '!=', $selected_user->id);
+        if ($dateofbirth)
+        {
+            $qb_duplicate_users = $qb_duplicate_users->where('dateofbirth', $selected_user->dateofbirth);
+        }
+        $duplicate_users = $qb_duplicate_users->get();
+
+
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+        $row = 1;
+        $sheet->setCellValue('A' . $row, __('users.id_matricule_num'));
+        $sheet->setCellValue('B' . $row, __('users.first_name'));
+        $sheet->setCellValue('C' . $row, __('users.last_name'));
+        $sheet->setCellValue('D' . $row, __('users.username'));
+        $sheet->setCellValue('E' . $row, __('users.date_of_birth'));
+        $sheet->setCellValue('F' . $row, __('users.place_of_birth'));
+        $sheet->setCellValue('G' . $row, __('users.person_id'));
+        $sheet->setCellValue('H' . $row, __('users.role'));
+        $sheet->setCellValue('I' . $row, __('users.corporate_e_mail'));
+        $sheet->setCellValue('J' . $row, __('users.personal_e_mail'));
+        $sheet->setCellValue('K' . $row, __('users.lang'));
+        $sheet->setCellValue('L' . $row, __('users.sex'));
+        $sheet->setCellValue('M' . $row, __('users.start_date'));
+        $sheet->setCellValue('N' . $row, __('users.stop_date'));
+        $sheet->setCellValue('O' . $row, __('users.visible_minority'));
+        $sheet->setCellValue('P' . $row, __('users.status'));
+        $sheet->setCellValue('Q' . $row, __('users.last_login'));
+        
+        $row = 2;
+        foreach ($duplicate_users as $duplicate_user) 
+        {
+            $sheet->setCellValue('A' . $row, $duplicate_user->uid);
+            $sheet->setCellValue('B' . $row, $duplicate_user->fname ?? '');
+            $sheet->setCellValue('C' . $row, $duplicate_user->lname ?? '');
+            $sheet->setCellValue('D' . $row, $duplicate_user->username ?? '');
+            $sheet->setCellValue('E' . $row, $duplicate_user->dateofbirth ?? '');
+            $sheet->setCellValue('F' . $row, optional($duplicate_user->place_of_birth)->name);
+            $sheet->setCellValue('G' . $row, $duplicate_user->person_id ?? '');
+            $sheet->setCellValue('H' . $row, optional($duplicate_user->role_user?->role)->name ?? '');
+            $sheet->setCellValue('I' . $row, $duplicate_user->email ?? '');
+            $sheet->setCellValue('J' . $row, $duplicate_user->email2 ?? '');
+            $sheet->setCellValue('K' . $row, $duplicate_user->lang ?? '');
+            $sheet->setCellValue('L' . $row, $duplicate_user->sex ?? '');
+            $sheet->setCellValue('M' . $row, $duplicate_user->datestart ?? '');
+            $sheet->setCellValue('N' . $row, $duplicate_user->datestop ?? '');
+            $sheet->setCellValue('O' . $row, $duplicate_user->minority == 1 ? 'Yes' : 'No');
+            $sheet->setCellValue('P' . $row, in_array($duplicate_user->status, [1, 3]) ? 'Active' : 'Inactive');
+            $sheet->setCellValue('Q' . $row, $duplicate_user->last_login_at ?? '');
+
+            $row++;
+        }
+
+        // Auto size columns
+        foreach (range('A', 'Q') as $col) 
+        {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        // Auto filter first line
+        $sheet->setAutoFilter('A1:Q1');
+
+        // Create Excel file
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        $filename = 'duplicate_users_' . date('Y-m-d_H-i-s') . '.xlsx';
+
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment;filename="' . $filename . '"');
+        header('Cache-Control: max-age=0');
+
+        $writer->save('php://output');
+        exit();
+    }
+
+    /**
+     * Handle duplicates
+     */
+    public function duplicate_handle(Request $request, $locale, $id1, $id2)
+    {
+        $user1 = User::find($id1);
+        if (!$user1)
+        {
+            $this->not_found();
+        }
+        $this->check_company($user1);
+
+        $user2 = User::find($id2);
+        if (!$user2)
+        {
+            $this->not_found();
+        }
+        $this->check_company($user2);
+
+        $trainings_user1 = [];
+        foreach ($user1->assigned_training as $assigned_training)
+        {
+            if ($assigned_training->training->name)
+            {
+                $trainings_user1[$assigned_training->training_id] = $assigned_training->training;
+            }
+        }
+        foreach ($user1->user_trainings as $user_training)
+        {
+            if ($user_training->training->name)
+            {
+                $trainings_user1[$user_training->training_id] = $user_training->training;
+            }
+        }
+
+        $trainings_user2 = [];
+        foreach ($user2->assigned_training as $assigned_training)
+        {
+            if ($assigned_training->training->name)
+            {
+                $trainings_user2[$assigned_training->training_id] = $assigned_training->training;
+            }
+        }
+        foreach ($user2->user_trainings as $user_training)
+        {
+            if ($user_training->training->name)
+            {
+                $trainings_user2[$user_training->training_id] = $user_training->training;
+            }
+        }
+
+        $competency_user1 = CompetencyUser::where('user_id', $user1->id)->get();
+        $competencies_user1 = [];
+        foreach ($competency_user1 as $competency_user)
+        {
+            if ($competency_user->competency->name)
+            {
+                $competencies_user1[$competency_user->id] = $competency_user;
+            }
+        }
+
+        $competency_user2 = CompetencyUser::where('user_id', $user2->id)->get();
+        $competencies_user2 = [];
+        foreach ($competency_user2 as $competency_user)
+        {
+            if ($competency_user->competency->name)
+            {
+                $competencies_user2[$competency_user->id] = $competency_user;
+            }
+        }
+        
+        $data = [
+            'user1' => $user1, 
+            'user2' => $user2,
+            'users' => [1 => $user1, 2 => $user2],
+            'trainings_user1' => $trainings_user1,
+            'trainings_user2' => $trainings_user2,
+            'competencies_user1' => $competencies_user1,
+            'competencies_user2' => $competencies_user2
+        ];
+
+        return view('management.users.duplicate-handle', $data);
+    }
+
+    /**
+     * Handle duplicates store
+     */
+    public function duplicate_handle_store(Request $request)
+    {
+        $id1 = $request->input('id1', 0);
+        $user1 = User::find($id1);
+        if (!$user1)
+        {
+            $this->not_found();
+        }
+        $this->check_company($user1);
+
+        $id2 = $request->input('id2', 0);
+        $user2 = User::find($id2);
+        if (!$user2)
+        {
+            $this->not_found();
+        }
+        $this->check_company($user2);
+
+        $type = $request->input('type');
+        if ($type == '1to2')
+        {
+            $src_user = $user1;
+            $dst_user = $user2;
+        }
+        else if ($type == '2to1')
+        {
+            $src_user = $user2;
+            $dst_user = $user1;
+        }
+
+        $action = $request->input('action');
+        if ($action == 'copy_personnal')
+        {
+            $data = collect($src_user->getAttributes())
+                ->except(['id', 'uid', 'ref', 'created_at', 'updated_at'])
+                ->toArray();
+            $dst_user->fill($data);
+            $dst_user->save();
+
+            $role_user = $dst_user->role_user;
+            $role_user->role_id = $src_user->role_user->role_id;
+            $role_user->save();
+        }
+        if ($action == 'move_training')
+        {
+            $user_trainings = UserTraining::where('user_id', $src_user->id)->get();
+            foreach ($user_trainings as $user_training) 
+            {
+                $user_training->user_id = $dst_user->id;
+                $user_training->save();
+            }
+
+            $assigned_trainings = AssignedTraining::where('user_id', $src_user->id)->get();
+            foreach ($assigned_trainings as $assigned_training) 
+            {
+                $assigned_training->user_id = $dst_user->id;
+                $assigned_training->save();
+            }
+        }
+        if ($action == 'move_competency')
+        {
+            $competencies_user = CompetencyUser::where('user_id', $src_user->id)->get();
+            foreach ($competencies_user as $competency_user)
+            {
+                $competency_user->user_id = $dst_user->id;
+                $competency_user->save();
+            }
+        }
+
+        return redirect()->back()->with('success', __('message.successfully_registered'));
     }
 }

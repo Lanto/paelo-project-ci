@@ -877,54 +877,60 @@ foreach ($is_visible_list as $var => $val)
 
                                         {{-- Afficher les boutons d'action SENSIBLES seulement si autorisé --}}
                                         @if($canManage)
-                                        <a href="{{ route('users.edit', [$locale, $user->id]) }}" class="btn icon btn-warning" title="{{ __('app.edit') }}">
-                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
-                                                <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
-                                            </svg>
-                                        </a>
+                                            <a href="{{ route('users.edit', [$locale, $user->id]) }}" class="btn icon btn-warning" title="{{ __('app.edit') }}">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
+                                                    <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
+                                                </svg>
+                                            </a>
 
-                                        <a href="{{ route('users.loginAs', [$locale, $user->id]) }}" class="btn icon btn-success" title="{{ __('users.login_as') }}">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
-                                                <path fill="currentColor" d="M10 11V8l5 4l-5 4v-3H1v-2zm-7.542 4h2.124A8.003 8.003 0 0 0 20 12A8 8 0 0 0 4.582 9H2.458C3.732 4.943 7.522 2 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10c-4.478 0-8.268-2.943-9.542-7" />
-                                            </svg>
-                                        </a>
+                                            <a href="{{ route('users.loginAs', [$locale, $user->id]) }}" class="btn icon btn-success" title="{{ __('users.login_as') }}">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 24 24">
+                                                    <path fill="currentColor" d="M10 11V8l5 4l-5 4v-3H1v-2zm-7.542 4h2.124A8.003 8.003 0 0 0 20 12A8 8 0 0 0 4.582 9H2.458C3.732 4.943 7.522 2 12 2c5.523 0 10 4.477 10 10s-4.477 10-10 10c-4.478 0-8.268-2.943-9.542-7" />
+                                                </svg>
+                                            </a>
 
-                                        @if($user->status == -10)
-                                        <a href="{{ route('users.unlockAccount', [$locale, $user->id]) }}" class="btn icon btn-success" title="{{ __('users.unlock_account') }}">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
-                                                <path fill="currentColor" d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h2c0-1.66 1.34-3 3-3s3 1.34 3 3v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z" />
-                                            </svg>
-                                        </a>
-                                        @endif
+                                            @if($user->status == -10)
+                                            <a href="{{ route('users.unlockAccount', [$locale, $user->id]) }}" class="btn icon btn-success" title="{{ __('users.unlock_account') }}">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                                                    <path fill="currentColor" d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6h2c0-1.66 1.34-3 3-3s3 1.34 3 3v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z" />
+                                                </svg>
+                                            </a>
+                                            @endif
 
-                                        @if($user->status == 2 || $user->status == 3)
-                                        <a href="{{ route('users.reinitializePassword', [$locale, $user->id]) }}"
-                                            class="btn icon btn-secondary"
-                                            title="{{ __('menus.change_password') }}"
-                                            onclick="return confirm('{{ __('auth.confirm_reset_password') }}');">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
-                                                <path fill="currentColor" d="M12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8s8-3.58 8-8h-2c0 3.31-2.69 6-6 6s-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35C16.17 4.78 14.2 4 12 4z" />
-                                            </svg>
-                                        </a>
-                                        @endif
+                                            @if($user->status == 2 || $user->status == 3)
+                                            <a href="{{ route('users.reinitializePassword', [$locale, $user->id]) }}"
+                                                class="btn icon btn-secondary"
+                                                title="{{ __('menus.change_password') }}"
+                                                onclick="return confirm('{{ __('auth.confirm_reset_password') }}');">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                                                    <path fill="currentColor" d="M12 4c-4.42 0-8 3.58-8 8s3.58 8 8 8s8-3.58 8-8h-2c0 3.31-2.69 6-6 6s-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35C16.17 4.78 14.2 4 12 4z" />
+                                                </svg>
+                                            </a>
+                                            @endif
 
-                                        <a href="{{ route('users.destroy', [$locale, $user->id]) }}"
-                                            class="btn icon btn-danger"
-                                            title="{{ __('app.delete') }}"
-                                            onclick="return confirm('{{ __('app.are_you_sure_delete_user') }}');">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
-                                                <path fill="currentColor" d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41z" />
-                                            </svg>
-                                        </a>
+                                            <a href="{{ route('users.destroy', [$locale, $user->id]) }}"
+                                                class="btn icon btn-danger"
+                                                title="{{ __('app.delete') }}"
+                                                onclick="return confirm('{{ __('app.are_you_sure_delete_user') }}');">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24">
+                                                    <path fill="currentColor" d="M19 6.41L17.59 5L12 10.59L6.41 5L5 6.41L10.59 12L5 17.59L6.41 19L12 13.41L17.59 19L19 17.59L13.41 12L19 6.41z" />
+                                                </svg>
+                                            </a>
 
-                                        @if ($user->email || $user->email2) {{-- Correction : tu avais écrit "email" 2 fois --}}
-                                        <a href="{{ route('users.sendNotification', [$locale, $user]) }}" class="btn icon btn-primary" title="{{ __('app.send_email') }}">
-                                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-mail">
-                                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-                                                <polyline points="22,6 12,13 2,6"></polyline>
-                                            </svg>
-                                        </a>
-                                        @endif
+                                            @if ($user->email || $user->email2) {{-- Correction : tu avais écrit "email" 2 fois --}}
+                                            <a href="{{ route('users.sendNotification', [$locale, $user]) }}" class="btn icon btn-primary" title="{{ __('app.send_email') }}">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-mail">
+                                                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                                                    <polyline points="22,6 12,13 2,6"></polyline>
+                                                </svg>
+                                            </a>
+                                            @endif
+
+                                            <a href="{{ route('users.duplicate-find', [$locale, $user->id]) }}" class="btn icon btn-warning" title="{{ __('users.duplicate') }}">
+                                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
+                                                    <path d="M7 7c0-1.1.9-2 2-2h8c1.1 0 2 .9 2 2v10c0 1.1-.9 2-2 2H9c-1.1 0-2-.9-2-2V7zm-4 4c0-1.1.9-2 2-2h1v8c0 2.2 1.8 4 4 4h8v1c0 1.1-.9 2-2 2H5c-1.1 0-2-.9-2-2V11z"/>
+                                                </svg>
+                                            </a>
                                         @endif
                                     </td>
                                     <td class="sticky-search-button"><a href="{{ route('users.view', [$locale, $user->id]) }}">{{ $user->uid }}</a></td>
