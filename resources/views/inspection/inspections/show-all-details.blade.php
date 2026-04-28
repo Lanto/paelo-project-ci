@@ -1562,6 +1562,7 @@
                 document.getElementById('no_non_conform_image').checked  = false;
                 document.getElementById('non_conform_image_upload').style.display = 'block';
             } else {
+                document.getElementById('non_conform_image_display').src = '';
                 document.getElementById('non_conform_image_preview').style.display = 'none';
                 document.getElementById('has_non_conform_image').checked = true;
                 document.getElementById('no_non_conform_image').checked  = false;
@@ -1575,6 +1576,7 @@
                 document.getElementById('no_resolved_image').checked  = false;
                 document.getElementById('resolved_image_upload').style.display = 'block';
             } else {
+                document.getElementById('resolved_image_display').src = '';
                 document.getElementById('resolved_image_preview').style.display = 'none';
                 document.getElementById('resolved_image_upload').style.display  = 'none';
                 document.getElementById('no_resolved_image').checked = true;
@@ -1586,6 +1588,8 @@
             // Aucune donnée sauvegardée : formulaire vierge avec selects peuplés
             document.getElementById('nonConformityForm').reset();
             _populateUserSelects(null, null);
+            document.getElementById('non_conform_image_display').src = '';
+            document.getElementById('resolved_image_display').src = '';
             document.getElementById('resolved_image_preview').style.display = 'none';
             document.getElementById('resolved_image_upload').style.display  = 'none';
             document.getElementById('resolved_image_section').style.display = 'none';
@@ -1718,6 +1722,11 @@
                         document.getElementById('has_non_conform_image').checked = true;
                         document.getElementById('no_non_conform_image').checked = false;
                         document.getElementById('non_conform_image_upload').style.display = 'block';
+                    } else {
+                        document.getElementById('non_conform_image_display').src = '';
+                        document.getElementById('non_conform_image_preview').style.display = 'none';
+                        document.getElementById('has_non_conform_image').checked = true;
+                        document.getElementById('no_non_conform_image').checked = false;
                     }
 
                     if (nc.resolved_image) {
@@ -1727,6 +1736,12 @@
                         document.getElementById('has_resolved_image').checked = true;
                         document.getElementById('no_resolved_image').checked = false;
                         document.getElementById('resolved_image_upload').style.display = 'block';
+                    } else {
+                        document.getElementById('resolved_image_display').src = '';
+                        document.getElementById('resolved_image_preview').style.display = 'none';
+                        document.getElementById('resolved_image_upload').style.display = 'none';
+                        document.getElementById('has_resolved_image').checked = false;
+                        document.getElementById('no_resolved_image').checked = true;
                     }
 
                     // Afficher/masquer les sections de résolution
@@ -1734,8 +1749,8 @@
                 } else {
                     // Réinitialiser le formulaire
                     document.getElementById('nonConformityForm').reset();
-                    // document.getElementById('non_conform_image_preview').style.display = 'none';
                     document.getElementById('non_conform_image_display').src = '';
+                    document.getElementById('resolved_image_display').src = '';
                     document.getElementById('resolved_image_preview').style.display = 'none';
                     document.getElementById('resolved_image_upload').style.display = 'none';
                     document.getElementById('resolved_image_section').style.display = 'none';
