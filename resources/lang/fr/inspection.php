@@ -109,7 +109,7 @@ return [
     'upload_image' => 'Télécharger une image',
     'resolved_image' => 'Image résolue',
     'i_uploaded_resolved_image' => 'J\'ai téléchargé une image du problème résolu',
-    'resolved' => 'Résolu',
+    'resolved' => 'Résolue',
     'resolved_by' => 'Résolu par',
     'resolution_date' => 'Date de résolution',
     'resolve_comments' => 'Commentaires de résolution',
@@ -189,5 +189,5 @@ return [
     'closed' => 'Non complétée',
     'completed' => 'Complétée',
     'in_progress' => 'En cours',
-    'not_completed' => 'Inspection non complétée',
+    'not_completed' => 'Inspection non complétées',
 ];
