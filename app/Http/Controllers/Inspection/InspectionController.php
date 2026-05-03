@@ -19,17 +19,20 @@ class InspectionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index($locale)
+    public function index(Request $request, $locale)
     {
         $user = auth()->user();
         $companyId = isset($this->company) && $this->company ? $this->company->id : ($user ? $user->company_id : null);
 
-        // Filtrer les inspections par company_id
-        $inspections = Inspection::where('company_id', $companyId)
-            ->latest('id')
-            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 15));
+        $search = $request->input('search');
 
-        return view('inspection.inspections.index', compact('inspections', 'locale'));
+        $inspections = Inspection::where('company_id', $companyId)
+            ->when($search, fn ($q) => $q->where('inspection_name', 'like', '%' . $search . '%'))
+            ->latest('id')
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 15))
+            ->withQueryString();
+
+        return view('inspection.inspections.index', compact('inspections', 'locale', 'search'));
     }
 
     /**

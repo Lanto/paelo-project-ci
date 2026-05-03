@@ -190,4 +190,5 @@ return [
     'completed' => 'Complétée',
     'in_progress' => 'En cours',
     'not_completed' => 'Inspection non complétées',
+    'no_inspections_found' => 'Aucun rapport d\'inspection trouvés',
 ];

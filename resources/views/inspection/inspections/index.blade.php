@@ -29,6 +29,24 @@
                             </a>
                         </div>
                     </div>
+                    <form method="GET" action="{{ route('inspections.index', [$locale]) }}" class="row g-4 align-items-end mb-3">
+                        <div class="col-auto">
+                            <label class="form-label mb-1">{{ __('inspection.inspection_name') }}</label>
+                            <input type="text" name="search" class="form-control" value="{{ $search ?? '' }}" placeholder="{{ __('app.search') }}">
+                        </div>
+                        <div class="col-auto">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="ti ti-search"></i> {{ __('app.search') }}
+                            </button>
+                        </div>
+                        @if($search)
+                        <div class="col-auto">
+                            <a href="{{ route('inspections.index', [$locale]) }}" class="btn btn-outline-secondary">
+                                <i class="ti ti-x"></i> {{ __('app.reset') }}
+                            </a>
+                        </div>
+                        @endif
+                    </form>
                     <div class="{{ $setting->table_div_class }}">
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
@@ -39,7 +57,7 @@
                             </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
-                            @foreach ($inspections as $inspection)
+                            @forelse ($inspections as $inspection)
                                 <tr style="vertical-align: middle">
                                     <td>{{ $inspection->inspection_name }}</td>
                                     <td class="sticky-search-button">
@@ -66,7 +84,13 @@
                                         </a>
                                     </td>
                                 </tr>
-                            @endforeach
+                            @empty
+                                <tr>
+                                    <td colspan="2" class="text-center">
+                                        {{ __('inspection.no_inspections_found') }}
+                                    </td>
+                                </tr>
+                            @endforelse
                             </tbody>
                         </table>
                     </div>
