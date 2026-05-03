@@ -10,6 +10,26 @@
                     <h3>{{ __('inspection.inspection_component_details') }}</h3>
                 </div>
 
+                <nav aria-label="breadcrumb" class="mb-3">
+                    <ol class="breadcrumb bg-transparent px-0">
+                        <li class="breadcrumb-item">
+                            <a href="{{ route('inspections.index', [$locale]) }}">{{ __('inspection.inspections_management') }}</a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a href="{{ route('inspections.show', [$locale, $inspection]) }}">{{ $inspection->inspection_name }}</a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a href="{{ route('inspection-levels.show', [$locale, $inspection, $inspectionLevel]) }}">{{ $inspectionLevel->level_name }}</a>
+                        </li>
+                        <li class="breadcrumb-item">
+                            <a href="{{ route('inspection-locations.show', [$locale, $inspection, $inspectionLevel, $inspectionLocation]) }}">{{ $inspectionLocation->location_name }}</a>
+                        </li>
+                        <li class="breadcrumb-item active" aria-current="page">
+                            {{ $inspectionComponent->component_name }}
+                        </li>
+                    </ol>
+                </nav>
+
                 <div class="row">
                     <div class="col-md-12">
                         <div class="card">
