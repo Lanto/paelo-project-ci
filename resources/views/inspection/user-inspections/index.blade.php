@@ -11,7 +11,7 @@
             <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
         @endif
-        @if(Auth::user()->username == 'strainer1')
+       @if(Auth::user()->role_user->role_id == \App\Models\Role::SUPER_TRAINER_ROLE_ID)
         <div class="mb-4 d-flex justify-content-end gap-2">
             <div class="d-flex w-100">
                 <div class="me-auto">
@@ -28,7 +28,7 @@
                 </div>
             </div>
         </div>
-        @endif
+       @endif
         <!-- Tableau des inspections vierges -->
         <div class="card mb-4" id="user-inspections-blank">
             <div class="card-body">

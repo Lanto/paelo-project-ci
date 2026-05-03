@@ -3,6 +3,7 @@
 use App\Http\Middleware\AccessMiddleware;
 use App\Http\Middleware\AdminMiddleware;
 use App\Http\Middleware\AuthenticateMiddleware;
+use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecureHeaders;
 use App\Http\Middleware\UserMiddleware;
 use App\Http\Middleware\VerifyCsrfToken;
@@ -37,6 +38,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'auth' => AuthenticateMiddleware::class,
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
+            'role' => RoleMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) 

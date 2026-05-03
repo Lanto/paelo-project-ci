@@ -12,6 +12,8 @@ class Role extends Model
 
     protected $table = 'roles';
 
+    CONST SUPER_TRAINER_ROLE_ID = 1;
+
 
     protected $fillable = [
         'name',
