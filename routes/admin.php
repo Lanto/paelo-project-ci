@@ -49,6 +49,8 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         ->name('admin.dashboard');
     Route::get('/{locale}/admin/register', [AdminController::class, 'create'])
         ->name('admin.register');
+    Route::get('/{locale}/admin/entrix', [AdminController::class, 'entrix'])
+        ->name('admin.entrix');
 
     // COMPANIES
     Route::get('/{locale}/admin/companies', [CompaniesController::class, 'index'])
