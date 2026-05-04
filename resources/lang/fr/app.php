@@ -1016,6 +1016,8 @@ return [
     // Contractor creation form translations
     "create_contractor" => "Créer un entrepreneur",
     "contractor_create_duplicate_warning" => "Veuillez vous assurer que l'utilisateur que vous essayez de créer n'existe pas déjà avant de continuer !",
+    "approval_responsible" => "Responsable l'approbation",
+    "invalid_approval_responsible_selection" => "La sélection des responsables d'approbation est invalide.",
     "employee_information" => "Informations sur les employés",
     "emergency_information" => "Contact en cas d'urgence",
     "visit_information" => "Informations sur les visites",

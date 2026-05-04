@@ -250,6 +250,8 @@ return [
     'create_answer' => 'Crear respuesta',
     'create_contractor' => 'Crear contratista',
     'contractor_create_duplicate_warning' => 'Asegúrese de que el usuario que intenta crear no exista ya antes de continuar.',
+    'approval_responsible' => 'Responsable de aprobación',
+    'invalid_approval_responsible_selection' => 'La selección de responsables de aprobación no es válida.',
     'create_demand_of_non_recurrente_training' => 'Crear una solicitud de formación no recurrente',
     'create_form' => 'Crear formulario',
     'create_form_field' => 'Crear campo de formulario',
