@@ -948,6 +948,7 @@ return [
 
     // Contractor creation form translations
     "create_contractor" => "Create Contractor",
+    "contractor_create_duplicate_warning" => "Please make sure the user you are trying to create does not already exist before continuing!",
     "employee_information" => "Employee Information",
     "emergency_information" => "Emergency Information",
     "visit_information" => "Visit Information",

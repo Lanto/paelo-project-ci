@@ -249,6 +249,7 @@ return [
     'create_activity_for' => 'Crear una actividad para',
     'create_answer' => 'Crear respuesta',
     'create_contractor' => 'Crear contratista',
+    'contractor_create_duplicate_warning' => 'Asegúrese de que el usuario que intenta crear no exista ya antes de continuar.',
     'create_demand_of_non_recurrente_training' => 'Crear una solicitud de formación no recurrente',
     'create_form' => 'Crear formulario',
     'create_form_field' => 'Crear campo de formulario',

@@ -1,7 +1,7 @@
 @extends('layouts.app-bo')
 @section('title', __('app.create_contractor'))
 
-@section('styles')
+@push('styles')
 <style>
     .readonly {
         background-color: #e9ecef;
@@ -77,6 +77,19 @@
         border-radius: 4px;
     }
 
+    .contractor-create-warning {
+        background-color: #fdecea;
+        border: 2px solid #dc3545;
+        color: #b30000;
+        font-size: 1.35rem;
+        font-weight: 700;
+        line-height: 1.35;
+        text-align: center;
+        margin-bottom: 1.5rem;
+        padding: 1.1rem 1.25rem;
+        border-radius: 8px;
+    }
+
     .help-block-error {
         color: #e74c3c;
         font-size: 0.875rem;
@@ -136,12 +149,16 @@
         margin-bottom: 20px;
     }
 </style>
-@endsection
+@endpush
 
 @section('content')
 <div class="main-content container-fluid">
     <div class="page-title text-center">
         <h3>{{ __('app.create_contractor') }}</h3>
+    </div>
+
+    <div class="contractor-create-warning" role="alert">
+        {{ __('app.contractor_create_duplicate_warning') }}
     </div>
 
     @if($errors->any())
