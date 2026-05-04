@@ -90,7 +90,7 @@ class LiveReadingController extends Controller
         $qb_trainers = DB::table('users')
             ->leftJoin('users_roles', 'users_roles.user_id', 'users.id')
             ->whereIn('users_roles.role_id', [1, 2, 3, 5, 6, 7])
-            ->where('users.status', '=', 1)
+            ->whereIn('users.status', [0,1])
             ->where('users.company_id', $this->company->id)
             ->select(['users.id', 'users.fname', 'users.lname'])
             ->orderBy('users.fname', 'asc')
@@ -191,7 +191,7 @@ class LiveReadingController extends Controller
 
             $qb_available_users = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid');
             $qb_available_users = $qb_available_users->where('users.company_id', $this->company->id);
-            $qb_available_users = $qb_available_users->whereIn('users.status', [1, 3, -10])->where('users.is_deleted', 0);
+            $qb_available_users = $qb_available_users->whereIn('users.status', [0,1, 3, -10])->where('users.is_deleted', 0);
             $qb_available_users = $qb_available_users->whereNotIn('users.id', $users_in_group_id);
             $qb_available_users = $department_id ? $qb_available_users->where('users.department_id', $department_id) : $qb_available_users;
             $qb_available_users = $subdepartment_id ? $qb_available_users->where('users.subdepartment_id', $subdepartment_id) : $qb_available_users;

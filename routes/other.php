@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\OtherController;
 use App\Http\Controllers\GuideController;
+use App\Http\Controllers\TimeBankController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware([])->group(function () 
@@ -55,5 +56,25 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('guide.destroy');
         Route::get('/media/delete/{name}/{id}', [GuideController::class, 'delete_file'])
             ->name('guide.media-delete');
+    });
+});
+
+// time-bank
+Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
+{
+    Route::prefix('time-bank')->group(function ()
+    {
+        Route::get('/', [TimeBankController::class, 'index'])
+            ->name('time-bank.index');
+        Route::get('/add', [TimeBankController::class, 'add'])
+            ->name('time-bank.add');
+        Route::get('/edit', [TimeBankController::class, 'edit'])
+            ->name('time-bank.edit');
+        Route::post('/', [TimeBankController::class, 'store'])
+            ->name('time-bank.store');
+        Route::delete('/', [TimeBankController::class, 'destroy'])
+            ->name('time-bank.destroy');
+        Route::get('/export', [TimeBankController::class, 'export'])
+            ->name('time-bank.export');
     });
 });

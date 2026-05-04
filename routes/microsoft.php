@@ -2,166 +2,175 @@
 
 use Laravel\Socialite\Facades\Socialite;
 use App\Models\User;
+use App\Models\Company;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use App\Services\AzureSSOService;
 
+$azureSSOService = new AzureSSOService();
 
-// Route de redirection vers AZURE (Celle-ci lance la requête)
-Route::get('/auth/redirect', function () {
-    return Socialite::driver('azure')->redirect();
-})->name('sso.redirect');
-
-
-Route::get('/en/microsoft/callback', function () {
+/**
+ * Azure SSO Redirect Route
+ *
+ * Flow:
+ *  1. Récupère le login_code depuis la session (mis en place par AuthenticatedSessionController)
+ *  2. Trouve la company correspondante dans companies
+ *  3. Charge la config Azure depuis azure_connections
+ *  4. Reconfigure Socialite dynamiquement
+ *  5. Redirige vers Azure
+ */
+Route::get('/auth/redirect', function (Illuminate\Http\Request $request) use ($azureSSOService) {
     try {
-        Log::info('Azure SSO: Début du callback');
+        $company = null;
 
-        // 1. Récupérer les données depuis Azure
-        $azureUser = Socialite::driver('azure')->user();
-        $email = $azureUser->getEmail();
-        $azureId = $azureUser->getId();
-        $name = $azureUser->getName();
-
-        Log::info('Azure SSO: Données récupérées', [
-            'email' => $email,
-            'azure_id' => $azureId,
-            'name' => $name
-        ]);
-
-        // Vérification des données minimales
-        if (empty($azureId) || empty($email)) {
-            Log::error('Azure SSO: données manquantes', [
-                'email' => $email,
-                'azure_id' => $azureId
-            ]);
-            return redirect('/en/login')->withErrors('Données d\'authentification invalides.');
+        // 1. Priorité : company_id déjà en session (mis par AuthenticatedSessionController via login_code)
+        if (session()->has('azure_sso_company_id')) {
+            $company = Company::find(session('azure_sso_company_id'));
         }
 
-        // 2. Vérifier si un utilisateur est déjà lié à cet azure_id
-        $user = User::where('azure_id', $azureId)
-            ->where('is_deleted', 0)
-            ->first();
-
-        Log::info('Azure SSO: Vérification utilisateur existant', [
-            'user_found' => $user ? true : false
-        ]);
-
-        // 3. Si aucun utilisateur lié, chercher un compte éligible par email (uniquement pour company_id 66 et 69)
-        if (!$user) {
-            $user = User::where('email', $email)
-                ->where('is_deleted', 0)
-                ->where('status', 1)
-                ->whereIn('company_id', [66, 69])
-                ->first();
-
-            Log::info('Azure SSO: Recherche utilisateur par email', [
-                'user_found_by_email' => $user ? true : false,
-                'has_azure_id' => $user ? !empty($user->azure_id) : false,
-                'company_id' => $user ? $user->company_id : null
-            ]);
-
-            if ($user) {
-                // Si l'utilisateur existe mais a déjà un azure_id différent
-                if (!empty($user->azure_id) && $user->azure_id !== $azureId) {
-                    Log::warning('Azure: utilisateur existe mais avec azure_id différent', [
-                        'email' => $email,
-                        'stored_azure_id' => $user->azure_id,
-                        'new_azure_id' => $azureId
-                    ]);
-                    return redirect('/en/login')->withErrors(
-                        "Ce compte email est déjà associé à un autre compte Microsoft. Contactez l'administrateur."
-                    );
-                }
-
-                // 🔗 Déterminer la company_id automatiquement à partir du domaine
-                $domain = strtolower(substr(strrchr($email, "@"), 1));
-                $companyIdMap = [
-                    'paelo.ca' => 1,
-                    'nsc-fd.com' => 15,
-                ];
-
-                $companyId = $companyIdMap[$domain] ?? null;
-
-                if (!$companyId) {
-                    Log::error('Azure: domaine email non autorisé', [
-                        'domain' => $domain,
-                        'email' => $email
-                    ]);
-                    return redirect('/en/login')->withErrors(
-                        "Votre domaine email ({$domain}) n'est pas autorisé pour la connexion SSO."
-                    );
-                }
-
-                // 🔧 Mettre à jour le compte avec azure_id, name et company_id
-                $user->update([
-                    'azure_id' => $azureId,
-                    'name' => $name,
-                ]);
-
-                Log::info('Azure: compte lié automatiquement', [
-                    'user_id' => $user->id,
-                    'email' => $email,
-                    'azure_id' => $azureId,
-                    'company_id' => $companyId,
-                ]);
-            } else {
-                // Vérifier si l'utilisateur existe dans d'autres company_id
-                $existingUser = User::where('email', $email)
-                    ->where('is_deleted', 0)
-                    ->where('status', 1)
-                    ->whereNotIn('company_id', [66, 69])
-                    ->first();
-
-                if ($existingUser) {
-                    Log::warning('Azure: utilisateur existe mais dans une autre company_id', [
-                        'email' => $email,
-                        'company_id' => $existingUser->company_id,
-                        'allowed_companies' => [66, 69]
-                    ]);
-                    return redirect('/en/login')->withErrors(
-                        "Votre compte n'est pas éligible pour la connexion SSO. Contactez l'administrateur."
-                    );
-                }
-
-                Log::warning('Azure: aucun utilisateur éligible trouvé', [
-                    'email' => $email
-                ]);
-                return redirect('/en/login')->withErrors(
-                    "Aucun compte actif non lié trouvé avec cet email, ou compte déjà associé à un autre compte Microsoft."
-                );
+        // 2. Fallback : login_code passé en query string
+        if (!$company && $request->has('login_code')) {
+            $company = $azureSSOService->getCompanyByLoginCode($request->input('login_code'));
+            if ($company) {
+                session(['azure_sso_company_id' => $company->id]);
             }
         }
 
-        // 4. Vérifications finales (même pour les comptes déjà liés)
-        if ($user->status <= 0) {
-            Log::warning('Azure: compte inactif ou bloqué', [
-                'user_id' => $user->id,
-                'status' => $user->status
-            ]);
-            return redirect('/en/login')->withErrors('Votre compte est inactif ou bloqué.');
+        // 3. Fallback : company_id explicite en query string
+        if (!$company && $request->has('company_id')) {
+            $company = Company::find($request->input('company_id'));
+            if ($company) {
+                session(['azure_sso_company_id' => $company->id]);
+            }
         }
 
-        if (empty($user->company_id)) {
-            Log::error('Azure: utilisateur sans company_id après lien', [
-                'user_id' => $user->id,
-                'email' => $email
-            ]);
-            return redirect('/en/login')->withErrors('Erreur interne : compte sans compagnie assignée.');
+        if (!$company) {
+            Log::error('Azure SSO: Impossible de déterminer la company pour le redirect');
+            return redirect('/en/login')->withErrors('Lien de connexion SSO invalide ou expiré.');
         }
 
-        // 5. Connexion réussie
-        Auth::login($user, true);
-        Log::info('Azure: connexion réussie', [
-            'user_id' => $user->id,
-            'email' => $email
+        // 4. Charger la config Azure depuis azure_connections
+        $azureConfig = $azureSSOService->getAzureConfigForCompany($company);
+
+        if (!$azureConfig) {
+            Log::error('Azure SSO: Aucune config Azure pour la company', ['company_id' => $company->id]);
+            return redirect('/en/login')->withErrors('Azure SSO n\'est pas configuré pour votre organisation.');
+        }
+
+        // 5. Reconfigurer Socialite avec les credentials de cette company
+        $azureSSOService->configureSocialiteForCompany($azureConfig);
+
+        Log::info('Azure SSO: Redirect vers Azure', [
+            'company_id'   => $company->id,
+            'company_name' => $company->name,
+            'tenant_id'    => $azureConfig->tenant_id,
         ]);
-        return redirect('/en/admin/home')
-            ->with('success', 'Vous êtes connecté via Azure avec succès !');
+
+        return Socialite::driver('azure')->redirect();
+
     } catch (\Exception $e) {
-        Log::error('❌ Erreur critique dans le callback Azure', [
+        Log::error('Azure SSO: Erreur dans le redirect', [
             'message' => $e->getMessage(),
-            'trace' => $e->getTraceAsString(),
+            'trace'   => $e->getTraceAsString(),
         ]);
-        return redirect('/en/login')->withErrors('Une erreur est survenue lors de la connexion. Veuillez réessayer.');
+        return redirect('/en/login')->withErrors('Une erreur est survenue lors de la connexion Azure.');
     }
-});
+})->name('sso.redirect');
+
+
+/**
+ * Azure SSO Callback Route
+ *
+ * Flow:
+ *  1. Récupère la company depuis la session (azure_sso_company_id)
+ *  2. Charge la config Azure depuis azure_connections
+ *  3. Reconfigure Socialite avec les credentials de cette company
+ *  4. Récupère l'utilisateur Azure
+ *  5. Authentifie l'utilisateur local
+ */
+Route::get('/en/microsoft/callback', function (Illuminate\Http\Request $request) use ($azureSSOService) {
+    try {
+        Log::info('Azure SSO: Callback initié');
+
+        // 1. Vérifier le code d'autorisation
+        $code = $request->input('code');
+        if (!$code) {
+            $error = $request->input('error_description', $request->input('error', 'Erreur inconnue'));
+            Log::error('Azure SSO: Aucun code d\'autorisation reçu', ['error' => $error]);
+            return redirect('/en/login')->withErrors('Autorisation refusée : ' . $error);
+        }
+
+        // 2. Récupérer la company depuis la session
+        $company = null;
+        if (session()->has('azure_sso_company_id')) {
+            $company = Company::find(session('azure_sso_company_id'));
+        }
+
+        if (!$company) {
+            Log::error('Azure SSO: Aucune company en session lors du callback');
+            return redirect('/en/login')->withErrors('Session expirée. Veuillez réessayer depuis votre lien de connexion.');
+        }
+
+        // 3. Charger la config Azure depuis azure_connections
+        $azureConfig = $azureSSOService->getAzureConfigForCompany($company);
+
+        if (!$azureConfig) {
+            Log::error('Azure SSO: Config Azure introuvable pour la company', ['company_id' => $company->id]);
+            return redirect('/en/login')->withErrors('Azure SSO n\'est pas configuré pour votre organisation.');
+        }
+
+        // 4. Reconfigurer Socialite avec les credentials de cette company
+        $azureSSOService->configureSocialiteForCompany($azureConfig);
+
+        // 5. Récupérer les données utilisateur depuis Azure
+        $azureUser = Socialite::driver('azure')->user();
+        $email     = $azureUser->getEmail();
+
+        Log::info('Azure SSO: Données utilisateur récupérées', [
+            'email'    => $email,
+            'azure_id' => $azureUser->getId(),
+            'company_id' => $company->id,
+        ]);
+
+        // 6. Authentifier l'utilisateur local
+        try {
+            $user = $azureSSOService->authenticateUser($azureUser, $company);
+        } catch (\Exception $e) {
+            Log::warning('Azure SSO: Échec authentification utilisateur', [
+                'email'      => $email,
+                'company_id' => $company->id,
+                'message'    => $e->getMessage(),
+            ]);
+            return redirect('/en/login')->withErrors($e->getMessage());
+        }
+
+        // 7. Valider que l'utilisateur peut se connecter
+        if (!$azureSSOService->validateUserCanLogin($user)) {
+            Log::warning('Azure SSO: Utilisateur bloqué ou inactif', [
+                'user_id' => $user->id,
+                'email'   => $email,
+            ]);
+            return redirect('/en/login')->withErrors('Votre compte est inactif ou bloqué. Contactez votre administrateur.');
+        }
+
+        // 8. Connexion réussie
+        Auth::login($user, true);
+
+        Log::info('Azure SSO: Connexion réussie', [
+            'user_id'    => $user->id,
+            'email'      => $email,
+            'company_id' => $company->id,
+        ]);
+
+        session()->forget('azure_sso_company_id');
+
+        return redirect('/en/admin/home');
+
+    } catch (\Exception $e) {
+        Log::error('Azure SSO: Erreur critique dans le callback', [
+            'message' => $e->getMessage(),
+            'trace'   => $e->getTraceAsString(),
+        ]);
+        return redirect('/en/login')->withErrors('Une erreur est survenue lors de l\'authentification. Veuillez réessayer.');
+    }
+})->name('microsoft.callback');

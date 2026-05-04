@@ -4,6 +4,21 @@
 
 <div class="main-content container-fluid py-5">
     <div class="site-about">
+        @if(auth()->user()->role_user->role_id == 1)
+        <!-- Time bank Card -->
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-body text-center py-3">
+                <a class="text-decoration-none d-inline-flex align-items-center"    href="{{ route('time-bank.index', $locale) }}" >
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="me-2">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <path d="M12 6v6l4 2"></path>
+                    </svg>
+                    <span class="text-primary fw-medium">{{ __('other.time_bank') }}</span>
+                </a>
+            </div>
+        </div>
+        @endif
+
         <!-- Guides Card -->
         <div class="card shadow-sm border-0 mb-4">
             <div class="card-body text-center py-3">
@@ -14,7 +29,6 @@
                     </svg>
                     <span class="text-primary fw-medium">{{ __('other.guides') }}</span>
                 </a>
-               
             </div>
         </div>
 
