@@ -19,6 +19,7 @@ use App\Mail\PasswordResetMail;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
 use App\Services\LogService;
+use App\Services\AzureSSOService;
 use Exception;
 
 class AuthenticatedSessionController extends Controller
@@ -60,23 +61,64 @@ class AuthenticatedSessionController extends Controller
         }
 
         // -----------------------------------------------------------
-        // NOUVELLE LOGIQUE : VÉRIFICATION DU PARAMÈTRE D'URL
+        // LOGIQUE SSO : VÉRIFICATION DU login_code PAR COMPANY
         // -----------------------------------------------------------
-        $showMicrosoftSSO = false; // Par défaut, on cache le bouton
+        $showMicrosoftSSO = false;
+        $ssoCompany = null;
 
-        // Définir le code spécifique requis dans l'URL
-        $requiredCode = 'NEM2505bc';
-
-        // Récupérer le paramètre 'login_code' de l'URL
         $currentLoginCode = request()->query('login_code');
 
-        // Vérifier si le code actuel correspond au code spécifique
-        if ($currentLoginCode === $requiredCode) {
-            $showMicrosoftSSO = true;
+        // ✅ Code spécial : SSO uniquement
+        $specialSsoOnlyCode = 'NEM2505bc';
+
+        $showMicrosoftSSO = false;
+        $showFullForm = true; // Par défaut, on affiche le formulaire complet
+        $isSsoOnlyMode = false;
+
+        if ($currentLoginCode) {
+            $azureSSOService = new AzureSSOService();
+            $ssoCompany = $azureSSOService->getCompanyByLoginCode($currentLoginCode);
+
+            if ($ssoCompany) {
+                // 🎯 Cas spécial : NEM2505bc = SSO uniquement
+                if ($currentLoginCode === $specialSsoOnlyCode) {
+                    $showMicrosoftSSO = true;
+                    $showFullForm = false;  // ❌ Masquer le formulaire
+                    $isSsoOnlyMode = true;
+                    session(['azure_sso_company_id' => $ssoCompany->id]);
+                } 
+                // 🔓 Autres companies avec code = Formulaire + SSO
+                else {
+                    $showMicrosoftSSO = true;
+                    $showFullForm = true;   // ✅ Afficher le formulaire + SSO
+                    session(['azure_sso_company_id' => $ssoCompany->id]);
+                }
+            }
+            // ❌ Code invalide : on reste sur le formulaire standard sans SSO
+            else {
+                $showMicrosoftSSO = false;
+                $showFullForm = true;
+            }
+        } 
+        // 🔐 Pas de code = Formulaire standard uniquement
+        else {
+            $showMicrosoftSSO = false;
+            $showFullForm = true;
         }
 
         // Passer les données à la vue
-        return view('auth.login', compact('Companies', 'langs', 'uri', 'showMigrationMessage', 'selectedCompany', 'showMicrosoftSSO'));
+        return view('auth.login', compact(
+            'Companies', 
+            'langs', 
+            'uri', 
+            'showMigrationMessage', 
+            'selectedCompany', 
+            'showMicrosoftSSO', 
+            'ssoCompany',
+            'showFullForm',
+            'isSsoOnlyMode',
+            'currentLoginCode'  // Utile pour le debug ou affichage conditionnel
+        ));
     }
 
     /**

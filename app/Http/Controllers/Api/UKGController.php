@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\AppController;
 use App\Http\Controllers\Controller;
+use App\Mail\ApiUKGEmail;
 use App\Mail\UserCreated;
 use App\Mail\UserReactivated;
 use App\Models\Company;
@@ -20,6 +21,7 @@ use App\Models\Team;
 use App\Models\User;
 use App\Models\UsersRoles;
 use App\Models\Work;
+use App\Models\WorkStatus;
 use App\Services\LogService;
 use App\Services\UKGService;
 use Carbon\Carbon;
@@ -36,6 +38,7 @@ class UKGController
     protected $service;
     protected $send_mail_to_user;
     protected $user_id;
+    protected $user;
 
     /**
      * __construct
@@ -45,6 +48,7 @@ class UKGController
         $this->service = new UKGService();
         $this->send_mail_to_user = env('API_UKG_SEND_MAIL_TO_USER', false);
         $user = User::where('ref', 'technical-user-api')->first();
+        $this->user = $user;
         $this->user_id = $user ? $user->id : 0;
     }
 
@@ -77,24 +81,54 @@ class UKGController
                 $ReportStream_data = $ReportStream->data;
                 if ($ReportStream_success)
                 {
+                    $data_mail = [];
                     foreach ($ReportStream_data as $ReportStream_row)
                     {
-                        $user = $this->create_or_update($ReportStream_row);
-                        if ($user)
+                        $data_user = (array) $ReportStream_row;
+
+                        $EmailAddress = $data_user['Email Address'];
+                        if (filter_var($EmailAddress, FILTER_VALIDATE_EMAIL))
                         {
-                            $id = $user->id;
-                            $uid = $user->uid;
-                            $type = $user->is_create ? 'Create' : 'Update';
-                            $status = $user->status == 1 ? 'Active' : ($user->status == 0 ? 'Inactive' : 'Other');
-                            echo "$type => $uid : $id ($status)" . PHP_EOL;
+                            $return = $this->create_or_update($ReportStream_row);
+                            $success = $return['success'];
+                            $user = $return['user'];
+                            if ($success)
+                            {
+                                $id = $user->id;
+                                $uid = $user->uid;
+                                $type = $user->is_create ? 'Create' : 'Update';
+                                $status = $user->status == 1 ? 'Active' : ($user->status == 0 ? 'Inactive' : 'Other');
+                                echo "$type => $uid : $id ($status)" . PHP_EOL;
+                            }
+                            else 
+                            {
+                                echo $data_user['Employee Number'] . 'Create or Update Failed' . PHP_EOL;
+                                $data_mail['Create or Update Failed : ' . $data_user['Employee Number']] = $user;
+                            }
                         }
                         else 
                         {
-                            $data_user = (array) $ReportStream_row;
-                            echo $data_user['Employee Number'] . 'Create or Update Failed' . PHP_EOL;
+                            $data_mail['E-mail address invalid : "' . $EmailAddress . '"'] = $data_user;
                         }
                     }
+
+                    if (count($data_mail))
+                    {
+                        $this->send_email($data_mail);
+                    }
                 }
+                else 
+                {
+                    $data_mail = [];
+                    $data_mail['Report Stream Error'] = $ReportStream->message ?? '';
+                    $this->send_email($data_mail);
+                }
+            }
+            else 
+            {
+                $data_mail = [];
+                $data_mail['Execute Report Error'] = $ExecuteReport->message ?? '';
+                $this->send_email($data_mail);
             }
 
             // Logoff
@@ -103,11 +137,19 @@ class UKGController
             $Logoff_success = $Logoff->success;
             if (!$Logoff_success)
             {
+                $data_mail = [];
+                $data_mail['Logoff Error'] = $Logoff->message ?? '';
+                $this->send_email($data_mail);
+
                 print_r($Logoff->message);
             }
         }
         else 
         {
+            $data_mail = [];
+            $data_mail['Login error'] = $login->message ?? '';
+            $this->send_email($data_mail);
+
             print_r($login->message);
             echo PHP_EOL;
         }
@@ -191,7 +233,6 @@ class UKGController
     protected function create_or_update($data_user)
     {
         $list_status = ['Active' => User::STATUS_ACTIVE, 'Terminated' => User::STATUS_INACTIVE];
-        $list_job_status = ['Full Time' => 1, 'Part Time' => 2];
         $langs = ['French' => 'fr', 'English' => 'en', 'Spanish' => 'es', 'Portuguese' => 'pt'];
 
         $data_user = (array) $data_user;
@@ -300,7 +341,7 @@ class UKGController
                     $user_role->save();
 
                     $email = $supervisor->email;
-                    if ($email && $this->send_mail_to_user)
+                    if ($email && $this->send_mail_to_user && $this->canSendMail())
                     {
                         $mailBuilder = Mail::to($email);
                         $mailBuilder->send(new UserCreated($supervisor, $supervisor->password, $email));
@@ -331,7 +372,7 @@ class UKGController
             $user->location_id = $this->get_or_create('location', $Location, $company->id, $user->location_id, $LocationCode);
             $user->work_id = $this->get_or_create('poste', $JobTitle, $company->id, $user->work_id);
             $user->team_id = $this->get_or_create('equipe', $Shift, $company->id, $user->team_id);
-            $user->job_status = $list_job_status[$FullPartTime] ?? null;
+            $user->job_status = $this->get_or_create('job_status', $FullPartTime, $company->id, $user->job_status);
             $user->section_id = $this->get_or_create('section', $PayGroup, $company->id, $user->section_id);
             $user->employe_category_id = $this->get_or_create('employee_categorie', $EmployeeType, $company->id, $user->employe_category_id);
             $user->lang = $langs[$PreferredLanguageForPayStatement] ?? 'fr';
@@ -362,7 +403,7 @@ class UKGController
                     $user_role->save();
 
                     $email = $user->email;
-                    if ($email && $this->send_mail_to_user)
+                    if ($email && $this->send_mail_to_user && $this->canSendMail())
                     {
                         $mailBuilder = Mail::to($email);
                         $mailBuilder->send(new UserCreated($user, $user->password, $email));
@@ -375,7 +416,7 @@ class UKGController
                     if ($user->status == User::STATUS_INACTIVE && $EmploymentStatus == User::STATUS_ACTIVE)
                     {
                         $email = $user->email;
-                        if ($email && $this->send_mail_to_user)
+                        if ($email && $this->send_mail_to_user && $this->canSendMail())
                         {
                             $mailBuilder = Mail::to($email);
                             $mailBuilder->send(new UserReactivated($user));
@@ -389,6 +430,7 @@ class UKGController
                 }
             }
             $user->is_create = $is_create;
+            $error = false;
             DB::commit();
         } 
         catch (QueryException $e) 
@@ -404,9 +446,10 @@ class UKGController
             }
             print($e->getMessage());
             $user = false;
+            $error = $e->getMessage();
         }
 
-        return $user;
+        return ['success' => $user ? true : false, 'user' => $user ? $user : $error];
     }
 
     /**
@@ -494,8 +537,15 @@ class UKGController
                 }
                 $id = $employe_category->id;
                 break;
+            case 'job_status':
+                $job_status = WorkStatus::where('company_id', $company_id)->where('name', $value)->first();
+                if (!$job_status)
+                {
+                    $job_status = WorkStatus::create(['name' => $value, 'company_id' => $company_id]);
+                }
+                $id = $job_status->id;
+                break;
         }
-
         return $id;
     }
 
@@ -527,5 +577,50 @@ class UKGController
         $letters = chr(rand(97, 122)) . chr(rand(97, 122)); // a-z
 
         return $initials . $numbers . $letters;
+    }
+
+    /**
+     * send_email
+     */
+    protected function send_email($data)
+    {
+        if (!$this->canSendMail()) {
+            echo '[Mail] Connexion SMTP indisponible — email ignoré.' . PHP_EOL;
+            Log::warning('[UKG] Email non envoyé : connexion SMTP indisponible.', ['data' => $data]);
+            return;
+        }
+
+        $to = ['mfabrice@paelo.ca'];
+        $cc = ['apeppas@paelo.ca', 'mario@paelo.ca'];
+
+        $mailBuilder = Mail::to($to);
+        $mailBuilder->cc($cc);
+        $mailBuilder->send(new ApiUKGEmail($data, $this->user));
+    }
+
+    /**
+     * canSendMail
+     * Teste la connexion SMTP avant d'envoyer un mail.
+     * Retourne true si le serveur est joignable, false sinon.
+     */
+    protected function canSendMail(): bool
+    {
+        $host = config('mail.mailers.smtp.host');
+        $port = config('mail.mailers.smtp.port', 587);
+
+        if (empty($host)) {
+            return false;
+        }
+
+        try {
+            $connection = @fsockopen($host, $port, $errno, $errstr, 3);
+            if ($connection) {
+                fclose($connection);
+                return true;
+            }
+            return false;
+        } catch (\Throwable $e) {
+            return false;
+        }
     }
 }

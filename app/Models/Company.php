@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
 
 class Company extends Model
@@ -56,12 +57,32 @@ class Company extends Model
     
      /**
      * Get the company
-     * 
+     *
      * @return GroupsCompany Object
      */
     public function GroupsCompany(): HasOne
     {
         return $this->hasOne(GroupsCompany::class, 'id','group_company_id');
     }
-    
+
+    /**
+     * Get the Azure SSO connection for this company
+     *
+     * @return AzureConnection Object
+     */
+    public function azureConnection(): HasOne
+    {
+        return $this->hasOne(AzureConnection::class, 'company_id', 'id');
+    }
+
+    /**
+     * Get all email domains associated with this company's Azure SSO
+     *
+     * @return AzureEmailDomain Collection
+     */
+    public function azureEmailDomains(): HasMany
+    {
+        return $this->hasMany(AzureEmailDomain::class, 'company_id', 'id');
+    }
+
 }

@@ -89,4 +89,16 @@ return [
     "photo" => "Photo",
     "open_the_video" => "Open the video",
     "minimumInputLength" => "Please enter at least 3 characters",
+
+    "time_bank" => "Time Bank",
+    "time_banks" => "Time Banks",
+    "task_name" => "Task Name",
+    "state" => "State",
+    "time_spent" => "Time Spent",
+    "estimated_time" => "Estimated Time",
+    "to_do" => "To Do",
+    "in_progress" => "In Progress",
+    "completed" => "Completed",
+    "time_bank_add" => "Time Bank - Add",
+    "time_bank_edit" => "Time Bank - Edit",
 ];

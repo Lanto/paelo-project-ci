@@ -1,4 +1,4 @@
-@extends('emails.base')
+﻿@extends('emails.base')
 
 @section('header-title')
     Votre compte a été réactivé / Your account has been reactivated
@@ -6,15 +6,15 @@
 
 @section('content')
 @php
-    // URL par défaut (sans login_code)
-    $loginUrlFr = url('/fr/login');
-    $loginUrlEn = url('/en/login');
-
-    // Si company_id est 66 ou 69 → ajouter le login_code
-    if (isset($user->company_id) && in_array((string) $user->company_id, ['66', '69'])) {
-        $loginUrlFr = url('/fr/login?login_code=NEM2505bc');
-        $loginUrlEn = url('/en/login?login_code=NEM2505bc');
+    // URLs de connexion — login_code uniquement si la company a une connexion Azure active
+    $loginCode = null;
+    $userCompany = optional($user)->company ?? null;
+    if ($userCompany && !empty($userCompany->login_code) && $userCompany->azureConnection && $userCompany->azureConnection->enabled) {
+        $loginCode = $userCompany->login_code;
     }
+    $loginSuffix = $loginCode ? '?login_code=' . $loginCode : '';
+    $loginUrlFr = url('/fr/login' . $loginSuffix);
+    $loginUrlEn = url('/en/login' . $loginSuffix);
 @endphp
 
 <div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">

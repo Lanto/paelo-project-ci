@@ -152,7 +152,7 @@ class UKGService
                 </s:Header> 
                 <s:Body> 
                     <GetReportParameters xmlns="http://www.ultipro.com/dataservices/bidata/2"> 
-                    <reportPath>/content/folder[@name='zzzCompany Folders']/folder[@name='The Heico Companies, LLC.']/folder[@name='UKG Pro']/folder[@name='Paelo Data']/report[@name='Paelo Data']</reportPath>  
+                    <reportPath>/content/folder[@name='zzzCompany Folders']/folder[@name='The Heico Companies, LLC.']/folder[@name='UKG Pro']/folder[@name='Paelo RAAS']/report[@name='Paelo Data']</reportPath>  
                     <context xmlns:i="http://www.w3.org/2001/XMLSchema-instance"> 
                         <ServiceId>{$this->ServiceId}</ServiceId>  
                         <ClientAccessKey>{$this->ClientAccessKey}</ClientAccessKey>
@@ -192,7 +192,7 @@ class UKGService
                 <s:Body> 
                     <ExecuteReport xmlns="http://www.ultipro.com/dataservices/bidata/2"> 
                         <request xmlns:i="http://www.w3.org/2001/XMLSchema-instance"> 
-                            <ReportPath>/content/folder[@name='zzzCompany Folders']/folder[@name='The Heico Companies, LLC.']/folder[@name='UKG Pro']/folder[@name='Paelo Data']/report[@name='Paelo Data']</ReportPath>  
+                            <ReportPath>/content/folder[@name='zzzCompany Folders']/folder[@name='The Heico Companies, LLC.']/folder[@name='UKG Pro']/folder[@name='Paelo RAAS']/report[@name='Paelo Data']</ReportPath>  
                             <ReportParameters> 
                                 <ReportParameter> 
                                     <Name>Month</Name>  

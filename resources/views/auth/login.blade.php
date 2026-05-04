@@ -76,31 +76,37 @@
 </style>
 
 
-@if (!isset($showMicrosoftSSO) || !$showMicrosoftSSO)
-<div class="card-body">
-    <div id="login-langue" class="dropdown nav-icon-hover-bg dark">
-        <button class="dropdown-toggle btn btn-info" type="button" data-bs-toggle="dropdown" style="padding: 3px 10px;">
-            <img src="{{ url('assets/images/flag/icon-flag-'.$locale.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
-            {{ __(strtoupper($locale)) }}
-        </button>
-        <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
-            <div class="message-body">
-                @foreach ($langs as $lang)
-                <a href="{{ url('/'.$lang->code.$uri) }}" class="d-flex align-items-center gap-2 px-4 dropdown-item">
-                    <div class="position-relative">
-                        <img src="{{ url('assets/images/flag/icon-flag-'.$lang->code.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
-                    </div>
-                    <p class="mb-0 fs-3">&nbsp;{{ __($lang->name) }}</p>
-                </a>
-                @endforeach
-            </div>
+{{-- 🌐 Sélecteur de langue (toujours visible) --}}
+<div id="login-langue" class="dropdown nav-icon-hover-bg dark">
+    <button class="dropdown-toggle btn btn-info" type="button" data-bs-toggle="dropdown" style="padding: 3px 10px;">
+        <img src="{{ url('assets/images/flag/icon-flag-'.$locale.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
+        {{ __(strtoupper($locale)) }}
+    </button>
+    <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
+        <div class="message-body">
+            @foreach ($langs as $lang)
+            <a href="{{ url('/'.$lang->code.$uri) }}" class="d-flex align-items-center gap-2 px-4 dropdown-item">
+                <div class="position-relative">
+                    <img src="{{ url('assets/images/flag/icon-flag-'.$lang->code.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
+                </div>
+                <p class="mb-0 fs-3">&nbsp;{{ __($lang->name) }}</p>
+            </a>
+            @endforeach
         </div>
     </div>
-    <div class="text-center mb-3">
-        <img src="{{url('assets/images/favicon.svg')}}" height="100" class='mb-3'>
-        <h3>{{ __('auth.login') }}</h3>
-    </div>
+</div>
 
+{{-- 🏢 Logo et titre --}}
+<div class="text-center mb-3">
+    <img src="{{url('assets/images/favicon.svg')}}" height="100" class='mb-3'>
+    <h3>{{ __('auth.login') }}</h3>
+</div>
+
+{{-- 🔐 AFFICHAGE DU FORMULAIRE COMPLET --}}
+{{-- Visible si : mode full form activé (standard ou company avec code, sauf NEM2505bc) --}}
+@if($showFullForm)
+<div class="card-body">
+    
     @if($errors->has('status'))
     <div class="alert alert-warning text-center mb-4" style="font-weight: bold; color: #000;">
         {{ $errors->first('status') }}
@@ -131,11 +137,9 @@
                     <i data-feather="key"></i>
                 </div>
                 <x-input-label for="input_code" :value="__('auth.login_code')" />
-                <x-text-input id="input_code" class="block mt-1 w-full form-control" type="text" name="input_code" :value="old('input_code')" required autofocus autocomplete="organization" />
+                <x-text-input id="input_code" class="block mt-1 w-full form-control" type="text" name="input_code" :value="old('input_code') ?? $currentLoginCode" required autofocus autocomplete="organization" />
                 <x-input-error :messages="$errors->get('code')" class="mt-2 form-control" />
-
             </div>
-            <!-- <x-input-error :messages="$errors->get('company_id')" class="mt-2 form-control text-danger" /> -->
         </div>
 
         <!-- Email or Username -->
@@ -147,9 +151,7 @@
                 <x-input-label for="input_type" :value="__('auth.email_or_username')" />
                 <x-text-input id="input_type" class="block mt-1 w-full form-control" type="text" name="input_type" :value="old('input_type')" required autofocus autocomplete="username" />
                 <x-input-error :messages="$errors->get('email')" class="mt-2 form-control" />
-
             </div>
-            <!-- <x-input-error :messages="$errors->get('username')" class="mt-2 form-control text-danger" /> -->
         </div>
 
         <!-- Password -->
@@ -170,7 +172,6 @@
                         </button>
                     </div>
                 </div>
-                <!-- <x-input-error :messages="$errors->get('password')" class="mt-2 form-control" /> -->
             </div>
         </div>
 
@@ -181,11 +182,10 @@
         </div>
         @endif
 
-        <!-- Account Locked Error Message avec le bouton "Je suis bloqué" -->
+        <!-- Account Locked Error Message -->
         @if($errors->has('password') && (strpos($errors->first('password'), 'account has been locked') !== false || strpos($errors->first('password'), 'compte a été verrouillé') !== false))
         <div class="alert alert-danger text-center mt-4 mb-4" style="font-weight: bold; color: #fff;">
             {{ $errors->first('password') }}
-
             <div class="mt-3">
                 <a href="{{ route('unblock.account', ['locale' => app()->getLocale()]) }}" class="btn btn-light">
                     <i data-feather="alert-circle"></i> {{ __('auth.i_am_blocked') }}
@@ -194,10 +194,10 @@
         </div>
         @endif
 
-
+        <!-- Forgot password & Contact -->
         <div class="text-center">
             @if (Route::has('password.request'))
-            <span class="text-center" style=" color: red; font-weight: bold;">
+            <span class="text-center" style="color: red; font-weight: bold;">
                 {{ __('auth.forgot_your_password', [
                     'forgot' => '<a href="' . route('password.request', ['locale' => 'fr']) . '">' . __('auth.click_here') . '</a>'
                 ]) }}
@@ -221,15 +221,8 @@
             @endif
         </div>
 
-        <!-- Remember Me -->
+        <!-- Submit Button -->
         <div class='form-check clearfix my-4'>
-            <div class="block mt-1 checkbox float-left" style="display: none;">
-                <label for="remember" class="inline-flex items-center">
-                    <input id="remember" type="checkbox" name="remember" class="rounded bg-gray-900 border-gray-300 border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500  focus:ring-indigo-600   focus:ring-offset-gray-800">
-                    <span class="ms-2 text-sm text-gray-600 text-gray-400">{{ __('auth.remember_me') }}</span>
-                </label>
-            </div>
-
             <div class="clearfix">
                 <x-primary-button class="ms-4 btn btn-primary float-right">
                     {{ __('auth.log_in') }}
@@ -237,20 +230,46 @@
             </div>
         </div>
     </form>
-  
+
+    {{-- Message de migration --}}
+    @if($showMigrationMessage)
+        <div class="alert alert-info migration-message" id="migrationMessage">
+            <h4>{{ __('auth.welcome_title') }}</h4>
+            <p>{{ __('auth.auto_redirect') }}</p>
+            <p><strong>{{ __('auth.action_required_title') }}</strong><br>
+                {{ __('auth.action_required_text') }}
+            </p>
+            <p><strong>{{ __('auth.how_to_connect_title') }}</strong><br>
+                {{ __('auth.step_1') }}<br>
+                {{ __('auth.step_2') }}<br>
+                {{ __('auth.step_3') }}<br>
+                {{ __('auth.step_4') }}
+            </p>
+            <p><strong>{{ __('auth.reassurance_title') }}</strong><br>
+                {{ __('auth.reassurance_text') }}
+            </p>
+            <p>{{ __('auth.thanks') }}</p>
+        </div>
+        
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const message = @json(__('auth.migration_alert')); 
+                alert(message);
+            });
+        </script>
+    @endif
+
 </div>
 
+{{-- Script toggle password (uniquement si formulaire affiché) --}}
+@if($showFullForm)
 <script>
     document.addEventListener('DOMContentLoaded', function() {
-        // Initialiser les boutons pour afficher/masquer le mot de passe
         const toggleButtons = document.querySelectorAll('.toggle-password');
-
         toggleButtons.forEach(button => {
             button.addEventListener('click', function() {
                 const targetId = this.getAttribute('data-target');
                 const passwordInput = document.getElementById(targetId);
-
-                // Changer le type de l'input
                 if (passwordInput.type === 'password') {
                     passwordInput.type = 'text';
                     this.innerHTML = '<i data-feather="eye-off"></i>';
@@ -258,8 +277,6 @@
                     passwordInput.type = 'password';
                     this.innerHTML = '<i data-feather="eye"></i>';
                 }
-
-                // Réinitialiser les icônes Feather
                 if (typeof feather !== 'undefined') {
                     feather.replace();
                 }
@@ -267,83 +284,30 @@
         });
     });
 </script>
-
-{{-- Message de migration --}}
-@if($showMigrationMessage)
-    <div class="alert alert-info migration-message" id="migrationMessage">
-
-        <h4>{{ __('auth.welcome_title') }}</h4>
-        <p>{{ __('auth.auto_redirect') }}</p>
-        
-        <p><strong>{{ __('auth.action_required_title') }}</strong><br>
-            {{ __('auth.action_required_text') }}
-        </p>
-        
-        <p><strong>{{ __('auth.how_to_connect_title') }}</strong><br>
-            {{ __('auth.step_1') }}<br>
-            {{ __('auth.step_2') }}<br>
-            {{ __('auth.step_3') }}<br>
-            {{ __('auth.step_4') }}
-        </p>
-        
-
-        
-        <p><strong>{{ __('auth.reassurance_title') }}</strong><br>
-            {{ __('auth.reassurance_text') }}
-        </p>
-        
-        <p>{{ __('auth.thanks') }}</p>
-    </div>
 @endif
+@endif {{-- Fin $showFullForm --}}
 
-{{-- Script pour afficher le popup --}}
-@if($showMigrationMessage)
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        // Utilisation de guillemets simples pour la clé de traduction
-        const message = @json(__('auth.migration_alert')); 
-        alert(message);
-    });
-</script>
-@endif
-@endif
 
-@if (isset($showMicrosoftSSO) && $showMicrosoftSSO)
-<div id="login-langue" class="dropdown nav-icon-hover-bg dark">
-        <button class="dropdown-toggle btn btn-info" type="button" data-bs-toggle="dropdown" style="padding: 3px 10px;">
-            <img src="{{ url('assets/images/flag/icon-flag-'.$locale.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
-            {{ __(strtoupper($locale)) }}
-        </button>
-        <div class="dropdown-menu dropdown-menu-end dropdown-menu-animate-up" aria-labelledby="drop2">
-            <div class="message-body">
-                @foreach ($langs as $lang)
-                <a href="{{ url('/'.$lang->code.$uri) }}" class="d-flex align-items-center gap-2 px-4 dropdown-item">
-                    <div class="position-relative">
-                        <img src="{{ url('assets/images/flag/icon-flag-'.$lang->code.'.svg') }}" alt="monster-img" width="20px" height="20px" class="rounded-circle object-fit-cover round-20" />
-                    </div>
-                    <p class="mb-0 fs-3">&nbsp;{{ __($lang->name) }}</p>
-                </a>
-                @endforeach
-            </div>
-        </div>
+{{-- 🔵 BOUTON MICROSOFT SSO --}}
+{{-- Visible si : SSO activé (NEM2505bc OU autre company avec code valide) --}}
+@if($showMicrosoftSSO)
+    {{-- Séparateur uniquement si le formulaire est aussi affiché --}}
+    @if($showFullForm)
+    <div class="divider">
+        <div class="divider-text">{{ __('auth.or') }}</div>
     </div>
-    <div class="text-center mb-3">
-        <img src="{{url('assets/images/favicon.svg')}}" height="100" class='mb-3'>
-        <h3>{{ __('auth.login') }}</h3>
+    @endif
+    
+    <div class="col-12 mt-3" style="margin-bottom: 10px;">
+        <a href="{{ route('sso.redirect', ['locale' => app()->getLocale()]) }}" 
+           class="d-flex align-items-center justify-content-center" 
+           role="button"
+           style="padding: 12px; border: 2px solid #0078d4; border-radius: 8px; background-color: #fff; color: #0078d4; font-weight: 600; text-decoration: none;">
+            <img src="{{ url('assets/images/logos/microsoft_logo.svg') }}" 
+                 alt="Microsoft Logo" 
+                 style="width: 30px; height: 30px; margin-right: 12px;">
+            {{ __('app.login_as_microsoft') }}
+        </a>
     </div>
-<div class="divider">
-    <div class="divider-text">{{ __('auth.or') }}</div>
-</div>
-<div class="col-12 mt-3" style="margin-bottom: 10px;">
-    <a href="{{ route('sso.redirect', ['locale' => app()->getLocale()]) }}" 
-       class="d-flex align-items-center justify-content-center" 
-       role="button">
-        <img src="{{ url('assets/images/logos/microsoft_logo.svg') }}" 
-             alt="Microsoft Logo" 
-             style="width: 50px; height: 50px;">
-        
-        {{ __('app.login_as_microsoft') }}
-    </a>
-</div>
 @endif
 @endsection

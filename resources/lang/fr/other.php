@@ -89,4 +89,16 @@ return [
     "photo" => "Photo",
     "open_the_video" => "Ouvrir la video",
     "minimumInputLength" => "Veuillez saisir au moins 3 caractères",
+
+    "time_bank" => "Banque d'heure",
+    "time_banks" => "Banque d'heure",
+    "task_name" => "Nom de la tâche",
+    "state" => "Etat",
+    "time_spent" => "Temps consacré",
+    "estimated_time" => "Estimation",
+    "to_do" => "A faire",
+    "in_progress" => "En progression",
+    "completed" => "Complétée",
+    "time_bank_add" => "Banque d'heure - Ajout",
+    "time_bank_edit" => "Banque d'heure - Modification",
 ];
