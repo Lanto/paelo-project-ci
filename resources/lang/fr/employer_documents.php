@@ -76,4 +76,12 @@ return [
     'validity_required' => 'La date de validité est requise.',
     'waiting_approval' => 'En attente d\'approbation',
     'no_documents' => 'Aucun document trouvé',
+    'select_approvers' => 'Sélectionner un ou plusieurs responsables',
+    'invalid_approver' => 'Le responsable sélectionné est invalide.',
+    'invalid_approvers' => 'La sélection des responsables est invalide.',
+    'approval_request_note' => 'Demande d\'approbation de document généraux.',
+    'approval_request_subject' => 'PAELO - Demande d\'approbation de document général',
+    'approval_request_title' => 'Demande d\'approbation de document général',
+    'approval_request_intro' => 'Un nouveau document employeur a été soumis et nécessite votre approbation.',
+    'approval_request_footer' => 'Veuillez vous connecter à PAELO pour traiter cette demande.',
 ];

@@ -162,15 +162,19 @@
                             </div>
                         </div>
                         <div class="col-md-12 mb-3">
-                                @if(auth()->user()->role_user->role_id == 6)                                    
-                                        <label for="approvers" class="form-label">{{ __('employer_documents.approvers') }}</label>
-                                        <select multiple class="form-select" name="approvers[]" id="approvers">
-                                            @foreach($approvers as $approver)
-                                                <option value="{{ $approver->id }}">{{ $approver->fname }} {{ $approver->lname }}</option>
-                                            @endforeach
-                                        </select>                                    
-                                @endif
-                            </div>
+                            <label for="approvers" class="form-label">{{ __('app.approval_responsible') }}</label>
+                            <select multiple class="form-select @error('approvers') is-invalid @enderror" name="approvers[]" id="approvers">
+                                @foreach($approvers as $approver)
+                                    <option value="{{ $approver->id }}" {{ in_array($approver->id, old('approvers', [])) ? 'selected' : '' }}>
+                                        {{ $approver->fname }} {{ $approver->lname }}
+                                    </option>
+                                @endforeach
+                            </select>
+                            <small class="form-text text-muted">{{ __('employer_documents.approval_request_note') }}</small>
+                            @error('approvers')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                        </div>
 
                             <div class="col-md-12 mb-3">
                                 <label for="proof" class="form-label required">{{ __('employer_documents.proof') }} <span class="text-danger">*</span></label>
@@ -216,7 +220,8 @@ $(document).ready(function() {
     $('#approvers').select2({
         placeholder: "{{ __('employer_documents.select_approvers') }}",
         allowClear: true,
-        width: '100%'
+        width: '100%',
+        closeOnSelect: false
     });
 
     $('#etablissement_id').select2({

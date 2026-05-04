@@ -75,4 +75,12 @@ return [
     'validity_help' => 'A data de validade deve ser posterior à data do documento',
     'validity_required' => 'A data de validade é obrigatória.',
     'waiting_approval' => 'Aguardando aprovação',
+    'select_approvers' => 'Selecionar um ou mais responsáveis pela aprovação',
+    'invalid_approver' => 'O responsável pela aprovação selecionado é inválido.',
+    'invalid_approvers' => 'A seleção de responsáveis pela aprovação é inválida.',
+    'approval_request_note' => 'Solicitação de aprovação de documento geral.',
+    'approval_request_subject' => 'PAELO - Solicitação de aprovação de documento geral',
+    'approval_request_title' => 'Solicitação de aprovação de documento geral',
+    'approval_request_intro' => 'Um novo documento do empregador foi enviado e requer sua aprovação.',
+    'approval_request_footer' => 'Por favor, faça login no PAELO para processar esta solicitação.',
 ];
