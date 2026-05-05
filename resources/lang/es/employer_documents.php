@@ -75,4 +75,12 @@ return [
     'validity_help' => 'La fecha de validez debe ser posterior a la fecha del documento',
     'validity_required' => 'La fecha de validez es requerida.',
     'waiting_approval' => 'Pendiente de aprobación',
+    'select_approvers' => 'Seleccionar uno o varios responsables de aprobación',
+    'invalid_approver' => 'El responsable de aprobación seleccionado no es válido.',
+    'invalid_approvers' => 'La selección de responsables de aprobación no es válida.',
+    'approval_request_note' => 'Solicitud de aprobación de documento general.',
+    'approval_request_subject' => 'PAELO - Solicitud de aprobación de documento general',
+    'approval_request_title' => 'Solicitud de aprobación de documento general',
+    'approval_request_intro' => 'Se ha enviado un nuevo documento del empleador y requiere su aprobación.',
+    'approval_request_footer' => 'Por favor, inicie sesión en PAELO para procesar esta solicitud.',
 ];

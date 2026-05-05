@@ -19,6 +19,7 @@ class EmployerDocument extends Model
         'etablissement_id',
         'is_approuved',
         'approved_by',
+        'approvers',
         'creator_id',
         'is_notified'
     ];
@@ -27,7 +28,8 @@ class EmployerDocument extends Model
         'date' => 'date',
         'validity' => 'date',
         'is_approuved' => 'boolean',
-        'is_notified' => 'boolean'
+        'is_notified' => 'boolean',
+        'approvers' => 'array',
     ];
 
     /**

@@ -81,9 +81,9 @@
                                 <td class="{{ $user->is_deleted ? 'deleted-row' : '' }}">{{ $user->uid }}</td>
                                 <td class="{{ $user->is_deleted ? 'deleted-row' : '' }}">{{ $user->fname }}</td>
                                 <td class="{{ $user->is_deleted ? 'deleted-row' : '' }}">{{ $user->lname }}</td>
-                                <td class="{{ $user->is_deleted ? 'deleted-row' : '' }}">{{ $user->authorizer ? $user->authorize_by->username : '' }}</td>
+                                <td class="{{ $user->is_deleted ? 'deleted-row' : '' }}">{{ optional($user->authorize_by)->username ?? '' }}</td>
                                 <td class="{{ $user->is_deleted ? 'deleted-row' : '' }}">{{ $user->authorize_date }}</td>
-                                <td class="{{ $user->is_deleted ? 'deleted-row' : '' }}">{{ $user->validator_id ? $user->validate_by->username : '' }}</td>
+                                <td class="{{ $user->is_deleted ? 'deleted-row' : '' }}">{{ optional($user->validate_by)->username ?? '' }}</td>
                                 <td class="{{ $user->is_deleted ? 'deleted-row' : '' }}">{{ $user->validate_date }}</td>
                             </tr>
                         @endforeach

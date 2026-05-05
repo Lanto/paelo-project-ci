@@ -57,9 +57,10 @@
     }
 </style>
 
-<?php 
+<?php
 $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
-
+$approvalResponsibleIds = is_array($user->approval_responsible) ? $user->approval_responsible : [];
+$canAuthorize = ((int) $user->authorizer === (int) auth()->id()) || in_array((int) auth()->id(), array_map('intval', $approvalResponsibleIds), true);
 ?>
 
 <div class="page-users-approve container-fluid">
@@ -320,7 +321,7 @@ $is_super_trainer = auth()->user()->role_user['role_id'] == 1 ? true : false;
                 <a href="{{ url()->previous() }}" class="btn btn-secondary">
                     <i class="fas fa-arrow-left"></i> {{ __('app.back') }}
                 </a>
-                @if($user->authorizer == auth()->id())
+                @if($canAuthorize)
                     <a href="{{ route('users.authorize', [$locale, $user->id]) }}" class="btn btn-primary">
                         <i class="fas fa-check"></i> {{ __('users.authorize') }}
                     </a>

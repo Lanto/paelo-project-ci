@@ -3113,6 +3113,17 @@ class UserController extends Controller
         $company = Company::find($this->user->company_id);
         $works = Work::where('company_id', $this->user->company_id)->get();
         $companies = Company::all();
+        $approvalResponsibles = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users.company_id', $this->user->company_id)
+            ->where(function ($query) {
+                $query->where('users_roles.role_id', 1) // Super Trainer
+                    ->orWhere('users_roles.role_id', 5); // Trainer
+            })
+            ->where('users.is_deleted', 0)
+            ->select('users.id', 'users.fname', 'users.lname')
+            ->orderBy('users.lname')
+            ->orderBy('users.fname')
+            ->get();
 
         if ($request->isMethod('post')) {
             // Ensure empty birth date is treated as null (not required)
@@ -3146,6 +3157,8 @@ class UserController extends Controller
                 'supervisor' => 'nullable|string|max:64',
                 'datestop' => 'nullable|date',
                 'datestart' => 'nullable|date',
+                'approval_responsible' => 'nullable|array',
+                'approval_responsible.*' => 'integer|exists:users,id',
             ]);
 
             // Validation personnalisée : au moins un email doit être rempli
@@ -3153,6 +3166,25 @@ class UserController extends Controller
                 return redirect()->back()
                     ->withInput()
                     ->withErrors(['email_required' => __('app.at_least_one_email_required')]);
+            }
+
+            if (!empty($validatedData['approval_responsible'])) {
+                $allowedApproverIds = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+                    ->where('users.company_id', $this->user->company_id)
+                    ->whereIn('users_roles.role_id', [1, 5]) // Super Trainer, Trainer
+                    ->whereIn('users.id', $validatedData['approval_responsible'])
+                    ->pluck('users.id')
+                    ->map(fn ($id) => (int) $id)
+                    ->all();
+
+                $selectedApproverIds = array_map('intval', $validatedData['approval_responsible']);
+                if (count($allowedApproverIds) !== count($selectedApproverIds)) {
+                    return redirect()->back()
+                        ->withInput()
+                        ->withErrors(['approval_responsible' => __('app.invalid_approval_responsible_selection')]);
+                }
+
+                $validatedData['approval_responsible'] = array_values(array_unique($selectedApproverIds));
             }
 
             DB::beginTransaction();
@@ -3206,6 +3238,11 @@ class UserController extends Controller
                 $user->password_plain = $tempPassword;
 
                 $user->creator_id = $this->user->id;
+                $user->approval_responsible = $validatedData['approval_responsible'] ?? null;
+                if (!empty($validatedData['approval_responsible'])) {
+                    // Keep backward compatibility with existing single-approver logic.
+                    $user->authorizer = (int) $validatedData['approval_responsible'][0];
+                }
 
                 $user->save();
 
@@ -3224,6 +3261,20 @@ class UserController extends Controller
                 // Send notification emails if needed
                 if ($company->approbation_process == 1) {
                     Mail::to($email)->send(new UserCreated($user, $password, $email));
+                }
+
+                if (!empty($validatedData['approval_responsible'])) {
+                    $approverUsers = User::whereIn('id', $validatedData['approval_responsible'])
+                        ->where('company_id', $this->user->company_id)
+                        ->where('is_deleted', 0)
+                        ->get();
+
+                    foreach ($approverUsers as $approverUser) {
+                        $approverEmail = $approverUser->email ?: $approverUser->email2;
+                        if ($approverEmail) {
+                            Mail::to($approverEmail)->send(new TemporaryApproval($user));
+                        }
+                    }
                 }
 
                 DB::commit();
@@ -3273,7 +3324,8 @@ class UserController extends Controller
             'subjobs' => $subjobs,
             'rols' => $rols,
             'langues' => $langues,
-            'company' => $company
+            'company' => $company,
+            'approvalResponsibles' => $approvalResponsibles
         ]);
     }
 

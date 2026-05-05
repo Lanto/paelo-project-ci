@@ -387,6 +387,14 @@ class AdminController extends Controller
     }
 
     /**
+     * Page dédiée Entrix (liée depuis la tuile du tableau de bord admin).
+     */
+    public function entrix(Request $request)
+    {
+        return view('admin.entrix');
+    }
+
+    /**
      * training_stats_graph
      */
     public static function training_stats_graph($user_trainings_graph)

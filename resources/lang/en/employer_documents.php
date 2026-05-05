@@ -76,4 +76,12 @@ return [
     'validity_required' => 'Validity date is required.',
     'waiting_approval' => 'Waiting for Approval',
     'no_documents' => 'No results found',
+    'select_approvers' => 'Select one or more approval responsibles',
+    'invalid_approver' => 'The selected approval responsible is invalid.',
+    'invalid_approvers' => 'The selected approval responsibles are invalid.',
+    'approval_request_note' => 'General document approval request.',
+    'approval_request_subject' => 'PAELO - General document approval request',
+    'approval_request_title' => 'General document approval request',
+    'approval_request_intro' => 'A new employer document has been submitted and requires your approval.',
+    'approval_request_footer' => 'Please log in to PAELO to process this request.',
 ];

@@ -113,6 +113,22 @@ class AppServiceProvider extends ServiceProvider
                 });
 
                 $menus = $menus->filter(function($menu) {
+                    if ($menu->menu_level1 === 'trainings' && $menu->menu_level2 === 'training_management' && $menu->menu_level3 === 'import_presentiel_trainings') {
+                        // Only show this menu to users with username 'strainer1'
+                        return Auth::user()->username === 'strainer1';
+                    }
+                    return true;
+                });
+
+                $menus = $menus->filter(function($menu) {
+                    if ($menu->menu_level1 === 'trainings' && $menu->menu_level2 === 'training_management' && $menu->menu_level3 === 'import_online_users') {
+                        // Only show this menu to users with username 'strainer1'
+                        return Auth::user()->username === 'strainer1';
+                    }
+                    return true;
+                });
+
+                $menus = $menus->filter(function($menu) {
                     if ($menu->menu_level1 === 'trainings' && $menu->menu_level2 === 'training_management' && $menu->menu_level3 === 'import_from_excel_training') {
                         // Only show this menu to users with username 'strainer1'
                         return Auth::user()->username === 'strainer1';

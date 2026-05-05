@@ -532,15 +532,15 @@ $randomBackground = session('background_image');
             <div class="col-sm-6 col-xxl-4">
                 <div class="card overflow-hidden rounded-2 border">
                     <div class="position-relative">
-                        <a href="javascript:void(0)" class="hover-img d-block overflow-hidden">
-                            <div class="card-img-top rounded-0 d-flex align-items-center justify-content-center bg-primary text-white" style="height: 200px;">
-                                <i class="ti ti-apps fs-12"></i>
+                        <a href="{{ route('admin.entrix', [$locale]) }}" class="hover-img d-block overflow-hidden">
+                            <div class="card-img-top rounded-0 d-flex align-items-center justify-content-center text-white"
+                                style="height: 200px; background-image: url('{{ asset('images/Image_tuile_entrix.png') }}'); background-size: cover; background-position: center; background-repeat: no-repeat;">
                             </div>
                         </a>
                     </div>
                     <div class="card-body pt-3 p-4">
                         <h6 class="fw-semibold fs-4">{{ __('menus.entrix') }}</h6>
-                        <a href="javascript:void(0)" class="hover-img d-block overflow-hidden">
+                        <a href="{{ route('admin.entrix', [$locale]) }}" class="hover-img d-block overflow-hidden">
                             <div class="d-flex align-items-center justify-content-between">
                                 <h6 class="fw-semibold fs-4 mb-0">{{ __('other.click_here') }}</h6>
                             </div>

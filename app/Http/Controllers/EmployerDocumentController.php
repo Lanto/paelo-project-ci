@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Storage;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use App\Mail\EmployerDocumentApprovalRequest;
 
 class EmployerDocumentController extends Controller
 {
@@ -35,13 +37,7 @@ class EmployerDocumentController extends Controller
         $employers = Employer::where('company_id', auth()->user()->company_id)->get();
         $establishments = Etablissement::where('company_id', auth()->user()->company_id)
             ->get();
-
-        
-
-        $approvers = User::where('company_id', auth()->user()->company_id)
-            ->join('users_roles', 'users.id', '=', 'users_roles.user_id')
-            ->where('users_roles.role_id', 1)
-            ->get();
+        $approvers = $this->getApprovalResponsibles();
 
         return view('management.employer_documents.create', compact('documents', 'employers', 'establishments', 'approvers'));
     }
@@ -58,6 +54,8 @@ class EmployerDocumentController extends Controller
             'date' => 'required|date',
             'validity' => 'required|date|after:date',
             'proof' => 'required|file|mimes:pdf,jpg,jpeg,png|max:2048',
+            'approvers' => 'nullable|array',
+            'approvers.*' => 'exists:users,id',
         ], [
             'doc_id.required' => __('employer_documents.document_required'),
             'doc_id.exists' => __('employer_documents.invalid_document'),
@@ -74,6 +72,8 @@ class EmployerDocumentController extends Controller
             'proof.file' => __('employer_documents.invalid_proof'),
             'proof.mimes' => __('employer_documents.invalid_proof_type'),
             'proof.max' => __('employer_documents.proof_too_large'),
+            'approvers.array' => __('employer_documents.invalid_approvers'),
+            'approvers.*.exists' => __('employer_documents.invalid_approver'),
         ]);
 
         if ($validator->fails()) {
@@ -83,6 +83,7 @@ class EmployerDocumentController extends Controller
         }
 
         try {
+            $validatedApprovers = $this->validateApprovalResponsibles($request->input('approvers', []));
             $proofPath = $request->file('proof')->store('employer_documents', 'public');
 
             $document = new EmployerDocument();
@@ -94,11 +95,13 @@ class EmployerDocumentController extends Controller
             $document->proof = $proofPath;
             $document->company_id = auth()->user()->company_id;
             $document->is_approuved = false;
-            $document->approved_by = null;
+            $document->approved_by = !empty($validatedApprovers) ? (int) $validatedApprovers[0] : null;
+            $document->approvers = !empty($validatedApprovers) ? $validatedApprovers : null;
             $document->creator_id = auth()->id();
             $document->is_notified = false;
 
             $document->save();
+            $this->notifyApprovalResponsibles($document, $validatedApprovers);
 
             return redirect()->route('employer-documents.index', ['locale' => app()->getLocale()])
                 ->with('success', __('employer_documents.created_success'));
@@ -250,12 +253,7 @@ class EmployerDocumentController extends Controller
     public function request()
     {
         $employers = Employer::where('company_id', auth()->user()->company_id)->get();
-
-       
-        $approvers = User::where('company_id', auth()->user()->company_id)
-            ->join('users_roles', 'users.id', '=', 'users_roles.user_id')
-            ->where('users_roles.role_id', 1)
-            ->get();
+        $approvers = $this->getApprovalResponsibles();
 
         return view('management.employer_documents.request', compact('employers', 'approvers'));
     }
@@ -303,6 +301,7 @@ class EmployerDocumentController extends Controller
         try {
             // Start transaction
             DB::beginTransaction();
+            $validatedApprovers = $this->validateApprovalResponsibles($request->input('approvers', []));
 
             // Create new document
             $document = new GeneralDocument();
@@ -334,21 +333,12 @@ class EmployerDocumentController extends Controller
             $employerDocument->proof = $proofPath;
             $employerDocument->company_id = auth()->user()->company_id;
             $employerDocument->is_approuved = false;
-            $employerDocument->approved_by = null;
+            $employerDocument->approved_by = !empty($validatedApprovers) ? (int) $validatedApprovers[0] : null;
+            $employerDocument->approvers = !empty($validatedApprovers) ? $validatedApprovers : null;
             $employerDocument->creator_id = auth()->id();
             $employerDocument->is_notified = false;
             $employerDocument->save();
-
-            // If approvers are selected, store them
-            if ($request->has('approvers')) {
-                foreach ($request->approvers as $approverId) {
-                    // You might want to create a pivot table for this
-                    // For now, we'll just store the first approver
-                    $employerDocument->approved_by = $approverId;
-                    break;
-                }
-                $employerDocument->save();
-            }
+            $this->notifyApprovalResponsibles($employerDocument, $validatedApprovers);
 
             DB::commit();
 
@@ -359,6 +349,60 @@ class EmployerDocumentController extends Controller
             return redirect()->back()
                 ->withInput()
                 ->with('error', __('employer_documents.request_creation_failed') . ': ' . $e->getMessage());
+        }
+    }
+
+    private function getApprovalResponsibles()
+    {
+        return User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users.company_id', auth()->user()->company_id)
+            ->whereIn('users_roles.role_id', [1, 5]) // Super Trainer + Trainer
+            ->where('users.is_deleted', 0)
+            ->select('users.*')
+            ->distinct()
+            ->orderBy('users.lname')
+            ->orderBy('users.fname')
+            ->get();
+    }
+
+    private function validateApprovalResponsibles(array $selectedApprovers): array
+    {
+        if (empty($selectedApprovers)) {
+            return [];
+        }
+
+        $selectedApprovers = array_values(array_unique(array_map('intval', $selectedApprovers)));
+        $allowedApprovers = User::join('users_roles', 'users.id', '=', 'users_roles.user_id')
+            ->where('users.company_id', auth()->user()->company_id)
+            ->whereIn('users_roles.role_id', [1, 5])
+            ->whereIn('users.id', $selectedApprovers)
+            ->pluck('users.id')
+            ->map(fn ($id) => (int) $id)
+            ->all();
+
+        if (count($allowedApprovers) !== count($selectedApprovers)) {
+            throw new \InvalidArgumentException(__('employer_documents.invalid_approvers'));
+        }
+
+        return $selectedApprovers;
+    }
+
+    private function notifyApprovalResponsibles(EmployerDocument $document, array $approverIds): void
+    {
+        if (empty($approverIds)) {
+            return;
+        }
+
+        $approvers = User::whereIn('id', $approverIds)
+            ->where('company_id', auth()->user()->company_id)
+            ->where('is_deleted', 0)
+            ->get();
+
+        foreach ($approvers as $approver) {
+            $approverEmail = $approver->email ?: $approver->email2;
+            if ($approverEmail) {
+                Mail::to($approverEmail)->send(new EmployerDocumentApprovalRequest($document, $approver));
+            }
         }
     }
 } 

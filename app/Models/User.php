@@ -150,6 +150,7 @@ class User extends Authenticatable
         'temporary_log',
         'creator_id',
         'authorizer',
+        'approval_responsible',
         'authorize_date',
         'validator_id',
         'validate_date',
@@ -212,6 +213,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'approval_responsible' => 'array',
         ];
     }
 
