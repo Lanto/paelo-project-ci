@@ -947,7 +947,7 @@ return [
     "threshold_default" => "Default: 80",
 
     // Contractor creation form translations
-    "create_contractor" => "Create Contractor",
+    "create_contractor" => "Create a user for my company",
     "contractor_create_duplicate_warning" => "Please make sure the user you are trying to create does not already exist before continuing!",
     "user_created_successfully" => "User created successfully.",
     "approval_responsible" => "Approval Responsible",
@@ -1097,7 +1097,7 @@ return [
     // Table actions
     "send_email" => "Send Email",
     "employee_list" => "Employee List",
-    "create_contractor" => "Create Contractor",
+    "create_contractor" => "Create a user for my company",
     "disable_selected_users" => "Disable Selected Users",
     "confirm_disable_multiple_users" => "Are you sure you want to disable the selected users?",
     "no_employees_found" => "No employees found",

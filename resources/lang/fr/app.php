@@ -1014,7 +1014,7 @@ return [
     "threshold_default" => "Par défaut : 80",
 
     // Contractor creation form translations
-    "create_contractor" => "Créer un entrepreneur",
+    "create_contractor" => "Créer un utilisateur pour ma compagnie",
     "contractor_create_duplicate_warning" => "Veuillez vous assurer que l'utilisateur que vous essayez de créer n'existe pas déjà avant de continuer !",
     "user_created_successfully" => "Utilisateur créé avec succès.",
     "approval_responsible" => "Responsable l'approbation",
@@ -1083,7 +1083,7 @@ return [
     // Table actions
     "send_email" => "Envoyer un courriel",
     "employee_list" => "Liste des employés",
-    "create_contractor" => "Créer un entrepreneur",
+    "create_contractor" => "Créer un utilisateur pour ma compagnie",
     "disable_selected_users" => "Désactiver les utilisateurs sélectionnés",
     "confirm_disable_multiple_users" => "Êtes-vous sûr de vouloir désactiver les utilisateurs sélectionnés ?",
     "no_employees_found" => "Aucun employé n'a été trouvé",

@@ -248,7 +248,7 @@ return [
     'create' => 'Criar',
     'create_activity_for' => 'Criar uma atividade para',
     'create_answer' => 'Criar resposta',
-    'create_contractor' => 'Criar empreiteiro',
+    'create_contractor' => 'Criar um utilizador para a minha empresa',
     'contractor_create_duplicate_warning' => 'Certifique-se de que o utilizador que está a tentar criar ainda não existe antes de continuar.',
     'user_created_successfully' => 'Utilizador criado com sucesso.',
     'approval_responsible' => 'Responsável pela aprovação',
