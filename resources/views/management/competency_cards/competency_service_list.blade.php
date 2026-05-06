@@ -88,35 +88,6 @@
         </div>
     </section>
 
-    <section class="section">
-        <div class="card">
-            <div class="card-header">
-                <h3>{{ __('users.other_companies_services') }}</h3>
-            </div>
-            <div class="card-body table-responsive">
-                <table id="other_services" class="table table-striped table-bordered display text-nowrap">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>{{ __('users.company') }}</th>
-                            <th>{{ __('users.service_name') }}</th>
-                            <th>{{ __('users.competency') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($otherServices as $service)
-                        <tr>
-                            <td>{{ $service->id }}</td>
-                            <td>{{ $service->company?->name ?? 'No Company' }}</td>
-                            <td>{{ $service->name }}</td>
-                            <td>{{ $service->competencies?->name ?? 'No Competency' }}</td>
-                        </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </section>
 </div>
 
 @foreach($services as $location)
