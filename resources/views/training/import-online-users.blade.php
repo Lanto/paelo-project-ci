@@ -28,6 +28,27 @@
 @endpush
 
 @section('content')
+    <script>
+        function checkField(el) {
+            let checkbox = document.getElementById(el.name + "_exists");
+            if (!checkbox) {
+                return;
+            }
+
+            if (el.value === "") {
+                checkbox.checked = false;
+            } else {
+                checkbox.checked = true;
+                el.classList.remove('error');
+
+                let errorElement = document.getElementById(el.name + "_errors");
+                if (errorElement) {
+                    errorElement.innerHTML = "";
+                }
+            }
+        }
+    </script>
+
     <div class="main-content container-fluid">
         <div class="page-title text-center">
             <h3>Import de données de formation</h3>
