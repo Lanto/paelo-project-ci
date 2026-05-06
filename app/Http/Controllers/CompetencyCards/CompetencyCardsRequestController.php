@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\CompetencyCards;
 
 use App\Http\Controllers\Controller;
+use App\Mail\CompetencyCardApprovalRequest;
 use App\Models\TrainingService;
 use App\Models\User;
 use App\Models\Competency; // assuming you have a Competency model
 use App\Models\CompetencyCard;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 
 class CompetencyCardsRequestController extends Controller
 {
@@ -83,6 +85,23 @@ class CompetencyCardsRequestController extends Controller
                 $competencycards->curriculum = $filePath;
             }
             $competencycards->save();
+
+            $approverId = $request->input('approved_by');
+            if (!empty($approverId)) {
+                $approver = User::where('id', $approverId)
+                    ->where('company_id', auth()->user()->company_id)
+                    ->first();
+
+                if ($approver) {
+                    $approverEmail = $approver->email ?: $approver->email2;
+                    if (!empty($approverEmail)) {
+                        Mail::to($approverEmail)->send(
+                            new CompetencyCardApprovalRequest($competencycards, $approver, auth()->user())
+                        );
+                    }
+                }
+            }
+
             if ($request->ajax()) {
                 # code...
                 return response()->json($competencycards);
