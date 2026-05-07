@@ -20,6 +20,8 @@ return [
     "all_users_enabled" => ":count utilisateurs ont été activés avec succès.",
     "approuved" => "Approuvé",
     "approuved_by" => "À approuver par",
+    "multi_select_hint" => "Astuce: maintenez Ctrl (ou Cmd sur Mac) pour sélectionner plusieurs utilisateurs.",
+    "accepted_file_types_competency_card" => "Fichiers acceptés: PDF, DOCX, JPG, JPEG, PNG (max 2 MB).",
     "approve" => "Approuver",
     "approved" => "Autorisée par",
     "approved_cards" => "Cartes approuvées",

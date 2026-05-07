@@ -60,14 +60,23 @@ class CompetencyCardsRequestController extends Controller
                 'training_service' => 'required|string|max:255',
                 'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048',
                 'approved' => 'nullable|boolean',
-                'approved_by' => 'nullable|exists:users,id',
+                'approved_by' => 'required|array|min:1',
+                'approved_by.*' => 'required|exists:users,id',
                 'created_by' => 'nullable|exists:users,id',
             ]);
+
+            $selectedApproverIds = collect($request->input('approved_by', []))
+                ->filter()
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->values();
+
             $competencycards = new CompetencyCard();
             $competencycards->competency_name = $request->input('competency_name');
             $competencycards->training_service = $request->input('training_service');
-            $competencycards->approved = $request->input('approved');
-            $competencycards->approved_by = $request->input('approved_by');
+            $competencycards->approved = $selectedApproverIds->isNotEmpty() ? 1 : (int) $request->input('approved', 0);
+            // Keep backward compatibility: the table stores a single approver id.
+            $competencycards->approved_by = $selectedApproverIds->first();
             $competencycards->created_by = $request->input('created_by');
             $competencycards->company_id = auth()->user()->company_id;
             // Gestion du fichier 'coursePlan'
@@ -86,13 +95,12 @@ class CompetencyCardsRequestController extends Controller
             }
             $competencycards->save();
 
-            $approverId = $request->input('approved_by');
-            if (!empty($approverId)) {
-                $approver = User::where('id', $approverId)
+            if ($selectedApproverIds->isNotEmpty()) {
+                $approvers = User::whereIn('id', $selectedApproverIds)
                     ->where('company_id', auth()->user()->company_id)
-                    ->first();
+                    ->get();
 
-                if ($approver) {
+                foreach ($approvers as $approver) {
                     $approverEmail = $approver->email ?: $approver->email2;
                     if (!empty($approverEmail)) {
                         Mail::to($approverEmail)->send(

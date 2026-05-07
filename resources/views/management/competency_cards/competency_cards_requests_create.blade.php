@@ -129,7 +129,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
-                <form action="{{ route('competencycardrequests.store',app()->getLocale()) }}" method="POST" enctype="multipart/form-data">
+                <form id="create_competency_form" action="{{ route('competencycardrequests.store',app()->getLocale()) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     <div class="mb-3">
                         <label for="competency_name" class="form-label">{{ __('users.competency_name') }}</label>
@@ -144,17 +144,18 @@
                             <div class="form-group">
                                 <label for="coursePlan" class="form-label">{{ __('users.download_certificate') }}</label>
                                 <input type="file" id="coursePlan" class="form-control file-loading" name="coursePlan">
+                                <small class="text-muted">{{ __('users.accepted_file_types_competency_card') }}</small>
                             </div>
                         
                     </div>
                     <div class="mb-3">
-                        <label for="approved_by" class="form-label">{{ __('users.approuved_by') }}</label>
-                        <select id="approved_by" class="form-control" name="approved_by">
-                            <option value="">{{ __('users.username') }}</option>
+                        <label for="approved_by" class="form-label">{{ __('users.approved_by') }}</label>
+                        <select id="approved_by" class="form-control select2" name="approved_by[]" multiple required>
                             @foreach($users as $user)
                             <option value="{{ $user->id }}">{{ $user->name }} [{{ $user->username }}]</option>
                             @endforeach
                         </select>
+                        
                     </div>
                     <!-- Champ caché pour approuver -->
                     <input type="hidden" id="approved" name="approved" value="0">
@@ -170,7 +171,7 @@
                         <small class="text-muted">{{ __('users.confirmation_warning') }}</small>
                     </div>
 
-                    <button type="submit" class="btn btn-primary" id="submit_button">{{ __('other.save') }}</button>
+                    <button type="submit" class="btn btn-primary" id="submit_button" disabled>{{ __('other.save') }}</button>
                 </form>
             </div>
         </div>
@@ -240,7 +241,7 @@
 @endforeach
 <script>
     function checkApproved() {
-        var approvedBy = document.getElementById('approved_by').value;
+        var approvedBy = document.getElementById('approved_by').selectedOptions.length;
         var approvedField = document.getElementById('approved');
         
         if (approvedBy) {
@@ -250,8 +251,53 @@
         }
     }
 
+    function toggleCreateSubmitButton() {
+        const createForm = document.getElementById('create_competency_form');
+        const createSubmitButton = document.getElementById('submit_button');
+
+        if (!createForm || !createSubmitButton) {
+            return;
+        }
+
+        createSubmitButton.disabled = !createForm.checkValidity();
+    }
+
     // Script pour gérer les cases à cocher de confirmation
     document.addEventListener('DOMContentLoaded', function() {
+        const createApproverSelect = document.getElementById('approved_by');
+        const createForm = document.getElementById('create_competency_form');
+        const createRequiredInputs = document.querySelectorAll('#create_competency_form input[required], #create_competency_form select[required], #create_competency_form textarea[required]');
+        const createModal = $('#createLocationModal');
+
+        if (createApproverSelect && typeof $ !== 'undefined' && $.fn.select2) {
+            $('#approved_by').select2({
+                width: '100%',
+                dropdownParent: createModal,
+                placeholder: "{{ __('users.username') }}",
+                allowClear: true
+            });
+        }
+
+        if (createApproverSelect) {
+            createApproverSelect.addEventListener('change', checkApproved);
+            checkApproved();
+        }
+
+        if (createForm) {
+            createForm.addEventListener('submit', function(event) {
+                if (!createForm.checkValidity()) {
+                    event.preventDefault();
+                }
+            });
+        }
+
+        createRequiredInputs.forEach(input => {
+            input.addEventListener('input', toggleCreateSubmitButton);
+            input.addEventListener('change', toggleCreateSubmitButton);
+        });
+
+        toggleCreateSubmitButton();
+
         // Sélectionner toutes les cases à cocher de confirmation
         const checkboxes = document.querySelectorAll('.confirmation-checkbox');
         

@@ -20,6 +20,8 @@ return [
     "approuved" => "Approved",
     "approved" => "Approved",
     "approved_by" => "Approved by",
+    "multi_select_hint" => "Tip: hold Ctrl (or Cmd on Mac) to select multiple users.",
+    "accepted_file_types_competency_card" => "Accepted files: PDF, DOCX, JPG, JPEG, PNG (max 2 MB).",
     "approve" => "Approve",
     "approved_cards" => "Approved Cards",
     "approver" => "Approver",
