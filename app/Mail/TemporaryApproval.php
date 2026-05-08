@@ -30,7 +30,7 @@ class TemporaryApproval extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: "PAELO - Demande d'autorisation pour un utilisateur temporaire / Authorization request for a temporary user",       
+            subject: "PAELO - Demande d'approbation pour un utilisateur temporaire / Approval request for a temporary user",       
         );
     }
 
