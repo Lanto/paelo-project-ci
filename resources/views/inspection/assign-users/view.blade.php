@@ -14,6 +14,9 @@
                         <div class="mb-3 card-subtitle"><b> {{ __('users.id_matricule_num') }} : </b> {{ $user->uid }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
+                        <a href="{{ route('user-inspections.index', [$locale]) }}" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                            {{ __("inspection.mes_inspections") }}
+                        </a>
                         <button type="button" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#assignInspectionModal">
                             <i class="ti ti-plus fs-4"></i>
                             {{ __('inspection.assign_inspection') }}
