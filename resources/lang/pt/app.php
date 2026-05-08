@@ -903,6 +903,8 @@ return [
     'training_passed' => 'Formação concluída',
     'training_prefix' => 'Prefixo da formação',
     'prefix_already_used' => 'O prefixo :prefix já é utilizado para outra formação desta empresa.',
+    'training_name_already_used' => 'O nome da formação ":name" já é utilizado para outra formação desta empresa.',
+    'training_duplicate_info' => 'Não foi possível criar a formação: o nome e/ou o prefixo já existem.',
     'trainings.prefix_already_used' => 'O prefixo :prefix já é utilizado para outra formação desta empresa.',
     'training_report' => 'Relatório de formação',   
     'training_reports' => 'Relatórios de formação',

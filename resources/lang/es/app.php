@@ -903,6 +903,8 @@ return [
     'training_passed' => 'Formación aprobada',
     'training_prefix' => 'Prefijo de formación',
     'prefix_already_used' => 'El prefijo :prefix ya se utiliza para otra formación de esta empresa.',
+    'training_name_already_used' => 'El nombre de la formación ":name" ya se utiliza para otra formación de esta empresa.',
+    'training_duplicate_info' => 'No se pudo crear la formación: el nombre y/o el prefijo ya existen.',
     'trainings.prefix_already_used' => 'El prefijo :prefix ya se utiliza para otra formación de esta empresa.',
     'training_report' => 'Informe de formación',
     'training_reports' => 'Informes de formación',

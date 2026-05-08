@@ -404,17 +404,23 @@ class TrainingController extends Controller
         // Validation de base
         $validated = $request->validate($validation);
 
-        // Validation métier : préfixe unique par compagnie
-        // (uniquement si un prefix est fourni)
+        // Validation métier : nom/préfixe uniques par compagnie.
+        $name = trim((string) $request->input('name', ''));
         $prefix = trim((string) $request->input('prefix', ''));
-        if ($prefix !== '') {
-            if ($this->trainingPrefixExistsForCompany($this->company->id, $prefix, $training?->id)) {
-                return redirect()->back()
-                    ->withErrors([
-                        'prefix' => __('app.prefix_already_used', ['prefix' => $prefix]),
-                    ])
-                    ->withInput();
-            }
+        $duplicateErrors = [];
+
+        if ($name !== '' && $this->trainingNameExistsForCompany($this->company->id, $name, $training?->id)) {
+            $duplicateErrors['name'] = __('app.training_name_already_used', ['name' => $name]);
+        }
+        if ($prefix !== '' && $this->trainingPrefixExistsForCompany($this->company->id, $prefix, $training?->id)) {
+            $duplicateErrors['prefix'] = __('app.prefix_already_used', ['prefix' => $prefix]);
+        }
+
+        if (!empty($duplicateErrors)) {
+            return redirect()->back()
+                ->withErrors($duplicateErrors)
+                ->with('training_duplicate_info', __('app.training_duplicate_info'))
+                ->withInput();
         }
 
         $data = $request->all();
@@ -2665,6 +2671,27 @@ class TrainingController extends Controller
 
         $q = Training::where('company_id', $companyId)
             ->whereRaw('LOWER(TRIM(prefix)) = ?', [strtolower($p)]);
+
+        if ($excludeTrainingId) {
+            $q->where('id', '!=', $excludeTrainingId);
+        }
+
+        return $q->exists();
+    }
+
+    /**
+     * Vérifie si un nom de formation est déjà utilisé par une autre formation de la même compagnie.
+     * Comparaison insensible à la casse et au trim, pour éviter les doublons "Formation A" vs " formation a ".
+     */
+    private function trainingNameExistsForCompany(int $companyId, string $name, ?int $excludeTrainingId = null): bool
+    {
+        $n = trim($name);
+        if ($n === '') {
+            return false;
+        }
+
+        $q = Training::where('company_id', $companyId)
+            ->whereRaw('LOWER(TRIM(name)) = ?', [strtolower($n)]);
 
         if ($excludeTrainingId) {
             $q->where('id', '!=', $excludeTrainingId);
