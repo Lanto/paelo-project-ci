@@ -17,6 +17,7 @@ return [
     'list_approved_documents' => 'List of Approved Documents',
     'list_documents' => 'List of General Documents',
     'list_establishments' => 'List of Establishments',
+    'no_approved_documents' => 'No approved documents',
     'menu_title' => 'General Document',
     'name' => 'General Document',
     'name_required' => 'Name Is Required',

@@ -17,6 +17,7 @@ return [
     'list_approved_documents' => 'Lista de Documentos Aprobados',
     'list_documents' => 'Lista de Documentos Generales',
     'list_establishments' => 'Lista de Establecimientos',
+    'no_approved_documents' => 'No hay documentos aprobados',
     'menu_title' => 'Documentos Generales',
     'name' => 'Documentos Generales',
     'name_required' => 'El nombre es obligatorio',

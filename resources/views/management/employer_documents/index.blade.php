@@ -13,11 +13,9 @@
                 <a href="{{ route('general-documents.menu', ['locale' => app()->getLocale()]) }}" class="btn btn-info me-2">
                     <i class="fas fa-arrow-left"></i> {{ __('app.back') }}
                 </a>
-                @if(auth()->user()->role_user->role_id != 6)
-                    <a href="{{ route('employer-documents.create', ['locale' => app()->getLocale()]) }}" class="btn btn-primary">
-                        <i class="bi bi-plus-circle"></i> {{ __('employer_documents.create') }}
-                    </a>
-                @endif
+                <a href="{{ route('employer-documents.create', ['locale' => app()->getLocale()]) }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> {{ __('employer_documents.create') }}
+                </a>
             </div>
         </div>
     </div>

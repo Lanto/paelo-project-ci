@@ -17,6 +17,7 @@ return [
     'list_approved_documents' => 'Liste des documents approuvés',
     'list_documents' => 'Liste des documents généraux',
     'list_establishments' => 'Liste des établissements',
+    'no_approved_documents' => 'Aucun document approuvé',
     'menu_title' => 'Document généraux',
     'name' => 'Document généraux',
     'name_required' => 'Le nom est requis',
