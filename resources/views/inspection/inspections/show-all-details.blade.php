@@ -2522,6 +2522,7 @@
                 var _url            = _detailsForm.action;
 
                 _queueDetails(_url, _csrfToken, {
+                    user_inspection_id: {{ $userInspection->id }},
                     inspection_date: _inspectionDate,
                     employee_name:   _employeeName,
                 })
@@ -2562,7 +2563,10 @@
             });
             if (!items.length) return;
             // Prendre le dernier item en queue (le plus récent)
-            var last = items[items.length - 1];
+            var _currentId = {{ $userInspection->id }};
+            var matching = items.filter(function(i) { return i.user_inspection_id === _currentId; });
+            if (!matching.length) return;
+            var last = matching[matching.length - 1];
             var _dateCell = document.getElementById('detail-inspection-date');
             var _empCell  = document.getElementById('detail-employee-name');
             if (_dateCell && last.inspection_date) _dateCell.textContent = last.inspection_date;
