@@ -81,7 +81,7 @@
                                 
                                 // Détecter le type réel du fichier au lieu d'utiliser data_type
                                 $realFileType = null;
-                                if (!empty($data_path) && $task->data_type != 'url' && $task->data_type != 'scorm') {
+                                if (!empty($data_path) && $task->data_type != 'url' && $task->data_type != 'scorm' && $task->data_type != 'media' && is_string($data_path)) {
                                     $realFileType = FileHelper::detectFileType($data_path);
                                 }
                                 // Utiliser le type détecté si disponible, sinon utiliser data_type
@@ -136,36 +136,16 @@
                             </iframe>
                             @endif
                             
-                            @if ($task->data_type == 'media' && $track_record->user_training->training->platform_id != 5 && $displayType != 'image' && $displayType != 'video' && $displayType != 'pdf')
-                            @php
-                                // Pour media avec plusieurs images, désérialiser et afficher toutes
-                                $mediaPaths = [];
-                                if (!empty($task->data_path)) {
-                                    $unserialized = @unserialize($task->data_path);
-                                    if ($unserialized !== false && is_array($unserialized)) {
-                                        foreach ($unserialized as $key => $val) {
-                                            $keyFormatted = $key;
-                                            if (strpos($keyFormatted, 'page-') === 0) {
-                                                $keyFormatted = str_replace('page-', '', $keyFormatted);
-                                            }
-                                            if (strlen($keyFormatted) == 5) {
-                                                $keyFormatted = str_pad($keyFormatted, 6, '0', STR_PAD_LEFT);
-                                            }
-                                            $mediaPaths[$keyFormatted] = Storage::url($val);
-                                        }
-                                        ksort($mediaPaths);
-                                    }
-                                }
-                            @endphp
-                            @if (!empty($mediaPaths))
+                            @if ($task->data_type == 'media' && $track_record->user_training->training->platform_id != 5)
+                            @if (is_array($data_path) && !empty($data_path))
                                 <div class="image-container">
-                                    @foreach ($mediaPaths as $mediaKey => $mediaVal)
+                                    @foreach ($data_path as $data_path_key => $data_path_val)
                                     <div class="mb-3">
-                                        <img src="{{ $mediaVal }}" style="max-width:70%;height:auto;" alt="{{ $task->title }}">
+                                        <img src="{{ $data_path_val }}" style="width:100%;height:auto;" title="{{ $data_path_key }}">
                                     </div>
                                     @endforeach
                                 </div>
-                            @elseif ($data_path)
+                            @elseif (!empty($data_path))
                                 <img src="{{ $data_path }}" style="max-width:70%;height:auto;" alt="{{ $task->title }}">
                             @endif
                             @endif

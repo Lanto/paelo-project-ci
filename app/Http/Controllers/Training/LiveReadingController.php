@@ -58,8 +58,8 @@ class LiveReadingController extends Controller
                 ->where('training.paid', 0)
                 ->groupBy('training.id', 'training.name', 'training.prefix')
                 ->orderBy('training.name')
-                ->orderBy('training.prefix')
-                ->having('min_completed', 1);
+                ->orderBy('training.prefix');
+                //->having('min_completed', 1);
 
             switch ($category_id) {
                 case 1:
@@ -181,6 +181,7 @@ class LiveReadingController extends Controller
         $department_id = $request->department_id;
         $subdepartment_id = $request->subdepartment_id;
         $location_id = $request->location_id;
+        $search_user = trim($request->search_user ?? '');
         $training = Training::find($training_id);
 
         if ($training) {
@@ -191,28 +192,39 @@ class LiveReadingController extends Controller
 
             $qb_available_users = User::select('users.id', 'users.lname', 'users.fname', 'users.ref', 'users.nas', 'users.uid');
             $qb_available_users = $qb_available_users->where('users.company_id', $this->company->id);
-            $qb_available_users = $qb_available_users->whereIn('users.status', [0,1, 3, -10])->where('users.is_deleted', 0);
+            $qb_available_users = $qb_available_users->whereIn('users.status', [0, 1, 3, -10])->where('users.is_deleted', 0);
             $qb_available_users = $qb_available_users->whereNotIn('users.id', $users_in_group_id);
-            $qb_available_users = $department_id ? $qb_available_users->where('users.department_id', $department_id) : $qb_available_users;
+            $qb_available_users = $department_id    ? $qb_available_users->where('users.department_id', $department_id)       : $qb_available_users;
             $qb_available_users = $subdepartment_id ? $qb_available_users->where('users.subdepartment_id', $subdepartment_id) : $qb_available_users;
-            $qb_available_users = $location_id ? $qb_available_users->where('users.location_id', $location_id) : $qb_available_users;
-            $available_users = $qb_available_users->get();
+            $qb_available_users = $location_id      ? $qb_available_users->where('users.location_id', $location_id)           : $qb_available_users;
 
-            $departments = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            // Recherche par nom, prénom ou matricule
+            if ($search_user !== '') {
+                $qb_available_users = $qb_available_users->where(function ($q) use ($search_user) {
+                    $q->where('users.fname', 'like', "%{$search_user}%")
+                      ->orWhere('users.lname', 'like', "%{$search_user}%")
+                      ->orWhere('users.uid',   'like', "%{$search_user}%");
+                });
+            }
+
+            $available_users = $qb_available_users->orderBy('users.lname')->orderBy('users.fname')->get();
+
+            $departments   = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
             $subdepartments = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-            $locations = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-            $groups = Group::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            $locations     = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+            $groups        = Group::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
 
-            $data['users_in_group'] = $users_in_group;
-            $data['available_users'] = $available_users;
-            $data['departments'] = $departments;
-            $data['subdepartments'] = $subdepartments;
-            $data['locations'] = $locations;
-            $data['groups'] = $groups;
-            $data['department_id'] = $department_id;
-            $data['subdepartment_id'] = $subdepartment_id;
-            $data['location_id'] = $location_id;
-            $data['training'] = $training;
+            $data['users_in_group']    = $users_in_group;
+            $data['available_users']   = $available_users;
+            $data['departments']       = $departments;
+            $data['subdepartments']    = $subdepartments;
+            $data['locations']         = $locations;
+            $data['groups']            = $groups;
+            $data['department_id']     = $department_id;
+            $data['subdepartment_id']  = $subdepartment_id;
+            $data['location_id']       = $location_id;
+            $data['search_user']       = $search_user;
+            $data['training']          = $training;
 
             return view('training.live-reading.select-trainees', $data);
         } else {

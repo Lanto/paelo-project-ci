@@ -70,7 +70,7 @@
                                     <input type="text" class="form-control" id="name" name="search[name]"/>
                                 </th>
                                 <th>
-                                    <input type="text" class="form-control daterange" id="start_date" name="search[start_date]"/>
+                                    <input type="text" class="form-control daterange" id="start_date" name="search[start_date]" value="{{ $search['start_date'] ?? '' }}"/>
                                 </th>
                                 <th>
                                     <input type="text" class="form-control daterange" id="end_date" name="search[end_date]"/>
@@ -104,7 +104,11 @@
                                     </select>
                                 </th>
                                 <th class="table-actions sticky-search-button">
-                                    <a class="btn bg-danger-subtle text-danger" href="{{ route($current_route_name, [$locale, $is_archive]) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                    <a class="btn bg-danger-subtle text-danger" 
+                                    href="{{ route($current_route_name, [$locale, $is_archive, 'reset' => 1]) }}" 
+                                    title="{{ __('app.reset_filter') }}" 
+                                    data-bs-toggle="tooltip" 
+                                    data-bs-placement="bottom">
                                         <i class="ti ti-filter-off fs-4"></i>
                                     </a>
                                     <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">

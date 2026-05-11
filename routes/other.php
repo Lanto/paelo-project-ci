@@ -62,6 +62,18 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
 // time-bank
 Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
 {
+    Route::prefix('time-bank-group')->group(function ()
+    {
+        Route::get('/add', [TimeBankController::class, 'add_group'])
+            ->name('time-bank-group.add');
+        Route::get('/edit', [TimeBankController::class, 'edit_group'])
+            ->name('time-bank-group.edit');
+        Route::post('/', [TimeBankController::class, 'store_group'])
+            ->name('time-bank-group.store');
+        Route::delete('/', [TimeBankController::class, 'destroy_group'])
+            ->name('time-bank-group.destroy');
+    });
+
     Route::prefix('time-bank')->group(function ()
     {
         Route::get('/', [TimeBankController::class, 'index'])

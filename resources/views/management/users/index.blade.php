@@ -45,7 +45,7 @@ foreach ($is_visible_list as $var => $val)
                     </div>
                     @endif
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        @if(auth()->user()->role_user->role_id != 2)
+                        @if(!in_array(optional(auth()->user()->role_user)->role_id, [2, 3]))
                         <div class="d-flex align-items-center justify-content-between gap-6">
                             <!-- Bulk Actions Dropdown -->
                             @if(auth()->user()->role_user->role_id != 5)

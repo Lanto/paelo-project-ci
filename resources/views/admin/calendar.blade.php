@@ -9,6 +9,26 @@
     .modal-content {
         width: fit-content;
     }
+    .fc-timegrid-event .fc-event-main {
+        color: inherit !important;
+    
+    }
+    .fc-timegrid-event .fc-event-main {
+        white-space: normal !important;
+        word-break: break-word;
+        overflow: hidden;
+    }
+    .fc-daygrid-more-link.fc-more-link {
+        font-weight: bold;
+        font-size: 14px;
+        transition: 0.2s;
+        color: #0dcaf0;
+        margin-top: 10px;
+    }
+
+    .fc-daygrid-more-link.fc-more-link:hover {
+        transform: scale(1.05);
+    }
 </style>
 <div class="main-content container-fluid">
     <section class="section">
@@ -313,6 +333,11 @@
             height: checkWidowWidth() ? 900 : 1052,
             initialView: checkWidowWidth() ? "listWeek" : "dayGridMonth",
             initialDate: `${newDate.getFullYear()}-${getDynamicMonth()}-07`,
+            // dayMaxEvents: true,
+            dayMaxEventRows: 3,
+            moreLinkContent(arg) {
+                return `{{ __('app.see_all_trainings') }}` + ' (' + (2 + arg.num) + ')';
+            },
             headerToolbar: calendarHeaderToolbar,
             events: calendarEventsList,
             // select: calendarSelect,

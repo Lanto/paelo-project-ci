@@ -101,4 +101,11 @@ return [
     "completed" => "Completed",
     "time_bank_add" => "Time Bank - Add",
     "time_bank_edit" => "Time Bank - Edit",
+    "no_results_found" => "No results found",
+    'global_time' => 'Global Time',
+    'remaining_time' => 'Remaining time',
+    "parent_task" => "Parent task",
+    "time_bank_group_add" => "Time Bank Parent - Add",
+    "time_bank_group_edit" => "Time Bank Parent - Edit",
+    "message_warning_delete_parent_task" => "Warning, deleting the parent task will also delete its associated tasks.",
 ];

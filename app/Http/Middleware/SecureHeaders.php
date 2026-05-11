@@ -19,22 +19,22 @@ class SecureHeaders
         $response->headers->set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
         $response->headers->set('Permissions-Policy', 'camera=(self), microphone=(), geolocation=(), browsing-topics=()');
         $response->headers->set('X-Permitted-Cross-Domain-Policies', 'none');
-        $response->headers->set('Cross-Origin-Resource-Policy', 'same-origin');
+        $response->headers->set('Cross-Origin-Resource-Policy', 'cross-origin'); // Permet à Microsoft de lire les fichiers pptx
         $response->headers->set('Cross-Origin-Opener-Policy', 'same-origin');
-        $response->headers->set('Cross-Origin-Embedder-Policy', 'unsafe-none');
+        // Cross-Origin-Embedder-Policy retiré : bloque le chargement des ressources Microsoft Office Online
 
         // --- CSP ---
         $cspDirectives = [
             "default-src 'self'",
-            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://code.jquery.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.datatables.net https://www.googletagmanager.com https://js.stripe.com https://unpkg.com https://consentcdn.cookiebot.com https://cloud.scorm.com",
+            "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://code.jquery.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://cdn.datatables.net https://www.googletagmanager.com https://js.stripe.com https://unpkg.com https://consentcdn.cookiebot.com https://cloud.scorm.com https://*.officeapps.live.com https://*.office.net https://*.microsoft.com",
             
-            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net https://code.jquery.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.datatables.net",
+            "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://fonts.bunny.net https://code.jquery.com https://cdnjs.cloudflare.com https://cdn.jsdelivr.net https://cdn.datatables.net https://*.officeapps.live.com https://*.office.net",
             
-            "img-src 'self' data: https://www.google-analytics.com https://*.stripe.com https://www.googletagmanager.com https://consentcdn.cookiebot.com",
+            "img-src 'self' data: https://www.google-analytics.com https://*.stripe.com https://www.googletagmanager.com https://consentcdn.cookiebot.com https://*.officeapps.live.com https://*.office.net https://*.microsoft.com",
             
-            "font-src 'self' data: https://fonts.gstatic.com https://fonts.bunny.net https://cdnjs.cloudflare.com",
+            "font-src 'self' data: https://fonts.gstatic.com https://fonts.bunny.net https://cdnjs.cloudflare.com https://*.officeapps.live.com https://*.office.net",
             
-            "frame-src 'self' https://view.officeapps.live.com https://js.stripe.com https://my.matterport.com https://www.youtube.com https://youtube.com https://youtu.be https://consent.cookiebot.com",
+            "frame-src 'self' https://view.officeapps.live.com https://*.officeapps.live.com https://*.office.net https://*.microsoft.com https://js.stripe.com https://my.matterport.com https://www.youtube.com https://youtube.com https://youtu.be https://consent.cookiebot.com",
             
             "frame-ancestors 'self'",
             "form-action 'self'",
@@ -58,6 +58,11 @@ class SecureHeaders
             'https://cdnjs.cloudflare.com',
             'https://consentcdn.cookiebot.com',
             'https://consent.cookiebot.com',
+            // Microsoft Office Online (WOPI viewer)
+            'https://*.officeapps.live.com',
+            'https://*.office.net',
+            'https://*.microsoft.com',
+            'https://apps.paelo.ca',
         ];
 
         if (app()->isLocal()) {

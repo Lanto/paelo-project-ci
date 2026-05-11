@@ -101,4 +101,11 @@ return [
     "completed" => "Complétée",
     "time_bank_add" => "Banque d'heure - Ajout",
     "time_bank_edit" => "Banque d'heure - Modification",
+    "no_results_found" => "Aucun résultat trouvé",
+    'global_time' => 'Temps global',
+    'remaining_time' => 'Temps restant',
+    'parent_task' => 'Tâche parente',
+    'time_bank_group_add' => 'Groupe de banque d’heures - Ajout',
+    'time_bank_group_edit' => 'Groupe de banque d’heures - Modification',
+    'message_warning_delete_parent_task' => 'Attention, la suppression de la tâche parente entraînera également la suppression de ses tâches associées.',
 ];

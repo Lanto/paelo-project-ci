@@ -100,4 +100,11 @@ return [
     "completed" => "Completado",
     "time_bank_add" => "Banco de horas - Agregar",
     "time_bank_edit" => "Banco de horas - Editar",
+    "no_results_found" => "No se encontraron resultados",
+    'global_time' => 'Tiempo global',
+    'remaining_time' => 'Tiempo restante',
+    'parent_task' => 'Tarea principal',
+    'time_bank_group_add' => 'Grupo de banco de horas - Añadir',
+    'time_bank_group_edit' => 'Grupo de banco de horas - Editar',
+    'message_warning_delete_parent_task' => 'Atención, la eliminación de la tarea principal también eliminará sus tareas asociadas.',
 ];

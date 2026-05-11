@@ -46,7 +46,21 @@
                 <br />
                 <form action="{{ route('training.live-reading.select-trainees', [$locale, $training->id]) }}" method="GET">
                     <div class="row">
-                        <div class="col-md-4">
+                        <div class="col-md-3">
+                            <div class="form-floating mb-3">
+                                <input type="text"
+                                    class="form-control"
+                                    id="search_user"
+                                    name="search_user"
+                                    value="{{ $search_user ?? '' }}"
+                                    placeholder="{{ __('app.search_by_name_or_family_name_or_matricule_id') }}"
+                                    autocomplete="off">
+                                <label for="search_user">
+                                    <i class="ti ti-search me-1"></i>{{ __('app.search_by_name_or_family_name_or_matricule_id') }}
+                                </label>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="department_id" name="department_id" aria-label="{{ __('app.department') }}" onchange="this.form.submit()">
                                     <option value="">{{ __('app.select') }} ...</option>
@@ -57,7 +71,7 @@
                                 <label for="department_id">{{ __('app.department') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="subdepartment_id" name="subdepartment_id" aria-label="{{ __('app.sub_department') }}" onchange="this.form.submit()">
                                     <option value="">{{ __('app.select') }} ...</option>
@@ -68,7 +82,7 @@
                                 <label for="subdepartment_id">{{ __ ('app.subdepartment') }}</label>
                             </div>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <div class="form-floating mb-3 select2-auto-height">
                                 <select class="form-select select2" id="location_id" name="location_id" aria-label="{{ __('users.location_division') }}" onchange="this.form.submit()">
                                     <option value="">{{ __('app.select') }} ...</option>
@@ -78,6 +92,14 @@
                                 </select>
                                 <label for="location_id">{{ __('users.location_division') }}</label>
                             </div>
+                        </div>
+                        <div class="col-md-12 text-end mb-2">
+                            <button type="submit" class="btn btn-primary btn-sm">
+                                <i class="ti ti-search fs-4"></i> {{ __('app.search') }}
+                            </button>
+                            <a href="{{ route('training.live-reading.select-trainees', [$locale, $training->id]) }}" class="btn btn-secondary btn-sm">
+                                <i class="ti ti-filter-off fs-4"></i> {{ __('app.reset_filter') }}
+                            </a>
                         </div>
                     </div>
                 </form>

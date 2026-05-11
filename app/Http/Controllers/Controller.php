@@ -137,7 +137,11 @@ abstract class Controller
      */
     public function sec_to_time_full($seconds)
     {
-        return gmdate("H:i:s", $seconds);
+        $seconds = max(0, (int) $seconds);
+        $h = floor($seconds / 3600);
+        $m = floor(($seconds % 3600) / 60);
+        $s = $seconds % 60;
+        return sprintf('%02d:%02d:%02d', $h, $m, $s);
     }
 
     /**

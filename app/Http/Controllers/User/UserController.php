@@ -1370,7 +1370,7 @@ class UserController extends Controller
                 ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
                 ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid')
                 ->orderBy('users.lname')
                 ->get();
 
@@ -1379,7 +1379,7 @@ class UserController extends Controller
                 ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
                 ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname');
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
 
             if ($search) {
                 $query->where('users.id', $search);
@@ -1392,7 +1392,7 @@ class UserController extends Controller
                 ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
                 ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname')
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid')
                 ->orderBy('users.lname')
                 ->get();
 
@@ -1401,7 +1401,7 @@ class UserController extends Controller
                 ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
                 ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname');
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
 
             if ($search) {
                 $query->where('users.id', $search);
@@ -4610,15 +4610,19 @@ class UserController extends Controller
             $user_trainings = UserTraining::where('user_id', $src_user->id)->get();
             foreach ($user_trainings as $user_training) 
             {
-                $user_training->user_id = $dst_user->id;
-                $user_training->save();
+                $user_trainings_dst = UserTraining::where('user_id', $dst_user->id)
+                    ->where('training_id', $user_training->training_id)
+                    ->get();
+                $this->move_object_training($user_training, $user_trainings_dst, $dst_user, true);
             }
 
             $assigned_trainings = AssignedTraining::where('user_id', $src_user->id)->get();
             foreach ($assigned_trainings as $assigned_training) 
             {
-                $assigned_training->user_id = $dst_user->id;
-                $assigned_training->save();
+                $assigned_trainings_dst = AssignedTraining::where('user_id', $dst_user->id)
+                    ->where('training_id', $assigned_training->training_id)
+                    ->get();
+                $this->move_object_training($assigned_training, $assigned_trainings_dst, $dst_user, false);
             }
         }
         if ($action == 'move_competency')
@@ -4626,11 +4630,119 @@ class UserController extends Controller
             $competencies_user = CompetencyUser::where('user_id', $src_user->id)->get();
             foreach ($competencies_user as $competency_user)
             {
-                $competency_user->user_id = $dst_user->id;
-                $competency_user->save();
+                $competencies_user_dst = CompetencyUser::where('user_id', $dst_user->id)
+                    ->where('competency_id', $competency_user->competency_id)
+                    ->get();
+                if (!count($competencies_user_dst))
+                {
+                    $competency_user->user_id = $dst_user->id;
+                    $competency_user->save();
+                }
+                else 
+                {
+                    foreach ($competencies_user_dst as $competency_user_dst)
+                    {
+                        if ($competency_user_dst->date > $competency_user->date)
+                        {
+                            $competency_user->delete();
+                        }
+                        else 
+                        {
+                            $competency_user_dst->delete();
+                            $competency_user->user_id = $dst_user->id;
+                            $competency_user->save();
+                        }
+                    }
+                }            
             }
         }
 
         return redirect()->back()->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * Handle attest/cert date
+     */
+    public function get_result_date($object_training, $is_user_training = true)
+    {
+        $date = null;
+
+        if ($is_user_training)
+        {
+            $user_training = $object_training;
+            if ($user_training->attestation && $user_training->attest_date)
+            {
+                $date = $user_training->attest_date;
+            }
+
+            if ($user_training->certification && $user_training->cert_date)
+            {
+                $date = $user_training->cert_date;
+            }
+        }
+        else 
+        {
+            $assigned_training = $object_training;
+            if (/*$assigned_training->training->result == 1 && */$assigned_training->attest_date)
+            {
+                $date = $assigned_training->attest_date;
+            }
+
+            if (/*$assigned_training->training->result == 2 && */$assigned_training->cert_date)
+            {
+                $date = $assigned_training->cert_date;
+            }
+        }
+
+        return $date;
+    }
+
+    /**
+     * Hande move object training
+     */
+    public function move_object_training($object_training, $object_trainings_dst, $dst_user, $is_user_training = true)
+    {
+        if (!count($object_trainings_dst))
+        {
+            $object_training->user_id = $dst_user->id;
+            $object_training->save();
+        }
+        else 
+        {
+            $result_date = $this->get_result_date($object_training, $is_user_training);
+            if ($result_date)
+            {
+                foreach ($object_trainings_dst as $object_training_dst)
+                {
+                    $result_date_dst = $this->get_result_date($object_training_dst, $is_user_training);
+                    if ($result_date_dst)
+                    {
+                        if ($result_date_dst > $result_date)
+                        {
+                            $object_training->delete();
+                        }
+                        else
+                        {
+                            $object_training_dst->delete();
+                            $object_training->user_id = $dst_user->id;
+                            $object_training->save();
+                        }
+                    }
+                    else 
+                    {
+                        $object_training_dst->delete();
+                        $object_training->user_id = $dst_user->id;
+                        $object_training->save();
+                    }
+                }
+            }
+            else 
+            {
+                foreach ($object_trainings_dst as $object_training_dst)
+                {
+                    $object_training->delete();
+                }
+            }
+        }
     }
 }

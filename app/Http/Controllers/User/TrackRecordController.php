@@ -321,7 +321,7 @@ class TrackRecordController extends Controller
             $data_path = $task->data_path;
             $data_path_name = "";
 
-            if (in_array($task->data_type, array('image', 'video', 'scorm', 'media')))
+            if (in_array($task->data_type, array('image', 'video', 'scorm')))
             {
                 $data_path = $this->unserialize($task->data_path);
                 if ($task->data_type == 'scorm' && count($data_path) == 1)
@@ -338,6 +338,33 @@ class TrackRecordController extends Controller
                 if ($track_record->user_training->training->platform_id == 5)
                 {
                     $data_path = asset($data_path);
+                }
+            }
+
+            if ($task->data_type === 'media')
+            {
+                $data_path_name = $task->title;
+                $serialized = $this->unserialize($task->data_path);
+                if ($track_record->user_training->training->platform_id == 5)
+                {
+                    // PowerPoint : URL directe
+                    $data_path = asset(Storage::url(reset($serialized)));
+                }
+                else
+                {
+                    // PDF converti en images : même logique que TaskController::view()
+                    $new_data_path = [];
+                    foreach ($serialized as $key => $val)
+                    {
+                        $new_data_path[$key] = Storage::url($val);
+                    }
+                    // Tri numérique des clés (page-1.jpg, 01.jpg, 0001.jpg...)
+                    uksort($new_data_path, function($a, $b) {
+                        preg_match('/(\d+)/', $a, $ma);
+                        preg_match('/(\d+)/', $b, $mb);
+                        return (int)($ma[1] ?? 0) <=> (int)($mb[1] ?? 0);
+                    });
+                    $data_path = $new_data_path;
                 }
             }
             $data['task'] = $task;

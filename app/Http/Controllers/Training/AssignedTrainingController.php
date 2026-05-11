@@ -833,15 +833,120 @@ class AssignedTrainingController extends Controller
             $data[$assigned_training->id][] = $ref_data['training_valid'][$assigned_training->completed] ?? '';
         }
 
-        $filename = "export_assigned_training_" . date('Ymd_His') . ".csv";
+        $format   = $request->input('format', 'csv');
+        $filename = "export_assigned_training_" . date('Ymd_His') . "." . $format;
 
-        $handle = fopen($filename, 'w+');
+        // ── XLSX / XLS : vrai fichier Excel via PhpSpreadsheet ──────────────────
+        if (in_array($format, ['xlsx', 'xls'])) {
+            $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('Export');
+
+            $rowIndex = 1;
+            foreach ($data as $row) {
+                $colIndex = 1;
+                foreach ($row as $cell) {
+                    $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($colIndex++);
+                    $sheet->setCellValue("{$colLetter}{$rowIndex}", $cell !== null ? (string) $cell : '');
+                }
+                $rowIndex++;
+            }
+
+            // En-tête en gras
+            $highestCol = $sheet->getHighestColumn();
+            $sheet->getStyle("A1:{$highestCol}1")->getFont()->setBold(true);
+
+            // Largeur automatique
+            $highestColIndex = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($highestCol);
+            for ($col = 1; $col <= $highestColIndex; $col++) {
+                $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col);
+                $sheet->getColumnDimension($colLetter)->setAutoSize(true);
+            }
+
+            if ($format === 'xlsx') {
+                $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+                $contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+            } else {
+                $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xls($spreadsheet);
+                $contentType = 'application/vnd.ms-excel';
+            }
+
+            $tempPath = tempnam(sys_get_temp_dir(), 'export_') . '.' . $format;
+            $writer->save($tempPath);
+
+            return Response::download($tempPath, $filename, [
+                'Content-Type'        => $contentType,
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            ])->deleteFileAfterSend();
+        }
+
+        // ── CSV : UTF-8 BOM pour Excel ──────────────────────────────────────────
+        if ($format === 'csv') {
+            $tempPath = tempnam(sys_get_temp_dir(), 'export_') . '.csv';
+            $handle = fopen($tempPath, 'w');
+            // BOM UTF-8 pour que Excel ouvre correctement les accents
+            fwrite($handle, "\xEF\xBB\xBF");
+            foreach ($data as $row) {
+                fputcsv($handle, array_map(fn($v) => $v !== null ? (string) $v : '', $row), ';');
+            }
+            fclose($handle);
+
+            return Response::download($tempPath, $filename, [
+                'Content-Type'        => 'text/csv; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            ])->deleteFileAfterSend();
+        }
+
+        // ── HTML ────────────────────────────────────────────────────────────────
+        if ($format === 'html') {
+            $html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>th{background:#E5E5E5;}td,th{border:1px solid #ccc;padding:4px;}</style></head><body><table>';
+            foreach ($data as $k => $row) {
+                $tag = ($k === 'head') ? 'th' : 'td';
+                $html .= '<tr>';
+                foreach ($row as $cell) {
+                    $html .= "<{$tag}>" . htmlspecialchars((string)($cell ?? ''), ENT_QUOTES, 'UTF-8') . "</{$tag}>";
+                }
+                $html .= '</tr>';
+            }
+            $html .= '</table></body></html>';
+
+            $tempPath = tempnam(sys_get_temp_dir(), 'export_') . '.html';
+            file_put_contents($tempPath, $html);
+
+            return Response::download($tempPath, $filename, [
+                'Content-Type' => 'text/html; charset=UTF-8',
+            ])->deleteFileAfterSend();
+        }
+
+        // ── PDF ─────────────────────────────────────────────────────────────────
+        if ($format === 'pdf') {
+            $html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>body{font-size:7px;}th{background:#E5E5E5;}td,th{border:1px solid #ccc;padding:2px;}</style></head><body><table width="100%">';
+            foreach ($data as $k => $row) {
+                $tag = ($k === 'head') ? 'th' : 'td';
+                $html .= '<tr>';
+                foreach ($row as $cell) {
+                    $html .= "<{$tag}>" . htmlspecialchars((string)($cell ?? ''), ENT_QUOTES, 'UTF-8') . "</{$tag}>";
+                }
+                $html .= '</tr>';
+            }
+            $html .= '</table></body></html>';
+
+            $pdf = Pdf::loadHTML($html)->setPaper('A4', 'landscape');
+            return $pdf->download($filename);
+        }
+
+        // ── TXT (tab-separated) ─────────────────────────────────────────────────
+        $tempPath = tempnam(sys_get_temp_dir(), 'export_') . '.txt';
+        $handle = fopen($tempPath, 'w');
+        fwrite($handle, "\xEF\xBB\xBF");
         foreach ($data as $row) {
-            fputcsv($handle, $row);
+            fputcsv($handle, array_map(fn($v) => $v !== null ? (string) $v : '', $row), "\t");
         }
         fclose($handle);
 
-        return Response::download($filename)->deleteFileAfterSend();
+        return Response::download($tempPath, $filename, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+        ])->deleteFileAfterSend();
     }
 
     /**
@@ -885,84 +990,116 @@ class AssignedTrainingController extends Controller
 
         $filename = "export_activities_" . date('Ymd_His') . "." . $format;
 
-        if ($format != 'pdf') {
-            $handle = fopen($filename, 'w+');
+        // ── XLSX / XLS : vrai fichier Excel via PhpSpreadsheet ──────────────────
+        if (in_array($format, ['xlsx', 'xls'])) {
+            $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('Export');
+
+            // Totaux en haut
+            $sheet->setCellValue('A1', $data['th'][0]);
+            $sheet->setCellValue('A2', $data['pr'][0]);
+
+            $rowIndex = 3;
+            foreach ($data as $k => $row) {
+                if (in_array($k, ['th', 'pr'])) continue;
+                $colIndex = 1;
+                foreach ($row as $cell) {
+                    $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($colIndex++);
+                    $sheet->setCellValue("{$colLetter}{$rowIndex}", $cell !== null ? (string) $cell : '');
+                }
+                $rowIndex++;
+            }
+
+            // En-tête (ligne 3 = head) en gras
+            $highestCol = $sheet->getHighestColumn();
+            $sheet->getStyle("A3:{$highestCol}3")->getFont()->setBold(true);
+
+            $highestColIndex = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($highestCol);
+            for ($col = 1; $col <= $highestColIndex; $col++) {
+                $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col);
+                $sheet->getColumnDimension($colLetter)->setAutoSize(true);
+            }
+
+            if ($format === 'xlsx') {
+                $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+                $contentType = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+            } else {
+                $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xls($spreadsheet);
+                $contentType = 'application/vnd.ms-excel';
+            }
+
+            $tempPath = tempnam(sys_get_temp_dir(), 'export_') . '.' . $format;
+            $writer->save($tempPath);
+
+            return Response::download($tempPath, $filename, [
+                'Content-Type'        => $contentType,
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            ])->deleteFileAfterSend();
         }
 
-        if ($format == 'csv') {
-            foreach ($data as $row) {
-                fputcsv($handle, $row);
-            }
-        }
-        if ($format == 'html' || $format == 'pdf') {
-            $html = '
-                <!DOCTYPE html>
-                <html lang="' . $locale . '">
-                <head>
-                    <meta charset="UTF-8">
-                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                    <meta name="description" content="' . __('app.export_activities') . '" />
-                    <meta name="company" content="Paelo" />
-                    <meta name="lastModifiedBy" content="Paelo" />
-                    <meta name="created" content="' . date('Y-m-d H:i:s') . '" />
-                    <meta name="modified" content="' . date('Y-m-d H:i:s') . '" />
-                    <title>' . __('app.export_activities') . '</title>
-                    <style>th{background-color:#E5E5E5;}' . ($format == 'pdf' ? 'body {font-size: 5px;}' : '') . '</style>
-                </head>
-                <body>
-            ';
-            $html .= "<p>" . $data['th'][0] . "</p>";
-            $html .= "<p>" . $data['pr'][0] . "</p>";
-            $html .= "<table border='1' cellspacing='0' width='100%'>";
-            $html .= "<thead><tr>";
+        if ($format === 'pdf') {
+            $html = '<!DOCTYPE html><html lang="' . $locale . '"><head><meta charset="UTF-8"><style>body{font-size:5px;}th{background-color:#E5E5E5;}td,th{border:1px solid #ccc;padding:2px;}</style></head><body>';
+            $html .= "<p>" . htmlspecialchars($data['th'][0], ENT_QUOTES, 'UTF-8') . "</p>";
+            $html .= "<p>" . htmlspecialchars($data['pr'][0], ENT_QUOTES, 'UTF-8') . "</p>";
+            $html .= "<table border='1' cellspacing='0' width='100%'><thead><tr>";
             foreach ($mapping_keys as $key) {
-                $html .= "<th>" . htmlspecialchars($key) . "</th>";
+                $html .= "<th>" . htmlspecialchars($key, ENT_QUOTES, 'UTF-8') . "</th>";
             }
-            $html .= "</tr></thead>";
-            $html .= "<tbody>";
+            $html .= "</tr></thead><tbody>";
             foreach ($data as $k => $row) {
-                if (in_array($k, array('th', 'pr', 'head'))) {
-                    continue;
-                }
+                if (in_array($k, ['th', 'pr', 'head'])) continue;
                 $html .= "<tr>";
                 foreach ($row as $cell) {
-                    $html .= "<td>" . htmlspecialchars($cell) . "</td>";
+                    $html .= "<td>" . htmlspecialchars((string)($cell ?? ''), ENT_QUOTES, 'UTF-8') . "</td>";
                 }
                 $html .= "</tr>";
             }
-            $html .= "</tbody>";
-            $html .= "</table>";
-            $html .= "</body></html>";
-            if ($format == 'html') {
-                fwrite($handle, $html);
-            }
-        }
-        if ($format == 'txt') {
-            foreach ($data as $row) {
-                fputcsv($handle, $row, "\t");
-            }
-        }
-        if ($format == 'pdf') {
-            $pdf = Pdf::loadHTML($html);
-            $pdf->setPaper('A4', 'landscape');
+            $html .= "</tbody></table></body></html>";
+            $pdf = Pdf::loadHTML($html)->setPaper('A4', 'landscape');
             return $pdf->download($filename);
         }
-        if ($format == 'xls') {
-            foreach ($data as $row) {
-                fputcsv($handle, $row, "\t");
+
+        // ── HTML ────────────────────────────────────────────────────────────────
+        if ($format === 'html') {
+            $html = '<!DOCTYPE html><html><head><meta charset="UTF-8"><style>th{background:#E5E5E5;}td,th{border:1px solid #ccc;padding:4px;}</style></head><body>';
+            $html .= "<p>" . htmlspecialchars($data['th'][0], ENT_QUOTES, 'UTF-8') . "</p>";
+            $html .= "<p>" . htmlspecialchars($data['pr'][0], ENT_QUOTES, 'UTF-8') . "</p>";
+            $html .= "<table border='1' cellspacing='0' width='100%'><thead><tr>";
+            foreach ($mapping_keys as $key) {
+                $html .= "<th>" . htmlspecialchars($key, ENT_QUOTES, 'UTF-8') . "</th>";
             }
-        }
-        if ($format == 'xlsx') {
-            foreach ($data as $row) {
-                fputcsv($handle, $row, "\t");
+            $html .= "</tr></thead><tbody>";
+            foreach ($data as $k => $row) {
+                if (in_array($k, ['th', 'pr', 'head'])) continue;
+                $html .= "<tr>";
+                foreach ($row as $cell) {
+                    $html .= "<td>" . htmlspecialchars((string)($cell ?? ''), ENT_QUOTES, 'UTF-8') . "</td>";
+                }
+                $html .= "</tr>";
             }
+            $html .= "</tbody></table></body></html>";
+            $tempPath = tempnam(sys_get_temp_dir(), 'export_') . '.html';
+            file_put_contents($tempPath, $html);
+            return Response::download($tempPath, $filename, ['Content-Type' => 'text/html; charset=UTF-8'])->deleteFileAfterSend();
         }
 
-        if ($format != 'pdf') {
-            fclose($handle);
+        // ── CSV / TXT : UTF-8 BOM ───────────────────────────────────────────────
+        $separator = ($format === 'txt') ? "\t" : ';';
+        $tempPath  = tempnam(sys_get_temp_dir(), 'export_') . '.' . $format;
+        $handle    = fopen($tempPath, 'w');
+        fwrite($handle, "\xEF\xBB\xBF");
+        foreach ($data as $k => $row) {
+            if ($k === 'head') {
+                fputcsv($handle, array_map(fn($v) => (string)($v ?? ''), $row), $separator);
+                continue;
+            }
+            fputcsv($handle, array_map(fn($v) => (string)($v ?? ''), $row), $separator);
         }
+        fclose($handle);
 
-        return Response::download($filename)->deleteFileAfterSend();
+        $contentType = ($format === 'txt') ? 'text/plain; charset=UTF-8' : 'text/csv; charset=UTF-8';
+        return Response::download($tempPath, $filename, ['Content-Type' => $contentType])->deleteFileAfterSend();
     }
 
     /**
@@ -974,8 +1111,8 @@ class AssignedTrainingController extends Controller
             '#' => '$activity->id',
             'app.last_name' => '$assigned_training->user->lname',
             'app.first_name' => '$assigned_training->user->fname',
-            'app.matricule_id' => '$assigned_training->user->matricule_id',
-            'users.person_id' => '$assigned_training->user->person_id',
+            'app.matricule_id' => '$assigned_training->user->uid',
+            'users.person_id' => '$assigned_training->user->person_id ?? ""',
             'app.nap' => '$assigned_training->user->nas',
             'users.department' => '$assigned_training->user->department->name',
             'users.sub_department' => '$assigned_training->user->subdepartment->name',
@@ -998,7 +1135,12 @@ class AssignedTrainingController extends Controller
             'app.attest_date' => '$assigned_training->attest_date',
             'app.cert_date' => '$assigned_training->cert_date',
             'app.cat_name' => '$assigned_training->training->category->new_name',
-            'app.training_passed' => '$assigned_training->completed'
+            'app.training_passed' => '$assigned_training->completed',
+            'users.job'           => '$assigned_training->user->work->name ?? ""',
+            'users.section'       => '$assigned_training->user->section->name ?? ""',
+            'app.training_department'       => '$assigned_training->training->department->name ?? ""',
+            'app.training_sub_department'   => '$assigned_training->training->subdepartment->name ?? ""',
+            'app.training_location_division'=> '$assigned_training->training->location->name ?? ""',
         ];
         $request_data = $request->all();
         $format = $request_data['format'] ?? '';

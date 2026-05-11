@@ -141,7 +141,7 @@ class TaskController extends Controller
                     }
                     else 
                     {
-                        $validation['upload'] = 'required|file|mimes:jpg,jpeg,png,bmp,gif,svg,webp,mp4,mov,avi,wmv,flv,m3u8,ts,3gp';
+                        $validation['upload'] = 'required|file|mimes:pdf,jpg,jpeg,png,bmp,gif,svg,webp,mp4,mov,avi,wmv,flv,m3u8,ts,3gp';
                         if ($training->category->id == 2)
                         {
                             $validation['upload'] .= ',pdf';

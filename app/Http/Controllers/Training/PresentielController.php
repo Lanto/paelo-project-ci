@@ -45,6 +45,30 @@ class PresentielController extends Controller
         $data = array();
 
         $is_archive = $request->is_archive ?? 0;
+
+        if ($request->has('reset')) {
+        Session::forget('presentiel_search');
+        Session::put('presentiel_search_reset', true); // Flag : l'utilisateur a reset
+        $search = [];
+        }
+        elseif ($request->has('search')) {
+            Session::forget('presentiel_search_reset'); // L'utilisateur filtre → on retire le flag
+            Session::put('presentiel_search', $search);
+        }
+        elseif (Session::has('presentiel_search')) {
+            $search = Session::get('presentiel_search');
+        }
+        elseif (Session::get('presentiel_search_reset')) {
+            // L'utilisateur a déjà reset → on ne met pas de dates par défaut
+            $search = [];
+        }
+        else {
+            // Première vraie visite → dates par défaut
+            $defaultStart = Carbon::today()->startOfMonth()->subMonth()->format('d/m/Y');
+            $defaultEnd   = Carbon::today()->endOfMonth()->addMonth()->format('d/m/Y');
+            $search = ['start_date' => $defaultStart . ' - ' . $defaultEnd];
+            Session::put('presentiel_search', $search);
+        }
         if (count($search))
         {
             $new_search = $search;
@@ -79,6 +103,16 @@ class PresentielController extends Controller
         $data['maps_trainings'] = $maps_trainings;
 
         return view('training.presentiel.index', $data);
+    }
+
+    /**
+     * reset
+     * Vide tous les filtres de session et redirige vers la liste sans filtre
+     */
+    public function reset(Request $request, $locale)
+    {
+        Session::forget('presentiel_search');
+        return redirect()->route('presentiel.list', $locale);
     }
 
     /**
