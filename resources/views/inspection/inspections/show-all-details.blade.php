@@ -2284,8 +2284,21 @@
         }
     }
 
+    // Vérifie si le serveur est joignable via une requête HEAD (timeout 5s)
+    async function _isServerReachable(url) {
+        try {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 5000);
+            const response = await fetch(url, { method: 'HEAD', signal: controller.signal });
+            clearTimeout(timeout);
+            return response.ok || response.status < 500;
+        } catch {
+            return false;
+        }
+    }
+
     // Fonction pour gérer le checkbox de complétion de l'inspection
-    function handleInspectionCompletion(checkbox) {
+    async function handleInspectionCompletion(checkbox) {
         // Vérifier à nouveau que tous sont conformes avant de permettre la complétion
         if (!checkAllDetailsConform()) {
             alert('{{ __("inspection.all_details_must_be_conform") }}');
@@ -2300,7 +2313,7 @@
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
         if (!csrfToken) {
             alert('{{ __("inspection.error_saving") }}');
-            checkbox.checked = !completed; // Revenir à l'état précédent
+            checkbox.checked = !completed;
             return;
         }
 
@@ -2311,16 +2324,20 @@
             .replace(':locale', locale)
             .replace(':inspection', inspectionId);
 
-        // === OFFLINE : queue la complétion ===
-        if (!navigator.onLine && completed) {
+        const offlineRedirectUrl = '{{ route("user-inspections.index", [$locale]) }}';
+
+        // === Vérification connectivité : navigator.onLine + joignabilité serveur ===
+        const serverReachable = navigator.onLine && await _isServerReachable(url);
+
+        if (!serverReachable && completed) {
+            // Enregistrement offline puis redirection immédiate
             _queueComplete(url, csrfToken)
                 .then(function () { return _registerBgSync('sync-complete-inspection'); })
                 .catch(function (e) { console.error('Offline queue complete error:', e); });
-            const _redirectUrl = '{{ route("user-inspections.index", [$locale]) }}?success=' + encodeURIComponent('{{ __("inspection.inspection_marked_completed") }}');
-            window.location.href = _redirectUrl;
+            window.location.href = offlineRedirectUrl;
             return;
         }
-        // === FIN OFFLINE ===
+        // === FIN vérification connectivité ===
 
         fetch(url, {
             method: 'POST',
@@ -2343,23 +2360,26 @@
         })
         .then(data => {
             if (data.success) {
-                // Si la case est cochée, rediriger vers la page des inspections avec un message de succès
                 if (completed) {
-                    const redirectUrl = '{{ route("user-inspections.index", [$locale]) }}?success=' + encodeURIComponent('{{ __("inspection.inspection_marked_completed") }}');
+                    const redirectUrl = '{{ route("user-inspections.index", [$locale]) }}?success='
+                        + encodeURIComponent('{{ __("inspection.inspection_marked_completed") }}');
                     window.location.href = redirectUrl;
                 } else {
                     // Si on décoche, réactiver le checkbox et vérifier l'état
+                    checkbox.disabled = false;
                     updateCompletionCheckboxState();
                 }
             } else {
                 console.error('Error:', data.message || '{{ __("inspection.error_saving") }}');
-                checkbox.checked = !completed; // Revenir à l'état précédent
+                checkbox.checked = !completed;
+                checkbox.disabled = false;
                 updateCompletionCheckboxState();
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            checkbox.checked = !completed; // Revenir à l'état précédent
+            checkbox.checked = !completed;
+            checkbox.disabled = false;
             updateCompletionCheckboxState();
         });
     }
