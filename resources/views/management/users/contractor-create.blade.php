@@ -517,6 +517,10 @@
                             <fieldset class="categ mt-4">
                                 <legend class="legend">{{ __('app.other_information') }}</legend>
                                 <hr>
+                                @php
+                                    $showApprovalResponsible = (int) auth()->user()->company->temporary_profil === 0
+                                        && (int) auth()->user()->company->approbation_process === 0;
+                                @endphp
                                 <div class="row mt-2">
                                     <div class="col-lg-4">
                                         <div class="form-group">
@@ -528,6 +532,7 @@
                                             @enderror
                                         </div>
                                     </div>
+                                    @if($showApprovalResponsible)
                                     <div class="col-lg-4">
                                         <div class="form-group approval-select-wrapper">
                                             <label for="approval_responsible">{{ __('app.approval_responsible') }}</label>
@@ -549,6 +554,7 @@
                                             @enderror
                                         </div>
                                     </div>
+                                    @endif
                                 </div>
                                 
                               

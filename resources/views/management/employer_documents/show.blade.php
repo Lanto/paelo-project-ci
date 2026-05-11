@@ -70,7 +70,11 @@
 
 @section('content')
 <div class="container-fluid main-content">
-    <h2>{{ __('employer_documents.waiting_approval') }}</h2>
+    @php
+        $backUrl = request()->query('return_url', route('employer-documents.index', ['locale' => app()->getLocale()]));
+    @endphp
+
+    <h2>{{ __('employer_documents.document_details') }}</h2>
 
     <div class="employer-document-view">
         <div class="card">
@@ -124,13 +128,13 @@
                     </table>
                 </div>
 
-                @if(!$document->is_approuved)
-                    <div class="action-buttons">
-                        <a href="{{ route('employer-documents.index', ['locale' => app()->getLocale()]) }}" 
-                           class="btn btn-info btn-sm">
-                            <i class="bi bi-arrow-left-circle"></i> {{ __('employer_documents.back') }}
-                        </a>
+                <div class="action-buttons">
+                    <a href="{{ $backUrl }}" 
+                       class="btn btn-info btn-sm">
+                        <i class="bi bi-arrow-left-circle"></i> {{ __('employer_documents.back') }}
+                    </a>
 
+                    @if(!$document->is_approuved && in_array(auth()->user()->role_user->role_id, [1, 5]))
                         <form action="{{ route('employer-documents.destroy', ['locale' => app()->getLocale(), 'id' => $document->id]) }}" 
                               method="POST" 
                               class="d-inline">
@@ -153,8 +157,8 @@
                                 <i class="bi bi-check-circle"></i> {{ __('employer_documents.validate') }}
                             </button>
                         </form>
-                    </div>
-                @endif
+                    @endif
+                </div>
             </div>
         </div>
     </div>

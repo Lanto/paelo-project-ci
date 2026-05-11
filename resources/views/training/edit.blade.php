@@ -29,6 +29,11 @@
                     <input type="hidden" name="id" value="{{ isset($training) ? $training->id : '' }}" />
                     <input type="hidden" name="company_id" value="{{ $company->id }}" />
                     <input type="hidden" name="category_id" value="{{ $category->id }}" />
+                    @if (session('training_duplicate_info'))
+                    <div class="alert alert-info mb-3" role="alert">
+                        {{ session('training_duplicate_info') }}
+                    </div>
+                    @endif
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
@@ -59,7 +64,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="form-floating mb-3">
-                                <input type="text" class="form-control @error('name') is-invalid @enderror" id="prefix" name="prefix" value="{{ old('prefix') ? : (isset($training) ? $training->prefix : '') }}" placeholder="{{ __('app.prefix') }}" required />
+                                <input type="text" class="form-control @error('prefix') is-invalid @enderror" id="prefix" name="prefix" value="{{ old('prefix') ? : (isset($training) ? $training->prefix : '') }}" placeholder="{{ __('app.prefix') }}" required />
                                 <label for="prefix">{{ __('app.prefix') }}</label>
                                 @error('prefix')<div class="alert alert-danger">{{ $message }}</div>@enderror
                             </div>

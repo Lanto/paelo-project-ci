@@ -7,7 +7,7 @@
 @section('content')
 <div class="content" style="padding: 20px 0; border-bottom: 2px solid #1976d2; margin-bottom: 30px;">
     <p>Bonjour,</p>
-    <p>Une demande d'approbation de document général nécessite votre validation.</p>
+    <p>Une demande d'approbation de document général nécessite votre approbation.</p>
 
     <p><strong>{{ __('employer_documents.document') }}</strong> : {{ optional($document->document)->name ?? '-' }}</p>
     <p><strong>{{ __('employer_documents.employer') }}</strong> : {{ optional($document->employer)->name ?? '-' }}</p>
@@ -24,7 +24,7 @@
 
 <div class="content" style="padding: 20px 0;">
     <p>Hello,</p>
-    <p>A general document approval request requires your validation.</p>
+    <p>A general document approval request requires your approval.</p>
 
     <p><strong>Document</strong>: {{ optional($document->document)->name ?? '-' }}</p>
     <p><strong>Employer</strong>: {{ optional($document->employer)->name ?? '-' }}</p>

@@ -512,6 +512,8 @@ return [
     "user_status" => "Statut de l'utilisateur",
     "training_prefix" => "Préfixe de formation",
     "prefix_already_used" => "Le préfixe :prefix est déjà utilisé pour une autre formation de cette compagnie.",
+    "training_name_already_used" => "Le nom de formation \":name\" est déjà utilisé pour une autre formation de cette compagnie.",
+    "training_duplicate_info" => "Impossible de créer la formation : le nom et/ou le préfixe existent déjà.",
     "assigned_date" => "Date d'assignation",
     "completion_date" => "Date d'achèvement",
     "refresh_date" => "Date de renouvellement",

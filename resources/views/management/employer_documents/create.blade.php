@@ -80,22 +80,21 @@
                     <div class="row">
                         <div class="col-md-12 mb-3">
                             <label for="employer_id" class="form-label required">{{ __('employer_documents.employer') }} <span class="text-danger">*</span></label>
-                            @if(auth()->user()->role_user->role_id == 6)
-                                {{-- Champ caché pour envoyer la valeur quand le select est disabled --}}
-                                <input type="hidden" name="employer_id" value="{{ auth()->user()->employer_id }}">
+                            @if(isset($connectedEmployer) && $connectedEmployer)
+                                <input type="hidden" name="employer_id" value="{{ $connectedEmployer->id }}">
+                                <select class="form-select @error('employer_id') is-invalid @enderror" id="employer_id" disabled>
+                                    <option value="{{ $connectedEmployer->id }}" selected>{{ $connectedEmployer->name }}</option>
+                                </select>
+                            @else
+                                <select class="form-select @error('employer_id') is-invalid @enderror" name="employer_id" id="employer_id" required>
+                                    <option value="">{{ __('employer_documents.select_employer') }}</option>
+                                    @foreach($employers as $employer)
+                                        <option value="{{ $employer->id }}" {{ old('employer_id') == $employer->id ? 'selected' : '' }}>
+                                            {{ $employer->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
                             @endif
-                            <select class="form-select @error('employer_id') is-invalid @enderror" name="employer_id" id="employer_id" required 
-                                    {{ auth()->user()->role_user->role_id == 6 ? 'disabled' : '' }}>
-                                <option value="">{{ __('employer_documents.select_employer') }}</option>
-                                @foreach($employers as $employer)
-                                    <option value="{{ $employer->id }}" 
-                                        {{ (old('employer_id') == $employer->id || 
-                                           (auth()->user()->role_user->role_id == 6 && 
-                                            auth()->user()->employer_id == $employer->id)) ? 'selected' : '' }}>
-                                        {{ $employer->name }}
-                                    </option>
-                                @endforeach
-                            </select>
                             @error('employer_id')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

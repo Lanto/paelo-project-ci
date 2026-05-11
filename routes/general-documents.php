@@ -22,6 +22,10 @@ Route::middleware('auth', 'access')->group(function () {
         // List all documents
         Route::get('/general-documents', [GeneralDocumentController::class, 'index'])
             ->name('general-documents.index');
+
+        // List approved general documents
+        Route::get('/general-documents/approved', [GeneralDocumentController::class, 'approvedIndex'])
+            ->name('general-documents.approved');
         
         // Create document routes
         Route::get('/general-documents/create', [GeneralDocumentController::class, 'create'])

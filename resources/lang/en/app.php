@@ -511,6 +511,8 @@ return [
     "user_status" => "User Status",
     "training_prefix" => "Training Prefix",
     "prefix_already_used" => "The prefix :prefix is already used for another training in this company.",
+    "training_name_already_used" => "The training name \":name\" is already used for another training in this company.",
+    "training_duplicate_info" => "Unable to create the training: the name and/or prefix already exists.",
     "assigned_date" => "Assigned Date",
     "completion_date" => "Completion Date",
     "refresh_date" => "Refresh Date",

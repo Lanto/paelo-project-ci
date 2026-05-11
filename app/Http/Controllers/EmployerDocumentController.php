@@ -33,13 +33,17 @@ class EmployerDocumentController extends Controller
      */
     public function create()
     {
+        $connectedEmployer = Employer::where('company_id', auth()->user()->company_id)
+            ->where('id', auth()->user()->employer_id)
+            ->first();
+
         $documents = GeneralDocument::where('company_id', auth()->user()->company_id)->get();
         $employers = Employer::where('company_id', auth()->user()->company_id)->get();
         $establishments = Etablissement::where('company_id', auth()->user()->company_id)
             ->get();
         $approvers = $this->getApprovalResponsibles();
 
-        return view('management.employer_documents.create', compact('documents', 'employers', 'establishments', 'approvers'));
+        return view('management.employer_documents.create', compact('documents', 'employers', 'establishments', 'approvers', 'connectedEmployer'));
     }
 
     /**
@@ -47,6 +51,11 @@ class EmployerDocumentController extends Controller
      */
     public function store(Request $request)
     {
+        $connectedEmployerId = auth()->user()->employer_id;
+        if ($connectedEmployerId) {
+            $request->merge(['employer_id' => $connectedEmployerId]);
+        }
+
         $validator = Validator::make($request->all(), [
             'doc_id' => 'required|exists:general_document,id',
             'employer_id' => 'required|exists:employers,id',
@@ -80,6 +89,12 @@ class EmployerDocumentController extends Controller
             return redirect()->back()
                 ->withErrors($validator)
                 ->withInput();
+        }
+
+        if ((int) $request->employer_id !== (int) auth()->user()->employer_id) {
+            return redirect()->back()
+                ->withInput()
+                ->withErrors(['employer_id' => __('employer_documents.invalid_employer')]);
         }
 
         try {

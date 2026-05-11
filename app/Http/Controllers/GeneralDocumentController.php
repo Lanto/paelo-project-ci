@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\GeneralDocument;
 use App\Models\Company;
+use App\Models\EmployerDocument;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -177,5 +178,21 @@ class GeneralDocumentController extends Controller
     {
         $company = auth()->user()->company;
         return view('management.general_documents.menu', compact('company'));
+    }
+
+    /**
+     * Display approved general documents.
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function approvedIndex()
+    {
+        $documents = EmployerDocument::with(['document', 'employer', 'establishment', 'creator', 'approver'])
+            ->where('company_id', auth()->user()->company_id)
+            ->where('is_approuved', true)
+            ->orderByDesc('id')
+            ->paginate(10);
+
+        return view('management.general_documents.approved', compact('documents'));
     }
 } 
