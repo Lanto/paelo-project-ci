@@ -14,11 +14,18 @@
                         </h4>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('time-bank.export', [$locale]) }}"
-                            class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                            <i class="ti ti-file-export fs-4"></i>
-                            {{ __('app.export') }}
-                        </a>
+                        <div class="d-flex gap-2">
+                            <a href="{{ route('time-bank.export', [$locale]) }}?format=xlsx"
+                                class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-file-spreadsheet fs-4"></i>
+                                Excel
+                            </a>
+                            <a href="{{ route('time-bank.export', [$locale]) }}?format=csv"
+                                class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-file-export fs-4"></i>
+                                CSV
+                            </a>
+                        </div>
                         @if(auth()->user()->username == 'strainer1')
                         <a href="javascript:void()" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9 time-bank-group-add" data-bs-toggle="modal" data-bs-target="#modal-dialog-time-bank-group">
                             <i class="ti ti-plus fs-4"></i>

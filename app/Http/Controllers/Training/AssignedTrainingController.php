@@ -737,7 +737,8 @@ class AssignedTrainingController extends Controller
         if ($is_visible_location_id ?? 0) $data['head'][] = __('users.location_division');
         if ($is_visible_team_id ?? 0) $data['head'][] = __('users.team');
         if ($is_visible_lang ?? 0) $data['head'][] = __('users.language');
-        if (!in_array($this->user->role_user->role->id, [2, 3, 5]))
+        // Informations personnelles sensibles : réservées au super_formateur (role_id = 1) uniquement
+        if ($this->user->role_user->role->id === 1)
         {
             if ($is_visible_place_of_birth_id ?? 0) $data['head'][] = __("users.place_of_birth");
             if ($is_visible_dateofbirth ?? 0) $data['head'][] = __("users.date_of_birth");
@@ -803,11 +804,12 @@ class AssignedTrainingController extends Controller
             if ($is_visible_location_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->location->name;
             if ($is_visible_team_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->team->name;
             if ($is_visible_lang ?? 0) $data[$assigned_training->id][] = $assigned_training->user->LangCode;
-            if (!in_array($this->user->role_user->role->id, [2, 3, 5]))
+            // Informations personnelles sensibles : réservées au super_formateur (role_id = 1) uniquement
+            if ($this->user->role_user->role->id === 1)
             {
-                if ($is_visible_place_of_birth_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->place_of_birth->name;
-                if ($is_visible_dateofbirth ?? 0) $data[$assigned_training->id][] = $assigned_training->user->dateofbirth;
-                if ($is_visible_seniority_date ?? 0) $data[$assigned_training->id][] = $assigned_training->user->seniority_date;
+                if ($is_visible_place_of_birth_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->place_of_birth->name ?? '';
+                if ($is_visible_dateofbirth ?? 0) $data[$assigned_training->id][] = $assigned_training->user->dateofbirth ?? '';
+                if ($is_visible_seniority_date ?? 0) $data[$assigned_training->id][] = $assigned_training->user->seniority_date ?? '';
             }
             if ($is_visible_employe_category_id ?? 0) $data[$assigned_training->id][] = $assigned_training->user->employee_category->name ?? '';
             if ($is_visible_job_status ?? 0) $data[$assigned_training->id][] = isset($job_status->name) ? __('app.' . $job_status->name) : '';
@@ -1107,6 +1109,8 @@ class AssignedTrainingController extends Controller
      */
     private function get_mapping($request)
     {
+        $isAdmin = $this->user->role_user->role->id === 1;
+
         $alls = [
             '#' => '$activity->id',
             'app.last_name' => '$assigned_training->user->lname',
@@ -1120,8 +1124,6 @@ class AssignedTrainingController extends Controller
             'users.location_division' => '$assigned_training->user->location->name',
             'users.team' => '$assigned_training->user->team->name',
             'users.language' => '$assigned_training->user->lang',
-            'users.place_of_birth' => '$assigned_training->user->place_of_birth->name',
-            'users.date_of_birth' => '$assigned_training->user->dateofbirth',
             'app.employee_category' => '$assigned_training->user->employee_category->name ?? ""',
             'app.training_name' => '$assigned_training->training->name',
             'app.prefix' => '$assigned_training->training->prefix',
@@ -1138,10 +1140,16 @@ class AssignedTrainingController extends Controller
             'app.training_passed' => '$assigned_training->completed',
             'users.job'           => '$assigned_training->user->work->name ?? ""',
             'users.section'       => '$assigned_training->user->section->name ?? ""',
-            'app.training_department'       => '$assigned_training->training->department->name ?? ""',
-            'app.training_sub_department'   => '$assigned_training->training->subdepartment->name ?? ""',
-            'app.training_location_division'=> '$assigned_training->training->location->name ?? ""',
+            'app.training_department'        => '$assigned_training->training->department->name ?? ""',
+            'app.training_sub_department'    => '$assigned_training->training->subdepartment->name ?? ""',
+            'app.training_location_division' => '$assigned_training->training->location->name ?? ""',
         ];
+
+        // Colonnes réservées au super_formateur (role_id = 1) uniquement
+        if ($isAdmin) {
+            $alls['users.place_of_birth'] = '$assigned_training->user->place_of_birth->name ?? ""';
+            $alls['users.date_of_birth']  = '$assigned_training->user->dateofbirth ?? ""';
+        }
         $request_data = $request->all();
         $format = $request_data['format'] ?? '';
         unset($request_data['_token']);

@@ -691,7 +691,7 @@ class UserController extends Controller
 
         // ✅ 2. Vérification d’unicité des e-mails → SEULEMENT POUR company_id 66 ou 69
         $companyId = $validatedData['company_id'] ?? null;
-        if ($companyId === '66' || $companyId === '69') {
+        if ($companyId === '66' || $companyId === '69' || $companyId === '10000014') {
             $emailsToCheck = array_filter([$request->email, $request->email2]);
             foreach ($emailsToCheck as $mail) {
                 $exists = User::where(function ($query) use ($mail) {
@@ -758,7 +758,7 @@ class UserController extends Controller
             $user->ref = hash('sha256', ($user->username ?? '') . '-' . ($user->company_id ?? ''));
 
             // ✅ 5. Règle du statut : 66/69 → status = 1, sinon logique par défaut
-            if ($companyId === '66' || $companyId === '69') {
+            if ($companyId === '66' || $companyId === '69' || $companyId === '10000014') {
                 $user->status = 1;
             } else {
                 $status = $user->status;
@@ -1025,7 +1025,7 @@ class UserController extends Controller
         $companyIdFinal = $validatedData['company_id'] ?? $user->company_id;
 
         // ✅ 6. Vérification d’unicité des e-mails → SEULEMENT POUR 66/69
-        if ($companyIdFinal === '66' || $companyIdFinal === '69') {
+        if ($companyIdFinal === '66' || $companyIdFinal === '69'  ||$companyIdFinal ==='10000014') {
             $emailsToCheck = array_filter([$request->email, $request->email2]);
             foreach ($emailsToCheck as $mail) {
                 $exists = User::where('id', '!=', $user->id)
@@ -1048,7 +1048,7 @@ class UserController extends Controller
         $companyIdFinal = (string) ($validatedData['company_id'] ?? $user->company_id);
 
         if ($newStatusRequested === '1') {
-            if ($companyIdFinal === '66' || $companyIdFinal === '69') {
+            if ($companyIdFinal === '66' || $companyIdFinal === '69'  ||$companyIdFinal ==='10000014') {
                 // 66/69 : activation directe
                 $validatedData['status'] = '1';
             } else {
@@ -1899,38 +1899,73 @@ class UserController extends Controller
 
         // Set headers
         $row = 1;
-        $sheet->setCellValue('A' . $row, __('#'));
-        $sheet->setCellValue('B' . $row, __('users.id_matricule_num'));
-        $sheet->setCellValue('C' . $row, __('app.nap'));
-        $sheet->setCellValue('D' . $row, __('users.first_name'));
-        $sheet->setCellValue('E' . $row, __('users.last_name'));
-        $sheet->setCellValue('F' . $row, __('users.username'));
-        $sheet->setCellValue('G' . $row, __('users.date_of_birth'));
-        $sheet->setCellValue('H' . $row, __('users.place_of_birth'));
-        $sheet->setCellValue('I' . $row, __('users.person_id'));
-        $sheet->setCellValue('J' . $row, __('users.role'));
-        $sheet->setCellValue('K' . $row, __('users.corporate_e_mail'));
-        $sheet->setCellValue('L' . $row, __('users.personal_e_mail'));
-        $sheet->setCellValue('M' . $row, __('users.language'));
-        $sheet->setCellValue('N' . $row, __('users.sex'));
-        $sheet->setCellValue('O' . $row, __('users.start_date'));
-        $sheet->setCellValue('P' . $row, __('users.stop_date'));
-        $sheet->setCellValue('Q' . $row, __('users.department'));
-        $sheet->setCellValue('R' . $row, __('users.sub_department'));
-        $sheet->setCellValue('S' . $row, __('app.section_id'));
-        $sheet->setCellValue('T' . $row, __('users.location_division'));
-        $sheet->setCellValue('U' . $row, __('users.employee_categories'));
-        $sheet->setCellValue('V' . $row, __('users.employer'));
-        $sheet->setCellValue('W' . $row, __('users.job'));
-        $sheet->setCellValue('X' . $row, __('users.sub_posts'));
-        $sheet->setCellValue('Y' . $row, __('users.job_family'));
-        $sheet->setCellValue('Z' . $row, __('users.supervisor'));
-        $sheet->setCellValue('AA' . $row, __('users.is_responsible_lockout'));
-        $sheet->setCellValue('AB' . $row, __('users.is_responsible_procedure'));
-        $sheet->setCellValue('AC' . $row, __('users.requisition_s_adminnistrator'));
-        $sheet->setCellValue('AD' . $row, __('users.visible_minority'));
-        $sheet->setCellValue('AE' . $row, __('users.job_status'));
-        $sheet->setCellValue('AF' . $row, __('users.status'));
+        $isAdmin = $this->user->role_user->role->id === 1;
+
+        $headers = [
+            'A' => __('#'),
+            'B' => __('users.id_matricule_num'),
+            'C' => __('app.nap'),
+            'D' => __('users.first_name'),
+            'E' => __('users.last_name'),
+            'F' => __('users.username'),
+        ];
+        // Colonnes sensibles : réservées au super_formateur (role_id = 1) uniquement
+        if ($isAdmin) {
+            $headers['G'] = __('users.date_of_birth');
+            $headers['H'] = __('users.place_of_birth');
+            $headers['I'] = __('users.person_id');
+            $headers['J'] = __('users.role');
+            $headers['K'] = __('users.corporate_e_mail');
+            $headers['L'] = __('users.personal_e_mail');
+            $headers['M'] = __('users.language');
+            $headers['N'] = __('users.sex');
+            $headers['O'] = __('users.start_date');
+            $headers['P'] = __('users.stop_date');
+            $headers['Q'] = __('users.department');
+            $headers['R'] = __('users.sub_department');
+            $headers['S'] = __('app.section_id');
+            $headers['T'] = __('users.location_division');
+            $headers['U'] = __('users.employee_categories');
+            $headers['V'] = __('users.employer');
+            $headers['W'] = __('users.job');
+            $headers['X'] = __('users.sub_posts');
+            $headers['Y'] = __('users.job_family');
+            $headers['Z'] = __('users.supervisor');
+            $headers['AA'] = __('users.is_responsible_lockout');
+            $headers['AB'] = __('users.is_responsible_procedure');
+            $headers['AC'] = __('users.requisition_s_adminnistrator');
+            $headers['AD'] = __('users.visible_minority');
+            $headers['AE'] = __('users.job_status');
+            $headers['AF'] = __('users.status');
+        } else {
+            $headers['G'] = __('users.person_id');
+            $headers['H'] = __('users.role');
+            $headers['I'] = __('users.corporate_e_mail');
+            $headers['J'] = __('users.personal_e_mail');
+            $headers['K'] = __('users.language');
+            $headers['L'] = __('users.sex');
+            $headers['M'] = __('users.start_date');
+            $headers['N'] = __('users.stop_date');
+            $headers['O'] = __('users.department');
+            $headers['P'] = __('users.sub_department');
+            $headers['Q'] = __('app.section_id');
+            $headers['R'] = __('users.location_division');
+            $headers['S'] = __('users.employee_categories');
+            $headers['T'] = __('users.employer');
+            $headers['U'] = __('users.job');
+            $headers['V'] = __('users.sub_posts');
+            $headers['W'] = __('users.job_family');
+            $headers['X'] = __('users.supervisor');
+            $headers['Y'] = __('users.is_responsible_lockout');
+            $headers['Z'] = __('users.is_responsible_procedure');
+            $headers['AA'] = __('users.requisition_s_adminnistrator');
+            $headers['AB'] = __('users.visible_minority');
+            $headers['AC'] = __('users.job_status');
+            $headers['AD'] = __('users.status');
+        }
+        foreach ($headers as $col => $label) {
+            $sheet->setCellValue($col . $row, $label);
+        }
         
         // Remplir les données
         $row = 2;
@@ -1942,22 +1977,39 @@ class UserController extends Controller
             $sheet->setCellValue('D' . $row, $user->fname ?? '');
             $sheet->setCellValue('E' . $row, $user->lname ?? '');
             $sheet->setCellValue('F' . $row, $user->username ?? '');
-            $sheet->setCellValue('G' . $row, $user->dateofbirth ?? '');
-            $sheet->setCellValue('H' . $row, optional($user->place_of_birth)->name ?? '');
-            $sheet->setCellValue('I' . $row, $user->person_id ?? '');
-            $sheet->setCellValue('J' . $row, optional($user->role_user?->role)->name ?? '');
-            $sheet->setCellValue('K' . $row, $user->email ?? '');
-            $sheet->setCellValue('L' . $row, $user->email2 ?? '');
-            $sheet->setCellValue('M' . $row, $user->lang ?? '');
-            $sheet->setCellValue('N' . $row, $user->sex ?? '');
-            $sheet->setCellValue('O' . $row, $user->datestart ?? '');
-            $sheet->setCellValue('P' . $row, $user->datestop ?? '');
-            $sheet->setCellValue('Q' . $row, optional($user->department)->name ?? '');
-            $sheet->setCellValue('R' . $row, optional($user->subdepartment)->name ?? '');
-            $sheet->setCellValue('S' . $row, optional($user->section)->name ?? '');
-            $sheet->setCellValue('T' . $row, optional($user->location)->location_name ?? '');
-            $sheet->setCellValue('U' . $row, optional($user->employee_category)->name ?? '');
-            $sheet->setCellValue('V' . $row, optional($user->employer)->name ?? '');
+            if ($isAdmin) {
+                $sheet->setCellValue('G' . $row, $user->dateofbirth ?? '');
+                $sheet->setCellValue('H' . $row, optional($user->place_of_birth)->name ?? '');
+                $sheet->setCellValue('I' . $row, $user->person_id ?? '');
+                $sheet->setCellValue('J' . $row, optional($user->role_user?->role)->name ?? '');
+                $sheet->setCellValue('K' . $row, $user->email ?? '');
+                $sheet->setCellValue('L' . $row, $user->email2 ?? '');
+                $sheet->setCellValue('M' . $row, $user->lang ?? '');
+                $sheet->setCellValue('N' . $row, $user->sex ?? '');
+                $sheet->setCellValue('O' . $row, $user->datestart ?? '');
+                $sheet->setCellValue('P' . $row, $user->datestop ?? '');
+                $sheet->setCellValue('Q' . $row, optional($user->department)->name ?? '');
+                $sheet->setCellValue('R' . $row, optional($user->subdepartment)->name ?? '');
+                $sheet->setCellValue('S' . $row, optional($user->section)->name ?? '');
+                $sheet->setCellValue('T' . $row, optional($user->location)->location_name ?? '');
+                $sheet->setCellValue('U' . $row, optional($user->employee_category)->name ?? '');
+                $sheet->setCellValue('V' . $row, optional($user->employer)->name ?? '');
+            } else {
+                $sheet->setCellValue('G' . $row, $user->person_id ?? '');
+                $sheet->setCellValue('H' . $row, optional($user->role_user?->role)->name ?? '');
+                $sheet->setCellValue('I' . $row, $user->email ?? '');
+                $sheet->setCellValue('J' . $row, $user->email2 ?? '');
+                $sheet->setCellValue('K' . $row, $user->lang ?? '');
+                $sheet->setCellValue('L' . $row, $user->sex ?? '');
+                $sheet->setCellValue('M' . $row, $user->datestart ?? '');
+                $sheet->setCellValue('N' . $row, $user->datestop ?? '');
+                $sheet->setCellValue('O' . $row, optional($user->department)->name ?? '');
+                $sheet->setCellValue('P' . $row, optional($user->subdepartment)->name ?? '');
+                $sheet->setCellValue('Q' . $row, optional($user->section)->name ?? '');
+                $sheet->setCellValue('R' . $row, optional($user->location)->location_name ?? '');
+                $sheet->setCellValue('S' . $row, optional($user->employee_category)->name ?? '');
+                $sheet->setCellValue('T' . $row, optional($user->employer)->name ?? '');
+            }
             $sheet->setCellValue('W' . $row, optional($user->work)->name ?? '');
             $sheet->setCellValue('X' . $row, optional($user->subjob)->name ?? '');
             $sheet->setCellValue('Y' . $row, optional($user->job_family)->name ?? '');
@@ -2016,6 +2068,7 @@ class UserController extends Controller
             $sheet = $spreadsheet->getActiveSheet();
 
             // En-têtes (identiques à export())
+            $isAdmin = $this->user->role_user->role->id === 1;
             $headers = [
                 __('#'),
                 __('users.id_matricule_num'),
@@ -2023,8 +2076,12 @@ class UserController extends Controller
                 __('users.first_name'),
                 __('users.last_name'),
                 __('users.username'),
-                __('users.date_of_birth'),
-                __('users.place_of_birth'),
+            ];
+            if ($isAdmin) {
+                $headers[] = __('users.date_of_birth');
+                $headers[] = __('users.place_of_birth');
+            }
+            $headers = array_merge($headers, [
                 __('users.person_id'),
                 __('users.role'),
                 __('users.job'),
@@ -2046,7 +2103,7 @@ class UserController extends Controller
                 __('users.visible_minority'),
                 __('users.job_status'),
                 __('users.status'),
-            ];
+            ]);
 
             $col = 'A';
             foreach ($headers as $header) {
@@ -2057,36 +2114,48 @@ class UserController extends Controller
             // Données
             $row = 2;
             foreach ($users as $user) {
-                $sheet->setCellValue('A' . $row, $user->id);
-                $sheet->setCellValue('B' . $row, $user->uid);
-                $sheet->setCellValue('C' . $row, $user->nas ?? '');
-                $sheet->setCellValue('D' . $row, $user->fname ?? '');
-                $sheet->setCellValue('E' . $row, $user->lname ?? '');
-                $sheet->setCellValue('F' . $row, $user->username ?? '');
-                $sheet->setCellValue('G' . $row, $user->dateofbirth ?? '');
-                $sheet->setCellValue('H' . $row, optional($user->place_of_birth)->name ?? '');
-                $sheet->setCellValue('I' . $row, $user->person_id ?? '');
-                $sheet->setCellValue('J' . $row, optional($user->role_user?->role)->name ?? '');
-                $sheet->setCellValue('K' . $row, optional($user->work)->name ?? '');
-                $sheet->setCellValue('L' . $row, $user->email ?? '');
-                $sheet->setCellValue('M' . $row, $user->email2 ?? '');
-                $sheet->setCellValue('N' . $row, $user->lang ?? '');
-                $sheet->setCellValue('O' . $row, $user->sex ?? '');
-                $sheet->setCellValue('P' . $row, $user->datestart ?? '');
-                $sheet->setCellValue('Q' . $row, $user->datestop ?? '');
-                $sheet->setCellValue('R' . $row, optional($user->department)->name ?? '');
-                $sheet->setCellValue('S' . $row, optional($user->subdepartment)->name ?? '');
-                $sheet->setCellValue('T' . $row, optional($user->section)->name ?? '');
-                $sheet->setCellValue('U' . $row, optional($user->location)->location_name ?? '');
-                $sheet->setCellValue('V' . $row, optional($user->employee_category)->name ?? '');
-                $sheet->setCellValue('W' . $row, optional($user->employer)->name ?? '');
-                $sheet->setCellValue('X' . $row, $user->is_lockout_resp == 1 ? 'Yes' : 'No');
-                $sheet->setCellValue('Y' . $row, $user->is_procedure_resp == 1 ? 'Yes' : 'No'); // ⚠️ corrigé
-                $sheet->setCellValue('Z' . $row, $user->is_adminreq == 1 ? 'Yes' : 'No');
-                $sheet->setCellValue('AA' . $row, $user->minority == 1 ? 'Yes' : 'No');
-                $sheet->setCellValue('AB' . $row, $user->job_status ?? '');
-                $sheet->setCellValue('AC' . $row, 'Blocked'); // ou 'Inactive'
+                $rowData = [
+                    $user->id,
+                    $user->uid ?? '',
+                    $user->nas ?? '',
+                    $user->fname ?? '',
+                    $user->lname ?? '',
+                    $user->username ?? '',
+                ];
+                // Colonnes sensibles : réservées au super_formateur (role_id = 1) uniquement
+                if ($isAdmin) {
+                    $rowData[] = $user->dateofbirth ?? '';
+                    $rowData[] = optional($user->place_of_birth)->name ?? '';
+                }
+                $rowData = array_merge($rowData, [
+                    $user->person_id ?? '',
+                    optional($user->role_user?->role)->name ?? '',
+                    optional($user->work)->name ?? '',
+                    $user->email ?? '',
+                    $user->email2 ?? '',
+                    $user->lang ?? '',
+                    $user->sex ?? '',
+                    $user->datestart ?? '',
+                    $user->datestop ?? '',
+                    optional($user->department)->name ?? '',
+                    optional($user->subdepartment)->name ?? '',
+                    optional($user->section)->name ?? '',
+                    optional($user->location)->location_name ?? '',
+                    optional($user->employee_category)->name ?? '',
+                    optional($user->employer)->name ?? '',
+                    $user->is_lockout_resp == 1 ? 'Yes' : 'No',
+                    $user->is_procedure_resp == 1 ? 'Yes' : 'No',
+                    $user->is_adminreq == 1 ? 'Yes' : 'No',
+                    $user->minority == 1 ? 'Yes' : 'No',
+                    $user->job_status ?? '',
+                    'Blocked',
+                ]);
 
+                $col = 'A';
+                foreach ($rowData as $value) {
+                    $sheet->setCellValue($col . $row, $value);
+                    $col++;
+                }
                 $row++;
             }
 

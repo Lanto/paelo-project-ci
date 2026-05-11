@@ -409,7 +409,8 @@ class TMController extends Controller
             if ($is_visible_email2 ?? 0) $data['head'][] = __("users.personal_e_mail");
         }
         if ($is_visible_status ?? 0) $data['head'][] = __("app.user_status");
-        if (!in_array($this->user->role_user->role->id, [2, 3, 5]))
+        // Informations personnelles sensibles : réservées au super_formateur (role_id = 1) uniquement
+        if ($this->user->role_user->role->id === 1)
         {
             if ($is_visible_place_of_birth_id ?? 0) $data['head'][] = __("users.place_of_birth");
             if ($is_visible_dateofbirth ?? 0) $data['head'][] = __("users.date_of_birth");
@@ -467,11 +468,12 @@ class TMController extends Controller
                 if ($is_visible_email2 ?? 0) $data[$user_id][] = $line_user->email2;
             }
             if ($is_visible_status ?? 0) $data[$user_id][] = $user_status[$line_user->status] ?? '';
-            if (!in_array($this->user->role_user->role->id, [2, 3, 5]))
+            // Informations personnelles sensibles : réservées au super_formateur (role_id = 1) uniquement
+            if ($this->user->role_user->role->id === 1)
             {
-                if ($is_visible_place_of_birth_id ?? 0) $data[$user_id][] = $line_user->place_of_birth->name;
-                if ($is_visible_dateofbirth ?? 0) $data[$user_id][] = $line_user->dateofbirth;
-                if ($is_visible_seniority_date ?? 0) $data[$user_id][] = $line_user->seniority_date;
+                if ($is_visible_place_of_birth_id ?? 0) $data[$user_id][] = $line_user->place_of_birth->name ?? '';
+                if ($is_visible_dateofbirth ?? 0) $data[$user_id][] = $line_user->dateofbirth ?? '';
+                if ($is_visible_seniority_date ?? 0) $data[$user_id][] = $line_user->seniority_date ?? '';
             }
             if ($is_visible_sex ?? 0) $data[$user_id][] = $sexes[$line_user->sex] ?? '';
             if ($is_visible_datestart ?? 0) $data[$user_id][] = $line_user->datestart;
@@ -678,9 +680,6 @@ class TMController extends Controller
             __('users.corporate_e_mail'),
             __('users.personal_e_mail'),
             __('app.user_status'),
-            __('users.place_of_birth'),
-            __('users.date_of_birth'),
-            __('users.seniority_date'),
             __('users.start_date'),
             __('users.stop_date'),
             __('users.department'),
@@ -700,13 +699,18 @@ class TMController extends Controller
             __("users.job_family"),
             __("users.role")
         ];
+        // Informations personnelles sensibles : réservées au super_formateur (role_id = 1) uniquement
+        if ($this->user->role_user->role->id === 1) {
+            array_splice($data['head'], 8, 0, [
+                __('users.place_of_birth'),
+                __('users.date_of_birth'),
+                __('users.seniority_date'),
+            ]);
+        }
         if (in_array($this->user->role_user->role->id, [2, 3, 5]))
         {
             unset($data['head'][5]);
             unset($data['head'][6]);
-            unset($data['head'][8]);
-            unset($data['head'][9]);
-            unset($data['head'][10]);
         }
         for ($i = 1; $i <= $col_user; $i++) $data['grop'][] = __('app.user');
         for ($i = 1; $i <= $col_user; $i++) $data['type'][] = __('app.user');
@@ -729,45 +733,51 @@ class TMController extends Controller
 
         foreach ($result_users as $user_id => $line_user)
         {
-            $data[$user_id] = [
+            $isAdmin = $this->user->role_user->role->id === 1;
+            $isRestricted = in_array($this->user->role_user->role->id, [2, 3, 5]);
+
+            $row = [
                 $line_user->uid,
                 $line_user->lname,
                 $line_user->fname,
                 $line_user->username,
                 $line_user->person_id,
-                $line_user->email,
-                $line_user->email2,
+                $isRestricted ? '' : $line_user->email,
+                $isRestricted ? '' : $line_user->email2,
                 $user_status[$line_user->status] ?? '',
-                $line_user->place_of_birth->name,
-                $line_user->dateofbirth,
-                $line_user->seniority_date,
+            ];
+
+            // Informations personnelles sensibles : réservées au super_formateur (role_id = 1) uniquement
+            if ($isAdmin) {
+                $row[] = $line_user->place_of_birth->name ?? '';
+                $row[] = $line_user->dateofbirth ?? '';
+                $row[] = $line_user->seniority_date ?? '';
+            }
+
+            $row = array_merge($row, [
                 $line_user->datestart,
                 $line_user->datestop,
-                $line_user->department->name,
-                $line_user->subdepartment->name,
-                $line_user->employer->name,
-                $line_user->location->name,
-                $line_user->team->name,
+                $line_user->department->name ?? '',
+                $line_user->subdepartment->name ?? '',
+                $line_user->employer->name ?? '',
+                $line_user->location->name ?? '',
+                $line_user->team->name ?? '',
                 $line_user->employee_category->name ?? '',
                 collect($line_user->supervisors)->pluck('fullnames')->implode(';'),
                 $minorities[$line_user->minority] ?? '',
                 $procedures[$line_user->is_procedure_resp] ?? '',
                 $lockouts[$line_user->is_lockout_resp] ?? '',
                 ($jobs_status[$line_user->job_status]->name ?? '') ? __('app.' . ($jobs_status[$line_user->job_status]->name ?? '')) : '',
-                $line_user->section->name,
+                $line_user->section->name ?? '',
                 $line_user->work->name ?? '',
                 $line_user->subjob->name ?? '',
                 $line_user->job_family->name ?? '',
-                $line_user->role_user->role->name
-            ];
-            if (in_array($this->user->role_user->role->id, [2, 3, 5]))
-            {
-                unset($data[$user_id][5]);
-                unset($data[$user_id][6]);
-                unset($data[$user_id][8]);
-                unset($data[$user_id][9]);
-                unset($data[$user_id][10]);
-            }
+            ]);
+
+            // Ajouter le rôle en dernière colonne
+            $row[] = $line_user->role_user->role->name ?? '';
+            $data[$user_id] = $row;
+
             foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
             {
                 $job_training_group_name = $job_training_group_data['name'];
