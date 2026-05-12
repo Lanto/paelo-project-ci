@@ -1270,7 +1270,7 @@
     }
 
     // Mettre à jour le statut conforme/non conforme
-    function updateConformStatus(newStatus) {
+    async function updateConformStatus(newStatus) {
         if (!currentDetailId || !currentButton) {
             console.error('Missing detail ID or button');
             alert('{{ __("inspection.error_updating") }}');
@@ -1317,7 +1317,8 @@
         });
 
         // === OFFLINE : queue + mise à jour UI optimiste ===
-        if (!navigator.onLine) {
+        var _online = await isOnline();  
+        if (!_online) {
             var _savedDetailId = currentDetailId;
             var _savedButton   = currentButton;
 
@@ -1771,9 +1772,10 @@
                 alert(data.message || '{{ __("inspection.error_loading_form") }}');
             }
         })
-        .catch(error => {
+        .catch(async error => {
             // Réseau coupé entre le check isOnline() et la requête → fallback offline
-            if (!navigator.onLine || error instanceof TypeError) {
+            var _online = await isOnline();
+            if (!_online || error instanceof TypeError) {
                 _openNcFormOffline(detailId, button);
             } else {
                 console.error('Error loading form:', error);
@@ -1923,7 +1925,7 @@
     });
 
     // Sauvegarder le formulaire de non-conformité
-    function saveNonConformity() {
+    async function saveNonConformity() {
         const form = document.getElementById('nonConformityForm');
         const detailId = form.getAttribute('data-detail-id');
 
@@ -2001,7 +2003,8 @@
             .replace(':detailId', detailId);
 
         // === OFFLINE : queue la NC dans IndexedDB ===
-        if (!navigator.onLine) {
+        var _online = await isOnline();
+        if (!_online) {
             const _ncImageOpt = document.querySelector('input[name="non_conform_image_option"]:checked');
             const _resImageOpt = document.querySelector('input[name="resolved_image_option"]:checked');
             const _ncFile  = document.getElementById('non_conform_image').files[0];
@@ -2326,8 +2329,9 @@
 
         const offlineRedirectUrl = '{{ route("user-inspections.index", [$locale]) }}';
 
-        // === Vérification connectivité : navigator.onLine + joignabilité serveur ===
-        const serverReachable = navigator.onLine && await _isServerReachable(url);
+        // === Vérification connectivité : isOnline() + joignabilité serveur ===
+        var _online = await isOnline();
+        const serverReachable = _online && await _isServerReachable(url);
 
         if (!serverReachable && completed) {
             // Enregistrement offline puis redirection immédiate
@@ -2502,7 +2506,7 @@
     }
 
     // === Initialisation PWA offline ===
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded',async function () {
         // Appliquer les états conform en attente de sync
         _applyOfflineConformStates();
 
@@ -2512,9 +2516,17 @@
         // Intercepter le formulaire d'édition des détails d'inspection
         var _detailsForm = document.querySelector('#editInspectionDetailsModal form');
         if (_detailsForm) {
-            _detailsForm.addEventListener('submit', function (e) {
-                if (navigator.onLine) return; // soumission normale en ligne
-                e.preventDefault();
+            _detailsForm.addEventListener('submit', async function (e) {
+                e.preventDefault(); // toujours intercepter en premier
+
+                console.log('we are here');
+
+                var _online = await isOnline();
+                if (_online) {
+                    // Connectivité confirmée → soumission normale
+                    _detailsForm.submit();
+                    return;
+                }
 
                 var _csrfToken      = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
                 var _inspectionDate = document.getElementById('inspection_date').value;
