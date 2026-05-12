@@ -230,23 +230,28 @@ $(document).ready(function() {
         width: '100%'
     });
 
-    // Date validation
+    // Dates : pas de min/max ni de valeur imposée — l'utilisateur peut tout corriger à la main.
+    // Contrôle cohérence au submit (comme le serveur after:date) via setCustomValidity uniquement.
     const dateInput = document.getElementById('date');
     const validityInput = document.getElementById('validity');
+    const dateOrderMessage = {!! json_encode(__('employer_documents.validity_after_date'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};
 
-    dateInput.addEventListener('change', function() {
-        validityInput.min = this.value;
-        if (validityInput.value && validityInput.value < this.value) {
-            validityInput.value = this.value;
+    function syncEmployerDocumentDateOrderValidity() {
+        if (!dateInput || !validityInput) return;
+        dateInput.setCustomValidity('');
+        validityInput.setCustomValidity('');
+        const d = dateInput.value;
+        const v = validityInput.value;
+        if (d && v && v <= d) {
+            validityInput.setCustomValidity(dateOrderMessage);
         }
-    });
+    }
 
-    validityInput.addEventListener('change', function() {
-        dateInput.max = this.value;
-        if (dateInput.value && dateInput.value > this.value) {
-            dateInput.value = this.value;
-        }
+    ['change', 'input'].forEach(function(ev) {
+        dateInput.addEventListener(ev, syncEmployerDocumentDateOrderValidity);
+        validityInput.addEventListener(ev, syncEmployerDocumentDateOrderValidity);
     });
+    syncEmployerDocumentDateOrderValidity();
 
     // Document creation checkbox
     const createDocCheckbox = document.getElementById('create-document-name');
