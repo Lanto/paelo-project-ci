@@ -552,6 +552,10 @@ class UserController extends Controller
      */
     public function create(Request $request)
     {
+        if (optional(Auth::user()->role_user)->role_id === 6) {
+            abort(403);
+        }
+
         $editor = Auth::user(); // l'utilisateur connecté (celui qui fait l'action)
         $rols = [];
         $companies = Company::all();
@@ -630,6 +634,10 @@ class UserController extends Controller
      */
     public function store($locale, Request $request): RedirectResponse
     {
+        if (optional(Auth::user()->role_user)->role_id === 6) {
+            abort(403);
+        }
+
         $validatedData = $request->validate([
             'uid' => 'nullable|string|max:64',
             'fname' => 'nullable|string|max:60',
@@ -1766,6 +1774,10 @@ class UserController extends Controller
      */
     public function export(string $locale)
 {
+        if (optional(Auth::user()->role_user)->role_id === 6) {
+            abort(403);
+        }
+
         // 1. Construire la requête avec filtres actifs
         $query = User::with([
             'department',
@@ -1780,11 +1792,6 @@ class UserController extends Controller
         ])
             ->where('users.is_deleted', 0)
             ->where('users.company_id', $this->company->id);
-
-        // Filtre rôle 6 (contracteur responsable)
-        if (auth()->check() && optional(auth()->user()->role_user)->role_id == 6) {
-            $query->where('users.employer_id', auth()->user()->employer_id);
-        }
 
         // Appliquer les filtres manuels (comme dans ton interface)
         if (request()->filled('matricule_id')) {

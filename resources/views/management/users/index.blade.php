@@ -48,6 +48,7 @@ foreach ($is_visible_list as $var => $val)
                         @if(!in_array(optional(auth()->user()->role_user)->role_id, [2, 3]))
                         <div class="d-flex align-items-center justify-content-between gap-6">
                             <!-- Bulk Actions Dropdown -->
+                            @if(optional(auth()->user()->role_user)->role_id != 6)
                             @if(auth()->user()->role_user->role_id != 5)
                             <div class="dropdown">
                                 <select id="action" class="form-select" onchange="handleBulkAction()">
@@ -71,17 +72,24 @@ foreach ($is_visible_list as $var => $val)
                                 </select>
                             </div>
                             @endif
+                            @else
+                            <input type="hidden" id="action" value="" aria-hidden="true">
+                            @endif
 
 
+                        @if(optional(auth()->user()->role_user)->role_id != 6)
                         <a href="{{ route('users.export', array_merge([$locale], request()->query())) }}" 
                         class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-file-export fs-4"></i>
                             {{ __('app.export') }}
                         </a>
+                        @endif
+                            @if(optional(auth()->user()->role_user)->role_id != 6)
                             <a href="{{ route('users.create', $locale) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <i class="ti ti-plus fs-4"></i>
                                 {{ __('users.create_users') }}
                             </a>
+                            @endif
                                            
 
                         </div>

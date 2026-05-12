@@ -167,6 +167,7 @@
         </div>
         @if(auth()->user()->role_user->role_id != 2)
             <div class="d-flex align-items-center justify-content-between gap-6">
+                @if(optional(auth()->user()->role_user)->role_id != 6)
                 <!-- Bulk Actions Dropdown -->
                 <div class="dropdown">
                     <select id="action" class="form-select" onchange="handleBulkAction()">
@@ -180,15 +181,22 @@
                         <option value="blocked">{{ __('users.blocked_users_list') }}</option>
                     </select>
                 </div>
+                @else
+                <input type="hidden" id="action" value="" aria-hidden="true">
+                @endif
                 
+                @if(optional(auth()->user()->role_user)->role_id != 6)
                 <a href="{{ route('users.export', $locale) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                     <i class="ti ti-file-export fs-4"></i>
                     {{ __('app.export') }}
                 </a>
+                @endif
+                @if(optional(auth()->user()->role_user)->role_id != 6)
                 <a href="{{ route('users.create', $locale) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                     <i class="ti ti-plus fs-4"></i>
                     {{ __('users.create_users') }}
                 </a>
+                @endif
             </div>
         @endif
     </div>
