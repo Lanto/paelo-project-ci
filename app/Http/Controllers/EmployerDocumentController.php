@@ -390,10 +390,7 @@ class EmployerDocumentController extends Controller
         if ((int) $document->company_id !== (int) auth()->user()->company_id) {
             abort(403);
         }
-        if (optional(auth()->user()->role_user)->role_id == 6
-            && (int) $document->creator_id !== (int) auth()->id()) {
-            abort(403);
-        }
+        
     }
 
     private function getApprovalResponsibles()

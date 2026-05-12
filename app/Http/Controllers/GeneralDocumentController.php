@@ -187,11 +187,17 @@ class GeneralDocumentController extends Controller
      */
     public function approvedIndex()
     {
-        $documents = EmployerDocument::with(['document', 'employer', 'establishment', 'creator', 'approver'])
+        $documentsQuery = EmployerDocument::with(['document', 'employer', 'establishment', 'creator', 'approver'])
             ->where('company_id', auth()->user()->company_id)
-            ->where('is_approuved', true)
-            ->orderByDesc('id')
-            ->paginate(10);
+            ->where('is_approuved', true);
+
+        // Contracteur responsable : uniquement les documents approuvés de son employeur
+        if (optional(auth()->user()->role_user)->role_id == 6) {
+            $employerId = auth()->user()->employer_id;
+            $documentsQuery->whereIn('employer_id', $employerId ? [$employerId] : []);
+        }
+
+        $documents = $documentsQuery->orderByDesc('id')->paginate(10);
 
         return view('management.general_documents.approved', compact('documents'));
     }
