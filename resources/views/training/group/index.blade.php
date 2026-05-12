@@ -2,6 +2,10 @@
 @section('title', __('app.training_groups'))
 @section('content')
 
+@php use App\Helper\TableView; @endphp
+@php $route = 'training-group.list'; @endphp;
+@php $data_sort = ['route' => $route, 'sort_by' => $sort_by, 'sort_order' => $sort_order] @endphp;
+
 <div class="main-content container-fluid">
     <section class="section">
         <div class="card">
@@ -31,65 +35,79 @@
                     {{ $training_groups->appends(request()->query())->links() }}
                     @endif
                 </div>
-                <div class="{{ $setting->table_div_class }}">
-                    <table class="{{ $setting->table_class }}">
-                        <thead class="{{ $setting->table_thead_class }}">
-                            <tr>
-                                <th class="table-reference" style="display: none;">#</th>
-                                <th>{{ __("app.prefix") }}</th>
-                                <th>{{ __("app.title") }}</th>
-                                <th>{{ __("app.description") }}</th>
-                                <th>{{ __("menus.trainings") }}</th>
-                                <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="{{ $setting->table_tbody_class }}">
-                            @foreach ($training_groups as $training_group)
-                            @php
-                            $action = route('training-group.destroy', [$locale]);
-                            $id = $training_group->id;
-                            $name = $training_group->name;
-                            $message_question = __('message.confirmation_delete_item');
-                            $message_warning = '';
-                            @endphp
-                            <tr>
-                                <td class="table-reference" style="display: none;">{{ $training_group->id }}</td>
-                                <td>{{ $training_group->prefix }}</td>
-                                <td>{{ $training_group->name }}</td>
-                                <td>{{ $training_group->description }}</td>
-                                <td nowrap>
-                                    @foreach ($categories as $category)
-                                    <p><b>{{ __('menus.' . $category->code) }}</b></p>
-                                    @if ($training_group->trainings)
-                                    <ul>
-                                        @foreach ($training_group->trainings as $training)
-                                        @if ($training->category->id == $category->id && $training->platform_id == 1)
-                                        <li>
-                                            <i class="ti ti-box fs-4 me-2"></i>
-                                            {{ $training->prefix }} {{ ' Rev.' . $training->rev }} {{ $training->name }}
-                                        </li>
+                <form action="{{ route('training-group.list', $locale) }}" method="GET">
+                    <div class="{{ $setting->table_div_class }}">
+                        <table class="{{ $setting->table_class }}">
+                            <thead class="{{ $setting->table_thead_class }}">
+                                <tr>
+                                    <th>{!! TableView::add_sort('prefix', 'app.prefix', $data_sort) !!}</th>
+                                    <th>{!! TableView::add_sort('name', 'app.title', $data_sort) !!}</th>
+                                    <th>{!! TableView::add_sort('description', 'app.description', $data_sort) !!}</th>
+                                    <th>{{ __("menus.trainings") }}</th>
+                                    <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
+                                </tr>
+                            </thead>
+                            <thead class="thead-light">
+                                <th><input type="text" class="form-control" name="prefix" value="{{ $prefix }}"/></th>
+                                <th><input type="text" class="form-control" name="name" value="{{ $name }}"/></th>
+                                <th><input type="text" class="form-control" name="description" value="{{ $description }}"/></th>
+                                <th></th>
+                                <th class="text-center">
+                                    <a class="btn bg-danger-subtle text-danger" href="{{ route('training-group.list', $locale) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                        <i class="ti ti-filter-off fs-4"></i>
+                                    </a>
+                                    <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                        <i class="ti ti-search fs-4"></i>
+                                    </button>
+                                </th>
+                            </thead>
+                            <tbody class="{{ $setting->table_tbody_class }}">
+                                @foreach ($training_groups as $training_group)
+                                @php
+                                $action = route('training-group.destroy', [$locale]);
+                                $id = $training_group->id;
+                                $name = $training_group->name;
+                                $message_question = __('message.confirmation_delete_item');
+                                $message_warning = '';
+                                @endphp
+                                <tr>
+                                    <td>{{ $training_group->prefix }}</td>
+                                    <td>{{ $training_group->name }}</td>
+                                    <td>{{ $training_group->description }}</td>
+                                    <td nowrap>
+                                        @foreach ($categories as $category)
+                                        <p><b>{{ __('menus.' . $category->code) }}</b></p>
+                                        @if ($training_group->trainings)
+                                        <ul>
+                                            @foreach ($training_group->trainings as $training)
+                                            @if ($training->category->id == $category->id && $training->platform_id == 1)
+                                            <li>
+                                                <i class="ti ti-box fs-4 me-2"></i>
+                                                {{ $training->prefix }} {{ ' Rev.' . $training->rev }} {{ $training->name }}
+                                            </li>
+                                            @endif
+                                            @endforeach
+                                        </ul>
                                         @endif
                                         @endforeach
-                                    </ul>
-                                    @endif
-                                    @endforeach
-                                </td>
-                                <td class="table-actions sticky-search-button">
-                                    <a href="{{ route('training-group.view', [$locale, $training_group->id]) }}" data-bs-toggle-tooltip="{{ __('title.view') }}" class="text-primary edit form-edit-edit">
-                                        <i class="ti ti-eye fs-5"></i>
-                                    </a>
-                                    <a href="#" class="text-primary edit form-edit" data-id="{{ $training_group->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
-                                        <i class="ti ti-edit fs-5"></i>
-                                    </a>
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
-                                        <i class="ti ti-trash fs-5"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
+                                    </td>
+                                    <td class="table-actions sticky-search-button">
+                                        <a href="{{ route('training-group.view', [$locale, $training_group->id]) }}" data-bs-toggle-tooltip="{{ __('title.view') }}" class="text-primary edit form-edit-edit">
+                                            <i class="ti ti-eye fs-5"></i>
+                                        </a>
+                                        <a href="#" class="text-primary edit form-edit" data-id="{{ $training_group->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
+                                            <i class="ti ti-edit fs-5"></i>
+                                        </a>
+                                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
+                                            <i class="ti ti-trash fs-5"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
             </div>
         </div>
     </section>

@@ -138,7 +138,7 @@
                             
                             @if ($task->data_type == 'media' && $track_record->user_training->training->platform_id != 5)
                             @if (is_array($data_path) && !empty($data_path))
-                                <div class="image-container">
+                                <div class="image-container-pdf">
                                     @foreach ($data_path as $data_path_key => $data_path_val)
                                     <div class="mb-3">
                                         <img src="{{ $data_path_val }}" style="width:100%;height:auto;" title="{{ $data_path_key }}">

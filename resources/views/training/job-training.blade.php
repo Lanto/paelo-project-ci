@@ -2,6 +2,10 @@
 @section('title', __('app.job_itineraries'))
 @section('content')
 
+@php use App\Helper\TableView; @endphp
+@php $route = 'job-training.list'; @endphp;
+@php $data_sort = ['route' => $route, 'sort_by' => $sort_by, 'sort_order' => $sort_order] @endphp;
+
 <div class="main-content container-fluid">
     <section class="section">
         <div class="card">
@@ -12,7 +16,7 @@
                             <iconify-icon icon="solar:book-bookmark-minimalistic-outline"></iconify-icon>
                             {{ __("app.job_itineraries") }}
                         </h4>
-                        <div class="mb-3 card-subtitle">{{ __('app.Total') }} <b>{{ count($job_training_groups) }}</b> {{ __('app.items') }}</div>
+                        <div class="mb-3 card-subtitle"></div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         <a href="#" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" id="create-new-edit">
@@ -21,78 +25,99 @@
                         </a>
                     </div>
                 </div>
-                <div class="{{ $setting->table_div_class }}">
-                    <table class="{{ $setting->table_class }}">
-                        <thead class="{{ $setting->table_thead_class }}">
-                            <tr>
-                                <th class="table-reference" style="display: none;">#</th>
-                                <th>{{ __("app.prefix") }}</th>
-                                <th>{{ __("app.title") }}</th>
-                                <th>{{ __("app.description") }}</th>
-                                <th>{{ __("menus.trainings") }}</th>
-                                <th class="table-actions">{{ __("app.actions") }}</th>
-                            </tr>
-                        </thead>
-                        <tbody class="{{ $setting->table_tbody_class }}">
-                            @foreach ($job_training_groups as $job_training_group)
-                            @php
-                            $action = route('job-training.destroy', [$locale]);
-                            $id = $job_training_group->id;
-                            $name = $job_training_group->name;
-                            $message_question = __('message.confirmation_delete_item');
-                            $message_warning = '';
-                            @endphp
-                            <tr>
-                                <td class="table-reference" style="display: none;">{{ $job_training_group->id }}</td>
-                                <td>{{ $job_training_group->prefix }}</td>
-                                <td>{{ $job_training_group->name }}</td>
-                                <td>{{ $job_training_group->description }}</td>
-                                <td nowrap>
-                                    @foreach ($categories as $category)
-                                    <p><b>{{ __('menus.' . $category->code) }}</b></p>
-                                    @if ($job_training_group->trainings)
-                                    <ul>
-                                        @foreach ($job_training_group->trainings as $training)
-                                        @if ($training->category_id == $category->id && $training->platform_id == 1)
-                                            <li>
-                                                <i class="ti ti-box fs-4 me-2"></i>
-                                                {{ $training->prefix }} {{ ' Rev.' . $training->rev }} {{ $training->name }}
-                                            </li>
-                                        @endif
-                                        @endforeach
-                                    </ul>
-                                    @endif
-                                    @endforeach
-                                    <p><b>{{ __('app.external_presentiel') }}</b></p>
-                                    @if ($job_training_group->trainings)
-                                    <ul>
-                                        @foreach ($job_training_group->trainings as $training)
-                                        @if ($training->category_id == 1 && $training->platform_id == 2)
-                                            <li>
-                                                <i class="ti ti-box fs-4 me-2"></i>
-                                                {{ $training->prefix }} {{ ' Rev.' . $training->rev }} {{ $training->name }}
-                                            </li>
-                                        @endif
-                                        @endforeach
-                                    </ul>
-                                    @endif
-                                </td>
-                                <td class="table-actions">
-                                    <a href="{{ route('job-training.view', [$locale, $job_training_group->id]) }}" class="text-primary edit form-edit-edit" data-bs-toggle-tooltip="{{ __('title.view') }}">
-                                        <i class="ti ti-eye fs-5"></i>
-                                    </a>
-                                    <a href="#" class="text-primary edit form-edit-edit" data-id="{{ $job_training_group->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
-                                        <i class="ti ti-edit fs-5"></i>
-                                    </a>
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
-                                        <i class="ti ti-trash fs-5"></i>
-                                    </a>
-                                </td>
-                            </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
+                <div class="mt-3">
+                    @if ($job_training_groups->total() <= $job_training_groups->perPage())
+                    <p class="small text-muted">{{ __('pagination.Showing') }} {{ $job_training_groups->total() }} {{ __('pagination.results') }}</p>
+                    @else
+                    {{ $job_training_groups->appends(request()->query())->links() }}
+                    @endif
                 </div>
+                <form action="{{ route('job-training.list', $locale) }}" method="GET">
+                    <div class="{{ $setting->table_div_class }}">
+                        <table class="{{ $setting->table_class }}">
+                            <thead class="{{ $setting->table_thead_class }}">
+                                <tr>
+                                    <th>{!! TableView::add_sort('prefix', 'app.prefix', $data_sort) !!}</th>
+                                    <th>{!! TableView::add_sort('name', 'app.title', $data_sort) !!}</th>
+                                    <th>{!! TableView::add_sort('description', 'app.description', $data_sort) !!}</th>
+                                    <th>{{ __("menus.trainings") }}</th>
+                                    <th class="table-actions">{{ __("app.actions") }}</th>
+                                </tr>
+                            </thead>
+                            <thead class="thead-light">
+                                <th><input type="text" class="form-control" name="prefix" value="{{ $prefix }}"/></th>
+                                <th><input type="text" class="form-control" name="name" value="{{ $name }}"/></th>
+                                <th><input type="text" class="form-control" name="description" value="{{ $description }}"/></th>
+                                <th></th>
+                                <th class="text-center">
+                                    <a class="btn bg-danger-subtle text-danger" href="{{ route('job-training.list', $locale) }}" title="{{ __('app.reset_filter') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                        <i class="ti ti-filter-off fs-4"></i>
+                                    </a>
+                                    <button class="btn bg-success-subtle text-success" type="submit" title="{{ __('app.search') }}" data-bs-toggle="tooltip" data-bs-placement="bottom">
+                                        <i class="ti ti-search fs-4"></i>
+                                    </button>
+                                </th>
+                            </thead>
+                            <tbody class="{{ $setting->table_tbody_class }}">
+                                @foreach ($job_training_groups as $job_training_group)
+                                @php
+                                $action = route('job-training.destroy', [$locale]);
+                                $id = $job_training_group->id;
+                                $name = $job_training_group->name;
+                                $message_question = __('message.confirmation_delete_item');
+                                $message_warning = '';
+                                @endphp
+                                <tr>
+                                    <td>{{ $job_training_group->prefix }}</td>
+                                    <td>{{ $job_training_group->name }}</td>
+                                    <td>{{ $job_training_group->description }}</td>
+                                    <td nowrap>
+                                        @foreach ($categories as $category)
+                                        <p><b>{{ __('menus.' . $category->code) }}</b></p>
+                                        @if ($job_training_group->trainings)
+                                        <ul>
+                                            @foreach ($job_training_group->trainings as $training)
+                                            @if ($training->category_id == $category->id && $training->platform_id == 1)
+                                                <li>
+                                                    <i class="ti ti-box fs-4 me-2"></i>
+                                                    {{ $training->prefix }} {{ ' Rev.' . $training->rev }} {{ $training->name }}
+                                                </li>
+                                            @endif
+                                            @endforeach
+                                        </ul>
+                                        @endif
+                                        @endforeach
+                                        <p><b>{{ __('app.external_presentiel') }}</b></p>
+                                        @if ($job_training_group->trainings)
+                                        <ul>
+                                            @foreach ($job_training_group->trainings as $training)
+                                            @if ($training->category_id == 1 && $training->platform_id == 2)
+                                                <li>
+                                                    <i class="ti ti-box fs-4 me-2"></i>
+                                                    {{ $training->prefix }} {{ ' Rev.' . $training->rev }} {{ $training->name }}
+                                                </li>
+                                            @endif
+                                            @endforeach
+                                        </ul>
+                                        @endif
+                                    </td>
+                                    <td class="table-actions">
+                                        <a href="{{ route('job-training.view', [$locale, $job_training_group->id]) }}" class="text-primary edit form-edit-edit" data-bs-toggle-tooltip="{{ __('title.view') }}">
+                                            <i class="ti ti-eye fs-5"></i>
+                                        </a>
+                                        <a href="#" class="text-primary edit form-edit-edit" data-id="{{ $job_training_group->id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-edit" data-bs-toggle-tooltip="{{ __('title.edit') }}">
+                                            <i class="ti ti-edit fs-5"></i>
+                                        </a>
+                                        <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
+                                            <i class="ti ti-trash fs-5"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </form>
             </div>
         </div>
     </section>

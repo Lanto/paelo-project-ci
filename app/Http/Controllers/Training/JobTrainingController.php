@@ -16,15 +16,35 @@ class JobTrainingController extends Controller
     /**
      * index
      */
-    public function index()
+    public function index(Request $request)
     {
         $data = array();
+
+        $prefix = $request->prefix;
+        $name = $request->name;
+        $description = $request->description;
         
-        $job_training_groups = JobTrainingGroup::where('company_id', $this->company->id)->get();
+        $qb_job_training_groups = JobTrainingGroup::where('company_id', $this->company->id);
+        $qb_job_training_groups = $prefix ? $qb_job_training_groups->where('prefix', 'like', "%$prefix%") : $qb_job_training_groups;
+        $qb_job_training_groups = $name ? $qb_job_training_groups->where('name', 'like', "%$name%") : $qb_job_training_groups;
+        $qb_job_training_groups = $description ? $qb_job_training_groups->where('description', 'like', "%$description%") : $qb_job_training_groups;
+
+        $sort_by = $request->get('sort_by', 'name');
+        $sort_order = $request->get('sort_order', 'asc');
+        $qb_job_training_groups = $qb_job_training_groups->orderBy($sort_by, $sort_order);
+
+        $job_training_groups = $qb_job_training_groups->paginate($this->setting->paginate);
         $data['job_training_groups'] = $job_training_groups;
 
         $categories = Category::where('id', '<=', 6)->get();
         $data['categories'] = $categories;
+
+        $data['prefix'] = $prefix;
+        $data['name'] = $name;
+        $data['description'] = $description;
+
+        $data['sort_by'] = $sort_by;
+        $data['sort_order'] = $sort_order;
 
         return view('training.job-training', $data);
     }

@@ -47,6 +47,15 @@ td.table-actions {
     background-color: white;
 }
 
+/* PDF converti en images : hauteur automatique, pas de scroll forcé */
+.image-container-pdf {
+    width: 100%;
+    height: auto;
+    overflow-y: visible;
+    border: none;
+    background-color: transparent;
+}
+
 .left-sidebar.with-vertical {
     overflow: auto;
 }
@@ -80,4 +89,20 @@ select:invalid + .select2-container .select2-selection {
 }
 @keyframes blink {
   50% { opacity: 0.4; }
+}
+.badge-wrap {
+    white-space: normal;
+    line-height: inherit;
+    font-size: 14px;
+    --bs-badge-font-weight: auto;
+}
+.form-check-bordered {
+    width: 1.5em;
+    height: 1.5em;
+}
+:root .form-bordered {
+    border-color: #888888;
+}
+[data-bs-theme="dark"] .form-bordered {
+    border-color: #888888;
 }

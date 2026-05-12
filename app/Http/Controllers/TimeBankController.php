@@ -274,35 +274,38 @@ class TimeBankController extends Controller
             $row = 1;
             $cols = ['A' => __('other.task_name'), 'B' => __('other.state'),
                      'C' => __('other.time_spent'), 'D' => __('other.estimated_time'),
-                     'E' => __('other.remaining_time')];
+                     'E' => __('other.remaining_time'), 'F' => __('other.global_time')];
             foreach ($cols as $col => $label) {
                 $sheet->setCellValue($col . $row, $label);
             }
-            $sheet->getStyle('A1:E1')->applyFromArray($styleHeader);
+            $sheet->getStyle('A1:F1')->applyFromArray($styleHeader);
             $sheet->getRowDimension(1)->setRowHeight(22);
 
             $row = 2;
             $grand_total_spent     = 0;
             $grand_total_estimated = 0;
             $grand_total_remaining = 0;
+            $grand_total_global    = 0;
 
             foreach ($time_banks_groups as $group) {
                 // ── Ligne tâche parente ──────────────────────────────────────
                 $group_spent     = 0;
                 $group_estimated = 0;
+                $group_global    = (float) $group->global;
 
                 foreach ($group->time_banks as $task) {
                     $group_spent     += (float) $task->spent;
                     $group_estimated += (float) $task->estimated;
                 }
-                $group_remaining = (float) $group->global - $group_spent;
+                $group_remaining = $group_global - $group_spent;
 
                 $sheet->setCellValue('A' . $row, '▶  ' . $group->name);
                 $sheet->setCellValue('B' . $row, $group->description ?? '');
                 $sheet->setCellValue('C' . $row, $group_spent);
                 $sheet->setCellValue('D' . $row, $group_estimated);
                 $sheet->setCellValue('E' . $row, $group_remaining);
-                $sheet->getStyle('A' . $row . ':E' . $row)->applyFromArray($styleGroup);
+                $sheet->setCellValue('F' . $row, $group_global);
+                $sheet->getStyle('A' . $row . ':F' . $row)->applyFromArray($styleGroup);
                 $sheet->getRowDimension($row)->setRowHeight(20);
                 $row++;
 
@@ -314,7 +317,8 @@ class TimeBankController extends Controller
                     $sheet->setCellValue('C' . $row, (float) $task->spent);
                     $sheet->setCellValue('D' . $row, (float) $task->estimated);
                     $sheet->setCellValue('E' . $row, $task_remaining);
-                    $sheet->getStyle('A' . $row . ':E' . $row)->applyFromArray($styleSubtask);
+                    $sheet->setCellValue('F' . $row, '');
+                    $sheet->getStyle('A' . $row . ':F' . $row)->applyFromArray($styleSubtask);
                     $row++;
                 }
 
@@ -324,7 +328,8 @@ class TimeBankController extends Controller
                 $sheet->setCellValue('C' . $row, $group_spent);
                 $sheet->setCellValue('D' . $row, $group_estimated);
                 $sheet->setCellValue('E' . $row, $group_remaining);
-                $sheet->getStyle('A' . $row . ':E' . $row)->applyFromArray($styleGroupTotal);
+                $sheet->setCellValue('F' . $row, $group_global);
+                $sheet->getStyle('A' . $row . ':F' . $row)->applyFromArray($styleGroupTotal);
                 $row++;
 
                 // Ligne vide entre groupes
@@ -333,6 +338,7 @@ class TimeBankController extends Controller
                 $grand_total_spent     += $group_spent;
                 $grand_total_estimated += $group_estimated;
                 $grand_total_remaining += $group_remaining;
+                $grand_total_global    += $group_global;
             }
 
             // ── TOTAL GLOBAL ─────────────────────────────────────────────────
@@ -341,11 +347,12 @@ class TimeBankController extends Controller
             $sheet->setCellValue('C' . $row, $grand_total_spent);
             $sheet->setCellValue('D' . $row, $grand_total_estimated);
             $sheet->setCellValue('E' . $row, $grand_total_remaining);
-            $sheet->getStyle('A' . $row . ':E' . $row)->applyFromArray($styleTotal);
+            $sheet->setCellValue('F' . $row, $grand_total_global);
+            $sheet->getStyle('A' . $row . ':F' . $row)->applyFromArray($styleTotal);
             $sheet->getRowDimension($row)->setRowHeight(24);
 
             // Largeur automatique
-            foreach (['A', 'B', 'C', 'D', 'E'] as $col) {
+            foreach (['A', 'B', 'C', 'D', 'E', 'F'] as $col) {
                 $sheet->getColumnDimension($col)->setAutoSize(true);
             }
 
@@ -373,24 +380,27 @@ class TimeBankController extends Controller
             __('other.time_spent'),
             __('other.estimated_time'),
             __('other.remaining_time'),
+            __('other.global_time'),
         ]);
 
         $grand_total_spent     = 0;
         $grand_total_estimated = 0;
         $grand_total_remaining = 0;
+        $grand_total_global    = 0;
 
         foreach ($time_banks_groups as $group) {
             $group_spent     = 0;
             $group_estimated = 0;
+            $group_global    = (float) $group->global;
 
             foreach ($group->time_banks as $task) {
                 $group_spent     += (float) $task->spent;
                 $group_estimated += (float) $task->estimated;
             }
-            $group_remaining = (float) $group->global - $group_spent;
+            $group_remaining = $group_global - $group_spent;
 
             // Tâche parente
-            $line(['>>> ' . strtoupper($group->name), '', $group_spent, $group_estimated, $group_remaining]);
+            $line(['>>> ' . strtoupper($group->name), '', $group_spent, $group_estimated, $group_remaining, $group_global]);
 
             // Sous-tâches
             foreach ($group->time_banks as $task) {
@@ -400,20 +410,22 @@ class TimeBankController extends Controller
                     (float) $task->spent,
                     (float) $task->estimated,
                     (float) $task->estimated - (float) $task->spent,
+                    '',
                 ]);
             }
 
             // Sous-total
-            $line(['--- ' . __('app.total') . ' : ' . $group->name, '', $group_spent, $group_estimated, $group_remaining]);
+            $line(['--->' . __('app.total') . ' : ' . $group->name, '', $group_spent, $group_estimated, $group_remaining, $group_global]);
             $line([]); // ligne vide
 
             $grand_total_spent     += $group_spent;
             $grand_total_estimated += $group_estimated;
             $grand_total_remaining += $group_remaining;
+            $grand_total_global    += $group_global;
         }
 
         // Total global
-        $line([strtoupper(__('app.total')) . ' GLOBAL', '', $grand_total_spent, $grand_total_estimated, $grand_total_remaining]);
+        $line([strtoupper(__('app.total')) . ' GLOBAL', '', $grand_total_spent, $grand_total_estimated, $grand_total_remaining, $grand_total_global]);
 
         fclose($handle);
 

@@ -16,11 +16,22 @@ class TrainingGroupController extends Controller
     /**
      * index
      */
-    public function index()
+    public function index(Request $request)
     {
         $data = array();
         
-        $qb_training_groups = TrainingGroup::where('company_id', $this->company->id)->orWhereNull('company_id');
+        $prefix = $request->prefix;
+        $name = $request->name;
+        $description = $request->description;
+
+        $qb_training_groups = TrainingGroup::where('company_id', $this->company->id);
+        $qb_training_groups = $prefix ? $qb_training_groups->where('prefix', 'like', "%$prefix%") : $qb_training_groups;
+        $qb_training_groups = $name ? $qb_training_groups->where('name', 'like', "%$name%") : $qb_training_groups;
+        $qb_training_groups = $description ? $qb_training_groups->where('description', 'like', "%$description%") : $qb_training_groups;
+
+        $sort_by = $request->get('sort_by', 'name');
+        $sort_order = $request->get('sort_order', 'asc');
+        $qb_training_groups = $qb_training_groups->orderBy($sort_by, $sort_order);
 
         $training_groups = $qb_training_groups->paginate($this->setting->paginate);
 
@@ -31,6 +42,13 @@ class TrainingGroupController extends Controller
         $data['training_groups'] = $training_groups;
         $data['training_groups_existings'] = $training_groups_existings;
         $data['categories'] = $categories;
+
+        $data['prefix'] = $prefix;
+        $data['name'] = $name;
+        $data['description'] = $description;
+
+        $data['sort_by'] = $sort_by;
+        $data['sort_order'] = $sort_order;
 
         return view('training.group.index', $data);
     }

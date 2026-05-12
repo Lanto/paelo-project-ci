@@ -106,7 +106,7 @@
                             </div>
                             @endif
                             @if ($task->data_type == 'media')
-                            <div class="image-container">
+                            <div class="image-container-pdf">
                                 @foreach ($data_path as $data_path_key => $data_path_val)
                                 <div>
                                     <img src="{{ $data_path_val }}" style="width:100%;height:auto;" title="{{ $data_path_key }}">

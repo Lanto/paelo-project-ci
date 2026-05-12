@@ -77,7 +77,7 @@ foreach ($is_visible_list as $var => $val)
                             @endif
 
 
-                        @if(optional(auth()->user()->role_user)->role_id != 6)
+                        @if(!in_array(auth()->user()?->role_user?->role_id, [5, 6]))
                         <a href="{{ route('users.export', array_merge([$locale], request()->query())) }}" 
                         class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-file-export fs-4"></i>
