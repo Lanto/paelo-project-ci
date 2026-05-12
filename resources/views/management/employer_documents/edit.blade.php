@@ -143,22 +143,24 @@
 document.addEventListener('DOMContentLoaded', function() {
     const dateInput = document.getElementById('date');
     const validityInput = document.getElementById('validity');
+    const dateOrderMessage = {!! json_encode(__('employer_documents.validity_after_date'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};
 
-    // Set minimum date for validity to be after the document date
-    dateInput.addEventListener('change', function() {
-        validityInput.min = this.value;
-        if (validityInput.value && validityInput.value < this.value) {
-            validityInput.value = this.value;
+    function syncEmployerDocumentDateOrderValidity() {
+        if (!dateInput || !validityInput) return;
+        dateInput.setCustomValidity('');
+        validityInput.setCustomValidity('');
+        const d = dateInput.value;
+        const v = validityInput.value;
+        if (d && v && v <= d) {
+            validityInput.setCustomValidity(dateOrderMessage);
         }
-    });
+    }
 
-    // Set maximum date for document date to be before validity
-    validityInput.addEventListener('change', function() {
-        dateInput.max = this.value;
-        if (dateInput.value && dateInput.value > this.value) {
-            dateInput.value = this.value;
-        }
+    ['change', 'input'].forEach(function(ev) {
+        dateInput.addEventListener(ev, syncEmployerDocumentDateOrderValidity);
+        validityInput.addEventListener(ev, syncEmployerDocumentDateOrderValidity);
     });
+    syncEmployerDocumentDateOrderValidity();
 });
 </script>
 @endpush

@@ -135,22 +135,26 @@ $(document).ready(function() {
         closeOnSelect: false
     });
 
-    // Date validation
     const dateInput = document.getElementById('date');
     const validityInput = document.getElementById('validity');
+    const dateOrderMessage = {!! json_encode(__('employer_documents.validity_after_date'), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) !!};
 
-    dateInput.addEventListener('change', function() {
-        validityInput.min = this.value;
-        if (validityInput.value && validityInput.value < this.value) {
-            validityInput.value = this.value;
+    function syncEmployerDocumentDateOrderValidity() {
+        if (!dateInput || !validityInput) return;
+        dateInput.setCustomValidity('');
+        validityInput.setCustomValidity('');
+        const d = dateInput.value;
+        const v = validityInput.value;
+        if (d && v && v <= d) {
+            validityInput.setCustomValidity(dateOrderMessage);
         }
-    });
+    }
 
-    validityInput.addEventListener('change', function() {
-        if (this.value < dateInput.value) {
-            this.value = dateInput.value;
-        }
+    ['change', 'input'].forEach(function(ev) {
+        dateInput.addEventListener(ev, syncEmployerDocumentDateOrderValidity);
+        validityInput.addEventListener(ev, syncEmployerDocumentDateOrderValidity);
     });
+    syncEmployerDocumentDateOrderValidity();
 
     // File preview
     const proofInput = document.getElementById('proof');

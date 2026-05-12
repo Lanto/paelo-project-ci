@@ -21,10 +21,16 @@ class EmployerDocumentController extends Controller
      */
     public function index()
     {
-        $documents = EmployerDocument::with(['document', 'employer', 'establishment', 'creator', 'approver'])
-            ->where('company_id', auth()->user()->company_id)
-            ->paginate(10);
-        
+        $documentsQuery = EmployerDocument::with(['document', 'employer', 'establishment', 'creator', 'approver'])
+            ->where('company_id', auth()->user()->company_id);
+
+        // Contracteur responsable : uniquement les demandes qu'il a créées
+        if (optional(auth()->user()->role_user)->role_id == 6) {
+            $documentsQuery->where('creator_id', auth()->id());
+        }
+
+        $documents = $documentsQuery->paginate(10);
+
         return view('management.employer_documents.index', compact('documents'));
     }
 
@@ -33,17 +39,20 @@ class EmployerDocumentController extends Controller
      */
     public function create()
     {
-        $connectedEmployer = Employer::where('company_id', auth()->user()->company_id)
-            ->where('id', auth()->user()->employer_id)
-            ->first();
-
+        $connectedEmployer = auth()->user()->employer_id;
+        if ($connectedEmployer) {
+            $connectedEmployerName = Employer::where('id', $connectedEmployer)->first()->name;
+        } else {
+            $connectedEmployerName = null;
+        }
+       
         $documents = GeneralDocument::where('company_id', auth()->user()->company_id)->get();
         $employers = Employer::where('company_id', auth()->user()->company_id)->get();
         $establishments = Etablissement::where('company_id', auth()->user()->company_id)
             ->get();
         $approvers = $this->getApprovalResponsibles();
 
-        return view('management.employer_documents.create', compact('documents', 'employers', 'establishments', 'approvers', 'connectedEmployer'));
+        return view('management.employer_documents.create', compact('documents', 'employers', 'establishments', 'approvers', 'connectedEmployer', 'connectedEmployerName'));
     }
 
     /**
@@ -134,6 +143,7 @@ class EmployerDocumentController extends Controller
     {
         $document = EmployerDocument::with(['document', 'employer', 'establishment', 'creator', 'approver'])
             ->findOrFail($id);
+        $this->authorizeEmployerDocumentAccess($document);
 
         return view('management.employer_documents.show', compact('document'));
     }
@@ -144,6 +154,7 @@ class EmployerDocumentController extends Controller
     public function edit($locale, $id)
     {
         $document = EmployerDocument::findOrFail($id);
+        $this->authorizeEmployerDocumentAccess($document);
         $documents = GeneralDocument::where('company_id', auth()->user()->company_id)->get();
         $employers = Employer::where('company_id', auth()->user()->company_id)->get();
         $establishments = Etablissement::where('company_id', auth()->user()->company_id)
@@ -175,6 +186,7 @@ class EmployerDocumentController extends Controller
 
         try {
             $document = EmployerDocument::findOrFail($id);
+            $this->authorizeEmployerDocumentAccess($document);
 
             if ($request->hasFile('proof')) {
                 // Delete old proof file
@@ -209,6 +221,7 @@ class EmployerDocumentController extends Controller
     {
         try {
             $document = EmployerDocument::findOrFail($id);
+            $this->authorizeEmployerDocumentAccess($document);
             
             // Delete proof file
             if ($document->proof) {
@@ -232,6 +245,7 @@ class EmployerDocumentController extends Controller
     {
         try {
             $document = EmployerDocument::findOrFail($id);
+            $this->authorizeEmployerDocumentAccess($document);
             $document->is_approuved = true;
             $document->approved_by = auth()->id();
             $document->save();
@@ -251,6 +265,7 @@ class EmployerDocumentController extends Controller
     {
         try {
             $document = EmployerDocument::findOrFail($id);
+            $this->authorizeEmployerDocumentAccess($document);
             $document->is_notified = !$document->is_notified;
             $document->save();
 
@@ -364,6 +379,20 @@ class EmployerDocumentController extends Controller
             return redirect()->back()
                 ->withInput()
                 ->with('error', __('employer_documents.request_creation_failed') . ': ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Même société ; contracteur responsable (rôle 6) : uniquement ses propres demandes.
+     */
+    private function authorizeEmployerDocumentAccess(EmployerDocument $document): void
+    {
+        if ((int) $document->company_id !== (int) auth()->user()->company_id) {
+            abort(403);
+        }
+        if (optional(auth()->user()->role_user)->role_id == 6
+            && (int) $document->creator_id !== (int) auth()->id()) {
+            abort(403);
         }
     }
 
