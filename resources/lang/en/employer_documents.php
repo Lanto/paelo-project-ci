@@ -51,6 +51,7 @@ return [
     'invalid_validity' => 'Validity date is invalid.',
     'menu_title' => 'Employer Documents',
     'no_proof' => 'No Proof',
+    'no_employer_select_placeholder' => 'You have no employer',
     'not_notified' => 'Not Notified',
     'notification_status' => 'Notification Status',
     'notification_update_failed' => 'Failed to update notification status.',

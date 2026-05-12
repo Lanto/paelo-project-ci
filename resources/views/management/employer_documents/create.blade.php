@@ -80,19 +80,14 @@
                     <div class="row">
                         <div class="col-md-12 mb-3">
                             <label for="employer_id" class="form-label required">{{ __('employer_documents.employer') }} <span class="text-danger">*</span></label>
-                            @if(isset($connectedEmployer) && $connectedEmployer)
-                                <input type="hidden" name="employer_id" value="{{ $connectedEmployer->id }}">
+                            @if($connectedEmployer)
+                                <input type="hidden" name="employer_id" value="{{ $connectedEmployer }}">
                                 <select class="form-select @error('employer_id') is-invalid @enderror" id="employer_id" disabled>
-                                    <option value="{{ $connectedEmployer->id }}" selected>{{ $connectedEmployer->name }}</option>
+                                    <option value="{{ $connectedEmployer }}" selected>{{ $connectedEmployerName }}</option>
                                 </select>
                             @else
-                                <select class="form-select @error('employer_id') is-invalid @enderror" name="employer_id" id="employer_id" required>
-                                    <option value="">{{ __('employer_documents.select_employer') }}</option>
-                                    @foreach($employers as $employer)
-                                        <option value="{{ $employer->id }}" {{ old('employer_id') == $employer->id ? 'selected' : '' }}>
-                                            {{ $employer->name }}
-                                        </option>
-                                    @endforeach
+                                <select class="form-select @error('employer_id') is-invalid @enderror" id="employer_id" disabled>
+                                    <option value="">{{ __('employer_documents.no_employer_select_placeholder') }}</option>
                                 </select>
                             @endif
                             @error('employer_id')
@@ -202,7 +197,7 @@
                         <a href="{{ route('employer-documents.index', ['locale' => app()->getLocale()]) }}" class="btn btn-info">
                             <i class="bi bi-arrow-left-circle"></i> {{ __('employer_documents.back') }}
                         </a>
-                        <button type="submit" class="btn btn-success">
+                        <button type="submit" class="btn btn-success" @disabled(!$connectedEmployer)>
                             <i class="bi bi-save"></i> {{ __('employer_documents.save') }}
                         </button>
                     </div>

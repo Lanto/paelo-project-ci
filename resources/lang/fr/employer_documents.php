@@ -51,6 +51,7 @@ return [
     'invalid_validity' => 'La date de validité n\'est pas valide.',
     'menu_title' => 'Documents de l\'employeur',
     'no_proof' => 'Aucun document de preuve',
+    'no_employer_select_placeholder' => 'Vous n\'avez pas d\'employeur',
     'not_notified' => 'Non notifié',
     'notification_status' => 'État de la notification',
     'notification_update_failed' => 'La mise à jour de l\'état de la notification a échoué.',

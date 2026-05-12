@@ -33,17 +33,20 @@ class EmployerDocumentController extends Controller
      */
     public function create()
     {
-        $connectedEmployer = Employer::where('company_id', auth()->user()->company_id)
-            ->where('id', auth()->user()->employer_id)
-            ->first();
-
+        $connectedEmployer = auth()->user()->employer_id;
+        if ($connectedEmployer) {
+            $connectedEmployerName = Employer::where('id', $connectedEmployer)->first()->name;
+        } else {
+            $connectedEmployerName = null;
+        }
+       
         $documents = GeneralDocument::where('company_id', auth()->user()->company_id)->get();
         $employers = Employer::where('company_id', auth()->user()->company_id)->get();
         $establishments = Etablissement::where('company_id', auth()->user()->company_id)
             ->get();
         $approvers = $this->getApprovalResponsibles();
 
-        return view('management.employer_documents.create', compact('documents', 'employers', 'establishments', 'approvers', 'connectedEmployer'));
+        return view('management.employer_documents.create', compact('documents', 'employers', 'establishments', 'approvers', 'connectedEmployer', 'connectedEmployerName'));
     }
 
     /**

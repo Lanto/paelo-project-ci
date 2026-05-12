@@ -51,6 +51,7 @@ return [
     'invalid_validity' => 'La fecha de validez no es válida.',
     'menu_title' => 'Documentos del empleador',
     'no_proof' => 'Sin documento de prueba',
+    'no_employer_select_placeholder' => 'No tiene empleador',
     'not_notified' => 'No notificado',
     'notification_status' => 'Estado de notificación',
     'notification_update_failed' => 'La actualización del estado de notificación ha fallado.',

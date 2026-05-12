@@ -51,6 +51,7 @@ return [
     'invalid_validity' => 'A data de validade não é válida.',
     'menu_title' => 'Documentos do empregador',
     'no_proof' => 'Nenhum documento de prova',
+    'no_employer_select_placeholder' => 'Não tem empregador',
     'not_notified' => 'Não notificado',
     'notification_status' => 'Status da notificação',
     'notification_update_failed' => 'A atualização do status da notificação falhou.',
