@@ -1181,7 +1181,23 @@
                 var isConform = state.is_conform === 1 || state.is_conform === true || state.is_conform === '1' || state.is_conform === 'true';
                 updateTaskNameBackground(row, isConform);
                 var btn = row.querySelector('.status-toggle-btn');
-                if (!btn) return;
+                if (!btn) {
+                    if (!isConform) return; // Déjà non-conforme depuis le serveur, rien à faire sur les boutons
+                    // isConform mais pas de status-toggle-btn → le point était non-conforme côté serveur
+                    // Il faut créer le bouton conforme et supprimer le form-toggle-btn
+                    var _fb = row.querySelector('.form-toggle-btn');
+                    if (_fb) _fb.remove();
+                    var _conformBtn = document.createElement('button');
+                    _conformBtn.type = 'button';
+                    _conformBtn.className = 'btn btn-link p-0 status-toggle-btn conform';
+                    _conformBtn.setAttribute('data-detail-id', state.detailId);
+                    _conformBtn.setAttribute('onclick', 'toggleConformStatus(this)');
+                    _conformBtn.setAttribute('title', '{{ __("inspection.table.conform") }}');
+                    _conformBtn.innerHTML = '<i class="ti ti-check fs-4"></i>';
+                    var _container = row.querySelector('.d-flex');
+                    if (_container) _container.appendChild(_conformBtn);
+                    return;
+                }
                 if (!isConform){
                     btn.style.display = 'none';
                     btn.classList.add('non-conform');
@@ -1196,6 +1212,12 @@
                         _nc.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
                         btn.parentElement.appendChild(_nc);
                     }
+                } else {
+                    btn.style.display = '';
+                    btn.classList.remove('non-conform');
+                    btn.classList.add('conform');
+                    var fb = row.querySelector('.form-toggle-btn');
+                    if (fb) fb.remove();
                 }
             });
             if (states.length) updateCompletionCheckboxState();
