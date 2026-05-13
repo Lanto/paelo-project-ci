@@ -1133,6 +1133,18 @@
         });
     }
 
+    async function _savePendingComplete(meta) {
+        try {
+            var db = await _openOfflineDB();
+            return new Promise(function (resolve, reject) {
+                var tx = db.transaction('inspections_meta', 'readwrite');
+                tx.objectStore('inspections_meta').put(meta);
+                tx.oncomplete = resolve;
+                tx.onerror    = function () { reject(tx.error); };
+            });
+        } catch (e) { /* ignore */ }
+    }
+
     async function _registerBgSync(tag) {
         if (!('serviceWorker' in navigator)) return;
         try {
@@ -2358,6 +2370,13 @@
             _queueComplete(url, csrfToken)
                 .then(function () { return _registerBgSync('sync-complete-inspection'); })
                 .catch(function (e) { console.error('Offline queue complete error:', e); });
+            _savePendingComplete({
+                key:               'pending_complete_' + {{ $userInspection->id }},
+                userInspectionId:  {{ $userInspection->id }},
+                inspectionName:    @js($inspection->inspection_name),
+                assignedDate:      '{{ $userInspection->assigned_date ? $userInspection->assigned_date->format('Y-m-d') : '-' }}',
+                expirationDate:    '{{ $userInspection->expiration_date ? $userInspection->expiration_date->format('Y-m-d') : '-' }}',
+            }).catch(function () {});
             window.location.href = offlineRedirectUrl;
             return;
         }
