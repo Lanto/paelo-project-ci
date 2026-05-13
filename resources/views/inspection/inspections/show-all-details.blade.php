@@ -1100,12 +1100,12 @@
         });
     }
 
-    async function _queueConform(detailId, statusValue, url, bodyParams) {
+    async function _queueConform(detailId, statusValue, url, bodyParams, userInspectionId) {
         var db = await _openOfflineDB();
         return new Promise(function (resolve, reject) {
             var tx = db.transaction(['conform_queue', 'conform_states'], 'readwrite');
             tx.objectStore('conform_queue').add({ url: url, body: bodyParams });
-            tx.objectStore('conform_states').put({ stateKey: 'detail_' + detailId, detailId: detailId, is_conform: statusValue });
+            tx.objectStore('conform_states').put({ stateKey: 'detail_' + detailId, detailId: detailId, is_conform: statusValue, user_inspection_id: userInspectionId });
             tx.oncomplete = resolve;
             tx.onerror    = function () { reject(tx.error); };
         });
@@ -1154,6 +1154,7 @@
                     stateKey:   'detail_' + detailId,
                     detailId:   detailId,
                     is_conform: isConformValue,
+                    user_inspection_id: {{ $userInspection->id }},
                 });
                 tx.oncomplete = resolve;
                 tx.onerror    = function () { reject(tx.error); };
@@ -1171,19 +1172,17 @@
                 req.onsuccess = function () { resolve(req.result); };
                 req.onerror   = function () { reject(req.error); };
             });
-            states.forEach(function (state) {
+            var _currentUserInspectionId = {{ $userInspection->id }};
+            states
+                .filter(function (s) { return s.user_inspection_id === _currentUserInspectionId; })
+                .forEach(function (state) {
                 var row = document.querySelector('tr[data-detail-id="' + state.detailId + '"]');
                 if (!row) return;
+                var isConform = state.is_conform === 1 || state.is_conform === true || state.is_conform === '1' || state.is_conform === 'true';
+                updateTaskNameBackground(row, isConform);
                 var btn = row.querySelector('.status-toggle-btn');
                 if (!btn) return;
-                var isConform = state.is_conform === 1 || state.is_conform === true || state.is_conform === '1' || state.is_conform === 'true';
-                if (isConform) {
-                    btn.style.display = '';
-                    btn.classList.remove('non-conform');
-                    btn.classList.add('conform');
-                    var fb = row.querySelector('.form-toggle-btn');
-                    if (fb) fb.remove();
-                } else {
+                if (!isConform){
                     btn.style.display = 'none';
                     btn.classList.add('non-conform');
                     btn.classList.remove('conform');
@@ -1198,7 +1197,6 @@
                         btn.parentElement.appendChild(_nc);
                     }
                 }
-                updateTaskNameBackground(row, isConform);
             });
             if (states.length) updateCompletionCheckboxState();
         } catch (e) {
@@ -1322,7 +1320,7 @@
             var _savedDetailId = currentDetailId;
             var _savedButton   = currentButton;
 
-            _queueConform(_savedDetailId, statusValue, url, params.toString())
+            _queueConform(_savedDetailId, statusValue, url, params.toString(), {{ $userInspection->id }})
                 .then(function () { return _registerBgSync('sync-conform-updates'); })
                 .catch(function (e) { console.error('Offline queue conform error:', e); });
 

@@ -3,7 +3,7 @@
  * Handles caching for inspection module offline mode
  */
 
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v5';
 const STATIC_CACHE = `paelo-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `paelo-pages-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline.html';
@@ -24,7 +24,7 @@ const DB_NAME = 'paelo_offline_v1';
 
 const DB_STORES = [
     { name: 'conform_queue',          opts: { keyPath: 'id',       autoIncrement: true } },
-    { name: 'conform_states',         opts: { keyPath: 'stateKey'                      } },
+    { name: 'conform_states',         opts: { keyPath: 'stateKey', user_inspection_id: 'user_inspection_id' } },
     { name: 'nc_queue',               opts: { keyPath: 'id',       autoIncrement: true } },
     { name: 'nc_states',              opts: { keyPath: 'detailId'                      } },
     { name: 'complete_queue',         opts: { keyPath: 'id',       autoIncrement: true } },
@@ -250,6 +250,7 @@ async function queueConformRequest(url, body) {
         if (detailId) {
             tx.objectStore('conform_states').put({
                 stateKey:   'detail_' + detailId,
+                user_inspection_id: userInspectionId,
                 detailId:   detailId,
                 is_conform: isConform,
             });
@@ -300,7 +301,7 @@ async function syncConformUpdates() {
                 // ne soit réappliquée à tort lors des rechargements de page ultérieurs
                 const match = item.url.match(/\/detail\/([^/]+)\/update-conform-status/);
                 if (match) {
-                    await dbDelete('conform_states', 'detail_' + match[1]).catch(() => {});
+                    await dbDelete('conform_states', 'detail_' + match[1] + '_' + item.user_inspection_id).catch(() => {});
                 }
                 results.success++;
             } else {
