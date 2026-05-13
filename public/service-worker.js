@@ -357,7 +357,7 @@ async function syncNcUpdates() {
             if (response.ok) {
                 await dbDelete('nc_queue', item.id);
                 // Nettoyer aussi nc_states une fois la NC synchronisée
-                if (item.detailId) await dbDelete('nc_states', item.detailId);
+                if (item.detailId) await dbDelete('nc_states', parseInt(item.detailId, 10) || item.detailId);
                 results.success++;
             } else {
                 results.failed++;
