@@ -1148,6 +1148,7 @@ return [
     'error_loading_trainings' => 'Erreur lors du chargement des formations.',
     'please_select_trainings' => 'Veuillez sélectionner au moins une formation.',
     'select_trainings' => 'Sélectionner les formations',
+    'select_competencies' => 'Sélectionner les compétences',
     'users' => 'utilisateurs',
     'selected_users' => 'Utilisateurs sélectionnés',
     'assign_training_to_department' => 'Assigner des formations au département',

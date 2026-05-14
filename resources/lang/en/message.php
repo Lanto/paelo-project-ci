@@ -21,6 +21,7 @@ return [
     "confirmation_delete_item" => "Are you sure you want to delete this item",
     "confirmation_delete_item_training" => "All assignments of this training that has been assigned to users will be deleted.",
     "confirmation_delete_job_training_group" => "Are you sure you want to remove the training from the group",
+    "confirmation_remove_competency_from_job_itinerary" => "Are you sure you want to remove this competency from the job itinerary",
     "confirmation_delete_training_group" => "Are you sure you want to remove the training from the group",
     "confirmation_disabled_training" => "You will start editing this training. This will disable the training for all users. Additionally the training will not be assignable. You can enable it from this page after you have finished the editing.",
     "confirmation_enable_training" => "This will enable this training for all the users that it has been assigned.",

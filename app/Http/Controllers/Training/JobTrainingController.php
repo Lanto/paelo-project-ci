@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Competency;
 use App\Models\JobTrainingGroup;
 use App\Models\Training;
 use App\Services\LogService;
@@ -24,7 +25,8 @@ class JobTrainingController extends Controller
         $name = $request->name;
         $description = $request->description;
         
-        $qb_job_training_groups = JobTrainingGroup::where('company_id', $this->company->id);
+        $qb_job_training_groups = JobTrainingGroup::with(['trainings', 'competencies'])
+            ->where('company_id', $this->company->id);
         $qb_job_training_groups = $prefix ? $qb_job_training_groups->where('prefix', 'like', "%$prefix%") : $qb_job_training_groups;
         $qb_job_training_groups = $name ? $qb_job_training_groups->where('name', 'like', "%$name%") : $qb_job_training_groups;
         $qb_job_training_groups = $description ? $qb_job_training_groups->where('description', 'like', "%$description%") : $qb_job_training_groups;
@@ -147,7 +149,7 @@ class JobTrainingController extends Controller
      */
     public function view(Request $request)
     {
-        $job_training_group = JobTrainingGroup::find($request->id);
+        $job_training_group = JobTrainingGroup::with('competencies')->find($request->id);
         $data['job_training_group'] = $job_training_group;
         $training_categories = [];
         if ($job_training_group)
@@ -197,8 +199,70 @@ class JobTrainingController extends Controller
             $new_trainings[] = $training;
         }
         $data['new_trainings'] = $new_trainings;
-        
+
+        $linked_competency_ids = $job_training_group->competencies->pluck('id')->all();
+        $new_competencies_qb = Competency::where('company_id', $this->company->id);
+        if (count($linked_competency_ids)) {
+            $new_competencies_qb->whereNotIn('id', $linked_competency_ids);
+        }
+        $data['new_competencies'] = $new_competencies_qb->get();
+
         return view('training.job-training-view', $data);
+    }
+
+    /**
+     * competency_select
+     */
+    public function competency_select(Request $request, $locale)
+    {
+        $id = $request->input('id');
+        $raw = (array) $request->input('competency_id', []);
+        $competency_ids = array_values(array_unique(array_filter(array_map('intval', array_keys($raw)))));
+
+        $job_training_group = JobTrainingGroup::find($id);
+        if (! $job_training_group) {
+            return redirect()->route('job-training.list', $locale)->with('error', __('message.error_training_not_found'));
+        }
+
+        $this->check_company($job_training_group);
+
+        if (count($competency_ids)) {
+            $allowed = Competency::where('company_id', $this->company->id)
+                ->whereIn('id', $competency_ids)
+                ->pluck('id')
+                ->all();
+            if (count($allowed)) {
+                $job_training_group->competencies()->syncWithoutDetaching($allowed);
+                LogService::logJobTrainingModification($job_training_group, Auth::id());
+            }
+        }
+
+        return redirect()->route('job-training.view', [$locale, $id])->with('success', __('message.successfully_registered'));
+    }
+
+    /**
+     * competency_detach
+     */
+    public function competency_detach(Request $request, $locale, $job_training_group_id)
+    {
+        $competency_id = (int) $request->input('id');
+        $job_training_group = JobTrainingGroup::find($job_training_group_id);
+
+        if (! $job_training_group) {
+            return redirect()->route('job-training.list', $locale)->with('error', __('message.error_deleting'));
+        }
+
+        $this->check_company($job_training_group);
+
+        $exists = Competency::where('company_id', $this->company->id)->whereKey($competency_id)->exists();
+        if ($exists) {
+            $job_training_group->competencies()->detach($competency_id);
+            LogService::logJobTrainingModification($job_training_group, Auth::id());
+
+            return redirect()->route('job-training.view', [$locale, $job_training_group->id])->with('success', __('message.successfully_registered'));
+        }
+
+        return redirect()->route('job-training.view', [$locale, $job_training_group->id])->with('error', __('message.error_deleting'));
     }
 
     /**

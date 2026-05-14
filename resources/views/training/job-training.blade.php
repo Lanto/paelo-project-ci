@@ -100,6 +100,18 @@
                                             @endforeach
                                         </ul>
                                         @endif
+                                        <p class="mt-3 mb-1"><b>{{ __('menus.competency_cards') }}</b></p>
+                                        @if ($job_training_group->competencies->isNotEmpty())
+                                        <ul class="mb-0">
+                                            @foreach ($job_training_group->competencies as $competency)
+                                            <li>
+                                                <i class="ti ti-id-badge-2 fs-4 me-2"></i>
+                                                {{ $competency->prefix }} {{ $competency->name }}
+                                            </li>
+                                            @endforeach
+                                        </ul>
+                                        
+                                        @endif
                                     </td>
                                     <td class="table-actions">
                                         <a href="{{ route('job-training.view', [$locale, $job_training_group->id]) }}" class="text-primary edit form-edit-edit" data-bs-toggle-tooltip="{{ __('title.view') }}">

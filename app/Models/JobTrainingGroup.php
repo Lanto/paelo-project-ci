@@ -27,4 +27,13 @@ class JobTrainingGroup extends Model
     {
         return $this->belongsToMany(Training::class, 'job_training_selection', 'job_training_group_id', 'training_id');
     }
+
+    /**
+     * Compétences (cartes) liées à cet itinéraire par poste.
+     */
+    public function competencies()
+    {
+        return $this->belongsToMany(Competency::class, 'job_training_group_competency', 'job_training_group_id', 'competency_id')
+            ->withTimestamps();
+    }
 }

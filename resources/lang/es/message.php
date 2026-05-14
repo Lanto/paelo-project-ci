@@ -21,6 +21,7 @@ return [
     'confirmation_delete_item' => '¿Está seguro de que desea eliminar este elemento',
     'confirmation_delete_item_training' => 'Todas las asignaciones de esta formación que han sido atribuidas a usuarios serán eliminadas.',
     'confirmation_delete_job_training_group' => '¿Está seguro de que desea retirar la formación del grupo?',
+    'confirmation_remove_competency_from_job_itinerary' => '¿Está seguro de que desea retirar esta competencia del itinerario por puesto',
     'confirmation_delete_training_group' => '¿Está seguro de que desea retirar la formación del grupo?',
     'confirmation_disabled_training' => 'Va a editar esta formación. Esto desactivará la formación para todos los usuarios. Además, la formación no podrá ser asignada. Puede activarla desde esta página después de terminar de editarla.',
     'confirmation_enable_training' => 'Esto la hará disponible para todos los usuarios a los que ha sido asignada.',
