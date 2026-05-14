@@ -3,7 +3,7 @@
  * Handles caching for inspection module offline mode
  */
 
-const CACHE_VERSION = 'v6';
+const CACHE_VERSION = 'v7';
 const STATIC_CACHE = `paelo-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `paelo-pages-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline.html';
@@ -73,6 +73,15 @@ function dbDelete(storeName, key) {
         const tx = db.transaction(storeName, 'readwrite');
         const req = tx.objectStore(storeName).delete(key);
         req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+    }));
+}
+
+function dbCount(storeName) {
+    return openDB().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).count();
+        req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
     }));
 }
@@ -373,6 +382,15 @@ async function syncNcUpdates() {
 // ---- Sync: complete inspection ----
 
 async function syncCompleteInspection() {
+    const [ncPending, conformPending] = await Promise.all([
+        dbCount('nc_queue').catch(() => 0),
+        dbCount('conform_queue').catch(() => 0),
+    ]);
+    if (ncPending > 0 || conformPending > 0) {
+        await notifyClients({ type: 'SYNC_COMPLETE', queue: 'complete', results: { success: 0, failed: 0, deferred: true } });
+        return;
+    }
+
     const queue = await dbGetAll('complete_queue');
     const results = { success: 0, failed: 0 };
 
@@ -507,10 +525,8 @@ async function prefetchPages(urls) {
  * et pour un déclenchement immédiat au retour en ligne.
  */
 async function triggerAllSyncs() {
-    await Promise.allSettled([
-        syncConformUpdates(),
-        syncNcUpdates(),
-        syncCompleteInspection(),
-        syncDetailsUpdates(),
-    ]);
+    await syncNcUpdates().catch(() => {});
+    await syncConformUpdates().catch(() => {});
+    await syncDetailsUpdates().catch(() => {});
+    await syncCompleteInspection().catch(() => {});
 }
