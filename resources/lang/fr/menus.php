@@ -7,6 +7,7 @@ return [
 	"meeting" => "Réunion",
 	"tm" => "Tableau de bord",
 	"trainings" => "Formations",
+	"trainings_contractor" => "Assigner une formation LMS à mes employées",
 	"my_trainings" => "Mes outils et formations",
 	"calendar" => "Calendrier",
 	"management" => "Gestion",

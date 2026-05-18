@@ -17,6 +17,8 @@
                         <a href="{{ route('users.view', [$locale, $user->id]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.go_to_user_folder') }}
                         </a>
+                        @if(optional(auth()->user()->role_user)->role_id != 6)
+                      
                         <div class="btn-group">
                             <button class="btn btn-success dropdown-toggle" type="button" id="dropdown_select_solo_training" data-bs-toggle="dropdown" aria-expanded="false">
                                 {{ __('app.select_solo_training') }}
@@ -49,6 +51,7 @@
                         <a href="{{ route('user-training.create-department', [$locale, $user->id, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.select_department') }}
                         </a>
+                        @endif
                         <a href="{{ route('assign-users.list', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __("app.back") }}
                         </a>
