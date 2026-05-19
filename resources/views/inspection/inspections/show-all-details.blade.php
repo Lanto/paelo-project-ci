@@ -1112,12 +1112,14 @@
     }
 
     async function _queueNc(detailId, url, csrfToken, fields) {
+        var _userInspectionId = {{ $userInspection->id }};
+        var _ncKey = 'detail_' + detailId + '_ui_' + _userInspectionId;
         var db = await _openOfflineDB();
         return new Promise(function (resolve, reject) {
-            var item = Object.assign({ url: url, csrfToken: csrfToken, detailId: detailId }, fields);
+            var item = Object.assign({ url: url, csrfToken: csrfToken, detailId: detailId, userInspectionId: _userInspectionId }, fields);
             var tx = db.transaction(['nc_queue', 'nc_states'], 'readwrite');
             tx.objectStore('nc_queue').add(item);
-            tx.objectStore('nc_states').put(Object.assign({ detailId: parseInt(detailId, 10) || detailId }, fields));
+            tx.objectStore('nc_states').put(Object.assign({ ncKey: _ncKey, detailId: parseInt(detailId, 10) || detailId, userInspectionId: _userInspectionId }, fields));
             tx.oncomplete = resolve;
             tx.onerror    = function () { reject(tx.error); };
         });
@@ -1250,11 +1252,13 @@
 
     // Sauvegarde locale d'un état NC (sans enfile dans nc_queue — juste le state)
     async function _saveNcState(detailId, fields) {
+        var _userInspectionId = {{ $userInspection->id }};
+        var _ncKey = 'detail_' + detailId + '_ui_' + _userInspectionId;
         try {
             var db = await _openOfflineDB();
             return new Promise(function (resolve, reject) {
                 var tx = db.transaction('nc_states', 'readwrite');
-                tx.objectStore('nc_states').put(Object.assign({ detailId: parseInt(detailId, 10) || detailId }, fields));
+                tx.objectStore('nc_states').put(Object.assign({ ncKey: _ncKey, detailId: parseInt(detailId, 10) || detailId, userInspectionId: _userInspectionId }, fields));
                 tx.oncomplete = resolve;
                 tx.onerror    = function () { reject(tx.error); };
             });
@@ -1263,11 +1267,13 @@
 
     // Lecture d'un état NC sauvegardé localement
     async function _loadNcState(detailId) {
+        var _userInspectionId = {{ $userInspection->id }};
+        var _ncKey = 'detail_' + detailId + '_ui_' + _userInspectionId;
         try {
             var db = await _openOfflineDB();
             return new Promise(function (resolve) {
                 var tx  = db.transaction('nc_states', 'readonly');
-                var req = tx.objectStore('nc_states').get(parseInt(detailId, 10) || detailId);
+                var req = tx.objectStore('nc_states').get(_ncKey);
                 req.onsuccess = function () { resolve(req.result || null); };
                 req.onerror   = function () { resolve(null); };
             });

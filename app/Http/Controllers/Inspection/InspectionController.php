@@ -746,6 +746,7 @@ class InspectionController extends Controller
                 foreach ($ui->nonConformities as $nc) {
                     $ncItems[] = [
                         'detail_id'           => $nc->inspection_detail_id,
+                        'user_inspection_id' => $nc->user_inspection_id,
                         'description'         => $nc->description,
                         'observation_date'    => $nc->observation_date  ? $nc->observation_date->format('Y-m-d')  : null,
                         'deadline_date'       => $nc->deadline_date     ? $nc->deadline_date->format('Y-m-d')     : null,

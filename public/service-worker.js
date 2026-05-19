@@ -3,7 +3,7 @@
  * Handles caching for inspection module offline mode
  */
 
-const CACHE_VERSION = 'v7';
+const CACHE_VERSION = 'v8';
 const STATIC_CACHE = `paelo-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `paelo-pages-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline.html';
@@ -26,7 +26,7 @@ const DB_STORES = [
     { name: 'conform_queue',          opts: { keyPath: 'id',       autoIncrement: true } },
     { name: 'conform_states',         opts: { keyPath: 'stateKey', user_inspection_id: 'user_inspection_id' } },
     { name: 'nc_queue',               opts: { keyPath: 'id',       autoIncrement: true } },
-    { name: 'nc_states',              opts: { keyPath: 'detailId'                      } },
+    { name: 'nc_states',              opts: { keyPath: 'ncKey'                         } },
     { name: 'complete_queue',         opts: { keyPath: 'id',       autoIncrement: true } },
     { name: 'inspections_sync_queue', opts: { keyPath: 'id'                            } },
     { name: 'inspections_meta',       opts: { keyPath: 'key'                           } },
@@ -40,18 +40,35 @@ function ensureStores(db) {
     });
 }
 
+function migrateStores(db, oldNcKeyPath) {
+    if (oldNcKeyPath === 'detailId' && db.objectStoreNames.contains('nc_states')) {
+        db.deleteObjectStore('nc_states');
+        db.createObjectStore('nc_states', { keyPath: 'ncKey' });
+    }
+    ensureStores(db);
+}
+
+function getNcKeyPath(db) {
+    if (!db.objectStoreNames.contains('nc_states')) return null;
+    try {
+        return db.transaction('nc_states', 'readonly').objectStore('nc_states').keyPath;
+    } catch { return null; }
+}
+
 function openDB() {
     return new Promise((resolve, reject) => {
         const probe = indexedDB.open(DB_NAME);
         probe.onupgradeneeded = (e) => ensureStores(e.target.result);
         probe.onsuccess = () => {
             const db = probe.result;
-            const missing = DB_STORES.filter(s => !db.objectStoreNames.contains(s.name));
-            if (missing.length === 0) { resolve(db); return; }
+            const missing       = DB_STORES.filter(s => !db.objectStoreNames.contains(s.name));
+            const oldNcKeyPath  = getNcKeyPath(db);
+            const needsMigrate  = oldNcKeyPath === 'detailId';
+            if (missing.length === 0 && !needsMigrate) { resolve(db); return; }
             const next = db.version + 1;
             db.close();
             const upgrade = indexedDB.open(DB_NAME, next);
-            upgrade.onupgradeneeded = (e) => ensureStores(e.target.result);
+            upgrade.onupgradeneeded = (e) => migrateStores(e.target.result, oldNcKeyPath);
             upgrade.onsuccess = () => resolve(upgrade.result);
             upgrade.onerror   = () => reject(upgrade.error);
         };
@@ -365,8 +382,9 @@ async function syncNcUpdates() {
             });
             if (response.ok) {
                 await dbDelete('nc_queue', item.id);
-                // Nettoyer aussi nc_states une fois la NC synchronisée
-                if (item.detailId) await dbDelete('nc_states', parseInt(item.detailId, 10) || item.detailId);
+                if (item.detailId && item.userInspectionId) {
+                    await dbDelete('nc_states', 'detail_' + item.detailId + '_ui_' + item.userInspectionId).catch(() => {});
+                }
                 results.success++;
             } else {
                 results.failed++;
