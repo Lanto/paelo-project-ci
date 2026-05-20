@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 class JobTrainingGroup extends Model
 {
     use HasFactory;
+
+    public const COMPETENCY_TYPE_ID = 'competency|0';
 
     protected $table = 'job_training_group';
 
@@ -35,5 +38,86 @@ class JobTrainingGroup extends Model
     {
         return $this->belongsToMany(Competency::class, 'job_training_group_competency', 'job_training_group_id', 'competency_id')
             ->withTimestamps();
+    }
+
+    public function appendCompetenciesToCategories(array $vals_categories): array
+    {
+        if ($this->competencies->isEmpty() || isset($vals_categories[self::COMPETENCY_TYPE_ID])) {
+            return $vals_categories;
+        }
+
+        $vals_categories[self::COMPETENCY_TYPE_ID] = [
+            'name' => __('menus.competency_cards'),
+            'vals' => $this->competencies->all(),
+        ];
+
+        return $vals_categories;
+    }
+
+    public static function competencyStateForUser(int $user_id, int $competency_id, ?Collection $user_competencies = null): array|false
+    {
+        $competency_user = $user_competencies
+            ? $user_competencies->get($competency_id)
+            : CompetencyUser::where('user_id', $user_id)->where('competency_id', $competency_id)->first();
+
+        if (!$competency_user) {
+            return false;
+        }
+
+        if ($competency_user->is_valid) {
+            return ['value' => 100, 'color' => 'bg-success'];
+        }
+
+        return ['value' => 0, 'color' => 'bg-warning'];
+    }
+
+    public function fillCompetencyItineraryResults(
+        array &$result_itinerary_job,
+        int $user_id,
+        ?Collection $user_competencies = null
+    ): void {
+        foreach ($this->competencies as $competency) {
+            if (!isset($result_itinerary_job[$user_id][$this->id])) {
+                $result_itinerary_job[$user_id][$this->id] = [];
+            }
+            $result_itinerary_job[$user_id][$this->id][self::COMPETENCY_TYPE_ID][$competency->id] =
+                self::competencyStateForUser($user_id, $competency->id, $user_competencies);
+        }
+    }
+
+    /**
+     * Ajoute les cartes de compétences liées aux itinéraires assignés à l'utilisateur.
+     */
+    public static function mergeUserItineraryCompetencies(
+        array &$result_job_training_groups,
+        array &$result_itinerary_job,
+        int $user_id,
+        iterable $user_training_jobs,
+        Collection $user_competencies_by_id
+    ): void {
+        foreach ($user_training_jobs as $user_training_job) {
+            $job_training_group = $user_training_job->job_training_group;
+            if (!$job_training_group || !$job_training_group->id) {
+                continue;
+            }
+            $job_training_group_id = $job_training_group->id;
+
+            if (!array_key_exists($job_training_group_id, $result_job_training_groups)) {
+                $vals_categories = [];
+                foreach ($job_training_group->trainings as $training) {
+                    $type_id = $training->category_id . '|' . $training->platform_id;
+                    $vals_categories[$type_id]['name'] = __('menus.' . $training->category->code) . ' | ' . $training->platform->type;
+                    $vals_categories[$type_id]['vals'][] = $training;
+                }
+                $result_job_training_groups[$job_training_group_id] = [
+                    'name' => $job_training_group->name,
+                    'vals' => $vals_categories,
+                ];
+            }
+
+            $result_job_training_groups[$job_training_group_id]['vals'] =
+                $job_training_group->appendCompetenciesToCategories($result_job_training_groups[$job_training_group_id]['vals']);
+            $job_training_group->fillCompetencyItineraryResults($result_itinerary_job, $user_id, $user_competencies_by_id);
+        }
     }
 }

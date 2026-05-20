@@ -480,6 +480,8 @@ class User extends Authenticatable
                 $prefix = "PHT";
             } elseif ($company_model->name == 'Agnico Eagle | Projet Minier Wasamac') {
                 $prefix = "AEW";
+            } elseif ($company_model->name == 'Agnico Eagle – Division Construction') {
+                $prefix = "AEC";
             } elseif ($company_model->name == 'Mine Westwood IAMGOLD') {
                 $prefix = "IAM";
             } else {

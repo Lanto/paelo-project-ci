@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\TMController;
 use App\Models\Category;
+use App\Models\CompetencyUser;
+use App\Models\JobTrainingGroup;
+use App\Models\UserTrainingJob;
 use App\Models\Department;
 use App\Models\Employer;
 use App\Models\Group;
@@ -147,6 +151,26 @@ class UserAssignController extends Controller
             $data['user_reports'] = $user->user_reports;
 
             $data['is_assign'] = true;
+
+            $tmController = new TMController($request);
+            $data = $tmController->set_result('itinerary_job', [], $data, $id);
+            $result_job_training_groups = $data['result_job_training_groups'] ?? [];
+            $result_itinerary_job = $data['result_itinerary_job'] ?? [];
+            $user_training_jobs = UserTrainingJob::with([
+                'job_training_group.trainings.category',
+                'job_training_group.trainings.platform',
+                'job_training_group.competencies',
+            ])->where('user_id', $user->id)->get();
+            JobTrainingGroup::mergeUserItineraryCompetencies(
+                $result_job_training_groups,
+                $result_itinerary_job,
+                $user->id,
+                $user_training_jobs,
+                CompetencyUser::where('user_id', $user->id)->get()->keyBy('competency_id')
+            );
+            $data['result_job_training_groups'] = $result_job_training_groups;
+            $data['result_itinerary_job'] = $result_itinerary_job;
+            $data['result_users'] = [$user->id => $user];
         }
         else
         {

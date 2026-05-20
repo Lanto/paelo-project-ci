@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use Illuminate\Support\Facades\View;
 use App\Http\Controllers\Controller;
+use App\Models\JobTrainingGroup;
 use App\Http\Controllers\TMController;
 use App\Http\Controllers\Training\UserTrainingController;
 use App\Mail\FriendlyReminderMail;
@@ -54,7 +55,6 @@ use App\Models\RList;
 use App\Models\Signer;
 use App\Models\TrainingLevel;
 use App\Models\TrainingResult;
-use App\Models\JobTrainingGroup;
 use App\Models\ExternalTrainingFolder;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -485,24 +485,21 @@ class UserController extends Controller
         $tmController = new TMController($request);
         $data = $tmController->set_result('itinerary_job', [], $data, $id);
         $result_job_training_groups = $data['result_job_training_groups'];
-        $user_training_jobs = UserTrainingJob::where('user_id', $user->id)->get();
-        foreach ($user_training_jobs as $user_training_job) {
-            $job_training_group = $user_training_job->job_training_group;
-            $job_training_group_id = $job_training_group->id;
-            if (!array_key_exists($job_training_group_id, $result_job_training_groups)) {
-                $vals_categories = [];
-                foreach ($job_training_group->trainings as $training) {
-                    $type_id = $training->category_id . '|' . $training->platform_id;
-                    $vals_categories[$type_id]['name'] = __('menus.' . $training->category->code) . ' | ' . $training->platform->type;
-                    $vals_categories[$type_id]['vals'][] = $training;
-                }
-                $result_job_training_groups[$job_training_group_id] = [
-                    'name' => $user_training_job->job_training_group->name,
-                    'vals' => $vals_categories
-                ];
-            }
-        }
+        $result_itinerary_job = $data['result_itinerary_job'] ?? [];
+        $user_training_jobs = UserTrainingJob::with([
+            'job_training_group.trainings.category',
+            'job_training_group.trainings.platform',
+            'job_training_group.competencies',
+        ])->where('user_id', $user->id)->get();
+        JobTrainingGroup::mergeUserItineraryCompetencies(
+            $result_job_training_groups,
+            $result_itinerary_job,
+            $user->id,
+            $user_training_jobs,
+            CompetencyUser::where('user_id', $user->id)->get()->keyBy('competency_id')
+        );
         $data['result_job_training_groups'] = $result_job_training_groups;
+        $data['result_itinerary_job'] = $result_itinerary_job;
 
         if ($user->supervisor)
         {

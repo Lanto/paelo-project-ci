@@ -1,4 +1,6 @@
+@if(empty($standalone))
 <div class="tab-pane fade" id="pills-itinerary" role="tabpanel" aria-labelledby="pills-itinerary-tab" tabindex="0">
+@endif
     <div class="row">
         <div class="main-content container-fluid">
             <section class="section">
@@ -12,12 +14,13 @@
                                 </h4>
                             </div>
                         </div>
+                        @if (!empty($result_job_training_groups) && count($result_job_training_groups))
                         <div class="{{ $setting->table_div_class }}" id="table-wrapper">
                             <table class="table mb-0 display text-nowrap table-bordered table-wrapper">
                                 <tbody class="{{ $setting->table_tbody_class }}">
                                     @php $i = 0; @endphp
                                     @foreach ($result_job_training_groups as $job_training_group_id => $job_training_group_data)
-                                    @php $job_training_group_name = $job_training_group_data['name']; $job_training_group_vals = $job_training_group_data['vals']; $j = count($job_training_group_vals); @endphp
+                                    @php $job_training_group_name = $job_training_group_data['name']; $job_training_group_vals = $job_training_group_data['vals']; @endphp
                                     <tr>
                                         <th class="align-middle text-center fs-5 {{ match($i%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}" width="25">
                                             {{ $job_training_group_name }}
@@ -35,17 +38,24 @@
                                                         <th class="align-middle text-center fs-5 {{ match($k%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}">
                                                             <table class="table mb-0 display text-nowrap table-bordered table-wrapper">
                                                                 <thead class="{{ $setting->table_thead_class }}">
-                                                                   @php   $l = 0; $line_user = $result_users[$user->id] ?? null; // ou [] , 0, etc. selon ton besoin
-                                                                   @endphp
-                                                                    @foreach ($category_vals as $training)
-                                                                    @php $state = $result_itinerary_job[$user->id][$job_training_group_id][$type_id][$training->id] ?? ($result_trainings_vals[$user->id][$type_id][$training->id] ?? false); @endphp
+                                                                   @php $l = 0; $line_user = $result_users[$user->id] ?? $user; @endphp
+                                                                    @foreach ($category_vals as $item)
+                                                                    @php
+                                                                        $state = $result_itinerary_job[$user->id][$job_training_group_id][$type_id][$item->id]
+                                                                            ?? ($type_id === \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID
+                                                                                ? false
+                                                                                : ($result_trainings_vals[$user->id][$type_id][$item->id] ?? false));
+                                                                    @endphp
                                                                     <tr>
                                                                         <th class="align-middle text-center {{ $state ? $state['color'] : 'bg-light' }} {{ match($l%3) {0 => 'table-success-x', 1 => 'table-warning-x', 2 => 'table-danger-x'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
-                                                                            {{ $training->name }}
+                                                                            @if ($type_id === \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID && !empty($item->prefix))
+                                                                                <span class="text-muted small">{{ $item->prefix }} — </span>
+                                                                            @endif
+                                                                            {{ $item->name }}
                                                                         </th>
                                                                         @if ($state)
                                                                         <th width="80" class="align-middle text-center {{ $state['color'] }}"
-                                                                            data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}">
+                                                                            data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $item->name }}">
                                                                             {{ $state['value'] }}%
                                                                         </th>
                                                                         @else
@@ -80,11 +90,15 @@
                                 </tbody>
                             </table>
                         </div>
+                        @else
+                        <p class="text-muted mb-0">{{ __('app.no_results_found') }}</p>
+                        @endif
                     </div>
                 </div>
             </section>
         </div>
     </div>
+@if(empty($standalone))
 </div>
 
 <script>
@@ -94,7 +108,6 @@
         table.columns().every(function() {
             var column = this;
 
-            // Gestion de la recherche dans les colonnes
             $('input, select', this.header()).on('keyup change clear', function() {
                 if (column.search() !== this.value) {
                     column.search(this.value).draw();
@@ -103,3 +116,4 @@
         });
     });
 </script>
+@endif
