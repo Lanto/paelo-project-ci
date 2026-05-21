@@ -139,6 +139,7 @@ return [
     "employee_categories" => "Employee Categories",
     "employee_information" => "Employee Information",
     "employer" => "Employer",
+    "employer_required_for_contractor_responsible" => "An employer/contractor must be selected for a Contractor Responsible user.",
     "employer_id" => "Employer",
     "employer_information" => "Employer Information",
     "enable" => "Enable",

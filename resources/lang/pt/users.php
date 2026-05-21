@@ -143,6 +143,7 @@ return [
     'employer' => 'Empregador',
     'employer_id' => 'Empregador',
     'employer_information' => 'Informações sobre o empregador',
+    'employer_required_for_contractor_responsible' => 'Um empregador/contratante deve ser selecionado para um utilizador contratante responsável.',
     'enable' => 'Ativar',
     'enable_all_users' => 'Ativar todos os utilizadores',
     'enable_fields' => 'Ativar os campos protegidos',

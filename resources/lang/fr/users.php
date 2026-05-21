@@ -146,6 +146,7 @@ return [
     "employer" => "Employeur",
     "employer_id" => "Employeur",
     "employer_information" => "Informations sur l'employeur",
+    "employer_required_for_contractor_responsible" => "Un employeur/contracteur doit être sélectionné pour un utilisateur contracteur responsable.",
     "enable" => "Activer",
     "enable_all_users" => "Activer tous les utilisateurs",
     "enable_fields" => "Activer les champs protégés",

@@ -724,12 +724,15 @@ foreach ($is_visible_list as $var => $val)
                                     @endif
                                     @if ($is_visible_employer_id)
                                     <th>
-                                        <select class="form-select select2" id="employer_id" name="employer_id" aria-label="{{ __('app.employer') }}">
+                                        <select class="form-select select2" id="employer_id" name="employer_id" aria-label="{{ __('app.employer') }}" {{ optional(auth()->user()->role_user)->role_id == \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID ? 'disabled' : '' }}>
                                             <option value="">&nbsp;</option>
                                             @foreach ($employers as $employer)
-                                            <option value="{{ $employer->id }}">{{ $employer->name }}</option>
+                                            <option value="{{ $employer->id }}" {{ (optional(auth()->user()->role_user)->role_id == \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID && auth()->user()->employer_id == $employer->id) ? 'selected' : '' }}>{{ $employer->name }}</option>
                                             @endforeach
                                         </select>
+                                        @if(optional(auth()->user()->role_user)->role_id == \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID)
+                                        <input type="hidden" name="employer_id" value="{{ auth()->user()->employer_id }}">
+                                        @endif
                                     </th>
                                     @endif
                                     @if ($is_visible_supervisor)

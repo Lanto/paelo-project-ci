@@ -45,6 +45,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use App\Models\Category;
 use App\Models\Equipement;
 use App\Models\Form;
@@ -69,7 +70,7 @@ use Endroid\QrCode\Label\Label;
 use Endroid\QrCode\Logo\Logo;
 use Endroid\QrCode\RoundBlockSizeMode;
 use Endroid\QrCode\Writer\PngWriter;
-use Endroid\QrCode\Writer\ValidationException;
+use Endroid\QrCode\Writer\ValidationException as QrCodeValidationException;
 use App\Mail\ReinitializePasswordMail;
 use App\Models\Setting;
 use App\Models\Evaluation;
@@ -635,56 +636,15 @@ class UserController extends Controller
             abort(403);
         }
 
-        $validatedData = $request->validate([
-            'uid' => 'nullable|string|max:64',
-            'fname' => 'nullable|string|max:60',
-            'lname' => 'nullable|string|max:60',
-            'username' => 'nullable|string|max:64',
-            'password' => 'nullable|string|max:64',
-            'name' => 'nullable|string|max:255',
-            'person_id' => 'nullable|string|max:255',
-            'remember_token' => 'nullable|string|max:100',
-            'role_id' => 'nullable|string|max:64',
-            'lang' => 'nullable|string|max:2',
-            'email' => 'nullable|string|email|max:64',
-            'email2' => 'nullable|string|email|max:64',
-            'company_id' => 'nullable|string|max:64',
-            'department_id' => 'nullable|string|max:64',
-            'datestart' => 'nullable|string|max:64',
-            'datestop' => 'nullable|string|max:64',
-            'work_id' => 'nullable|string|max:64',
-            'nas' => 'nullable|string|max:64',
-            'sex' => 'nullable|string|max:64',
-            'minority' => 'nullable|string|max:64',
-            'subdepartment_id' => 'nullable|string|max:64',
-            'employer_id' => 'nullable|string|max:64',
-            'status' => 'required|string|max:64',
-            'location_id' => 'nullable|string|max:64',
-            'job_status' => 'nullable|string|max:64',
-            'section_id' => 'nullable|string|max:64',
-            'dateofbirth' => 'nullable|string|max:64',
-            'seniority_date' => 'nullable|string|max:64',
-            'employe_category_id' => 'nullable|string|max:64',
-            'place_of_birth_id' => 'nullable|string|max:64',
-            'port_attach_id' => 'nullable|string|max:64',
-            'adress' => 'nullable|string|max:64',
-            'phone_number' => 'nullable|string|max:64',
-            'emergency_contact' => 'nullable|string|max:64',
-            'emergency_phone_number' => 'nullable|string|max:64',
-            'iscontractor' => 'nullable|boolean',
-            'cross_id' => 'nullable|integer',
-            'is_deleted' => 'nullable|boolean',
-            'failed_logins' => 'nullable|integer',
-            'security_answer' => 'nullable|string|max:255',
-            'is_lockout_resp' => 'nullable|string|max:255',
-            'is_adminreq' => 'nullable|string|max:255',
-            'is_procedure_resp' => 'nullable|string|max:255',
-            'team_id' => 'nullable|string|max:255',
-            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
-            'supervisor' => 'nullable',
-            'job_family_id' => 'nullable|string|max:64',
-            'subjob_id' => 'nullable|string|max:64',
-        ]);
+        $this->normalizeEmployerIdInput($request);
+
+        $validatedData = $request->validate(
+            $this->userFormValidationRules($request),
+            $this->userFormValidationMessages()
+        );
+
+        $this->assertEmployerWhenContractorRole($request);
+        $validatedData['employer_id'] = $this->resolvedEmployerIdFromRequest($request);
 
         // ✅ 1. Vérifier qu'au moins un email est fourni (POUR TOUS)
         if (!$request->email && !$request->email2) {
@@ -827,7 +787,7 @@ class UserController extends Controller
 
         $editor = Auth::user(); // l'utilisateur connecté (celui qui fait l'action)
         $rols = [];
-        $user = User::findOrFail($id);
+        $user = User::with('role_user')->findOrFail($id);
 
         $this->check_company($user);
         
@@ -933,64 +893,24 @@ class UserController extends Controller
     public function update(Request $request, $locale, $id): RedirectResponse
     {
         // Récupérer l'utilisateur une seule fois
-        $user = User::findOrFail($id);
+        $user = User::with('role_user')->findOrFail($id);
 
         $this->check_company($user);
 
         // Sauvegarder l'ancien statut avant toute validation/mise à jour
         $oldStatus = $user->status;
 
+        $this->normalizeEmployerIdInput($request);
+
         // ✅ 1. Validation
-        $validatedData = $request->validate([
-            'uid' => 'nullable|string|max:64',
-            'fname' => 'nullable|string|max:60',
-            'lname' => 'nullable|string|max:60',
-            'username' => 'nullable|string|max:64',
-            'password' => 'nullable|string|max:64',
-            'name' => 'nullable|string|max:255',
-            'person_id' => 'nullable|string|max:255',
-            'remember_token' => 'nullable|string|max:100',
-            // 'role_id' => 'nullable|string|max:64', // Supprimer la ligne dupliquée
-            'lang' => 'nullable|string|max:2',
-            'email' => 'nullable|string|email|max:64',
-            'email2' => 'nullable|string|email|max:64',
-            'company_id' => 'nullable|string|max:64',
-            'department_id' => 'nullable|string|max:64',
-            'datestart' => 'nullable|string|max:64',
-            'datestop' => 'nullable|string|max:64',
-            'work_id' => 'nullable|string|max:64',
-            'nas' => 'nullable|string|max:64',
-            'sex' => 'nullable|string|max:64',
-            'minority' => 'nullable|string|max:64',
-            'subdepartment_id' => 'nullable|string|max:64',
-            'employer_id' => 'nullable|string|max:64',
-            'status' => 'required|string|max:64',
-            'location_id' => 'nullable|string|max:64',
-            'job_status' => 'nullable|string|max:64',
-            'section_id' => 'nullable|string|max:64',
-            'dateofbirth' => 'nullable|string|max:64',
-            'seniority_date' => 'nullable|string|max:64',
-            'employe_category_id' => 'nullable|string|max:64',
-            'place_of_birth_id' => 'nullable|string|max:64',
-            'port_attach_id' => 'nullable|string|max:64',
-            'adress' => 'nullable|string|max:64',
-            'phone_number' => 'nullable|string|max:64',
-            'emergency_contact' => 'nullable|string|max:64',
-            'emergency_phone_number' => 'nullable|string|max:64',
-            'iscontractor' => 'nullable|boolean',
-            'cross_id' => 'nullable|integer',
-            'is_deleted' => 'nullable|boolean',
-            'failed_logins' => 'nullable|integer',
-            'security_answer' => 'nullable|string|max:255',
-            'is_lockout_resp' => 'nullable|string|max:255',
-            'is_adminreq' => 'nullable|string|max:255',
-            'is_procedure_resp' => 'nullable|string|max:255',
-            'team_id' => 'nullable|string|max:255',
-            'role_id' => 'nullable|exists:roles,id',
-            'supervisor' => 'nullable',
-            'job_family_id' => 'nullable|string|max:64',
-            'subjob_id' => 'nullable|string|max:64',
-        ]);
+        $validatedData = $request->validate(
+            $this->userFormValidationRules($request, $user),
+            $this->userFormValidationMessages()
+        );
+
+        $this->assertEmployerWhenContractorRole($request);
+        $employerId = $this->resolvedEmployerIdFromRequest($request);
+        $validatedData['employer_id'] = $employerId;
 
         // ✅ 2. Au moins un email requis (pour tous)
         if (!$request->email && !$request->email2) {
@@ -1088,8 +1008,12 @@ class UserController extends Controller
 
         DB::beginTransaction();
         try {
-            // Update user data
+            // Update user data (employer_id forcé pour bien persister la suppression)
             $user->update($validatedData);
+            if ($request->has('employer_id')) {
+                User::query()->whereKey($user->id)->update(['employer_id' => $employerId]);
+                $user->employer_id = $employerId;
+            }
 
             // check user has been actived (le statut 1 est le statut final "actif")
             if ($oldStatus != $newStatus && $newStatus == 1) {
@@ -1130,7 +1054,8 @@ class UserController extends Controller
             }
 
             // Handle role update if role_id is provided
-            if ($role_id && $role_id != $user->role_id) {
+            $currentRoleId = (int) UsersRoles::where('user_id', $user->id)->value('role_id');
+            if ($role_id && (int) $role_id !== $currentRoleId) {
                 // Delete existing role
                 UsersRoles::where('user_id', $user->id)->delete();
 
@@ -2739,6 +2664,16 @@ class UserController extends Controller
         ]);
 
         Log::info('Bulk edit request data:', $validated);
+
+        if (
+            !empty($validated['role_id'])
+            && (int) $validated['role_id'] === Role::CONTRACTOR_RESPONSIBLE_ROLE_ID
+            && empty($validated['employer_id'])
+        ) {
+            return redirect()->back()
+                ->withErrors(['employer_id' => __('users.employer_required_for_contractor_responsible')])
+                ->withInput();
+        }
 
         // Remove role_id from the update data for users table
         $updateData = array_filter($validated, function ($value, $key) {
@@ -4817,5 +4752,129 @@ class UserController extends Controller
                 }
             }
         }
+    }
+
+    /**
+     * Rôle choisi dans le formulaire (pas le rôle encore en base).
+     * Obligatoire pour exiger l'employeur quand on passe de trainee à contracteur responsable.
+     */
+    private function submittedRoleRequiresEmployer(Request $request): bool
+    {
+        if (!$request->has('role_id')) {
+            return false;
+        }
+
+        return (int) $request->input('role_id') === Role::CONTRACTOR_RESPONSIBLE_ROLE_ID;
+    }
+
+    private function assertEmployerWhenContractorRole(Request $request): void
+    {
+        if (!$this->submittedRoleRequiresEmployer($request)) {
+            return;
+        }
+
+        if ($this->resolvedEmployerIdFromRequest($request) === null) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'employer_id' => __('users.employer_required_for_contractor_responsible'),
+            ]);
+        }
+    }
+
+    private function resolvedEmployerIdFromRequest(Request $request): ?int
+    {
+        if (!$request->has('employer_id')) {
+            return null;
+        }
+
+        $raw = $request->input('employer_id');
+
+        if ($raw === null || $raw === '' || $raw === '0') {
+            return null;
+        }
+
+        return (int) $raw;
+    }
+
+    private function normalizeEmployerIdInput(Request $request): void
+    {
+        if (!$request->has('employer_id')) {
+            return;
+        }
+
+        $raw = $request->input('employer_id');
+        if ($raw === '' || $raw === '0') {
+            $request->merge(['employer_id' => null]);
+        }
+    }
+
+    private function userFormValidationRules(Request $request, ?User $user = null): array
+    {
+        $isContractorResponsible = fn () => $this->submittedRoleRequiresEmployer($request);
+
+        return [
+            'uid' => 'nullable|string|max:64',
+            'fname' => 'nullable|string|max:60',
+            'lname' => 'nullable|string|max:60',
+            'username' => 'nullable|string|max:64',
+            'password' => 'nullable|string|max:64',
+            'name' => 'nullable|string|max:255',
+            'person_id' => 'nullable|string|max:255',
+            'remember_token' => 'nullable|string|max:100',
+            'role_id' => 'nullable|exists:roles,id',
+            'lang' => 'nullable|string|max:2',
+            'email' => 'nullable|string|email|max:64',
+            'email2' => 'nullable|string|email|max:64',
+            'company_id' => 'nullable|string|max:64',
+            'department_id' => 'nullable|string|max:64',
+            'datestart' => 'nullable|string|max:64',
+            'datestop' => 'nullable|string|max:64',
+            'work_id' => 'nullable|string|max:64',
+            'nas' => 'nullable|string|max:64',
+            'sex' => 'nullable|string|max:64',
+            'minority' => 'nullable|string|max:64',
+            'subdepartment_id' => 'nullable|string|max:64',
+            'employer_id' => [
+                Rule::requiredIf($isContractorResponsible),
+                'nullable',
+                Rule::when(
+                    fn () => $this->resolvedEmployerIdFromRequest($request) !== null,
+                    ['exists:employers,id']
+                ),
+            ],
+            'status' => 'required|string|max:64',
+            'location_id' => 'nullable|string|max:64',
+            'job_status' => 'nullable|string|max:64',
+            'section_id' => 'nullable|string|max:64',
+            'dateofbirth' => 'nullable|string|max:64',
+            'seniority_date' => 'nullable|string|max:64',
+            'employe_category_id' => 'nullable|string|max:64',
+            'place_of_birth_id' => 'nullable|string|max:64',
+            'port_attach_id' => 'nullable|string|max:64',
+            'adress' => 'nullable|string|max:64',
+            'phone_number' => 'nullable|string|max:64',
+            'emergency_contact' => 'nullable|string|max:64',
+            'emergency_phone_number' => 'nullable|string|max:64',
+            'iscontractor' => 'nullable|boolean',
+            'cross_id' => 'nullable|integer',
+            'is_deleted' => 'nullable|boolean',
+            'failed_logins' => 'nullable|integer',
+            'security_answer' => 'nullable|string|max:255',
+            'is_lockout_resp' => 'nullable|string|max:255',
+            'is_adminreq' => 'nullable|string|max:255',
+            'is_procedure_resp' => 'nullable|string|max:255',
+            'team_id' => 'nullable|string|max:255',
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
+            'supervisor' => 'nullable',
+            'job_family_id' => 'nullable|string|max:64',
+            'subjob_id' => 'nullable|string|max:64',
+        ];
+    }
+
+    private function userFormValidationMessages(): array
+    {
+        return [
+            'employer_id.required' => __('users.employer_required_for_contractor_responsible'),
+            'employer_id.exists' => __('users.employer_required_for_contractor_responsible'),
+        ];
     }
 }

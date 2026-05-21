@@ -140,7 +140,7 @@
                     <div class="col-md-4">
                         <div class="form-group mb-3">
                             <label for="employer_id" class="form-label">{{ __('Employeur') }}</label>
-                            <select class="form-select" id="employer_id" name="employer_id">
+                            <select class="form-select" id="employer_id" name="employer_id" data-contractor-role-id="{{ \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID }}" data-required-message="{{ __('users.employer_required_for_contractor_responsible') }}">
                                 <option value="">{{ __('Selectionner...') }}</option>
                                 @foreach($employers as $employer)
                                 <option value="{{ $employer->id }}">{{ $employer->name }}</option>
@@ -152,7 +152,7 @@
                     <div class="col-md-4">
                         <div class="form-group mb-3">
                             <label for="role_id" class="form-label">{{ __('Rôle') }}</label>
-                            <select class="form-select" id="role_id" name="role_id">
+                            <select class="form-select" id="role_id" name="role_id" onchange="toggleBulkEmployerRequired()">
                                 <option value="">{{ __('Selectionner...') }}</option>
                                 @foreach($roles as $role)
                                 <option value="{{ $role->id }}">{{ __('users.'.$role->name) }}</option>
@@ -190,7 +190,30 @@
 
 @push('scripts')
 <script>
+    function toggleBulkEmployerRequired() {
+        const roleSelect = document.getElementById('role_id');
+        const employerSelect = document.getElementById('employer_id');
+
+        if (!roleSelect || !employerSelect) {
+            return;
+        }
+
+        const contractorRoleId = employerSelect.dataset.contractorRoleId || '6';
+        const isContractorResponsible = roleSelect.value === contractorRoleId;
+
+        if (isContractorResponsible) {
+            employerSelect.setAttribute('required', 'required');
+        } else {
+            employerSelect.removeAttribute('required');
+            employerSelect.setCustomValidity('');
+        }
+    }
+
     $(document).ready(function() {
+        toggleBulkEmployerRequired();
+
+        $('#role_id').on('change', toggleBulkEmployerRequired);
+
         // Initialize date pickers
         $('#datestart, #datestop').flatpickr({
             dateFormat: "Y-m-d",

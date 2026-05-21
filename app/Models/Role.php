@@ -14,6 +14,8 @@ class Role extends Model
 
     CONST SUPER_TRAINER_ROLE_ID = 1;
 
+    CONST CONTRACTOR_RESPONSIBLE_ROLE_ID = 6;
+
 
     protected $fillable = [
         'name',
