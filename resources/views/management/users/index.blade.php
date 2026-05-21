@@ -54,7 +54,9 @@ foreach ($is_visible_list as $var => $val)
                                 <select id="action" class="form-select" onchange="handleBulkAction()">
                                     <option value="">{{ __('users.bulk_actions') }}</option>
                                     <option value="bulkstatus">{{ __('users.bulk_status_change') }}</option>
+                                    @if(optional(auth()->user()->role_user)->role_id === \App\Models\Role::SUPER_TRAINER_ROLE_ID)
                                     <option value="bulkeditselect">{{ __('users.bulk_edit') }}</option>
+                                    @endif
                                     @if(auth()->user()->username == 'strainer1')
                                     <option value="enable">{{ __('users.enable_all_users') }}</option>
                                     <option value="disable">{{ __('users.disable_all_users') }}</option>
