@@ -3,7 +3,7 @@
  * Handles caching for inspection module offline mode
  */
 
-const CACHE_VERSION = 'v8';
+const CACHE_VERSION = 'v9';
 const STATIC_CACHE = `paelo-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `paelo-pages-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline.html';
@@ -287,34 +287,64 @@ async function queueConformRequest(url, body) {
     });
 }
 
+// ======== CSRF Token refresh ========
+
+/**
+ * Récupère un token CSRF frais depuis le serveur.
+ * Retourne null si la session est expirée ou le réseau indisponible.
+ */
+async function fetchFreshCsrfToken() {
+    try {
+        const res = await fetch('/pwa/csrf-token', {
+            credentials: 'include',
+            headers: { 'Accept': 'application/json' },
+        });
+        if (res.ok) {
+            const data = await res.json();
+            return data.token || null;
+        }
+        // 401/302/419 = session expirée
+        return null;
+    } catch {
+        return null;
+    }
+}
+
 // ======== Background Sync ========
 
 self.addEventListener('sync', (event) => {
     if (event.tag === SYNC_TAG_CONFORM) {
-        event.waitUntil(syncConformUpdates());
+        event.waitUntil(fetchFreshCsrfToken().then(t => syncConformUpdates(t)));
     }
     if (event.tag === SYNC_TAG_NC) {
-        event.waitUntil(syncNcUpdates());
+        event.waitUntil(fetchFreshCsrfToken().then(t => syncNcUpdates(t)));
     }
     if (event.tag === SYNC_TAG_COMPLETE) {
-        event.waitUntil(syncCompleteInspection());
+        event.waitUntil(fetchFreshCsrfToken().then(t => syncCompleteInspection(t)));
     }
     if (event.tag === SYNC_TAG_DETAILS) {
-        event.waitUntil(syncDetailsUpdates());
+        event.waitUntil(fetchFreshCsrfToken().then(t => syncDetailsUpdates(t)));
     }
 });
 
 // ---- Sync: conform status updates ----
 
-async function syncConformUpdates() {
+async function syncConformUpdates(freshToken) {
     const queue = await dbGetAll('conform_queue');
     const results = { success: 0, failed: 0 };
 
     for (const item of queue) {
         try {
+            // Remplacer le _token dans le body URLSearchParams par le token frais si disponible
+            let body = item.body;
+            if (freshToken && body) {
+                const params = new URLSearchParams(body);
+                params.set('_token', freshToken);
+                body = params.toString();
+            }
             const response = await fetch(item.url, {
                 method: 'POST',
-                body: item.body,
+                body,
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
                     'X-Requested-With': 'XMLHttpRequest',
@@ -343,14 +373,15 @@ async function syncConformUpdates() {
 
 // ---- Sync: non-conformity saves ----
 
-async function syncNcUpdates() {
+async function syncNcUpdates(freshToken) {
     const queue = await dbGetAll('nc_queue');
     const results = { success: 0, failed: 0 };
 
     for (const item of queue) {
         try {
+            const token = freshToken ?? item.csrfToken;
             const formData = new FormData();
-            formData.append('_token', item.csrfToken);
+            formData.append('_token', token);
 
             if (item.description)        formData.append('description',         item.description);
             if (item.observation_date)   formData.append('observation_date',    item.observation_date);
@@ -375,7 +406,7 @@ async function syncNcUpdates() {
                 method: 'POST',
                 body: formData,
                 headers: {
-                    'X-CSRF-TOKEN': item.csrfToken,
+                    'X-CSRF-TOKEN': token,
                     'X-Requested-With': 'XMLHttpRequest',
                     'Accept': 'application/json',
                 },
@@ -399,7 +430,7 @@ async function syncNcUpdates() {
 
 // ---- Sync: complete inspection ----
 
-async function syncCompleteInspection() {
+async function syncCompleteInspection(freshToken) {
     const [ncPending, conformPending] = await Promise.all([
         dbCount('nc_queue').catch(() => 0),
         dbCount('conform_queue').catch(() => 0),
@@ -415,7 +446,7 @@ async function syncCompleteInspection() {
     for (const item of queue) {
         try {
             const body = new URLSearchParams({
-                _token:    item.csrfToken,
+                _token:    freshToken ?? item.csrfToken,
                 completed: '1',
             }).toString();
 
@@ -446,14 +477,14 @@ async function syncCompleteInspection() {
 
 // ---- Sync: inspection details (date + employee name) ----
 
-async function syncDetailsUpdates() {
+async function syncDetailsUpdates(freshToken) {
     const queue = await dbGetAll('details_queue');
     const results = { success: 0, failed: 0 };
 
     for (const item of queue) {
         try {
             const body = new URLSearchParams({
-                _token:          item.csrfToken,
+                _token:          freshToken ?? item.csrfToken,
                 _method:         'PUT',
                 inspection_date: item.inspection_date,
                 employee_name:   item.employee_name,
@@ -543,8 +574,12 @@ async function prefetchPages(urls) {
  * et pour un déclenchement immédiat au retour en ligne.
  */
 async function triggerAllSyncs() {
-    await syncNcUpdates().catch(() => {});
-    await syncConformUpdates().catch(() => {});
-    await syncDetailsUpdates().catch(() => {});
-    await syncCompleteInspection().catch(() => {});
+    // Récupérer un token CSRF frais une seule fois pour tous les syncs.
+    const freshToken = await fetchFreshCsrfToken();
+
+    // Ordre séquentiel obligatoire : NC et conform AVANT complete.
+    await syncNcUpdates(freshToken).catch(() => {});
+    await syncConformUpdates(freshToken).catch(() => {});
+    await syncDetailsUpdates(freshToken).catch(() => {});
+    await syncCompleteInspection(freshToken).catch(() => {});
 }

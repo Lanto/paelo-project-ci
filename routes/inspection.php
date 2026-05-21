@@ -18,6 +18,11 @@ Route::middleware('auth', 'access')->group(function () {
         return redirect()->route('user-inspections.index', [app()->getLocale()]);
     })->name('pwa.inspections');
 
+    // Token CSRF frais pour la sync PWA offline (utilisé par le service worker)
+    Route::get('/pwa/csrf-token', function () {
+        return response()->json(['token' => csrf_token()]);
+    })->name('pwa.csrf-token');
+
     Route::prefix('{locale}')->group(function () {
         // URLs à pré-cacher par le service worker PWA
         Route::get('/pwa/inspection-urls', [InspectionController::class, 'pwaInspectionUrls'])->name('pwa.inspection-urls');
