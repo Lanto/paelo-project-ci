@@ -10,165 +10,199 @@
         <div class="card-body">
             <form method="POST" action="{{ route('users.bulkEditStore', ['locale' => $locale]) }}" class="needs-validation" novalidate>
                 @csrf
-                <!-- Hidden field for user IDs -->
                 @if(isset($selected_users))
-                @foreach($selected_users as $user_id)
-                <input type="hidden" name="user_ids[]" value="{{ $user_id }}">
-                @endforeach
+                    @foreach($selected_users as $user_id)
+                        <input type="hidden" name="user_ids[]" value="{{ $user_id }}">
+                    @endforeach
                 @endif
 
                 <div class="row">
-                    <!-- First Column -->
+                    {{-- Colonne 1 --}}
                     <div class="col-md-4">
                         <div class="form-group mb-3">
-                            <label for="sex" class="form-label">{{ __('Sexe') }}</label>
-                            <select class="form-select" id="sex" name="sex">
-                                <option value="">{{ __('Selectionner...') }}</option>
-                                <option value="M">{{ __('Masculin') }}</option>
-                                <option value="F">{{ __('Féminin') }}</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <label for="location_id" class="form-label">{{ __('Lieu-Division') }}</label>
+                            <label for="location_id" class="form-label">{{ __('users.location_division') }}</label>
                             <select class="form-select" id="location_id" name="location_id">
-                                <option value="">{{ __('Selectionner...') }}</option>
+                                <option value="">{{ __('users.select') }}</option>
                                 @foreach($locations as $location)
-                                <option value="{{ $location->id }}">{{ $location->name }}</option>
+                                    <option value="{{ $location->id }}">{{ $location->name }}</option>
                                 @endforeach
                             </select>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label for="datestart" class="form-label">{{ __('Date de début') }}</label>
-                            <input type="date" class="form-control" id="datestart" name="datestart">
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <label for="department_id" class="form-label">{{ __('Département') }}</label>
-                            <select class="form-select" id="department_id" name="department_id">
-                                <option value="">{{ __('Selectionner...') }}</option>
-                                @foreach($departments as $department)
-                                <option value="{{ $department->id }}">{{ $department->name }}</option>
+                            <label for="job_family_id" class="form-label">{{ __('users.job_family') }}</label>
+                            <select class="form-select" id="job_family_id" name="job_family_id">
+                                <option value="">{{ __('users.select') }}</option>
+                                @foreach($jobs_family as $job_family)
+                                    <option value="{{ $job_family->id }}">{{ $job_family->name }}</option>
                                 @endforeach
                             </select>
                         </div>
-                    </div>
 
-                    <!-- Second Column -->
-                    <div class="col-md-4">
                         <div class="form-group mb-3">
-                            <label for="datestop" class="form-label">{{ __('Date de fin') }}</label>
-                            <input type="date" class="form-control" id="datestop" name="datestop">
+                            <label for="employer_id" class="form-label">{{ __('users.employer') }}</label>
+                            <select class="form-select" id="employer_id" name="employer_id" data-contractor-role-id="{{ \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID }}" data-required-message="{{ __('users.employer_required_for_contractor_responsible') }}">
+                                <option value="">{{ __('users.select') }}</option>
+                                @foreach($employers as $employer)
+                                    <option value="{{ $employer->id }}">{{ $employer->name }}</option>
+                                @endforeach
+                            </select>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label for="subdepartment_id" class="form-label">{{ __('Sous département') }}</label>
-                            <select class="form-select" id="subdepartment_id" name="subdepartment_id">
-                                <option value="">{{ __('Selectionner...') }}</option>
-                                @foreach($subdepartments as $subdepartment)
-                                <option value="{{ $subdepartment->id }}">{{ $subdepartment->name }}</option>
+                            <label for="team_id" class="form-label">{{ __('users.team') }}</label>
+                            <select class="form-select" id="team_id" name="team_id">
+                                <option value="">{{ __('users.select') }}</option>
+                                @foreach($teams as $team)
+                                    <option value="{{ $team->id }}">{{ $team->name }}</option>
                                 @endforeach
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="sex" class="form-label">{{ __('users.sex') }}</label>
+                            <select class="form-select" id="sex" name="sex">
+                                <option value="">{{ __('users.select') }}</option>
+                                <option value="0">{{ __('users.male') }}</option>
+                                <option value="1">{{ __('users.female') }}</option>
+                                <option value="-1">{{ __('app.other') }}</option>
                             </select>
                         </div>
 
                         <div class="form-group mb-3">
                             <label for="job_status" class="form-label">{{ __('users.work_status') }}</label>
                             <select class="form-select" id="job_status" name="job_status">
-                                <option value="">{{ __('Selectionner...') }}</option>
+                                <option value="">{{ __('users.select') }}</option>
                                 @foreach($job_status as $job_statu)
-                                <option value="{{ $job_statu->id }}">{{ $job_statu->name }}</option>
+                                    <option value="{{ $job_statu->id }}">{{ $job_statu->company_id == 1 ? __($job_statu->name) : $job_statu->name }}</option>
                                 @endforeach
                             </select>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label for="section_id" class="form-label">{{ __('Section') }}</label>
-                            <select class="form-select" id="section_id" name="section_id">
-                                <option value="">{{ __('Selectionner...') }}</option>
-                                @foreach($sections as $section)
-                                <option value="{{ $section->id }}">{{ $section->name }}</option>
-                                @endforeach
-                            </select>
+                            <label for="datestop" class="form-label">{{ __('users.stop_date') }}</label>
+                            <input type="date" class="form-control" id="datestop" name="datestop">
                         </div>
                     </div>
 
-                    <!-- Third Column -->
+                    {{-- Colonne 2 --}}
                     <div class="col-md-4">
                         <div class="form-group mb-3">
-                            <label for="team_id" class="form-label">{{ __('Equipe') }}</label>
-                            <select class="form-select" id="team_id" name="team_id">
-                                <option value="">{{ __('Selectionner...') }}</option>
-                                @foreach($teams as $team)
-                                <option value="{{ $team->id }}">{{ $team->name }}</option>
+                            <label for="department_id" class="form-label">{{ __('users.department') }}</label>
+                            <select class="form-select" id="department_id" name="department_id">
+                                <option value="">{{ __('users.select') }}</option>
+                                @foreach($departments as $department)
+                                    <option value="{{ $department->id }}">{{ $department->name }}</option>
                                 @endforeach
                             </select>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label for="minority" class="form-label">{{ __('Minorité visible') }}</label>
-                            <select class="form-select" id="minority" name="minority">
-                                <option value="">{{ __('Selectionner...') }}</option>
-                                <option value="0">{{ __('Non') }}</option>
-                                <option value="1">{{ __('Oui') }}</option>
-                            </select>
-                        </div>
-
-                        <div class="form-group mb-3">
-                            <label for="work_id" class="form-label">{{ __('Poste') }}</label>
+                            <label for="work_id" class="form-label">{{ __('users.job') }}</label>
                             <select class="form-select" id="work_id" name="work_id">
-                                <option value="">{{ __('Selectionner...') }}</option>
+                                <option value="">{{ __('users.select') }}</option>
                                 @foreach($jobs as $job)
-                                <option value="{{ $job->id }}">{{ $job->name }}</option>
+                                    <option value="{{ $job->id }}">{{ $job->name }}</option>
                                 @endforeach
                             </select>
                         </div>
 
                         <div class="form-group mb-3">
-                            <label for="status" class="form-label">{{ __('Statut') }}</label>
-                            <select class="form-select" id="status" name="status">
-                                <option value="">{{ __('Selectionner...') }}</option>
-                                <option value="0">{{ __('Inactif') }}</option>
-                                <option value="1">{{ __('Actif') }}</option>
-                            </select>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Fourth Row -->
-                <div class="row mt-3">
-                    <div class="col-md-4">
-                        <div class="form-group mb-3">
-                            <label for="employer_id" class="form-label">{{ __('Employeur') }}</label>
-                            <select class="form-select" id="employer_id" name="employer_id" data-contractor-role-id="{{ \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID }}" data-required-message="{{ __('users.employer_required_for_contractor_responsible') }}">
-                                <option value="">{{ __('Selectionner...') }}</option>
-                                @foreach($employers as $employer)
-                                <option value="{{ $employer->id }}">{{ $employer->name }}</option>
+                            <label for="employe_category_id" class="form-label">{{ __('users.employee_categories') }}</label>
+                            <select class="form-select" id="employe_category_id" name="employe_category_id">
+                                <option value="">{{ __('users.select') }}</option>
+                                @foreach($employeeCategories as $employeeCategory)
+                                    <option value="{{ $employeeCategory->id }}">{{ $employeeCategory->name }}</option>
                                 @endforeach
                             </select>
                         </div>
-                    </div>
 
-                    <div class="col-md-4">
                         <div class="form-group mb-3">
-                            <label for="role_id" class="form-label">{{ __('Rôle') }}</label>
-                            <select class="form-select" id="role_id" name="role_id" onchange="toggleBulkEmployerRequired()">
-                                <option value="">{{ __('Selectionner...') }}</option>
-                                @foreach($roles as $role)
-                                <option value="{{ $role->id }}">{{ __('users.'.$role->name) }}</option>
-                                @endforeach
+                            <label for="supervisor" class="form-label">{{ __('users.supervisor') }}</label>
+                            <select class="form-select ajax-users-select2-multiple" id="supervisor" name="supervisor[]" aria-label="{{ __('users.supervisor') }}" multiple>
                             </select>
                         </div>
-                    </div>
 
-                    <div class="col-md-4">
                         <div class="form-group mb-3">
-                            <label for="lang" class="form-label">{{ __('Langue') }}</label>
+                            <label for="lang" class="form-label">{{ __('users.language') }}</label>
                             <select class="form-select" id="lang" name="lang">
-                                <option value="">{{ __('Selectionner...') }}</option>
-                                <option value="fr">{{ __('Français') }}</option>
-                                <option value="en">{{ __('Anglais') }}</option>
+                                <option value="">{{ __('users.select') }}</option>
+                                @foreach($langues as $langue)
+                                    <option value="{{ $langue->id }}">{{ $langue->name }}</option>
+                                @endforeach
                             </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="status" class="form-label">{{ __('users.status') }}</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="">{{ __('users.select') }}</option>
+                                <option value="0">{{ __('users.inactive') }}</option>
+                                <option value="1">{{ __('users.active') }}</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="seniority_date" class="form-label">{{ __('users.seniority_date') }}</label>
+                            <input type="date" class="form-control" id="seniority_date" name="seniority_date">
+                        </div>
+                    </div>
+
+                    {{-- Colonne 3 --}}
+                    <div class="col-md-4">
+                        <div class="form-group mb-3">
+                            <label for="subdepartment_id" class="form-label">{{ __('users.sub_department') }}</label>
+                            <select class="form-select" id="subdepartment_id" name="subdepartment_id">
+                                <option value="">{{ __('users.select') }}</option>
+                                @foreach($subdepartments as $subdepartment)
+                                    <option value="{{ $subdepartment->id }}">{{ $subdepartment->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="subjob_id" class="form-label">{{ __('menus.sub_postes') }}</label>
+                            <select class="form-select" id="subjob_id" name="subjob_id">
+                                <option value="">{{ __('users.select') }}</option>
+                                @foreach($subjobs as $subjob)
+                                    <option value="{{ $subjob->id }}">{{ $subjob->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="section_id" class="form-label">{{ __('users.section') }}</label>
+                            <select class="form-select" id="section_id" name="section_id">
+                                <option value="">{{ __('users.select') }}</option>
+                                @foreach($sections as $section)
+                                    <option value="{{ $section->id }}">{{ $section->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="port_attach_id" class="form-label">{{ __('users.portofregistry') }}</label>
+                            <select class="form-select" id="port_attach_id" name="port_attach_id">
+                                <option value="">{{ __('users.select') }}</option>
+                                @foreach($portofregistrys as $portofregistry)
+                                    <option value="{{ $portofregistry->id }}">{{ $portofregistry->port_name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="role_id" class="form-label">{{ __('users.role') }}</label>
+                            <select class="form-select" id="role_id" name="role_id" onchange="toggleBulkEmployerRequired()">
+                                <option value="">{{ __('users.select') }}</option>
+                                @foreach($roles as $role)
+                                    <option value="{{ $role->id }}">{{ __('users.'.$role->name) }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label for="datestart" class="form-label">{{ __('users.start_date') }}</label>
+                            <input type="date" class="form-control" id="datestart" name="datestart">
                         </div>
                     </div>
                 </div>
@@ -214,14 +248,12 @@
 
         $('#role_id').on('change', toggleBulkEmployerRequired);
 
-        // Initialize date pickers
-        $('#datestart, #datestop').flatpickr({
+        $('#datestart, #datestop, #seniority_date').flatpickr({
             dateFormat: "Y-m-d",
             allowInput: true,
             locale: "fr"
         });
 
-        // Form validation
         const forms = document.querySelectorAll('.needs-validation');
         Array.from(forms).forEach(form => {
             form.addEventListener('submit', event => {

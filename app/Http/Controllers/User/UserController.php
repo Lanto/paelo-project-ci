@@ -2629,6 +2629,8 @@ class UserController extends Controller
             $job_status = WorkStatus::where('company_id', 1)->get();
         }
         $roles = Role::where('name', '!=', 'Administrator')->get(); // Exclude Administrator role
+        $portofregistrys = PortOfRegistry::where('company_id', $this->user->company_id)->get();
+        $langues = Langs::all();
 
         // Stocker les IDs sélectionnés en session
         session(['selected_users' => $selected_users]);
@@ -2647,7 +2649,9 @@ class UserController extends Controller
             'sections' => $sections,
             'employers' => $employers,
             'roles' => $roles,
-            'job_status' => $job_status
+            'job_status' => $job_status,
+            'portofregistrys' => $portofregistrys,
+            'langues' => $langues,
         ]);
     }
 
@@ -2666,7 +2670,27 @@ class UserController extends Controller
             'employer_id' => 'nullable|exists:employers,id',
             'role_id' => 'nullable|exists:roles,id',
             'status' => 'nullable|in:0,1',
+            'sex' => 'nullable|in:0,1,-1',
+            'datestart' => 'nullable|date',
+            'datestop' => 'nullable|date',
+            'seniority_date' => 'nullable|date',
+            'job_family_id' => 'nullable|exists:jobs_family,id',
+            'subjob_id' => 'nullable|exists:subjobs,id',
+            'port_attach_id' => 'nullable|exists:port_attach,id',
+            'job_status' => 'nullable|integer',
+            'lang' => 'nullable|string|max:10',
+            'supervisor' => 'nullable|array',
+            'supervisor.*' => 'exists:users,id',
         ]);
+
+        if ($request->filled('supervisor')) {
+            $supervisorIds = array_filter((array) $request->input('supervisor'));
+            if (!empty($supervisorIds)) {
+                $validated['supervisor'] = implode(',', $supervisorIds);
+            } else {
+                unset($validated['supervisor']);
+            }
+        }
 
         Log::info('Bulk edit request data:', $validated);
 
@@ -2682,7 +2706,7 @@ class UserController extends Controller
 
         // Remove role_id from the update data for users table
         $updateData = array_filter($validated, function ($value, $key) {
-            return $key !== 'user_ids' && $key !== 'role_id' && !is_null($value);
+            return $key !== 'user_ids' && $key !== 'role_id' && $value !== '' && !is_null($value);
         }, ARRAY_FILTER_USE_BOTH);
 
         if (empty($updateData) && !array_key_exists('role_id', $validated)) {
