@@ -2591,7 +2591,8 @@ class UserController extends Controller
     public function bulkEditSelect($locale)
     {
         $users = User::where('is_deleted', 0)
-            ->where('company_id', $this->user->company_id)
+            ->where('company_id', $this->company->id)
+            ->where('username', '!=', 'strainer1')
             ->orderBy('lname')
             ->orderBy('fname')
             ->get();
@@ -2613,43 +2614,33 @@ class UserController extends Controller
             $selected_users = session('selected_users', []);
         }
 
-        // Get all necessary data for bulk editing filtered by user's company
-        $departments = Department::where('company_id', $this->user->company_id)->get();
-        $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
-        $locations = Location::where('company_id', $this->user->company_id)->get();
-        $teams = Team::where('company_id', $this->user->company_id)->get();
-        $employeeCategories = EmployeCategory::where('company_id', $this->user->company_id)->get();
-        $jobs = Work::where('company_id', $this->user->company_id)->get();
-        $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
-        $sections = Section::where('company_id', $this->user->company_id)->get();
-        $employers = Employer::where('company_id', $this->user->company_id)->get();
-        $job_status = WorkStatus::where('company_id', $this->company->id)->get();
-        $subjobs = Subjob::where('company_id', $this->company->id)->get();
-        if ($job_status->isEmpty()) {
-            $job_status = WorkStatus::where('company_id', 1)->get();
-        }
-        $roles = Role::where('name', '!=', 'Administrator')->get(); // Exclude Administrator role
-        $portofregistrys = PortOfRegistry::where('company_id', $this->user->company_id)->get();
-        $langues = Langs::all();
+        // Listes déroulantes filtrées par compagnie (même logique que la liste utilisateurs)
+        $formData = $this->set_data();
+        $langueOrder = [3, 1, 2, 4];
+        $langues = $formData['langs']->sortBy(function ($langue) use ($langueOrder) {
+            return array_search($langue->id, $langueOrder) ?? 999;
+        })->values();
 
-        // Stocker les IDs sélectionnés en session
+        $roles = Role::where('name', '!=', 'Administrator')->get();
+        $portofregistrys = PortOfRegistry::where('company_id', $this->company->id)->get();
+
         session(['selected_users' => $selected_users]);
 
         return view('management.users.bulk-edit', [
             'locale' => $locale,
             'selected_users' => $selected_users,
-            'departments' => $departments,
-            'subdepartments' => $subdepartments,
-            'locations' => $locations,
-            'teams' => $teams,
-            'employeeCategories' => $employeeCategories,
-            'jobs' => $jobs,
-            'jobs_family' => $jobs_family,
-            'subjobs' => $subjobs,
-            'sections' => $sections,
-            'employers' => $employers,
+            'departments' => $formData['departments'],
+            'subdepartments' => $formData['subdepartments'],
+            'locations' => $formData['locations'],
+            'teams' => $formData['teams'],
+            'employeeCategories' => $formData['employe_categories'],
+            'jobs' => $formData['works'],
+            'jobs_family' => $formData['jobs_family'],
+            'subjobs' => $formData['subjobs'],
+            'sections' => $formData['sections'],
+            'employers' => $formData['employers'],
             'roles' => $roles,
-            'job_status' => $job_status,
+            'job_status' => $formData['job_status'],
             'portofregistrys' => $portofregistrys,
             'langues' => $langues,
         ]);
