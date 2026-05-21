@@ -65,10 +65,10 @@ class JobTrainingGroup extends Model
         }
 
         if ($competency_user->is_valid) {
-            return ['value' => 100, 'color' => 'bg-success'];
+            return ['color' => 'bg-success'];
         }
 
-        return ['value' => 0, 'color' => 'bg-warning'];
+        return false;
     }
 
     public function fillCompetencyItineraryResults(
@@ -118,6 +118,55 @@ class JobTrainingGroup extends Model
             $result_job_training_groups[$job_training_group_id]['vals'] =
                 $job_training_group->appendCompetenciesToCategories($result_job_training_groups[$job_training_group_id]['vals']);
             $job_training_group->fillCompetencyItineraryResults($result_itinerary_job, $user_id, $user_competencies_by_id);
+        }
+    }
+
+    /**
+     * Enrichit le tableau de bord et les exports itinerary-job (colonnes + états des cartes).
+     */
+    public static function enrichItineraryDashboard(
+        array &$job_training_groups,
+        array &$result_itinerary_job,
+        iterable $user_ids
+    ): void {
+        if (empty($job_training_groups)) {
+            return;
+        }
+
+        $groups = static::with('competencies')
+            ->whereIn('id', array_keys($job_training_groups))
+            ->get()
+            ->keyBy('id');
+
+        foreach ($job_training_groups as $group_id => &$group_data) {
+            $group = $groups->get($group_id);
+            if ($group) {
+                $group_data['vals'] = $group->appendCompetenciesToCategories($group_data['vals'] ?? []);
+            }
+        }
+        unset($group_data);
+
+        $user_ids = is_array($user_ids) ? array_values($user_ids) : iterator_to_array($user_ids);
+        if (empty($user_ids)) {
+            return;
+        }
+
+        $competencies_by_user = CompetencyUser::whereIn('user_id', $user_ids)
+            ->get()
+            ->groupBy('user_id');
+
+        $jobs_by_user = UserTrainingJob::whereIn('user_id', $user_ids)
+            ->get()
+            ->groupBy('user_id');
+
+        foreach ($user_ids as $user_id) {
+            $user_competencies = ($competencies_by_user->get($user_id) ?? collect())->keyBy('competency_id');
+            foreach ($jobs_by_user->get($user_id) ?? [] as $user_training_job) {
+                $group = $groups->get($user_training_job->job_training_group_id);
+                if ($group && isset($job_training_groups[$user_training_job->job_training_group_id])) {
+                    $group->fillCompetencyItineraryResults($result_itinerary_job, $user_id, $user_competencies);
+                }
+            }
         }
     }
 }

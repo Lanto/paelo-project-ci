@@ -484,6 +484,8 @@ class User extends Authenticatable
                 $prefix = "AEC";
             } elseif ($company_model->name == 'Mine Westwood IAMGOLD') {
                 $prefix = "IAM";
+            } elseif ($company_model->name == 'Infasco Nut LP') {
+                $prefix = "NUT";
             } else {
                 $prefix = mb_substr($company_model->name, 0, 3);
             }

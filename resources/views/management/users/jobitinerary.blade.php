@@ -53,14 +53,12 @@
                                                                             @endif
                                                                             {{ $item->name }}
                                                                         </th>
-                                                                        @if ($state)
-                                                                        <th width="80" class="align-middle text-center {{ $state['color'] }}"
+                                                                        <th width="80" class="align-middle text-center {{ $state ? $state['color'] : 'bg-light' }}"
                                                                             data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $item->name }}">
-                                                                            {{ $state['value'] }}%
+                                                                            @if ($type_id !== \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID && $state)
+                                                                                {{ $state['value'] }}%
+                                                                            @endif
                                                                         </th>
-                                                                        @else
-                                                                        <th width="80" class="align-middle text-center bg-light"></th>
-                                                                        @endif
                                                                     </tr>
                                                                     @php $l++; @endphp
                                                                     @endforeach
