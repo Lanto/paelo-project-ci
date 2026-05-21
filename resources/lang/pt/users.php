@@ -144,6 +144,8 @@ return [
     'employer_id' => 'Empregador',
     'employer_information' => 'Informações sobre o empregador',
     'employer_required_for_contractor_responsible' => 'Um empregador/contratante deve ser selecionado para um utilizador contratante responsável.',
+    'profile_misconfiguration_title' => 'Configuração incorreta do perfil do utilizador',
+    'profile_misconfiguration_employer_message' => 'Nenhum empregador está definido no seu perfil. Contacte o seu supervisor para resolver o problema antes de tentar aceder a esta página.',
     'enable' => 'Ativar',
     'enable_all_users' => 'Ativar todos os utilizadores',
     'enable_fields' => 'Ativar os campos protegidos',

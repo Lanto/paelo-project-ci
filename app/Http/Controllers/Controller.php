@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Company;
+use App\Models\Role;
 use App\Models\Setting;
 use App\Models\User;
 use App\Models\UserSetting;
@@ -605,6 +606,62 @@ abstract class Controller
             $new_path[$key] = $new_val;
         }
         return serialize($new_path);
+    }
+
+    /**
+     * Contracteur responsable (rôle 6) sans employeur associé au profil.
+     */
+    protected function isContractorResponsibleWithoutEmployer(): bool
+    {
+        if (!Auth::check() || !$this->user->role_user) {
+            return false;
+        }
+
+        return (int) $this->user->role_user->role_id === Role::CONTRACTOR_RESPONSIBLE_ROLE_ID
+            && empty($this->user->employer_id);
+    }
+
+
+    /**
+     * Filtre SQL employeur pour le contracteur responsable (évite WHERE employer_id IS NULL).
+     */
+    protected function scopeContractorEmployer($query, string $column = 'users.employer_id')
+    {
+        if (!Auth::check() || !$this->user->role_user) {
+            return $query;
+        }
+
+        if ((int) $this->user->role_user->role_id !== Role::CONTRACTOR_RESPONSIBLE_ROLE_ID) {
+            return $query;
+        }
+
+        if (!empty($this->user->employer_id)) {
+            return $query->where($column, $this->user->employer_id);
+        }
+
+        return $query->whereRaw('0 = 1');
+    }
+
+    /**
+     * Redirige vers le tableau de bord TM avec la popup de profil mal configuré.
+     */
+    protected function redirectContractorWithoutEmployerToTm(string $locale)
+    {
+        return redirect()
+            ->route('tm-view.index', [$locale])
+            ->with('show_profile_misconfiguration_modal', true);
+    }
+
+    /**
+     * Bloque l'accès et redirige vers le TM si contracteur responsable sans employeur.
+     */
+    protected function redirectIfContractorWithoutEmployer(?string $locale = null)
+    {
+        if ($this->isContractorResponsibleWithoutEmployer()) {
+            return $this->redirectContractorWithoutEmployerToTm($locale ?? $this->locale);
+        }
+
+        return null;
     }
 
     /**

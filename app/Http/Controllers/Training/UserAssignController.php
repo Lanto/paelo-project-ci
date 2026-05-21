@@ -33,6 +33,10 @@ class UserAssignController extends Controller
      */
     public function users(Request $request, $locale)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale)) {
+            return $redirect;
+        }
+
         $data = array();
 
         /*
@@ -60,9 +64,7 @@ class UserAssignController extends Controller
         $users_qb = User::where('company_id', $this->company->id)
                          ->where('is_deleted', 0)
                          ->whereIn('status', [1, 3, -10, 0]);
-        if (auth()->user()->role_user->role->id == 6) {
-                $users_qb->where('employer_id', auth()->user()->employer_id);
-        }
+        $this->scopeContractorEmployer($users_qb, 'employer_id');
         $this->set_qb('uid', 'users.uid', 'like', $users_qb);
         $this->set_qb('nas', 'users.nas', 'like', $users_qb);
         $this->set_qb('fname', 'users.fname', 'like', $users_qb);
@@ -88,6 +90,10 @@ class UserAssignController extends Controller
      */
     public function view(Request $request)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($request->route('locale'))) {
+            return $redirect;
+        }
+
         $data = array();
 
         $id = $request->id;
@@ -184,6 +190,10 @@ class UserAssignController extends Controller
      */
     public function groups(Request $request)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($request->route('locale'))) {
+            return $redirect;
+        }
+
         $data = array();
 
         // Récupérer toutes les catégories pour les dropdowns (exclure category_id = 8)
@@ -329,6 +339,10 @@ class UserAssignController extends Controller
      */
     public function store(Request $request, $locale)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale)) {
+            return $redirect;
+        }
+
         $data = $request->all();
         
         // Récupérer les valeurs des filtres
@@ -435,6 +449,10 @@ class UserAssignController extends Controller
      */
     public function getTrainings(Request $request, $locale)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale)) {
+            return $redirect;
+        }
+
         $type = $request->get('type'); // department, group, employer, filters
         $value = $request->get('value');
         
@@ -540,6 +558,10 @@ class UserAssignController extends Controller
      */
     public function getUserCount(Request $request, $locale)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale)) {
+            return $redirect;
+        }
+
         $query = User::where('company_id', $this->company->id)
             ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
         

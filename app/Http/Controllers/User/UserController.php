@@ -89,8 +89,12 @@ class UserController extends Controller
     /**
      * Display the dashboard view.
      */
-    public function list()
+    public function list($locale = null, $id = null)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale ?? $this->locale)) {
+            return $redirect;
+        }
+
         $users = User::where('company_id', $this->user->company_id)->get();
         return view('management.users.list', compact('users'));
     }
@@ -120,6 +124,10 @@ class UserController extends Controller
      */
     public function get_list(Request $request, $locale, $is_temporary = 0)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale)) {
+            return $redirect;
+        }
+
         $data = $this->set_data();
 
         $request_data = $request->all();
@@ -170,10 +178,7 @@ class UserController extends Controller
         $users_qb = $users_qb->where('users.is_deleted', 0);
         $users_qb = $users_qb->where('users.company_id', $this->company->id);
 
-        // Filtrer automatiquement par employeur pour le contracteur responsable (role_id = 6)
-        if (auth()->check() && auth()->user()->role_user && auth()->user()->role_user->role_id == 6) {
-            $users_qb = $users_qb->where('users.employer_id', auth()->user()->employer_id);
-        }
+        $this->scopeContractorEmployer($users_qb);
 
         if ($is_temporary == 1) {
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
@@ -3082,16 +3087,25 @@ class UserController extends Controller
 
     public function employeeList($locale)
     {
-        $employees = User::where('company_id', $this->user->company_id)
-            ->where('employer_id', $this->user->employer_id)
+        if ($this->isContractorResponsibleWithoutEmployer()) {
+            return $this->redirectContractorWithoutEmployerToTm($locale);
+        }
+
+        $employees_qb = User::where('company_id', $this->user->company_id)
             ->where('is_deleted', 0)
-            ->where('status', '!=', User::STATUS_TEMPORARY)
-            ->get();
+            ->where('status', '!=', User::STATUS_TEMPORARY);
+        $this->scopeContractorEmployer($employees_qb, 'employer_id');
+        $employees = $employees_qb->get();
+
         return view('management.users.employee-list', compact('employees'));
     }
 
     public function deactivateEmployee($locale, $id)
     {
+        if ($this->isContractorResponsibleWithoutEmployer()) {
+            return $this->redirectContractorWithoutEmployerToTm($locale);
+        }
+
         $employee = User::findOrFail($id);
 
         $this->check_company($employee);
@@ -3623,6 +3637,10 @@ class UserController extends Controller
 
     public function bulkDeactivate(Request $request, $locale)
     {
+        if ($this->isContractorResponsibleWithoutEmployer()) {
+            return $this->redirectContractorWithoutEmployerToTm($locale);
+        }
+
         $userIds = $request->input('user_ids');
         $users = User::whereIn('id', $userIds ?? [])->get();
 
@@ -3664,9 +3682,13 @@ class UserController extends Controller
 
     public function contractor_inventory($locale)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale)) {
+            return $redirect;
+        }
+
         $user = CompetencyUser::all();
 
-        $competencyUsers = CompetencyUser::with(['user', 'company', 'service', 'competency'])
+        $competencyUsers_qb = CompetencyUser::with(['user', 'company', 'service', 'competency'])
             ->join('users', 'user_competencies.user_id', '=', 'users.id')
             ->leftJoin('employers', 'users.employer_id', '=', 'employers.id')
             ->select(
@@ -3674,10 +3696,11 @@ class UserController extends Controller
                 'users.fname',
                 'users.lname',
                 'employers.name as employer_name',
-                'users.company_id' // <-- ajout dans le select
+                'users.company_id'
             )
-            ->where('users.company_id', $this->company->id) // <-- ajout du filtre
-            ->get();
+            ->where('users.company_id', $this->company->id);
+        $this->scopeContractorEmployer($competencyUsers_qb, 'users.employer_id');
+        $competencyUsers = $competencyUsers_qb->get();
 
         return view('management.users.contractor-inventory', [
             '_user' => $user,

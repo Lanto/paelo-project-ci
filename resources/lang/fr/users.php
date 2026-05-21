@@ -147,6 +147,8 @@ return [
     "employer_id" => "Employeur",
     "employer_information" => "Informations sur l'employeur",
     "employer_required_for_contractor_responsible" => "Un employeur/contracteur doit être sélectionné pour un utilisateur contracteur responsable.",
+    "profile_misconfiguration_title" => "Mauvaise configuration du profil de l'utilisateur",
+    "profile_misconfiguration_employer_message" => "Aucun employeur n'est défini dans votre profil. Veuillez contacter votre superviseur pour résoudre le problème avant d'essayer d'accéder à cette page.",
     "enable" => "Activer",
     "enable_all_users" => "Activer tous les utilisateurs",
     "enable_fields" => "Activer les champs protégés",
