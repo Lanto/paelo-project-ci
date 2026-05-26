@@ -227,7 +227,7 @@ return [
     "update_form_field" => "Mettre à jour les champs du formulaire",
     "no" => "Non",
     "yes" => "Oui",
-    "form_field_title_choice" => "Saisissez le titre et les options que vous souhaitez voir apparaître dans ce champ, en les séparant par une virgule '|' (eg \"Number of Childer|One|Two|Three\").",
+    "form_field_title_choice" => "Saisissez le titre et les options que vous souhaitez voir apparaître dans ce champ, en les séparant par un trait vertical '|' (eg \"Number of Childer|One|Two|Three\").",
     "form_field_title_text_plain" => "Voici un exemple du texte affiché.",
     "form_field_title_text_blue" => "Voici un exemple du texte affiché.",
     "form_field_title_text_yellow" => "Voici un exemple du texte affiché.",
