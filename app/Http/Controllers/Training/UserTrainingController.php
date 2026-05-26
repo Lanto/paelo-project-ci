@@ -129,6 +129,7 @@ class UserTrainingController extends Controller
             $data["user"] = $user;
             $data["category"] = $category;
             $training_groups = TrainingGroup::where('company_id', $this->company->id)
+                            ->visibleToUser($this->user)
                             ->orderBy('name', 'ASC')
                             ->get();
             $data["type_list"] = $training_groups;
@@ -162,6 +163,7 @@ class UserTrainingController extends Controller
             $data["user"] = $user;
             $data["category"] = $category;
             $job_itineraries = JobTrainingGroup::where('company_id', $this->company->id)
+                            ->visibleToUser($this->user)
                             ->orderBy('name', 'ASC')
                             ->get();
             $data["type_list"] = $job_itineraries;
@@ -2459,6 +2461,7 @@ class UserTrainingController extends Controller
 
         // Récupérer tous les itinéraires de travail disponibles
         $jobItineraries = JobTrainingGroup::where('company_id', $this->company->id)
+            ->visibleToUser($this->user)
             ->orderBy('name', 'ASC')
             ->get();
 
@@ -2656,8 +2659,11 @@ class UserTrainingController extends Controller
             $users = $usersQuery->get();
 
             // Récupérer tous les itinéraires de travail disponibles
-            $jobItineraries = JobTrainingGroup::where('company_id', $this->company->id)
-                ->orWhereNull('company_id')
+            $jobItineraries = JobTrainingGroup::where(function ($query) {
+                    $query->where('company_id', $this->company->id)
+                        ->orWhereNull('company_id');
+                })
+                ->visibleToUser($this->user)
                 ->orderBy('name', 'ASC')
                 ->get();
 
@@ -3403,6 +3409,7 @@ class UserTrainingController extends Controller
 
             // Récupérer tous les groupes de formations disponibles
             $trainingGroups = TrainingGroup::where('company_id', $this->company->id)
+                ->visibleToUser($this->user)
                 ->orderBy('name', 'ASC')
                 ->get()
                 ->map(function($trainingGroup) {
@@ -3556,6 +3563,7 @@ class UserTrainingController extends Controller
         $employer_id = $request->query('employer_id');
 
         $trainingGroups = \App\Models\TrainingGroup::where('company_id', $this->company->id)
+            ->visibleToUser($this->user)
             ->orderBy('name', 'ASC')
             ->get()
             ->map(function($trainingGroup) {
@@ -3765,8 +3773,11 @@ class UserTrainingController extends Controller
             ->get();
 
         // Récupérer tous les itinéraires de travail disponibles
-        $jobItineraries = JobTrainingGroup::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
+        $jobItineraries = JobTrainingGroup::where(function ($query) {
+                $query->where('company_id', $this->company->id)
+                    ->orWhereNull('company_id');
+            })
+            ->visibleToUser($this->user)
             ->orderBy('name', 'ASC')
             ->get()
             ->map(function($itinerary) {
@@ -3850,8 +3861,11 @@ class UserTrainingController extends Controller
         $users = $usersQuery->get();
 
         // Récupérer tous les itinéraires de travail disponibles
-        $jobItineraries = JobTrainingGroup::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
+        $jobItineraries = JobTrainingGroup::where(function ($query) {
+                $query->where('company_id', $this->company->id)
+                    ->orWhereNull('company_id');
+            })
+            ->visibleToUser($this->user)
             ->orderBy('name', 'ASC')
             ->get()
             ->map(function($itinerary) {

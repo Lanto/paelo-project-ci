@@ -18,8 +18,19 @@ class JobTrainingGroup extends Model
         'prefix',
         'name',
         'description',
-        'company_id'
+        'company_id',
+        'contractor_assign',
     ];
+
+    public function scopeVisibleToUser($query, $user)
+    {
+        $contractor_assign = [0, 1];
+        if ($user && $user->role_user && $user->role_user->role && $user->role_user->role->id == 6) {
+            $contractor_assign = [1];
+        }
+
+        return $query->whereIn('contractor_assign', $contractor_assign);
+    }
 
     /**
      * Get the trainings

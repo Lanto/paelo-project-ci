@@ -66,7 +66,8 @@ class JobTrainingController extends Controller
             'prefix' => $request->prefix,
             'name' => $request->name,
             'description' => $request->description,
-            'company_id' => $this->company->id
+            'company_id' => $this->company->id,
+            'contractor_assign' => intval($request->contractor_assign ?? '0'),
         );
 
         if ($job_training_group) 

@@ -297,6 +297,7 @@ class UserAssignController extends Controller
 
         // Récupérer tous les groupes de formations
         $trainingGroups = TrainingGroup::where('company_id', $this->company->id)
+            ->visibleToUser($this->user)
             ->orderBy('name', 'ASC')
             ->get();
 

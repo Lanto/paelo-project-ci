@@ -173,6 +173,14 @@
                             </div>
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="contractor_assign" name="contractor_assign" value="1" />
+                                <label class="form-check-label" for="contractor_assign">{{ __('app.can_be_assigned_by_a_contractor') }}</label>
+                            </div>
+                        </div>
+                    </div>
                 </div>
                 <hr />
                 <div class="modal-footer">
@@ -199,6 +207,7 @@
             $("#modal-dialog-edit-form #prefix").val("");
             $("#modal-dialog-edit-form #name").val("");
             $("#modal-dialog-edit-form #description").val("");
+            $("#modal-dialog-edit-form #contractor_assign").prop("checked", false);
         });
 
         $("a.form-edit-edit").click(function() {
@@ -207,6 +216,7 @@
             $("#modal-dialog-edit-form #prefix").val("");
             $("#modal-dialog-edit-form #name").val("");
             $("#modal-dialog-edit-form #description").val("");
+            $("#modal-dialog-edit-form #contractor_assign").prop("checked", false);
             var id = $(this).data("id");
             $.ajax({
                 url: '{{ route("job-training.get", [$locale]) }}',
@@ -222,6 +232,7 @@
                         $("#modal-dialog-edit-form #prefix").val(job_training_group.prefix);
                         $("#modal-dialog-edit-form #name").val(job_training_group.name);
                         $("#modal-dialog-edit-form #description").val(job_training_group.description);
+                        $("#modal-dialog-edit-form #contractor_assign").prop("checked", !!job_training_group.contractor_assign);
                     }
                 }
             });
