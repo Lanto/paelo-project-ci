@@ -17,8 +17,8 @@
                         <a href="{{ route('users.view', [$locale, $user->id]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.go_to_user_folder') }}
                         </a>
-                        @if(optional(auth()->user()->role_user)->role_id != 6)
-                      
+                        @php $is_contractor_responsible = optional(auth()->user()->role_user)->role_id == 6; @endphp
+                        @if(!$is_contractor_responsible)
                         <div class="btn-group">
                             <button class="btn btn-success dropdown-toggle" type="button" id="dropdown_select_solo_training" data-bs-toggle="dropdown" aria-expanded="false">
                                 {{ __('app.select_solo_training') }}
@@ -42,12 +42,14 @@
                                 @endforeach
                             </ul>
                         </div>
+                        @endif
                         <a href="{{ route('user-training.create-group', [$locale, $user->id, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.select_group_training') }}
                         </a>
                         <a href="{{ route('user-training.create-job-itinerary', [$locale, $user->id, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.select_job_itinerary') }}
                         </a>
+                        @if(!$is_contractor_responsible)
                         <a href="{{ route('user-training.create-department', [$locale, $user->id, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.select_department') }}
                         </a>
