@@ -65,7 +65,7 @@
                             </span>
                         </div>
                         <div class="col-md-12 mb-3 div_type_text div_type_text_13">
-                            <span class="mb-3 badge  bg-primary-subtle text-primary" style="padding: 22px 28px;width: 100%;text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.9; letter-spacing: 0.2px;">
+                            <span class="mb-3 badge" style="padding: 22px 28px; width: 100%; text-align: left; color: #5d87ff; background-color: #e8f1ff; border: 2px solid rgba(93, 135, 255, 0.2); white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; line-height: 1.9; letter-spacing: 0.2px;">
                                 {{ __('app.form_field_title_text_blue') }}
                             </span>
                         </div>
