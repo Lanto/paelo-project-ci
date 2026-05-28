@@ -14,9 +14,11 @@
                         <div class="mb-3 card-subtitle">{{ __("menus.video_library") }}</div>
                     </div>
                     <div class="d-flex align-items-center gap-6">
-                        <a href="#" class="btn bg-primary-subtle text-primary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-category-tutorial-video">
+                        @if ($tutorial_video)
+                        <a href="#" class="btn bg-primary-subtle text-primary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-category-tutorial-video" data-video="{{ $tutorial_video }}">
                             {{ __("app.watch_the_training_tutorial") }}
                         </a>
+                        @endif
                         <a href="{{ route('admin.dashboard', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __("app.back") }}
                         </a>
@@ -143,7 +145,7 @@
             <div class="modal-body p-0">
                 <div class="ratio ratio-16x9" id="video-container">
                     <!-- Vidéo MP4 -->
-                    <video class="w-100 h-100" controls id="tutorial-video" style="display: none;">
+                    <video class="w-100 h-100" controls controlslist="nodownload" disablePictureInPicture oncontextmenu="return false;" id="tutorial-video" style="display: none;">
                         <source src="" type="video/mp4">
                         {{ __('message.your_browser_does_not_support_the_video_tag') }}
                     </video>

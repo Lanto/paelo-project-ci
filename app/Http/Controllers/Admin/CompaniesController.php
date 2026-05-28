@@ -20,7 +20,13 @@ class CompaniesController extends Controller
         $companies = Company::all();
         $groups = GroupsCompany::all();
         $groups = $this->updateParentCompany($groups);
-        return view('admin.companies.company', compact('companies', 'groups'));
+        $disableds = [
+            1 => __('users.license_expired'), 
+            0 => __('users.no'), 
+            2 => __('users.technical_problem'), 
+            3 => __('users.temporary_shutdown')
+        ];
+        return view('admin.companies.company', compact('companies', 'groups', 'disableds'));
     }
 
     public function create($locale)
@@ -28,7 +34,13 @@ class CompaniesController extends Controller
         $companies = Company::all();
         $groups = GroupsCompany::all();
         $companies = Company::with('groupsCompany')->get();
-        return view('admin.companies.company', compact('companies', 'groups'));
+        $disableds = [
+            1 => __('users.license_expired'), 
+            0 => __('users.no'), 
+            2 => __('users.technical_problem'), 
+            3 => __('users.temporary_shutdown')
+        ];
+        return view('admin.companies.company', compact('companies', 'groups', 'disableds'));
     }
     /*
     public function store($locale,Request $request)
@@ -76,6 +88,7 @@ class CompaniesController extends Controller
             'logo' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
             'logo2' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
             'is_parent_company' => 'nullable|integer',
+            'disabled' => 'nullable|integer',
         ]);
 
         // Gestion du téléchargement du logo
@@ -216,6 +229,7 @@ class CompaniesController extends Controller
             'group_company_id' => 'nullable|integer',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
             'logo2' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
+            'disabled' => 'nullable|integer',
         ]);
 
         // Récupérer l'entreprise à mettre à jour par son ID

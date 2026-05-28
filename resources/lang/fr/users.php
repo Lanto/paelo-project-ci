@@ -486,4 +486,16 @@ return [
     "message_copy_personnal_informations" => "Etes-vous sûr de vouloir COPIER les informations de l'utilisateur avec matriculeID [UID_SCR] vers l'utilisateur avec matriclueID [UID_DST] ? Cette action n'est PAS réversible ! Toutes les informations de l'utilisateur, à l'exception du matriculeID, même celles qui ne sont pas affichées ici, seront copiées !",
     "message_move_training_informations" => "Êtes-vous sûr de vouloir déplacer les informations de formation de l'utilisateur avec matriculeID [UID_SCR] vers l'utilisateur avec matriclueID [UID_DST] ? Cette action n'est PAS réversible !",
     "message_move_user_competency" => "Etes-vous sûr de vouloir déplacer les informations sur les compétences de l'utilisateur avec matriculeID [UID_SCR] vers l'utilisateur avec matriclueID [UID_DST] ? Cette action n'est PAS réversible !",
+    'disabled' => 'Désactivé',
+    'license_expired' => 'Licence expirée',
+    'technical_problem' => 'Problème technique',
+    'temporary_shutdown' => 'Fermeture temporaire',
+    "nomadis_import" => "Importer des utilisateurs de Nomadis",
+    "import" => "Importer",
+    "unselect_all" => "Tout désélectionner",
+    "select_all" => "Tout sélectionner",
+    "total_new_users" => "Nombre total de nouveaux utilisateurs",
+    "total_existing_users" => "Nombre total d'utilisateurs actuels",
+    "nomadis_import_verification" => "Les utilisateurs sélectionnés vont être importés. Cette opération est IRRÉVERSIBLE! Voulez-vous continuer?",
+
 ];

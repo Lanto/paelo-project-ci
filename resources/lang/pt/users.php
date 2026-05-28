@@ -485,4 +485,8 @@ return [
     "click_guides" => "Clique aqui para ver o guia",
     "motivation" => "Seu apoio nos motiva todos os dias",
     "thanks" => "Obrigado por usar o Paélo!",
-    ];
+    'disabled' => 'Desativado',
+    'license_expired' => 'Licença expirada',
+    'technical_problem' => 'Problema técnico',
+    'temporary_shutdown' => 'Encerramento temporário',
+];

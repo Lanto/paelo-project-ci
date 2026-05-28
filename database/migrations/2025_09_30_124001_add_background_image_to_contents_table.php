@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('contents', function (Blueprint $table) {
-            $table->string('background_image_path')->nullable()->after('qr_code_url');
+            if (!Schema::hasColumn('contents', 'background_image_path')) {
+                $table->string('background_image_path')->nullable()->after('qr_code_url');
+            }
         });
     }
 

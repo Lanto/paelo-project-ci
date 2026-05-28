@@ -104,7 +104,20 @@
                                     </div>
                                 </div>
                                 -->
-                                
+                                <div class="row mt-3">
+                                    <div class="col-md-6">
+                                        <label for="disabled">{{__("users.disabled")}}</label>
+                                        <select id="disabled" name="disabled" class="block mt-1 w-full form-control">
+                                            @foreach($disableds as $key => $val)
+                                            <option value="{{ $key }}" {{ $key == $company->disabled ? 'selected' : '' }}>{{ $val }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        
+                                    </div>
+                                </div>
+
                                 <div class="row mt-3">
                                     <div class="col-md-6">
                                         <div class="form-group field-company-logo">

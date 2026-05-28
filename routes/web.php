@@ -39,6 +39,12 @@ require __DIR__ . '/unblock-account.php';
 require __DIR__ . '/microsoft.php';
 require __DIR__ . '/api.php';
 
+// Protection vidéo : intercepter les requêtes vers /storage/*.mp4 (redirigées par .htaccess)
+// Vérifie que la requête vient du site, sinon bloque l'accès
+Route::get('/storage/{path}', [App\Http\Controllers\VideoStreamController::class, 'serve'])
+    ->where('path', '.*\.(mp4|webm|ogg|avi|mov|mkv|flv|wmv)$')
+    ->name('storage.video.protected');
+
 // Route publique pour accéder aux fichiers de contenu via QR code (avec token de sécurité)
 Route::get('{locale}/content/{content}/file', [App\Http\Controllers\ContentController::class, 'publicFileAccess'])->name('content.public.file');
 

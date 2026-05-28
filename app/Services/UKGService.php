@@ -26,6 +26,7 @@ class UKGService
     {
         $this->endpoint = env('API_UKG_ENDPOINT');
         $this->CustomerApiKey = env('API_UKG_CUSTOMER_API_KEY');
+        
     }
 
     /**
@@ -37,6 +38,7 @@ class UKGService
         $Password       = env('API_UKG_PASSWORD');
         $UserAPIkey     = env('API_UKG_USER_API_KEY');
         $UserName       = env('API_UKG_USERNAME');
+        
 
         $soap_envelope = <<<XML
             <?xml version="1.0" encoding="utf-8"?>
@@ -143,6 +145,7 @@ class UKGService
      */
     public function GetReportParameters()
     {
+        $Folder         = env('API_UKG_FOLDER');
         $soap_envelope = <<<XML
             <?xml version="1.0" encoding="utf-8"?>
             <s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://www.w3.org/2005/08/addressing"> 
@@ -152,7 +155,7 @@ class UKGService
                 </s:Header> 
                 <s:Body> 
                     <GetReportParameters xmlns="http://www.ultipro.com/dataservices/bidata/2"> 
-                    <reportPath>/content/folder[@name='zzzCompany Folders']/folder[@name='The Heico Companies, LLC.']/folder[@name='UKG Pro']/folder[@name='Paelo RAAS']/report[@name='Paelo Data']</reportPath>  
+                    <reportPath>{$Folder}</reportPath>  
                     <context xmlns:i="http://www.w3.org/2001/XMLSchema-instance"> 
                         <ServiceId>{$this->ServiceId}</ServiceId>  
                         <ClientAccessKey>{$this->ClientAccessKey}</ClientAccessKey>
@@ -182,6 +185,7 @@ class UKGService
      */
     public function ExecuteReport()
     {
+        $Folder         = env('API_UKG_FOLDER');
         $soap_envelope = <<<XML
             <?xml version="1.0" encoding="utf-8"?>
             <s:Envelope xmlns:s="http://www.w3.org/2003/05/soap-envelope" xmlns:a="http://www.w3.org/2005/08/addressing"> 
@@ -192,7 +196,7 @@ class UKGService
                 <s:Body> 
                     <ExecuteReport xmlns="http://www.ultipro.com/dataservices/bidata/2"> 
                         <request xmlns:i="http://www.w3.org/2001/XMLSchema-instance"> 
-                            <ReportPath>/content/folder[@name='zzzCompany Folders']/folder[@name='The Heico Companies, LLC.']/folder[@name='UKG Pro']/folder[@name='Paelo RAAS']/report[@name='Paelo Data']</ReportPath>  
+                            <ReportPath>{$Folder}</ReportPath>  
                             <ReportParameters> 
                                 <ReportParameter> 
                                     <Name>Month</Name>  

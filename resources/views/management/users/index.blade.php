@@ -44,6 +44,7 @@ foreach ($is_visible_list as $var => $val)
                         <strong>{{ __('users.evolia_sync_notification') }}</strong>
                     </div>
                     @endif
+                    
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         @if(!in_array(optional(auth()->user()->role_user)->role_id, [2, 3]))
                         <div class="d-flex align-items-center justify-content-between gap-6">
@@ -77,20 +78,25 @@ foreach ($is_visible_list as $var => $val)
                             @endif
 
 
-                        @if(!in_array(auth()->user()?->role_user?->role_id, [5, 6]))
-                        <a href="{{ route('users.export', array_merge([$locale], request()->query())) }}" 
-                        class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                            <i class="ti ti-file-export fs-4"></i>
-                            {{ __('app.export') }}
-                        </a>
-                        @endif
+                            @if(!in_array(auth()->user()?->role_user?->role_id, [5, 6]))
+                            <a href="{{ route('users.export', array_merge([$locale], request()->query())) }}" 
+                            class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-file-export fs-4"></i>
+                                {{ __('app.export') }}
+                            </a>
+                            @endif
                             @if(optional(auth()->user()->role_user)->role_id != 6)
                             <a href="{{ route('users.create', $locale) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <i class="ti ti-plus fs-4"></i>
                                 {{ __('users.create_users') }}
                             </a>
                             @endif
-                                           
+                            @if(auth()->user()->company_id == 24 && auth()->user()?->role_user?->role_id == 1)
+                            <a href="{{ route('management.users.import-api-nomadis', $locale) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-upload fs-4"></i>
+                                {{ __('users.nomadis_import') }}
+                            </a>
+                            @endif         
 
                         </div>
                         @endif

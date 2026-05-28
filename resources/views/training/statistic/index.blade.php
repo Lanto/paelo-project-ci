@@ -91,6 +91,21 @@
         width: auto;
         height: auto !important;
     }
+
+    /* Logo parent (haut de page) */
+    .logo-parent-img {
+        max-height: 120px;
+        width: auto;
+        object-fit: contain;
+    }
+
+    /* Logos des companies du groupe (cartes du bas) */
+    .logo-group-company {
+        max-height: 100px;
+        max-width: 100%;
+        width: auto;
+        object-fit: contain;
+    }
 </style>
 <div class="main-content container-fluid">
     <div class="text-center mb-4">
@@ -168,15 +183,15 @@
                 <div class="col-md-12">
                     <div class="card logo-img" style="cursor: unset">
                         <div class="card-body">
-                            <div class="brand-logo d-flex justify-content-center text-center"><br><br><br>
+                            <div class="d-flex justify-content-center align-items-center py-3" style="min-height: 140px;">
                                 <img
-                                    src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
-                                    alt="Logo"
-                                    class="dark-logo img-fluid" />
+                                    src="{{ $parent_company && $parent_company->logo ? Storage::url($parent_company->logo) : url('assets/images/logos/dark-logo.svg') }}"
+                                    alt="{{ $parent_company->name ?? 'Logo' }}"
+                                    class="dark-logo logo-parent-img" />
                                 <img
-                                    src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
-                                    alt="Logo"
-                                    class="light-logo img-fluid" />
+                                    src="{{ $parent_company && $parent_company->logo2 ? Storage::url($parent_company->logo2) : url('assets/images/logos/light-logo.svg') }}"
+                                    alt="{{ $parent_company->name ?? 'Logo' }}"
+                                    class="light-logo logo-parent-img" />
                             </div>
                         </div>
                     </div>
@@ -235,15 +250,15 @@
                         <div class="col-sm-12 col-xxl-6 mt-3">
                             <div class="card overflow-hidden rounded-2 border">
                                 <div class="position-relative row border-bottom">
-                                    <div class="col-md-7 d-flex align-items-center" style="height: 200px;">
+                                    <div class="col-md-7 d-flex align-items-center justify-content-center bg-light" style="min-height: 120px; max-height: 120px; overflow: hidden;">
                                         <img
                                             src="{{ $company_line && $company_line->logo ? Storage::url($company_line->logo) : url('assets/images/logos/dark-logo.svg') }}"
-                                            alt="Logo" style="max-height: 200px;"
-                                            class="dark-logo grp-company" />
+                                            alt="{{ $company_line->name }}"
+                                            class="dark-logo logo-group-company" />
                                         <img
                                             src="{{ $company_line && $company_line->logo2 ? Storage::url($company_line->logo2) : url('assets/images/logos/light-logo.svg') }}"
-                                            alt="Logo" style="max-height: 200px;"
-                                            class="light-logo grp-company" />
+                                            alt="{{ $company_line->name }}"
+                                            class="light-logo logo-group-company" />
                                     </div>
                                     <div class="col-md-5 text-start d-flex align-items-center">
                                         <h2 class="mt-4">
@@ -290,17 +305,16 @@
                                     </div>
                                     <script>
                                         document.addEventListener("DOMContentLoaded", function() {
-                                            let assigned = "{{ $training_stats_graph_c['assigned'] }}" * 1;
-                                            let completed = "{{ $training_stats_graph_c['completed'] }}" * 1;
-                                            let in_progress = "{{ $training_stats_graph_c['in_progress'] }}" * 1;
-                                            let not_started = "{{ $training_stats_graph_c['not_started'] }}" * 1;
+                                            let completed  = {{ (int)$training_stats_graph_c['completed'] }};
+                                            let in_progress = {{ (int)$training_stats_graph_c['in_progress'] }};
+                                            let not_started = {{ (int)$training_stats_graph_c['not_started'] }};
+                                            let hasData = completed || in_progress || not_started;
                                             var options_simple = {
                                                 series: [
-                                                    assigned,
                                                     completed,
                                                     in_progress,
                                                     not_started,
-                                                    assigned || completed || in_progress || not_started ? 0 : 0.01
+                                                    hasData ? 0 : 0.01
                                                 ],
                                                 chart: {
                                                     fontFamily: "inherit",
@@ -308,14 +322,12 @@
                                                     type: "pie",
                                                 },
                                                 colors: [
-                                                    "var(--bs-info)",
                                                     "var(--bs-success)",
                                                     "var(--bs-warning)",
                                                     "var(--bs-danger)",
                                                     "var(--bs-dark)",
                                                 ],
                                                 labels: [
-                                                    "{{ __('menus.assign_trainings') }}",
                                                     "{{ __('users.completed_trainings') }}",
                                                     "{{ __('app.in_progress_training') }}",
                                                     "{{ __('app.not_started_training') }}",
@@ -323,18 +335,12 @@
                                                 ],
                                                 responsive: [{
                                                     options: {
-                                                        chart: {
-                                                            width: 200,
-                                                        },
-                                                        legend: {
-                                                            position: "bottom",
-                                                        },
+                                                        chart: { width: 200 },
+                                                        legend: { position: "bottom" },
                                                     },
-                                                }, ],
+                                                }],
                                                 legend: {
-                                                    labels: {
-                                                        colors: "#a1aab2",
-                                                    },
+                                                    labels: { colors: "#a1aab2" },
                                                     position: 'bottom',
                                                     horizontalAlign: 'center',
                                                     show: false,
@@ -354,11 +360,7 @@
                                                 },
                                                 plotOptions: {
                                                     pie: {
-                                                        donut: {
-                                                            labels: {
-                                                                show: false
-                                                            }
-                                                        }
+                                                        donut: { labels: { show: false } }
                                                     }
                                                 }
                                             };

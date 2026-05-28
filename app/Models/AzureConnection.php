@@ -19,6 +19,8 @@ class AzureConnection extends Model
         'tenant_id',
         'redirect_uri',
         'enabled',
+        'enforce_email_uniqueness',
+        'force_status_active',
     ];
 
     protected $hidden = [
@@ -26,7 +28,9 @@ class AzureConnection extends Model
     ];
 
     protected $casts = [
-        'enabled' => 'boolean',
+        'enabled'                   => 'boolean',
+        'enforce_email_uniqueness'  => 'boolean',
+        'force_status_active'       => 'boolean',
     ];
 
     /**

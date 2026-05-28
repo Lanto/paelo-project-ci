@@ -11,7 +11,7 @@
                     <div class="card-body">
                         <h6 class="fw-semibold fs-5 mb-2 text-primary">Department: {{ $libraryvideos->department->name }}</h6>
                         <h6 class="fw-semibold fs-5 mb-2 text-secondary">Post: {{ $libraryvideos->work->name }}</h6>
-                        <video controls class="w-100 mt-2">
+                        <video controls controlslist="nodownload" disablePictureInPicture oncontextmenu="return false;" class="w-100 mt-2">
                             <source src="{{ asset('storage/' . $libraryvideos->video) }}" type="video/mp4">
                             Your browser does not support the video tag.
                         </video>

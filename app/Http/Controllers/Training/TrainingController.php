@@ -43,13 +43,10 @@ use Illuminate\Database\QueryException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Artisan;
 use Illuminate\View\View;
 use PhpParser\Node\Expr\Cast\Double;
 use Illuminate\Support\Facades\Input;
 use Illuminate\Support\Facades\Redirect;
-use PhpOffice\PhpSpreadsheet\IOFactory;
-use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 
 class TrainingController extends Controller
 {
@@ -1667,12 +1664,6 @@ class TrainingController extends Controller
                 $uid = trim((string) ($row['uid'] ?? ''));
                 $prefix = $this->normalizeTrainingPrefix($row['training_prefix'] ?? '');
 
-                // Ignorer les lignes complètement vides (souvent présentes en fin de feuille Excel).
-                if ($uid === '' && $prefix === '') {
-                    DB::rollBack();
-                    continue;
-                }
-
                 if ($uid === '' || $prefix === '') {
                     $failure++;
                     $report[] = ['uid' => $uid, 'training_prefix' => $prefix, 'status' => 'error', 'reason' => 'Matricule ou préfixe vide'];
@@ -1713,9 +1704,6 @@ class TrainingController extends Controller
                 $certDate = $this->parseExcelDateValue($row['cert_date'] ?? null);
                 $completionDate = $this->parseExcelDateValue($row['completion_date'] ?? null);
                 $durationMinutes = $this->parseDurationToMinutes($row['duration_minutes'] ?? null);
-                $isCertificationTraining = ((int) ($training->result ?? 0) === 2);
-                $effectiveAttestDate = $isCertificationTraining ? null : ($attestDate ?: $certDate);
-                $effectiveCertDate = $isCertificationTraining ? ($certDate ?: $attestDate) : null;
 
                 /** @var UserTrainingController $userTrainingController */
                 $userTrainingController = app(UserTrainingController::class);
@@ -1736,43 +1724,30 @@ class TrainingController extends Controller
                     }
                 }
 
-                if ($effectiveAttestDate || $effectiveCertDate) {
-                    $completionRefDate = $effectiveCertDate ?: $effectiveAttestDate;
-                    $refreshDate = $this->computeRefreshDateFromCompletion($training, $completionRefDate);
-                    $this->markUserTrainingModulesAndTasksCompleted($userTraining, $completionRefDate);
-
-                    if ($effectiveAttestDate) {
+                if ($attestDate || $certDate) {
+                    if ($attestDate) {
                         $userTraining->attestation = max(1, (int) $userTraining->attestation);
                         $userTraining->attest_assigner = Auth::id();
-                        $userTraining->attest_date = $effectiveAttestDate;
+                        $userTraining->attest_date = $attestDate;
                     }
-                    if ($effectiveCertDate) {
+                    if ($certDate) {
                         $userTraining->certification = max(1, (int) $userTraining->certification);
                         $userTraining->cert_assigner = Auth::id();
-                        $userTraining->cert_date = $effectiveCertDate;
+                        $userTraining->cert_date = $certDate;
                     }
                     $userTraining->progress = 100;
-                    if ($refreshDate) {
-                        $userTraining->refresh_date = $refreshDate;
-                    }
                     $userTraining->save();
 
-                    $assignedTraining->attest_date = $effectiveAttestDate ?: $assignedTraining->attest_date;
-                    $assignedTraining->cert_date = $effectiveCertDate ?: $assignedTraining->cert_date;
-                    $assignedTraining->result = 100;
+                    $assignedTraining->attest_date = $attestDate ?: $assignedTraining->attest_date;
+                    $assignedTraining->cert_date = $certDate ?: $assignedTraining->cert_date;
                     $assignedTraining->status = 'Completed';
                     $assignedTraining->completed = 1;
                     $assignedTraining->training_passed = 1;
-                    if ($refreshDate) {
-                        $assignedTraining->refresh_date = $refreshDate;
-                    }
                     $assignedTraining->save();
                     $this->markAssignedTrainingActivitiesCompleted($assignedTraining, $durationMinutes);
 
                 }
-                if (!$effectiveAttestDate && !$effectiveCertDate && $completionDate) {
-                    $refreshDate = $this->computeRefreshDateFromCompletion($training, $completionDate);
-                    $this->markUserTrainingModulesAndTasksCompleted($userTraining, $completionDate);
+                if (!$attestDate && !$certDate && $completionDate) {
                     if ((int) $training->result === 2) {
                         $userTraining->certification = max(1, (int) $userTraining->certification);
                         $userTraining->cert_assigner = Auth::id();
@@ -1783,22 +1758,15 @@ class TrainingController extends Controller
                         $userTraining->attest_date = $completionDate;
                     }
                     $userTraining->progress = 100;
-                    if ($refreshDate) {
-                        $userTraining->refresh_date = $refreshDate;
-                    }
                     $userTraining->save();
 
                     $assignedTraining->status = 'Completed';
                     $assignedTraining->completed = 1;
                     $assignedTraining->training_passed = 1;
-                    $assignedTraining->result = 100;
                     if ((int) $training->result === 2) {
                         $assignedTraining->cert_date = $completionDate;
                     } else {
                         $assignedTraining->attest_date = $completionDate;
-                    }
-                    if ($refreshDate) {
-                        $assignedTraining->refresh_date = $refreshDate;
                     }
                     $assignedTraining->save();
                     $this->markAssignedTrainingActivitiesCompleted($assignedTraining, $durationMinutes);
@@ -1832,22 +1800,6 @@ class TrainingController extends Controller
         return strtolower(trim((string) $value));
     }
 
-    private function computeRefreshDateFromCompletion($training, ?string $completionDate): ?string
-    {
-        $refreshYears = (int) ($training->refresh ?? 0);
-        if ($refreshYears <= 0 || !$completionDate) {
-            return null;
-        }
-
-        try {
-            $date = new \DateTime($completionDate);
-            $date->modify('+' . $refreshYears . ' year');
-            return $date->format('Y-m-d');
-        } catch (\Throwable $e) {
-            return null;
-        }
-    }
-
     private function markAssignedTrainingActivitiesCompleted($assignedTraining, int $durationMinutes = 0): void
     {
         if (!$assignedTraining) {
@@ -1861,37 +1813,6 @@ class TrainingController extends Controller
             $activity->completed = 1;
             $activity->status = 'Completed';
             $activity->save();
-        }
-    }
-
-    private function markUserTrainingModulesAndTasksCompleted($userTraining, ?string $completionDate): void
-    {
-        if (!$userTraining || !$completionDate) {
-            return;
-        }
-
-        $timestamp = strtotime($completionDate) ?: time();
-
-        foreach ($userTraining->track_records as $trackRecord) {
-            if ((int) $userTraining->category_id === 2) {
-                // 3 = tâche maîtrisée (complétée) pour les vues qui distinguent l'état final.
-                $trackRecord->trainee = 3;
-            } else {
-                $trackRecord->answer_points = $trackRecord->task_id ?? $trackRecord->answer_points;
-            }
-            if (!$trackRecord->last_start) {
-                $trackRecord->last_start = $timestamp;
-            }
-            if (!$trackRecord->last_stop) {
-                $trackRecord->last_stop = $timestamp;
-            }
-            $trackRecord->save();
-        }
-
-        foreach ($userTraining->user_training_modules as $module) {
-            $module->completion_date = $completionDate;
-            $module->score = 100;
-            $module->save();
         }
     }
 
@@ -1992,18 +1913,6 @@ class TrainingController extends Controller
         $rows = [];
         foreach ($data as $line) {
             if (!is_array($line)) {
-                continue;
-            }
-
-            // Ignore les lignes vides (toutes les cellules nulles/vides).
-            $hasContent = false;
-            foreach ($line as $cell) {
-                if ($cell !== null && trim((string) $cell) !== '') {
-                    $hasContent = true;
-                    break;
-                }
-            }
-            if (!$hasContent) {
                 continue;
             }
 
@@ -2842,6 +2751,7 @@ private function createTrainingRecords(array $trainings, $src_company, $dst_comp
                 case 'company_id':
                     $dst_training->company_id = $dst_company;
                     continue 2;
+                
                 case 'image':
                     if($src_training->image != NULL){
                         $array = unserialize($src_training->image);
@@ -2849,9 +2759,16 @@ private function createTrainingRecords(array $trainings, $src_company, $dst_comp
                             $name = array_key_first($array);
                             $path = $array[$name];
                             $new_path = str_replace($src_company_path, $dst_company_path, $path);
-                            if(is_file($path) && !is_file($new_path)){
-                                Storage::copy($path, $new_path);
+                            if(is_file(storage_path() . "/app/" . $path) && !is_file(storage_path() . "/app/" . $new_path)){
+                                File::copy(storage_path() . "/app/" . $path, storage_path() . "/app/" . $new_path);
                             }
+                            // dd([
+                            //     storage_path(), 
+                            //     storage_path() . "/app/" . $path,
+                            //     is_file(storage_path() . "/app/" . $path), 
+                            //     storage_path() . "/app/" . $new_path, 
+                            //     is_file(storage_path() . "/app/" . $new_path)
+                            //     ]);
                             $image[$name] = $new_path;
                             $dst_training->image = serialize($image);
                         } else {
@@ -2868,8 +2785,8 @@ private function createTrainingRecords(array $trainings, $src_company, $dst_comp
                             $documents = [];
                             foreach($array as $name => $path){
                                 $new_path = str_replace($src_company_path, $dst_company_path, $path);
-                                if(is_file($path) && !is_file($new_path)){
-                                    Storage::copy($path, $new_path);
+                                if(is_file(storage_path() . "/app/" . $path) && !is_file(storage_path() . "/app/" . $new_path)){
+                                    File::copy(storage_path() . "/app/" . $path, storage_path() . "/app/" . $new_path);
                                 }
                                 $documents[$name] = $new_path;
                             }
@@ -2937,6 +2854,8 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
             
             $dst_task = new Task();
             $image = [];
+            $data_path = [];
+            $documents = [];
             foreach($src_task->getAttributes() as $key => $value){
                 switch ($key) {
                     case 'id':
@@ -2974,9 +2893,9 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
                                             dd($e);
                                         }
                                     }
-                                    $image[$name] = $new_path;
-                                    $image[] = $new_data;
-                                    $dst_task->data_path = serialize($image);
+                                    $data_path[$name] = $new_path;
+                                    $data_path[] = $new_data;
+                                    $dst_task->data_path = serialize($data_path);
                                 }
                             } else {
                                 $array = unserialize($src_task->data_path);
@@ -2998,8 +2917,8 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
                                     //     storage_path() . "/app/" . $new_path, 
                                     //     is_file(storage_path() . "/app/" . $new_path)
                                     //     ]);
-                                    $image[$name] = $new_path;
-                                    $dst_task->data_path = serialize($image);
+                                    $data_path[$name] = $new_path;
+                                    $dst_task->data_path = serialize($data_path);
                                 } else {
                                     $dst_task->{$key} = $src_task->{$key};    
                                 }
@@ -3013,13 +2932,12 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
                         if($src_task->documents != NULL){
                             $array = unserialize($src_task->documents);
                             if(!empty($array)){
-                                $documents = [];
-                                foreach($array as $name => $path){
-                                    $new_path = str_replace($src_company_path, $dst_company_path, $path);
-                                    if(is_file($path) && !is_file($new_path)){
-                                        File::copy($path, $new_path);
+                                foreach($array as $name => $file){
+                                    $new_file = str_replace($src_company_path, $dst_company_path, $file);
+                                    if(is_file(storage_path() . "/app/" . $file) && !is_file(storage_path() . "/app/" . $new_file)){
+                                        File::copy(storage_path() . "/app/" . $file, storage_path() . "/app/" . $new_file);
                                     }
-                                    $documents[$name] = $new_path;
+                                    $documents[$name] = $new_file;
                                 }
                                 $dst_task->documents = serialize($documents);
                             } else {
@@ -3030,6 +2948,7 @@ private function createTaskRecords(array $module_ids, $src_company, $dst_company
                         }
                         continue 2;
 
+                    
                     case 'module_id':
                         $dst_task->{$key} = $dst_module_id;
                         break;

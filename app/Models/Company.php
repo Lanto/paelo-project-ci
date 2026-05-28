@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Http;
 
 class Company extends Model
 {
@@ -84,5 +85,31 @@ class Company extends Model
     {
         return $this->hasMany(AzureEmailDomain::class, 'company_id', 'id');
     }
+
+
+    public static function sendNomadisAPIrequestUsersGet(array $params): string
+    {
+        $company = static::findOrFail(24);
+ 
+        // $url = rtrim($company->api_url, '/') . '/Reporting/profiles';
+        $url = 'https://allkem.nomadis.cloud/Reporting/profiles';
+ 
+        if (!empty($params)) {
+            $url .= '?' . http_build_query($params);
+        }
+ 
+        $token = config('services.nomadis.token');
+ 
+        $response = Http::withToken($token)
+            ->withHeaders(['Content-Type' => 'application/json'])
+            ->get($url);
+ 
+        if($response->body() == ""){
+            return json_encode([]);
+        } else {
+            return $response->body();
+        }
+    }
+
 
 }

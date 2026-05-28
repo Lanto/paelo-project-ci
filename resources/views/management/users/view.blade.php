@@ -35,7 +35,7 @@
             <li class="nav-item" role="presentation">
                 <button class="nav-link position-relative rounded-0  d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-notifications-tab" data-bs-toggle="pill" data-bs-target="#pills-notifications" type="button" role="tab" aria-controls="pills-notifications">
                     <i class="ti ti-user-circle me-2 fs-6"></i>
-                    <span class="d-none d-md-block">{{ __('app.training') }} </span>
+                    <span class="d-none d-md-block">{{ __('menus.trainings') }}</span>
                 </button>
             </li>
             @if (!in_array(Auth::user()->role_user->role_id, [2,3, 5]))

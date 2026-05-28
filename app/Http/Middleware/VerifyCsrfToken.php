@@ -13,7 +13,11 @@ class VerifyCsrfToken extends Middleware
      */
     protected $except = [
         '/stripe/webhook',
-        '*/track-record/*', 
-        '*/xapi/*',
+        '/track-record/xapi/*',
+        'track-record/xapi/*',  // Sans slash au début
+        '/xApi/*',              // EasyGenerator envoie à /xApi/statements
+        '/xapi/*',              // Version minuscule
+        'xApi/*',
+        'xapi/*',
     ];
 }

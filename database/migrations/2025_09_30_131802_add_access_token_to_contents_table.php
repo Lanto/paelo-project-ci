@@ -12,7 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('contents', function (Blueprint $table) {
-            $table->string('access_token', 64)->nullable()->unique()->after('background_image_path');
+            if (!Schema::hasColumn('contents', 'access_token')) {
+                $table->string('access_token', 64)->nullable()->unique()->after('background_image_path');
+            }
         });
     }
 

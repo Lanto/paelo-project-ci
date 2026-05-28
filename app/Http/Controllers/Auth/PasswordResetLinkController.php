@@ -43,6 +43,7 @@ class PasswordResetLinkController extends Controller
         
         $user = User::where('username', $request->username)
                    ->where('company_id', $request->company)
+                   ->where('is_deleted', 0)
                    ->first();
 
         

@@ -56,6 +56,7 @@ use App\Models\TrainingLevel;
 use App\Models\TrainingResult;
 use App\Models\JobTrainingGroup;
 use App\Models\ExternalTrainingFolder;
+use App\Models\AzureConnection;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Mail\Mailables\Address;
@@ -697,9 +698,13 @@ class UserController extends Controller
             ])->withInput();
         }
 
-        // ✅ 2. Vérification d’unicité des e-mails → SEULEMENT POUR company_id 66 ou 69
+        // ✅ 2. Vérification d’unicité des e-mails → selon la config Azure de la compagnie
         $companyId = $validatedData['company_id'] ?? null;
-        if ($companyId === '66' || $companyId === '69' || $companyId === '10000014') {
+        $azureConnection = $companyId
+            ? AzureConnection::where('company_id', $companyId)->first()
+            : null;
+
+        if ($azureConnection?->enforce_email_uniqueness) {
             $emailsToCheck = array_filter([$request->email, $request->email2]);
             foreach ($emailsToCheck as $mail) {
                 $exists = User::where(function ($query) use ($mail) {
@@ -755,6 +760,7 @@ class UserController extends Controller
             } else {
                 $usernameAlreadyExists = User::where('company_id', $user->company_id)
                     ->where('username', $user->username)
+                    ->where('is_deleted', 0)
                     ->exists();
 
                 if ($usernameAlreadyExists) {
@@ -765,8 +771,8 @@ class UserController extends Controller
             // Met à jour le ref selon le username final et la compagnie
             $user->ref = hash('sha256', ($user->username ?? '') . '-' . ($user->company_id ?? ''));
 
-            // ✅ 5. Règle du statut : 66/69 → status = 1, sinon logique par défaut
-            if ($companyId === '66' || $companyId === '69' || $companyId === '10000014') {
+            // ✅ 5. Règle du statut : selon la config Azure de la compagnie
+            if ($azureConnection?->force_status_active) {
                 $user->status = 1;
             } else {
                 $status = $user->status;
@@ -1032,8 +1038,12 @@ class UserController extends Controller
         // ✅ 5. Déterminer le company_id final (nouveau ou existant)
         $companyIdFinal = $validatedData['company_id'] ?? $user->company_id;
 
-        // ✅ 6. Vérification d’unicité des e-mails → SEULEMENT POUR 66/69
-        if ($companyIdFinal === '66' || $companyIdFinal === '69'  ||$companyIdFinal ==='10000014') {
+        // ✅ 6. Vérification d’unicité des e-mails → selon la config Azure de la compagnie
+        $azureConnectionFinal = $companyIdFinal
+            ? AzureConnection::where('company_id', $companyIdFinal)->first()
+            : null;
+
+        if ($azureConnectionFinal?->enforce_email_uniqueness) {
             $emailsToCheck = array_filter([$request->email, $request->email2]);
             foreach ($emailsToCheck as $mail) {
                 $exists = User::where('id', '!=', $user->id)
@@ -1056,8 +1066,8 @@ class UserController extends Controller
         $companyIdFinal = (string) ($validatedData['company_id'] ?? $user->company_id);
 
         if ($newStatusRequested === '1') {
-            if ($companyIdFinal === '66' || $companyIdFinal === '69'  ||$companyIdFinal ==='10000014') {
-                // 66/69 : activation directe
+            if ($azureConnectionFinal?->force_status_active) {
+                // Azure : activation directe
                 $validatedData['status'] = '1';
             } else {
                 // Autres compagnies :
@@ -4821,4 +4831,263 @@ class UserController extends Controller
             }
         }
     }
+    public function cancelApiNomadis()
+    {
+        DB::table('nomadis_staging')->delete();
+ 
+        return redirect()->route('users.index', ['locale' => app()->getLocale(), 'is_temporary' => 0]);
+    }
+ 
+    // -------------------------------------------------------------------------
+    // Main entry point
+    //   GET  → preview (stage users, render review blade)
+    //   POST → confirm (save selected users, redirect with flash)
+    // -------------------------------------------------------------------------
+ 
+    public function importApiNomadis(Request $request)
+    {
+        // Fetch users from the external Nomadis API
+        $response = Company::sendNomadisAPIrequestUsersGet([]);
+        $users    = json_decode($response, true);
+        // dd($response);
+ 
+        if ($request->isMethod('post')) {
+            // --- SAVE PHASE ---
+            [$created, $updated] = $this->parseUsers(
+                save:     true,
+                userList: $request->input('users', [])
+            );
+ 
+            return redirect()
+                ->route('users.index', ['locale' => app()->getLocale(), 'is_temporary' => 0])
+                ->with('success', __(':created users have been created and :updated have been updated.', [
+                    'created' => $created,
+                    'updated' => $updated,
+                ]));
+        }
+ 
+        // --- PREVIEW PHASE ---
+        $this->stageUsers($users);
+ 
+        [$created, $updated, $toBeCreated, $toBeUpdated] = $this->parseUsers(save: false);
+ 
+        return view('management.users.import-nomadis-review', compact(
+            'created',
+            'updated',
+            'toBeCreated',   // array of ['matriculeID', 'fname', 'lname']
+            'toBeUpdated',
+        ));
+    }
+ 
+    // -------------------------------------------------------------------------
+    // Clear and repopulate nomadis_staging from the API payload.
+    // Skips users whose EndDate is in the past.
+    // Returns the count of staged rows.
+    // -------------------------------------------------------------------------
+ 
+    private function stageUsers(array $users): int
+    {
+        DB::table('nomadis_staging')->delete();
+ 
+        $count = 0;
+ 
+        foreach ($users as $u) {
+            // Skip expired users
+            if (array_key_exists('EndDate', $u)) {
+                $endDate = new \DateTime($u['EndDate']);
+                $today   = new \DateTime(date('Y-m-d'));
+                $diff    = $endDate->diff($today);
+ 
+                // Skip if end date is in the past (diff->days > 0 and not inverted means past)
+                if ($diff->days > 0 && !$diff->invert) {
+                    continue;
+                }
+            }
+ 
+            $email     = null;
+            $email2    = null;
+            $birthdate = null;
+ 
+            if (array_key_exists('BirthDate', $u)) {
+                $birthdate = explode('T', $u['BirthDate'])[0];
+            }
+ 
+            if (array_key_exists('Emails', $u)) {
+                foreach ($u['Emails'] as $e) {
+                    if ($e['EmailType'] === 'Work') {
+                        $email = $e['EmailAddress'];
+                    }
+                    if ($e['EmailType'] === 'Personal') {
+                        $email2 = $e['EmailAddress'];
+                    }
+                }
+            }
+ 
+            DB::table('nomadis_staging')->insert([
+                'matricule_id' => $u['Key'],
+                'fname'       => $u['FirstName'],
+                'lname'       => $u['LastName'],
+                'email'       => $email,
+                'email2'      => $email2,
+                'birthdate'   => $birthdate,
+            ]);
+ 
+            $count++;
+        }
+ 
+        return $count;
+    }
+ 
+    // -------------------------------------------------------------------------
+    // Read staging table, create or update local users.
+    //
+    // Returns [$created, $updated, $toBeCreated, $toBeUpdated]
+    // where $toBeCreated / $toBeUpdated are arrays of user-row arrays,
+    // ready for the Blade view to render as checkboxes.
+    // -------------------------------------------------------------------------
+ 
+    private function parseUsers(bool $save, array $userList = []): array
+    {
+        $created     = 0;
+        $updated     = 0;
+        $toBeCreated = [];
+        $toBeUpdated = [];
+ 
+        $query = DB::table('nomadis_staging');
+ 
+        if (!empty($userList)) {
+            $query->whereIn('matricule_id', $userList);
+        }
+ 
+        $stagedUsers = $query->get();
+ 
+        foreach ($stagedUsers as $u) {
+            $u = (array) $u; // Cast stdClass to array for uniform access
+ 
+            $userExists = User::where('company_id', Auth::user()->company_id)
+                              ->where('uid', trim($u['matricule_id']))
+                              ->where('is_deleted', 0)
+                              ->first();
+ 
+            if (!$userExists) {
+                if ($this->nomadisCreateUser($save, $u)) {
+                    $toBeCreated[] = $u;
+                    $created++;
+                }
+            } else {
+                if ($this->nomadisUpdateUser($save, $u, $userExists)) {
+                    $toBeUpdated[] = $u;
+                    $updated++;
+                }
+            }
+ 
+            if ($save) {
+                DB::table('nomadis_staging')
+                    ->where('id', $u['id'])
+                    ->delete();
+            }
+        }
+ 
+        // Final sweep — clean up anything left if saving
+        if ($save) {
+            DB::table('nomadis_staging')->delete();
+        }
+ 
+        return [$created, $updated, $toBeCreated, $toBeUpdated];
+    }
+ 
+    // -------------------------------------------------------------------------
+    // Build and optionally persist a new User from a staging row.
+    // Returns TRUE when the user is valid (preview) or saved (save).
+    // -------------------------------------------------------------------------
+ 
+    private function nomadisCreateUser(bool $save, array $u): bool
+    {
+        $user = new User();
+        $user->uid = $u['matricule_id'];
+        $user->fname = $u['fname'];
+        $user->lname = $u['lname'];
+        $user->email = $u['email'];
+        $user->email2 = $u['email2'];
+        $user->setDate($u['birthdate'], 'dateofbirth');
+        $user->setStatus(1);
+        $user->company_id = Auth::user()->company_id;
+        $user->username = $user->generateUsername($u['fname'], $u['lname']);
+        
+        // $noEmail = empty($u['email']) && empty($u['email2']);
+        // if ($noEmail) {
+        //     $user->scenario = User::SCENARIO_OLD_USER;
+        // }
+            
+        if ($save) {
+            $user->generateRandomPassword();
+            $user->ref = $this->generateUniqueRefForImport($user->username, $user->company_id);
+            if ($user->save()) {
+                $role_id = 4;
+
+                // Insérer l'entrée dans la table user_role
+                UsersRoles::create([
+                    'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
+                    'role_id' => $role_id,  // Récupérer l'ID du rôle du formulaire
+                ]);
+ 
+                return true;
+            }
+ 
+            // Log validation errors instead of dumping them
+            // logger()->error('Nomadis create user failed', ['errors' => $user->errors]);
+            return false;
+        }
+ 
+        return true;
+    }
+ 
+    // -------------------------------------------------------------------------
+    // Update an existing User from a staging row if any field changed.
+    // Preview mode: returns TRUE when at least one field differs (dirty).
+    // Save mode:    returns TRUE only when the record was actually persisted.
+    // -------------------------------------------------------------------------
+ 
+    private function nomadisUpdateUser(bool $save, array $u, User $user): bool
+    {
+        $dirty = false;
+ 
+        if ($user->fname !== trim($u['fname'])) {
+            $user->fname = $u['fname'];
+            $dirty = true;
+        }
+        if ($user->lname !== trim($u['lname'])) {
+            $user->lname = $u['lname'];
+            $dirty = true;
+        }
+        if ($user->email !== trim($u['email'])) {
+            $user->email = $u['email'];
+            $dirty = true;
+        }
+        if ($user->email2 !== trim($u['email2'])) {
+            $user->email2 = $u['email2'];
+            $dirty = true;
+        }
+        if ($user->dateofbirth !== $u['birthdate']) {
+            $user->setDate($u['birthdate'], 'dateofbirth');
+            $dirty = true;
+        }
+ 
+        // if (empty($user->email) && empty($user->email2)) {
+        //     $user->setScenario(User::SCENARIO_OLD_USER);
+        // }
+ 
+        if ($save && $dirty) {
+            if ($user->save()) {
+                return true;
+            }
+ 
+            // logger()->error('Nomadis update user failed', ['errors' => $user->errors]);
+            return false;
+        }
+ 
+        // Preview: report whether the record would change
+        return $dirty;
+    }
+
 }

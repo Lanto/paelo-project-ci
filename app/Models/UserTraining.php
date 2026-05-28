@@ -141,7 +141,11 @@ class UserTraining extends Model
      */
     public function user_training_modules()
     {
-        return $this->hasMany(UserTrainingModule::class, 'user_training_id', 'id')->orderBy('module_id');
+        return $this->hasMany(UserTrainingModule::class, 'user_training_id', 'id')
+            ->join('modules', 'modules.id', '=', 'user_training_modules.module_id')
+            ->join('training_modules', 'training_modules.module_id', '=', 'modules.id')
+            ->orderBy('training_modules.order')
+            ->select('user_training_modules.*');
     }
 
     /**

@@ -47,9 +47,10 @@ class UnblockAccountController extends Controller
             'username' => 'required|string',
         ]);
         
-        // Trouver l'utilisateur par entreprise et nom d'utilisateur
+        // Trouver l'utilisateur par entreprise et nom d'utilisateur (exclure les supprimés)
         $user = User::where('company_id', $validated['company_id'])
                     ->where('username', $validated['username'])
+                    ->where('is_deleted', 0)
                     ->first();
         
         if (!$user) {

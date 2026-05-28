@@ -582,12 +582,15 @@ class User extends Authenticatable
 
         $i = 0;
         $username = strtolower(str_replace(" ", "_", $last_name)) . "." . strtolower(str_replace(" ", "_", $first_name));
-        $user_exists = User::where(['company_id' => $this->company_id, 'username' => $username])->first();
+        $user_exists = User::where(['company_id' => $this->company_id, 'username' => $username])
+            ->where('is_deleted', 0)
+            ->first();
         if ($user_exists) {
             while ($user_exists) {
                 $i++;
-                // $username .= $i;
-                $user_exists = User::where(['company_id' => $this->company_id, 'username' => $username . $i])->first();
+                $user_exists = User::where(['company_id' => $this->company_id, 'username' => $username . $i])
+                    ->where('is_deleted', 0)
+                    ->first();
             }
         }
         return $i ? $username . $i : $username;

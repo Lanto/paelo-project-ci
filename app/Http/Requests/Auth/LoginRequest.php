@@ -53,14 +53,16 @@ class LoginRequest extends FormRequest
                 'string',
                 'email',
                 Rule::exists('users', 'email')->where(function ($query) {
-                    return $query->where('company_id', $this->input('company_id'));
+                    return $query->where('company_id', $this->input('company_id'))
+                                 ->where('is_deleted', 0);
                 }),
             ],
             'username' => [
                 'required_without:email',
                 'string',
                 Rule::exists('users', 'username')->where(function ($query) {
-                    return $query->where('company_id', $this->input('company_id'));
+                    return $query->where('company_id', $this->input('company_id'))
+                                 ->where('is_deleted', 0);
                 }),
             ],
             'password' => ['required', 'string'],
@@ -77,9 +79,10 @@ class LoginRequest extends FormRequest
 
         $this->setCompanyByCode();
 
-        // Vérifier si l'utilisateur existe avec le bon company_id
+        // Vérifier si l'utilisateur existe avec le bon company_id (exclure les supprimés)
         $user = User::where($this->inputType, $this->input($this->inputType))
             ->where('company_id', $this->input('company_id'))
+            ->where('is_deleted', 0)
             ->first();
 
         // Vérifier si l'utilisateur est inactif (status = 0)
@@ -96,11 +99,12 @@ class LoginRequest extends FormRequest
             ]);
         }
 
-        // Tentative d'authentification avec username/password + company_id
+        // Tentative d'authentification avec username/password + company_id (exclure les supprimés)
         if (!Auth::attempt([
             $this->inputType => $this->input($this->inputType),
             'password' => $this->input('password'),
-            'company_id' => $this->input('company_id')
+            'company_id' => $this->input('company_id'),
+            'is_deleted' => 0,
         ], $this->boolean('remember'))) {
             RateLimiter::hit($this->throttleKey());
 

@@ -42,4 +42,8 @@ return [
     'tenant' => env('AZURE_TENANT_ID', 'common'), // Lit AZURE_TENANT_ID
 ],
 
+    'nomadis' => [
+        'token' => env('NOMADIS_TOKEN'),
+    ],
+
 ];

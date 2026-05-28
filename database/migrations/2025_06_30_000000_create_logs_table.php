@@ -11,22 +11,24 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('logs', function (Blueprint $table) {
-            $table->id();
-            $table->integer('company_id');
-            $table->integer('user_id');
-            $table->integer('activity_type');
-            $table->timestamp('time')->useCurrent();
-            $table->text('comment')->nullable();
+        if (!Schema::hasTable('logs')) {
+            Schema::create('logs', function (Blueprint $table) {
+                $table->id();
+                $table->integer('company_id');
+                $table->integer('user_id');
+                $table->integer('activity_type');
+                $table->timestamp('time')->useCurrent();
+                $table->text('comment')->nullable();
 
-            $table->foreign('company_id')->references('id')->on('companies')->onDelete('cascade');
-            $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
-            
-            // Index pour optimiser les performances
-            $table->index(['company_id', 'time']);
-            $table->index(['user_id', 'time']);
-            $table->index('activity_type');
-        });
+                $table->foreign('company_id')->references('id')->on('companies')->onDelete('cascade');
+                $table->foreign('user_id')->references('id')->on('users')->onDelete('cascade');
+                
+                // Index pour optimiser les performances
+                $table->index(['company_id', 'time']);
+                $table->index(['user_id', 'time']);
+                $table->index('activity_type');
+            });
+        }
     }
 
     /**

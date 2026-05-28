@@ -256,7 +256,8 @@ $randomBackground = session('background_image');
                             @endif
                             <div class="hstack justify-content-between py-1">
 								<h5 class="mb-0 fw-medium text-center">
-									<span data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial">
+									@if ($tutorial_video)
+									<span data-bs-toggle="modal" data-bs-target="#modal-dialog-tutorial-video" id="watch-tutorial" style="cursor:pointer;">
 										<div class="p-1">
 											<i class="ti ti-info-circle text-info fs-5"></i>
 											{{ __('other.how_to_use_the_training_plateform') }}
@@ -266,13 +267,14 @@ $randomBackground = session('background_image');
 											{{ __('other.watch_video') }}
                                             <a href="#">{{ __('auth.click_here') }}</a> 
 										</div>
-										<!--<div class="p-1">
-											<i class="ti ti-qrcode fs-5 text-success"></i>
-											<a href="#" data-bs-toggle="modal" data-bs-target="#modal-dialog-my-qr-code">
-												{{ __('menus.my_qr_code') }}
-											</a>
-										</div>-->
 									</span>
+									@endif
+									<!--<div class="p-1">
+										<i class="ti ti-qrcode fs-5 text-success"></i>
+										<a href="#" data-bs-toggle="modal" data-bs-target="#modal-dialog-my-qr-code">
+											{{ __('menus.my_qr_code') }}
+										</a>
+									</div>-->
 								</h5> 
 								<div class="hstack gap-9">
 									<i class="ti ti-book text-warning fs-13 h1 flex-shrink-0"></i>
@@ -820,12 +822,19 @@ $randomBackground = session('background_image');
             }
         });
 
-        // Gestion de la fermeture du modal (bouton skip ou croix)
-        $("#button-tutorial-video, [data-bs-dismiss='modal']").on('click', function() {
+        // Mettre la vidéo en pause dès que la modal commence à se fermer (croix, skip, clic extérieur)
+        $("#modal-dialog-tutorial-video").on('hide.bs.modal', function() {
             var video = $("#tutorial-video").get(0);
             if (video) {
                 video.pause();
-                video.currentTime = 0;
+            }
+        });
+
+        // Reprendre la vidéo quand la modal est complètement ouverte
+        $("#modal-dialog-tutorial-video").on('shown.bs.modal', function() {
+            var video = $("#tutorial-video").get(0);
+            if (video) {
+                video.play().catch(function() {});
             }
         });
 

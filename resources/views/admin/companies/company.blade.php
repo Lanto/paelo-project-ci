@@ -34,6 +34,7 @@
                             <th>{{ __('auth.login_code') }}</th>
                             <th>{{ __('users.licence_type') }}</th>
                             <th>{{ __('users.display') }}</th>
+                            <th>{{ __('users.disabled') }}</th>
                             <!-- <th>Stripe customer id</th>-->
                             <th>{{ __('app.actions') }}</th>
                         </tr>
@@ -63,11 +64,18 @@
                                 LMS
                                 @endif
                             </td>
-                            <td>
+                            <td class="text-center">
                                 @if ($company->display)
-                                Yes
+                                <i class="ti ti-check fs-6 text-success"></i>
                                 @else
-                                NO
+                                <i class="ti ti-circle-x fs-6 text-danger"></i>
+                                @endif
+                            </td>
+                            <td class="text-center">
+                                @if ($company->disabled)
+                                <i class="ti ti-check fs-6 text-success"></i>
+                                @else
+                                <i class="ti ti-circle-x fs-6 text-danger"></i>
                                 @endif
                             </td>
                             <!--<td>{{ $company->stripe_customer_id }}</td>!-->
