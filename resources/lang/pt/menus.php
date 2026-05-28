@@ -126,6 +126,7 @@ return [
     'training_reminder' => 'Lembrete de formação',
     'training_requests' => 'Pedidos de Formação',
     'trainings' => 'Formações',
+    'trainings_contractor' => 'Atribuir uma formação LMS aos meus empregados',
     'trainings_statistics' => 'Estatísticas de formações',
     'tuto' => 'Ver o tutorial novamente',
     'user_account' => 'Conta de utilizador',

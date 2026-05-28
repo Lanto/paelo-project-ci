@@ -20,9 +20,15 @@
                                     <div class="d-flex align-items-end justify-content-between">
                                         <div>
                                             <p class="card-subtitle">
+                                                @if(optional(auth()->user()->role_user)->role_id == \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID && empty(auth()->user()->employer_id))
+                                                <a href="#" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary" id="result-training-follow-up-link">
+                                                    {{ __('menus.result_and_training_follow_up') }}
+                                                </a>
+                                                @else
                                                 <a href="{{ route('assigned-training.filter', [$locale]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
                                                     {{ __('menus.result_and_training_follow_up') }}
                                                 </a>
+                                                @endif
                                             </p>
                                         </div>
                                         <span class="text-success fw-normal">
@@ -149,9 +155,15 @@
                                     <div class="d-flex align-items-end justify-content-between mt-7">
                                         <div>
                                             <p class="card-subtitle">
+                                                @if(optional(auth()->user()->role_user)->role_id == \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID && empty(auth()->user()->employer_id))
+                                                <a href="#" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary" id="users-list-link">
+                                                    {{ __('app.user') }}
+                                                </a>
+                                                @else
                                                 <a href="{{ route('users.list', [$locale,0]) }}" type="button" class="btn d-flex bg-primary-subtle w-100 d-block text-primary ">
                                                     {{ __('app.user') }}
                                                 </a>
+                                                @endif
                                             </p>
                                         </div>
                                         <span class="text-success fw-normal">
@@ -170,6 +182,24 @@
     @endif
 </div>
 
+
+@include('lib.profile-misconfiguration-modal')
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    ['result-training-follow-up-link', 'users-list-link'].forEach(function (id) {
+        var blockedLink = document.getElementById(id);
+        if (blockedLink) {
+            blockedLink.addEventListener('click', function (e) {
+                e.preventDefault();
+                if (typeof window.showProfileMisconfigurationModal === 'function') {
+                    window.showProfileMisconfigurationModal();
+                }
+            });
+        }
+    });
+});
+</script>
 
 <script>
 // =====================================

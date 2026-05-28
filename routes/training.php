@@ -671,6 +671,10 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
             ->name('job-training.training.select');
         Route::delete('{id}/detach', [JobTrainingController::class, 'training_detach'])
             ->name('job-training.training.detach');
+        Route::post('/competency-select', [JobTrainingController::class, 'competency_select'])
+            ->name('job-training.competency.select');
+        Route::delete('{id}/competency-detach', [JobTrainingController::class, 'competency_detach'])
+            ->name('job-training.competency.detach');
     });
 
     Route::prefix('user-training-job')->group(function ()

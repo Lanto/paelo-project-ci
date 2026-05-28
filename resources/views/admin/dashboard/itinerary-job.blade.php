@@ -507,6 +507,9 @@
                                             @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
                                             @foreach ($category_vals as $training)
                                                 <th class="text-center {{ match($i%3) {0 => 'table-danger', 1 => 'table-warning', 2 => 'table-success'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
+                                                    @if ($type_id === \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID && !empty($training->prefix))
+                                                        <span class="text-muted small">{{ $training->prefix }} — </span>
+                                                    @endif
                                                     {{ $training->name }}
                                                 </th>
                                                 @php $i++; @endphp
@@ -565,15 +568,17 @@
                                         @foreach ($job_training_group_vals as $type_id => $categories)
                                             @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
                                             @foreach ($category_vals as $training_id => $training)
-                                                @php $state = $result_trainings_vals[$user_id][$type_id][$training->id] ?? false; @endphp
-                                                @if ($state)
-                                                <td class="text-center {{ $state['color'] }}" 
+                                                @php
+                                                    $state = $type_id === \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID
+                                                        ? ($result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false)
+                                                        : ($result_trainings_vals[$user_id][$type_id][$training->id] ?? false);
+                                                @endphp
+                                                <td class="text-center {{ $state ? $state['color'] : 'bg-light' }}"
                                                     data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}">
-                                                    {{ $state['value'] }}%
+                                                    @if ($type_id !== \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID && $state)
+                                                        {{ $state['value'] }}%
+                                                    @endif
                                                 </td>
-                                                @else
-                                                <td class="text-center bg-light"></td>
-                                                @endif
                                             @endforeach
                                             @php $i++; @endphp
                                         @endforeach

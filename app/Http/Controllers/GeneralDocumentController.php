@@ -176,6 +176,10 @@ class GeneralDocumentController extends Controller
      */
     public function menu()
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($this->locale)) {
+            return $redirect;
+        }
+
         $company = auth()->user()->company;
         return view('management.general_documents.menu', compact('company'));
     }

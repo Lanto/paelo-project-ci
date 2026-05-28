@@ -591,33 +591,9 @@ class TMController extends Controller
                 $coordinate = $columns[$row].$col;
                 if ($row > 2)
                 {
-                    if ($state)
-                    {
-                        if (is_array($state))
-                        {
-                            $value = $state['value'] . '%';
-                            $color = $state['color'];
-                            $sheet->getStyle($coordinate)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
-                        }
-                        else 
-                        {
-                            $value = $state;
-                            $color = '';
-                        }
-                    }
-                    else
-                    {
-                        $value = '';
-                        $color = '';
-                    }
-                    switch ($color)
-                    {
-                        case 'bg-danger' : $color = 'FFFF0000'; break;
-                        case 'bg-warning' : $color = 'FFFFFF00'; break;
-                        case 'bg-success' : $color = 'FF28A745'; break;
-                        default : $color = 'FFF8F9FA';
-                    }
-                    $sheet->getStyle($coordinate)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB($color);
+                    [$value, $fillColor] = $this->itineraryJobExportCellStyle($state);
+                    $sheet->getStyle($coordinate)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                    $sheet->getStyle($coordinate)->getFill()->setFillType(Fill::FILL_SOLID)->getStartColor()->setARGB($fillColor);
                 }
                 else 
                 {
@@ -649,6 +625,37 @@ class TMController extends Controller
 
         $writer->save('php://output');
         exit();
+    }
+
+    /**
+     * Valeur et couleur de fond d'une cellule formation / compétence pour l'export Excel.
+     *
+     * @return array{0: string, 1: string} [valeur, ARGB]
+     */
+    protected function itineraryJobExportCellStyle(mixed $state): array
+    {
+        $value = '';
+        $color = '';
+
+        if ($state) {
+            if (is_array($state)) {
+                $color = $state['color'] ?? '';
+                if (isset($state['value']) && $state['value'] !== '' && $state['value'] !== null) {
+                    $value = $state['value'] . '%';
+                }
+            } else {
+                $value = (string) $state;
+            }
+        }
+
+        $fillColor = match ($color) {
+            'bg-danger' => 'FFFF0000',
+            'bg-warning' => 'FFFFFF00',
+            'bg-success' => 'FF28A745',
+            default => 'FFFFFFFF',
+        };
+
+        return [$value, $fillColor];
     }
 
     /**
@@ -722,12 +729,16 @@ class TMController extends Controller
             {
                 $category_name = $categories['name'];
                 $category_vals = $categories['vals'];
-                foreach ($category_vals as $training)
-                {
-                    $data['grop'][] = $job_training_group_name;
-                    $data['type'][] = $category_name;
-                    $data['head'][] = $training->name;
-                }
+                    foreach ($category_vals as $training)
+                    {
+                        $data['grop'][] = $job_training_group_name;
+                        $data['type'][] = $category_name;
+                        $head_label = $training->name;
+                        if ($type_id === JobTrainingGroup::COMPETENCY_TYPE_ID && !empty($training->prefix)) {
+                            $head_label = $training->prefix . ' — ' . $training->name;
+                        }
+                        $data['head'][] = $head_label;
+                    }
             }
         }
 
@@ -786,22 +797,18 @@ class TMController extends Controller
                 {
                     $category_name = $categories['name'];
                     $category_vals = $categories['vals'];
-                    foreach ($category_vals as $training_id => $training)
+                    foreach ($category_vals as $training)
                     {
-                        $state = $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] ?? false;
+                        $state = $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false;
 
-                        if ($is_excel)
-                        {
+                        if ($type_id === JobTrainingGroup::COMPETENCY_TYPE_ID) {
+                            $data[$user_id][] = $is_excel ? ($state ?: '') : '';
+                        } elseif ($is_excel) {
                             $data[$user_id][] = $state;
-                        }
-                        else 
-                        {
-                            if ($state)
-                            {
-                                $data[$user_id][] = $state['value'] . '%';
-                            }
-                            else
-                            {
+                        } else {
+                            if ($state) {
+                                $data[$user_id][] = ($state['value'] ?? '') . '%';
+                            } else {
                                 $data[$user_id][] = '';
                             }
                         }
@@ -1095,6 +1102,9 @@ class TMController extends Controller
                 {
                     foreach ($categories as $type_id => $trainings)
                     {
+                        if ($type_id === JobTrainingGroup::COMPETENCY_TYPE_ID) {
+                            continue;
+                        }
                         foreach ($trainings as $training_id => $vals)
                         {
                             $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training_id] = data_get($result_trainings_vals, $user_id . '.' . $type_id . '.' . $training_id, false);
@@ -1103,6 +1113,8 @@ class TMController extends Controller
                 }
             }
             Log::info('TMController::set_result result', ['type' => $type]);
+
+            JobTrainingGroup::enrichItineraryDashboard($job_training_groups, $result_itinerary_job, array_keys($users));
 
             $data['result_trainings_vals'] = $result_trainings_vals;
             $data['result_itinerary_job'] = $result_itinerary_job;

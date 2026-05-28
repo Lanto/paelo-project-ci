@@ -17,6 +17,8 @@
                         <a href="{{ route('users.view', [$locale, $user->id]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.go_to_user_folder') }}
                         </a>
+                        @php $is_contractor_responsible = optional(auth()->user()->role_user)->role_id == 6; @endphp
+                        @if(!$is_contractor_responsible)
                         <div class="btn-group">
                             <button class="btn btn-success dropdown-toggle" type="button" id="dropdown_select_solo_training" data-bs-toggle="dropdown" aria-expanded="false">
                                 {{ __('app.select_solo_training') }}
@@ -40,15 +42,18 @@
                                 @endforeach
                             </ul>
                         </div>
+                        @endif
                         <a href="{{ route('user-training.create-group', [$locale, $user->id, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.select_group_training') }}
                         </a>
                         <a href="{{ route('user-training.create-job-itinerary', [$locale, $user->id, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.select_job_itinerary') }}
                         </a>
+                        @if(!$is_contractor_responsible)
                         <a href="{{ route('user-training.create-department', [$locale, $user->id, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.select_department') }}
                         </a>
+                        @endif
                         <a href="{{ route('assign-users.list', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __("app.back") }}
                         </a>
@@ -75,6 +80,24 @@
                 </div>
             </div>
         </div>
+        <div class="card">
+            <ul class="nav nav-pills user-profile-tab" id="assign-user-pills-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link position-relative rounded-0 active d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="assign-pills-trainings-tab" data-bs-toggle="pill" data-bs-target="#assign-pills-trainings" type="button" role="tab" aria-controls="assign-pills-trainings" aria-selected="true">
+                        <i class="ti ti-school me-2 fs-6"></i>
+                        <span class="d-none d-md-block">{{ __('app.training') }}</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="assign-pills-itinerary-tab" data-bs-toggle="pill" data-bs-target="#assign-pills-itinerary" type="button" role="tab" aria-controls="assign-pills-itinerary" aria-selected="false">
+                        <i class="ti ti-map me-2 fs-6"></i>
+                        <span class="d-none d-md-block">{{ __('app.job_itineraries') }}</span>
+                    </button>
+                </li>
+            </ul>
+            <div class="card-body">
+                <div class="tab-content" id="assign-user-pills-tabContent">
+                    <div class="tab-pane fade show active" id="assign-pills-trainings" role="tabpanel" aria-labelledby="assign-pills-trainings-tab" tabindex="0">
         <!-- online_training_and_evaluation -->
         @php
         $category_id = 1;
@@ -155,6 +178,13 @@
         $user_forms = $user_forms_9;
         @endphp
         @include("training.user-assign.form-list")
+                    </div>
+                    <div class="tab-pane fade" id="assign-pills-itinerary" role="tabpanel" aria-labelledby="assign-pills-itinerary-tab" tabindex="0">
+                        @include('management.users.jobitinerary', ['standalone' => true])
+                    </div>
+                </div>
+            </div>
+        </div>
     </section>
 </div>
 

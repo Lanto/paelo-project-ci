@@ -151,6 +151,14 @@
                             </div>
                         </div>
                     </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="contractor_assign" name="contractor_assign" value="1" />
+                                <label class="form-check-label" for="contractor_assign">{{ __('app.can_be_assigned_by_a_contractor') }}</label>
+                            </div>
+                        </div>
+                    </div>
                     <div class="row training_group_id">
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
@@ -198,6 +206,7 @@
             $("#modal-dialog-edit-form #prefix").val("");
             $("#modal-dialog-edit-form #name").val("");
             $("#modal-dialog-edit-form #description").val("");
+            $("#modal-dialog-edit-form #contractor_assign").prop("checked", false);
             $("#modal-dialog-edit-form #training_group_id").val("");
             $("div.training_group_id").hide();
             $("select#training_group_id").removeAttr("required");
@@ -216,6 +225,7 @@
                         $("#modal-dialog-edit-form #prefix").val(training_group.prefix);
                         $("#modal-dialog-edit-form #name").val(training_group.name);
                         $("#modal-dialog-edit-form #description").val(training_group.description);
+                        $("#modal-dialog-edit-form #contractor_assign").prop("checked", !!training_group.contractor_assign);
                     }
                 }
             });
@@ -228,6 +238,7 @@
         $("#modal-dialog-edit-form #prefix").val("");
         $("#modal-dialog-edit-form #name").val("");
         $("#modal-dialog-edit-form #description").val("");
+        $("#modal-dialog-edit-form #contractor_assign").prop("checked", false);
         $("#modal-dialog-edit-form #training_group_id").val("");
         $("div.training_group_id").hide();
         $("select#training_group_id").removeAttr("required");

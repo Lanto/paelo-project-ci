@@ -7,7 +7,27 @@ use Illuminate\Support\Facades\DB;
     <div class="card w-100">
         <div class="card-body">
             <section class="section">
-                <form action="{{ $isEdit ? route('users.update', [$locale, 'id' => $user->id]) : route('users.store', [$locale, 'id' => $company->id]) }}" method="post" enctype="multipart/form-data">
+                @php
+                    $contractorRoleId = \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID;
+                    $selectedRoleId = session()->hasOldInput('role_id')
+                        ? old('role_id')
+                        : null;
+                    if ($selectedRoleId === null) {
+                        if ($isEdit) {
+                            $selectedRoleId = \App\Models\UsersRoles::where('user_id', $user->id)->value('role_id')
+                                ?? optional($user->role_user)->role_id
+                                ?? $user->role_id
+                                ?? null;
+                        } else {
+                            $selectedRoleId = 4;
+                        }
+                    }
+                    $selectedEmployerId = session()->hasOldInput('employer_id')
+                        ? old('employer_id')
+                        : ($isEdit ? $user->employer_id : '');
+                    $isContractorRoleSelected = (string) $selectedRoleId === (string) $contractorRoleId;
+                @endphp
+                <form id="user-profile-form" action="{{ $isEdit ? route('users.update', [$locale, 'id' => $user->id]) : route('users.store', [$locale, 'id' => $company->id]) }}" method="post" enctype="multipart/form-data">
                     @csrf
                     @if($isEdit)
                     @method('PUT')
@@ -390,12 +410,18 @@ use Illuminate\Support\Facades\DB;
                             </div>
                         </div>
                         <div class="col-lg-4">
-                            <div class="form-group field-users-employer">
-                                <label class="control-label" for="users-employer">{{ __('users.employer') }}</label>
-                                <select id="users-employer" class="form-control input-lg @error('employer_id') is-invalid @enderror" name="employer_id" oninvalid="this.setCustomValidity(&quot;An employer/contractor must be selected for a Contractor Responsible User&quot;)" oninput="this.setCustomValidity(&quot;&quot;)">
-                                    <option value="">Select ...</option>
+                            <div class="form-group field-users-employer {{ $isContractorRoleSelected ? 'required' : '' }}">
+                                <label class="control-label" for="users-employer">{{ __('users.employer') }}@if($isContractorRoleSelected) <span class="text-danger">*</span>@endif</label>
+                                <select id="users-employer" class="form-control input-lg @error('employer_id') is-invalid @enderror" name="employer_id" data-contractor-role-id="{{ $contractorRoleId }}" data-required-message="{{ __('users.employer_required_for_contractor_responsible') }}" onchange="toggleEmployerRequiredForContractorRole();" @if($isContractorRoleSelected) required @endif>
+                                    <option value="" @selected((string) ($selectedEmployerId ?? '') === '')>{{ __('users.select') }}</option>
                                     @foreach ($employers as $employer)
-                                    <option value="{{ $employer->id }}" {{ old('employer_id', $isEdit ? $user->employer_id : '') == $employer->id ? 'selected' : '' }}>{{ $employer->name }}</option>
+                                    @php
+                                        $employerHasLabel = trim((string) ($employer->name ?? '')) !== '';
+                                        $employerIsSelected = (string) $selectedEmployerId === (string) $employer->id;
+                                    @endphp
+                                    @if($employerHasLabel || $employerIsSelected)
+                                    <option value="{{ $employer->id }}" {{ $employerIsSelected ? 'selected' : '' }}>{{ $employerHasLabel ? $employer->name : __('users.select') . ' (#' . $employer->id . ')' }}</option>
+                                    @endif
                                     @endforeach
                                 </select>
                                 @error('employer_id')
@@ -482,10 +508,10 @@ use Illuminate\Support\Facades\DB;
                         <div class="col-lg-4">
                             <div class="form-group field-authassignment-item_name required">
                                 <label class="control-label" for="authassignment-item_name">Role</label>
-                                <select id="authassignment-item_name" class="form-control input-lg @error('role_id') is-invalid @enderror" name="role_id" onchange="test();" aria-required="true" required>
+                                <select id="authassignment-item_name" class="form-control input-lg @error('role_id') is-invalid @enderror" name="role_id" onchange="toggleEmployerRequiredForContractorRole();" aria-required="true" required>
                                     <option value="">Select ...</option>
                                     @foreach ($rols as $rol)
-                                    <option value="{{ $rol->id }}" {{ old('role_id', $isEdit ? $user->role_id : 4) == $rol->id ? 'selected' : '' }}>{{ __('users.'.$rol->name) }}</option>
+                                    <option value="{{ $rol->id }}" {{ (string) $selectedRoleId === (string) $rol->id ? 'selected' : '' }}>{{ __('users.'.$rol->name) }}</option>
                                     @endforeach
                                 </select>
                                 @error('role_id')
@@ -622,13 +648,15 @@ use Illuminate\Support\Facades\DB;
     const passwordInput = document.getElementById('users-password');
     const revealCheckbox = document.getElementById('reveal-password');
 
-    revealCheckbox.addEventListener('change', function() {
-        if (this.checked) {
-            passwordInput.type = 'text';
-        } else {
-            passwordInput.type = 'password';
-        }
-    });
+    if (passwordInput && revealCheckbox) {
+        revealCheckbox.addEventListener('change', function() {
+            if (this.checked) {
+                passwordInput.type = 'text';
+            } else {
+                passwordInput.type = 'password';
+            }
+        });
+    }
 </script>
 
 <script>
@@ -656,4 +684,97 @@ document.addEventListener('DOMContentLoaded', function () {
         companySelect.addEventListener('change', toggleEmail2); // Réagir au changement
     }
 });
+</script>
+
+<script>
+(function () {
+    const CONTRACTOR_ROLE_ID = '{{ $contractorRoleId }}';
+
+    function toggleEmployerRequiredForContractorRole() {
+        const roleSelect = document.getElementById('authassignment-item_name');
+        const employerSelect = document.getElementById('users-employer');
+        const employerField = document.querySelector('.field-users-employer');
+        const employerLabel = document.querySelector('label[for="users-employer"]');
+
+        if (!roleSelect || !employerSelect) {
+            return true;
+        }
+
+        const requiredMessage = employerSelect.dataset.requiredMessage || '';
+        const isContractorResponsible = String(roleSelect.value) === String(CONTRACTOR_ROLE_ID);
+
+        if (isContractorResponsible) {
+            employerSelect.setAttribute('required', 'required');
+            employerField?.classList.add('required');
+        } else {
+            employerSelect.removeAttribute('required');
+            employerField?.classList.remove('required');
+            employerSelect.setCustomValidity('');
+        }
+
+        if (employerLabel) {
+            let asterisk = employerLabel.querySelector('.employer-required-asterisk');
+            if (isContractorResponsible) {
+                if (!asterisk) {
+                    asterisk = document.createElement('span');
+                    asterisk.className = 'text-danger employer-required-asterisk';
+                    asterisk.textContent = ' *';
+                    employerLabel.appendChild(asterisk);
+                }
+            } else if (asterisk) {
+                asterisk.remove();
+            }
+        }
+
+        if (isContractorResponsible && !employerSelect.value) {
+            employerSelect.setCustomValidity(requiredMessage);
+            return false;
+        }
+
+        employerSelect.setCustomValidity('');
+        return true;
+    }
+
+    window.toggleEmployerRequiredForContractorRole = toggleEmployerRequiredForContractorRole;
+    window.test = toggleEmployerRequiredForContractorRole;
+
+    function bindEmployerRequiredValidation() {
+        const form = document.getElementById('user-profile-form');
+        const roleSelect = document.getElementById('authassignment-item_name');
+        const employerSelect = document.getElementById('users-employer');
+
+        if (!form || !roleSelect || !employerSelect) {
+            return;
+        }
+
+        roleSelect.addEventListener('change', toggleEmployerRequiredForContractorRole);
+        employerSelect.addEventListener('change', toggleEmployerRequiredForContractorRole);
+        toggleEmployerRequiredForContractorRole();
+
+        form.addEventListener('submit', function (event) {
+            const roleIsContractor = String(roleSelect.value) === String(CONTRACTOR_ROLE_ID);
+            const employerIsEmpty = !employerSelect.value;
+
+            if (roleIsContractor && employerIsEmpty) {
+                event.preventDefault();
+                event.stopPropagation();
+                toggleEmployerRequiredForContractorRole();
+                employerSelect.focus();
+                employerSelect.reportValidity();
+                return;
+            }
+
+            if (!form.checkValidity()) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        }, true);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bindEmployerRequiredValidation);
+    } else {
+        bindEmployerRequiredValidation();
+    }
+})();
 </script>

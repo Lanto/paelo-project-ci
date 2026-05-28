@@ -18,6 +18,7 @@ return [
     "confirmation_delete_item" => "Êtes-vous sûr de vouloir supprimer cet élément",
     "confirmation_delete_item_training" => "Toutes les affectations de cette formation qui ont été attribuées à des utilisateurs seront supprimées.",
     "confirmation_delete_job_training_group" => "Êtes-vous sûr de vouloir retirer la formation du groupe ?",
+    "confirmation_remove_competency_from_job_itinerary" => "Êtes-vous sûr de vouloir retirer cette compétence de l'itinéraire par poste",
     "confirmation_delete_training_group" => "Êtes-vous sûr de vouloir retirer la formation du groupe ?",
     "confirmation_disabled_training" => "Vous allez éditer cette formation. Cela désactivera la formation pour tous les utilisateurs. En outre, la formation ne pourra pas être assignée. Vous pouvez l'activer à partir de cette page après avoir fini de l’éditer.",
     "confirmation_enable_training" => "Cela la rendra disponible à tous les utilisateurs auxquels elle a été attribuée.",
