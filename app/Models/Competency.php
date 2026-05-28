@@ -36,4 +36,13 @@ class Competency extends Model
     {
         return $this->belongsTo(TrainingService::class);
     }
+
+    /**
+     * Itinéraires par poste auxquels cette compétence est rattachée.
+     */
+    public function jobTrainingGroups()
+    {
+        return $this->belongsToMany(JobTrainingGroup::class, 'job_training_group_competency', 'competency_id', 'job_training_group_id')
+            ->withTimestamps();
+    }
 }

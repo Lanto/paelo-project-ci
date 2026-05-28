@@ -129,6 +129,7 @@ class UserTrainingController extends Controller
             $data["user"] = $user;
             $data["category"] = $category;
             $training_groups = TrainingGroup::where('company_id', $this->company->id)
+                            ->visibleToUser($this->user)
                             ->orderBy('name', 'ASC')
                             ->get();
             $data["type_list"] = $training_groups;
@@ -162,6 +163,7 @@ class UserTrainingController extends Controller
             $data["user"] = $user;
             $data["category"] = $category;
             $job_itineraries = JobTrainingGroup::where('company_id', $this->company->id)
+                            ->visibleToUser($this->user)
                             ->orderBy('name', 'ASC')
                             ->get();
             $data["type_list"] = $job_itineraries;
@@ -182,6 +184,10 @@ class UserTrainingController extends Controller
      */
     public function create_department(Request $request)
     {
+        if ($this->user->role_user->role->id == 6) {
+            return redirect()->route('assign-users.view', [app()->getLocale(), $request->user_id])->with('error', __('app.unauthorized_access'));
+        }
+
         $data = array();
 
         $user_id = $request->user_id;
@@ -347,18 +353,35 @@ class UserTrainingController extends Controller
         {
             $this->check_company($user);
 
+            $is_contractor_responsible = $this->user->role_user->role->id == 6;
+            if ($is_contractor_responsible && $type == 'department') {
+                return redirect()->route('assign-users.view', [$locale, $user_id])->with('error', __('app.unauthorized_access'));
+            }
+
             $trainings = [];
             $data_user_training = [];
             if ($type == 'training_group')
             {
-                $training_group = TrainingGroup::find($line_id);
+                $training_group = TrainingGroup::where('id', $line_id)
+                    ->where('company_id', $this->company->id)
+                    ->when($is_contractor_responsible, fn ($q) => $q->where('contractor_assign', 1))
+                    ->first();
+                if (!$training_group) {
+                    return redirect()->route('assign-users.view', [$locale, $user_id])->with('error', __('app.unauthorized_access'));
+                }
                 $trainings = $training_group->trainings;
                 $data_user_training['training_group_id'] = $training_group->id;
 
             }
             if ($type == 'job_itinerary')
             {
-                $job_itinerary = JobTrainingGroup::find($line_id);
+                $job_itinerary = JobTrainingGroup::where('id', $line_id)
+                    ->where('company_id', $this->company->id)
+                    ->when($is_contractor_responsible, fn ($q) => $q->where('contractor_assign', 1))
+                    ->first();
+                if (!$job_itinerary) {
+                    return redirect()->route('assign-users.view', [$locale, $user_id])->with('error', __('app.unauthorized_access'));
+                }
                 $trainings = $job_itinerary->trainings;
                 $data_user_training['job_training_group_id'] = $job_itinerary->id;
 
@@ -2459,6 +2482,7 @@ class UserTrainingController extends Controller
 
         // Récupérer tous les itinéraires de travail disponibles
         $jobItineraries = JobTrainingGroup::where('company_id', $this->company->id)
+            ->visibleToUser($this->user)
             ->orderBy('name', 'ASC')
             ->get();
 
@@ -2656,8 +2680,11 @@ class UserTrainingController extends Controller
             $users = $usersQuery->get();
 
             // Récupérer tous les itinéraires de travail disponibles
-            $jobItineraries = JobTrainingGroup::where('company_id', $this->company->id)
-                ->orWhereNull('company_id')
+            $jobItineraries = JobTrainingGroup::where(function ($query) {
+                    $query->where('company_id', $this->company->id)
+                        ->orWhereNull('company_id');
+                })
+                ->visibleToUser($this->user)
                 ->orderBy('name', 'ASC')
                 ->get();
 
@@ -3403,6 +3430,7 @@ class UserTrainingController extends Controller
 
             // Récupérer tous les groupes de formations disponibles
             $trainingGroups = TrainingGroup::where('company_id', $this->company->id)
+                ->visibleToUser($this->user)
                 ->orderBy('name', 'ASC')
                 ->get()
                 ->map(function($trainingGroup) {
@@ -3556,6 +3584,7 @@ class UserTrainingController extends Controller
         $employer_id = $request->query('employer_id');
 
         $trainingGroups = \App\Models\TrainingGroup::where('company_id', $this->company->id)
+            ->visibleToUser($this->user)
             ->orderBy('name', 'ASC')
             ->get()
             ->map(function($trainingGroup) {
@@ -3765,8 +3794,11 @@ class UserTrainingController extends Controller
             ->get();
 
         // Récupérer tous les itinéraires de travail disponibles
-        $jobItineraries = JobTrainingGroup::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
+        $jobItineraries = JobTrainingGroup::where(function ($query) {
+                $query->where('company_id', $this->company->id)
+                    ->orWhereNull('company_id');
+            })
+            ->visibleToUser($this->user)
             ->orderBy('name', 'ASC')
             ->get()
             ->map(function($itinerary) {
@@ -3850,8 +3882,11 @@ class UserTrainingController extends Controller
         $users = $usersQuery->get();
 
         // Récupérer tous les itinéraires de travail disponibles
-        $jobItineraries = JobTrainingGroup::where('company_id', $this->company->id)
-            ->orWhereNull('company_id')
+        $jobItineraries = JobTrainingGroup::where(function ($query) {
+                $query->where('company_id', $this->company->id)
+                    ->orWhereNull('company_id');
+            })
+            ->visibleToUser($this->user)
             ->orderBy('name', 'ASC')
             ->get()
             ->map(function($itinerary) {

@@ -19,7 +19,10 @@ class CompetencyCardsController extends Controller
 
     public function list()
     {
-        //
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($this->locale)) {
+            return $redirect;
+        }
+
         return view('management.competency_cards.competency_cards');
     }
 

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\User;
 
 use Illuminate\Support\Facades\View;
 use App\Http\Controllers\Controller;
+use App\Models\JobTrainingGroup;
 use App\Http\Controllers\TMController;
 use App\Http\Controllers\Training\UserTrainingController;
 use App\Mail\FriendlyReminderMail;
@@ -44,6 +45,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use App\Models\Category;
 use App\Models\Equipement;
 use App\Models\Form;
@@ -54,7 +56,6 @@ use App\Models\RList;
 use App\Models\Signer;
 use App\Models\TrainingLevel;
 use App\Models\TrainingResult;
-use App\Models\JobTrainingGroup;
 use App\Models\ExternalTrainingFolder;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
@@ -69,7 +70,7 @@ use Endroid\QrCode\Label\Label;
 use Endroid\QrCode\Logo\Logo;
 use Endroid\QrCode\RoundBlockSizeMode;
 use Endroid\QrCode\Writer\PngWriter;
-use Endroid\QrCode\Writer\ValidationException;
+use Endroid\QrCode\Writer\ValidationException as QrCodeValidationException;
 use App\Mail\ReinitializePasswordMail;
 use App\Models\Setting;
 use App\Models\Evaluation;
@@ -88,8 +89,12 @@ class UserController extends Controller
     /**
      * Display the dashboard view.
      */
-    public function list()
+    public function list($locale = null, $id = null)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale ?? $this->locale)) {
+            return $redirect;
+        }
+
         $users = User::where('company_id', $this->user->company_id)->get();
         return view('management.users.list', compact('users'));
     }
@@ -119,6 +124,10 @@ class UserController extends Controller
      */
     public function get_list(Request $request, $locale, $is_temporary = 0)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale)) {
+            return $redirect;
+        }
+
         $data = $this->set_data();
 
         $request_data = $request->all();
@@ -169,10 +178,7 @@ class UserController extends Controller
         $users_qb = $users_qb->where('users.is_deleted', 0);
         $users_qb = $users_qb->where('users.company_id', $this->company->id);
 
-        // Filtrer automatiquement par employeur pour le contracteur responsable (role_id = 6)
-        if (auth()->check() && auth()->user()->role_user && auth()->user()->role_user->role_id == 6) {
-            $users_qb = $users_qb->where('users.employer_id', auth()->user()->employer_id);
-        }
+        $this->scopeContractorEmployer($users_qb);
 
         if ($is_temporary == 1) {
             $users_qb = $users_qb->whereIn('users.status', [-2, -1]);
@@ -485,24 +491,21 @@ class UserController extends Controller
         $tmController = new TMController($request);
         $data = $tmController->set_result('itinerary_job', [], $data, $id);
         $result_job_training_groups = $data['result_job_training_groups'];
-        $user_training_jobs = UserTrainingJob::where('user_id', $user->id)->get();
-        foreach ($user_training_jobs as $user_training_job) {
-            $job_training_group = $user_training_job->job_training_group;
-            $job_training_group_id = $job_training_group->id;
-            if (!array_key_exists($job_training_group_id, $result_job_training_groups)) {
-                $vals_categories = [];
-                foreach ($job_training_group->trainings as $training) {
-                    $type_id = $training->category_id . '|' . $training->platform_id;
-                    $vals_categories[$type_id]['name'] = __('menus.' . $training->category->code) . ' | ' . $training->platform->type;
-                    $vals_categories[$type_id]['vals'][] = $training;
-                }
-                $result_job_training_groups[$job_training_group_id] = [
-                    'name' => $user_training_job->job_training_group->name,
-                    'vals' => $vals_categories
-                ];
-            }
-        }
+        $result_itinerary_job = $data['result_itinerary_job'] ?? [];
+        $user_training_jobs = UserTrainingJob::with([
+            'job_training_group.trainings.category',
+            'job_training_group.trainings.platform',
+            'job_training_group.competencies',
+        ])->where('user_id', $user->id)->get();
+        JobTrainingGroup::mergeUserItineraryCompetencies(
+            $result_job_training_groups,
+            $result_itinerary_job,
+            $user->id,
+            $user_training_jobs,
+            CompetencyUser::where('user_id', $user->id)->get()->keyBy('competency_id')
+        );
         $data['result_job_training_groups'] = $result_job_training_groups;
+        $data['result_itinerary_job'] = $result_itinerary_job;
 
         if ($user->supervisor)
         {
@@ -638,56 +641,15 @@ class UserController extends Controller
             abort(403);
         }
 
-        $validatedData = $request->validate([
-            'uid' => 'nullable|string|max:64',
-            'fname' => 'nullable|string|max:60',
-            'lname' => 'nullable|string|max:60',
-            'username' => 'nullable|string|max:64',
-            'password' => 'nullable|string|max:64',
-            'name' => 'nullable|string|max:255',
-            'person_id' => 'nullable|string|max:255',
-            'remember_token' => 'nullable|string|max:100',
-            'role_id' => 'nullable|string|max:64',
-            'lang' => 'nullable|string|max:2',
-            'email' => 'nullable|string|email|max:64',
-            'email2' => 'nullable|string|email|max:64',
-            'company_id' => 'nullable|string|max:64',
-            'department_id' => 'nullable|string|max:64',
-            'datestart' => 'nullable|string|max:64',
-            'datestop' => 'nullable|string|max:64',
-            'work_id' => 'nullable|string|max:64',
-            'nas' => 'nullable|string|max:64',
-            'sex' => 'nullable|string|max:64',
-            'minority' => 'nullable|string|max:64',
-            'subdepartment_id' => 'nullable|string|max:64',
-            'employer_id' => 'nullable|string|max:64',
-            'status' => 'required|string|max:64',
-            'location_id' => 'nullable|string|max:64',
-            'job_status' => 'nullable|string|max:64',
-            'section_id' => 'nullable|string|max:64',
-            'dateofbirth' => 'nullable|string|max:64',
-            'seniority_date' => 'nullable|string|max:64',
-            'employe_category_id' => 'nullable|string|max:64',
-            'place_of_birth_id' => 'nullable|string|max:64',
-            'port_attach_id' => 'nullable|string|max:64',
-            'adress' => 'nullable|string|max:64',
-            'phone_number' => 'nullable|string|max:64',
-            'emergency_contact' => 'nullable|string|max:64',
-            'emergency_phone_number' => 'nullable|string|max:64',
-            'iscontractor' => 'nullable|boolean',
-            'cross_id' => 'nullable|integer',
-            'is_deleted' => 'nullable|boolean',
-            'failed_logins' => 'nullable|integer',
-            'security_answer' => 'nullable|string|max:255',
-            'is_lockout_resp' => 'nullable|string|max:255',
-            'is_adminreq' => 'nullable|string|max:255',
-            'is_procedure_resp' => 'nullable|string|max:255',
-            'team_id' => 'nullable|string|max:255',
-            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
-            'supervisor' => 'nullable',
-            'job_family_id' => 'nullable|string|max:64',
-            'subjob_id' => 'nullable|string|max:64',
-        ]);
+        $this->normalizeEmployerIdInput($request);
+
+        $validatedData = $request->validate(
+            $this->userFormValidationRules($request),
+            $this->userFormValidationMessages()
+        );
+
+        $this->assertEmployerWhenContractorRole($request);
+        $validatedData['employer_id'] = $this->resolvedEmployerIdFromRequest($request);
 
         // ✅ 1. Vérifier qu'au moins un email est fourni (POUR TOUS)
         if (!$request->email && !$request->email2) {
@@ -830,7 +792,7 @@ class UserController extends Controller
 
         $editor = Auth::user(); // l'utilisateur connecté (celui qui fait l'action)
         $rols = [];
-        $user = User::findOrFail($id);
+        $user = User::with('role_user')->findOrFail($id);
 
         $this->check_company($user);
         
@@ -936,64 +898,24 @@ class UserController extends Controller
     public function update(Request $request, $locale, $id): RedirectResponse
     {
         // Récupérer l'utilisateur une seule fois
-        $user = User::findOrFail($id);
+        $user = User::with('role_user')->findOrFail($id);
 
         $this->check_company($user);
 
         // Sauvegarder l'ancien statut avant toute validation/mise à jour
         $oldStatus = $user->status;
 
+        $this->normalizeEmployerIdInput($request);
+
         // ✅ 1. Validation
-        $validatedData = $request->validate([
-            'uid' => 'nullable|string|max:64',
-            'fname' => 'nullable|string|max:60',
-            'lname' => 'nullable|string|max:60',
-            'username' => 'nullable|string|max:64',
-            'password' => 'nullable|string|max:64',
-            'name' => 'nullable|string|max:255',
-            'person_id' => 'nullable|string|max:255',
-            'remember_token' => 'nullable|string|max:100',
-            // 'role_id' => 'nullable|string|max:64', // Supprimer la ligne dupliquée
-            'lang' => 'nullable|string|max:2',
-            'email' => 'nullable|string|email|max:64',
-            'email2' => 'nullable|string|email|max:64',
-            'company_id' => 'nullable|string|max:64',
-            'department_id' => 'nullable|string|max:64',
-            'datestart' => 'nullable|string|max:64',
-            'datestop' => 'nullable|string|max:64',
-            'work_id' => 'nullable|string|max:64',
-            'nas' => 'nullable|string|max:64',
-            'sex' => 'nullable|string|max:64',
-            'minority' => 'nullable|string|max:64',
-            'subdepartment_id' => 'nullable|string|max:64',
-            'employer_id' => 'nullable|string|max:64',
-            'status' => 'required|string|max:64',
-            'location_id' => 'nullable|string|max:64',
-            'job_status' => 'nullable|string|max:64',
-            'section_id' => 'nullable|string|max:64',
-            'dateofbirth' => 'nullable|string|max:64',
-            'seniority_date' => 'nullable|string|max:64',
-            'employe_category_id' => 'nullable|string|max:64',
-            'place_of_birth_id' => 'nullable|string|max:64',
-            'port_attach_id' => 'nullable|string|max:64',
-            'adress' => 'nullable|string|max:64',
-            'phone_number' => 'nullable|string|max:64',
-            'emergency_contact' => 'nullable|string|max:64',
-            'emergency_phone_number' => 'nullable|string|max:64',
-            'iscontractor' => 'nullable|boolean',
-            'cross_id' => 'nullable|integer',
-            'is_deleted' => 'nullable|boolean',
-            'failed_logins' => 'nullable|integer',
-            'security_answer' => 'nullable|string|max:255',
-            'is_lockout_resp' => 'nullable|string|max:255',
-            'is_adminreq' => 'nullable|string|max:255',
-            'is_procedure_resp' => 'nullable|string|max:255',
-            'team_id' => 'nullable|string|max:255',
-            'role_id' => 'nullable|exists:roles,id',
-            'supervisor' => 'nullable',
-            'job_family_id' => 'nullable|string|max:64',
-            'subjob_id' => 'nullable|string|max:64',
-        ]);
+        $validatedData = $request->validate(
+            $this->userFormValidationRules($request, $user),
+            $this->userFormValidationMessages()
+        );
+
+        $this->assertEmployerWhenContractorRole($request);
+        $employerId = $this->resolvedEmployerIdFromRequest($request);
+        $validatedData['employer_id'] = $employerId;
 
         // ✅ 2. Au moins un email requis (pour tous)
         if (!$request->email && !$request->email2) {
@@ -1091,8 +1013,12 @@ class UserController extends Controller
 
         DB::beginTransaction();
         try {
-            // Update user data
+            // Update user data (employer_id forcé pour bien persister la suppression)
             $user->update($validatedData);
+            if ($request->has('employer_id')) {
+                User::query()->whereKey($user->id)->update(['employer_id' => $employerId]);
+                $user->employer_id = $employerId;
+            }
 
             // check user has been actived (le statut 1 est le statut final "actif")
             if ($oldStatus != $newStatus && $newStatus == 1) {
@@ -1133,7 +1059,8 @@ class UserController extends Controller
             }
 
             // Handle role update if role_id is provided
-            if ($role_id && $role_id != $user->role_id) {
+            $currentRoleId = (int) UsersRoles::where('user_id', $user->id)->value('role_id');
+            if ($role_id && (int) $role_id !== $currentRoleId) {
                 // Delete existing role
                 UsersRoles::where('user_id', $user->id)->delete();
 
@@ -2664,7 +2591,8 @@ class UserController extends Controller
     public function bulkEditSelect($locale)
     {
         $users = User::where('is_deleted', 0)
-            ->where('company_id', $this->user->company_id)
+            ->where('company_id', $this->company->id)
+            ->where('username', '!=', 'strainer1')
             ->orderBy('lname')
             ->orderBy('fname')
             ->get();
@@ -2686,41 +2614,35 @@ class UserController extends Controller
             $selected_users = session('selected_users', []);
         }
 
-        // Get all necessary data for bulk editing filtered by user's company
-        $departments = Department::where('company_id', $this->user->company_id)->get();
-        $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
-        $locations = Location::where('company_id', $this->user->company_id)->get();
-        $teams = Team::where('company_id', $this->user->company_id)->get();
-        $employeeCategories = EmployeCategory::where('company_id', $this->user->company_id)->get();
-        $jobs = Work::where('company_id', $this->user->company_id)->get();
-        $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
-        $sections = Section::where('company_id', $this->user->company_id)->get();
-        $employers = Employer::where('company_id', $this->user->company_id)->get();
-        $job_status = WorkStatus::where('company_id', $this->company->id)->get();
-        $subjobs = Subjob::where('company_id', $this->company->id)->get();
-        if ($job_status->isEmpty()) {
-            $job_status = WorkStatus::where('company_id', 1)->get();
-        }
-        $roles = Role::where('name', '!=', 'Administrator')->get(); // Exclude Administrator role
+        // Listes déroulantes filtrées par compagnie (même logique que la liste utilisateurs)
+        $formData = $this->set_data();
+        $langueOrder = [3, 1, 2, 4];
+        $langues = $formData['langs']->sortBy(function ($langue) use ($langueOrder) {
+            return array_search($langue->id, $langueOrder) ?? 999;
+        })->values();
 
-        // Stocker les IDs sélectionnés en session
+        $roles = Role::where('name', '!=', 'Administrator')->get();
+        $portofregistrys = PortOfRegistry::where('company_id', $this->company->id)->get();
+
         session(['selected_users' => $selected_users]);
 
         return view('management.users.bulk-edit', [
             'locale' => $locale,
             'selected_users' => $selected_users,
-            'departments' => $departments,
-            'subdepartments' => $subdepartments,
-            'locations' => $locations,
-            'teams' => $teams,
-            'employeeCategories' => $employeeCategories,
-            'jobs' => $jobs,
-            'jobs_family' => $jobs_family,
-            'subjobs' => $subjobs,
-            'sections' => $sections,
-            'employers' => $employers,
+            'departments' => $formData['departments'],
+            'subdepartments' => $formData['subdepartments'],
+            'locations' => $formData['locations'],
+            'teams' => $formData['teams'],
+            'employeeCategories' => $formData['employe_categories'],
+            'jobs' => $formData['works'],
+            'jobs_family' => $formData['jobs_family'],
+            'subjobs' => $formData['subjobs'],
+            'sections' => $formData['sections'],
+            'employers' => $formData['employers'],
             'roles' => $roles,
-            'job_status' => $job_status
+            'job_status' => $formData['job_status'],
+            'portofregistrys' => $portofregistrys,
+            'langues' => $langues,
         ]);
     }
 
@@ -2733,19 +2655,49 @@ class UserController extends Controller
             'subdepartment_id' => 'nullable|exists:subdepartments,id',
             'location_id' => 'nullable|exists:locations,id',
             'team_id' => 'nullable|exists:teams,id',
-            'employe_category_id' => 'nullable|exists:employe_categories,id',
+            'employe_category_id' => 'nullable|exists:employe_category,id',
             'work_id' => 'nullable|exists:works,id',
             'section_id' => 'nullable|exists:sections,id',
             'employer_id' => 'nullable|exists:employers,id',
             'role_id' => 'nullable|exists:roles,id',
             'status' => 'nullable|in:0,1',
+            'sex' => 'nullable|in:0,1,-1',
+            'datestart' => 'nullable|date',
+            'datestop' => 'nullable|date',
+            'seniority_date' => 'nullable|date',
+            'job_family_id' => 'nullable|exists:jobs_family,id',
+            'subjob_id' => 'nullable|exists:subjobs,id',
+            'port_attach_id' => 'nullable|exists:port_attach,id',
+            'job_status' => 'nullable|integer',
+            'lang' => 'nullable|string|max:10',
+            'supervisor' => 'nullable|array',
+            'supervisor.*' => 'exists:users,id',
         ]);
+
+        if ($request->filled('supervisor')) {
+            $supervisorIds = array_filter((array) $request->input('supervisor'));
+            if (!empty($supervisorIds)) {
+                $validated['supervisor'] = implode(',', $supervisorIds);
+            } else {
+                unset($validated['supervisor']);
+            }
+        }
 
         Log::info('Bulk edit request data:', $validated);
 
+        if (
+            !empty($validated['role_id'])
+            && (int) $validated['role_id'] === Role::CONTRACTOR_RESPONSIBLE_ROLE_ID
+            && empty($validated['employer_id'])
+        ) {
+            return redirect()->back()
+                ->withErrors(['employer_id' => __('users.employer_required_for_contractor_responsible')])
+                ->withInput();
+        }
+
         // Remove role_id from the update data for users table
         $updateData = array_filter($validated, function ($value, $key) {
-            return $key !== 'user_ids' && $key !== 'role_id' && !is_null($value);
+            return $key !== 'user_ids' && $key !== 'role_id' && $value !== '' && !is_null($value);
         }, ARRAY_FILTER_USE_BOTH);
 
         if (empty($updateData) && !array_key_exists('role_id', $validated)) {
@@ -3150,16 +3102,25 @@ class UserController extends Controller
 
     public function employeeList($locale)
     {
-        $employees = User::where('company_id', $this->user->company_id)
-            ->where('employer_id', $this->user->employer_id)
+        if ($this->isContractorResponsibleWithoutEmployer()) {
+            return $this->redirectContractorWithoutEmployerToTm($locale);
+        }
+
+        $employees_qb = User::where('company_id', $this->user->company_id)
             ->where('is_deleted', 0)
-            ->where('status', '!=', User::STATUS_TEMPORARY)
-            ->get();
+            ->where('status', '!=', User::STATUS_TEMPORARY);
+        $this->scopeContractorEmployer($employees_qb, 'employer_id');
+        $employees = $employees_qb->get();
+
         return view('management.users.employee-list', compact('employees'));
     }
 
     public function deactivateEmployee($locale, $id)
     {
+        if ($this->isContractorResponsibleWithoutEmployer()) {
+            return $this->redirectContractorWithoutEmployerToTm($locale);
+        }
+
         $employee = User::findOrFail($id);
 
         $this->check_company($employee);
@@ -3218,7 +3179,7 @@ class UserController extends Controller
                 'location_id' => 'nullable|exists:locations,id',
                 'employer_id' => 'nullable|exists:employers,id',
                 'section_id' => 'nullable|exists:sections,id',
-                'employe_category_id' => 'nullable|exists:employe_categories,id',
+                'employe_category_id' => 'nullable|exists:employe_category,id',
                 'work_id' => 'nullable|exists:works,id',
                 'team_id' => 'nullable|exists:teams,id',
                 'place_of_birth_id' => 'nullable|exists:place_of_births,id',
@@ -3691,6 +3652,10 @@ class UserController extends Controller
 
     public function bulkDeactivate(Request $request, $locale)
     {
+        if ($this->isContractorResponsibleWithoutEmployer()) {
+            return $this->redirectContractorWithoutEmployerToTm($locale);
+        }
+
         $userIds = $request->input('user_ids');
         $users = User::whereIn('id', $userIds ?? [])->get();
 
@@ -3732,9 +3697,13 @@ class UserController extends Controller
 
     public function contractor_inventory($locale)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale)) {
+            return $redirect;
+        }
+
         $user = CompetencyUser::all();
 
-        $competencyUsers = CompetencyUser::with(['user', 'company', 'service', 'competency'])
+        $competencyUsers_qb = CompetencyUser::with(['user', 'company', 'service', 'competency'])
             ->join('users', 'user_competencies.user_id', '=', 'users.id')
             ->leftJoin('employers', 'users.employer_id', '=', 'employers.id')
             ->select(
@@ -3742,10 +3711,11 @@ class UserController extends Controller
                 'users.fname',
                 'users.lname',
                 'employers.name as employer_name',
-                'users.company_id' // <-- ajout dans le select
+                'users.company_id'
             )
-            ->where('users.company_id', $this->company->id) // <-- ajout du filtre
-            ->get();
+            ->where('users.company_id', $this->company->id);
+        $this->scopeContractorEmployer($competencyUsers_qb, 'users.employer_id');
+        $competencyUsers = $competencyUsers_qb->get();
 
         return view('management.users.contractor-inventory', [
             '_user' => $user,
@@ -4820,5 +4790,129 @@ class UserController extends Controller
                 }
             }
         }
+    }
+
+    /**
+     * Rôle choisi dans le formulaire (pas le rôle encore en base).
+     * Obligatoire pour exiger l'employeur quand on passe de trainee à contracteur responsable.
+     */
+    private function submittedRoleRequiresEmployer(Request $request): bool
+    {
+        if (!$request->has('role_id')) {
+            return false;
+        }
+
+        return (int) $request->input('role_id') === Role::CONTRACTOR_RESPONSIBLE_ROLE_ID;
+    }
+
+    private function assertEmployerWhenContractorRole(Request $request): void
+    {
+        if (!$this->submittedRoleRequiresEmployer($request)) {
+            return;
+        }
+
+        if ($this->resolvedEmployerIdFromRequest($request) === null) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'employer_id' => __('users.employer_required_for_contractor_responsible'),
+            ]);
+        }
+    }
+
+    private function resolvedEmployerIdFromRequest(Request $request): ?int
+    {
+        if (!$request->has('employer_id')) {
+            return null;
+        }
+
+        $raw = $request->input('employer_id');
+
+        if ($raw === null || $raw === '' || $raw === '0') {
+            return null;
+        }
+
+        return (int) $raw;
+    }
+
+    private function normalizeEmployerIdInput(Request $request): void
+    {
+        if (!$request->has('employer_id')) {
+            return;
+        }
+
+        $raw = $request->input('employer_id');
+        if ($raw === '' || $raw === '0') {
+            $request->merge(['employer_id' => null]);
+        }
+    }
+
+    private function userFormValidationRules(Request $request, ?User $user = null): array
+    {
+        $isContractorResponsible = fn () => $this->submittedRoleRequiresEmployer($request);
+
+        return [
+            'uid' => 'nullable|string|max:64',
+            'fname' => 'nullable|string|max:60',
+            'lname' => 'nullable|string|max:60',
+            'username' => 'nullable|string|max:64',
+            'password' => 'nullable|string|max:64',
+            'name' => 'nullable|string|max:255',
+            'person_id' => 'nullable|string|max:255',
+            'remember_token' => 'nullable|string|max:100',
+            'role_id' => 'nullable|exists:roles,id',
+            'lang' => 'nullable|string|max:2',
+            'email' => 'nullable|string|email|max:64',
+            'email2' => 'nullable|string|email|max:64',
+            'company_id' => 'nullable|string|max:64',
+            'department_id' => 'nullable|string|max:64',
+            'datestart' => 'nullable|string|max:64',
+            'datestop' => 'nullable|string|max:64',
+            'work_id' => 'nullable|string|max:64',
+            'nas' => 'nullable|string|max:64',
+            'sex' => 'nullable|string|max:64',
+            'minority' => 'nullable|string|max:64',
+            'subdepartment_id' => 'nullable|string|max:64',
+            'employer_id' => [
+                Rule::requiredIf($isContractorResponsible),
+                'nullable',
+                Rule::when(
+                    fn () => $this->resolvedEmployerIdFromRequest($request) !== null,
+                    ['exists:employers,id']
+                ),
+            ],
+            'status' => 'required|string|max:64',
+            'location_id' => 'nullable|string|max:64',
+            'job_status' => 'nullable|string|max:64',
+            'section_id' => 'nullable|string|max:64',
+            'dateofbirth' => 'nullable|string|max:64',
+            'seniority_date' => 'nullable|string|max:64',
+            'employe_category_id' => 'nullable|string|max:64',
+            'place_of_birth_id' => 'nullable|string|max:64',
+            'port_attach_id' => 'nullable|string|max:64',
+            'adress' => 'nullable|string|max:64',
+            'phone_number' => 'nullable|string|max:64',
+            'emergency_contact' => 'nullable|string|max:64',
+            'emergency_phone_number' => 'nullable|string|max:64',
+            'iscontractor' => 'nullable|boolean',
+            'cross_id' => 'nullable|integer',
+            'is_deleted' => 'nullable|boolean',
+            'failed_logins' => 'nullable|integer',
+            'security_answer' => 'nullable|string|max:255',
+            'is_lockout_resp' => 'nullable|string|max:255',
+            'is_adminreq' => 'nullable|string|max:255',
+            'is_procedure_resp' => 'nullable|string|max:255',
+            'team_id' => 'nullable|string|max:255',
+            'avatar' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
+            'supervisor' => 'nullable',
+            'job_family_id' => 'nullable|string|max:64',
+            'subjob_id' => 'nullable|string|max:64',
+        ];
+    }
+
+    private function userFormValidationMessages(): array
+    {
+        return [
+            'employer_id.required' => __('users.employer_required_for_contractor_responsible'),
+            'employer_id.exists' => __('users.employer_required_for_contractor_responsible'),
+        ];
     }
 }

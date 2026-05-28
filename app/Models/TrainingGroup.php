@@ -18,8 +18,19 @@ class TrainingGroup extends Model
         'prefix',
         'company_id',
         'interforce_profile_id',
-        'under_revision'
+        'under_revision',
+        'contractor_assign',
     ];
+
+    public function scopeVisibleToUser($query, $user)
+    {
+        $contractor_assign = [0, 1];
+        if ($user && $user->role_user && $user->role_user->role && $user->role_user->role->id == 6) {
+            $contractor_assign = [1];
+        }
+
+        return $query->whereIn('contractor_assign', $contractor_assign);
+    }
 
     /**
      * Get the trainings

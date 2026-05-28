@@ -108,14 +108,6 @@ class FormFieldController extends Controller
             unset($data['_token']);
             unset($data['id']);
 
-            $last_form_field = FormField::where('form_id', $form_id)->orderBy('order', 'DESC')->limit(1)->first();
-            $order = 0;
-            if ($last_form_field)
-            {
-                $order = $last_form_field->order;
-            }
-            $data['order'] = $order + 1;
-
             $data = $this->get_not_null($data);
             if ($form_field)
             {
@@ -123,6 +115,14 @@ class FormFieldController extends Controller
             }
             else
             {
+                $last_form_field = FormField::where('form_id', $form_id)->orderBy('order', 'DESC')->limit(1)->first();
+                $order = 0;
+                if ($last_form_field)
+                {
+                    $order = $last_form_field->order;
+                }
+                $data['order'] = $order + 1;
+
                 $form_field = FormField::create($data);
             }
         }

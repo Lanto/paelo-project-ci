@@ -26,14 +26,16 @@ foreach ($is_visible_training_list as $var => $val)
                 </div>
                 <div class="d-flex align-items-center justify-content-between gap-6">
                     @if ($is_assign)
-                    <button type="button" id="bulk-action-delete-{{ $category_id }}" data-type="delete" data-category-id="{{ $category_id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-bulk-action-delete" class="bulk-action-delete btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9 d-none">
-                        <i class="ti ti-trash fs-4"></i>
-                        {{ __("app.delete") }}
-                    </button>
-                    <button type="button" id="bulk-action-reassign-{{ $category_id }}" data-type="reassign" data-category-id="{{ $category_id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-bulk-action-reassign" class="bulk-action-reassign btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9 d-none">
-                        <i class="ti ti-refresh fs-4"></i>
-                        {{ __("app.reassign") }}
-                    </button>
+                    @if(optional(auth()->user()->role_user)->role_id != 6)                
+                        <button type="button" id="bulk-action-delete-{{ $category_id }}" data-type="delete" data-category-id="{{ $category_id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-bulk-action-delete" class="bulk-action-delete btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9 d-none">
+                            <i class="ti ti-trash fs-4"></i>
+                            {{ __("app.delete") }}
+                        </button>
+                        <button type="button" id="bulk-action-reassign-{{ $category_id }}" data-type="reassign" data-category-id="{{ $category_id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-bulk-action-reassign" class="bulk-action-reassign btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9 d-none">
+                            <i class="ti ti-refresh fs-4"></i>
+                            {{ __("app.reassign") }}
+                        </button>
+                    @endif
                     <a href="{{ route('user-training.create', [$locale, $user->id, $category_id]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                         <i class="ti ti-plus fs-4"></i>
                         {{ __("app.add_new") }}
@@ -321,14 +323,18 @@ foreach ($is_visible_training_list as $var => $val)
     const action_btn_reassign_<?=$category_id?> = document.getElementById('bulk-action-reassign-<?=$category_id?>');
     const action_btn_delete_<?=$category_id?> = document.getElementById('bulk-action-delete-<?=$category_id?>');
 
-    select_all_<?=$category_id?>.addEventListener('change', function() {
-        checkboxes_<?=$category_id?>.forEach(cb => cb.checked = this.checked);
-        toggle_action_button_<?=$category_id?>();
-    });
+    if (select_all_<?=$category_id?>) {
+        select_all_<?=$category_id?>.addEventListener('change', function() {
+            checkboxes_<?=$category_id?>.forEach(cb => cb.checked = this.checked);
+            toggle_action_button_<?=$category_id?>();
+        });
+    }
 
     checkboxes_<?=$category_id?>.forEach(cb => {
         cb.addEventListener('change', function() {
-            select_all_<?=$category_id?>.checked = [...checkboxes_<?=$category_id?>].every(c => c.checked);
+            if (select_all_<?=$category_id?>) {
+                select_all_<?=$category_id?>.checked = [...checkboxes_<?=$category_id?>].every(c => c.checked);
+            }
             toggle_action_button_<?=$category_id?>();
         });
     });
@@ -336,7 +342,11 @@ foreach ($is_visible_training_list as $var => $val)
     // toggle_action_button
     function toggle_action_button_<?=$category_id?> () {
         const any_checked = [...checkboxes_<?=$category_id?>].some(cb => cb.checked);
-        action_btn_reassign_<?=$category_id?>.classList.toggle('d-none', !any_checked);
-        action_btn_delete_<?=$category_id?>.classList.toggle('d-none', !any_checked);
+        if (action_btn_reassign_<?=$category_id?>) {
+            action_btn_reassign_<?=$category_id?>.classList.toggle('d-none', !any_checked);
+        }
+        if (action_btn_delete_<?=$category_id?>) {
+            action_btn_delete_<?=$category_id?>.classList.toggle('d-none', !any_checked);
+        }
     }
 </script>

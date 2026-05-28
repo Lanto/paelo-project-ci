@@ -630,6 +630,7 @@ return [
     'please_select_training_group' => 'Por favor seleccione un grupo de formaciones',
     'please_select_trainings' => 'Por favor seleccione al menos una formación.',
     'select_trainings' => 'Seleccionar formaciones',
+    'select_competencies' => 'Seleccionar competencias',
     'please_select_users' => 'Por favor seleccione los usuarios',
     'portable_document_format' => 'Formato de documento portátil',
     'position' => 'Puesto',
