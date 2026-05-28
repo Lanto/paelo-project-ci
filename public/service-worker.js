@@ -3,7 +3,7 @@
  * Handles caching for inspection module offline mode
  */
 
-const CACHE_VERSION = 'v4';
+const CACHE_VERSION = 'v9';
 const STATIC_CACHE = `paelo-static-${CACHE_VERSION}`;
 const PAGES_CACHE = `paelo-pages-${CACHE_VERSION}`;
 const OFFLINE_PAGE = '/offline.html';
@@ -24,9 +24,9 @@ const DB_NAME = 'paelo_offline_v1';
 
 const DB_STORES = [
     { name: 'conform_queue',          opts: { keyPath: 'id',       autoIncrement: true } },
-    { name: 'conform_states',         opts: { keyPath: 'stateKey'                      } },
+    { name: 'conform_states',         opts: { keyPath: 'stateKey', user_inspection_id: 'user_inspection_id' } },
     { name: 'nc_queue',               opts: { keyPath: 'id',       autoIncrement: true } },
-    { name: 'nc_states',              opts: { keyPath: 'detailId'                      } },
+    { name: 'nc_states',              opts: { keyPath: 'ncKey'                         } },
     { name: 'complete_queue',         opts: { keyPath: 'id',       autoIncrement: true } },
     { name: 'inspections_sync_queue', opts: { keyPath: 'id'                            } },
     { name: 'inspections_meta',       opts: { keyPath: 'key'                           } },
@@ -40,18 +40,35 @@ function ensureStores(db) {
     });
 }
 
+function migrateStores(db, oldNcKeyPath) {
+    if (oldNcKeyPath === 'detailId' && db.objectStoreNames.contains('nc_states')) {
+        db.deleteObjectStore('nc_states');
+        db.createObjectStore('nc_states', { keyPath: 'ncKey' });
+    }
+    ensureStores(db);
+}
+
+function getNcKeyPath(db) {
+    if (!db.objectStoreNames.contains('nc_states')) return null;
+    try {
+        return db.transaction('nc_states', 'readonly').objectStore('nc_states').keyPath;
+    } catch { return null; }
+}
+
 function openDB() {
     return new Promise((resolve, reject) => {
         const probe = indexedDB.open(DB_NAME);
         probe.onupgradeneeded = (e) => ensureStores(e.target.result);
         probe.onsuccess = () => {
             const db = probe.result;
-            const missing = DB_STORES.filter(s => !db.objectStoreNames.contains(s.name));
-            if (missing.length === 0) { resolve(db); return; }
+            const missing       = DB_STORES.filter(s => !db.objectStoreNames.contains(s.name));
+            const oldNcKeyPath  = getNcKeyPath(db);
+            const needsMigrate  = oldNcKeyPath === 'detailId';
+            if (missing.length === 0 && !needsMigrate) { resolve(db); return; }
             const next = db.version + 1;
             db.close();
             const upgrade = indexedDB.open(DB_NAME, next);
-            upgrade.onupgradeneeded = (e) => ensureStores(e.target.result);
+            upgrade.onupgradeneeded = (e) => migrateStores(e.target.result, oldNcKeyPath);
             upgrade.onsuccess = () => resolve(upgrade.result);
             upgrade.onerror   = () => reject(upgrade.error);
         };
@@ -73,6 +90,15 @@ function dbDelete(storeName, key) {
         const tx = db.transaction(storeName, 'readwrite');
         const req = tx.objectStore(storeName).delete(key);
         req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+    }));
+}
+
+function dbCount(storeName) {
+    return openDB().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).count();
+        req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
     }));
 }
@@ -250,6 +276,7 @@ async function queueConformRequest(url, body) {
         if (detailId) {
             tx.objectStore('conform_states').put({
                 stateKey:   'detail_' + detailId,
+                user_inspection_id: userInspectionId,
                 detailId:   detailId,
                 is_conform: isConform,
             });
@@ -260,34 +287,64 @@ async function queueConformRequest(url, body) {
     });
 }
 
+// ======== CSRF Token refresh ========
+
+/**
+ * Récupère un token CSRF frais depuis le serveur.
+ * Retourne null si la session est expirée ou le réseau indisponible.
+ */
+async function fetchFreshCsrfToken() {
+    try {
+        const res = await fetch('/pwa/csrf-token', {
+            credentials: 'include',
+            headers: { 'Accept': 'application/json' },
+        });
+        if (res.ok) {
+            const data = await res.json();
+            return data.token || null;
+        }
+        // 401/302/419 = session expirée
+        return null;
+    } catch {
+        return null;
+    }
+}
+
 // ======== Background Sync ========
 
 self.addEventListener('sync', (event) => {
     if (event.tag === SYNC_TAG_CONFORM) {
-        event.waitUntil(syncConformUpdates());
+        event.waitUntil(fetchFreshCsrfToken().then(t => syncConformUpdates(t)));
     }
     if (event.tag === SYNC_TAG_NC) {
-        event.waitUntil(syncNcUpdates());
+        event.waitUntil(fetchFreshCsrfToken().then(t => syncNcUpdates(t)));
     }
     if (event.tag === SYNC_TAG_COMPLETE) {
-        event.waitUntil(syncCompleteInspection());
+        event.waitUntil(fetchFreshCsrfToken().then(t => syncCompleteInspection(t)));
     }
     if (event.tag === SYNC_TAG_DETAILS) {
-        event.waitUntil(syncDetailsUpdates());
+        event.waitUntil(fetchFreshCsrfToken().then(t => syncDetailsUpdates(t)));
     }
 });
 
 // ---- Sync: conform status updates ----
 
-async function syncConformUpdates() {
+async function syncConformUpdates(freshToken) {
     const queue = await dbGetAll('conform_queue');
     const results = { success: 0, failed: 0 };
 
     for (const item of queue) {
         try {
+            // Remplacer le _token dans le body URLSearchParams par le token frais si disponible
+            let body = item.body;
+            if (freshToken && body) {
+                const params = new URLSearchParams(body);
+                params.set('_token', freshToken);
+                body = params.toString();
+            }
             const response = await fetch(item.url, {
                 method: 'POST',
-                body: item.body,
+                body,
                 headers: {
                     'Content-Type': 'application/x-www-form-urlencoded',
                     'X-Requested-With': 'XMLHttpRequest',
@@ -300,7 +357,7 @@ async function syncConformUpdates() {
                 // ne soit réappliquée à tort lors des rechargements de page ultérieurs
                 const match = item.url.match(/\/detail\/([^/]+)\/update-conform-status/);
                 if (match) {
-                    await dbDelete('conform_states', 'detail_' + match[1]).catch(() => {});
+                    await dbDelete('conform_states', 'detail_' + match[1] + '_' + item.user_inspection_id).catch(() => {});
                 }
                 results.success++;
             } else {
@@ -316,14 +373,15 @@ async function syncConformUpdates() {
 
 // ---- Sync: non-conformity saves ----
 
-async function syncNcUpdates() {
+async function syncNcUpdates(freshToken) {
     const queue = await dbGetAll('nc_queue');
     const results = { success: 0, failed: 0 };
 
     for (const item of queue) {
         try {
+            const token = freshToken ?? item.csrfToken;
             const formData = new FormData();
-            formData.append('_token', item.csrfToken);
+            formData.append('_token', token);
 
             if (item.description)        formData.append('description',         item.description);
             if (item.observation_date)   formData.append('observation_date',    item.observation_date);
@@ -348,15 +406,16 @@ async function syncNcUpdates() {
                 method: 'POST',
                 body: formData,
                 headers: {
-                    'X-CSRF-TOKEN': item.csrfToken,
+                    'X-CSRF-TOKEN': token,
                     'X-Requested-With': 'XMLHttpRequest',
                     'Accept': 'application/json',
                 },
             });
             if (response.ok) {
                 await dbDelete('nc_queue', item.id);
-                // Nettoyer aussi nc_states une fois la NC synchronisée
-                if (item.detailId) await dbDelete('nc_states', item.detailId);
+                if (item.detailId && item.userInspectionId) {
+                    await dbDelete('nc_states', 'detail_' + item.detailId + '_ui_' + item.userInspectionId).catch(() => {});
+                }
                 results.success++;
             } else {
                 results.failed++;
@@ -371,14 +430,23 @@ async function syncNcUpdates() {
 
 // ---- Sync: complete inspection ----
 
-async function syncCompleteInspection() {
+async function syncCompleteInspection(freshToken) {
+    const [ncPending, conformPending] = await Promise.all([
+        dbCount('nc_queue').catch(() => 0),
+        dbCount('conform_queue').catch(() => 0),
+    ]);
+    if (ncPending > 0 || conformPending > 0) {
+        await notifyClients({ type: 'SYNC_COMPLETE', queue: 'complete', results: { success: 0, failed: 0, deferred: true } });
+        return;
+    }
+
     const queue = await dbGetAll('complete_queue');
     const results = { success: 0, failed: 0 };
 
     for (const item of queue) {
         try {
             const body = new URLSearchParams({
-                _token:    item.csrfToken,
+                _token:    freshToken ?? item.csrfToken,
                 completed: '1',
             }).toString();
 
@@ -409,14 +477,14 @@ async function syncCompleteInspection() {
 
 // ---- Sync: inspection details (date + employee name) ----
 
-async function syncDetailsUpdates() {
+async function syncDetailsUpdates(freshToken) {
     const queue = await dbGetAll('details_queue');
     const results = { success: 0, failed: 0 };
 
     for (const item of queue) {
         try {
             const body = new URLSearchParams({
-                _token:          item.csrfToken,
+                _token:          freshToken ?? item.csrfToken,
                 _method:         'PUT',
                 inspection_date: item.inspection_date,
                 employee_name:   item.employee_name,
@@ -506,10 +574,12 @@ async function prefetchPages(urls) {
  * et pour un déclenchement immédiat au retour en ligne.
  */
 async function triggerAllSyncs() {
-    await Promise.allSettled([
-        syncConformUpdates(),
-        syncNcUpdates(),
-        syncCompleteInspection(),
-        syncDetailsUpdates(),
-    ]);
+    // Récupérer un token CSRF frais une seule fois pour tous les syncs.
+    const freshToken = await fetchFreshCsrfToken();
+
+    // Ordre séquentiel obligatoire : NC et conform AVANT complete.
+    await syncNcUpdates(freshToken).catch(() => {});
+    await syncConformUpdates(freshToken).catch(() => {});
+    await syncDetailsUpdates(freshToken).catch(() => {});
+    await syncCompleteInspection(freshToken).catch(() => {});
 }

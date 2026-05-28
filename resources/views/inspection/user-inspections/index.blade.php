@@ -53,7 +53,7 @@
                         </thead>
                         <tbody class="{{ $setting->table_tbody_class }}">
                             @forelse ($blank_inspections as $user_inspection)
-                            <tr style="vertical-align: middle">
+                            <tr style="vertical-align: middle" data-user-inspection-id="{{ $user_inspection->id }}">
                                 <td>{{ $user_inspection->inspection->inspection_name }}</td>
                                 <td>{{ $user_inspection->periodicity == 1 ? __('inspection.monthly') : __('inspection.quarterly') }}</td>
                                 <td>{{ $user_inspection->expiration_date ? $user_inspection->expiration_date->format('Y-m-d') : '-' }}</td>
@@ -138,7 +138,7 @@
                         </thead>
                         <tbody class="{{ $setting->table_tbody_class }}">
                             @forelse ($inspections_to_complete as $user_inspection)
-                            <tr style="vertical-align: middle">
+                            <tr style="vertical-align: middle" data-user-inspection-id="{{ $user_inspection->id }}">
                                 <td>{{ $user_inspection->inspection->inspection_name }}</td>
                                 <td>{{ $user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-' }}</td>
                                 <td>{{ $user_inspection->updated_at ? $user_inspection->updated_at->format('Y-m-d') : ($user_inspection->assigned_date ? $user_inspection->assigned_date->format('Y-m-d') : '-') }}</td>
@@ -187,8 +187,101 @@
 <script>
 (function () {
     'use strict';
-    document.addEventListener('DOMContentLoaded', function () { window.PwaOffline.dispatchSync(); });
+
+    async function _applyPendingCompletes() {
+        try {
+            var db = await window.PwaOffline.openDB();
+            var allMeta = await new Promise(function (resolve, reject) {
+                var tx  = db.transaction('inspections_meta', 'readonly');
+                var req = tx.objectStore('inspections_meta').getAll();
+                req.onsuccess = function () { resolve(req.result); };
+                req.onerror   = function () { reject(req.error); };
+            });
+
+            var pending = allMeta.filter(function (m) {
+                return m.key && m.key.indexOf('pending_complete_') === 0;
+            });
+
+            if (!pending.length) return;
+
+            var tbody = document.querySelector('#user-inspections-to-complete tbody');
+            if (!tbody) return;
+
+            var today = new Date().toISOString().slice(0, 10);
+            var completedLabel = @js(__('inspection.completed'));
+            var completedBadge = '<span class="badge bg-success">' + completedLabel + '</span>';
+            var syncNote       = ' <small class="text-muted ms-1">(sync)</small>';
+
+            var toDelete = [];
+
+            var blankTbody = document.querySelector('#user-inspections-blank tbody');
+
+            pending.forEach(function (meta) {
+                var uiid = meta.userInspectionId;
+                var row  = tbody.querySelector('tr[data-user-inspection-id="' + uiid + '"]');
+
+                // Retirer la ligne du tableau "blank" si elle s'y trouve
+                if (blankTbody) {
+                    var blankRow = blankTbody.querySelector('tr[data-user-inspection-id="' + uiid + '"]');
+                    if (blankRow) blankRow.remove();
+                }
+
+                if (row) {
+                    var statusCell = row.querySelector('td:nth-child(5)');
+                    // Déjà synchronisé côté serveur → nettoyer IndexedDB
+                    if (statusCell && statusCell.querySelector('.badge.bg-success')) {
+                        toDelete.push(meta.key);
+                        return;
+                    }
+                    if (statusCell) {
+                        statusCell.innerHTML = completedBadge + syncNote;
+                    }
+                    var lastModCell = row.querySelector('td:nth-child(3)');
+                    if (lastModCell) lastModCell.textContent = today;
+                } else {
+                    // Injecter une nouvelle ligne en tête du tableau
+                    var emptyRow = tbody.querySelector('td[colspan]');
+                    if (emptyRow) emptyRow.closest('tr').remove();
+
+                    var tr = document.createElement('tr');
+                    tr.style.verticalAlign = 'middle';
+                    tr.setAttribute('data-user-inspection-id', uiid);
+                    tr.innerHTML =
+                        '<td>' + (meta.inspectionName || '') + '</td>' +
+                        '<td>' + (meta.assignedDate || '-') + '</td>' +
+                        '<td>' + today + '</td>' +
+                        '<td>' + (meta.expirationDate || '-') + '</td>' +
+                        '<td>' + completedBadge + syncNote + '</td>' +
+                        '<td class="sticky-search-button"></td>';
+                    tbody.prepend(tr);
+                }
+            });
+
+            if (toDelete.length) {
+                var db2 = await window.PwaOffline.openDB();
+                toDelete.forEach(function (key) {
+                    var tx2 = db2.transaction('inspections_meta', 'readwrite');
+                    tx2.objectStore('inspections_meta').delete(key);
+                });
+            }
+        } catch (e) {
+            console.warn('_applyPendingCompletes error:', e);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        window.PwaOffline.dispatchSync();
+        _applyPendingCompletes();
+    });
+
     window.addEventListener('online', function () { window.PwaOffline.dispatchSync(); });
+
+    // Après une sync réussie, nettoyer les entrées obsolètes
+    window.addEventListener('pwa-sync-complete', function (e) {
+        if (e.detail && e.detail.queue === 'complete' && e.detail.results && e.detail.results.success > 0) {
+            _applyPendingCompletes();
+        }
+    });
 })();
 </script>
 @endpush

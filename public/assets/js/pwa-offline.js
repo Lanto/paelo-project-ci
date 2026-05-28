@@ -11,7 +11,7 @@
         { name: 'conform_queue',          opts: { keyPath: 'id',       autoIncrement: true } },
         { name: 'conform_states',         opts: { keyPath: 'stateKey'                      } },
         { name: 'nc_queue',               opts: { keyPath: 'id',       autoIncrement: true } },
-        { name: 'nc_states',              opts: { keyPath: 'detailId'                      } },
+        { name: 'nc_states',              opts: { keyPath: 'ncKey'                         } },
         { name: 'complete_queue',         opts: { keyPath: 'id',       autoIncrement: true } },
         { name: 'inspections_sync_queue', opts: { keyPath: 'id'                            } },
         { name: 'inspections_meta',       opts: { keyPath: 'key'                           } },
@@ -105,18 +105,19 @@
 
     // ---- Pré-cache des données NC (texte + images) dans IndexedDB ----
 
-    function _saveNcState(detailId, fields) {
+    function _saveNcState(detailId, userInspectionId, fields) {
+        var ncKey = 'detail_' + detailId + '_ui_' + userInspectionId;
         return openDB().then(function (db) {
             return new Promise(function (resolve, reject) {
                 var tx = db.transaction('nc_states', 'readwrite');
-                tx.objectStore('nc_states').put(Object.assign({ detailId: parseInt(detailId, 10) || detailId }, fields));
+                tx.objectStore('nc_states').put(Object.assign({ ncKey: ncKey, detailId: parseInt(detailId, 10) || detailId, userInspectionId: userInspectionId }, fields));
                 tx.oncomplete = resolve;
                 tx.onerror    = function () { reject(tx.error); };
             });
         });
     }
 
-    function _hasPendingNc(detailId) {
+    function _hasPendingNc(detailId, userInspectionId) {
         return openDB().then(function (db) {
             return new Promise(function (resolve) {
                 var tx  = db.transaction('nc_queue', 'readonly');
@@ -124,7 +125,9 @@
                 req.onsuccess = function () {
                     var id = parseInt(detailId, 10) || detailId;
                     resolve(req.result.some(function (item) {
-                        return parseInt(item.detailId, 10) === id || item.detailId === id;
+                        var sameDetail = parseInt(item.detailId, 10) === id || item.detailId === id;
+                        var sameUi    = !userInspectionId || item.userInspectionId == userInspectionId;
+                        return sameDetail && sameUi;
                     }));
                 };
                 req.onerror = function () { resolve(false); };
@@ -141,8 +144,9 @@
     }
 
     function _cacheNcItem(item) {
-        var detailId = item.detail_id;
-        return _hasPendingNc(detailId).then(function (hasPending) {
+        var detailId         = item.detail_id;
+        var userInspectionId = item.user_inspection_id;
+        return _hasPendingNc(detailId, userInspectionId).then(function (hasPending) {
             if (hasPending) return; // Ne pas écraser les éditions offline en attente
             var fields = {
                 description:         item.description         || '',
@@ -181,7 +185,7 @@
                     }).catch(function () {});
                 });
             }
-            return p.then(function () { return _saveNcState(detailId, fields); });
+            return p.then(function () { return _saveNcState(detailId, userInspectionId, fields); });
         });
     }
 
