@@ -7,7 +7,7 @@
  */
 
 const DB_NAME    = 'paelo_offline_v1';
-const DB_VERSION = 4;
+const DB_VERSION = 5;
 
 function openDB() {
     return new Promise((resolve, reject) => {
@@ -24,9 +24,10 @@ function openDB() {
             if (!db.objectStoreNames.contains('nc_queue')) {
                 db.createObjectStore('nc_queue', { keyPath: 'id', autoIncrement: true });
             }
-            if (!db.objectStoreNames.contains('nc_states')) {
-                db.createObjectStore('nc_states', { keyPath: 'detailId' });
+            if (db.objectStoreNames.contains('nc_states')) {
+                db.deleteObjectStore('nc_states');
             }
+            db.createObjectStore('nc_states', { keyPath: 'ncKey' });
             if (!db.objectStoreNames.contains('complete_queue')) {
                 db.createObjectStore('complete_queue', { keyPath: 'id', autoIncrement: true });
             }

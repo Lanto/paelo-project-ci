@@ -1100,24 +1100,26 @@
         });
     }
 
-    async function _queueConform(detailId, statusValue, url, bodyParams) {
+    async function _queueConform(detailId, statusValue, url, bodyParams, userInspectionId) {
         var db = await _openOfflineDB();
         return new Promise(function (resolve, reject) {
             var tx = db.transaction(['conform_queue', 'conform_states'], 'readwrite');
             tx.objectStore('conform_queue').add({ url: url, body: bodyParams });
-            tx.objectStore('conform_states').put({ stateKey: 'detail_' + detailId, detailId: detailId, is_conform: statusValue });
+            tx.objectStore('conform_states').put({ stateKey: 'detail_' + detailId, detailId: detailId, is_conform: statusValue, user_inspection_id: userInspectionId });
             tx.oncomplete = resolve;
             tx.onerror    = function () { reject(tx.error); };
         });
     }
 
     async function _queueNc(detailId, url, csrfToken, fields) {
+        var _userInspectionId = {{ $userInspection->id }};
+        var _ncKey = 'detail_' + detailId + '_ui_' + _userInspectionId;
         var db = await _openOfflineDB();
         return new Promise(function (resolve, reject) {
-            var item = Object.assign({ url: url, csrfToken: csrfToken, detailId: detailId }, fields);
+            var item = Object.assign({ url: url, csrfToken: csrfToken, detailId: detailId, userInspectionId: _userInspectionId }, fields);
             var tx = db.transaction(['nc_queue', 'nc_states'], 'readwrite');
             tx.objectStore('nc_queue').add(item);
-            tx.objectStore('nc_states').put(Object.assign({ detailId: parseInt(detailId, 10) || detailId }, fields));
+            tx.objectStore('nc_states').put(Object.assign({ ncKey: _ncKey, detailId: parseInt(detailId, 10) || detailId, userInspectionId: _userInspectionId }, fields));
             tx.oncomplete = resolve;
             tx.onerror    = function () { reject(tx.error); };
         });
@@ -1131,6 +1133,18 @@
             tx.oncomplete = resolve;
             tx.onerror    = function () { reject(tx.error); };
         });
+    }
+
+    async function _savePendingComplete(meta) {
+        try {
+            var db = await _openOfflineDB();
+            return new Promise(function (resolve, reject) {
+                var tx = db.transaction('inspections_meta', 'readwrite');
+                tx.objectStore('inspections_meta').put(meta);
+                tx.oncomplete = resolve;
+                tx.onerror    = function () { reject(tx.error); };
+            });
+        } catch (e) { /* ignore */ }
     }
 
     async function _registerBgSync(tag) {
@@ -1154,6 +1168,7 @@
                     stateKey:   'detail_' + detailId,
                     detailId:   detailId,
                     is_conform: isConformValue,
+                    user_inspection_id: {{ $userInspection->id }},
                 });
                 tx.oncomplete = resolve;
                 tx.onerror    = function () { reject(tx.error); };
@@ -1171,19 +1186,33 @@
                 req.onsuccess = function () { resolve(req.result); };
                 req.onerror   = function () { reject(req.error); };
             });
-            states.forEach(function (state) {
+            var _currentUserInspectionId = {{ $userInspection->id }};
+            states
+                .filter(function (s) { return s.user_inspection_id === _currentUserInspectionId; })
+                .forEach(function (state) {
                 var row = document.querySelector('tr[data-detail-id="' + state.detailId + '"]');
                 if (!row) return;
-                var btn = row.querySelector('.status-toggle-btn');
-                if (!btn) return;
                 var isConform = state.is_conform === 1 || state.is_conform === true || state.is_conform === '1' || state.is_conform === 'true';
-                if (isConform) {
-                    btn.style.display = '';
-                    btn.classList.remove('non-conform');
-                    btn.classList.add('conform');
-                    var fb = row.querySelector('.form-toggle-btn');
-                    if (fb) fb.remove();
-                } else {
+                updateTaskNameBackground(row, isConform);
+                var btn = row.querySelector('.status-toggle-btn');
+                if (!btn) {
+                    if (!isConform) return; // Déjà non-conforme depuis le serveur, rien à faire sur les boutons
+                    // isConform mais pas de status-toggle-btn → le point était non-conforme côté serveur
+                    // Il faut créer le bouton conforme et supprimer le form-toggle-btn
+                    var _fb = row.querySelector('.form-toggle-btn');
+                    if (_fb) _fb.remove();
+                    var _conformBtn = document.createElement('button');
+                    _conformBtn.type = 'button';
+                    _conformBtn.className = 'btn btn-link p-0 status-toggle-btn conform';
+                    _conformBtn.setAttribute('data-detail-id', state.detailId);
+                    _conformBtn.setAttribute('onclick', 'toggleConformStatus(this)');
+                    _conformBtn.setAttribute('title', '{{ __("inspection.table.conform") }}');
+                    _conformBtn.innerHTML = '<i class="ti ti-check fs-4"></i>';
+                    var _container = row.querySelector('.d-flex');
+                    if (_container) _container.appendChild(_conformBtn);
+                    return;
+                }
+                if (!isConform){
                     btn.style.display = 'none';
                     btn.classList.add('non-conform');
                     btn.classList.remove('conform');
@@ -1197,8 +1226,13 @@
                         _nc.innerHTML = '<i class="ti ti-file-text fs-4"></i>';
                         btn.parentElement.appendChild(_nc);
                     }
+                } else {
+                    btn.style.display = '';
+                    btn.classList.remove('non-conform');
+                    btn.classList.add('conform');
+                    var fb = row.querySelector('.form-toggle-btn');
+                    if (fb) fb.remove();
                 }
-                updateTaskNameBackground(row, isConform);
             });
             if (states.length) updateCompletionCheckboxState();
         } catch (e) {
@@ -1218,11 +1252,13 @@
 
     // Sauvegarde locale d'un état NC (sans enfile dans nc_queue — juste le state)
     async function _saveNcState(detailId, fields) {
+        var _userInspectionId = {{ $userInspection->id }};
+        var _ncKey = 'detail_' + detailId + '_ui_' + _userInspectionId;
         try {
             var db = await _openOfflineDB();
             return new Promise(function (resolve, reject) {
                 var tx = db.transaction('nc_states', 'readwrite');
-                tx.objectStore('nc_states').put(Object.assign({ detailId: parseInt(detailId, 10) || detailId }, fields));
+                tx.objectStore('nc_states').put(Object.assign({ ncKey: _ncKey, detailId: parseInt(detailId, 10) || detailId, userInspectionId: _userInspectionId }, fields));
                 tx.oncomplete = resolve;
                 tx.onerror    = function () { reject(tx.error); };
             });
@@ -1231,11 +1267,13 @@
 
     // Lecture d'un état NC sauvegardé localement
     async function _loadNcState(detailId) {
+        var _userInspectionId = {{ $userInspection->id }};
+        var _ncKey = 'detail_' + detailId + '_ui_' + _userInspectionId;
         try {
             var db = await _openOfflineDB();
             return new Promise(function (resolve) {
                 var tx  = db.transaction('nc_states', 'readonly');
-                var req = tx.objectStore('nc_states').get(parseInt(detailId, 10) || detailId);
+                var req = tx.objectStore('nc_states').get(_ncKey);
                 req.onsuccess = function () { resolve(req.result || null); };
                 req.onerror   = function () { resolve(null); };
             });
@@ -1270,7 +1308,7 @@
     }
 
     // Mettre à jour le statut conforme/non conforme
-    function updateConformStatus(newStatus) {
+    async function updateConformStatus(newStatus) {
         if (!currentDetailId || !currentButton) {
             console.error('Missing detail ID or button');
             alert('{{ __("inspection.error_updating") }}');
@@ -1317,11 +1355,12 @@
         });
 
         // === OFFLINE : queue + mise à jour UI optimiste ===
-        if (!navigator.onLine) {
+        var _online = await isOnline();  
+        if (!_online) {
             var _savedDetailId = currentDetailId;
             var _savedButton   = currentButton;
 
-            _queueConform(_savedDetailId, statusValue, url, params.toString())
+            _queueConform(_savedDetailId, statusValue, url, params.toString(), {{ $userInspection->id }})
                 .then(function () { return _registerBgSync('sync-conform-updates'); })
                 .catch(function (e) { console.error('Offline queue conform error:', e); });
 
@@ -1771,9 +1810,10 @@
                 alert(data.message || '{{ __("inspection.error_loading_form") }}');
             }
         })
-        .catch(error => {
+        .catch(async error => {
             // Réseau coupé entre le check isOnline() et la requête → fallback offline
-            if (!navigator.onLine || error instanceof TypeError) {
+            var _online = await isOnline();
+            if (!_online || error instanceof TypeError) {
                 _openNcFormOffline(detailId, button);
             } else {
                 console.error('Error loading form:', error);
@@ -1923,7 +1963,7 @@
     });
 
     // Sauvegarder le formulaire de non-conformité
-    function saveNonConformity() {
+    async function saveNonConformity() {
         const form = document.getElementById('nonConformityForm');
         const detailId = form.getAttribute('data-detail-id');
 
@@ -2001,7 +2041,8 @@
             .replace(':detailId', detailId);
 
         // === OFFLINE : queue la NC dans IndexedDB ===
-        if (!navigator.onLine) {
+        var _online = await isOnline();
+        if (!_online) {
             const _ncImageOpt = document.querySelector('input[name="non_conform_image_option"]:checked');
             const _resImageOpt = document.querySelector('input[name="resolved_image_option"]:checked');
             const _ncFile  = document.getElementById('non_conform_image').files[0];
@@ -2284,8 +2325,21 @@
         }
     }
 
+    // Vérifie si le serveur est joignable via une requête HEAD (timeout 5s)
+    async function _isServerReachable(url) {
+        try {
+            const controller = new AbortController();
+            const timeout = setTimeout(() => controller.abort(), 5000);
+            const response = await fetch(url, { method: 'HEAD', signal: controller.signal });
+            clearTimeout(timeout);
+            return response.ok || response.status < 500;
+        } catch {
+            return false;
+        }
+    }
+
     // Fonction pour gérer le checkbox de complétion de l'inspection
-    function handleInspectionCompletion(checkbox) {
+    async function handleInspectionCompletion(checkbox) {
         // Vérifier à nouveau que tous sont conformes avant de permettre la complétion
         if (!checkAllDetailsConform()) {
             alert('{{ __("inspection.all_details_must_be_conform") }}');
@@ -2300,7 +2354,7 @@
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
         if (!csrfToken) {
             alert('{{ __("inspection.error_saving") }}');
-            checkbox.checked = !completed; // Revenir à l'état précédent
+            checkbox.checked = !completed;
             return;
         }
 
@@ -2311,16 +2365,28 @@
             .replace(':locale', locale)
             .replace(':inspection', inspectionId);
 
-        // === OFFLINE : queue la complétion ===
-        if (!navigator.onLine && completed) {
+        const offlineRedirectUrl = '{{ route("user-inspections.index", [$locale]) }}';
+
+        // === Vérification connectivité : isOnline() + joignabilité serveur ===
+        var _online = await isOnline();
+        const serverReachable = _online && await _isServerReachable(url);
+
+        if (!serverReachable && completed) {
+            // Enregistrement offline puis redirection immédiate
             _queueComplete(url, csrfToken)
                 .then(function () { return _registerBgSync('sync-complete-inspection'); })
                 .catch(function (e) { console.error('Offline queue complete error:', e); });
-            const _redirectUrl = '{{ route("user-inspections.index", [$locale]) }}?success=' + encodeURIComponent('{{ __("inspection.inspection_marked_completed") }}');
-            window.location.href = _redirectUrl;
+            _savePendingComplete({
+                key:               'pending_complete_' + {{ $userInspection->id }},
+                userInspectionId:  {{ $userInspection->id }},
+                inspectionName:    @js($inspection->inspection_name),
+                assignedDate:      '{{ $userInspection->assigned_date ? $userInspection->assigned_date->format('Y-m-d') : '-' }}',
+                expirationDate:    '{{ $userInspection->expiration_date ? $userInspection->expiration_date->format('Y-m-d') : '-' }}',
+            }).catch(function () {});
+            window.location.href = offlineRedirectUrl;
             return;
         }
-        // === FIN OFFLINE ===
+        // === FIN vérification connectivité ===
 
         fetch(url, {
             method: 'POST',
@@ -2343,23 +2409,26 @@
         })
         .then(data => {
             if (data.success) {
-                // Si la case est cochée, rediriger vers la page des inspections avec un message de succès
                 if (completed) {
-                    const redirectUrl = '{{ route("user-inspections.index", [$locale]) }}?success=' + encodeURIComponent('{{ __("inspection.inspection_marked_completed") }}');
+                    const redirectUrl = '{{ route("user-inspections.index", [$locale]) }}?success='
+                        + encodeURIComponent('{{ __("inspection.inspection_marked_completed") }}');
                     window.location.href = redirectUrl;
                 } else {
                     // Si on décoche, réactiver le checkbox et vérifier l'état
+                    checkbox.disabled = false;
                     updateCompletionCheckboxState();
                 }
             } else {
                 console.error('Error:', data.message || '{{ __("inspection.error_saving") }}');
-                checkbox.checked = !completed; // Revenir à l'état précédent
+                checkbox.checked = !completed;
+                checkbox.disabled = false;
                 updateCompletionCheckboxState();
             }
         })
         .catch(error => {
             console.error('Error:', error);
-            checkbox.checked = !completed; // Revenir à l'état précédent
+            checkbox.checked = !completed;
+            checkbox.disabled = false;
             updateCompletionCheckboxState();
         });
     }
@@ -2482,7 +2551,7 @@
     }
 
     // === Initialisation PWA offline ===
-    document.addEventListener('DOMContentLoaded', function () {
+    document.addEventListener('DOMContentLoaded',async function () {
         // Appliquer les états conform en attente de sync
         _applyOfflineConformStates();
 
@@ -2492,9 +2561,17 @@
         // Intercepter le formulaire d'édition des détails d'inspection
         var _detailsForm = document.querySelector('#editInspectionDetailsModal form');
         if (_detailsForm) {
-            _detailsForm.addEventListener('submit', function (e) {
-                if (navigator.onLine) return; // soumission normale en ligne
-                e.preventDefault();
+            _detailsForm.addEventListener('submit', async function (e) {
+                e.preventDefault(); // toujours intercepter en premier
+
+                console.log('we are here');
+
+                var _online = await isOnline();
+                if (_online) {
+                    // Connectivité confirmée → soumission normale
+                    _detailsForm.submit();
+                    return;
+                }
 
                 var _csrfToken      = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
                 var _inspectionDate = document.getElementById('inspection_date').value;
@@ -2502,6 +2579,7 @@
                 var _url            = _detailsForm.action;
 
                 _queueDetails(_url, _csrfToken, {
+                    user_inspection_id: {{ $userInspection->id }},
                     inspection_date: _inspectionDate,
                     employee_name:   _employeeName,
                 })
@@ -2542,7 +2620,10 @@
             });
             if (!items.length) return;
             // Prendre le dernier item en queue (le plus récent)
-            var last = items[items.length - 1];
+            var _currentId = {{ $userInspection->id }};
+            var matching = items.filter(function(i) { return i.user_inspection_id === _currentId; });
+            if (!matching.length) return;
+            var last = matching[matching.length - 1];
             var _dateCell = document.getElementById('detail-inspection-date');
             var _empCell  = document.getElementById('detail-employee-name');
             if (_dateCell && last.inspection_date) _dateCell.textContent = last.inspection_date;
