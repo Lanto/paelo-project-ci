@@ -14,12 +14,12 @@ class Positions extends Model
     protected $fillable = [
         'label_fr',
         'label_en',
-        'company',
+        'company_id',
     ];
 
     public function company()
     {
-        return $this->belongsTo(Company::class, 'company');
+        return $this->belongsTo(Company::class, 'company_id');
     }
 
     public function getLabelFullAttribute($value)

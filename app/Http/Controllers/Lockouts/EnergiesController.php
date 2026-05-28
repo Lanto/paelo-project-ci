@@ -44,7 +44,7 @@ class EnergiesController extends Controller
             $energy->label_fr = $validatedData['label_fr'];
             $energy->label_en = $validatedData['label_en'];
             $energy->type = $validatedData['type'];
-            $energy->company = auth()->user()->company_id;
+            $energy->company_id = auth()->user()->company_id;
             $energy->save();
 
             LockoutHistory::logAction(

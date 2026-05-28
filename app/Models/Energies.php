@@ -15,6 +15,7 @@ class Energies extends Model
         'label_fr',
         'label_en',
         'type',
+        'company_id',
     ];
 
     protected $casts = [
@@ -31,7 +32,7 @@ class Energies extends Model
 
     public function company()
     {
-        return $this->belongsTo(Company::class, 'company');
+        return $this->belongsTo(Company::class, 'company_id');
     }
 
     public function getLabelFullAttribute($value)

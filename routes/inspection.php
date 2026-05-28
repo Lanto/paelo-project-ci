@@ -7,10 +7,13 @@ use App\Http\Controllers\Inspection\InspectionComponentController;
 use App\Http\Controllers\Inspection\InspectionDetailController;
 use App\Http\Controllers\Inspection\InspectionNonConformityController;
 use App\Http\Controllers\Inspection\InspectionAssignController;
+use App\Http\Middleware\RoleMiddleware;
 use App\Models\Role;
 use Illuminate\Support\Facades\Route;
 
-const CAN_ACCESS_INSPECTION_ADMINISTRATION = 'role:' . Role::SUPER_TRAINER_ROLE_ID;
+if (! defined('CAN_ACCESS_INSPECTION_ADMINISTRATION')) {
+    define('CAN_ACCESS_INSPECTION_ADMINISTRATION', RoleMiddleware::class . ':' . Role::SUPER_TRAINER_ROLE_ID);
+}
 
 Route::middleware('auth', 'access')->group(function () {
     // Route de lancement PWA (sans préfixe locale) — redirige vers la liste d'inspections de l'utilisateur

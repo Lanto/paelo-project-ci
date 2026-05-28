@@ -6,6 +6,7 @@ use App\Models\Trait\ModelForCompanyTrait;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
+
 class DeviceIcons extends Model
 {
     use HasFactory, SoftDeletes, ModelForCompanyTrait;
@@ -15,11 +16,11 @@ class DeviceIcons extends Model
 
     const DEFAULT_ICON = "no-image.png";
 
-    protected $fillable = ['icon', 'description_fr', 'description_en', 'company'];
+    protected $fillable = ['icon', 'description_fr', 'description_en', 'company_id'];
 
     public function company()
     {
-        return $this->belongsTo(Company::class, 'company');
+        return $this->belongsTo(Company::class, 'company_id');
     }
 
     public function getDescriptionFullAttribute()
@@ -34,7 +35,7 @@ class DeviceIcons extends Model
 
     public function getIconAttribute($value)
     {
-        if(file_exists(public_path(self::PUBLIC_STORAGE . $value))) {
+        if (file_exists(public_path(self::PUBLIC_STORAGE . $value))) {
             return asset(self::PUBLIC_STORAGE  . $value);
         }
 

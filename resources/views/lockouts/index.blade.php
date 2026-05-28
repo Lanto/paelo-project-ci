@@ -119,7 +119,7 @@
                                         <td>{{ $lockout->equipment_location }}</td>
                                         <td>{{ $lockout->title }}</td>
                                         <td>{{ $lockout->created_at }}</td>
-                                        <td>{{ $lockout->location->name }}</td>
+                                        <td>{{ $lockout->location?->name }}</td>
                                         <td>{{ $lockout->department->name }}</td>
                                         <td>{{ $lockout->subDepartment->name }}</td>
                                         <td>{{ $lockout->createdBy->name }}</td>
