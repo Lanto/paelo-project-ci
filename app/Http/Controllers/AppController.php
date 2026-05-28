@@ -96,7 +96,64 @@ class AppController extends Controller
                 {
                     $track_record->answer_points = -1;
                 }
-                if ($track_record->answer_points == -1)
+                
+                // Pour les SCORM, vérifier que la complétion a été enregistrée via xAPI
+                // MAIS: Si answer_points > -1, considérer comme complété même sans xAPI statements
+                $is_scorm_incomplete = false;
+                if ($track_record->task && $track_record->task->data_type === 'scorm')
+                {
+                    // Si answer_points > -1, la formation est complétée (peu importe les statements xAPI)
+                    if ($track_record->answer_points > -1)
+                    {
+                        // Formation complétée - ne pas forcer incomplete
+                        $is_scorm_incomplete = false;
+                        \Illuminate\Support\Facades\Log::info('SCORM complete: answer_points=' . $track_record->answer_points . ' for track_record_id=' . $track_record->id);
+                    }
+                    else
+                    {
+                        // answer_points == -1, vérifier les xAPI statements
+                        if (!$track_record->xapi_statements || empty($track_record->xapi_statements))
+                        {
+                            $is_scorm_incomplete = true;
+                            \Illuminate\Support\Facades\Log::info('SCORM incomplete: no xapi_statements for track_record_id=' . $track_record->id);
+                        }
+                        else
+                        {
+                            // Vérifier que le statement contient une complétion
+                            $statements = json_decode($track_record->xapi_statements, true);
+                            if (!is_array($statements) || empty($statements))
+                            {
+                                $is_scorm_incomplete = true;
+                                \Illuminate\Support\Facades\Log::info('SCORM incomplete: invalid statements JSON for track_record_id=' . $track_record->id);
+                            }
+                            else
+                            {
+                                // Chercher un statement de complétion
+                                $has_completion = false;
+                                foreach ($statements as $statement)
+                                {
+                                    if (isset($statement['verb']['id']) && 
+                                        strpos($statement['verb']['id'], 'completed') !== false)
+                                    {
+                                        $has_completion = true;
+                                        break;
+                                    }
+                                }
+                                if (!$has_completion)
+                                {
+                                    $is_scorm_incomplete = true;
+                                    \Illuminate\Support\Facades\Log::info('SCORM incomplete: no completion verb for track_record_id=' . $track_record->id);
+                                }
+                                else
+                                {
+                                    \Illuminate\Support\Facades\Log::info('SCORM complete: has completion verb for track_record_id=' . $track_record->id);
+                                }
+                            }
+                        }
+                    }
+                }
+                
+                if ($track_record->answer_points == -1 || $is_scorm_incomplete)
                 {
                     $completed = false;
                     // break;
@@ -190,11 +247,9 @@ class AppController extends Controller
             }
         }
 
-        if ($score < 80)
-        {
-            $date = false;
-            $completed = false;
-        }
+        // NOTE: Removed the "score < 80 = incomplete" rule
+        // If a training is completed, it should be marked as completed regardless of score
+        // The score is displayed separately in the UI
         
         return ['completed' => $completed, 'date' => $date, 'duration' => $duration, 'score' => $score, 'progress' => $progress];
     }

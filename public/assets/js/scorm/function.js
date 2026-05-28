@@ -16,6 +16,41 @@ function _getCmi() {
     return this.cmi || {};
 }
 
+// Vérifie si le statut SCORM actuel indique une complétion
+function _isScormCompleted(cmi) {
+    if (version === 1) {
+        const st = cmi["cmi.core.lesson_status"];
+        return st === "completed" || st === "passed";
+    }
+    if (version === 2004) {
+        const cs = cmi["cmi.completion_status"];
+        const ss = cmi["cmi.success_status"];
+        return cs === "completed" || cs === "passed" || ss === "passed";
+    }
+    return false;
+}
+
+// Active ou désactive les boutons/liens de soumission selon l'état de complétion
+function _setSubmitEnabled(enabled) {
+    const submit = document.getElementById("submit_store");
+    const submitLink = document.getElementById("submit_store_link");
+
+    if (submit) {
+        submit.disabled = !enabled;
+    }
+    if (submitLink) {
+        if (enabled) {
+            submitLink.style.pointerEvents = '';
+            submitLink.style.opacity = '';
+            submitLink.removeAttribute('aria-disabled');
+        } else {
+            submitLink.style.pointerEvents = 'none';
+            submitLink.style.opacity = '0.5';
+            submitLink.setAttribute('aria-disabled', 'true');
+        }
+    }
+}
+
 // LMSInitialize
 function LMSInitialize(initializeInput) {
     displayLog("LMSInitialize: " + initializeInput);
@@ -36,22 +71,11 @@ function LMSInitialize(initializeInput) {
         }
     }
 
-    // Optional: lock submit until completion only if explicitly enabled by the page.
-    const submit = document.getElementById("submit_store");
-    if (submit && window.PAELO_LOCK_SUBMIT_UNTIL_COMPLETE === true) {
-        submit.disabled = true;
-
-        const cmi = _getCmi();
-        if (version === 1) {
-            const st = cmi["cmi.core.lesson_status"];
-            if (st === "completed" || st === "passed") submit.disabled = false;
-        }
-        if (version === 2004) {
-            const cs = cmi["cmi.completion_status"];
-            const ss = cmi["cmi.success_status"];
-            if (cs === "completed" || cs === "passed" || ss === "passed") submit.disabled = false;
-        }
-    }
+    // Verrouiller le bouton soumettre jusqu'à la complétion du SCORM.
+    // Si le SCORM était déjà complété (reprise de session), on le déverrouille immédiatement.
+    const cmi = _getCmi();
+    const alreadyCompleted = _isScormCompleted(cmi);
+    _setSubmitEnabled(alreadyCompleted);
 
     return "true";
 }
@@ -109,7 +133,7 @@ function LMSSetValue(varname, varvalue) {
         }
     }
     if (enable_submit) {
-        if (document.getElementById("submit_store")) document.getElementById("submit_store").disabled = false;
+        _setSubmitEnabled(true);
     }
 
     // SCORM expects "true"/"false" string return values.

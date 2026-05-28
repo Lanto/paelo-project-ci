@@ -7,6 +7,7 @@ use App\Http\Middleware\RoleMiddleware;
 use App\Http\Middleware\SecureHeaders;
 use App\Http\Middleware\UserMiddleware;
 use App\Http\Middleware\VerifyCsrfToken;
+use App\Http\Middleware\XAPIMiddleware;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -30,15 +31,26 @@ $app = Application::configure(basePath: dirname(__DIR__))
         // Cette méthode applique les réglages de config/session.php à tous les cookies
         $middleware->statefulApi();
 
-        // 3. Vos alias existants
+        // 3. Exclure les routes xapi du middleware CSRF
+        $middleware->validateCsrfTokens(except: [
+            '/track-record/xapi/*',
+            'track-record/xapi/*',
+            '/xApi/*',
+            '/xapi/*',
+            'xApi/*',
+            'xapi/*',
+        ]);
+
+        // 4. Vos alias existants
         $middleware->alias([
             'user' => UserMiddleware::class,
             'admin' => AdminMiddleware::class,
             'access' => AccessMiddleware::class,
             'auth' => AuthenticateMiddleware::class,
+            'xapi' => XAPIMiddleware::class,
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
-            'role' => RoleMiddleware::class,
+            'role' => RoleMiddleware::class
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) 

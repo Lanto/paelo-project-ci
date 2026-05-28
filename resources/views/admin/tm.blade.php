@@ -34,7 +34,7 @@
                                 <div id="widgest-chart-1"></div>
                             </div>
                         </div>
-                        @if(auth()->user()->role_user->role_id != 3)
+                        @if(auth()->user()->role_user->role_id != 3 && auth()->user()->role_user->role_id != 8)
                         <div class="col-sm-6 col-lg-4 d-flex align-items-stretch">
                             <div class="card w-100 position-relative overflow-hidden">
                                 <div class="card-body p-4">
@@ -55,7 +55,7 @@
                             </div>
                         </div>
                         @endif
-                        @if(auth()->user()->role_user->role->id != 6 && auth()->user()->role_user->role_id != 3)
+                        @if(auth()->user()->role_user->role->id != 6 && auth()->user()->role_user->role_id != 3 && auth()->user()->role_user->role_id != 8)
                         <div class="col-sm-6 col-lg-4 d-flex align-items-stretch">
                             <div class="card w-100 position-relative overflow-hidden">
                                 <div class="card-body">
@@ -80,7 +80,7 @@
                 </div>
             </div>
         </div>
-        @if(auth()->user()->role_user->role_id != 3)
+        @if(auth()->user()->role_user->role_id != 3 && auth()->user()->role_user->role_id != 8)
         <div class="col-12">
             <div class="card">
                 <div class="card-body p-4">
@@ -108,7 +108,7 @@
                                 </div>
                             </div>
                         </div> @endif
-                        @if(auth()->user()->role_user->role->id != 6 )                           
+                        @if(auth()->user()->role_user->role->id != 6 && auth()->user()->role_user->role_id != 8)                           
                         <div class="col-md-4 d-flex align-items-stretch">
                             <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
                                 <div class="card-body">
@@ -130,6 +130,18 @@
                             </div>
                         </div>
                         @endif
+                    </div>
+                </div>
+            </div>
+        </div>
+        @endif
+
+        {{-- Carte Utilisateurs : visible pour tous sauf role_id 3 --}}
+        @if(auth()->user()->role_user->role_id != 3)
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body p-4">
+                    <div class="row">
                         <div class="col-md-4 d-flex align-items-stretch">
                             <div class="card w-100 position-relative overflow-hidden border shadow-none mb-7 mb-lg-0">
                                 <div class="card-body">

@@ -155,19 +155,24 @@ class XAPIService
             'last_activity' => null,
         ];
 
+        // Count completion verbs - but only mark as completed if we have multiple completion statements
+        // or if this is the last task in the module
+        $completion_count = 0;
+        $passed_count = 0;
+
         foreach ($statements as $statement) {
             // Some players (notably Articulate) signal completion via verb id without setting result.completion.
             $verbId = $statement['verb']['id'] ?? null;
             if (is_string($verbId) && $verbId !== '') {
                 $verbIdLower = strtolower($verbId);
                 if (str_contains($verbIdLower, 'completed')) {
-                    $summary['completed'] = true;
+                    $completion_count++;
                 }
                 if (str_contains($verbIdLower, 'passed')) {
-                    $summary['passed'] = true;
+                    $passed_count++;
                 }
                 if (str_contains($verbIdLower, 'failed')) {
-                    $summary['passed'] = false;
+                    $passed_count = 0;
                 }
             }
 
@@ -175,11 +180,11 @@ class XAPIService
                 $result = $statement['result'];
 
                 if (isset($result['completion']) && $result['completion']) {
-                    $summary['completed'] = true;
+                    $completion_count++;
                 }
 
                 if (isset($result['success']) && $result['success']) {
-                    $summary['passed'] = true;
+                    $passed_count++;
                 }
 
                 if (isset($result['duration'])) {
@@ -200,6 +205,17 @@ class XAPIService
             if (isset($statement['timestamp'])) {
                 $summary['last_activity'] = $statement['timestamp'];
             }
+        }
+
+        // Only mark as completed if we have multiple completion statements
+        // This prevents marking as completed when only the first question is done
+        // Require at least 2 completion statements to consider the module complete
+        if ($completion_count >= 2) {
+            $summary['completed'] = true;
+        }
+
+        if ($passed_count >= 1) {
+            $summary['passed'] = true;
         }
 
         return $summary;

@@ -106,9 +106,19 @@
                                     document.addEventListener("DOMContentLoaded", function() {
                                         const task_video = document.getElementById("task-video");
                                         const submit_store = document.getElementById("submit_store");
+                                        const submit_store_link = document.getElementById("submit_store_link");
+                                        // Désactiver le bouton/lien soumettre jusqu'à la fin de la vidéo
                                         if (submit_store) submit_store.disabled = true;
+                                        if (submit_store_link) {
+                                            submit_store_link.style.pointerEvents = 'none';
+                                            submit_store_link.style.opacity = '0.5';
+                                        }
                                         task_video.addEventListener("ended", () => {
                                             if (submit_store) submit_store.disabled = false;
+                                            if (submit_store_link) {
+                                                submit_store_link.style.pointerEvents = '';
+                                                submit_store_link.style.opacity = '';
+                                            }
                                         });
                                         task_video.addEventListener("play", () => {
                                             if (typeof bouton !== 'undefined') bouton.disabled = true;
@@ -179,8 +189,10 @@
                                 // Use relative URLs to avoid http/https (or host) mismatches that break cookies in fetch().
                                 let _url = "{{ route('track-record.store.scorm', ['locale' => $locale], false) }}";
                                 let _is_xapi = {{ ($scorm_manifest['schema'] ?? '') === 'xAPI' ? 'true' : 'false' }};
-                                let _xapi_summary_url = "{{ route('track-record.xapi.summary', ['locale' => $locale, 'track_record_id' => $track_record->id], false) }}";
+                                let _xapi_summary_url = "{{ route('track-record.xapi.summary', ['track_record_id' => $track_record->id], false) }}";
                             </script>
+                            <!-- xAPI URL Fixer: Intercepts and fixes malformed xAPI URLs from SCORM players -->
+                            <script src="{{ url('assets/js/xapi-url-fixer.js') }}"></script>
                             <script src="{{ url('assets/js/scorm/function.js') }}"></script>
                             <script src="{{ url('assets/js/scorm/api.js') }}"></script>
                             @foreach($scorm_manifest['sco'] as $i => $line)
@@ -227,10 +239,18 @@
                                 document.addEventListener("DOMContentLoaded", function() {
                                     let cont = document.getElementById("extContent");
                                     let submitButton = document.getElementById("submit_store");
+                                    let submitLink = document.getElementById("submit_store_link");
 
-                                    // Lock only xAPI packages; classic SCORM unlock is handled by assets/js/scorm/function.js
-                                    if (_is_xapi && submitButton) {
+                                    // Verrouiller le bouton/lien soumettre pour tous les SCORM (classique et xAPI).
+                                    // Pour le SCORM classique, function.js (LMSInitialize/LMSSetValue) gère le déverrouillage.
+                                    // Pour xAPI, le polling ci-dessous gère le déverrouillage.
+                                    if (submitButton) {
                                         submitButton.disabled = true;
+                                    }
+                                    if (submitLink) {
+                                        submitLink.style.pointerEvents = 'none';
+                                        submitLink.style.opacity = '0.5';
+                                        submitLink.setAttribute('aria-disabled', 'true');
                                     }
 
                                     if (cont) {
@@ -240,7 +260,7 @@
                                     }
                                     data = data_scorm;
 
-                                    if (_is_xapi && submitButton) {
+                                    if (_is_xapi) {
                                         let xapiPoller = null;
 
                                         const refreshXapiSubmitState = function() {
@@ -258,7 +278,7 @@
                                                     }
                                                     const ct = response.headers.get("content-type") || "";
                                                     if (!ct.includes("application/json")) {
-                                                        // Most common cause: auth redirect to HTML login page (cookies not sent).
+                                                        // Cause fréquente : redirection auth vers une page HTML (cookies non envoyés).
                                                         if (debug) {
                                                             console.error("xAPI summary non-JSON response", { url: _xapi_summary_url, contentType: ct, status: response.status });
                                                         }
@@ -274,7 +294,18 @@
                                                     const summary = result.summary;
                                                     const isCompleted = Boolean(summary.completed || summary.passed);
 
-                                                    submitButton.disabled = !isCompleted;
+                                                    if (submitButton) submitButton.disabled = !isCompleted;
+                                                    if (submitLink) {
+                                                        if (isCompleted) {
+                                                            submitLink.style.pointerEvents = '';
+                                                            submitLink.style.opacity = '';
+                                                            submitLink.removeAttribute('aria-disabled');
+                                                        } else {
+                                                            submitLink.style.pointerEvents = 'none';
+                                                            submitLink.style.opacity = '0.5';
+                                                            submitLink.setAttribute('aria-disabled', 'true');
+                                                        }
+                                                    }
 
                                                     if (isCompleted && xapiPoller) {
                                                         clearInterval(xapiPoller);
@@ -480,18 +511,18 @@
                         <div class="col-md-6 text-center">
                             @if (isset($next_track_record_id))
                                 @if ($next_track_record_id)
-                                <a href="{{ route('track-record.exam', ['locale' => $locale, 'track_record_id' => $next_track_record_id]) }}" class="btn btn-primary">
+                                <a href="{{ route('track-record.exam', ['locale' => $locale, 'track_record_id' => $next_track_record_id]) }}" class="btn btn-primary" id="submit_store_link">
                                     <i class="ti ti-checklist fs-4"></i>
                                     {{ __('app.submit') }}
                                 </a>
                                 @else
-                                <a href="{{ route('training.index', [$locale]) }}" class="btn btn-primary">
+                                <a href="{{ route('training.index', [$locale]) }}" class="btn btn-primary" id="submit_store_link">
                                     <i class="ti ti-checklist fs-4"></i>
                                     {{ __('app.done') }}
                                 </a>
                                 @endif
                             @else
-                            <button type="submit" class="btn btn-primary" id="submit_store" {{ ($task->data_type == 'scorm' && ($scorm_manifest['schema'] ?? '') === 'xAPI') ? 'disabled' : '' }}>
+                            <button type="submit" class="btn btn-primary" id="submit_store" {{ $task->data_type == 'scorm' ? 'disabled' : '' }}>
                                 <i class="ti ti-checklist fs-4"></i>
                                 {{ __('app.submit') }}
                             </button>

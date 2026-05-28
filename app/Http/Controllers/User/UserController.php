@@ -699,7 +699,7 @@ class UserController extends Controller
 
         // ✅ 2. Vérification d’unicité des e-mails → SEULEMENT POUR company_id 66 ou 69
         $companyId = $validatedData['company_id'] ?? null;
-        if ($companyId === '66' || $companyId === '69' || $companyId === '10000014') {
+        if ($companyId === '66' || $companyId === '69' || $companyId === '10000012') {
             $emailsToCheck = array_filter([$request->email, $request->email2]);
             foreach ($emailsToCheck as $mail) {
                 $exists = User::where(function ($query) use ($mail) {
@@ -766,7 +766,7 @@ class UserController extends Controller
             $user->ref = hash('sha256', ($user->username ?? '') . '-' . ($user->company_id ?? ''));
 
             // ✅ 5. Règle du statut : 66/69 → status = 1, sinon logique par défaut
-            if ($companyId === '66' || $companyId === '69' || $companyId === '10000014') {
+            if ($companyId === '66' || $companyId === '69' || $companyId === '10000012') {
                 $user->status = 1;
             } else {
                 $status = $user->status;
@@ -1033,7 +1033,7 @@ class UserController extends Controller
         $companyIdFinal = $validatedData['company_id'] ?? $user->company_id;
 
         // ✅ 6. Vérification d’unicité des e-mails → SEULEMENT POUR 66/69
-        if ($companyIdFinal === '66' || $companyIdFinal === '69'  ||$companyIdFinal ==='10000014') {
+        if ($companyIdFinal === '66' || $companyIdFinal === '69'  ||$companyIdFinal ==='10000012') {
             $emailsToCheck = array_filter([$request->email, $request->email2]);
             foreach ($emailsToCheck as $mail) {
                 $exists = User::where('id', '!=', $user->id)
@@ -1056,7 +1056,7 @@ class UserController extends Controller
         $companyIdFinal = (string) ($validatedData['company_id'] ?? $user->company_id);
 
         if ($newStatusRequested === '1') {
-            if ($companyIdFinal === '66' || $companyIdFinal === '69'  ||$companyIdFinal ==='10000014') {
+            if ($companyIdFinal === '66' || $companyIdFinal === '69'  ||$companyIdFinal ==='10000012') {
                 // 66/69 : activation directe
                 $validatedData['status'] = '1';
             } else {
