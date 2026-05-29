@@ -40,6 +40,7 @@
                             <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}" class="text-primary view" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                 <i class="ti ti-eye fs-5"></i>
                             </a>
+                            @if(optional(auth()->user()->role_user)->role_id != 6)
                             <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
                                 <i class="ti ti-trash fs-5"></i>
                             </a>
@@ -56,6 +57,7 @@
                             <a href="{{ route('user-form.print', [$locale, $user_form->id]) }}" class="text-info edit" title="{{ __('app.print') }}" target="_blank">
                                 <i class="ti ti-printer fs-5"></i>
                             </a>
+                            @endif
                             @endif
                         </td>
                         <td>{{ $user_form->completed_date }}</td>
