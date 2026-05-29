@@ -31,4 +31,7 @@ return [
     'vous_avez_ete_assigne_au_departement_de_formation' => 'You have been assigned to a new department training.',
     'vous_avez_ete_assigne_au_parcours_de_formation' => 'You have been assigned to a new job itinerary.',
     'vous_pouvez_acceder_a_votre_formation' => 'You can access your training by clicking the button below.',
+    'nouveau_formulaire_assigne_title' => 'New form',
+    'vous_avez_ete_assigne_au_formulaire' => 'You have been assigned to a new form.',
+    'log_into_your_account_form' => 'Please log into your account to start your form.',
 ];
