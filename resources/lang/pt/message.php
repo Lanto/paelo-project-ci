@@ -114,4 +114,5 @@ return [
     "stripe_payment_in_progress" => "A confirmação da compra com cartão de crédito está sendo atualizada no PAELO em cerca de 5 minutos.",
     "mail_service_unavailable" => "O serviço de e-mail está temporariamente indisponível. Por favor, tente novamente mais tarde.",
     "mail_send_failed" => "O e-mail não pôde ser enviado. Por favor, tente novamente mais tarde.",
+    "mail_recipient_inactive" => "O endereço de e-mail do destinatário está inativo (rejeição ou reclamação de spam). Por favor, verifique o endereço de e-mail do usuário.",
 ];

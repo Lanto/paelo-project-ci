@@ -115,5 +115,6 @@ return [
     "confirmation_delete_itinerary_display" => "Cette action n'efface que l'affichage de l'historique de l'itinéraire. Les formations attribuées restent intactes. La suppression complète des formations nécessite une suppression manuelle de la page de formation de l'utilisateur.",
     "mail_service_unavailable" => "Le service de courriel est temporairement indisponible. Veuillez réessayer plus tard.",
     "mail_send_failed" => "L'envoi du courriel a échoué. Veuillez réessayer plus tard.",
+    "mail_recipient_inactive" => "L'adresse courriel du destinataire est inactive (rebond ou plainte). Veuillez vérifier l'adresse courriel de l'utilisateur.",
     "stripe_payment_in_progress" => "La confirmation des achats par carte de crédit s’actualise dans PAELO en environ 5 minutes.",
 ];

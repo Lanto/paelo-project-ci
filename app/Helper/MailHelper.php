@@ -70,6 +70,15 @@ class MailHelper
                 'error' => $e->getMessage(),
             ]);
 
+            // Adresse inactive (hard bounce, spam complaint, suppression manuelle)
+            if (str_contains($e->getMessage(), 'inactive') || 
+                str_contains($e->getMessage(), 'Inactive')) {
+                return [
+                    'success' => false,
+                    'message' => __('message.mail_recipient_inactive'),
+                ];
+            }
+
             // Si c'est une erreur de transport, notifier le support
             if (str_contains($e->getMessage(), 'Connection') || 
                 str_contains($e->getMessage(), 'timeout') ||

@@ -116,4 +116,5 @@ return [
     "stripe_payment_in_progress" => "The credit card purchase confirmation is being updated in PAELO in about 5 minutes.",
     "mail_service_unavailable" => "The email service is temporarily unavailable. Please try again later.",
     "mail_send_failed" => "The email could not be sent. Please try again later.",
+    "mail_recipient_inactive" => "The recipient email address is inactive (hard bounce or spam complaint). Please verify the user's email address.",
 ];

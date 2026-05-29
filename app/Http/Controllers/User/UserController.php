@@ -2151,7 +2151,10 @@ class UserController extends Controller
 
         switch ($notification_type) {
             case User::FRIENDLY_REMINDER_NOTIFICATION:
-                $this->sendFriendlyReminder($user, $email);
+                $result = $this->sendFriendlyReminder($user, $email);
+                if (!$result['success']) {
+                    return redirect()->route('users.index', [$locale, $request->session()->get('management.users.list.is_temporary')])->with('error', $result['message']);
+                }
                 break;
         }
 
@@ -2160,7 +2163,7 @@ class UserController extends Controller
 
     private function sendFriendlyReminder(User $user, $email)
     {
-        Mail::to($email)->send(new FriendlyReminderMail($user));
+        return \App\Helper\MailHelper::send($email, new FriendlyReminderMail($user), null, 'Friendly reminder - user: ' . $email);
     }
 
     public function ExternalTrainingFolder(Request $request)
