@@ -120,19 +120,9 @@ class MailHelper
         ]);
 
         try {
-            $subject = '[ALERTE] Adresse courriel inactive - ' . $recipient;
-            $body = "Une tentative d'envoi de courriel a échoué car le destinataire est marqué comme inactif dans Postmark.\n\n"
-                . "Destinataire : {$recipient}\n"
-                . "Contexte : {$context}\n"
-                . "Erreur : {$errorMessage}\n"
-                . "Date : " . now()->format('Y-m-d H:i:s') . "\n\n"
-                . "Action requise : Vérifier l'adresse dans Postmark (Suppressions) et dans le profil de l'utilisateur.";
-
-            Mail::raw($body, function ($message) use ($subject) {
-                $message->to('support@paelo.ca')
-                    ->cc('mfabrice@paelo.ca')
-                    ->subject($subject);
-            });
+            Mail::to('support@paelo.ca')
+                ->cc('mfabrice@paelo.ca')
+                ->send(new \App\Mail\InactiveRecipientAlertMail($recipient, $errorMessage, $context));
         } catch (\Exception $mailException) {
             // Si le mailer principal échoue aussi, essayer via le mailer log
             Log::critical('MailHelper: Impossible de notifier le support - destinataire inactif', [
