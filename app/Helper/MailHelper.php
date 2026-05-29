@@ -73,6 +73,10 @@ class MailHelper
             // Adresse inactive (hard bounce, spam complaint, suppression manuelle)
             if (str_contains($e->getMessage(), 'inactive') || 
                 str_contains($e->getMessage(), 'Inactive')) {
+                
+                // Notifier le support que l'adresse est inactive
+                self::notifySupportInactiveRecipient($to, $e->getMessage(), $context);
+                
                 return [
                     'success' => false,
                     'message' => __('message.mail_recipient_inactive'),
@@ -94,6 +98,49 @@ class MailHelper
                 'success' => false,
                 'message' => __('message.mail_send_failed'),
             ];
+        }
+    }
+
+    /**
+     * Notifie le support quand un destinataire est marqué comme inactif dans Postmark.
+     *
+     * @param string|array $to Adresse(s) du destinataire inactif
+     * @param string $errorMessage Message d'erreur Postmark
+     * @param string $context Contexte de l'envoi
+     * @return void
+     */
+    private static function notifySupportInactiveRecipient($to, string $errorMessage, string $context): void
+    {
+        $recipient = is_array($to) ? implode(', ', $to) : $to;
+        
+        Log::warning('MailHelper: Destinataire inactif détecté', [
+            'to' => $recipient,
+            'error' => $errorMessage,
+            'context' => $context,
+        ]);
+
+        try {
+            $subject = '[ALERTE] Adresse courriel inactive - ' . $recipient;
+            $body = "Une tentative d'envoi de courriel a échoué car le destinataire est marqué comme inactif dans Postmark.\n\n"
+                . "Destinataire : {$recipient}\n"
+                . "Contexte : {$context}\n"
+                . "Erreur : {$errorMessage}\n"
+                . "Date : " . now()->format('Y-m-d H:i:s') . "\n\n"
+                . "Action requise : Vérifier l'adresse dans Postmark (Suppressions) et dans le profil de l'utilisateur.";
+
+            Mail::raw($body, function ($message) use ($subject) {
+                $message->to('support@paelo.ca')
+                    ->cc('mfabrice@paelo.ca')
+                    ->subject($subject);
+            });
+        } catch (\Exception $mailException) {
+            // Si le mailer principal échoue aussi, essayer via le mailer log
+            Log::critical('MailHelper: Impossible de notifier le support - destinataire inactif', [
+                'inactive_recipient' => $recipient,
+                'context' => $context,
+                'original_error' => $errorMessage,
+                'notification_error' => $mailException->getMessage(),
+            ]);
         }
     }
 }

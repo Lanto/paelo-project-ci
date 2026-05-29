@@ -778,7 +778,7 @@ class UserController extends Controller
         // ✅ 8. Envoi d’e-mail (si statut actif)
         $emailToSend = $user->email ?: $user->email2;
         if ($emailToSend && !in_array($user->status, [0, '0'])) {
-            Mail::to($emailToSend)->send(new UserCreated($user, $request->password, $emailToSend));
+            \App\Helper\MailHelper::send($emailToSend, new UserCreated($user, $request->password, $emailToSend), null, 'User created - ' . $emailToSend);
         }
 
 
@@ -1035,9 +1035,7 @@ class UserController extends Controller
                 LogService::logUserActivation($user, Auth::id());
                 $email = $user->email ?: $user->email2;
                 $email2 = $user->email2 ?: $user->email;
-                $mailBuilder = Mail::to($email);
-                $mailBuilder->cc($email2);
-                $mailBuilder->send(new UserReactivated($user));
+                \App\Helper\MailHelper::send($email, new UserReactivated($user), $email2, 'User reactivated - ' . $email);
             }
 
             // check user has been deactivated (le statut 0 est "inactif")
@@ -1061,7 +1059,7 @@ class UserController extends Controller
                     $user->save(); // Sauvegarde ici pour avoir le nouveau mot de passe/status
 
                     // Envoyer la notification
-                    Mail::to($email)->send(new UserCreated($user, $tempPassword, $email));
+                    \App\Helper\MailHelper::send($email, new UserCreated($user, $tempPassword, $email), null, 'User created (password change) - ' . $email);
                     \Log::info('Notification sent to: ' . $email);
                 } else {
                     \Log::info('No email found for user');
@@ -2390,7 +2388,7 @@ class UserController extends Controller
 
     private function sendReinitializePasswordEmail(User $user, $tempPassword, string $recipientEmail)
     {
-        Mail::to($recipientEmail)->send(new ReinitializePasswordMail($user, $tempPassword));
+        \App\Helper\MailHelper::send($recipientEmail, new ReinitializePasswordMail($user, $tempPassword), null, 'Reinitialize password - ' . $recipientEmail);
     }
 
     private function hasValidEmail(?string $email): bool
@@ -2973,9 +2971,7 @@ class UserController extends Controller
         if ($user->status != User::STATUS_ACTIVE && in_array($user->status, [User::STATUS_LOCKED, User::STATUS_INACTIVE])) {
             $email = $user->email ?: $user->email2;
             $email2 = $user->email2 ?: $user->email;
-            $mailBuilder = Mail::to($email);
-            $mailBuilder->cc($email2);
-            $mailBuilder->send(new UserReactivated($user));
+            \App\Helper\MailHelper::send($email, new UserReactivated($user), $email2, 'User reactivated (password change) - ' . $email);
         }
         $user->status = User::STATUS_ACTIVE;
         $user->save();
@@ -3313,7 +3309,7 @@ class UserController extends Controller
                 $password = $tempPassword;
                 // Send notification emails if needed
                 if ($company->approbation_process == 1) {
-                    Mail::to($email)->send(new UserCreated($user, $password, $email));
+                    \App\Helper\MailHelper::send($email, new UserCreated($user, $password, $email), null, 'User created (approbation) - ' . $email);
                 }
 
                 if (!empty($validatedData['approval_responsible'])) {
@@ -3325,7 +3321,7 @@ class UserController extends Controller
                     foreach ($approverUsers as $approverUser) {
                         $approverEmail = $approverUser->email ?: $approverUser->email2;
                         if ($approverEmail) {
-                            Mail::to($approverEmail)->send(new TemporaryApproval($user));
+                            \App\Helper\MailHelper::send($approverEmail, new TemporaryApproval($user), null, 'Temporary approval - ' . $approverEmail);
                         }
                     }
                 }
@@ -3544,7 +3540,7 @@ class UserController extends Controller
                         $approver = User::find($user->authorizer);
                         if ($approver) {
                             $approverEmail = $approver->email ?: $approver->email2;
-                            Mail::to($approverEmail)->send(new TemporaryApproval($user));
+                            \App\Helper\MailHelper::send($approverEmail, new TemporaryApproval($user), null, 'Temporary approval (update) - ' . $approverEmail);
                         }
                     }
                 }
@@ -4022,7 +4018,7 @@ class UserController extends Controller
 
         if ($notify_users && 3 === $user->status) {
             $email = $user->email ? $user->email : $user->email2;
-            Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+            \App\Helper\MailHelper::send($email, new UserCreated($user, $user->password_plain, $email), null, 'User created (import) - ' . $email);
         }
 
         return true;
@@ -4208,7 +4204,7 @@ class UserController extends Controller
 
         if ($notify_users && 0 === $old_status && 3 === $user->status) {
             $email = $user->email ? $user->email : $user->email2;
-            Mail::to($email)->send(new UserCreated($user, $user->password_plain, $email));
+            \App\Helper\MailHelper::send($email, new UserCreated($user, $user->password_plain, $email), null, 'User created (status change) - ' . $email);
         }
 
         return true;
