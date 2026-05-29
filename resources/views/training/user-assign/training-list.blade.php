@@ -150,6 +150,7 @@ foreach ($is_visible_training_list as $var => $val)
                                         <i class="ti ti-eye fs-5"></i>
                                     </a>
 
+                                    @if(optional(auth()->user()->role_user)->role_id != 6)
                                     @if (isset($platform_id) && $platform_id == 2 && $user_training->category_id == 1)
                                     @php
                                         $assigned_with_session = $user_training->assigned_trainings->whereNotNull('presentiel_id')->first();
@@ -219,6 +220,7 @@ foreach ($is_visible_training_list as $var => $val)
                                             <i class="ti ti-upload fs-5"></i>
                                         </a>
                                         @endif
+                                    @endif
                                 </td>
                                 <td>
                                     <div class="text-center" data-bs-toggle-tooltip="{{ $user_training->attestation ? implode(', ', (@unserialize($user_training->prev_attestations ?: '')) ?: []) : '' }}">

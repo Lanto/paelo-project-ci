@@ -252,6 +252,10 @@ class AssignQueuedTrainings extends Command
                     $user_form->category_id = $form->category_id;
                     $user_form->save();
 
+                    if (config('app.send_training_emails', true)) {
+                        \App\Jobs\FormEmailJob::dispatchSync($user, $form);
+                    }
+
                     // Suppression de la file d'attente
                     $queue->delete();
 

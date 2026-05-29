@@ -1,4 +1,4 @@
-﻿@extends('emails.base')
+@extends('emails.base')
 
 @section('header-title')
     Nouvelle formation assignée / New training assigned
