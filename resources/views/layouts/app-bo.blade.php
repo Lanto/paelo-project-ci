@@ -380,7 +380,7 @@ $datatableTranslations = [
     </script>
 
     <!-- Protection contre le téléchargement des vidéos -->
-    <script src="{{ url('assets/js/video-protection.js') }}"></script>
+    <script src="{{ url('assets/js/video-protection.js') }}"></script> 
 
 </body>
 

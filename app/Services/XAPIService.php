@@ -11,7 +11,7 @@ class XAPIService
     /**
      * Parse an xAPI statement from the request
      */
-    public static function parseStatement($data)
+    public static function parseStatement($data) 
     {
         try {
             // If it's a JSON string, decode it

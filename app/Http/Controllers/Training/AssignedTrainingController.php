@@ -216,10 +216,6 @@ class AssignedTrainingController extends Controller
 
     public function filter(Request $request, $locale)
     {
-        if ($this->isContractorResponsibleWithoutEmployer()) {
-            return $this->redirectContractorWithoutEmployerToTm($locale);
-        }
-
         // Nettoyer la session
         Session::forget(['ref_data', 'assigned_training_filter']);
 
@@ -237,10 +233,6 @@ class AssignedTrainingController extends Controller
      */
     public function result(Request $request, $locale)
     {
-        if ($this->isContractorResponsibleWithoutEmployer()) {
-            return $this->redirectContractorWithoutEmployerToTm($locale);
-        }
-
         $request_data = $request->all();
 
         Session::put('assigned_training_filter', $request_data);
@@ -347,7 +339,10 @@ class AssignedTrainingController extends Controller
         $this->set_qb('comments', 'assigned_training.comments', '=', $assigned_trainings_qb);
         $this->set_qb('result', 'training.result', '=', $assigned_trainings_qb);
 
-        $this->scopeContractorEmployer($assigned_trainings_qb);
+        // Filtrer automatiquement par employeur pour le contracteur responsable (role_id = 6)
+        if (auth()->check() && auth()->user()->role_user && auth()->user()->role_user->role_id == 6) {
+            $assigned_trainings_qb->where('users.employer_id', auth()->user()->employer_id);
+        }
 
         return $assigned_trainings_qb;
     }
@@ -361,19 +356,15 @@ class AssignedTrainingController extends Controller
 
         // Filtrer les données selon le rôle de l'utilisateur
         if (auth()->check() && auth()->user()->role_user && auth()->user()->role_user->role_id == 6) {
-            $users_qb = User::where('company_id', $this->company->id)
+            // Pour le contracteur responsable, filtrer par son employeur
+            $data['users'] = User::where('company_id', $this->company->id)
                 ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
-                ->select('id', 'lname', 'fname', 'ref', 'uid');
-            $this->scopeContractorEmployer($users_qb, 'employer_id');
-            $data['users'] = $users_qb->get();
-
-            $employers_qb = Employer::where('company_id', $this->company->id);
-            if (!empty(auth()->user()->employer_id)) {
-                $employers_qb->where('id', auth()->user()->employer_id);
-            } else {
-                $employers_qb->whereRaw('0 = 1');
-            }
-            $data['employers'] = $employers_qb->get();
+                ->where('employer_id', auth()->user()->employer_id)
+                ->select('id', 'lname', 'fname', 'ref', 'uid')
+                ->get();
+            $data['employers'] = Employer::where('company_id', $this->company->id)
+                ->where('id', auth()->user()->employer_id)
+                ->get();
         } else {
             // Pour les autres rôles, afficher toutes les données
             $data['users'] = User::where('company_id', $this->company->id)

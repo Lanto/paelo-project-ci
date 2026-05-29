@@ -24,6 +24,6 @@ class XAPIMiddleware
         
         // xAPI routes use their own authentication via Authorization: Basic header
         // No additional middleware processing needed
-        return $next($request);
+        return $next($request); 
     }
 }

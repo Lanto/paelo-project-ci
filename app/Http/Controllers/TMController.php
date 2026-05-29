@@ -1280,7 +1280,7 @@ class TMController extends Controller
         $this->set_qb('result', 'training.result', '=', $assigned_trainings_qb);
         $this->set_qb('equipement_id', 'training.equipement_id', '=', $assigned_trainings_qb);
 
-        if ($type == 'itinerary_job')
+        if ($type == 'itinerary_job') 
         {
             $job_training_group_prefix_ids = $this->request_data['job_training_group_prefix_id'] ?? [];
             $job_training_group_ids = $this->request_data['job_training_group_id'] ?? [];

@@ -362,7 +362,7 @@
                                         <div class="form mb-3">
                                             <label for="job_training_group_prefix_id">{{ __('app.prefix') }} - {{ __('app.job_itinerary') }}</label>
                                             <select class="form-select select2" id="job_training_group_prefix_id" name="job_training_group_prefix_id[]" aria-label="{{ __('app.job_itinerary') }}" multiple="multiple">
-                                                @foreach ($job_training_groups_prefix as $job_training_group)
+                                                @foreach ($job_training_groups_prefix as $job_training_group) 
                                                 <option value="{{ $job_training_group->id }}">{{ $job_training_group->prefix }}</option>
                                                 @endforeach
                                             </select>

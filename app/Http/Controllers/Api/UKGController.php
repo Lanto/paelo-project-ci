@@ -664,9 +664,9 @@ class UKGController
 
             $errorRecipients = [
                 'vmfabs@gmail.com',
-                'mario@paelo.ca',
-                'elevesque@mpg.heicocompanies.com',
-                'support@paelo.ca',
+                //'mario@paelo.ca',
+                //'elevesque@mpg.heicocompanies.com',
+                'support@paelo.ca', 
             ];
 
             try {
