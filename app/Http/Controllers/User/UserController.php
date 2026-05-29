@@ -2628,32 +2628,38 @@ class UserController extends Controller
         }
 
         // Listes déroulantes filtrées par compagnie (même logique que la liste utilisateurs)
-        $formData = $this->set_data();
+        $companyId = $this->company->id;
+
         $langueOrder = [3, 1, 2, 4];
-        $langues = $formData['langs']->sortBy(function ($langue) use ($langueOrder) {
+        $langues = Langs::all()->sortBy(function ($langue) use ($langueOrder) {
             return array_search($langue->id, $langueOrder) ?? 999;
         })->values();
 
+        $job_status = WorkStatus::where('company_id', $companyId)->get();
+        if ($job_status->isEmpty()) {
+            $job_status = WorkStatus::where('company_id', 1)->get();
+        }
+
         $roles = Role::where('name', '!=', 'Administrator')->get();
-        $portofregistrys = PortOfRegistry::where('company_id', $this->company->id)->get();
+        $portofregistrys = PortOfRegistry::where('company_id', $companyId)->get();
 
         session(['selected_users' => $selected_users]);
 
         return view('management.users.bulk-edit', [
             'locale' => $locale,
             'selected_users' => $selected_users,
-            'departments' => $formData['departments'],
-            'subdepartments' => $formData['subdepartments'],
-            'locations' => $formData['locations'],
-            'teams' => $formData['teams'],
-            'employeeCategories' => $formData['employe_categories'],
-            'jobs' => $formData['works'],
-            'jobs_family' => $formData['jobs_family'],
-            'subjobs' => $formData['subjobs'],
-            'sections' => $formData['sections'],
-            'employers' => $formData['employers'],
+            'departments' => Department::where('company_id', $companyId)->get(),
+            'subdepartments' => Subdepartment::where('company_id', $companyId)->get(),
+            'locations' => Location::where('company_id', $companyId)->get(),
+            'teams' => Team::where('company_id', $companyId)->get(),
+            'employeeCategories' => EmployeCategory::where('company_id', $companyId)->get(),
+            'jobs' => Work::where('company_id', $companyId)->get(),
+            'jobs_family' => JobFamily::where('company_id', $companyId)->get(),
+            'subjobs' => Subjob::where('company_id', $companyId)->get(),
+            'sections' => Section::where('company_id', $companyId)->get(),
+            'employers' => Employer::where('company_id', $companyId)->get(),
             'roles' => $roles,
-            'job_status' => $formData['job_status'],
+            'job_status' => $job_status,
             'portofregistrys' => $portofregistrys,
             'langues' => $langues,
         ]);
