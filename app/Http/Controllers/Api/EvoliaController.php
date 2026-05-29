@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\AppController;
+use App\Helper\MailHelper;
 use App\Mail\UserCreated;
 use App\Mail\UserReactivated;
 use App\Models\Department;
@@ -15,7 +16,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 
 class EvoliaController
@@ -108,12 +108,23 @@ class EvoliaController
         $is_create = false;
         $user = User::where('company_id', $this->company_id)
             ->where('uid', $uid)
+            ->where('is_deleted', 0)
             ->first();
         if ($user)
         {
             if ($status == 'deleted')
             {
+                // Suffixer les identifiants pour libérer le matricule
+                $deletionSuffix = '__deleted_' . $user->id . '_' . time();
+                if ($user->username) {
+                    $user->username = $user->username . $deletionSuffix;
+                }
+                $user->uid = $user->uid . $deletionSuffix;
+                if ($user->email) {
+                    $user->email = $user->email . $deletionSuffix;
+                }
                 $user->is_deleted = 1;
+                $user->status = 0;
                 $user->save();
                 return $user;
             }
@@ -165,8 +176,7 @@ class EvoliaController
                     $email = $user->email;
                     if ($email && $this->send_mail_to_user)
                     {
-                        $mailBuilder = Mail::to($email);
-                        $mailBuilder->send(new UserCreated($user, $user->password, $email));
+                        MailHelper::send($email, new UserCreated($user, $user->password, $email), null, 'Evolia - User created - ' . $email);
                     }
 
                     LogService::logUserCreation($user, $this->user_id);
@@ -178,8 +188,7 @@ class EvoliaController
                         $email = $user->email;
                         if ($email && $this->send_mail_to_user)
                         {
-                            $mailBuilder = Mail::to($email);
-                            $mailBuilder->send(new UserReactivated($user));
+                            MailHelper::send($email, new UserReactivated($user), null, 'Evolia - User reactivated - ' . $email);
                         }
                         LogService::logUserActivation($user, $this->user_id);
                     }

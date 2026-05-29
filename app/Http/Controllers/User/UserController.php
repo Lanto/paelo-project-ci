@@ -1100,6 +1100,23 @@ class UserController extends Controller
 
         $this->check_company($user);
 
+        // Suffixer le username et uid pour libérer ces valeurs pour un futur utilisateur
+        // Format: valeur_originale__deleted_ID_TIMESTAMP
+        $deletionSuffix = '__deleted_' . $user->id . '_' . time();
+        
+        if ($user->username) {
+            $user->username = $user->username . $deletionSuffix;
+        }
+        if ($user->uid) {
+            $user->uid = $user->uid . $deletionSuffix;
+        }
+        if ($user->email) {
+            $user->email = $user->email . $deletionSuffix;
+        }
+        if ($user->email2) {
+            $user->email2 = $user->email2 . $deletionSuffix;
+        }
+
         $user->is_deleted = 1;
         $user->status = 0;
         $user->save();

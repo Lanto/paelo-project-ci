@@ -139,7 +139,7 @@ class AuthClientController
         $data_user['ref'] = hash('sha256', ($data_user['username'] ?? '') . '-' . ($data_user['company_id'] ?? ''));
         if ($data_user['uid'])
         {
-            if (User::where('uid', $data_user['uid'])->where('company_id', $data_user['company_id'])->exists())
+            if (User::where('uid', $data_user['uid'])->where('company_id', $data_user['company_id'])->where('is_deleted', 0)->exists())
             {
                 return ApiResponse::error('User creation failed', 'Matricule ID already exist', 422);
             }
@@ -218,7 +218,7 @@ class AuthClientController
         $uid = $validated['id'] ?? null;
         $create_if_missing = $validated['create_if_missing'] ?? 0;
         
-        $user = User::where('uid', $uid)->where('company_id', $company->id)->first();
+        $user = User::where('uid', $uid)->where('company_id', $company->id)->where('is_deleted', 0)->first();
         if ($user)
         {
             $sexes = ['Male' => 0, 'Female' => 1];

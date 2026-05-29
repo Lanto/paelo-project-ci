@@ -330,7 +330,7 @@ class UKGController
                 }
             }
 
-            $supervisor = User::where('company_id', $company->id)->where('uid', $EmployeeNumberSupervisor)->first();
+            $supervisor = User::where('company_id', $company->id)->where('uid', $EmployeeNumberSupervisor)->where('is_deleted', 0)->first();
             if (!$supervisor && $EmployeeNumberSupervisor)
             {
                 $supervisor_names = array_map('trim', explode(',', $SupervisorName));
@@ -377,7 +377,7 @@ class UKGController
             }
 
             $is_create = false;
-            $user = User::where('company_id', $company->id)->where('uid', $EmployeeNumber)->first();
+            $user = User::where('company_id', $company->id)->where('uid', $EmployeeNumber)->where('is_deleted', 0)->first();
             if (!$user)
             {
                 $is_create = true;
