@@ -113,5 +113,7 @@ return [
     "expired_training_presentiel_note" => "<p><strong>Note :</strong></p><p>La réassignation automatique ne s’applique pas aux formations en présentiel. Pour renouveler une formation, vous devez créer une nouvelle session et y inscrire les utilisateurs afin de leur donner une nouvelle attestation.</p><p>Une fois la réassignation effectuée, confirmez l’action dans la colonne « Action » ; les formations expirées seront alors retirées de l’affichage.</p>",
     "confirmation_delete" => "Êtes-vous sûr de vouloir le(s) supprimer ?",
     "confirmation_delete_itinerary_display" => "Cette action n'efface que l'affichage de l'historique de l'itinéraire. Les formations attribuées restent intactes. La suppression complète des formations nécessite une suppression manuelle de la page de formation de l'utilisateur.",
+    "mail_service_unavailable" => "Le service de courriel est temporairement indisponible. Veuillez réessayer plus tard.",
+    "mail_send_failed" => "L'envoi du courriel a échoué. Veuillez réessayer plus tard.",
     "stripe_payment_in_progress" => "La confirmation des achats par carte de crédit s’actualise dans PAELO en environ 5 minutes.",
 ];

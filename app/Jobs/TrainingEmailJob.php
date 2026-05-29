@@ -6,13 +6,14 @@ use App\Mail\AssignTrainingEmail;
 use App\Mail\PresentielTrainingEmail;
 use App\Mail\ReAssignTrainingEmail;
 use App\Models\User;
+use App\Traits\SafeMailSender;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
 
 class TrainingEmailJob implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, SafeMailSender;
 
     public $type;
     public $user;
@@ -35,6 +36,10 @@ class TrainingEmailJob implements ShouldQueue
      */
     public function handle(): void
     {
+        if (!$this->canSendMail('TrainingEmailJob - type: ' . $this->type . ' - user: ' . $this->user->email)) {
+            return;
+        }
+
         $email = $this->user->email ? $this->user->email : $this->user->email2;
         $mailBuilder = null;
 
@@ -47,16 +52,20 @@ class TrainingEmailJob implements ShouldQueue
         }
 
         if($mailBuilder != null) {
-            if($this->type == 'new_training'){
-                $mailBuilder->send(new AssignTrainingEmail($this->user, $this->trainings));
-            }
+            try {
+                if($this->type == 'new_training'){
+                    $mailBuilder->send(new AssignTrainingEmail($this->user, $this->trainings));
+                }
 
-            if($this->type == 'renewal_training'){
-                $mailBuilder->send(new ReAssignTrainingEmail($this->user, $this->trainings));
-            }
-            
-            if($this->type == 'training_update'){
-                $mailBuilder->send(new ReAssignTrainingEmail($this->user, $this->trainings));
+                if($this->type == 'renewal_training'){
+                    $mailBuilder->send(new ReAssignTrainingEmail($this->user, $this->trainings));
+                }
+                
+                if($this->type == 'training_update'){
+                    $mailBuilder->send(new ReAssignTrainingEmail($this->user, $this->trainings));
+                }
+            } catch (\Exception $e) {
+                $this->handleMailException($e, 'TrainingEmailJob - type: ' . $this->type . ' - user: ' . $email);
             }
         }
     }

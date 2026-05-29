@@ -114,4 +114,6 @@ return [
     "confirmation_delete" => "Are you sure you want to delete it?",
     "confirmation_delete_itinerary_display" => "This action only clears the itinerary history display. The assigned trainings remain intact. Complete deletion of the trainings requires manual removal from the user's training page.",
     "stripe_payment_in_progress" => "The credit card purchase confirmation is being updated in PAELO in about 5 minutes.",
+    "mail_service_unavailable" => "The email service is temporarily unavailable. Please try again later.",
+    "mail_send_failed" => "The email could not be sent. Please try again later.",
 ];

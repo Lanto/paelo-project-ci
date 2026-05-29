@@ -64,7 +64,7 @@ class UKGService
         $response = $this->curl_exec('/services/BIDataService', $soap_envelope);
         if ($response instanceof \Illuminate\Http\JsonResponse)
         {
-            return $response; 
+            return $response;
         }
         $xml = $response;
 

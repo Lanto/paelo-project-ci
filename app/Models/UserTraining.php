@@ -139,7 +139,7 @@ class UserTraining extends Model
      * 
      * @return UserTrainingModule Object
      */
-    public function user_training_modules() 
+    public function user_training_modules()
     {
         return $this->hasMany(UserTrainingModule::class, 'user_training_id', 'id')
             ->join('modules', 'modules.id', '=', 'user_training_modules.module_id')

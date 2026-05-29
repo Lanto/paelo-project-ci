@@ -112,4 +112,6 @@ return [
     "confirmation_delete" => "¿Está seguro de que desea eliminarlo?",
     "confirmation_delete_itinerary_display" => "Esta acción solo limpia la visualización del historial del itinerario. Las formaciones asignadas permanecen intactas. La eliminación completa de las formaciones requiere la eliminación manual desde la página de formación del usuario.",
     "stripe_payment_in_progress" => "La confirmación de la compra con tarjeta de crédito se actualiza en PAELO en aproximadamente 5 minutos.",
+    "mail_service_unavailable" => "El servicio de correo electrónico no está disponible temporalmente. Por favor, inténtelo de nuevo más tarde.",
+    "mail_send_failed" => "No se pudo enviar el correo electrónico. Por favor, inténtelo de nuevo más tarde.",
 ];

@@ -144,6 +144,9 @@ class TrainController extends Controller
                                     ->where('platform_id', 1)
                                     ->where('category_id', $category_id)
                                     ->where('active', 1)
+                                    ->whereHas('training', function ($query) {
+                                        $query->where('platform_id', '!=', 2);
+                                    })
                                     ->orderBy('id')
                                     ->get();
                 foreach ($user_trainings as $i => $user_training)

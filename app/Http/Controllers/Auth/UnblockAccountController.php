@@ -7,8 +7,8 @@ use App\Mail\UnblockAccountMail;
 use App\Models\Company;
 use App\Models\Langs;
 use App\Models\User;
+use App\Helper\MailHelper;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Hash;
 
 class UnblockAccountController extends Controller
@@ -68,12 +68,12 @@ class UnblockAccountController extends Controller
         
         // Envoyer le code par email
         if ($user->email) {
-            try {
-                Mail::to($user->email)->send(new UnblockAccountMail($user));
-            } catch (\Throwable $e) {
+            $result = MailHelper::send($user->email, new UnblockAccountMail($user), null, 'Unblock account - user: ' . $user->email);
+            
+            if (!$result['success']) {
                 return redirect()->back()
                     ->withInput()
-                    ->with('popup_warning', __('auth.unblock_notification_not_sent_invalid_email'));
+                    ->with('popup_warning', $result['message']);
             }
 
             return redirect()->route('unblock.account', [
@@ -160,7 +160,7 @@ class UnblockAccountController extends Controller
      */
     private function sendReinitializePasswordEmail(User $user, $tempPassword)
     {
-        Mail::to($user->email)->send(new \App\Mail\ReinitializePasswordMail($user, $tempPassword));
+        MailHelper::send($user->email, new \App\Mail\ReinitializePasswordMail($user, $tempPassword), null, 'Reinitialize password - user: ' . $user->email);
     }
 
     /**

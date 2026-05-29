@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
 use App\Models\Company;
 use App\Models\User;
-use Illuminate\Support\Facades\Mail;
+use App\Helper\MailHelper;
 use App\Mail\PasswordResetMail;
 use App\Services\LogService;
 use Illuminate\Support\Str;
@@ -79,7 +79,11 @@ class PasswordResetLinkController extends Controller
 
     private function sendPasswordResetLink(User $user)
     {
-        Mail::to($user->email)->send(new PasswordResetMail($user));
+        $result = MailHelper::send($user->email, new PasswordResetMail($user), null, 'Password reset - user: ' . $user->email);
+        
+        if (!$result['success']) {
+            throw new \Exception($result['message']);
+        }
     }
     
     /**

@@ -112,4 +112,6 @@ return [
     "confirmation_delete" => "Tem certeza de que deseja excluí-lo?",
     "confirmation_delete_itinerary_display" => "Esta ação apenas limpa a exibição do histórico do itinerário. Os treinamentos atribuídos permanecem intactos. A exclusão completa dos treinamentos requer a remoção manual na página de treinamento do usuário.",
     "stripe_payment_in_progress" => "A confirmação da compra com cartão de crédito está sendo atualizada no PAELO em cerca de 5 minutos.",
+    "mail_service_unavailable" => "O serviço de e-mail está temporariamente indisponível. Por favor, tente novamente mais tarde.",
+    "mail_send_failed" => "O e-mail não pôde ser enviado. Por favor, tente novamente mais tarde.",
 ];

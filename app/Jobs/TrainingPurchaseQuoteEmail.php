@@ -3,13 +3,14 @@
 namespace App\Jobs;
 
 use App\Mail\TrainingPurchaseQuote;
+use App\Traits\SafeMailSender;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
 
 class TrainingPurchaseQuoteEmail implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, SafeMailSender;
 
     protected $data;
 
@@ -26,9 +27,17 @@ class TrainingPurchaseQuoteEmail implements ShouldQueue
      */
     public function handle(): void
     {
-        $data = $this->data;
-        $mailBuilder = Mail::to($data['email_to']);
-        $mailBuilder->cc($data['email_from']);
-        $mailBuilder->send(new TrainingPurchaseQuote($data));
+        if (!$this->canSendMail('TrainingPurchaseQuoteEmail - to: ' . $this->data['email_to'])) {
+            return;
+        }
+
+        try {
+            $data = $this->data;
+            $mailBuilder = Mail::to($data['email_to']);
+            $mailBuilder->cc($data['email_from']);
+            $mailBuilder->send(new TrainingPurchaseQuote($data));
+        } catch (\Exception $e) {
+            $this->handleMailException($e, 'TrainingPurchaseQuoteEmail - to: ' . $this->data['email_to']);
+        }
     }
 }
