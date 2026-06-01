@@ -68,6 +68,7 @@ return [
         'merge_lockout_error' => 'Erro ao fundir fichas de bloqueio',
         'merge_lockout_success' => 'Fichas de bloqueio fundidas com sucesso',
         'update_lockout_success' => 'Ficha de bloqueio atualizada com sucesso',
+        'update_user_success' => 'Utilizador atualizado com sucesso',
         'create_lockout_success' => 'Ficha de bloqueio criada com sucesso',
         'delete_lockout_success' => 'Ficha de bloqueio excluída com sucesso',
         'add_note_success' => 'Nota adicionada com sucesso',

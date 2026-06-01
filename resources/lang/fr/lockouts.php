@@ -68,6 +68,7 @@ return [
         'merge_lockout_error' => 'Erreur de fusion des fiches de cadenassage',
         'merge_lockout_success' => 'Fusion de fiches de cadenassage réussie avec succès',
         'update_lockout_success' => 'Fiche de cadenassage mis à jour avec succès',
+        'update_user_success' => 'Utilisateur mis à jour avec succès',
         'create_lockout_success' => 'Fiche de cadenassage créée avec succès',
         'delete_lockout_success' => 'Fiche de cadenassage supprimée avec succès',
         'add_note_success' => 'Note ajoutée avec succès',

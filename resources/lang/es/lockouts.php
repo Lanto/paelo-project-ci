@@ -68,6 +68,7 @@ return [
         'merge_lockout_error' => 'Error al fusionar las hojas de consignación',
         'merge_lockout_success' => 'Hojas de consignación fusionadas correctamente',
         'update_lockout_success' => 'Hoja de consignación actualizada correctamente',
+        'update_user_success' => 'Usuario actualizado correctamente',
         'create_lockout_success' => 'Hoja de consignación creada correctamente',
         'delete_lockout_success' => 'Hoja de consignación eliminada correctamente',
         'add_note_success' => 'Nota agregada correctamente',

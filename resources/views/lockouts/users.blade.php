@@ -71,11 +71,13 @@
                                         @endif
                                     </td>
                                     <td class="table-actions">
-                                        <div class="btn-group" role="group">
-                                            <a href="{{ route('lockouts.users.edit', ['locale' => $locale, 'user' => $user->id]) }}" class="btn btn-sm btn-outline-warning" data-bs-toggle="tooltip" title="{{ __('lockouts.edit_user') }}">
-                                                <iconify-icon icon="material-symbols-light:edit-outline" style="font-size: 1.5rem;"></iconify-icon>
-                                            </a>
-                                        </div>
+                                        <a href="{{ route('lockouts.users.edit', ['locale' => $locale, 'user' => $user->id]) }}"
+                                           class="btn icon btn-warning"
+                                           title="{{ __('lockouts.edit_user') }}">
+                                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="16" height="16">
+                                                <path d="M20.71 7.04l-3.75-3.75c-.78-.78-2.05-.78-2.83 0L2.29 16.29c-.39.39-.6.91-.6 1.46v4.25c0 .41.34.75.75.75h4.25c.55 0 1.07-.21 1.46-.6L20.71 9.87c.39-.39.6-.91.6-1.46v-4.25c0-.41-.34-.75-.75-.75zm-13.16 12.52l-1.85.62.62-1.85 9.33-9.33 1.23 1.23-9.33 9.33z" />
+                                            </svg>
+                                        </a>
                                     </td>
                                 </tr>
                             @empty

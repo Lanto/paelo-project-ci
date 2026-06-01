@@ -68,6 +68,7 @@ return [
         'merge_lockout_error' => 'Error merging lockouts',
         'merge_lockout_success' => 'Lockouts merged successfully',
         'update_lockout_success' => 'Lockout sheet updated successfully',
+        'update_user_success' => 'User updated successfully',
         'create_lockout_success' => 'Lockout sheet created successfully',
         'delete_lockout_success' => 'Lockout sheet deleted successfully',
         'add_note_success' => 'Note added successfully',

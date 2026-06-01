@@ -119,6 +119,7 @@ class User extends Authenticatable
         'team_id',
         'is_procedure_resp',
         'is_lockout_resp',
+        'lockout_role',
         'access_demande_courriel',
         'access_contact_courriel',
         'access_traininggroup',
