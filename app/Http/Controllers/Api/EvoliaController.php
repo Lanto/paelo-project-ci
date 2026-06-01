@@ -123,6 +123,9 @@ class EvoliaController
                 if ($user->email) {
                     $user->email = $user->email . $deletionSuffix;
                 }
+                if ($user->ref) {
+                    $user->ref = $user->ref . $deletionSuffix;
+                }
                 $user->is_deleted = 1;
                 $user->status = 0;
                 $user->save();

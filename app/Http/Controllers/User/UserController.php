@@ -1116,6 +1116,9 @@ class UserController extends Controller
         if ($user->email2) {
             $user->email2 = $user->email2 . $deletionSuffix;
         }
+        if ($user->ref) {
+            $user->ref = $user->ref . $deletionSuffix;
+        }
 
         $user->is_deleted = 1;
         $user->status = 0;
