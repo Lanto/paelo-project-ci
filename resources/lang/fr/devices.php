@@ -45,6 +45,7 @@ return [
         'need_lockpad' => 'Besoin d\'un cadenas',
         'order' => 'Ordre',
         'position' => 'Position',
+        'position_cad' => 'Position de cadenassage',
         'position_decad' => 'Position de décadenassage',
     ],
 ];

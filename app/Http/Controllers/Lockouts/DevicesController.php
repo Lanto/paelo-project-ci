@@ -28,12 +28,13 @@ class DevicesController extends Controller
     public function index()
     {
         $devices = Devices::latest()
-        ->with('icon')
-        ->with('energy')
-        ->with('mechanism')
-        ->with('instruction')
-        ->with('position')
-        ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10));
+            ->with('icon')
+            ->with('energy')
+            ->with('mechanism')
+            ->with('instruction')
+            ->with('position')
+            ->with('position_decad')
+            ->paginate(env('PAGINATION_DEFAULT_LIMIT', 10));
 
         return view('lockouts.devices.index', compact('devices'));
     }
@@ -66,13 +67,13 @@ class DevicesController extends Controller
             'image' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
-        if($request->has('need_lockpad')) {
+        if ($request->has('need_lockpad')) {
             $validated['need_lockpad'] = true;
         } else {
             $validated['need_lockpad'] = false;
         }
 
-        if($validated) {
+        if ($validated) {
             $imageName = time() . '_' . $request->file('image')->getClientOriginalName();
             $request->file('image')->storeAs(Devices::STORAGE, $imageName);
 
@@ -139,13 +140,13 @@ class DevicesController extends Controller
             'image' => 'nullable|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ]);
 
-        if($request->has('need_lockpad')) {
+        if ($request->has('need_lockpad')) {
             $validated['need_lockpad'] = true;
         } else {
             $validated['need_lockpad'] = false;
         }
 
-        if($validated) {
+        if ($validated) {
             $device->update($validated);
 
             LockoutHistory::logAction(

@@ -53,7 +53,7 @@ class Devices extends Model
         return $this->belongsTo(Positions::class, 'position_id');
     }
 
-    public function positon_decad()
+    public function position_decad()
     {
         return $this->belongsTo(Positions::class, 'position_decad_id');
     }

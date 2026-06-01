@@ -33,7 +33,7 @@
                                 <th>{{ __("devices.table.icon") }}</th>
                                 <th width="5%">{{ __("devices.table.energy") }}</th>
                                 <th width="10%">{{ __("devices.table.emplacement") }}</th>
-                                <th width="5%">{{ __("devices.table.position") }}</th>
+                                <th width="5%">{{ __("devices.table.position_cad") }}</th>
                                 <th width="20%">{{ __("devices.table.instruction") }}</th>
                                 <th width="5%">{{ __("devices.table.image") }}</th>
                                 <th width="5%">{{ __("devices.table.position_decad") }}</th>
