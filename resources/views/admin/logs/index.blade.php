@@ -61,7 +61,6 @@
                         </div>
                     </div>
                 </div>
-            </form>
 
             <!-- Tableau des logs -->
             <div class="table-responsive">
@@ -73,6 +72,13 @@
                             <th>{{ __('users.user') }}</th>
                             <th>{{ __('users.activity') }}</th>
                             <th>{{ __('app.comments') }}</th>
+                        </tr>
+                        <tr class="table-search-row">
+                            <th><input type="text" class="form-control form-control-sm column-search" name="search_id" placeholder="ID" value="{{ request('search_id') }}"></th>
+                            <th><input type="text" class="form-control form-control-sm column-search" name="search_date" placeholder="Date/Heure" value="{{ request('search_date') }}"></th>
+                            <th><input type="text" class="form-control form-control-sm column-search" name="search_user" placeholder="{{ __('users.user') }}" value="{{ request('search_user') }}"></th>
+                            <th><input type="text" class="form-control form-control-sm column-search" name="search_activity" placeholder="{{ __('users.activity') }}" value="{{ request('search_activity') }}"></th>
+                            <th><input type="text" class="form-control form-control-sm column-search" name="search_comment" placeholder="{{ __('app.comments') }}" value="{{ request('search_comment') }}"></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -92,6 +98,7 @@
                     </tbody>
                 </table>
             </div>
+            </form>
 
             <!-- Pagination -->
             <div class="d-flex justify-content-center mt-4">
@@ -108,9 +115,18 @@
 @section('scripts')
 <script>
     $(document).ready(function() {
-        // Filtrage automatique lors du changement des filtres
+        // Filtrage automatique lors du changement des filtres principaux
         $('#user_filter, #activity_filter, #start_date').on('change', function() {
             $('#filterForm').submit();
+        });
+
+        // Recherche par colonne avec debounce (envoie au serveur après 500ms d'inactivité)
+        var searchTimeout = null;
+        $('.column-search').on('keyup', function() {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(function() {
+                $('#filterForm').submit();
+            }, 500);
         });
     });
 </script>

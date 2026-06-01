@@ -12,6 +12,22 @@ class TrackRecord extends Model
 
     protected $table = 'track_record';
 
+    /**
+     * Empêcher les relations chargées d'être sauvegardées comme colonnes.
+     * Cela arrive quand un TrackRecord est stocké en session avec ses relations,
+     * puis récupéré et sauvegardé.
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (TrackRecord $record) {
+            unset($record->module);
+            unset($record->task);
+            unset($record->user_training);
+            unset($record->instructor_user);
+            unset($record->supervisor_user);
+        });
+    }
+
     protected $fillable = [
         'user_training_id',
         'module_id',

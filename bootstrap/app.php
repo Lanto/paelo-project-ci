@@ -38,7 +38,9 @@ $app = Application::configure(basePath: dirname(__DIR__))
             '/xapi/*',
             'xApi/*',
             'xapi/*',
-            '/stripe/webhook',
+            '/stripe/*',
+            'stripe/*',
+            '/stripe/webhook', 
             'stripe/webhook',
         ]);
 

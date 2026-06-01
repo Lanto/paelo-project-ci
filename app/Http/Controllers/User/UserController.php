@@ -4368,9 +4368,12 @@ class UserController extends Controller
                 ->where(function ($query) use ($search)
                 {
                     $query->where('lname', 'LIKE', "%$search%")
-                        ->Orwhere('fname', 'LIKE', "%$search%")
-                        ->Orwhere('uid', 'LIKE', "%$search%")
-                        ->Orwhere('nas', 'LIKE', "%$search%");
+                        ->orWhere('fname', 'LIKE', "%$search%")
+                        ->orWhere('uid', 'LIKE', "%$search%")
+                        ->orWhere('nas', 'LIKE', "%$search%")
+                        ->orWhereRaw("CONCAT(COALESCE(fname, ''), ' ', COALESCE(lname, '')) LIKE ?", ["%{$search}%"])
+                        ->orWhereRaw("CONCAT(COALESCE(fname, ''), ', ', COALESCE(lname, '')) LIKE ?", ["%{$search}%"])
+                    ;
                 });
 
                 $ajax_search_param = session()->get('ajax_search_param', []);
@@ -4383,7 +4386,7 @@ class UserController extends Controller
         {
             $users_qb = $users_qb->OrWhereIn('id', $ids);
         }
-        $users = $users_qb->limit(10)->get();
+        $users = $users_qb->limit(50)->get();
 
         return response()->json(
             $users->map(function ($user) {

@@ -112,7 +112,7 @@ class PostmarkService
 
         try {
             // Envoyer via un canal alternatif (log) si Postmark est down
-            Mail::mailer('log')->to('support@paelo.ca')
+            Mail::mailer('log')->to('mario@paelo.ca')
                 ->cc('mfabrice@paelo.ca')
                 ->send(new PostmarkOutboundAlertMail($context));
 
