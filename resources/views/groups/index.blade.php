@@ -106,7 +106,34 @@
         color: #e74c3c;
         font-weight: 600;
     }
+
+    .table thead th a.sortable-col {
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .table thead th a.sortable-col:hover {
+        text-decoration: underline;
+    }
 </style>
+@php
+    $sortUrl = function (string $column): string {
+        return request()->fullUrlWithQuery([
+            'sort_by' => $column,
+            'sort_dir' => (request('sort_by', 'name') === $column && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc',
+        ]);
+    };
+    $sortIcon = function (string $column): string {
+        if (request('sort_by', 'name') !== $column) {
+            return '';
+        }
+        return request('sort_dir', 'asc') === 'asc'
+            ? '<i class="ti ti-chevron-up"></i>'
+            : '<i class="ti ti-chevron-down"></i>';
+    };
+@endphp
 
 <div class="main-content container-fluid">
     <!-- Header -->
@@ -138,6 +165,8 @@
 
     <!-- Search -->
     <form method="GET" action="{{ route('user-groups.index', ['locale' => app()->getLocale()]) }}" class="search-bar">
+        <input type="hidden" name="sort_by" value="{{ request('sort_by', 'name') }}">
+        <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
         <input type="text" name="search" value="{{ request('search') }}" class="form-control w-auto" placeholder="{{ __('groups.search_placeholder') }}">
         <button type="submit" class="btn btn-primary">{{ __('groups.search') }}</button>
         @if(request('search'))
@@ -152,8 +181,18 @@
                 <table class="table table-striped align-middle">
                     <thead>
                         <tr>
-                            <th style="width: 20%">{{ __('groups.name') }}</th>
-                            <th style="width: 30%">{{ __('groups.description') }}</th>
+                            <th style="width: 20%">
+                                <a href="{{ $sortUrl('name') }}" class="sortable-col">
+                                    {{ __('groups.name') }}
+                                    {!! $sortIcon('name') !!}
+                                </a>
+                            </th>
+                            <th style="width: 30%">
+                                <a href="{{ $sortUrl('description') }}" class="sortable-col">
+                                    {{ __('groups.description') }}
+                                    {!! $sortIcon('description') !!}
+                                </a>
+                            </th>
                             <th style="width: 30%">{{ __('groups.group_users') }}</th>
                             <th style="width: 20%">{{ __('groups.actions') }}</th>
                         </tr>

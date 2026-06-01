@@ -1,7 +1,33 @@
 @extends('layouts.app-bo')
 @section('title', __('app.training'))
 @section('content')
-
+@php
+    $sortUrl = function (string $column): string {
+        return request()->fullUrlWithQuery([
+            'sort_by' => $column,
+            'sort_dir' => (request('sort_by', 'lname') === $column && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc',
+        ]);
+    };
+    $sortIcon = function (string $column): string {
+        if (request('sort_by', 'lname') !== $column) {
+            return '';
+        }
+        return request('sort_dir', 'asc') === 'asc'
+            ? '<i class="ti ti-chevron-up"></i>'
+            : '<i class="ti ti-chevron-down"></i>';
+    };
+@endphp
+<style>
+    .table thead th a.sortable-col {
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    .table thead th a.sortable-col:hover {
+        text-decoration: underline;
+    }
+</style>
     <div class="main-content container-fluid">
         <section>
             <div class="card">
@@ -10,6 +36,8 @@
                 </div>
                 <div class="card-body">
                     <form method="GET" action="{{ route('users.mytrainees', $locale) }}" class="mb-3" id="filterForm">
+                        <input type="hidden" name="sort_by" value="{{ request('sort_by', 'lname') }}">
+                        <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="d-flex gap-2">
@@ -40,7 +68,12 @@
                         <table class="table table-hover">
                             <thead>
                             <tr>
-                                <th>{{ __('app.trainee_list') }}</th>
+                                <th>
+                                    <a href="{{ $sortUrl('lname') }}" class="sortable-col">
+                                        {{ __('app.trainee_list') }}
+                                        {!! $sortIcon('lname') !!}
+                                    </a>
+                                </th>
                                 @if($isSupervisor || $isInstructor)
                                     <th>{{ __('app.progress') }}</th>
                                     <th>{{ __('app.attestations') }}</th>
