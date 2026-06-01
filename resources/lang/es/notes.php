@@ -10,6 +10,10 @@ return [
             'label_en' => 'Etiqueta EN',
             'label_fr' => 'Etiqueta FR',
         ],
+        'label_one_required' => 'Complete al menos la etiqueta en francés o en inglés.',
+    ],
+    'validation' => [
+        'label_required' => 'Complete al menos la etiqueta en francés o en inglés.',
     ],
     'items' => 'Notas',
     'message' => [

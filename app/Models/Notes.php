@@ -67,7 +67,12 @@ class Notes extends Model
 
     public function getLabelAttribute()
     {
-        return $this->label_fr . ' / ' . $this->label_en;
+        $labels = array_filter(
+            [$this->label_fr, $this->label_en],
+            fn ($label) => trim((string) $label) !== ''
+        );
+
+        return implode(' / ', $labels);
     }
 
     public function getImageAttribute($value)

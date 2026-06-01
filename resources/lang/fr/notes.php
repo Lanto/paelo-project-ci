@@ -10,6 +10,10 @@ return [
             'label_en' => 'Libellé EN',
             'label_fr' => 'Libellé FR',
         ],
+        'label_one_required' => 'Renseignez au moins le libellé français ou anglais.',
+    ],
+    'validation' => [
+        'label_required' => 'Renseignez au moins le libellé français ou anglais.',
     ],
     'items' => 'Notes',
     'message' => [
