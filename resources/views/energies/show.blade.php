@@ -13,7 +13,6 @@
                     <div class="col-md-8">
                         <h2>{{ $energy->label }}</h2>
                         <p><strong>{{ __('ID') }}:</strong> {{ $energy->id }}</p>
-                        <p><strong>{{ __('energies.form.label.type') }}:</strong> {{ $energy->type }}</p>
                         <p><strong>{{ __('energies.form.label.label') }}:</strong> <br>{!!  $energy->labelFull !!} </p>
                     </div>
                 </div>

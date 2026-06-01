@@ -10,15 +10,11 @@ return [
             'label' => 'Libellé',
             'label_en' => 'Libellé EN',
             'label_fr' => 'Libellé FR',
-            'type' => 'Type',
         ],
-        'option' => [
-            'electrique' => 'Électrique',
-            'mecanique' => 'Mécanique',
-        ],
-        'placeholder' => [
-            'type' => 'Choisir un type d\'énergie',
-        ],
+        'label_one_required' => 'Renseignez au moins le libellé français ou anglais.',
+    ],
+    'validation' => [
+        'label_required' => 'Renseignez au moins le libellé français ou anglais.',
     ],
     'items' => 'Énergies',
     'message' => [
@@ -29,6 +25,5 @@ return [
     'table' => [
         'id' => 'ENE',
         'label' => 'Libellé',
-        'type' => 'Type',
     ],
 ];

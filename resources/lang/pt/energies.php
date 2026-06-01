@@ -10,15 +10,11 @@ return [
             'label' => 'Etiqueta',
             'label_en' => 'Etiqueta EN',
             'label_fr' => 'Etiqueta FR',
-            'type' => 'Tipo',
         ],
-        'option' => [
-            'electrique' => 'Elétrica',
-            'mecanique' => 'Mecânica',
-        ],
-        'placeholder' => [
-            'type' => 'Escolher um tipo de energia',
-        ],
+        'label_one_required' => 'Preencha pelo menos a etiqueta em francês ou em inglês.',
+    ],
+    'validation' => [
+        'label_required' => 'Preencha pelo menos a etiqueta em francês ou em inglês.',
     ],
     'items' => 'energias',
     'message' => [
@@ -29,6 +25,5 @@ return [
     'table' => [
         'id' => 'ID',
         'label' => 'Etiqueta',
-        'type' => 'Tipo',
     ],
 ];

@@ -29,7 +29,6 @@
                                 <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
                                 <th>{{ __("energies.table.id") }}</th>
                                 <th>{{ __("energies.table.label") }}</th>
-                                <th>{{ __("energies.table.type") }}</th>
                             </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
@@ -52,7 +51,6 @@
                                     </td>
                                     <td>{{ $energy->id }}</td>
                                     <td>{!! $energy->labelFull !!}</td>
-                                    <td>{{ $energy->type }}</td>
                                 </tr>
                             @endforeach
                             </tbody>

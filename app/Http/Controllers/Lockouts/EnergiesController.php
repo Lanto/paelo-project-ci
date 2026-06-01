@@ -4,13 +4,27 @@ namespace App\Http\Controllers\Lockouts;
 
 use App\Http\Controllers\Controller;
 use App\Models\Energies;
-use App\Models\Energy;
 use App\Models\LockoutHistory;
 use Illuminate\Http\Request;
-use Illuminate\Support\Env;
 
 class EnergiesController extends Controller
 {
+    private function labelValidationRules(): array
+    {
+        return [
+            'label_fr' => ['nullable', 'string', 'required_without:label_en'],
+            'label_en' => ['nullable', 'string', 'required_without:label_fr'],
+        ];
+    }
+
+    private function labelValidationMessages(): array
+    {
+        return [
+            'label_fr.required_without' => __('energies.validation.label_required'),
+            'label_en.required_without' => __('energies.validation.label_required'),
+        ];
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -33,19 +47,17 @@ class EnergiesController extends Controller
      */
     public function store(Request $request)
     {
-        $validatedData = $request->validate([
-            'label_fr' => 'required|string',
-            'label_en' => 'required|string',
-            'type' => 'required|in:ELECTRIQUE,MECANIQUE',
-        ]);
+        $validatedData = $request->validate(
+            $this->labelValidationRules(),
+            $this->labelValidationMessages()
+        );
 
         if($validatedData) {
-            $energy = new Energies();
-            $energy->label_fr = $validatedData['label_fr'];
-            $energy->label_en = $validatedData['label_en'];
-            $energy->type = $validatedData['type'];
-            $energy->company_id = auth()->user()->company_id;
-            $energy->save();
+            $energy = Energies::create([
+                'label_fr' => $validatedData['label_fr'],
+                'label_en' => $validatedData['label_en'],
+                'company_id' => auth()->user()->company_id,
+            ]);
 
             LockoutHistory::logAction(
                 auth()->user()->id,
@@ -80,17 +92,16 @@ class EnergiesController extends Controller
      */
     public function update(Request $request, $locale, Energies $energy)
     {
-        $validatedData = $request->validate([
-            'label_fr' => 'required|string',
-            'label_en' => 'required|string',
-            'type' => 'required|in:ELECTRIQUE,MECANIQUE',
-        ]);
+        $validatedData = $request->validate(
+            $this->labelValidationRules(),
+            $this->labelValidationMessages()
+        );
 
         if($validatedData) {
-            $energy->label_fr = $validatedData['label_fr'];
-            $energy->label_en = $validatedData['label_en'];
-            $energy->type = $validatedData['type'];
-            $energy->save();
+            $energy->update([
+                'label_fr' => $validatedData['label_fr'],
+                'label_en' => $validatedData['label_en'],
+            ]);
 
             LockoutHistory::logAction(
                 auth()->user()->id,
