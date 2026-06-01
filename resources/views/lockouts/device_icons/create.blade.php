@@ -26,11 +26,12 @@
                                     </div>
                                 </div>
                             </div>
+                            <p class="text-muted small mb-3">{{ __('device_icons.form.description_one_required') }}</p>
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
                                         <label for="description_en">{{ __('device_icons.form.label.description_en') }}</label>
-                                        <input type="text" class="form-control" id="description_en" name="description_en" value="" required>
+                                        <input type="text" class="form-control" id="description_en" name="description_en" value="{{ old('description_en') }}">
                                         @error("description_en")
                                         <div>{{ $message }}</div>
                                         @enderror
@@ -41,7 +42,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
                                         <label for="description_fr">{{ __('device_icons.form.label.description_fr') }}</label>
-                                        <input type="text" class="form-control" id="description_fr" name="description_fr" value="" required>
+                                        <input type="text" class="form-control" id="description_fr" name="description_fr" value="{{ old('description_fr') }}">
                                         @error("description_fr")
                                         <div>{{ $message }}</div>
                                         @enderror

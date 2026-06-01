@@ -10,6 +10,22 @@ use Storage;
 
 class DeviceIconsController extends Controller
 {
+    private function descriptionValidationRules(): array
+    {
+        return [
+            'description_fr' => ['nullable', 'string', 'required_without:description_en'],
+            'description_en' => ['nullable', 'string', 'required_without:description_fr'],
+        ];
+    }
+
+    private function descriptionValidationMessages(): array
+    {
+        return [
+            'description_fr.required_without' => __('device_icons.validation.description_required'),
+            'description_en.required_without' => __('device_icons.validation.description_required'),
+        ];
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -32,11 +48,9 @@ class DeviceIconsController extends Controller
      */
     public function store(Request $request)
     {
-        $validatedData = $request->validate([
+        $validatedData = $request->validate(array_merge($this->descriptionValidationRules(), [
             'icon' => 'required|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
-            'description_en' => 'required|string',
-            'description_fr' => 'required|string',
-        ]);
+        ]), $this->descriptionValidationMessages());
 
         if($validatedData) {
             $iconName = time() . '_' . $request->file('icon')->getClientOriginalName();
@@ -82,11 +96,9 @@ class DeviceIconsController extends Controller
      */
     public function update($locale, Request $request, DeviceIcons $deviceIcon)
     {
-        $validatedData = $request->validate([
+        $validatedData = $request->validate(array_merge($this->descriptionValidationRules(), [
             'icon' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-            'description_en' => 'required|string',
-            'description_fr' => 'required|string',
-        ]);
+        ]), $this->descriptionValidationMessages());
 
         if($validatedData) {
 
