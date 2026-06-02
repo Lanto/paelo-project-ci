@@ -67,11 +67,11 @@ foreach ($is_visible_training_list as $var => $val)
                             @endif
                             <th>{{ __("app.prefix") }}</th>
                             <th>{{ __("app.revision") }}</th>
-                            <th>{{ __("app.name") }}</th>
+                            <th class="sortable-col">{{ __("app.name") }}</th>
                             @if ($is_visible_equipement_id)
                             <th>{{ __("app.equipement") }}</th>
                             @endif
-                            <th class="text-center">{{ __("app.expiry_date") }}</th>
+                            <th class="sortable-col">{{ __("app.expiry_date") }}</th>
                             <th class="text-center">{{ __("app.time_taken") }}</th>
                             @if ($category_id == 1)
                             <th class="text-center">{{ __("app.completed") }}</th>
@@ -86,6 +86,46 @@ foreach ($is_visible_training_list as $var => $val)
                             <th class="text-center">{{ __("app.i") }}</th>
                             <th class="text-center">{{ __("app.s") }}</th>
                             <th class="text-center">{{ __("app.tasks") }}</th>
+                            @endif
+                        </tr>
+                        <tr class="thead-search-row">
+                            @if ($is_assign)
+                            <th></th>
+                            @endif
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            @if ($is_visible_training_department_id)
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            @endif
+                            @if ($is_visible_training_subdepartment_id)
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            @endif
+                            @if ($is_visible_training_location_id)
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            @endif
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            @if ($is_visible_equipement_id)
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            @endif
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            <th></th>
+                            @if ($category_id == 1)
+                            <th></th>
+                            <th></th>
+                            @endif
+                            @if ($category_id == 2)
+                            <th></th>
+                            <th></th>
+                            @endif
+                            @if (in_array($category_id, array(3, 4)))
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
                             @endif
                         </tr>
                     </thead>

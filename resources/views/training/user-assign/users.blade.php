@@ -9,6 +9,8 @@
     <section class="section">
         <div class="card">
             <form action="{{ route('assign-users.list', $locale) }}" method="GET" id="form-search">
+                <input type="hidden" name="sort_by" id="sort_by" value="{{ $sort_by }}">
+                <input type="hidden" name="sort_dir" id="sort_dir" value="{{ $sort_dir }}">
                 <div class="mt-3 ms-2 me-2">
                     {{ $users->appends(request()->query())->links() }}
                 </div>
@@ -17,13 +19,43 @@
                         <thead class="{{ $setting->table_thead_class }}">
                             <tr>
                                 <th class="sticky-search-button">#</th>
-                                <th>{{ __('users.id_matricule_num') }}</th>
-                                <th>{{ __('app.nap') }}</th>
-                                <th>{{ __('users.first_name') }}</th>
-                                <th>{{ __('users.last_name') }}</th>
-                                <th>{{ __('users.username') }}</th>
+                                <th class="sortable" data-sort="uid">
+                                    {{ __('users.id_matricule_num') }}
+                                    @if($sort_by == 'uid')
+                                        <i class="ti ti-arrow-{{ $sort_dir == 'asc' ? 'up' : 'down' }} fs-5"></i>
+                                    @endif
+                                </th>
+                                <th class="sortable" data-sort="nas">
+                                    {{ __('app.nap') }}
+                                    @if($sort_by == 'nas')
+                                        <i class="ti ti-arrow-{{ $sort_dir == 'asc' ? 'up' : 'down' }} fs-5"></i>
+                                    @endif
+                                </th>
+                                <th class="sortable" data-sort="fname">
+                                    {{ __('users.first_name') }}
+                                    @if($sort_by == 'fname')
+                                        <i class="ti ti-arrow-{{ $sort_dir == 'asc' ? 'up' : 'down' }} fs-5"></i>
+                                    @endif
+                                </th>
+                                <th class="sortable" data-sort="lname">
+                                    {{ __('users.last_name') }}
+                                    @if($sort_by == 'lname')
+                                        <i class="ti ti-arrow-{{ $sort_dir == 'asc' ? 'up' : 'down' }} fs-5"></i>
+                                    @endif
+                                </th>
+                                <th class="sortable" data-sort="username">
+                                    {{ __('users.username') }}
+                                    @if($sort_by == 'username')
+                                        <i class="ti ti-arrow-{{ $sort_dir == 'asc' ? 'up' : 'down' }} fs-5"></i>
+                                    @endif
+                                </th>
                                 <th>{{ __('users.department') }}</th>
-                                <th>{{ __('users.status') }}</th>
+                                <th class="sortable" data-sort="status">
+                                    {{ __('users.status') }}
+                                    @if($sort_by == 'status')
+                                        <i class="ti ti-arrow-{{ $sort_dir == 'asc' ? 'up' : 'down' }} fs-5"></i>
+                                    @endif
+                                </th>
                                 <th class="table-actions">{{ __("app.actions") }}</th>
                             </tr>
                         </thead>
@@ -120,6 +152,21 @@
                 $("form#form-search").submit();
             });
         <?php } ?>
+
+        // Tri par colonne au clic sur l'en-tête
+        $('th.sortable').css('cursor', 'pointer').on('click', function() {
+            var column = $(this).data('sort');
+            var currentSort = $('#sort_by').val();
+            var currentDir = $('#sort_dir').val();
+
+            if (column === currentSort) {
+                $('#sort_dir').val(currentDir === 'asc' ? 'desc' : 'asc');
+            } else {
+                $('#sort_by').val(column);
+                $('#sort_dir').val('asc');
+            }
+            $('form#form-search').submit();
+        });
     });
 </script>
 @endsection

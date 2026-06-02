@@ -72,7 +72,18 @@ class UserAssignController extends Controller
         $this->set_qb('username', 'users.username', 'like', $users_qb);
         $this->set_qb('department_id', 'users.department_id', '=', $users_qb);
         $this->set_qb('user_status', 'users.status', '=', $users_qb);
-        $users = $users_qb->paginate($paginate);
+
+        // Tri par colonne
+        $sortable_columns = ['uid', 'nas', 'fname', 'lname', 'username', 'status'];
+        $sort_by = $request->get('sort_by', 'fname');
+        $sort_dir = $request->get('sort_dir', 'asc');
+        if (!in_array($sort_by, $sortable_columns)) $sort_by = 'fname';
+        if (!in_array($sort_dir, ['asc', 'desc'])) $sort_dir = 'asc';
+        
+        $users = $users_qb->orderBy($sort_by, $sort_dir)->paginate($paginate);
+
+        $data['sort_by'] = $sort_by;
+        $data['sort_dir'] = $sort_dir;
 
         
 

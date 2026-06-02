@@ -37,12 +37,30 @@
                         <table class="{{ $setting->table_class }}">
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
-                                    <th class="sticky-search-button">{{ __("app.name") }}</th>
-                                    <th>{{ __("app.description") }}</th>
-                                    <th>{{ __("other.link_to") }}</th>
-                                    <th>{{ __("app.filename") }}</th>
-                                    <th>{{ __("other.video") }}</th>
-                                    <th>{{ __("other.list_of_authorized_role") }}</th>
+                                    <th class="sticky-search-button sortable-header" data-sort="label">
+                                        {{ __("app.name") }}
+                                        @if($sort_by == 'label') <i class="ti ti-arrow-{{ $sort_order == 'asc' ? 'up' : 'down' }} fs-5"></i> @endif
+                                    </th>
+                                    <th class="sortable-header" data-sort="description">
+                                        {{ __("app.description") }}
+                                        @if($sort_by == 'description') <i class="ti ti-arrow-{{ $sort_order == 'asc' ? 'up' : 'down' }} fs-5"></i> @endif
+                                    </th>
+                                    <th class="sortable-header" data-sort="url">
+                                        {{ __("other.link_to") }}
+                                        @if($sort_by == 'url') <i class="ti ti-arrow-{{ $sort_order == 'asc' ? 'up' : 'down' }} fs-5"></i> @endif
+                                    </th>
+                                    <th class="sortable-header" data-sort="filename">
+                                        {{ __("app.filename") }}
+                                        @if($sort_by == 'filename') <i class="ti ti-arrow-{{ $sort_order == 'asc' ? 'up' : 'down' }} fs-5"></i> @endif
+                                    </th>
+                                    <th class="sortable-header" data-sort="videoname">
+                                        {{ __("other.video") }}
+                                        @if($sort_by == 'videoname') <i class="ti ti-arrow-{{ $sort_order == 'asc' ? 'up' : 'down' }} fs-5"></i> @endif
+                                    </th>
+                                    <th class="sortable-header" data-sort="authorized_role">
+                                        {{ __("other.list_of_authorized_role") }}
+                                        @if($sort_by == 'authorized_role') <i class="ti ti-arrow-{{ $sort_order == 'asc' ? 'up' : 'down' }} fs-5"></i> @endif
+                                    </th>
                                     <th class="table-reference sticky-search-button">{{ __("app.actions") }}</th>
                                 </tr>
                             </thead>
@@ -128,4 +146,22 @@
     </section>
 </div>
 
+@endsection
+
+@section('scripts')
+<script type="text/javascript">
+    $(function() {
+        $('th.sortable-header').css('cursor', 'pointer').on('click', function() {
+            var column = $(this).data('sort');
+            var currentSort = '{{ $sort_by }}';
+            var currentOrder = '{{ $sort_order }}';
+            var newOrder = (column === currentSort && currentOrder === 'asc') ? 'desc' : 'asc';
+
+            var url = new URL(window.location.href);
+            url.searchParams.set('sort_by', column);
+            url.searchParams.set('sort_order', newOrder);
+            window.location.href = url.toString();
+        });
+    });
+</script>
 @endsection

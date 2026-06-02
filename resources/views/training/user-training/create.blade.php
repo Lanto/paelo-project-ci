@@ -36,12 +36,21 @@
                                             <input type="checkbox" class="form-check-input" id="training_select_all" title="{{ __('app.select_all') }}" data-bs-toggle="tooltip">
                                         </div>
                                     </th>
-                                    <th>{{ __("app.platform") }}</th>
-                                    <th>{{ __("app.department") }}</th>
-                                    <th>{{ __("app.sub_department") }}</th>
-                                    <th>{{ __("app.prefix") }}</th>
-                                    <th>{{ __("app.revision") }}</th>
-                                    <th>{{ __("app.name") }}</th>
+                                    <th class="sortable-col">{{ __("app.platform") }}</th>
+                                    <th class="sortable-col">{{ __("app.department") }}</th>
+                                    <th class="sortable-col">{{ __("app.sub_department") }}</th>
+                                    <th class="sortable-col">{{ __("app.prefix") }}</th>
+                                    <th class="sortable-col">{{ __("app.revision") }}</th>
+                                    <th class="sortable-col">{{ __("app.name") }}</th>
+                                </tr>
+                                <tr class="thead-search-row">
+                                    <th></th>
+                                    <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                                    <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                                    <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                                    <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                                    <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                                    <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
                                 </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
@@ -109,8 +118,9 @@
         }
 
         $("#training_select_all").click(function() {
+            // Sélectionner uniquement les lignes visibles
             if (this.checked) {
-                $("input.training-select").prop("checked", true);
+                $("input.training-select:visible").prop("checked", true);
             } else {
                 $("input.training-select").prop("checked", false);
             }
@@ -123,6 +133,55 @@
 
         // Initial check
         updateSubmitButton();
+
+        // Recherche par colonne
+        $('.table-column-search').on('keyup', function() {
+            var $input = $(this);
+            var $table = $input.closest('table');
+            var $tbody = $table.find('tbody');
+            var $searchRow = $input.closest('tr');
+
+            var filters = {};
+            $searchRow.find('.table-column-search').each(function() {
+                var idx = $(this).closest('th').index();
+                var val = $(this).val().toLowerCase().trim();
+                if (val) filters[idx] = val;
+            });
+
+            $tbody.find('tr').each(function() {
+                var $row = $(this);
+                var show = true;
+                for (var idx in filters) {
+                    var cellText = $row.find('td').eq(idx).text().toLowerCase().trim();
+                    if (cellText.indexOf(filters[idx]) === -1) {
+                        show = false;
+                        break;
+                    }
+                }
+                $row.toggle(show);
+            });
+        });
+
+        // Tri par colonne au clic sur les en-têtes
+        $('th.sortable-col').css('cursor', 'pointer').on('click', function() {
+            var $th = $(this);
+            var $table = $th.closest('table');
+            var $tbody = $table.find('tbody');
+            var colIndex = $th.index();
+            var isAsc = $th.hasClass('sort-asc');
+
+            $th.closest('tr').find('th').removeClass('sort-asc sort-desc');
+            $th.addClass(isAsc ? 'sort-desc' : 'sort-asc');
+
+            var rows = $tbody.find('tr').toArray();
+            rows.sort(function(a, b) {
+                var aText = $(a).find('td').eq(colIndex).text().trim().toLowerCase();
+                var bText = $(b).find('td').eq(colIndex).text().trim().toLowerCase();
+                if (isAsc) return bText.localeCompare(aText);
+                return aText.localeCompare(bText);
+            });
+            $tbody.append(rows);
+        });
     });
 </script>
 @endsection

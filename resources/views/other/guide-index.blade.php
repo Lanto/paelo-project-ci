@@ -9,6 +9,20 @@
     padding-left: 5px;
     padding-right: 10px;
 }
+.guide-card-img-container {
+    width: 100%;
+    height: 200px;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+}
+.guide-card-img-container img.guide-card-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
 </style>
 
 <div class="main-content container-fluid">
@@ -66,13 +80,13 @@
                         <div class="card-header text-bg-primary">
                             <h5 class="mb-0 text-white">{{ $guide->label }}</h5>
                         </div>
-                        <div class="h-200px">
+                        <div class="guide-card-img-container">
                             @if ($guide->photoname)
                                 @foreach(@unserialize($guide->photoname) ?: [] as $key => $val)
-                                <img class="card-img-top img-responsive w-100 h-200px" src="{{ Storage::url($val) }}">
+                                <img class="guide-card-img" src="{{ Storage::url($val) }}" alt="{{ $guide->label }}">
                                 @endforeach
                             @else
-                                <img class="card-img-top img-responsive w-100 h-200px" src="{{ url('/assets/images/backgrounds/active-bg.png') }}">
+                                <img class="guide-card-img" src="{{ url('/assets/images/backgrounds/active-bg.png') }}" alt="{{ $guide->label }}">
                             @endif
                             <img class="logo-card" src="{{ url('/assets/images/logos/dark-logo.svg') }}">
                         </div>

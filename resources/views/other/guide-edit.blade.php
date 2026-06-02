@@ -104,7 +104,9 @@
                                     </a>
                                 </span>
                                 @endforeach
-                                <input class="form-control" name="photoname" type="file" accept="image/*" placeholder="{{ __('app.select_file') }}" />
+                                <input class="form-control" name="photoname" type="file" accept="image/jpeg,image/png,image/gif,image/webp" placeholder="{{ __('app.select_file') }}" />
+                                <small class="text-muted">{{ __('other.recommended_image_size') }}</small>
+                                @error('photoname')<div class="alert alert-danger mt-1">{{ $message }}</div>@enderror
                             </div>
                         </div>
                     </div>
