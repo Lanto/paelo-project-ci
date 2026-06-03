@@ -69,7 +69,15 @@ class ScromController extends XAPIController
             return ['error' => 'error_stay', 'message' => __('message.imsmanifest_xml_not_found')];
         }
     
-        $xml = simplexml_load_file($manifest_file_path);
+        // Nettoyer le BOM UTF-8 et les caractères parasites avant la déclaration XML
+        $xml_content = file_get_contents($manifest_file_path);
+        $xml_content = preg_replace('/^\xEF\xBB\xBF/', '', $xml_content); // Remove UTF-8 BOM
+        $xml_content = ltrim($xml_content); // Remove leading whitespace/newlines
+        
+        $xml = simplexml_load_string($xml_content);
+        if (!$xml) {
+            return ['error' => 'error_stay', 'message' => __('message.imsmanifest_xml_not_found')];
+        }
         $ns = $xml->getNamespaces(true);
         
         if (!$xml->resources->resource)

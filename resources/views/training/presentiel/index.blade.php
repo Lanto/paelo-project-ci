@@ -49,13 +49,13 @@
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
                                     <th class="table-reference" style="display: none;">#</th>
-                                    <th>{{ __("app.prefix") }}</th>
-                                    <th>{{ __("app.training") }}</th>
-                                    <th class="text-center">{{ __("app.assignment_date") }}</th>
-                                    <th class="text-center">{{ __("app.due_date") }}</th>
-                                    <th class="text-center">{{ __("app.start_time") }}</th>
-                                    <th>{{ __("app.training_location") }}</th>
-                                    <th>{{ __("app.trainer") }}</th>
+                                    <th class="sortable-col">{{ __("app.prefix") }}</th>
+                                    <th class="sortable-col">{{ __("app.training") }}</th>
+                                    <th class="text-center sortable-col">{{ __("app.assignment_date") }}</th>
+                                    <th class="text-center sortable-col">{{ __("app.due_date") }}</th>
+                                    <th class="text-center sortable-col">{{ __("app.start_time") }}</th>
+                                    <th class="sortable-col">{{ __("app.training_location") }}</th>
+                                    <th class="sortable-col">{{ __("app.trainer") }}</th>
                                     <th>{{ __("app.trainees") }}</th>
                                     <th class="text-center">{{ __("app.completed_follow_up_actions") }}</th>
                                     <th class="sticky-search-button table-actions">{{ __("app.actions") }}</th>
@@ -338,6 +338,27 @@
                 $("#modal-dialog-export-trainings-form .column-select").prop("checked", false);
             }
             $("#modal-dialog-export-trainings-form input[type='checkbox'].column-select").change();
+        });
+
+        // Tri par colonne au clic sur les en-têtes
+        $('th.sortable-col').css('cursor', 'pointer').on('click', function() {
+            var $th = $(this);
+            var $table = $th.closest('table');
+            var $tbody = $table.find('tbody');
+            var colIndex = $th.index();
+            var isAsc = $th.hasClass('sort-asc');
+
+            $th.closest('tr').find('th').removeClass('sort-asc sort-desc');
+            $th.addClass(isAsc ? 'sort-desc' : 'sort-asc');
+
+            var rows = $tbody.find('tr').toArray();
+            rows.sort(function(a, b) {
+                var aText = $(a).find('td').eq(colIndex).text().trim().toLowerCase();
+                var bText = $(b).find('td').eq(colIndex).text().trim().toLowerCase();
+                if (isAsc) return bText.localeCompare(aText);
+                return aText.localeCompare(bText);
+            });
+            $tbody.append(rows);
         });
     });
 </script>
