@@ -243,7 +243,7 @@ class UserController extends Controller
         $sortBy = request('sort_by', 'uid');
         $sortDir = request('sort_dir', 'asc');
         $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','job_family_id','subjobs_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','employer_id','team_id','lockout','job_status','status','date_last_login'];
-        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id','job_family_id','subjobs_id','email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
+        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id', 'job_family_id', 'subjobs_id', 'email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'dateofbirth', 'department_id', 'subdepartment_id', 'location_id', 'employer_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
 
         if (!in_array($sortBy, $allowed)) $sortBy = 'uid';
         if (!in_array(strtolower($sortDir), ['asc', 'desc'])) $sortDir = 'asc';
@@ -1326,6 +1326,16 @@ class UserController extends Controller
         // Récupérer le terme de recherche (ID de l'apprenti)
         $search = $request->input('search', '');
 
+        $sortBy = $request->input('sort_by', 'lname');
+        $sortDir = $request->input('sort_dir', 'asc');
+        $allowedSort = ['lname', 'fname', 'uid'];
+        if (!in_array($sortBy, $allowedSort, true)) {
+            $sortBy = 'lname';
+        }
+        if (!in_array(strtolower($sortDir), ['asc', 'desc'], true)) {
+            $sortDir = 'asc';
+        }
+
         // Récupérer tous les apprentis pour le select
         if ($isSupervisor) {
             $allTrainees = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
@@ -1348,7 +1358,11 @@ class UserController extends Controller
                 $query->where('users.id', $search);
             }
 
-            $trainees = $query->get();
+            $trainees = $query
+                ->orderBy('users.' . $sortBy, $sortDir)
+                ->when($sortBy !== 'fname', fn ($q) => $q->orderBy('users.fname', $sortDir))
+                ->when($sortBy !== 'lname', fn ($q) => $q->orderBy('users.lname', $sortDir))
+                ->get();
         } else if ($isInstructor) {
             $allTrainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
@@ -1370,7 +1384,11 @@ class UserController extends Controller
                 $query->where('users.id', $search);
             }
 
-            $trainees = $query->get();
+            $trainees = $query
+                ->orderBy('users.' . $sortBy, $sortDir)
+                ->when($sortBy !== 'fname', fn ($q) => $q->orderBy('users.fname', $sortDir))
+                ->when($sortBy !== 'lname', fn ($q) => $q->orderBy('users.lname', $sortDir))
+                ->get();
         } else {
             $allTrainees = User::select('id', 'fname', 'lname', 'uid')
                 ->where('company_id', $this->user->company_id)
@@ -1386,7 +1404,11 @@ class UserController extends Controller
                 $query->where('id', $search);
             }
 
-            $trainees = $query->orderBy('lname')->get();
+            $trainees = $query
+                ->orderBy($sortBy, $sortDir)
+                ->when($sortBy !== 'fname', fn ($q) => $q->orderBy('fname', $sortDir))
+                ->when($sortBy !== 'lname', fn ($q) => $q->orderBy('lname', $sortDir))
+                ->get();
         }
 
 

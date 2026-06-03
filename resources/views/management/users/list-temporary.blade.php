@@ -16,7 +16,32 @@
         border-radius: 8px;
         padding: 10px;
     }
+    #table-users thead th a.sortable-col {
+        color: inherit;
+        text-decoration: none;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+    #table-users thead th a.sortable-col:hover {
+        text-decoration: underline;
+    }
 </style>
+@php
+    $sortUrl = function (string $column): string {
+        return request()->fullUrlWithQuery([
+            'sort_by' => $column,
+            'sort_dir' => (request('sort_by') === $column && request('sort_dir') === 'asc') ? 'desc' : 'asc',
+        ]);
+    };
+    $sortIcon = function (string $column): string {
+        if (request('sort_by') !== $column) {
+            return '';
+        }
+        return request('sort_dir') === 'asc'
+            ? '<i class="ti ti-chevron-up"></i>'
+            : '<i class="ti ti-chevron-down"></i>';
+    };
+@endphp
 <div class="main-content container-fluid">
     <section class="section">
         <div class="card">
@@ -52,26 +77,106 @@
                             <thead class="{{ $setting->table_thead_class }}">
                                 <tr>
                                     <th class="sticky-search-button table-actions">{{ __('users.actions') }}</th>
-                                    <th class="sticky-search-button">{{ __('app.status') }}</th>
-                                    <th class="sticky-search-button">{{ __('users.id_matricule_num') }}</th>
-                                    <th class="sticky-search-button">{{ __('users.first_name') }}</th>
-                                    <th class="sticky-search-button">{{ __('users.last_name') }}</th>
-                                    <th>{{ __('users.username') }}</th>
+                                    <th class="sticky-search-button">
+                                        <a href="{{ $sortUrl('status') }}" class="sortable-col">
+                                            {{ __('app.status') }}
+                                            {!! $sortIcon('status') !!}
+                                        </a>
+                                    </th>
+                                    <th class="sticky-search-button">
+                                        <a href="{{ $sortUrl('uid') }}" class="sortable-col">
+                                            {{ __('users.id_matricule_num') }}
+                                            {!! $sortIcon('uid') !!}
+                                        </a>
+                                    </th>
+                                    <th class="sticky-search-button">
+                                        <a href="{{ $sortUrl('fname') }}" class="sortable-col">
+                                            {{ __('users.first_name') }}
+                                            {!! $sortIcon('fname') !!}
+                                        </a>
+                                    </th>
+                                    <th class="sticky-search-button">
+                                        <a href="{{ $sortUrl('lname') }}" class="sortable-col">
+                                            {{ __('users.last_name') }}
+                                            {!! $sortIcon('lname') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('username') }}" class="sortable-col">
+                                            {{ __('users.username') }}
+                                            {!! $sortIcon('username') !!}
+                                        </a>
+                                    </th>
                                     @if(auth()->user()->role_user->role_id != 5)
-                                    <th>{{ __('users.date_of_birth') }}</th>
+                                    <th>
+                                        <a href="{{ $sortUrl('dateofbirth') }}" class="sortable-col">
+                                            {{ __('users.date_of_birth') }}
+                                            {!! $sortIcon('dateofbirth') !!}
+                                        </a>
+                                    </th>
                                     @endif
                                     @if(auth()->user()->role_user->role_id != 5)
-                                    <th>{{ __('users.corporate_e_mail') }}</th>
-                                    <th>{{ __('users.personal_e_mail') }}</th>
+                                    <th>
+                                        <a href="{{ $sortUrl('email') }}" class="sortable-col">
+                                            {{ __('users.corporate_e_mail') }}
+                                            {!! $sortIcon('email') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('email2') }}" class="sortable-col">
+                                            {{ __('users.personal_e_mail') }}
+                                            {!! $sortIcon('email2') !!}
+                                        </a>
+                                    </th>
                                     @endif
-                                    <th>{{ __('users.language') }}</th>
-                                    <th>{{ __('users.start_date') }}</th>
-                                    <th>{{ __('users.stop_date') }}</th>
-                                    <th>{{ __('users.department') }}</th>
-                                    <th>{{ __('users.sub_department') }}</th>
-                                    <th>{{ __('users.location_division') }}</th>
-                                    <th>{{ __('users.employer') }}</th>
-                                    <th>{{ __('users.job_status') }}</th>
+                                    <th>
+                                        <a href="{{ $sortUrl('lang') }}" class="sortable-col">
+                                            {{ __('users.language') }}
+                                            {!! $sortIcon('lang') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('datestart') }}" class="sortable-col">
+                                            {{ __('users.start_date') }}
+                                            {!! $sortIcon('datestart') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('datestop') }}" class="sortable-col">
+                                            {{ __('users.stop_date') }}
+                                            {!! $sortIcon('datestop') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('department_id') }}" class="sortable-col">
+                                            {{ __('users.department') }}
+                                            {!! $sortIcon('department_id') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('subdepartment_id') }}" class="sortable-col">
+                                            {{ __('users.sub_department') }}
+                                            {!! $sortIcon('subdepartment_id') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('location_id') }}" class="sortable-col">
+                                            {{ __('users.location_division') }}
+                                            {!! $sortIcon('location_id') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('employer_id') }}" class="sortable-col">
+                                            {{ __('users.employer') }}
+                                            {!! $sortIcon('employer_id') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('job_status') }}" class="sortable-col">
+                                            {{ __('users.job_status') }}
+                                            {!! $sortIcon('job_status') !!}
+                                        </a>
+                                    </th>
                                 </tr>
                             </thead>
                             <thead class="thead-light">
