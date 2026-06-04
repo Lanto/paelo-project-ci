@@ -28,8 +28,15 @@ class CompetencyCard extends Model
 
         'approved_by',
 
+        'approvers',
+
         'created_by',
 
+    ];
+
+    protected $casts = [
+        'approved' => 'boolean',
+        'approvers' => 'array',
     ];
 
 
@@ -66,5 +73,61 @@ class CompetencyCard extends Model
      {
          return $this->belongsTo(TrainingService::class);
      }
+
+    public function isPending(): bool
+    {
+        return (int) $this->approved === 0;
+    }
+
+    /**
+     * IDs des utilisateurs désignés comme approbateurs.
+     */
+    public function getApproverIds(): array
+    {
+        $approvers = $this->approvers;
+
+        if (is_string($approvers)) {
+            $trimmed = trim($approvers);
+            if (str_starts_with($trimmed, '[') || str_starts_with($trimmed, '{')) {
+                $decoded = json_decode($trimmed, true);
+                $approvers = is_array($decoded) ? $decoded : [];
+            } else {
+                $approvers = array_filter(array_map('trim', explode(',', $trimmed)));
+            }
+        }
+
+        if (!is_array($approvers)) {
+            $approvers = [];
+        }
+
+        $ids = [];
+        foreach ($approvers as $approverId) {
+            if (is_numeric($approverId)) {
+                $ids[] = (int) $approverId;
+            }
+        }
+
+        if (!empty($ids)) {
+            return array_values(array_unique($ids));
+        }
+
+        // Anciennes demandes en attente sans champ approvers rempli.
+        if ($this->isPending() && $this->approved_by) {
+            return [(int) $this->approved_by];
+        }
+
+        return [];
+    }
+
+    public function userCanApprove(?int $userId = null): bool
+    {
+        if (!$this->isPending()) {
+            return false;
+        }
+
+        $userId = (int) ($userId ?? auth()->id());
+
+        return in_array($userId, $this->getApproverIds(), false);
+    }
 
 }
