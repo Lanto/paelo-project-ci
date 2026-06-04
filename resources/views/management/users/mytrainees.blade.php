@@ -5,11 +5,11 @@
     $sortUrl = function (string $column): string {
         return request()->fullUrlWithQuery([
             'sort_by' => $column,
-            'sort_dir' => (request('sort_by', 'lname') === $column && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc',
+            'sort_dir' => (request('sort_by', 'fname') === $column && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc',
         ]);
     };
     $sortIcon = function (string $column): string {
-        if (request('sort_by', 'lname') !== $column) {
+        if (request('sort_by', 'fname') !== $column) {
             return '';
         }
         return request('sort_dir', 'asc') === 'asc'
@@ -36,7 +36,7 @@
                 </div>
                 <div class="card-body">
                     <form method="GET" action="{{ route('users.mytrainees', $locale) }}" class="mb-3" id="filterForm">
-                        <input type="hidden" name="sort_by" value="{{ request('sort_by', 'lname') }}">
+                        <input type="hidden" name="sort_by" value="{{ request('sort_by', 'fname') }}">
                         <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
                         <div class="row">
                             <div class="col-md-4">
@@ -69,9 +69,9 @@
                             <thead>
                             <tr>
                                 <th>
-                                    <a href="{{ $sortUrl('lname') }}" class="sortable-col">
+                                    <a href="{{ $sortUrl('fname') }}" class="sortable-col">
                                         {{ __('app.trainee_list') }}
-                                        {!! $sortIcon('lname') !!}
+                                        {!! $sortIcon('fname') !!}
                                     </a>
                                 </th>
                                 @if($isSupervisor || $isInstructor)

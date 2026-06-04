@@ -1326,11 +1326,11 @@ class UserController extends Controller
         // Récupérer le terme de recherche (ID de l'apprenti)
         $search = $request->input('search', '');
 
-        $sortBy = $request->input('sort_by', 'lname');
+        $sortBy = $request->input('sort_by', 'fname');
         $sortDir = $request->input('sort_dir', 'asc');
         $allowedSort = ['lname', 'fname', 'uid'];
         if (!in_array($sortBy, $allowedSort, true)) {
-            $sortBy = 'lname';
+            $sortBy = 'fname';
         }
         if (!in_array(strtolower($sortDir), ['asc', 'desc'], true)) {
             $sortDir = 'asc';
@@ -1338,16 +1338,18 @@ class UserController extends Controller
 
         // Récupérer tous les apprentis pour le select
         if ($isSupervisor) {
-            $allTrainees = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+            $allTraineesQuery = Supervisor::withoutGlobalScope('default_order')
+                ->join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
                 ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->orderBy('users.lname')
-                ->get();
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
 
-            $query = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+            $allTrainees = $this->applyTraineeListSort($allTraineesQuery, 'fname', 'asc', 'users')->get();
+
+            $query = Supervisor::withoutGlobalScope('default_order')
+                ->join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
@@ -1358,20 +1360,16 @@ class UserController extends Controller
                 $query->where('users.id', $search);
             }
 
-            $trainees = $query
-                ->orderBy('users.' . $sortBy, $sortDir)
-                ->when($sortBy !== 'fname', fn ($q) => $q->orderBy('users.fname', $sortDir))
-                ->when($sortBy !== 'lname', fn ($q) => $q->orderBy('users.lname', $sortDir))
-                ->get();
+            $trainees = $this->applyTraineeListSort($query, $sortBy, $sortDir, 'users')->get();
         } else if ($isInstructor) {
-            $allTrainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
+            $allTraineesQuery = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
                 ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->orderBy('users.lname')
-                ->get();
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
+
+            $allTrainees = $this->applyTraineeListSort($allTraineesQuery, 'fname', 'asc', 'users')->get();
 
             $query = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
@@ -1384,19 +1382,19 @@ class UserController extends Controller
                 $query->where('users.id', $search);
             }
 
-            $trainees = $query
-                ->orderBy('users.' . $sortBy, $sortDir)
-                ->when($sortBy !== 'fname', fn ($q) => $q->orderBy('users.fname', $sortDir))
-                ->when($sortBy !== 'lname', fn ($q) => $q->orderBy('users.lname', $sortDir))
-                ->get();
+            $trainees = $this->applyTraineeListSort($query, $sortBy, $sortDir, 'users')->get();
         } else {
-            $allTrainees = User::select('id', 'fname', 'lname', 'uid')
-                ->where('company_id', $this->user->company_id)
-                ->where('is_deleted', 0)
-                ->orderBy('lname')
-                ->get();
+            $allTrainees = $this->applyTraineeListSort(
+                User::withoutGlobalScope('default_order')
+                    ->select('id', 'fname', 'lname', 'uid')
+                    ->where('company_id', $this->user->company_id)
+                    ->where('is_deleted', 0),
+                'fname',
+                'asc'
+            )->get();
 
-            $query = User::select('id', 'fname', 'lname', 'uid')
+            $query = User::withoutGlobalScope('default_order')
+                ->select('id', 'fname', 'lname', 'uid')
                 ->where('company_id', $this->user->company_id)
                 ->where('is_deleted', 0);
 
@@ -1404,11 +1402,7 @@ class UserController extends Controller
                 $query->where('id', $search);
             }
 
-            $trainees = $query
-                ->orderBy($sortBy, $sortDir)
-                ->when($sortBy !== 'fname', fn ($q) => $q->orderBy('fname', $sortDir))
-                ->when($sortBy !== 'lname', fn ($q) => $q->orderBy('lname', $sortDir))
-                ->get();
+            $trainees = $this->applyTraineeListSort($query, $sortBy, $sortDir)->get();
         }
 
 
@@ -1419,6 +1413,27 @@ class UserController extends Controller
             'isInstructor' => $isInstructor,
             'search' => $search
         ]);
+    }
+
+    private function applyTraineeListSort($query, string $sortBy, string $sortDir, string $columnPrefix = '')
+    {
+        $p = $columnPrefix !== '' ? $columnPrefix . '.' : '';
+
+        $query->reorder();
+
+        if ($sortBy === 'uid') {
+            return $query->orderBy($p . 'uid', $sortDir);
+        }
+
+        if ($sortBy === 'lname') {
+            return $query
+                ->orderByRaw('LOWER(' . $p . 'lname) ' . $sortDir)
+                ->orderByRaw('LOWER(' . $p . 'fname) ' . $sortDir);
+        }
+
+        return $query
+            ->orderByRaw('LOWER(' . $p . 'fname) ' . $sortDir)
+            ->orderByRaw('LOWER(' . $p . 'lname) ' . $sortDir);
     }
 
     public function traineeDetails(Request $request, $locale, $trainee_id)
