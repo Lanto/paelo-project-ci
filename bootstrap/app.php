@@ -38,6 +38,7 @@ $app = Application::configure(basePath: dirname(__DIR__))
             'auth' => AuthenticateMiddleware::class,
             'abilities' => CheckAbilities::class,
             'ability' => CheckForAnyAbility::class,
+            'role' => RoleMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) 

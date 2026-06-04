@@ -39,7 +39,7 @@ class Positions extends Model
     {
         $labels = array_filter(
             [$this->label_fr, $this->label_en],
-            fn ($label) => trim((string) $label) !== ''
+            fn($label) => trim((string) $label) !== ''
         );
 
         return implode(' / ', $labels);
