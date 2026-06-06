@@ -65,6 +65,10 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         ->name('companies.create');
     Route::post('/{locale}/admin/companies', [CompaniesController::class, 'store'])
         ->name('companies.store');
+    Route::post('/{locale}/admin/companies/maintenance-enable', [CompaniesController::class, 'enableMaintenanceAll'])
+        ->name('companies.maintenance.enable');
+    Route::post('/{locale}/admin/companies/maintenance-disable', [CompaniesController::class, 'disableMaintenanceAll'])
+        ->name('companies.maintenance.disable');
 
     // GROUPS
     Route::get('/{locale}/groups', [GroupController::class, 'index'])

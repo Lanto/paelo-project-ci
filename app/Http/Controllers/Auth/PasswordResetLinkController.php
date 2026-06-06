@@ -79,7 +79,20 @@ class PasswordResetLinkController extends Controller
 
     private function sendPasswordResetLink(User $user)
     {
-        $result = MailHelper::send($user->email, new PasswordResetMail($user), null, 'Password reset - user: ' . $user->email);
+        // Envoyer au courriel existant (email principal ou email2)
+        $email = $user->email ?: $user->email2;
+        $cc = null;
+        
+        // Si les deux emails existent et sont différents, mettre l'autre en CC
+        if ($user->email && $user->email2 && $user->email !== $user->email2) {
+            $cc = $user->email2;
+        }
+
+        if (!$email) {
+            throw new \Exception(__('app.no_email_found'));
+        }
+
+        $result = MailHelper::send($email, new PasswordResetMail($user), $cc, 'Password reset - user: ' . $email);
         
         if (!$result['success']) {
             throw new \Exception($result['message']);

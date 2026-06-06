@@ -66,9 +66,15 @@ class UnblockAccountController extends Controller
         $user->unblock_code_time = now();
         $user->save();
         
-        // Envoyer le code par email
-        if ($user->email) {
-            $result = MailHelper::send($user->email, new UnblockAccountMail($user), null, 'Unblock account - user: ' . $user->email);
+        // Envoyer le code par email (email principal ou email2)
+        $email = $user->email ?: $user->email2;
+        $cc = null;
+        if ($user->email && $user->email2 && $user->email !== $user->email2) {
+            $cc = $user->email2;
+        }
+
+        if ($email) {
+            $result = MailHelper::send($email, new UnblockAccountMail($user), $cc, 'Unblock account - user: ' . $email);
             
             if (!$result['success']) {
                 return redirect()->back()
@@ -160,7 +166,12 @@ class UnblockAccountController extends Controller
      */
     private function sendReinitializePasswordEmail(User $user, $tempPassword)
     {
-        MailHelper::send($user->email, new \App\Mail\ReinitializePasswordMail($user, $tempPassword), null, 'Reinitialize password - user: ' . $user->email);
+        $email = $user->email ?: $user->email2;
+        $cc = ($user->email && $user->email2 && $user->email !== $user->email2) ? $user->email2 : null;
+        
+        if ($email) {
+            MailHelper::send($email, new \App\Mail\ReinitializePasswordMail($user, $tempPassword), $cc, 'Reinitialize password - user: ' . $email);
+        }
     }
 
     /**

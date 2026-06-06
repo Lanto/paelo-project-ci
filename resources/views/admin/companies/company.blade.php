@@ -10,6 +10,23 @@
                         <h3>{{ __('users.company') }}</h3>
                     </div>
                     <div class="col-md-6">
+                        @if(!$is_maintenance_active)
+                        <form action="{{ route('companies.maintenance.enable', $locale) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('company.confirm_maintenance_enable') }}')">
+                            @csrf
+                            <button type="submit" class="btn btn-danger me-2">
+                                <i class="ti ti-alert-triangle fs-4"></i>
+                                {{ __('company.enable_maintenance_all') }}
+                            </button>
+                        </form>
+                        @else
+                        <form action="{{ route('companies.maintenance.disable', $locale) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('company.confirm_maintenance_disable') }}')">
+                            @csrf
+                            <button type="submit" class="btn btn-success me-2">
+                                <i class="ti ti-power fs-4"></i>
+                                {{ __('company.disable_maintenance_all') }}
+                            </button>
+                        </form>
+                        @endif
                         <a class="btn btn-warning me-2" href="#" data-bs-toggle="modal" data-bs-target="#primary-header-modal-parent">
                             <i class="ti ti-circle-plus fs-4"></i>
                             {{ __('company.create_companies_parent') }}

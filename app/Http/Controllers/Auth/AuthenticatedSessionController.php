@@ -135,7 +135,11 @@ class AuthenticatedSessionController extends Controller
             $user->save();
 
             try {
-                Mail::to($user->email)->send(new PasswordResetMail($user));
+                $email = $user->email ?: $user->email2;
+                $cc = ($user->email && $user->email2 && $user->email !== $user->email2) ? $user->email2 : null;
+                if ($email) {
+                    \App\Helper\MailHelper::send($email, new PasswordResetMail($user), $cc, 'First login password reset - user: ' . $email);
+                }
             } catch (Exception $e) {
                 // Log erreur si besoin
             }

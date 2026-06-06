@@ -79,6 +79,32 @@ class LoginRequest extends FormRequest
 
         $this->setCompanyByCode();
 
+        // Vérifier le statut de la compagnie (licence expirée, fermeture temporaire)
+        $company = Company::find($this->input('company_id'));
+        if ($company && $company->disabled && $company->disabled != 0) {
+            $username = $this->input('username') ?? $this->input('email') ?? $this->input('input_type');
+            // Seul strainer1 peut se connecter si la compagnie est désactivée
+            if (strtolower(trim($username)) !== 'strainer1') {
+                $disabledType = (int) $company->disabled;
+                if ($disabledType === 1) {
+                    // Licence expirée
+                    throw ValidationException::withMessages([
+                        'company_disabled' => 'licence_expired',
+                    ])->redirectTo(route('login', ['locale' => app()->getLocale()]));
+                } elseif ($disabledType === 2) {
+                    // Problème technique (maintenance)
+                    throw ValidationException::withMessages([
+                        'company_disabled' => 'technical_problem',
+                    ])->redirectTo(route('login', ['locale' => app()->getLocale()]));
+                } else {
+                    // Fermeture temporaire (3)
+                    throw ValidationException::withMessages([
+                        'company_disabled' => 'temporary_shutdown',
+                    ])->redirectTo(route('login', ['locale' => app()->getLocale()]));
+                }
+            }
+        }
+
         // Vérifier si l'utilisateur existe avec le bon company_id (exclure les supprimés)
         $user = User::where($this->inputType, $this->input($this->inputType))
             ->where('company_id', $this->input('company_id'))

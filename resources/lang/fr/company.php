@@ -17,4 +17,10 @@ return [
     'source_company' => 'Entreprise source',
     'create_companies_parent' => 'Créer une entreprise parente',
     'group' => 'Groupe',
+    'enable_maintenance_all' => 'Activer la maintenance (toutes)',
+    'disable_maintenance_all' => 'Désactiver la maintenance (toutes)',
+    'confirm_maintenance_enable' => 'Êtes-vous sûr de vouloir mettre TOUTES les compagnies en mode maintenance ? Aucun utilisateur (sauf strainer1) ne pourra se connecter.',
+    'confirm_maintenance_disable' => 'Êtes-vous sûr de vouloir réactiver TOUTES les compagnies ?',
+    'maintenance_mode_enabled' => 'Mode maintenance activé pour toutes les compagnies.',
+    'maintenance_mode_disabled' => 'Toutes les compagnies ont été réactivées.',
 ];

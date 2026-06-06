@@ -102,7 +102,23 @@
     <h3>{{ __('auth.login') }}</h3>
 </div>
 
-{{-- 🔐 AFFICHAGE DU FORMULAIRE COMPLET --}}
+{{-- ⚠️ Message licence expirée --}}
+@if($errors->has('company_disabled') && $errors->first('company_disabled') === 'licence_expired')
+<div class="alert alert-danger text-center mb-3" style="font-weight: bold;">
+    <i class="ti ti-alert-circle fs-5"></i><br>
+    {{ __('auth.licence_expired_message') }}
+</div>
+@endif
+
+{{-- � Message problème technique / maintenance --}}
+@if($errors->has('company_disabled') && $errors->first('company_disabled') === 'technical_problem')
+<div class="alert alert-warning text-center mb-3" style="font-weight: bold;">
+    <i class="ti ti-tool fs-5"></i><br>
+    {{ __('auth.technical_problem_message') }}
+</div>
+@endif
+
+{{-- �🔐 AFFICHAGE DU FORMULAIRE COMPLET --}}
 {{-- Visible si : mode full form activé (standard ou company avec code, sauf NEM2505bc) --}}
 @if($showFullForm)
 <div class="card-body">
@@ -310,4 +326,38 @@
         </a>
     </div>
 @endif
+
+{{-- 🚨 Bandeau défilant fermeture temporaire --}}
+@if($errors->has('company_disabled') && $errors->first('company_disabled') === 'temporary_shutdown')
+<style>
+    .shutdown-marquee {
+        background-color: #dc3545;
+        color: white;
+        padding: 10px 0;
+        overflow: hidden;
+        white-space: nowrap;
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 9999;
+        font-weight: bold;
+        font-size: 15px;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.3);
+    }
+    .shutdown-marquee span {
+        display: inline-block;
+        padding-left: 100%;
+        animation: marquee 20s linear infinite;
+    }
+    @keyframes marquee {
+        0% { transform: translateX(0); }
+        100% { transform: translateX(-100%); }
+    }
+</style>
+<div class="shutdown-marquee">
+    <span>⚠️ {{ __('auth.temporary_shutdown_message') }} ⚠️</span>
+</div>
+@endif
+
 @endsection
