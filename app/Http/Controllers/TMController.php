@@ -844,13 +844,32 @@ class TMController extends Controller
         {
             if (count($request_data))
             {
-                $assigned_trainings =  $assigned_trainings_qb->distinct('assigned_training.id')->get();
+                if ($type == 'itinerary_job')
+                {
+                    $assigned_trainings =  $assigned_trainings_qb->get();
+                }
+                else 
+                {
+                    $assigned_trainings =  $assigned_trainings_qb->distinct('assigned_training.id')->get();
+                }
             }
             else 
             {
                 $assigned_trainings =  $assigned_trainings_qb->where('assigned_training.id', 0)->get();
             }
         }
+
+        /*
+        $sql = \Illuminate\Support\Str::replaceArray(
+            '?',
+            array_map(function ($value) {
+                return is_numeric($value) ? $value : "'" . addslashes($value) . "'";
+            }, $assigned_trainings_qb->getBindings()),
+            $assigned_trainings_qb->toSql()
+        );
+        var_dump($sql);
+        */
+
         Log::info('TMController::set_result get', ['type' => $type]);
 
         $job_training_groups_ids = [];
@@ -880,7 +899,8 @@ class TMController extends Controller
                 $job_training_groups_ids[$assigned_training->job_training_group_id] = $assigned_training->job_training_group_id;
             }
             $users[$user->id] = $user;
-            if ($assigned_training->user_training_id) {
+            if ($assigned_training->user_training_id) 
+            {
                 $user_training_ids[$assigned_training->user_training_id] = $assigned_training->user_training_id;
             }
         }
@@ -952,7 +972,8 @@ class TMController extends Controller
                         }
                     }
                     $result[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
-                    if (!empty($assigned_training->job_training_group_id)) {
+                    if (!empty($assigned_training->job_training_group_id)) 
+                    {
                         $result_itinerary_job[$user_id][$assigned_training->job_training_group_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
                     }
                     $result_trainings_vals[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
@@ -981,7 +1002,7 @@ class TMController extends Controller
                 ->get(['user_id', 'job_training_group_id'])
                 ->groupBy('user_id')
                 ->map(fn ($rows) => $rows->pluck('job_training_group_id')->flip()->all());
-
+            
             foreach ($job_training_groups as $job_training_group)
             {
                 $job_training_group_id = $job_training_group->id;
@@ -1017,6 +1038,9 @@ class TMController extends Controller
             $job_training_groups = $new_job_training_groups;
             $result_stats['job_training_group'] = count($job_training_groups);
             
+            $job_training_group_prefix_ids = $this->request_data['job_training_group_prefix_id'] ?? [];
+            $job_training_group_ids = $this->request_data['job_training_group_id'] ?? [];
+            
             // Supprimer les utilisateurs qui ne font pas partis
             // Utiliser la map pré-chargée — plus de requête dans la boucle
             $exist_job_training_group_ids = [];
@@ -1038,9 +1062,14 @@ class TMController extends Controller
                 {
                     if (count($request_data))
                     {
-                        unset($result_itinerary_job[$user_id]);
-                        unset($result[$user_id]);
-                        unset($users[$user_id]);
+                        if (count($job_training_group_prefix_ids) == 0 && count($job_training_group_ids) == 0)
+                        {
+                            /*
+                            unset($result_itinerary_job[$user_id]);
+                            unset($result[$user_id]);
+                            unset($users[$user_id]);
+                            */
+                        }
                     }
                 }
             }
@@ -1050,7 +1079,10 @@ class TMController extends Controller
             {
                 if (!in_array($job_training_group_id, $exist_job_training_group_ids))
                 {
-                    unset($job_training_groups[$job_training_group_id]);
+                    if (count($job_training_group_prefix_ids) == 0 && count($job_training_group_ids) == 0)
+                    {
+                        unset($job_training_groups[$job_training_group_id]);
+                    }
                 }
             }
 
@@ -1214,15 +1246,18 @@ class TMController extends Controller
         ]);
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users', 'users.id', '=', 'assigned_training.user_id');
         $assigned_trainings_qb = $assigned_trainings_qb->where('users.is_deleted', 0)->where('users.status', '!=', 0);
-        $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'assigned_training.user_id');
-        $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training', 'training.id', '=', 'assigned_training.training_id');
-        $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('activities', 'activities.assigned_training_id', '=', 'assigned_training.id');
-        $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training_demand', 'training_demand.id', '=', 'assigned_training.training_demand_id');
+        if ($type == 'supervisor')
+        {
+            $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'assigned_training.user_id');
+            $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training', 'training.id', '=', 'assigned_training.training_id');
+            $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('activities', 'activities.assigned_training_id', '=', 'assigned_training.id');
+            $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training_demand', 'training_demand.id', '=', 'assigned_training.training_demand_id');
+        }
         if ($type == 'itinerary_job')
         {
             $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('job_training_selection', 'job_training_selection.training_id', '=', 'assigned_training.training_id');
             $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('job_training_group', 'job_training_group.id', '=', 'job_training_selection.job_training_group_id');
-            $assigned_trainings_qb = $assigned_trainings_qb->whereNotNull('job_training_selection.id');
+            // $assigned_trainings_qb = $assigned_trainings_qb->whereNotNull('job_training_selection.id');
         }
         if (!$is_training_administrator)
         {
