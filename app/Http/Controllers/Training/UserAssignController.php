@@ -3,7 +3,11 @@
 namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\TMController;
 use App\Models\Category;
+use App\Models\CompetencyUser;
+use App\Models\JobTrainingGroup;
+use App\Models\UserTrainingJob;
 use App\Models\Department;
 use App\Models\Employer;
 use App\Models\Group;
@@ -29,6 +33,10 @@ class UserAssignController extends Controller
      */
     public function users(Request $request, $locale)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale)) {
+            return $redirect;
+        }
+
         $data = array();
 
         /*
@@ -56,9 +64,7 @@ class UserAssignController extends Controller
         $users_qb = User::where('company_id', $this->company->id)
                          ->where('is_deleted', 0)
                          ->whereIn('status', [1, 3, -10, 0]);
-        if (auth()->user()->role_user->role->id == 6) {
-                $users_qb->where('employer_id', auth()->user()->employer_id);
-        }
+        $this->scopeContractorEmployer($users_qb, 'employer_id');
         $this->set_qb('uid', 'users.uid', 'like', $users_qb);
         $this->set_qb('nas', 'users.nas', 'like', $users_qb);
         $this->set_qb('fname', 'users.fname', 'like', $users_qb);
@@ -66,7 +72,18 @@ class UserAssignController extends Controller
         $this->set_qb('username', 'users.username', 'like', $users_qb);
         $this->set_qb('department_id', 'users.department_id', '=', $users_qb);
         $this->set_qb('user_status', 'users.status', '=', $users_qb);
-        $users = $users_qb->paginate($paginate);
+
+        // Tri par colonne
+        $sortable_columns = ['uid', 'nas', 'fname', 'lname', 'username', 'status'];
+        $sort_by = $request->get('sort_by', 'fname');
+        $sort_dir = $request->get('sort_dir', 'asc');
+        if (!in_array($sort_by, $sortable_columns)) $sort_by = 'fname';
+        if (!in_array($sort_dir, ['asc', 'desc'])) $sort_dir = 'asc';
+        
+        $users = $users_qb->orderBy($sort_by, $sort_dir)->paginate($paginate);
+
+        $data['sort_by'] = $sort_by;
+        $data['sort_dir'] = $sort_dir;
 
         
 
@@ -84,6 +101,10 @@ class UserAssignController extends Controller
      */
     public function view(Request $request)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($request->route('locale'))) {
+            return $redirect;
+        }
+
         $data = array();
 
         $id = $request->id;
@@ -147,6 +168,26 @@ class UserAssignController extends Controller
             $data['user_reports'] = $user->user_reports;
 
             $data['is_assign'] = true;
+
+            $tmController = new TMController($request);
+            $data = $tmController->set_result('itinerary_job', [], $data, $id);
+            $result_job_training_groups = $data['result_job_training_groups'] ?? [];
+            $result_itinerary_job = $data['result_itinerary_job'] ?? [];
+            $user_training_jobs = UserTrainingJob::with([
+                'job_training_group.trainings.category',
+                'job_training_group.trainings.platform',
+                'job_training_group.competencies',
+            ])->where('user_id', $user->id)->get();
+            JobTrainingGroup::mergeUserItineraryCompetencies(
+                $result_job_training_groups,
+                $result_itinerary_job,
+                $user->id,
+                $user_training_jobs,
+                CompetencyUser::where('user_id', $user->id)->get()->keyBy('competency_id')
+            );
+            $data['result_job_training_groups'] = $result_job_training_groups;
+            $data['result_itinerary_job'] = $result_itinerary_job;
+            $data['result_users'] = [$user->id => $user];
         }
         else
         {
@@ -160,6 +201,10 @@ class UserAssignController extends Controller
      */
     public function groups(Request $request)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($request->route('locale'))) {
+            return $redirect;
+        }
+
         $data = array();
 
         // Récupérer toutes les catégories pour les dropdowns (exclure category_id = 8)
@@ -263,6 +308,7 @@ class UserAssignController extends Controller
 
         // Récupérer tous les groupes de formations
         $trainingGroups = TrainingGroup::where('company_id', $this->company->id)
+            ->visibleToUser($this->user)
             ->orderBy('name', 'ASC')
             ->get();
 
@@ -305,6 +351,10 @@ class UserAssignController extends Controller
      */
     public function store(Request $request, $locale)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale)) {
+            return $redirect;
+        }
+
         $data = $request->all();
         
         // Récupérer les valeurs des filtres
@@ -411,6 +461,10 @@ class UserAssignController extends Controller
      */
     public function getTrainings(Request $request, $locale)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale)) {
+            return $redirect;
+        }
+
         $type = $request->get('type'); // department, group, employer, filters
         $value = $request->get('value');
         
@@ -516,6 +570,10 @@ class UserAssignController extends Controller
      */
     public function getUserCount(Request $request, $locale)
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($locale)) {
+            return $redirect;
+        }
+
         $query = User::where('company_id', $this->company->id)
             ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0);
         

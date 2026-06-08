@@ -7,13 +7,14 @@ use App\Mail\AssignTrainingEmail;
 use App\Mail\TrainingDemandEmail;
 use App\Models\TrainingDemand;
 use App\Models\User;
+use App\Traits\SafeMailSender;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
 
 class TrainingDemandEmailJob implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, SafeMailSender;
 
     public $user_ids;
     public $training_demand;
@@ -31,6 +32,10 @@ class TrainingDemandEmailJob implements ShouldQueue
      */
     public function handle(): void
     {
+        if (!$this->canSendMail('TrainingDemandEmailJob - demand: ' . $this->training_demand->id)) {
+            return;
+        }
+
         foreach($this->user_ids as $user_id)
         {
             $user = User::find($user_id);
@@ -53,7 +58,11 @@ class TrainingDemandEmailJob implements ShouldQueue
         }
 
         if($mailBuilder != null) {
-            $mailBuilder->send(new TrainingDemandEmail($user, $this->training_demand));
+            try {
+                $mailBuilder->send(new TrainingDemandEmail($user, $this->training_demand));
+            } catch (\Exception $e) {
+                $this->handleMailException($e, 'TrainingDemandEmailJob - user: ' . $email);
+            }
         } 
     }
 }

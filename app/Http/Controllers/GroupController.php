@@ -22,6 +22,16 @@ class GroupController extends Controller
         // On récupère le texte recherché
         $search = $request->input('search');
 
+        $sortBy = $request->input('sort_by', 'name');
+        $sortDir = $request->input('sort_dir', 'asc');
+        $allowedSort = ['name', 'description', 'created_at'];
+        if (!in_array($sortBy, $allowedSort, true)) {
+            $sortBy = 'name';
+        }
+        if (!in_array(strtolower($sortDir), ['asc', 'desc'], true)) {
+            $sortDir = 'asc';
+        }
+
         // Récupérer les groupes de la société de l'utilisateur connecté
         $groups = Groups::with(['company', 'users'])
             ->where('company_id', Auth::user()->company_id)
@@ -35,11 +45,10 @@ class GroupController extends Controller
                         });
                 });
             })
-            ->latest()
+            ->orderBy($sortBy, $sortDir)
             ->paginate(10);
 
-        // Pour garder la recherche dans la pagination
-        $groups->appends(['search' => $search]);
+        $groups->appends($request->only(['search', 'sort_by', 'sort_dir']));
 
         return view('groups.index', compact('groups'));
     }

@@ -358,26 +358,24 @@
                                             <label for="due_date">{{ __('app.due_date') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-3">
-                                        <div class="form-floating mb-3 select2-auto-height">
-                                            <select class="form-select select2" id="job_training_group_prefix_id" name="job_training_group_prefix_id" aria-label="{{ __('app.job_itinerary') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
-                                                @foreach ($job_training_groups_prefix as $job_training_group)
+                                    <div class="col-md-6">
+                                        <div class="form mb-3">
+                                            <label for="job_training_group_prefix_id">{{ __('app.prefix') }} - {{ __('app.job_itinerary') }}</label>
+                                            <select class="form-select select2" id="job_training_group_prefix_id" name="job_training_group_prefix_id[]" aria-label="{{ __('app.job_itinerary') }}" multiple="multiple">
+                                                @foreach ($job_training_groups_prefix as $job_training_group) 
                                                 <option value="{{ $job_training_group->id }}">{{ $job_training_group->prefix }}</option>
                                                 @endforeach
                                             </select>
-                                            <label for="job_training_group_prefix_id">{{ __('app.prefix') }} - {{ __('app.job_itinerary') }}</label>
                                         </div>
                                     </div>
-                                    <div class="col-md-3">
-                                        <div class="form-floating mb-3 select2-auto-height">
-                                            <select class="form-select select2" id="job_training_group_id" name="job_training_group_id" aria-label="{{ __('app.prefix') }} - {{ __('app.job_itinerary') }}">
-                                                <option value="">{{ __('app.select') }} ...</option>
+                                    <div class="col-md-12">
+                                        <div class="form mb-3">
+                                            <label for="job_training_group_id">{{ __('app.name') }} - {{ __('app.job_itinerary') }}</label>
+                                            <select class="form-select select2" id="job_training_group_id" name="job_training_group_id[]" aria-label="{{ __('app.prefix') }} - {{ __('app.job_itinerary') }}" multiple="multiple">
                                                 @foreach ($job_training_groups as $job_training_group)
                                                 <option value="{{ $job_training_group->id }}">{{ $job_training_group->name }}</option>
                                                 @endforeach
                                             </select>
-                                            <label for="job_training_group_id">{{ __('app.name') }} - {{ __('app.job_itinerary') }}</label>
                                         </div>
                                     </div>
                                 </div>
@@ -509,6 +507,9 @@
                                             @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
                                             @foreach ($category_vals as $training)
                                                 <th class="text-center {{ match($i%3) {0 => 'table-danger', 1 => 'table-warning', 2 => 'table-success'} }}" data-bs-toggle-tooltip="{{ $category_name }}">
+                                                    @if ($type_id === \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID && !empty($training->prefix))
+                                                        <span class="text-muted small">{{ $training->prefix }} — </span>
+                                                    @endif
                                                     {{ $training->name }}
                                                 </th>
                                                 @php $i++; @endphp
@@ -567,15 +568,17 @@
                                         @foreach ($job_training_group_vals as $type_id => $categories)
                                             @php $category_name = $categories['name']; $category_vals = $categories['vals']; @endphp
                                             @foreach ($category_vals as $training_id => $training)
-                                                @php $state = $result_trainings_vals[$user_id][$type_id][$training->id] ?? false; @endphp
-                                                @if ($state)
-                                                <td class="text-center {{ $state['color'] }}" 
+                                                @php
+                                                    $state = $type_id === \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID
+                                                        ? ($result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false)
+                                                        : ($result_trainings_vals[$user_id][$type_id][$training->id] ?? false);
+                                                @endphp
+                                                <td class="text-center {{ $state ? $state['color'] : 'bg-light' }}"
                                                     data-bs-toggle-tooltip="{{ $line_user->lname }} {{ $line_user->fname }} => {{ $training->name }}">
-                                                    {{ $state['value'] }}%
+                                                    @if ($type_id !== \App\Models\JobTrainingGroup::COMPETENCY_TYPE_ID && $state)
+                                                        {{ $state['value'] }}%
+                                                    @endif
                                                 </td>
-                                                @else
-                                                <td class="text-center bg-light"></td>
-                                                @endif
                                             @endforeach
                                             @php $i++; @endphp
                                         @endforeach
@@ -630,8 +633,15 @@
             $(this).val('');
         });
 
+        add_select_all('job_training_group_prefix_id');
+        add_select_all('job_training_group_id');
+
         <?php foreach ($parameters as $key => $val) { ?>
-            $("#<?= $key ?>").val("<?= $val ?>").trigger("change");
+            <?php if ($key == "job_training_group_prefix_id" || $key == "job_training_group_id") { ?>
+                $("#<?= $key ?>").val(<?= json_encode($val) ?>).trigger("change");
+            <?php } else { ?>
+                $("#<?= $key ?>").val("<?= $val ?>").trigger("change");
+            <?php } ?>
         <?php } ?>
 
         $("a.user-detail").click(function() {
@@ -650,5 +660,27 @@
             });
         });
     });
+
+    function add_select_all(id) {
+        $('#' + id).select2({
+            placeholder: "{{ __('app.select') }} ...",
+            allowClear: true
+        });
+
+        const selectAllOption = new Option("{{ __('app.select_all') }}", 'select_all');
+        $('#' + id).prepend(selectAllOption).trigger('change');
+
+        $('#' + id).on('select2:select', function(e) {
+            if (e.params.data.id === 'select_all') {
+                $('#' + id).find('option:not([value="select_all"])').prop('selected', true).trigger('change');
+            }
+        });
+
+        $('#' + id).on('select2:unselect', function(e) {
+            if (e.params.data.id === 'select_all') {
+                $('#' + id).find('option').prop('selected', false).trigger('change');
+            }
+        });
+    }
 </script>
 @endsection

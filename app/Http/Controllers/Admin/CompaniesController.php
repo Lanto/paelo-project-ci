@@ -20,7 +20,14 @@ class CompaniesController extends Controller
         $companies = Company::all();
         $groups = GroupsCompany::all();
         $groups = $this->updateParentCompany($groups);
-        return view('admin.companies.company', compact('companies', 'groups'));
+        $disableds = [
+            1 => __('users.license_expired'), 
+            0 => __('users.no'), 
+            2 => __('users.technical_problem'), 
+            3 => __('users.temporary_shutdown')
+        ];
+        $is_maintenance_active = Company::where('disabled', 2)->exists();
+        return view('admin.companies.company', compact('companies', 'groups', 'disableds', 'is_maintenance_active'));
     }
 
     public function create($locale)
@@ -28,7 +35,14 @@ class CompaniesController extends Controller
         $companies = Company::all();
         $groups = GroupsCompany::all();
         $companies = Company::with('groupsCompany')->get();
-        return view('admin.companies.company', compact('companies', 'groups'));
+        $disableds = [
+            1 => __('users.license_expired'), 
+            0 => __('users.no'), 
+            2 => __('users.technical_problem'), 
+            3 => __('users.temporary_shutdown')
+        ];
+        $is_maintenance_active = Company::where('disabled', 2)->exists();
+        return view('admin.companies.company', compact('companies', 'groups', 'disableds', 'is_maintenance_active'));
     }
     /*
     public function store($locale,Request $request)
@@ -76,6 +90,7 @@ class CompaniesController extends Controller
             'logo' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
             'logo2' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
             'is_parent_company' => 'nullable|integer',
+            'disabled' => 'nullable|integer',
         ]);
 
         // Gestion du téléchargement du logo
@@ -216,6 +231,7 @@ class CompaniesController extends Controller
             'group_company_id' => 'nullable|integer',
             'logo' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
             'logo2' => 'nullable|image|mimes:jpg,jpeg,png,gif,svg|max:2048',
+            'disabled' => 'nullable|integer',
         ]);
 
         // Récupérer l'entreprise à mettre à jour par son ID
@@ -282,5 +298,27 @@ class CompaniesController extends Controller
             $new_group_companies[] = $group_company;
         }
         return $new_group_companies;
+    }
+
+    /**
+     * Mettre toutes les compagnies en mode maintenance (problème technique)
+     */
+    public function enableMaintenanceAll($locale)
+    {
+        Company::where('id', '!=', 0)->update(['disabled' => 2]);
+
+        return redirect()->route('companies.index', $locale)
+            ->with('success', __('company.maintenance_mode_enabled'));
+    }
+
+    /**
+     * Réactiver toutes les compagnies (désactiver le mode maintenance)
+     */
+    public function disableMaintenanceAll($locale)
+    {
+        Company::where('disabled', '!=', 0)->update(['disabled' => 0]);
+
+        return redirect()->route('companies.index', $locale)
+            ->with('success', __('company.maintenance_mode_disabled'));
     }
 }

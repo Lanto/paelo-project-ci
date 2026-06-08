@@ -120,6 +120,8 @@ class TaskController extends Controller
             }
             $data_type = $task ? $task->data_type : $request->input('data_type');
             if (in_array($data_type, array('image', 'video'))) $data_type = 'media';
+            // xAPI utilise le même processus que SCORM, on le convertit immédiatement
+            if ($data_type == 'xapi') $data_type = 'scorm';
             $validation = [
                 'title' => 'required',
             ];
@@ -157,6 +159,7 @@ class TaskController extends Controller
             
             $data_type = $task ? $task->data_type : $request->input('data_type');
             if (in_array($data_type, array('image', 'video'))) $data_type = 'media';
+            if ($data_type == 'xapi') $data_type = 'scorm';
             $title = $request->input('title');
             $extra_link = $request->input('extra_link');
             $documents = [];

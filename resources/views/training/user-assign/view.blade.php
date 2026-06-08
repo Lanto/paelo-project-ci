@@ -17,6 +17,8 @@
                         <a href="{{ route('users.view', [$locale, $user->id]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.go_to_user_folder') }}
                         </a>
+                        @php $is_contractor_responsible = optional(auth()->user()->role_user)->role_id == 6; @endphp
+                        @if(!$is_contractor_responsible)
                         <div class="btn-group">
                             <button class="btn btn-success dropdown-toggle" type="button" id="dropdown_select_solo_training" data-bs-toggle="dropdown" aria-expanded="false">
                                 {{ __('app.select_solo_training') }}
@@ -40,15 +42,18 @@
                                 @endforeach
                             </ul>
                         </div>
+                        @endif
                         <a href="{{ route('user-training.create-group', [$locale, $user->id, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.select_group_training') }}
                         </a>
                         <a href="{{ route('user-training.create-job-itinerary', [$locale, $user->id, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.select_job_itinerary') }}
                         </a>
+                        @if(!$is_contractor_responsible)
                         <a href="{{ route('user-training.create-department', [$locale, $user->id, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.select_department') }}
                         </a>
+                        @endif
                         <a href="{{ route('assign-users.list', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __("app.back") }}
                         </a>
@@ -75,6 +80,24 @@
                 </div>
             </div>
         </div>
+        <div class="card">
+            <ul class="nav nav-pills user-profile-tab" id="assign-user-pills-tab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link position-relative rounded-0 active d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="assign-pills-trainings-tab" data-bs-toggle="pill" data-bs-target="#assign-pills-trainings" type="button" role="tab" aria-controls="assign-pills-trainings" aria-selected="true">
+                        <i class="ti ti-school me-2 fs-6"></i>
+                        <span class="d-none d-md-block">{{ __('app.training') }}</span>
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link position-relative rounded-0 d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="assign-pills-itinerary-tab" data-bs-toggle="pill" data-bs-target="#assign-pills-itinerary" type="button" role="tab" aria-controls="assign-pills-itinerary" aria-selected="false">
+                        <i class="ti ti-map me-2 fs-6"></i>
+                        <span class="d-none d-md-block">{{ __('app.job_itineraries') }}</span>
+                    </button>
+                </li>
+            </ul>
+            <div class="card-body">
+                <div class="tab-content" id="assign-user-pills-tabContent">
+                    <div class="tab-pane fade show active" id="assign-pills-trainings" role="tabpanel" aria-labelledby="assign-pills-trainings-tab" tabindex="0">
         <!-- online_training_and_evaluation -->
         @php
         $category_id = 1;
@@ -155,6 +178,13 @@
         $user_forms = $user_forms_9;
         @endphp
         @include("training.user-assign.form-list")
+                    </div>
+                    <div class="tab-pane fade" id="assign-pills-itinerary" role="tabpanel" aria-labelledby="assign-pills-itinerary-tab" tabindex="0">
+                        @include('management.users.jobitinerary', ['standalone' => true])
+                    </div>
+                </div>
+            </div>
+        </div>
     </section>
 </div>
 
@@ -350,6 +380,59 @@
 <!-- Javascript -->
 <script type="text/javascript">
     $(function() {
+        // Recherche par colonne dans les tableaux de formations
+        $('.table-column-search').on('keyup', function() {
+            var $input = $(this);
+            var $table = $input.closest('table');
+            var $tbody = $table.find('tbody');
+            var $searchRow = $input.closest('tr');
+            var colIndex = $input.closest('th').index();
+
+            // Collecter tous les filtres de cette table
+            var filters = {};
+            $searchRow.find('.table-column-search').each(function() {
+                var idx = $(this).closest('th').index();
+                var val = $(this).val().toLowerCase().trim();
+                if (val) filters[idx] = val;
+            });
+
+            // Filtrer les lignes
+            $tbody.find('tr').each(function() {
+                var $row = $(this);
+                var show = true;
+                for (var idx in filters) {
+                    var cellText = $row.find('td').eq(idx).text().toLowerCase().trim();
+                    if (cellText.indexOf(filters[idx]) === -1) {
+                        show = false;
+                        break;
+                    }
+                }
+                $row.toggle(show);
+            });
+        });
+
+        // Tri par colonne au clic sur les en-têtes
+        $('th.sortable-col').css('cursor', 'pointer').on('click', function() {
+            var $th = $(this);
+            var $table = $th.closest('table');
+            var $tbody = $table.find('tbody');
+            var colIndex = $th.index();
+            var isAsc = $th.hasClass('sort-asc');
+
+            // Reset sort indicators
+            $th.closest('tr').find('th').removeClass('sort-asc sort-desc');
+            $th.addClass(isAsc ? 'sort-desc' : 'sort-asc');
+
+            var rows = $tbody.find('tr').toArray();
+            rows.sort(function(a, b) {
+                var aText = $(a).find('td').eq(colIndex).text().trim().toLowerCase();
+                var bText = $(b).find('td').eq(colIndex).text().trim().toLowerCase();
+                if (isAsc) return bText.localeCompare(aText);
+                return aText.localeCompare(bText);
+            });
+            $tbody.append(rows);
+        });
+    
         $("a.assign-training, a.reassign-training").click(function() {
             $("#training-name").html("");
             $("#training-result").html("");

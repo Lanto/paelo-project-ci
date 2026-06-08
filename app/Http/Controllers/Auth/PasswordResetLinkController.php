@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\View\View;
 use App\Models\Company;
 use App\Models\User;
-use Illuminate\Support\Facades\Mail;
+use App\Helper\MailHelper;
 use App\Mail\PasswordResetMail;
 use App\Services\LogService;
 use Illuminate\Support\Str;
@@ -43,6 +43,7 @@ class PasswordResetLinkController extends Controller
         
         $user = User::where('username', $request->username)
                    ->where('company_id', $request->company)
+                   ->where('is_deleted', 0)
                    ->first();
 
         
@@ -78,7 +79,24 @@ class PasswordResetLinkController extends Controller
 
     private function sendPasswordResetLink(User $user)
     {
-        Mail::to($user->email)->send(new PasswordResetMail($user));
+        // Envoyer au courriel existant (email principal ou email2)
+        $email = $user->email ?: $user->email2;
+        $cc = null;
+        
+        // Si les deux emails existent et sont différents, mettre l'autre en CC
+        if ($user->email && $user->email2 && $user->email !== $user->email2) {
+            $cc = $user->email2;
+        }
+
+        if (!$email) {
+            throw new \Exception(__('app.no_email_found'));
+        }
+
+        $result = MailHelper::send($email, new PasswordResetMail($user), $cc, 'Password reset - user: ' . $email);
+        
+        if (!$result['success']) {
+            throw new \Exception($result['message']);
+        }
     }
     
     /**

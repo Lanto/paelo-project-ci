@@ -12,6 +12,7 @@ use App\Models\Training;
 use App\Models\UserTraining;
 use App\Services\AttestationService;
 use Barryvdh\DomPDF\Facade\Pdf;
+use App\Traits\SafeMailSender;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
@@ -19,7 +20,7 @@ use Illuminate\Support\Facades\Storage;
 
 class TrainingNotificationEmailJob implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, SafeMailSender;
 
     public $notification;
     public $userTraining;
@@ -42,8 +43,16 @@ class TrainingNotificationEmailJob implements ShouldQueue
      */
     public function handle(): void
     {
-        // send the notification
-        $this->sendEmail($this->userTraining, $this->notify_on, $this->data);
+        if (!$this->canSendMail('TrainingNotificationEmailJob - notify_on: ' . $this->notify_on)) {
+            return;
+        }
+
+        try {
+            // send the notification
+            $this->sendEmail($this->userTraining, $this->notify_on, $this->data);
+        } catch (\Exception $e) {
+            $this->handleMailException($e, 'TrainingNotificationEmailJob - notify_on: ' . $this->notify_on);
+        }
     }
 
     private function sendEmail(UserTraining $userTraining, $notify_on, $data = null)

@@ -564,9 +564,15 @@
 
                             <div class="row mt-2">
                                 <div class="form-group mb-4" style="display: flex; align-items: center; justify-content: center;">
+                                    @if(optional(auth()->user()->role_user)->role_id == \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID && empty(auth()->user()->employer_id))
+                                    <a href="#" class="btn btn-info" id="employee-list-back-link">
+                                        <span class="glyphicon glyphicon-circle-arrow-left"></span> {{ __('app.back') }}
+                                    </a>
+                                    @else
                                     <a href="{{ route('users.employee-list', app()->getLocale()) }}" class="btn btn-info">
                                         <span class="glyphicon glyphicon-circle-arrow-left"></span> {{ __('app.back') }}
                                     </a>
+                                    @endif
                                     &nbsp;
                                         <input type="hidden" name="from" value="{{ request()->get('from') }}">
                                         <input type="hidden" id="input-submit-return" name="submit_return" value="">
@@ -592,6 +598,22 @@
 @endsection
 
 @section('scripts')
+@include('lib.profile-misconfiguration-modal')
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    var blockedLink = document.getElementById('employee-list-back-link');
+    if (blockedLink) {
+        blockedLink.addEventListener('click', function (e) {
+            e.preventDefault();
+            if (typeof window.showProfileMisconfigurationModal === 'function') {
+                window.showProfileMisconfigurationModal();
+            }
+        });
+    }
+});
+</script>
+
 <script>
 $(document).ready(function() {
     // Phone number formatting

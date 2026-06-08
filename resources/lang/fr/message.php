@@ -18,6 +18,7 @@ return [
     "confirmation_delete_item" => "Êtes-vous sûr de vouloir supprimer cet élément",
     "confirmation_delete_item_training" => "Toutes les affectations de cette formation qui ont été attribuées à des utilisateurs seront supprimées.",
     "confirmation_delete_job_training_group" => "Êtes-vous sûr de vouloir retirer la formation du groupe ?",
+    "confirmation_remove_competency_from_job_itinerary" => "Êtes-vous sûr de vouloir retirer cette compétence de l'itinéraire par poste",
     "confirmation_delete_training_group" => "Êtes-vous sûr de vouloir retirer la formation du groupe ?",
     "confirmation_disabled_training" => "Vous allez éditer cette formation. Cela désactivera la formation pour tous les utilisateurs. En outre, la formation ne pourra pas être assignée. Vous pouvez l'activer à partir de cette page après avoir fini de l’éditer.",
     "confirmation_enable_training" => "Cela la rendra disponible à tous les utilisateurs auxquels elle a été attribuée.",
@@ -112,5 +113,8 @@ return [
     "expired_training_presentiel_note" => "<p><strong>Note :</strong></p><p>La réassignation automatique ne s’applique pas aux formations en présentiel. Pour renouveler une formation, vous devez créer une nouvelle session et y inscrire les utilisateurs afin de leur donner une nouvelle attestation.</p><p>Une fois la réassignation effectuée, confirmez l’action dans la colonne « Action » ; les formations expirées seront alors retirées de l’affichage.</p>",
     "confirmation_delete" => "Êtes-vous sûr de vouloir le(s) supprimer ?",
     "confirmation_delete_itinerary_display" => "Cette action n'efface que l'affichage de l'historique de l'itinéraire. Les formations attribuées restent intactes. La suppression complète des formations nécessite une suppression manuelle de la page de formation de l'utilisateur.",
+    "mail_service_unavailable" => "Le service de courriel est temporairement indisponible. Veuillez réessayer plus tard.",
+    "mail_send_failed" => "L'envoi du courriel a échoué. Veuillez réessayer plus tard.",
+    "mail_recipient_inactive" => "L'adresse courriel du destinataire est inactive (rebond ou plainte). Veuillez vérifier l'adresse courriel de l'utilisateur.",
     "stripe_payment_in_progress" => "La confirmation des achats par carte de crédit s’actualise dans PAELO en environ 5 minutes.",
 ];

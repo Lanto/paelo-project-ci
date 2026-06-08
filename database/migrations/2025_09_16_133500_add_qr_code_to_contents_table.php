@@ -12,8 +12,12 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('contents', function (Blueprint $table) {
-            $table->string('qr_code_path')->nullable()->after('mime_type');
-            $table->string('qr_code_url')->nullable()->after('qr_code_path');
+            if (!Schema::hasColumn('contents', 'qr_code_path')) {
+                $table->string('qr_code_path')->nullable()->after('mime_type');
+            }
+            if (!Schema::hasColumn('contents', 'qr_code_url')) {
+                $table->string('qr_code_url')->nullable()->after('qr_code_path');
+            }
         });
     }
 

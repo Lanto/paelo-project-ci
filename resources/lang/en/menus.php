@@ -8,6 +8,7 @@ return [
     "meeting_presentation" => "Meeting/Presentation",
     "tm" => "Dashboard",
     "trainings" => "Trainings",
+    "trainings_contractor" => "Assign an LMS training to my employees",
     "my_trainings" => "My Tools and Trainings",
     "calendar" => "Calendar",
     "management" => "Management",

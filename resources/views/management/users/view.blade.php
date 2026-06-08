@@ -35,7 +35,7 @@
             <li class="nav-item" role="presentation">
                 <button class="nav-link position-relative rounded-0  d-flex align-items-center justify-content-center bg-transparent fs-3 py-3" id="pills-notifications-tab" data-bs-toggle="pill" data-bs-target="#pills-notifications" type="button" role="tab" aria-controls="pills-notifications">
                     <i class="ti ti-user-circle me-2 fs-6"></i>
-                    <span class="d-none d-md-block">{{ __('app.training') }} </span>
+                    <span class="d-none d-md-block">{{ __('menus.trainings') }}</span>
                 </button>
             </li>
             @if (!in_array(Auth::user()->role_user->role_id, [2,3, 5]))
@@ -112,6 +112,55 @@
                         $("#modal-dialog-edit-form #training_institution").val(trainer.training_institution);
                     }
                 }
+            });
+        });
+
+        // Tri par colonne au clic sur les en-têtes
+        $('th.sortable-col').css('cursor', 'pointer').on('click', function() {
+            var $th = $(this);
+            var $table = $th.closest('table');
+            var $tbody = $table.find('tbody');
+            var colIndex = $th.index();
+            var isAsc = $th.hasClass('sort-asc');
+
+            $th.closest('tr').find('th').removeClass('sort-asc sort-desc');
+            $th.addClass(isAsc ? 'sort-desc' : 'sort-asc');
+
+            var rows = $tbody.find('tr').toArray();
+            rows.sort(function(a, b) {
+                var aText = $(a).find('td').eq(colIndex).text().trim().toLowerCase();
+                var bText = $(b).find('td').eq(colIndex).text().trim().toLowerCase();
+                if (isAsc) return bText.localeCompare(aText);
+                return aText.localeCompare(bText);
+            });
+            $tbody.append(rows);
+        });
+
+        // Recherche par colonne dans les tableaux de formations
+        $('.table-column-search').on('keyup', function() {
+            var $input = $(this);
+            var $table = $input.closest('table');
+            var $tbody = $table.find('tbody');
+            var $searchRow = $input.closest('tr');
+
+            var filters = {};
+            $searchRow.find('.table-column-search').each(function() {
+                var idx = $(this).closest('th').index();
+                var val = $(this).val().toLowerCase().trim();
+                if (val) filters[idx] = val;
+            });
+
+            $tbody.find('tr').each(function() {
+                var $row = $(this);
+                var show = true;
+                for (var idx in filters) {
+                    var cellText = $row.find('td').eq(idx).text().toLowerCase().trim();
+                    if (cellText.indexOf(filters[idx]) === -1) {
+                        show = false;
+                        break;
+                    }
+                }
+                $row.toggle(show);
             });
         });
     });

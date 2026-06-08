@@ -21,6 +21,10 @@ class EmployerDocumentController extends Controller
      */
     public function index()
     {
+        if ($redirect = $this->redirectIfContractorWithoutEmployer(app()->getLocale())) {
+            return $redirect;
+        }
+
         $documentsQuery = EmployerDocument::with(['document', 'employer', 'establishment', 'creator', 'approver'])
             ->where('company_id', auth()->user()->company_id);
 

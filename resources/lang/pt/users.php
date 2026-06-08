@@ -143,6 +143,9 @@ return [
     'employer' => 'Empregador',
     'employer_id' => 'Empregador',
     'employer_information' => 'Informações sobre o empregador',
+    'employer_required_for_contractor_responsible' => 'Um empregador/contratante deve ser selecionado para um utilizador contratante responsável.',
+    'profile_misconfiguration_title' => 'Configuração incorreta do perfil do utilizador',
+    'profile_misconfiguration_employer_message' => 'Nenhum empregador está definido no seu perfil. Contacte o seu supervisor para resolver o problema antes de tentar aceder a esta página.',
     'enable' => 'Ativar',
     'enable_all_users' => 'Ativar todos os utilizadores',
     'enable_fields' => 'Ativar os campos protegidos',
@@ -485,4 +488,8 @@ return [
     "click_guides" => "Clique aqui para ver o guia",
     "motivation" => "Seu apoio nos motiva todos os dias",
     "thanks" => "Obrigado por usar o Paélo!",
-    ];
+    'disabled' => 'Desativado',
+    'license_expired' => 'Licença expirada',
+    'technical_problem' => 'Problema técnico',
+    'temporary_shutdown' => 'Encerramento temporário',
+];

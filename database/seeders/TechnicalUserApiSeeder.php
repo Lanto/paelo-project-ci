@@ -23,6 +23,8 @@ class TechnicalUserApiSeeder extends Seeder
                 'name' => 'Technical User Api',
                 'ref' => 'technical-user-api',
                 'remember_token' => 'technical-user-api',
+                'company_id' => 1,
+                'email' => 'mfabrice@paelo.ca'
             ]
         );
     }

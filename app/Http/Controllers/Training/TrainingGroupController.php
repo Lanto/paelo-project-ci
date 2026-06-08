@@ -72,6 +72,7 @@ class TrainingGroupController extends Controller
             $training_group->name = $name;
             $training_group->prefix = $prefix;
             $training_group->description = $description;
+            $training_group->contractor_assign = intval($request->contractor_assign ?? '0');
 
             try
             {
@@ -91,7 +92,8 @@ class TrainingGroupController extends Controller
                 'name' => $name,
                 'prefix' => $prefix,
                 'description' => $description,
-                'company_id' => $this->company->id
+                'company_id' => $this->company->id,
+                'contractor_assign' => intval($request->contractor_assign ?? '0'),
             );
 
             try

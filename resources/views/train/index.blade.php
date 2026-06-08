@@ -101,9 +101,11 @@
                         <div class="mb-3 card-subtitle">{{ __("menus.$category->code") }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
+                        @if ($tutorial_video)
                         <a href="#" class="btn bg-primary-subtle text-primary d-flex align-items-center gap-1 fs-3 py-2 px-9" data-bs-toggle="modal" data-bs-target="#modal-dialog-category-tutorial-video" id="watch-training-tutorial">
                             {{ __("app.watch_the_training_tutorial") }}
                         </a>
+                        @endif
                         <a href="{{ route('admin.dashboard', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __("app.back") }}
                         </a>
@@ -641,8 +643,8 @@
                     <video id="category-tutorial-video"
                         src="{{ $tutorial_video }}"
                         title="{{ __('menus.' . $category->code) }}"
-                        controls
-                        autoplay
+                        controls disablePictureInPicture
+                        oncontextmenu="return false;"
                         controlslist="nodownload"
                         style="width:100%;height:auto;margin:auto;display:block;">
                         {{ __('message.your_browser_does_not_support_the_video_tag') }}
@@ -673,15 +675,26 @@
 <!-- Javascript -->
 <script type="text/javascript">
     $(function() {
-        $("#watch-training-tutorial").click(function() {
-            var video = $("#category-tutorial-video").get(0);
-            video.play();
+        // Clic manuel sur le bouton tutoriel
+        $("#watch-training-tutorial").click(function(e) {
+            e.preventDefault();
+            $("#modal-dialog-category-tutorial-video").modal("show");
         });
 
-        $("#button-category-tutorial-video").click(function() {
+        // Mettre en pause dès que la modal commence à se fermer (croix, skip, clic extérieur, Escape)
+        $("#modal-dialog-category-tutorial-video").on('hide.bs.modal', function() {
             var video = $("#category-tutorial-video").get(0);
-            video.pause();
-            video.currentTime = 0;
+            if (video) {
+                video.pause();
+            }
+        });
+
+        // Lancer la vidéo quand la modal est complètement ouverte
+        $("#modal-dialog-category-tutorial-video").on('shown.bs.modal', function() {
+            var video = $("#category-tutorial-video").get(0);
+            if (video) {
+                video.play().catch(function() {});
+            }
         });
 
         $("a#details-training").click(function() {
@@ -724,7 +737,7 @@
 @php
     $visitedCategories = session()->get('visited_categories', []);
     $currentCategoryId = $category->id;
-    $showTutorial = !in_array($currentCategoryId, $visitedCategories);
+    $showTutorial = $tutorial_video && !in_array($currentCategoryId, $visitedCategories);
     if ($showTutorial) {
         session()->push('visited_categories', $currentCategoryId);
     }
@@ -733,11 +746,10 @@
 @if ($showTutorial)
 <script type="text/javascript">
     $(function() {
+        // Affichage automatique à la première visite de la catégorie
         $("#modal-dialog-category-tutorial-video").modal("show");
-        var video = $("#category-tutorial-video").get(0);
-        video.play();
 
-        // When the modal is closed, update the session
+        // Mise à jour de la session quand la modal se ferme
         $("#modal-dialog-category-tutorial-video").on("hidden.bs.modal", function() {
             $.ajax({
                 url: '{{ route("train-user.do_not_show_again", [$locale]) }}',
@@ -751,14 +763,6 @@
                 }
             });
         });
-    });
-</script>
-@else
-<script type="text/javascript">
-    $(function() {
-        var video = $("#category-tutorial-video").get(0);
-        video.pause();
-        video.currentTime = 0;
     });
 </script>
 @endif

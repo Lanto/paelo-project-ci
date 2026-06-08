@@ -33,6 +33,8 @@ use App\Models\RolesRoutes;
 use App\Models\Training;
 use App\Models\UsersRoles;
 use App\Models\Work;
+use App\Models\JobFamily;
+use App\Models\Subjob;
 use App\Services\LogService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -281,6 +283,10 @@ class UserController extends Controller
         ];
         $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
         $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['jobs_family'] = JobFamily::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['sections'] = Section::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['subjobs'] = Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         $job_status = WorkStatus::where('company_id', $this->company->id)->get();
         if ($job_status->isEmpty()) {
             $job_status = WorkStatus::where('company_id', 1)->get();
@@ -2061,6 +2067,7 @@ class UserController extends Controller
     {
         $users = User::where('is_deleted', 0)
             ->where('company_id', $this->user->company_id)
+            ->where('username', '!=', 'strainer1')
             ->orderBy('lname')
             ->orderBy('fname')
             ->get();
@@ -2082,37 +2089,41 @@ class UserController extends Controller
             $selected_users = session('selected_users', []);
         }
 
-        // Get all necessary data for bulk editing filtered by user's company
-        $departments = Department::where('company_id', $this->user->company_id)->get();
-        $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
-        $locations = Location::where('company_id', $this->user->company_id)->get();
-        $teams = Team::where('company_id', $this->user->company_id)->get();
-        $employeeCategories = EmployeCategory::where('company_id', $this->user->company_id)->get();
-        $jobs = Work::where('company_id', $this->user->company_id)->get();
-        $sections = Section::where('company_id', $this->user->company_id)->get();
-        $employers = Employer::where('company_id', $this->user->company_id)->get();
-        $job_status = WorkStatus::where('company_id', $this->company->id)->get();
+        // Listes déroulantes filtrées par compagnie (même logique que la liste utilisateurs)
+        $companyId = $this->company->id;
+
+        $langueOrder = [3, 1, 2, 4];
+        $langues = Langs::all()->sortBy(function ($langue) use ($langueOrder) {
+            return array_search($langue->id, $langueOrder) ?? 999;
+        })->values();
+
+        $job_status = WorkStatus::where('company_id', $companyId)->get();
         if ($job_status->isEmpty()) {
             $job_status = WorkStatus::where('company_id', 1)->get();
         }
-        $roles = Role::where('name', '!=', 'Administrator')->get(); // Exclude Administrator role
 
-        // Stocker les IDs sélectionnés en session
+        $roles = Role::where('name', '!=', 'Administrator')->get();
+        $portofregistrys = PortOfRegistry::where('company_id', $companyId)->get();
+
         session(['selected_users' => $selected_users]);
 
         return view('management.users.bulk-edit', [
             'locale' => $locale,
             'selected_users' => $selected_users,
-            'departments' => $departments,
-            'subdepartments' => $subdepartments,
-            'locations' => $locations,
-            'teams' => $teams,
-            'employeeCategories' => $employeeCategories,
-            'jobs' => $jobs,
-            'sections' => $sections,
-            'employers' => $employers,
+            'departments' => Department::where('company_id', $companyId)->get(),
+            'subdepartments' => Subdepartment::where('company_id', $companyId)->get(),
+            'locations' => Location::where('company_id', $companyId)->get(),
+            'teams' => Team::where('company_id', $companyId)->get(),
+            'employeeCategories' => EmployeCategory::where('company_id', $companyId)->get(),
+            'jobs' => Work::where('company_id', $companyId)->get(),
+            'jobs_family' => JobFamily::where('company_id', $companyId)->get(),
+            'subjobs' => Subjob::where('company_id', $companyId)->get(),
+            'sections' => Section::where('company_id', $companyId)->get(),
+            'employers' => Employer::where('company_id', $companyId)->get(),
             'roles' => $roles,
-            'job_status' => $job_status
+            'job_status' => $job_status,
+            'portofregistrys' => $portofregistrys,
+            'langues' => $langues,
         ]);
     }
 
@@ -2125,7 +2136,7 @@ class UserController extends Controller
             'subdepartment_id' => 'nullable|exists:subdepartments,id',
             'location_id' => 'nullable|exists:locations,id',
             'team_id' => 'nullable|exists:teams,id',
-            'employe_category_id' => 'nullable|exists:employe_categories,id',
+            'employe_category_id' => 'nullable|exists:employe_category,id',
             'work_id' => 'nullable|exists:works,id',
             'section_id' => 'nullable|exists:sections,id',
             'employer_id' => 'nullable|exists:employers,id',
@@ -2581,7 +2592,7 @@ class UserController extends Controller
                 'location_id' => 'nullable|exists:locations,id',
                 'employer_id' => 'nullable|exists:employers,id',
                 'section_id' => 'nullable|exists:sections,id',
-                'employe_category_id' => 'nullable|exists:employe_categories,id',
+                'employe_category_id' => 'nullable|exists:employe_category,id',
                 'work_id' => 'nullable|exists:works,id',
                 'team_id' => 'nullable|exists:teams,id',
                 'place_of_birth_id' => 'nullable|exists:place_of_births,id',

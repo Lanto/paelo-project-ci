@@ -41,7 +41,7 @@ foreach ($is_visible_training_list as $var => $val)
         $col_training_visible++;
     }
 }
-$col_user += $col_training_visible;
+// $col_user += $col_training_visible;
 @endphp
 <div class="main-content container-fluid">
     <section class="section">

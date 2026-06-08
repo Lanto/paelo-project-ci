@@ -21,36 +21,34 @@ class CompetencyUserController extends Controller
      */
     public function list(Request $request)
     {
-        // filtres venant de la vue
-        $searchUser       = $request->input('user_name');
-        $searchService    = $request->input('service_name');
-        $searchCompetency = $request->input('competency_name');
-        $searchDate       = $request->input('date_of_issue'); // map -> colonne 'date'
-        $searchValidity   = $request->input('validity');      // map -> colonne 'validity'
-        $searchValidate   = $request->input('validate');      // map -> colonne possible 'is_validated' ou 'validated' etc.
-        $searchCertificate = $request->input('certificate');   // map -> colonne 'certification' ou 'certificate'
+        $searchUser        = $request->input('user_name');
+        $searchService     = $request->input('service_name');
+        $searchCompetency  = $request->input('competency_name');
+        $searchDate        = $request->input('date_of_issue');
+        $searchValidity    = $request->input('validity');
+        $searchValidate    = $request->input('validate');
+        $searchCertificate = $request->input('certificate');
 
-        // données pour les selects/filtre UI
-        $users = \App\Models\User::where('company_id', $this->company->id)->get();
-        $services = \App\Models\TrainingService::where('company_id', $this->company->id)->get();
-        $competencies = \App\Models\Competency::where('company_id', $this->company->id)->get();
+        $query = CompetencyUser::query()
+            ->with([
+                'competency:id,name',
+                'service:id,name',
+                'user:id,fname,lname',
+            ])
+            ->where('user_competencies.company_id', $this->company->id);
 
-        // requête de base
-        $query = \App\Models\CompetencyUser::with(['competency', 'service', 'user'])
-            ->where('company_id', $this->company->id);
-
-        // restriction si rôle spécifique
         if (auth()->user()->role_user->role_id == 6) {
             $query->whereHas('user', function ($q) {
                 $q->where('employer_id', auth()->user()->employer_id);
             });
         }
 
-        // filtres
         if (!empty($searchUser)) {
             $query->whereHas('user', function ($q) use ($searchUser) {
-                $q->where('fname', 'like', "%{$searchUser}%")
-                    ->orWhere('lname', 'like', "%{$searchUser}%");
+                $q->where(function ($sub) use ($searchUser) {
+                    $sub->where('fname', 'like', "%{$searchUser}%")
+                        ->orWhere('lname', 'like', "%{$searchUser}%");
+                });
             });
         }
 
@@ -66,51 +64,81 @@ class CompetencyUserController extends Controller
             });
         }
 
-        // date -> colonne 'date' (vérifie que la colonne existe pour éviter erreur)
-        if (!empty($searchDate) && \Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'date')) {
-            $query->whereDate('date', $searchDate);
+        if (!empty($searchDate)) {
+            $query->whereDate('user_competencies.date', $searchDate);
         }
 
-        // validity -> colonne 'validity'
-        if (!empty($searchValidity) && \Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'validity')) {
-            $query->where('validity', 'like', "%{$searchValidity}%");
+        if ($searchValidity !== null && $searchValidity !== '') {
+            $query->where('user_competencies.validity', 'like', "%{$searchValidity}%");
         }
 
-        // certificate -> essaie 'certification' puis 'certificate'
         if (!empty($searchCertificate)) {
-            if (\Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'certification')) {
-                $query->where('certification', 'like', "%{$searchCertificate}%");
-            } elseif (\Illuminate\Support\Facades\Schema::hasColumn('user_competencies', 'certificate')) {
-                $query->where('certificate', 'like', "%{$searchCertificate}%");
-            }
+            $query->where('user_competencies.certification', 'like', "%{$searchCertificate}%");
         }
 
-        // validate -> filtre basé sur la date d'expiration calculée (date + validity)
         if ($searchValidate !== null && $searchValidate !== '') {
             $val = (int) $searchValidate;
             $now = now()->format('Y-m-d');
-            
-            if ($val == 1) {
-                // Validé : date + validity est dans le futur
-                $query->whereRaw('DATE_ADD(date, INTERVAL validity YEAR) >= ?', [$now]);
+
+            if ($val === 1) {
+                $query->whereRaw('DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) >= ?', [$now]);
             } else {
-                // Non validé : date + validity est dans le passé ou null
-                $query->where(function($q) use ($now) {
-                    $q->whereRaw('DATE_ADD(date, INTERVAL validity YEAR) < ?', [$now])
-                      ->orWhereNull('date')
-                      ->orWhereNull('validity');
+                $query->where(function ($q) use ($now) {
+                    $q->whereRaw('DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) < ?', [$now])
+                        ->orWhereNull('user_competencies.date')
+                        ->orWhereNull('user_competencies.validity');
                 });
             }
         }
 
-        // ordre + pagination + conserver les filtres dans les liens de pagination
-        $competencyUsers = $query->orderBy('id', 'asc')->paginate(10)->appends($request->except('page'));
+        $competencyUsers = $query
+            ->join('users', 'users.id', '=', 'user_competencies.user_id')
+            ->orderBy('users.fname')
+            ->orderBy('users.lname')
+            ->orderBy('user_competencies.id')
+            ->select('user_competencies.*')
+            ->paginate(10)
+            ->appends($request->except('page'));
+
+        $userRowspan = [];
+        foreach ($competencyUsers as $competencyUser) {
+            if ($competencyUser->user_id) {
+                $userRowspan[$competencyUser->user_id] = ($userRowspan[$competencyUser->user_id] ?? 0) + 1;
+            }
+        }
+
+        $canEditModal = !in_array(auth()->user()->role_user->role->id, [2, 3, 5]);
+        $users = collect();
+        $competencies = collect();
+        $services = collect();
+
+        if ($canEditModal) {
+            $usersQuery = User::where('company_id', $this->company->id)
+                ->select('id', 'fname', 'lname', 'username')
+                ->orderBy('fname');
+
+            if (auth()->user()->role_user->role_id == 6) {
+                $usersQuery->where('employer_id', auth()->user()->employer_id);
+            }
+
+            $users = $usersQuery->get();
+            $competencies = Competency::where('company_id', $this->company->id)
+                ->select('id', 'name')
+                ->orderBy('name')
+                ->get();
+            $services = TrainingService::where('company_id', $this->company->id)
+                ->select('id', 'name')
+                ->orderBy('name')
+                ->get();
+        }
 
         return view('management.competency_cards.competency_users_list', compact(
             'competencyUsers',
             'services',
             'users',
-            'competencies'
+            'competencies',
+            'userRowspan',
+            'canEditModal'
         ));
     }
 

@@ -9,9 +9,26 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="shortcut icon" href="{{url('assets/images/favicon.svg')}}" type="image/x-icon">
     <link rel="stylesheet" href="{{ url('assets/css/app.css') }}">
+    <style>
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 9;
+            pointer-events: none;
+            opacity: 0.7;
+        }
+        #auth .card {
+            position: relative;
+            z-index: 10;
+        }
+    </style>
 </head>
 
 <body>
+    <canvas id="particles-canvas"></canvas>
     <div id="auth">
         <div class="container">
             <div class="row">
@@ -27,6 +44,7 @@
     <!-- <script src="{{url('assets/js/app.js')}}"></script> -->
     <script src="{{url('assets/js/main.js')}}"></script>
     <script src="{{ url('assets/libs/bootstrap/dist/js/bootstrap.bundle.min.js') }}"></script>
+    <script src="{{ url('assets/js/particles-network.js') }}"></script>
     @stack('scripts')
 </body>
 

@@ -40,6 +40,10 @@ class UKGController
     protected $user_id;
     protected $user;
 
+    // Collecteurs d'événements pour le rapport email
+    protected $events = [];
+    protected $errors = [];
+
     /**
      * __construct
      */
@@ -57,6 +61,9 @@ class UKGController
      */
     public function execute()
     {
+        $this->events = [];
+        $this->errors = [];
+
         // login
         echo 'login' . PHP_EOL;
         $login = $this->login();
@@ -64,6 +71,8 @@ class UKGController
 
         if ($login_success)
         {
+            $this->addEvent('Login', 'Connexion réussie');
+
             // ExecuteReport
             echo 'ExecuteReport' . PHP_EOL;
             $ExecuteReport = $this->ExecuteReport();
@@ -74,6 +83,8 @@ class UKGController
             $ReportRetrievalUri = $ExecuteReport_data->ReportRetrievalUri ?? false;
             if ($ExecuteReport_success && $ReportKey)
             {
+                $this->addEvent('ExecuteReport', 'Rapport exécuté avec succès (ReportKey: ' . $ReportKey . ')');
+
                 // ReportStream
                 echo 'ReportStream' . PHP_EOL;
                 $ReportStream = $this->ReportStream($ReportKey, $ReportRetrievalUri);
@@ -81,13 +92,23 @@ class UKGController
                 $ReportStream_data = $ReportStream->data;
                 if ($ReportStream_success)
                 {
-                    $data_mail = [];
+                    $this->addEvent('ReportStream', 'Données récupérées : ' . count($ReportStream_data) . ' enregistrements');
+
+                    $created_count = 0;
+                    $updated_count = 0;
+
                     foreach ($ReportStream_data as $ReportStream_row)
                     {
                         $data_user = (array) $ReportStream_row;
 
-                        $EmailAddress = $data_user['Email Address'];
-                        if (filter_var($EmailAddress, FILTER_VALIDATE_EMAIL))
+                        $EmailAddress = trim($data_user['Email Address'] ?? '');
+                        $EmployeeNumber = $data_user['Employee Number'] ?? '?';
+                        $EmployeeName = trim(($data_user['First Name'] ?? '') . ' ' . ($data_user['Last Name'] ?? ''));
+
+                        // Validation complète de l'adresse email
+                        $emailValidation = $this->validateEmail($EmailAddress);
+
+                        if ($emailValidation['valid'])
                         {
                             $return = $this->create_or_update($ReportStream_row);
                             $success = $return['success'];
@@ -99,36 +120,35 @@ class UKGController
                                 $type = $user->is_create ? 'Create' : 'Update';
                                 $status = $user->status == 1 ? 'Active' : ($user->status == 0 ? 'Inactive' : 'Other');
                                 echo "$type => $uid : $id ($status)" . PHP_EOL;
+
+                                if ($user->is_create) {
+                                    $created_count++;
+                                } else {
+                                    $updated_count++;
+                                }
                             }
                             else 
                             {
-                                echo $data_user['Employee Number'] . 'Create or Update Failed' . PHP_EOL;
-                                $data_mail['Create or Update Failed : ' . $data_user['Employee Number']] = $user;
+                                echo $EmployeeNumber . ' Create or Update Failed' . PHP_EOL;
+                                $this->addError('Create/Update Failed', 'Employee Number: ' . $EmployeeNumber . ' — ' . $user);
                             }
                         }
                         else 
                         {
-                            $data_mail['E-mail address invalid : "' . $EmailAddress . '"'] = $data_user;
+                            $this->addError('Email non valide', 'Employee: ' . $EmployeeNumber . ' (' . $EmployeeName . ') — Email: "' . $EmailAddress . '" — Raison: ' . $emailValidation['reason']);
                         }
                     }
 
-                    if (count($data_mail))
-                    {
-                        $this->send_email($data_mail);
-                    }
+                    $this->addEvent('Traitement', "Créés: $created_count | Mis à jour: $updated_count");
                 }
                 else 
                 {
-                    $data_mail = [];
-                    $data_mail['Report Stream Error'] = $ReportStream->message ?? '';
-                    $this->send_email($data_mail);
+                    $this->addError('ReportStream Error', $ReportStream->message ?? 'Erreur inconnue');
                 }
             }
             else 
             {
-                $data_mail = [];
-                $data_mail['Execute Report Error'] = $ExecuteReport->message ?? '';
-                $this->send_email($data_mail);
+                $this->addError('ExecuteReport Error', $ExecuteReport->message ?? 'Erreur inconnue');
             }
 
             // Logoff
@@ -137,22 +157,23 @@ class UKGController
             $Logoff_success = $Logoff->success;
             if (!$Logoff_success)
             {
-                $data_mail = [];
-                $data_mail['Logoff Error'] = $Logoff->message ?? '';
-                $this->send_email($data_mail);
-
+                $this->addError('Logoff Error', $Logoff->message ?? 'Erreur inconnue');
                 print_r($Logoff->message);
+            }
+            else
+            {
+                $this->addEvent('Logoff', 'Déconnexion réussie');
             }
         }
         else 
         {
-            $data_mail = [];
-            $data_mail['Login error'] = $login->message ?? '';
-            $this->send_email($data_mail);
-
+            $this->addError('Login Error', $login->message ?? 'Erreur inconnue');
             print_r($login->message);
             echo PHP_EOL;
         }
+
+        // Envoi des emails récapitulatifs
+        $this->sendSummaryEmails();
     }
 
     /**
@@ -309,7 +330,7 @@ class UKGController
                 }
             }
 
-            $supervisor = User::where('company_id', $company->id)->where('uid', $EmployeeNumberSupervisor)->first();
+            $supervisor = User::where('company_id', $company->id)->where('uid', $EmployeeNumberSupervisor)->where('is_deleted', 0)->first();
             if (!$supervisor && $EmployeeNumberSupervisor)
             {
                 $supervisor_names = array_map('trim', explode(',', $SupervisorName));
@@ -341,10 +362,14 @@ class UKGController
                     $user_role->save();
 
                     $email = $supervisor->email;
-                    if ($email && $this->send_mail_to_user && $this->canSendMail())
+                    if ($email && $this->send_mail_to_user)
                     {
-                        $mailBuilder = Mail::to($email);
-                        $mailBuilder->send(new UserCreated($supervisor, $supervisor->password, $email));
+                        try {
+                            $mailBuilder = Mail::to($email);
+                            $mailBuilder->send(new UserCreated($supervisor, $supervisor->password, $email));
+                        } catch (\Throwable $e) {
+                            Log::error('[UKG] Échec envoi email création superviseur : ' . $e->getMessage());
+                        }
                     }
 
                     LogService::logUserCreation($supervisor, $this->user_id);
@@ -352,7 +377,7 @@ class UKGController
             }
 
             $is_create = false;
-            $user = User::where('company_id', $company->id)->where('uid', $EmployeeNumber)->first();
+            $user = User::where('company_id', $company->id)->where('uid', $EmployeeNumber)->where('is_deleted', 0)->first();
             if (!$user)
             {
                 $is_create = true;
@@ -403,10 +428,14 @@ class UKGController
                     $user_role->save();
 
                     $email = $user->email;
-                    if ($email && $this->send_mail_to_user && $this->canSendMail())
+                    if ($email && $this->send_mail_to_user)
                     {
-                        $mailBuilder = Mail::to($email);
-                        $mailBuilder->send(new UserCreated($user, $user->password, $email));
+                        try {
+                            $mailBuilder = Mail::to($email);
+                            $mailBuilder->send(new UserCreated($user, $user->password, $email));
+                        } catch (\Throwable $e) {
+                            Log::error('[UKG] Échec envoi email création utilisateur : ' . $e->getMessage());
+                        }
                     }
 
                     LogService::logUserCreation($user, $this->user_id);
@@ -416,10 +445,14 @@ class UKGController
                     if ($user->status == User::STATUS_INACTIVE && $EmploymentStatus == User::STATUS_ACTIVE)
                     {
                         $email = $user->email;
-                        if ($email && $this->send_mail_to_user && $this->canSendMail())
+                        if ($email && $this->send_mail_to_user)
                         {
-                            $mailBuilder = Mail::to($email);
-                            $mailBuilder->send(new UserReactivated($user));
+                            try {
+                                $mailBuilder = Mail::to($email);
+                                $mailBuilder->send(new UserReactivated($user));
+                            } catch (\Throwable $e) {
+                                Log::error('[UKG] Échec envoi email réactivation : ' . $e->getMessage());
+                            }
                         }
                         LogService::logUserActivation($user, $this->user_id);
                     }
@@ -580,47 +613,175 @@ class UKGController
     }
 
     /**
-     * send_email
+     * Ajouter un événement (info/succès)
      */
-    protected function send_email($data)
+    protected function addEvent(string $label, string $detail): void
     {
-        if (!$this->canSendMail()) {
-            echo '[Mail] Connexion SMTP indisponible — email ignoré.' . PHP_EOL;
-            Log::warning('[UKG] Email non envoyé : connexion SMTP indisponible.', ['data' => $data]);
-            return;
-        }
-
-        $to = ['mfabrice@paelo.ca'];
-        $cc = ['apeppas@paelo.ca', 'mario@paelo.ca'];
-
-        $mailBuilder = Mail::to($to);
-        $mailBuilder->cc($cc);
-        $mailBuilder->send(new ApiUKGEmail($data, $this->user));
+        $this->events[] = ['label' => $label, 'detail' => $detail, 'time' => now()->format('H:i:s')];
     }
 
     /**
-     * canSendMail
-     * Teste la connexion SMTP avant d'envoyer un mail.
-     * Retourne true si le serveur est joignable, false sinon.
+     * Ajouter une erreur
      */
-    protected function canSendMail(): bool
+    protected function addError(string $label, $detail): void
     {
-        $host = config('mail.mailers.smtp.host');
-        $port = config('mail.mailers.smtp.port', 587);
+        $detailStr = is_string($detail) ? $detail : json_encode($detail, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+        $this->errors[] = ['label' => $label, 'detail' => $detailStr, 'time' => now()->format('H:i:s')];
+        // Les erreurs sont aussi des événements
+        $this->events[] = ['label' => '❌ ' . $label, 'detail' => $detailStr, 'time' => now()->format('H:i:s')];
+    }
 
-        if (empty($host)) {
-            return false;
+    /**
+     * Envoyer les emails récapitulatifs
+     * - mfabrice@paelo.ca : TOUS les événements (résumé complet)
+     * - vmfabs@gmail.com : SEULEMENT les erreurs
+     */
+    protected function sendSummaryEmails(): void
+    {
+        // Email 1 : Tous les événements → mfabrice@paelo.ca
+        $summaryData = [];
+        foreach ($this->events as $event) {
+            $summaryData['[' . $event['time'] . '] ' . $event['label']] = $event['detail'];
         }
 
-        try {
-            $connection = @fsockopen($host, $port, $errno, $errstr, 3);
-            if ($connection) {
-                fclose($connection);
-                return true;
+        if (count($summaryData)) {
+            try {
+                Mail::to('mfabrice@paelo.ca')
+                    ->send(new ApiUKGEmail($summaryData, $this->user));
+                echo '[Mail] Récapitulatif complet envoyé à mfabrice@paelo.ca' . PHP_EOL;
+            } catch (\Throwable $e) {
+                echo '[Mail] Échec envoi récapitulatif : ' . $e->getMessage() . PHP_EOL;
+                Log::error('[UKG] Échec envoi email récapitulatif : ' . $e->getMessage());
             }
-            return false;
-        } catch (\Throwable $e) {
-            return false;
+        }
+
+        // Email 2 : Seulement les erreurs → vmfabs@gmail.com + mario + elevesque + support
+        if (count($this->errors)) {
+            $errorData = [];
+            foreach ($this->errors as $error) {
+                $errorData['[' . $error['time'] . '] ' . $error['label']] = $error['detail'];
+            }
+
+            $errorRecipients = [
+                'vmfabs@gmail.com',
+                'mario@paelo.ca',
+                'elevesque@mpg.heicocompanies.com',
+                'support@paelo.ca',
+            ];
+
+            try {
+                Mail::to($errorRecipients)
+                    ->send(new ApiUKGEmail($errorData, $this->user));
+                echo '[Mail] Erreurs envoyées à ' . implode(', ', $errorRecipients) . PHP_EOL;
+            } catch (\Throwable $e) {
+                echo '[Mail] Échec envoi erreurs : ' . $e->getMessage() . PHP_EOL;
+                Log::error('[UKG] Échec envoi email erreurs : ' . $e->getMessage());
+            }
         }
     }
+
+    /**
+     * Valider une adresse email de manière approfondie
+     * - Vérifie le format (caractères spéciaux, structure)
+     * - Vérifie que le domaine existe (DNS MX ou A record)
+     * 
+     * @return array{valid: bool, reason: string}
+     */
+    protected function validateEmail(?string $email): array
+    {
+        // Vérifier si l'email est vide ou null
+        if (empty($email) || trim($email) === '') {
+            return ['valid' => false, 'reason' => 'Adresse email vide ou manquante'];
+        }
+
+        $email = trim($email);
+
+        // Vérifier les espaces dans l'email
+        if (preg_match('/\s/', $email)) {
+            return ['valid' => false, 'reason' => 'Contient des espaces'];
+        }
+
+        // Vérifier les caractères spéciaux non autorisés (accents, cédilles, etc.)
+        if (preg_match('/[àâäéèêëïîôùûüçÀÂÄÉÈÊËÏÎÔÙÛÜÇ]/', $email)) {
+            return ['valid' => false, 'reason' => 'Contient des caractères accentués non autorisés'];
+        }
+
+        // Vérifier les caractères non-ASCII (emojis, caractères spéciaux unicode)
+        if (preg_match('/[^\x20-\x7E]/', $email)) {
+            return ['valid' => false, 'reason' => 'Contient des caractères spéciaux non autorisés'];
+        }
+
+        // Vérifier le format basique avec filter_var
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            // Donner un message plus précis selon le problème
+            if (!str_contains($email, '@')) {
+                return ['valid' => false, 'reason' => 'Pas de symbole @ trouvé'];
+            }
+            if (substr_count($email, '@') > 1) {
+                return ['valid' => false, 'reason' => 'Plusieurs symboles @ trouvés'];
+            }
+            $parts = explode('@', $email);
+            if (empty($parts[0])) {
+                return ['valid' => false, 'reason' => 'Partie locale vide (avant @)'];
+            }
+            if (empty($parts[1])) {
+                return ['valid' => false, 'reason' => 'Domaine vide (après @)'];
+            }
+            if (!str_contains($parts[1], '.')) {
+                return ['valid' => false, 'reason' => 'Domaine invalide (pas de point) : ' . $parts[1]];
+            }
+            return ['valid' => false, 'reason' => 'Format invalide'];
+        }
+
+        // Vérifier que le domaine existe (DNS MX ou A record)
+        $domain = substr($email, strrpos($email, '@') + 1);
+        if (!$this->domainExists($domain)) {
+            return ['valid' => false, 'reason' => 'Le domaine "' . $domain . '" n\'existe pas (aucun enregistrement DNS MX/A)'];
+        }
+
+        return ['valid' => true, 'reason' => ''];
+    }
+
+    /**
+     * Vérifier si un domaine email existe via DNS
+     */
+    protected function domainExists(string $domain): bool
+    {
+        // Vérifier MX record (serveur mail)
+        if (checkdnsrr($domain, 'MX')) {
+            return true;
+        }
+
+        // Fallback : vérifier A record (le domaine existe au moins)
+        if (checkdnsrr($domain, 'A')) {
+            return true;
+        }
+
+        // Fallback : vérifier AAAA record (IPv6)
+        if (checkdnsrr($domain, 'AAAA')) {
+            return true;
+        }
+
+        return false;
+    }
+
+    /**
+     * send_email (conservé pour compatibilité mais redirige vers le nouveau système)
+     * @deprecated Utiliser addError() + sendSummaryEmails() à la place
+     */
+    protected function send_email($data)
+    {
+        $to = ['mfabrice@paelo.ca'];
+        $cc = ['vmfabs@gmail.com'];
+
+        try {
+            $mailBuilder = Mail::to($to);
+            $mailBuilder->cc($cc);
+            $mailBuilder->send(new ApiUKGEmail($data, $this->user));
+        } catch (\Throwable $e) {
+            echo '[Mail] Échec envoi email : ' . $e->getMessage() . PHP_EOL;
+            Log::error('[UKG] Email non envoyé : ' . $e->getMessage(), ['data' => $data]);
+        }
+    }
+
 }

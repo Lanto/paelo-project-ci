@@ -65,6 +65,10 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         ->name('companies.create');
     Route::post('/{locale}/admin/companies', [CompaniesController::class, 'store'])
         ->name('companies.store');
+    Route::post('/{locale}/admin/companies/maintenance-enable', [CompaniesController::class, 'enableMaintenanceAll'])
+        ->name('companies.maintenance.enable');
+    Route::post('/{locale}/admin/companies/maintenance-disable', [CompaniesController::class, 'disableMaintenanceAll'])
+        ->name('companies.maintenance.disable');
 
     // GROUPS
     Route::get('/{locale}/groups', [GroupController::class, 'index'])
@@ -231,7 +235,7 @@ Route::middleware(['auth', 'admin', 'access'])->group(function () {
         {
             Route::get('/users/search', [UserController::class, 'ajax_search'])
                 ->name('ajax.users.search');
-                Route::post('/users/search/param', [UserController::class, 'ajax_search_param'])
+            Route::post('/users/search/param', [UserController::class, 'ajax_search_param'])
                 ->name('ajax.users.search.param');
         });
     });

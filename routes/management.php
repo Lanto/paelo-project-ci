@@ -95,6 +95,10 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/users/duplicate-handle/{id1}/{id2}', [UserController::class, 'duplicate_handle'])->name('users.duplicate-handle');
         Route::post('/management/users/duplicate-handle', [UserController::class, 'duplicate_handle_store'])->name('users.duplicate-handle.store');
         Route::delete('/management/users/destroy/{id}', [UserController::class, 'destroy'])->name('users.destroy.delete');
+        Route::get('/management/users/import-api-nomadis',  [UserController::class, 'importApiNomadis'])->name('management.users.import-api-nomadis');
+        Route::post('/management/users/import-api-nomadis', [UserController::class, 'importApiNomadis'])->name('management.users.import-api-nomadis');
+        Route::get('/management/users/cancel-api-nomadis',  [UserController::class, 'cancelApiNomadis'])->name('management.users.cancel-api-nomadis');
+   
     });
 
 

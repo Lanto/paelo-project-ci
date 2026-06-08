@@ -193,15 +193,25 @@ body:not([data-bs-theme="dark"]) .light-logo {
                 <li>
                     <!-- Company profile -->
                     <div class="user-profile position-relative pt-2 mt-1 ms-4">
-                        <div class="company-logo-container m-auto logo-container" data-bs-toggle-tooltip="{{ $company->name }}">
+                        @php
+                            // Logo de la company parente du groupe si elle existe
+                            $sidebar_company = $company;
+                            if ($company->group_company_id) {
+                                $parent = \App\Models\Company::where('group_company_id', $company->group_company_id)
+                                    ->where('is_parent_company', 1)
+                                    ->first();
+                                if ($parent) $sidebar_company = $parent;
+                            }
+                        @endphp
+                        <div class="company-logo-container m-auto logo-container" data-bs-toggle-tooltip="{{ $sidebar_company->name }}">
                             <img
-                                src="{{ $company && $company->logo ? Storage::url($company->logo) : url('assets/images/logos/dark-logo.svg') }}"
-                                alt="Logo"
+                                src="{{ $sidebar_company->logo ? Storage::url($sidebar_company->logo) : url('assets/images/logos/dark-logo.svg') }}"
+                                alt="{{ $sidebar_company->name }}"
                                 class="dark-logo company-logo-img"
                             />
                             <img
-                                src="{{ $company && $company->logo2 ? Storage::url($company->logo2) : url('assets/images/logos/light-logo.svg') }}"
-                                alt="Logo"
+                                src="{{ $sidebar_company->logo2 ? Storage::url($sidebar_company->logo2) : url('assets/images/logos/light-logo.svg') }}"
+                                alt="{{ $sidebar_company->name }}"
                                 class="light-logo company-logo-img"
                             />
                         </div>

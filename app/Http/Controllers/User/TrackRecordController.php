@@ -36,7 +36,7 @@ class TrackRecordController extends Controller
     {
         session()->put('live_reading_id', false);
 
-        $data = [];
+        $data = []; 
 
         $user_training_id = $request->user_training_id;
         $user_training = UserTraining::find($user_training_id);

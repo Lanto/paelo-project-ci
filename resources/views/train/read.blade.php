@@ -65,6 +65,7 @@
                                     src="{{ $data_path }}"
                                     title="{{ $data_path_name }}"
                                     autoplay controls disablePictureInPicture
+                                    oncontextmenu="return false;"
                                     controlslist="nodownload {{ ($company->task_video_restrict_fstforward || $track_record->user_training->training->task_video_restrict_fstforward) && $track_record->user_training->training->category_id == 1 ? 'noplaybackrate' : '' }}"
                                     style="width:75%;height:auto;margin:auto;display:block;">
                                     {{ __('message.your_browser_does_not_support_the_video_tag') }}
@@ -72,7 +73,26 @@
                                 <script>
                                     document.addEventListener("DOMContentLoaded", function() {
                                         const task_video = document.getElementById("task-video");
-                                        
+                                        // Désactiver la checkbox "J'ai lu la procédure" jusqu'à la fin de la vidéo
+                                        const trainee_checkbox = document.getElementById("trainee");
+                                        const trainee_next_link = document.getElementById("trainee-next-link");
+                                        if (trainee_checkbox) {
+                                            trainee_checkbox.disabled = true;
+                                        }
+                                        if (trainee_next_link) {
+                                            trainee_next_link.style.pointerEvents = 'none';
+                                            trainee_next_link.style.opacity = '0.5';
+                                        }
+                                        task_video.addEventListener("ended", () => {
+                                            if (trainee_checkbox) {
+                                                trainee_checkbox.disabled = false;
+                                            }
+                                            if (trainee_next_link) {
+                                                trainee_next_link.style.pointerEvents = '';
+                                                trainee_next_link.style.opacity = '';
+                                            }
+                                        });
+
                                         <?php if (($company->task_video_restrict_fstforward || $track_record->user_training->training->task_video_restrict_fstforward) && $track_record->user_training->training->category_id == 1) { ?>
                                         let lastTime = 0;
                                         task_video.addEventListener("timeupdate", () => {
@@ -137,8 +157,8 @@
                                         $read = route('training.index', [$locale]);
                                     } 
                                     @endphp
-                                    <input class="form-check-input" type="checkbox" onclick="window.location.href = '{{ $read }}';">
-                                    <label class="form-check-label" for="trainee">
+                                    <input class="form-check-input" type="checkbox" id="trainee-next-link" onclick="window.location.href = '{{ $read }}';">
+                                    <label class="form-check-label" for="trainee-next-link">
                                         {{ __('app.i_read_the_procedure') }}
                                     </label>
                                 @else

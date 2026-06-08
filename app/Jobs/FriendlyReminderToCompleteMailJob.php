@@ -4,13 +4,14 @@ namespace App\Jobs;
 
 use App\Mail\FriendlyReminderToCompleteMail;
 use App\Models\User;
+use App\Traits\SafeMailSender;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
 
 class FriendlyReminderToCompleteMailJob implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, SafeMailSender;
 
     public $user_id;
 
@@ -32,6 +33,10 @@ class FriendlyReminderToCompleteMailJob implements ShouldQueue
     {
         $user = User::find($this->user_id);
         
+        if (!$this->canSendMail('FriendlyReminderToCompleteMailJob - user: ' . ($user->email ?? $user->id))) {
+            return;
+        }
+
         $mailBuilder = null;
         $email = $user->email ? $user->email : $user->email2;
         
@@ -40,7 +45,11 @@ class FriendlyReminderToCompleteMailJob implements ShouldQueue
         }
 
         if($mailBuilder != null) {
-            $mailBuilder->send(new FriendlyReminderToCompleteMail($user, $this->managerMessage));
+            try {
+                $mailBuilder->send(new FriendlyReminderToCompleteMail($user, $this->managerMessage));
+            } catch (\Exception $e) {
+                $this->handleMailException($e, 'FriendlyReminderToCompleteMailJob - user: ' . $email);
+            }
         }
     }
 }

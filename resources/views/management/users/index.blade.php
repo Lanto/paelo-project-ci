@@ -44,6 +44,7 @@ foreach ($is_visible_list as $var => $val)
                         <strong>{{ __('users.evolia_sync_notification') }}</strong>
                     </div>
                     @endif
+                    
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         @if(!in_array(optional(auth()->user()->role_user)->role_id, [2, 3]))
                         <div class="d-flex align-items-center justify-content-between gap-6">
@@ -54,7 +55,9 @@ foreach ($is_visible_list as $var => $val)
                                 <select id="action" class="form-select" onchange="handleBulkAction()">
                                     <option value="">{{ __('users.bulk_actions') }}</option>
                                     <option value="bulkstatus">{{ __('users.bulk_status_change') }}</option>
+                                    @if(optional(auth()->user()->role_user)->role_id === \App\Models\Role::SUPER_TRAINER_ROLE_ID)
                                     <option value="bulkeditselect">{{ __('users.bulk_edit') }}</option>
+                                    @endif
                                     @if(auth()->user()->username == 'strainer1')
                                     <option value="enable">{{ __('users.enable_all_users') }}</option>
                                     <option value="disable">{{ __('users.disable_all_users') }}</option>
@@ -77,20 +80,25 @@ foreach ($is_visible_list as $var => $val)
                             @endif
 
 
-                        @if(!in_array(auth()->user()?->role_user?->role_id, [5, 6]))
-                        <a href="{{ route('users.export', array_merge([$locale], request()->query())) }}" 
-                        class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                            <i class="ti ti-file-export fs-4"></i>
-                            {{ __('app.export') }}
-                        </a>
-                        @endif
+                            @if(!in_array(auth()->user()?->role_user?->role_id, [5, 6]))
+                            <a href="{{ route('users.export', array_merge([$locale], request()->query())) }}" 
+                            class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-file-export fs-4"></i>
+                                {{ __('app.export') }}
+                            </a>
+                            @endif
                             @if(optional(auth()->user()->role_user)->role_id != 6)
                             <a href="{{ route('users.create', $locale) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <i class="ti ti-plus fs-4"></i>
                                 {{ __('users.create_users') }}
                             </a>
                             @endif
-                                           
+                            @if(auth()->user()->company_id == 24 && auth()->user()?->role_user?->role_id == 1)
+                            <a href="{{ route('management.users.import-api-nomadis', $locale) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-upload fs-4"></i>
+                                {{ __('users.nomadis_import') }}
+                            </a>
+                            @endif         
 
                         </div>
                         @endif
@@ -724,12 +732,15 @@ foreach ($is_visible_list as $var => $val)
                                     @endif
                                     @if ($is_visible_employer_id)
                                     <th>
-                                        <select class="form-select select2" id="employer_id" name="employer_id" aria-label="{{ __('app.employer') }}">
+                                        <select class="form-select select2" id="employer_id" name="employer_id" aria-label="{{ __('app.employer') }}" {{ optional(auth()->user()->role_user)->role_id == \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID ? 'disabled' : '' }}>
                                             <option value="">&nbsp;</option>
                                             @foreach ($employers as $employer)
-                                            <option value="{{ $employer->id }}">{{ $employer->name }}</option>
+                                            <option value="{{ $employer->id }}" {{ (optional(auth()->user()->role_user)->role_id == \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID && auth()->user()->employer_id == $employer->id) ? 'selected' : '' }}>{{ $employer->name }}</option>
                                             @endforeach
                                         </select>
+                                        @if(optional(auth()->user()->role_user)->role_id == \App\Models\Role::CONTRACTOR_RESPONSIBLE_ROLE_ID)
+                                        <input type="hidden" name="employer_id" value="{{ auth()->user()->employer_id }}">
+                                        @endif
                                     </th>
                                     @endif
                                     @if ($is_visible_supervisor)

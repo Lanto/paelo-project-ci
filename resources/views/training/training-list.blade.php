@@ -67,23 +67,23 @@ foreach ($is_visible_training_list as $var => $val)
                             @if (!$is_training_administrator)
                             <th class="table-actions sticky-search-button">{{ __("app.actions") }}</th>
                             @endif
-                            <th>{{ __("app.platform") }}</th>
+                            <th class="sortable-col">{{ __("app.platform") }}</th>
                             @if ($group_company_id || $is_training_administrator)
-                            <th>{{ __("app.company") }}</th>
+                            <th class="sortable-col">{{ __("app.company") }}</th>
                             @endif
-                            @if ($is_visible_training_department_id)<th>{{ __('app.department') }}</th>@endif
-                            @if ($is_visible_training_subdepartment_id)<th>{{ __('app.sub_department') }}</th>@endif
-                            @if ($is_visible_training_location_id)<th>{{ __('app.location_division') }}</th>@endif
-                            <th>{{ __("app.prefix") }}</th>
-                            <th>{{ __("app.revision") }}</th>
-                            <th>{{ __("app.training_name") }}</th>
+                            @if ($is_visible_training_department_id)<th class="sortable-col">{{ __('app.department') }}</th>@endif
+                            @if ($is_visible_training_subdepartment_id)<th class="sortable-col">{{ __('app.sub_department') }}</th>@endif
+                            @if ($is_visible_training_location_id)<th class="sortable-col">{{ __('app.location_division') }}</th>@endif
+                            <th class="sortable-col">{{ __("app.prefix") }}</th>
+                            <th class="sortable-col">{{ __("app.revision") }}</th>
+                            <th class="sortable-col">{{ __("app.training_name") }}</th>
                             @if ($is_visible_equipement_id)
-                            <th>{{ __("app.equipment") }}</th>
+                            <th class="sortable-col">{{ __("app.equipment") }}</th>
                             @endif
-                            <th>{{ __("app.duration_theory_practice") }}</th>
-                            <th>{{ __("app.credits") }}</th>
-                            <th>{{ __("app.paid_training") }}</th>
-                            <th>{{ __("app.refresh") }}</th>
+                            <th class="sortable-col">{{ __("app.duration_theory_practice") }}</th>
+                            <th class="sortable-col">{{ __("app.credits") }}</th>
+                            <th class="sortable-col">{{ __("app.paid_training") }}</th>
+                            <th class="sortable-col">{{ __("app.refresh") }}</th>
                         </tr>
                     </thead>
                     <thead class="thead-light">

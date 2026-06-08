@@ -18,10 +18,17 @@ class LogController extends Controller
         $activityType = $request->get('activity_type');
         $startDate = $request->get('start_date');
         
+        // Paramètres de recherche par colonne
+        $searchId = $request->get('search_id');
+        $searchDate = $request->get('search_date');
+        $searchUser = $request->get('search_user');
+        $searchActivity = $request->get('search_activity');
+        $searchComment = $request->get('search_comment');
+        
         // Construire la requête de base
         $query = Logs::where('company_id', Auth::user()->company_id);
         
-        // Appliquer les filtres
+        // Appliquer les filtres principaux
         if ($userId) {
             $query->where('user_id', $userId);
         }
@@ -34,11 +41,46 @@ class LogController extends Controller
             $query->whereDate('time', $startDate);
         }
         
+        // Appliquer les recherches par colonne
+        if ($searchId) {
+            $query->where('id', 'like', "%{$searchId}%");
+        }
+        
+        if ($searchDate) {
+            $query->where('time', 'like', "%{$searchDate}%");
+        }
+        
+        if ($searchUser) {
+            $query->whereHas('user', function ($q) use ($searchUser) {
+                $q->where('fname', 'like', "%{$searchUser}%")
+                  ->orWhere('lname', 'like', "%{$searchUser}%");
+            });
+        }
+        
+        if ($searchActivity) {
+            // Chercher par le texte de l'activité (trouver les clés correspondantes)
+            $matchingTypes = collect(Logs::getActivityTypes())
+                ->filter(fn($label) => str_contains(strtolower($label), strtolower($searchActivity)))
+                ->keys()
+                ->toArray();
+            
+            if (!empty($matchingTypes)) {
+                $query->whereIn('activity_type', $matchingTypes);
+            } else {
+                $query->whereRaw('1 = 0'); // Aucun résultat si pas de match
+            }
+        }
+        
+        if ($searchComment) {
+            $query->where('comment', 'like', "%{$searchComment}%");
+        }
+        
         // Récupérer les logs avec pagination
-        $logs = $query->orderBy('time', 'desc')->paginate(15);
+        $logs = $query->orderBy('time', 'desc')->paginate(50);
         
         // Récupérer tous les utilisateurs pour le filtre
         $users = User::where('company_id', Auth::user()->company_id)
+            ->where('is_deleted', 0)
             ->orderBy('fname', 'asc')
             ->orderBy('lname', 'asc')
             ->get();

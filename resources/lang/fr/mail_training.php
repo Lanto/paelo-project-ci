@@ -31,4 +31,7 @@ return [
     'vous_avez_ete_assigne_au_departement_de_formation' => 'Vous avez été affecté à une nouvelle formation départementale.',
     'vous_avez_ete_assigne_au_parcours_de_formation' => 'Vous avez été affecté à un nouvel itinéraire par poste.',
     'vous_pouvez_acceder_a_votre_formation' => 'Vous pouvez accéder à votre formation en cliquant sur le bouton ci-dessous.',
+    'nouveau_formulaire_assigne_title' => 'Nouveau formulaire',
+    'vous_avez_ete_assigne_au_formulaire' => 'Vous avez été affecté à un nouveau formulaire.',
+    'log_into_your_account_form' => 'Veuillez vous connecter à votre compte pour commencer votre formulaire.',
 ];

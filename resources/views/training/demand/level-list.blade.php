@@ -14,21 +14,19 @@
                         </h4>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        @if ($training_demand_level2 || $training_demand_level3 || $training_demand_level4)
+                        @if (auth()->user()->role_user->role_id == 1 || $training_demand_level2 || $training_demand_level3 || $training_demand_level4)
                             <a href="{{ route('training-demand-level.create', [$locale, 1]) }}" class="btn btn-warning d-flex align-items-center gap-1 fs-3 py-2 px-9">
                                 <i class="ti ti-edit fs-4"></i>
                                 {{ __("app.edit_supervisor_users_1st_level") }}
                             </a>
-                            @if ($training_demand_level3 || $training_demand_level4)
-                                <a href="{{ route('training-demand-level.create', [$locale, 2]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                                    <i class="ti ti-edit fs-4"></i>
-                                    {{ __("app.edit_general_foreman_users_2nd_Level") }}
-                                </a>
-                                <a href="{{ route('training-demand-level.create', [$locale, 3]) }}" class="btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                                    <i class="ti ti-edit fs-4"></i>
-                                    {{ __("app.edit_training_department_users_3rd_level") }}
-                                </a>
-                            @endif
+                            <a href="{{ route('training-demand-level.create', [$locale, 2]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-edit fs-4"></i>
+                                {{ __("app.edit_general_foreman_users_2nd_Level") }}
+                            </a>
+                            <a href="{{ route('training-demand-level.create', [$locale, 3]) }}" class="btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9">
+                                <i class="ti ti-edit fs-4"></i>
+                                {{ __("app.edit_training_department_users_3rd_level") }}
+                            </a>
                         @endif
                         <a href="{{ route('training-demand.list', [$locale]) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>

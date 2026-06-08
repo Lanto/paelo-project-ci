@@ -62,6 +62,15 @@ class GuideController extends Controller
         $qb_guides = $filename ? $qb_guides->where('filename', 'like', "%$filename%") : $qb_guides;
         $qb_guides = $videoname ? $qb_guides->where('videoname', 'like', "%$videoname%") : $qb_guides;
         $qb_guides = $authorized_role ? $qb_guides->where('authorized_role', 'like', "%$authorized_role%") : $qb_guides;
+
+        // Tri par colonne
+        $sortable = ['label', 'description', 'url', 'filename', 'videoname', 'authorized_role'];
+        $sort_by = $request->get('sort_by', 'label');
+        $sort_order = $request->get('sort_order', 'asc');
+        if (!in_array($sort_by, $sortable)) $sort_by = 'label';
+        if (!in_array($sort_order, ['asc', 'desc'])) $sort_order = 'asc';
+        $qb_guides = $qb_guides->orderBy($sort_by, $sort_order);
+
         $guides = $qb_guides->paginate($this->setting->paginate);
 
         $data['guides'] = $guides;
@@ -71,6 +80,8 @@ class GuideController extends Controller
         $data['filename'] = $filename;
         $data['videoname'] = $videoname;
         $data['authorized_role'] = $authorized_role;
+        $data['sort_by'] = $sort_by;
+        $data['sort_order'] = $sort_order;
         
         return view('other.guide-list', $data);
     }
@@ -128,6 +139,17 @@ class GuideController extends Controller
         $role_ids = $request->input('role_id') ?? [];
         $url = $request->input('url') ?? false;
         $role_id = $this->user->role_user->role_id;
+
+        // Validation de l'image : max 2MB, max 1200x800px, formats acceptés
+        if ($request->hasFile('photoname'))
+        {
+            $request->validate([
+                'photoname' => 'image|mimes:jpg,jpeg,png,gif,webp|max:2048|dimensions:max_width=1200,max_height=800',
+            ], [
+                'photoname.max' => __('other.image_too_large'),
+                'photoname.dimensions' => __('other.image_dimensions_too_large'),
+            ]);
+        }
         
         // $role_ids[] = $role_id;
         $roles = Role::whereIn('id', $role_ids)->get();

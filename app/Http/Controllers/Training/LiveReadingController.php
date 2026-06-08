@@ -342,7 +342,9 @@ class LiveReadingController extends Controller
                 if (count($result_qrcode_list)) 
                 {
                     $result_id = trim($result_qrcode_list[0]);
-                    $user_qrcode = User::select('id')->where('uid', $result_id)->orWhere('id', $result_id)->first();
+                    $user_qrcode = User::select('id')->where('is_deleted', 0)->where(function($q) use ($result_id) {
+                        $q->where('uid', $result_id)->orWhere('id', $result_id);
+                    })->first();
                     if ($user_qrcode && $user_qrcode->id) 
                     {
                         $users_in_group_existing[] = $user_qrcode->id;
@@ -376,7 +378,9 @@ class LiveReadingController extends Controller
                 $result_qrcode_list = explode('_', $result_qrcode);
                 if (count($result_qrcode_list)) {
                     $result_id = trim($result_qrcode_list[0]);
-                    $user_qrcode = User::select('id', 'fname', 'lname', 'uid')->where('uid', $result_id)->orWhere('id', $result_id)->first();
+                    $user_qrcode = User::select('id', 'fname', 'lname', 'uid')->where('is_deleted', 0)->where(function($q) use ($result_id) {
+                        $q->where('uid', $result_id)->orWhere('id', $result_id);
+                    })->first();
                     if ($user_qrcode && $user_qrcode->id) {
                         $user_id = $user_qrcode->id;
                         $user_name = $user_qrcode->fname . ' ' . $user_qrcode->lname . ' [' . $user_qrcode->uid . ']';

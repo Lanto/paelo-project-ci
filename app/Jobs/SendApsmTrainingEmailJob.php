@@ -6,6 +6,7 @@ use App\Mail\ApsmTrainingEmail;
 use App\Models\User;
 use App\Models\Training;
 use App\Models\UserTraining;
+use App\Traits\SafeMailSender;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -16,7 +17,7 @@ use Illuminate\Support\Facades\Log;
 
 class SendApsmTrainingEmailJob implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels, SafeMailSender;
 
     public $user;
     public $training;
@@ -39,6 +40,10 @@ class SendApsmTrainingEmailJob implements ShouldQueue
      */
     public function handle(): void
     {
+        if (!$this->canSendMail('SendApsmTrainingEmailJob - user: ' . $this->user->email . ' - training: ' . $this->training->name)) {
+            return;
+        }
+
         try {
             // Construire la liste des destinataires (email et email2)
             $recipients = array_filter([$this->user->email, $this->user->email2]);
@@ -59,8 +64,8 @@ class SendApsmTrainingEmailJob implements ShouldQueue
             // Log de l'erreur d'envoi d'email
             Log::error('Erreur lors de l\'envoi de l\'email de réussite APSM-F: ' . $e->getMessage());
             
-            // Relancer l'exception pour que le job soit marqué comme échoué
-            throw $e;
+            // Gérer l'erreur via le trait SafeMailSender
+            $this->handleMailException($e, 'SendApsmTrainingEmailJob - user: ' . $this->user->email);
         }
     }
 } 

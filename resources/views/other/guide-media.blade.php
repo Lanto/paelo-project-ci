@@ -23,6 +23,7 @@
                         src="{{ $path }}"
                         title="{{ $name }}"
                         autoplay controls disablePictureInPicture
+                        oncontextmenu="return false;"
                         controlslist="nodownload"
                         style="width:75%;height:auto;margin:auto;display:block;">
                         {{ __('message.your_browser_does_not_support_the_video_tag') }}

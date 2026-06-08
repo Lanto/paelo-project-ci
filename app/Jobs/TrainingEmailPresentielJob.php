@@ -6,13 +6,14 @@ use App\Mail\AssignTrainingEmail;
 use App\Mail\PresentielTrainingEmail;
 use App\Mail\ReAssignTrainingEmail;
 use App\Models\User;
+use App\Traits\SafeMailSender;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
 
 class TrainingEmailPresentielJob implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, SafeMailSender;
 
     public $trainee_id;
     public $data;
@@ -33,12 +34,10 @@ class TrainingEmailPresentielJob implements ShouldQueue
     {
         $user = User::find($this->trainee_id);
         
-        $email = $user->email ? $user->email : $user->email2;
-        $mailBuilder = null;
-
-        if($email){
-            $mailBuilder = Mail::to($email);
+        if (!$this->canSendMail('TrainingEmailPresentielJob - user: ' . ($user->email ?? $user->id))) {
+            return;
         }
+
         $email = $user->email ? $user->email : $user->email2;
         $mailBuilder = null;
 
@@ -51,7 +50,11 @@ class TrainingEmailPresentielJob implements ShouldQueue
         }
 
         if($mailBuilder != null) {
-            $mailBuilder->send(new PresentielTrainingEmail($user, $this->data));   
+            try {
+                $mailBuilder->send(new PresentielTrainingEmail($user, $this->data));
+            } catch (\Exception $e) {
+                $this->handleMailException($e, 'TrainingEmailPresentielJob - user: ' . $email);
+            }
         }
     }
 }

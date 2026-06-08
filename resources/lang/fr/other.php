@@ -88,6 +88,9 @@ return [
     "update_guide" => "Mettre à jour un guide",
     "photo" => "Photo",
     "open_the_video" => "Ouvrir la video",
+    "image_too_large" => "L'image est trop lourde. Taille maximale : 2 Mo.",
+    "image_dimensions_too_large" => "L'image est trop grande. Dimensions maximales : 1200x800 pixels.",
+    "recommended_image_size" => "Taille recommandée : 800x450 pixels (format 16:9). Max : 1200x800px, 2 Mo.",
     "minimumInputLength" => "Veuillez saisir au moins 3 caractères",
 
     "time_bank" => "Banque d'heure",

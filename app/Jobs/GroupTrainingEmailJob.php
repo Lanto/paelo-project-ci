@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Models\User;
+use App\Traits\SafeMailSender;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Mail;
@@ -11,7 +12,7 @@ use App\Mail\AssignGroupTrainingEmail;
 
 class GroupTrainingEmailJob implements ShouldQueue
 {
-    use Queueable;
+    use Queueable, SafeMailSender;
 
     public $type;
     public $user;
@@ -33,6 +34,10 @@ class GroupTrainingEmailJob implements ShouldQueue
      */
     public function handle(): void
     {
+        if (!$this->canSendMail('GroupTrainingEmailJob - user: ' . $this->user->email)) {
+            return;
+        }
+
         $email = $this->user->email ? $this->user->email : $this->user->email2;
 
         $mailBuilder = null;
@@ -46,7 +51,11 @@ class GroupTrainingEmailJob implements ShouldQueue
         }
 
         if($mailBuilder != null) {
-            $mailBuilder->send(new AssignGroupTrainingEmail($this->user, $this->training_type));
+            try {
+                $mailBuilder->send(new AssignGroupTrainingEmail($this->user, $this->training_type));
+            } catch (\Exception $e) {
+                $this->handleMailException($e, 'GroupTrainingEmailJob - user: ' . $email);
+            }
         }
     }
 }

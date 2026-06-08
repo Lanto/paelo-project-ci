@@ -42,6 +42,7 @@
                     $data_type_checked_media = old('data_type') == 'media' ? 'checked' : '';
                     $data_type_checked_url = old('data_type') == 'url' ? 'checked' : '';
                     $data_type_checked_scorm = old('data_type') == 'scorm' ? 'checked' : '';
+                    $data_type_checked_xapi = old('data_type') == 'xapi' ? 'checked' : '';
                     @endphp
                     <div class="row mb-3">
                         <div class="col-md-12">
@@ -62,6 +63,10 @@
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_scorm" value="scorm" {{ $data_type_checked_scorm }} required>
                                 <label class="form-check-label" for="data_type_scorm">{{ __('app.scorm') }}</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_xapi" value="xapi" {{ $data_type_checked_xapi }} required>
+                                <label class="form-check-label" for="data_type_xapi">xAPI</label>
                             </div>
                             @endif
                             @endif
@@ -215,6 +220,13 @@
             case "scorm":
                 div_scorm_quiz_2004_version.show();
                 div_scorm_version.show();
+                div_upload.show();
+                div_upload_scorm_package_zip_file.show();
+                div_question.show();
+                div_documents.show();
+                div_extra_link.show();
+                break;
+            case "xapi":
                 div_upload.show();
                 div_upload_scorm_package_zip_file.show();
                 div_question.show();

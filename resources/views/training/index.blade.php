@@ -252,4 +252,29 @@
 
 @include('lib.training-confirm-dialog')
 
+<!-- Javascript tri par colonne -->
+<script type="text/javascript">
+    $(function() {
+        $('th.sortable-col').css('cursor', 'pointer').on('click', function() {
+            var $th = $(this);
+            var $table = $th.closest('table');
+            var $tbody = $table.find('tbody');
+            var colIndex = $th.index();
+            var isAsc = $th.hasClass('sort-asc');
+
+            $th.closest('tr').find('th').removeClass('sort-asc sort-desc');
+            $th.addClass(isAsc ? 'sort-desc' : 'sort-asc');
+
+            var rows = $tbody.find('tr').toArray();
+            rows.sort(function(a, b) {
+                var aText = $(a).find('td').eq(colIndex).text().trim().toLowerCase();
+                var bText = $(b).find('td').eq(colIndex).text().trim().toLowerCase();
+                if (isAsc) return bText.localeCompare(aText);
+                return aText.localeCompare(bText);
+            });
+            $tbody.append(rows);
+        });
+    });
+</script>
+
 @endsection

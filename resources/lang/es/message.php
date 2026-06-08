@@ -21,6 +21,7 @@ return [
     'confirmation_delete_item' => '¿Está seguro de que desea eliminar este elemento',
     'confirmation_delete_item_training' => 'Todas las asignaciones de esta formación que han sido atribuidas a usuarios serán eliminadas.',
     'confirmation_delete_job_training_group' => '¿Está seguro de que desea retirar la formación del grupo?',
+    'confirmation_remove_competency_from_job_itinerary' => '¿Está seguro de que desea retirar esta competencia del itinerario por puesto',
     'confirmation_delete_training_group' => '¿Está seguro de que desea retirar la formación del grupo?',
     'confirmation_disabled_training' => 'Va a editar esta formación. Esto desactivará la formación para todos los usuarios. Además, la formación no podrá ser asignada. Puede activarla desde esta página después de terminar de editarla.',
     'confirmation_enable_training' => 'Esto la hará disponible para todos los usuarios a los que ha sido asignada.',
@@ -111,4 +112,7 @@ return [
     "confirmation_delete" => "¿Está seguro de que desea eliminarlo?",
     "confirmation_delete_itinerary_display" => "Esta acción solo limpia la visualización del historial del itinerario. Las formaciones asignadas permanecen intactas. La eliminación completa de las formaciones requiere la eliminación manual desde la página de formación del usuario.",
     "stripe_payment_in_progress" => "La confirmación de la compra con tarjeta de crédito se actualiza en PAELO en aproximadamente 5 minutos.",
+    "mail_service_unavailable" => "El servicio de correo electrónico no está disponible temporalmente. Por favor, inténtelo de nuevo más tarde.",
+    "mail_send_failed" => "No se pudo enviar el correo electrónico. Por favor, inténtelo de nuevo más tarde.",
+    "mail_recipient_inactive" => "La dirección de correo electrónico del destinatario está inactiva (rebote o queja de spam). Por favor, verifique la dirección de correo del usuario.",
 ];

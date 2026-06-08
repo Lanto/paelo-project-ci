@@ -111,5 +111,8 @@ return [
     'reassurance_text' => 'All other data (training, progress, groups, etc.) have been successfully migrated. You should find all your content and history just as in the previous application.',
     'thanks' => 'Thank you for your trust and welcome to your new PAELO experience!',
     'migration_alert' => "🔄 Welcome to the new version of PAELO!\n\nYou have been automatically redirected to our new PAELO application, following the official launch of the new platform. 🎉\n\n⚠️ Action required to access your account:\nPlease log in using the same credentials you had previously.\n\n👉 To log in:\n1. Please enter your company code. If you do not have the code, please contact us at support@paelo.ca\n2. Please use the same credentials you already used in the old version of PAELO (username and password)\n3. If you have forgotten your password, please click on 'Forgot Password'.\n4. If you are completely stuck in the login process, please contact us at support@paelo.ca\n\n🗂️ Rest assured:\nAll other data (training, progress, groups, etc.) have been successfully migrated. You should find all your content and history just as in the previous application.\n\nThank you for your trust and welcome to your new PAELO experience!",
+    'licence_expired_message' => "Your company's licence has expired. Please contact support@paelo.ca to request a renewal.",
+    'temporary_shutdown_message' => "The application is currently unavailable due to a temporary shutdown. Please try again later or contact support@paelo.ca for more details.",
+    'technical_problem_message' => "The application is currently unavailable due to technical maintenance. Please try again later or contact support@paelo.ca for more details.",
 
 ];

@@ -55,26 +55,6 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
             ->name('track-record.test');
         Route::post('/store-scorm', [ScromController::class, 'store'])
             ->name('track-record.store.scorm');
-        
-        // xAPI (TinCan) SCORM routes
-        Route::post('/xapi/initialize', [ScromController::class, 'initializeXAPI'])
-            ->name('track-record.xapi.initialize');
-        Route::post('/xapi/statement', [ScromController::class, 'storeXAPIStatement'])
-            ->name('track-record.xapi.statement');
-        Route::get('/xapi/statements/{track_record_id}', [ScromController::class, 'getXAPIStatements'])
-            ->name('track-record.xapi.statements');
-        Route::get('/xapi/summary/{track_record_id}', [ScromController::class, 'getXAPISummary'])
-            ->name('track-record.xapi.summary');
-        Route::post('/xapi/completed', [ScromController::class, 'recordCompletion'])
-            ->name('track-record.xapi.completed');
-        Route::get('/xapi/lrs', [ScromController::class, 'lrsRoot'])
-            ->name('track-record.xapi.lrs.root');
-        Route::get('/xapi/lrs/about', [ScromController::class, 'lrsRoot'])
-            ->name('track-record.xapi.lrs.about');
-        Route::match(['get', 'post'], '/xapi/lrs/statements', [ScromController::class, 'lrsStatements'])
-            ->name('track-record.xapi.lrs.statements');
-        Route::match(['get', 'put', 'post', 'delete'], '/xapi/lrs/activities/state', [ScromController::class, 'lrsState'])
-            ->name('track-record.xapi.lrs.state');
         Route::get('/randomize/{track_record_id}', [TrackRecordController::class, 'randomize'])
             ->name('track-record.randomize');
         Route::get('/{user_training_id}/download/{filename}', [TrackRecordController::class, 'download_document'])
@@ -123,4 +103,44 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function () {
         Route::post('/dashboard/meeting-reports/store-temporary', [MeetingReportController::class, 'store_temporary'])->name('meeting-reports.store-temporary');
         Route::patch('/dashboard/meeting-reports/{id}/archive', [MeetingReportController::class, 'archive_item'])->name('meeting-reports.archive-item');
     });
+});
+
+// xAPI (TinCan) SCORM routes - NO AUTH/ACCESS MIDDLEWARE (uses Basic Auth header)
+// NOTE: These routes do NOT use {locale} prefix because they use Basic Auth instead of session auth
+Route::middleware('xapi')->prefix('track-record/xapi')->group(function () {
+    Route::post('/initialize', [ScromController::class, 'initializeXAPI'])
+        ->name('track-record.xapi.initialize');
+    Route::post('/statement', [ScromController::class, 'storeXAPIStatement'])
+        ->name('track-record.xapi.statement');
+    Route::get('/statements/{track_record_id}', [ScromController::class, 'getXAPIStatements'])
+        ->name('track-record.xapi.statements');
+    Route::get('/summary/{track_record_id}', [ScromController::class, 'getXAPISummary'])
+        ->name('track-record.xapi.summary');
+    Route::post('/completed', [ScromController::class, 'recordCompletion'])
+        ->name('track-record.xapi.completed');
+    Route::get('/lrs', [ScromController::class, 'lrsRoot'])
+        ->name('track-record.xapi.lrs.root');
+    Route::get('/lrs/about', [ScromController::class, 'lrsRoot'])
+        ->name('track-record.xapi.lrs.about');
+    Route::match(['get', 'post', 'put'], '/lrs/statements', [ScromController::class, 'lrsStatements'])
+        ->name('track-record.xapi.lrs.statements');
+    Route::match(['get', 'put', 'post', 'delete'], '/lrs/activities/state', [ScromController::class, 'lrsState'])
+        ->name('track-record.xapi.lrs.state');
+});
+
+// Fallback xAPI routes for EasyGenerator and other SCORM players that send to /xApi/statements
+// or /xapi/statements directly (without the /track-record prefix)
+Route::middleware('xapi')->group(function () {
+    Route::get('/xApi', [ScromController::class, 'lrsRoot']);
+    Route::get('/xapi', [ScromController::class, 'lrsRoot']);
+    Route::get('/xApi/about', [ScromController::class, 'lrsRoot']);
+    Route::get('/xapi/about', [ScromController::class, 'lrsRoot']);
+    Route::match(['get', 'post', 'put'], '/xApi/statements', [ScromController::class, 'lrsStatements']);
+    Route::match(['get', 'post', 'put'], '/xapi/statements', [ScromController::class, 'lrsStatements']);
+    Route::match(['get', 'put', 'post', 'delete'], '/xApi/activities/state', [ScromController::class, 'lrsState']);
+    Route::match(['get', 'put', 'post', 'delete'], '/xapi/activities/state', [ScromController::class, 'lrsState']);
+    Route::match(['get', 'post', 'put'], '/xApi/activities/profile', [ScromController::class, 'lrsState']);
+    Route::match(['get', 'post', 'put'], '/xapi/activities/profile', [ScromController::class, 'lrsState']);
+    Route::match(['get', 'post', 'put'], '/xApi/agents/profile', [ScromController::class, 'lrsState']);
+    Route::match(['get', 'post', 'put'], '/xapi/agents/profile', [ScromController::class, 'lrsState']);
 });

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Training;
 
 use App\Http\Controllers\Controller;
+use App\Jobs\FormEmailJob;
 use App\Models\AssignedTraining;
 use App\Models\Category;
 use App\Models\Form;
@@ -679,6 +680,10 @@ class UserFormController extends Controller
                 $user_form->form_id = $form->id;
                 $user_form->category_id = $form->category->id;
                 $user_form->save();
+
+                if (config('app.send_training_emails', true)) {
+                    FormEmailJob::dispatchSync($user, $form);
+                }
             }
         }
         else

@@ -26,14 +26,16 @@ foreach ($is_visible_training_list as $var => $val)
                 </div>
                 <div class="d-flex align-items-center justify-content-between gap-6">
                     @if ($is_assign)
-                    <button type="button" id="bulk-action-delete-{{ $category_id }}" data-type="delete" data-category-id="{{ $category_id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-bulk-action-delete" class="bulk-action-delete btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9 d-none">
-                        <i class="ti ti-trash fs-4"></i>
-                        {{ __("app.delete") }}
-                    </button>
-                    <button type="button" id="bulk-action-reassign-{{ $category_id }}" data-type="reassign" data-category-id="{{ $category_id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-bulk-action-reassign" class="bulk-action-reassign btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9 d-none">
-                        <i class="ti ti-refresh fs-4"></i>
-                        {{ __("app.reassign") }}
-                    </button>
+                    @if(optional(auth()->user()->role_user)->role_id != 6)                
+                        <button type="button" id="bulk-action-delete-{{ $category_id }}" data-type="delete" data-category-id="{{ $category_id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-bulk-action-delete" class="bulk-action-delete btn btn-danger d-flex align-items-center gap-1 fs-3 py-2 px-9 d-none">
+                            <i class="ti ti-trash fs-4"></i>
+                            {{ __("app.delete") }}
+                        </button>
+                        <button type="button" id="bulk-action-reassign-{{ $category_id }}" data-type="reassign" data-category-id="{{ $category_id }}" data-bs-toggle="modal" data-bs-target="#modal-dialog-bulk-action-reassign" class="bulk-action-reassign btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9 d-none">
+                            <i class="ti ti-refresh fs-4"></i>
+                            {{ __("app.reassign") }}
+                        </button>
+                    @endif
                     <a href="{{ route('user-training.create', [$locale, $user->id, $category_id]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                         <i class="ti ti-plus fs-4"></i>
                         {{ __("app.add_new") }}
@@ -65,11 +67,11 @@ foreach ($is_visible_training_list as $var => $val)
                             @endif
                             <th>{{ __("app.prefix") }}</th>
                             <th>{{ __("app.revision") }}</th>
-                            <th>{{ __("app.name") }}</th>
+                            <th class="sortable-col">{{ __("app.name") }}</th>
                             @if ($is_visible_equipement_id)
                             <th>{{ __("app.equipement") }}</th>
                             @endif
-                            <th class="text-center">{{ __("app.expiry_date") }}</th>
+                            <th class="sortable-col">{{ __("app.expiry_date") }}</th>
                             <th class="text-center">{{ __("app.time_taken") }}</th>
                             @if ($category_id == 1)
                             <th class="text-center">{{ __("app.completed") }}</th>
@@ -84,6 +86,46 @@ foreach ($is_visible_training_list as $var => $val)
                             <th class="text-center">{{ __("app.i") }}</th>
                             <th class="text-center">{{ __("app.s") }}</th>
                             <th class="text-center">{{ __("app.tasks") }}</th>
+                            @endif
+                        </tr>
+                        <tr class="thead-search-row">
+                            @if ($is_assign)
+                            <th></th>
+                            @endif
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            @if ($is_visible_training_department_id)
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            @endif
+                            @if ($is_visible_training_subdepartment_id)
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            @endif
+                            @if ($is_visible_training_location_id)
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            @endif
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            @if ($is_visible_equipement_id)
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            @endif
+                            <th><input type="text" class="form-control form-control-sm table-column-search" placeholder="&#128269;"></th>
+                            <th></th>
+                            @if ($category_id == 1)
+                            <th></th>
+                            <th></th>
+                            @endif
+                            @if ($category_id == 2)
+                            <th></th>
+                            <th></th>
+                            @endif
+                            @if (in_array($category_id, array(3, 4)))
+                            <th></th>
+                            <th></th>
+                            <th></th>
+                            <th></th>
                             @endif
                         </tr>
                     </thead>
@@ -148,6 +190,7 @@ foreach ($is_visible_training_list as $var => $val)
                                         <i class="ti ti-eye fs-5"></i>
                                     </a>
 
+                                    @if(optional(auth()->user()->role_user)->role_id != 6)
                                     @if (isset($platform_id) && $platform_id == 2 && $user_training->category_id == 1)
                                     @php
                                         $assigned_with_session = $user_training->assigned_trainings->whereNotNull('presentiel_id')->first();
@@ -217,6 +260,7 @@ foreach ($is_visible_training_list as $var => $val)
                                             <i class="ti ti-upload fs-5"></i>
                                         </a>
                                         @endif
+                                    @endif
                                 </td>
                                 <td>
                                     <div class="text-center" data-bs-toggle-tooltip="{{ $user_training->attestation ? implode(', ', (@unserialize($user_training->prev_attestations ?: '')) ?: []) : '' }}">
@@ -321,14 +365,18 @@ foreach ($is_visible_training_list as $var => $val)
     const action_btn_reassign_<?=$category_id?> = document.getElementById('bulk-action-reassign-<?=$category_id?>');
     const action_btn_delete_<?=$category_id?> = document.getElementById('bulk-action-delete-<?=$category_id?>');
 
-    select_all_<?=$category_id?>.addEventListener('change', function() {
-        checkboxes_<?=$category_id?>.forEach(cb => cb.checked = this.checked);
-        toggle_action_button_<?=$category_id?>();
-    });
+    if (select_all_<?=$category_id?>) {
+        select_all_<?=$category_id?>.addEventListener('change', function() {
+            checkboxes_<?=$category_id?>.forEach(cb => cb.checked = this.checked);
+            toggle_action_button_<?=$category_id?>();
+        });
+    }
 
     checkboxes_<?=$category_id?>.forEach(cb => {
         cb.addEventListener('change', function() {
-            select_all_<?=$category_id?>.checked = [...checkboxes_<?=$category_id?>].every(c => c.checked);
+            if (select_all_<?=$category_id?>) {
+                select_all_<?=$category_id?>.checked = [...checkboxes_<?=$category_id?>].every(c => c.checked);
+            }
             toggle_action_button_<?=$category_id?>();
         });
     });
@@ -336,7 +384,11 @@ foreach ($is_visible_training_list as $var => $val)
     // toggle_action_button
     function toggle_action_button_<?=$category_id?> () {
         const any_checked = [...checkboxes_<?=$category_id?>].some(cb => cb.checked);
-        action_btn_reassign_<?=$category_id?>.classList.toggle('d-none', !any_checked);
-        action_btn_delete_<?=$category_id?>.classList.toggle('d-none', !any_checked);
+        if (action_btn_reassign_<?=$category_id?>) {
+            action_btn_reassign_<?=$category_id?>.classList.toggle('d-none', !any_checked);
+        }
+        if (action_btn_delete_<?=$category_id?>) {
+            action_btn_delete_<?=$category_id?>.classList.toggle('d-none', !any_checked);
+        }
     }
 </script>
