@@ -24,7 +24,7 @@
                             <i class="fas fa-plus"></i> {{ __('users.create_competency_one_user') }}
                         </a>
                         @if(auth()->user()->role_user->role_id != 6)
-                        <a class="btn btn-secondary" href="{{ route('competencyuser.export', ['locale' => app()->getLocale()]) }}">
+                        <a class="btn btn-secondary" href="{{ route('competencyuser.export', array_merge(['locale' => app()->getLocale()], request()->except('page', 'per_page'))) }}">
                             <i class="fas fa-file-excel"></i> {{ __('other.export') }}
                         </a>
                         @endif
@@ -73,33 +73,48 @@
                                 <th class="col-1">
                                     <input type="text" name="certificate" class="form-control" placeholder="{{ __('users.certificate') }}" value="{{ request('certificate') }}">
                                 </th>
-                                <th class="col-2 d-flex gap-2">
-                                    <button type="submit" class="btn btn-primary">
-                                        <i class="fa fa-search"></i>
-                                    </button>
-                                    <a href="{{ route('competencyuser.list', ['locale' => app()->getLocale()]) }}" class="btn btn-info">
-                                        <i class="fa fa-undo"></i>
-                                    </a>
+                                <th class="col-2">
+                                    <div class="d-flex flex-nowrap gap-1 align-items-center">
+                                        <button type="submit" class="btn btn-primary btn-sm" title="{{ __('app.search') }}">
+                                            <i class="fa fa-search"></i>
+                                        </button>
+                                        <a href="{{ route('competencyuser.list', ['locale' => app()->getLocale()]) }}" class="btn btn-info btn-sm" title="{{ __('app.reset_filter') }}">
+                                            <i class="fa fa-undo"></i>
+                                        </a>
+                                        <button type="submit" class="btn btn-warning btn-sm text-nowrap" name="per_page" value="all" title="{{ __('groups.show_all') }}">
+                                            <i class="fa fa-eye" title="{{ __('groups.show_all') }}"></i> 
+                                        </button>
+                                        @if(auth()->user()->role_user->role_id != 6)
+                                        <a class="btn btn-secondary btn-sm text-nowrap" href="{{ route('competencyuser.export', array_merge(['locale' => app()->getLocale()], request()->except('page', 'per_page'))) }}" title="{{ __('other.export') }}">
+                                            <i class="fas fa-file-excel" title="{{ __('other.export') }}"></i> 
+                                        </a>
+                                        @endif
+                                    </div>
                                 </th>
                             </form>
                         </tr>
                     </thead>
                     <tbody>
-                        @php $lastUserId = null; @endphp
                         @foreach($competencyUsers as $index => $location)
-                        @php $currentUserId = $location->user?->id; @endphp
                         <tr>
                             <td style="display: none;">{{ $competencyUsers->firstItem() + $index }}</td>
-                            @if($lastUserId !== $currentUserId)
-                            <td class="rowspan-cell" rowspan="{{ $userRowspan[$currentUserId] ?? 1 }}">
-                                {{ $location->user?->fname }} {{ $location->user?->lname }}
+                            <td>
+                                @if($location->user)
+                                    {{ trim($location->user->fname . ' ' . $location->user->lname) }}
+                                @else
+                                    &mdash;
+                                @endif
                             </td>
-                            @php $lastUserId = $currentUserId; @endphp
-                            @endif
-                            <td>{{ $location->competency->name ?? 'N/A' }}</td>
-                            <td>{{ $location->service->name ?? 'N/A' }}</td>
-                            <td>{{ $location->date }}</td>
-                            <td>{{ $location->validity }} {{ __('users.years') }}</td>
+                            <td>{{ $location->service->name ?? '—' }}</td>
+                            <td>{{ $location->competency->name ?? '—' }}</td>
+                            <td>{{ $location->date ?? '—' }}</td>
+                            <td>
+                                @if($location->validity !== null && $location->validity !== '')
+                                    {{ $location->validity }} {{ __('users.years') }}
+                                @else
+                                    &mdash;
+                                @endif
+                            </td>
                             <td>
                                 @if($location->is_valid)
                                 <i class="fa fa-check-circle text-success"></i>
