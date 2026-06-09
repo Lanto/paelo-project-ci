@@ -110,7 +110,7 @@
     <div class="row">
         <div class="col-md-6">
             <div class="form-group mb-3">
-                <label for="location_id" class="form-label">{{ __('lockouts.form.label.location') }}</label>
+                <label for="location_id" class="form-label">{{ __('lockouts.form.label.lieu_division') }}</label>
                 <select class="form-control" id="location_id" name="location_id" required>
                     @foreach ($locations as $location)
                         <option value="{{ $location->id }}">{{ $location->name }}</option>
