@@ -34,4 +34,9 @@ return [
     'nouveau_formulaire_assigne_title' => 'New form',
     'vous_avez_ete_assigne_au_formulaire' => 'You have been assigned to a new form.',
     'log_into_your_account_form' => 'Please log into your account to start your form.',
+    'booklet_completed_by_trainee_message' => 'An Apprentice Booklet which you are the instructor has been completed by the trainee. Please login to your account to complete it.',
+    'booklet_completed_by_instructor_message' => 'An Apprentice Booklet which you are the supervisor has been completed by the instructor. Please login to your account to complete it.',
+    'booklet_completed_attestor_message' => 'An Apprentice Booklet has been completed. Please login to your account to provide the attestation or certification.',
+    'log_into_your_account_booklet_complete' => 'Please login to your account to complete it.',
+    'log_into_your_account_booklet_attest' => 'Please login to your account to provide the attestation or certification.',
 ];

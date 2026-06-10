@@ -234,10 +234,37 @@
 
                                     <!-- Supervisor Checkbox -->
                                     @if ($isSupervisor)
+                                        @php
+                                            $canSupervisorCheck = $track_record->instructor == 1;
+                                            if (!empty($requiresTrainerSelection) && empty(old('trainer_id', $track_record->user_training->booklet_attestor_trainer_id ?? ''))) {
+                                                $canSupervisorCheck = false;
+                                            }
+                                        @endphp
+                                        @if (!empty($requiresTrainerSelection))
+                                            <div class="mb-3">
+                                                <label for="supervisor_trainer_id" class="form-label fw-semibold">{{ __('app.trainer') }}</label>
+                                                <select name="trainer_id" id="supervisor_trainer_id" class="form-control" required>
+                                                    <option value="">{{ __('app.select') }} ...</option>
+                                                    @foreach ($trainers as $trainer)
+                                                        <option value="{{ $trainer->id }}" {{ (string) $selectedTrainerId === (string) $trainer->id ? 'selected' : '' }}>
+                                                            {{ $trainer->fname }} {{ $trainer->lname }}
+                                                        </option>
+                                                    @endforeach
+                                                </select>
+                                            </div>
+                                            <small class="text-muted d-block mb-3">{{ __('app.select_trainer_before_confirming_last_task') }}</small>
+                                        @endif
                                         <div class="d-flex align-items-center">
                                             <img src="{{ asset('assets/images/booklet/supervisor.jpg') }}" class="role-icon me-2">
                                             <div class="checkbox-wrapper">
-                                                <input type="checkbox" name="supervisor" value="1" {{ old('supervisor', $track_record->supervisor) == 1 ? 'checked' : '' }} {{($isSupervisor && $track_record->instructor == 1) ? '' : 'disabled' }}>
+                                                <input type="checkbox"
+                                                    id="supervisor_confirm_checkbox"
+                                                    name="supervisor"
+                                                    value="1"
+                                                    data-instructor-ready="{{ $track_record->instructor == 1 ? '1' : '0' }}"
+                                                    data-requires-trainer="{{ !empty($requiresTrainerSelection) ? '1' : '0' }}"
+                                                    {{ old('supervisor', $track_record->supervisor) == 1 ? 'checked' : '' }}
+                                                    {{ $canSupervisorCheck ? '' : 'disabled' }}>
                                                 <label class="role-label">{{ __('app.the_trainee_has_mastered_the_task') }}</label>
                                             </div>
                                         </div>
@@ -263,4 +290,46 @@
     </div>
 
     @include('lib.training-confirm-dialog')
+@endsection
+
+@section('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const trainerSelect = document.getElementById('supervisor_trainer_id');
+    const supervisorCheckbox = document.getElementById('supervisor_confirm_checkbox');
+
+    if (!trainerSelect || !supervisorCheckbox) {
+        return;
+    }
+
+    function updateSupervisorCheckbox() {
+        const instructorReady = supervisorCheckbox.dataset.instructorReady === '1';
+        const hasTrainer = trainerSelect.value !== '';
+
+        if (instructorReady && hasTrainer) {
+            supervisorCheckbox.disabled = false;
+        } else {
+            supervisorCheckbox.disabled = true;
+            supervisorCheckbox.checked = false;
+        }
+    }
+
+    trainerSelect.addEventListener('change', updateSupervisorCheckbox);
+    updateSupervisorCheckbox();
+
+    const form = document.getElementById('myForm');
+    if (form) {
+        form.addEventListener('submit', function (event) {
+            if (supervisorCheckbox.dataset.requiresTrainer !== '1') {
+                return;
+            }
+
+            if (supervisorCheckbox.checked && trainerSelect.value === '') {
+                event.preventDefault();
+                alert(@json(__('app.trainer_required_before_confirming_last_task')));
+            }
+        });
+    }
+});
+</script>
 @endsection

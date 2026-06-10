@@ -37,6 +37,7 @@ class UserTraining extends Model
         'prev_attestations',
         'documents',
         'trainer_documents',
+        'booklet_attestor_trainer_id',
         'refresh_date',
         'platform_id',
         'training_group_id',
@@ -170,7 +171,10 @@ class UserTraining extends Model
                if (!$user_training || ($category_id && $user_training->category_id != $category_id)) {
             return null;
         }
-      
+
+        if (self::isTrainingCompleted($user_training)) {
+            return self::completedProgressResult($user_training, $user_training_id);
+        }
 
         // Calculate progress based on role and category
         if ($is_supervisor || $is_instructor) {
@@ -254,6 +258,35 @@ class UserTraining extends Model
         }
 
         return null;
+    }
+
+    private static function isTrainingCompleted($user_training): bool
+    {
+        return ($user_training->attestation && $user_training->attest_date)
+            || ($user_training->certification && $user_training->cert_date);
+    }
+
+    private static function completedProgressResult($user_training, $user_training_id): array
+    {
+        $count = 1;
+
+        if (in_array($user_training->category_id, [3, 4])) {
+            $title = self::getTrainingTitle($user_training);
+
+            return [$user_training->category_id, $title, 100, 100, 100, $user_training_id, $count];
+        }
+
+        if (in_array($user_training->category_id, [2, 6])) {
+            return [$user_training->category_id, '', 100, 100, 100, $count];
+        }
+
+        if ($user_training->category_id == 1) {
+            $trackRecordsCount = TrackRecord::where('user_training_id', $user_training_id)->count();
+
+            return [$user_training->category_id, '', 100, 0, 0, max($trackRecordsCount, 1)];
+        }
+
+        return [$user_training->category_id, '', 100, 100, 100, $count];
     }
 
     private static function getTrainingTitle($user_training){
