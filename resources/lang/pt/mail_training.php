@@ -31,4 +31,9 @@ return [
     'vous_avez_ete_assigne_au_departement_de_formation' => 'Você foi designado para um novo treinamento departamental.',
     'vous_avez_ete_assigne_au_parcours_de_formation' => 'Você foi designado para um novo itinerário de trabalho.',
     'vous_pouvez_acceder_a_votre_formation' => 'Você pode acessar seu treinamento clicando no botão abaixo.',
+    'booklet_completed_by_trainee_message' => 'Um caderno de aprendizagem interativo do qual você é instrutor foi concluído pelo aprendiz. Faça login na sua conta para concluí-lo.',
+    'booklet_completed_by_instructor_message' => 'Um caderno de aprendizagem interativo do qual você é supervisor foi concluído pelo instrutor. Faça login na sua conta para concluí-lo.',
+    'booklet_completed_attestor_message' => 'Um caderno de aprendizagem interativo foi concluído. Faça login na sua conta para fornecer a attestation ou a certificação.',
+    'log_into_your_account_booklet_complete' => 'Faça login na sua conta para concluí-lo.',
+    'log_into_your_account_booklet_attest' => 'Faça login na sua conta para fornecer a attestation ou a certificação.',
 ];

@@ -37,6 +37,7 @@ class UserTraining extends Model
         'prev_attestations',
         'documents',
         'trainer_documents',
+        'booklet_attestor_trainer_id',
         'refresh_date',
         'platform_id',
         'training_group_id',

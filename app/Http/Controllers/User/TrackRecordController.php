@@ -8,8 +8,10 @@ use App\Http\Controllers\PDFController;
 use App\Http\Controllers\Training\LiveReadingController;
 use App\Http\Controllers\Training\UserTrainingController;
 use App\Jobs\TrainingNotificationEmailJob;
+use App\Services\BookletNotificationService;
 use App\Models\AssignedTraining;
 use App\Models\TrackRecord;
+use App\Models\Trainer;
 use App\Models\TrackRecordAnswer;
 use App\Models\UserTraining;
 use Illuminate\Http\Request;
@@ -1303,12 +1305,17 @@ class TrackRecordController extends Controller
         $user_training->save();
     }
 
-    public function validateModule(string $locale, int $module_id, int $user_training_id)
+    public function validateModule(Request $request, string $locale, int $module_id, int $user_training_id)
     {
         // Get all track records for this module and user training
         $trackRecords = TrackRecord::where('module_id', $module_id)
             ->where('user_training_id', $user_training_id)
             ->get();
+
+        $userTraining = UserTraining::find($user_training_id);
+        $wasBookletCompletedByInstructor = $userTraining
+            ? BookletNotificationService::isBookletCompletedByInstructor($userTraining)
+            : false;
 
         $isSupervisor = Supervisor::where('user_training_id', $user_training_id)
             ->where('user_id', $this->user->id)
@@ -1318,12 +1325,35 @@ class TrackRecordController extends Controller
             ->where('user_id', $this->user->id)
             ->exists();
 
+        $requiresTrainerSelection = $isSupervisor && $userTraining
+            && BookletNotificationService::requiresTrainerSelectionForSupervisorModule($userTraining, $module_id);
+        $wasBookletFullyCompleted = $userTraining
+            ? BookletNotificationService::isBookletFullyCompleted($userTraining)
+            : true;
+
+        if ($requiresTrainerSelection) {
+            if (!$request->isMethod('post')) {
+                return redirect()->back()->with('error', __('app.trainer_required_before_confirming_last_task'));
+            }
+
+            if (!$request->filled('trainer_id')) {
+                return redirect()->back()->with('error', __('app.trainer_required_before_confirming_last_task'));
+            }
+
+            $request->validate([
+                'trainer_id' => 'required|exists:trainers,id',
+            ]);
+
+            BookletNotificationService::saveAttestorTrainer($userTraining, (int) $request->trainer_id);
+        }
+
         foreach ($trackRecords as $trackRecord) {
             // Only update if trainee hasn't already validated
             if($isSupervisor){
                 if ($trackRecord->supervisor !== 1) {
                     $trackRecord->supervisor = 1; // Set to "mastered" status
                 }
+                $trackRecord->supervisor_id = $this->user->id;
                 $trackRecord->supervisor_date = date('Y-m-d H:i:s');
                 $trackRecord->save();
             }
@@ -1335,6 +1365,14 @@ class TrackRecordController extends Controller
                 $trackRecord->instructor_date = date('Y-m-d H:i:s');
                 $trackRecord->save();
             }
+        }
+
+        if ($isInstructor && $userTraining && !$wasBookletCompletedByInstructor) {
+            BookletNotificationService::notifySupervisorsInstructorCompleted($userTraining->fresh());
+        }
+
+        if ($userTraining) {
+            BookletNotificationService::notifyAttestorIfJustFullyCompleted($userTraining, $wasBookletFullyCompleted);
         }
 
         return redirect()->back()->with('success', __('All tasks in module have been validated'));
@@ -1405,6 +1443,10 @@ class TrackRecordController extends Controller
         }
 
         if($request->isMethod('post')) {
+            $wasBookletCompletedByTrainee = false;
+            $wasBookletCompletedByInstructor = false;
+            $wasBookletFullyCompleted = BookletNotificationService::isBookletFullyCompleted($track_record->user_training);
+
             // if($isTrainee){
             //     $validated = $request->validate([
             //         'trainee' => 'integer',
@@ -1423,29 +1465,86 @@ class TrackRecordController extends Controller
             // }
 
             if($isTrainee){
+                $user_training = $track_record->user_training;
+                $wasBookletCompletedByTrainee = BookletNotificationService::isBookletCompletedByTrainee($user_training);
+
                 $track_record->trainee = $request->trainee;
                 $track_record->trainee_date = date('Y-m-d H:i:s');
                 $track_record->comments = $request->comments;
             } else if($isInstructor){
+                $user_training = $track_record->user_training;
+                $wasBookletCompletedByInstructor = BookletNotificationService::isBookletCompletedByInstructor($user_training);
+
                 $track_record->instructor = $request->instructor ?? 0;
                 $track_record->instructor_id = $this->user->id;;
                 $track_record->instructor_date = date('Y-m-d H:i:s');
                 $track_record->comments2 = $request->comments2;
             } else if($isSupervisor){
+                $user_training = $track_record->user_training;
+                $requiresTrainerSelection = BookletNotificationService::requiresTrainerSelectionForSupervisor($track_record);
+                $wantsToConfirm = ($request->supervisor ?? 0) == 1;
+
+                if ($requiresTrainerSelection && $request->filled('trainer_id')) {
+                    $request->validate([
+                        'trainer_id' => 'required|exists:trainers,id',
+                    ]);
+
+                    BookletNotificationService::saveAttestorTrainer($user_training, (int) $request->trainer_id);
+                }
+
+                if ($requiresTrainerSelection && $wantsToConfirm && !$request->filled('trainer_id')) {
+                    return redirect()->back()->withInput()->with('error', __('app.trainer_required_before_confirming_last_task'));
+                }
+
                 $track_record->supervisor = $request->supervisor ?? 0;
                 $track_record->supervisor_id = $this->user->id;
                 $track_record->supervisor_date = date('Y-m-d H:i:s');
                 $track_record->comments3 = $request->comments3;
             }
-            if($track_record->save() && $nextTask){
-                $from = $request->input('from', 'user-training.trainee');
-                return redirect()->route('track-record.test', [$locale, $nextTask, 'from' => $from]);
-            }else{
-                return redirect()->route($returnRoute, $returnParams);
+            if ($track_record->save()) {
+                if ($isTrainee && !$wasBookletCompletedByTrainee) {
+                    BookletNotificationService::notifyInstructorsTraineeCompleted($track_record->user_training->fresh());
+                }
+
+                if ($isInstructor && !$wasBookletCompletedByInstructor) {
+                    BookletNotificationService::notifySupervisorsInstructorCompleted($track_record->user_training->fresh());
+                }
+
+                BookletNotificationService::notifyAttestorIfJustFullyCompleted(
+                    $track_record->user_training,
+                    $wasBookletFullyCompleted
+                );
+
+                if ($nextTask) {
+                    $from = $request->input('from', 'user-training.trainee');
+                    return redirect()->route('track-record.test', [$locale, $nextTask, 'from' => $from]);
+                }
             }
+
+            return redirect()->route($returnRoute, $returnParams);
         }
 
-        return view('train.test', compact('track_record', 'isTrainee', 'isInstructor', 'isSupervisor', 'nextTask', 'prevTask', 'currentTaskName', 'returnRoute', 'returnParams'));
+        $requiresTrainerSelection = $isSupervisor
+            && BookletNotificationService::requiresTrainerSelectionForSupervisor($track_record);
+        $trainers = $requiresTrainerSelection
+            ? Trainer::where('company_id', $this->company->id)->get()
+            : collect();
+        $selectedTrainerId = old('trainer_id', $track_record->user_training->booklet_attestor_trainer_id ?? '');
+
+        return view('train.test', compact(
+            'track_record',
+            'isTrainee',
+            'isInstructor',
+            'isSupervisor',
+            'nextTask',
+            'prevTask',
+            'currentTaskName',
+            'returnRoute',
+            'returnParams',
+            'requiresTrainerSelection',
+            'trainers',
+            'selectedTrainerId'
+        ));
     }
 
     public function sendNotification($user_training, $notify_on)
