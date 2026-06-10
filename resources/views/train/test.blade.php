@@ -247,7 +247,7 @@
                                                     <option value="">{{ __('app.select') }} ...</option>
                                                     @foreach ($trainers as $trainer)
                                                         <option value="{{ $trainer->id }}" {{ (string) $selectedTrainerId === (string) $trainer->id ? 'selected' : '' }}>
-                                                            {{ $trainer->fname }} {{ $trainer->lname }} ({{ $trainer->training_institution }})@if (!$trainer->user_id) [Ext]@endif
+                                                            {{ $trainer->fname }} {{ $trainer->lname }}
                                                         </option>
                                                     @endforeach
                                                 </select>

@@ -1,12 +1,11 @@
 @php
-    use App\Models\Trainer;
     use App\Services\BookletNotificationService;
 
     $requiresTrainerForModule = $isSupervisor
         && $allTasksCompletedByInstructor
         && BookletNotificationService::requiresTrainerSelectionForSupervisorModule($model, $moduleId);
     $trainers = $requiresTrainerForModule
-        ? Trainer::where('company_id', auth()->user()->company_id)->get()
+        ? BookletNotificationService::getAttestorTrainerUsers(auth()->user()->company_id)
         : collect();
 @endphp
 
@@ -40,7 +39,7 @@
                                 <option value="">{{ __('app.select') }} ...</option>
                                 @foreach ($trainers as $trainer)
                                     <option value="{{ $trainer->id }}">
-                                        {{ $trainer->fname }} {{ $trainer->lname }} ({{ $trainer->training_institution }})@if (!$trainer->user_id) [Ext]@endif
+                                        {{ $trainer->fname }} {{ $trainer->lname }}
                                     </option>
                                 @endforeach
                             </select>

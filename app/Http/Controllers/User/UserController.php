@@ -1323,6 +1323,14 @@ class UserController extends Controller
             $isContractor = true;
         }
 
+        $hasSupervisorAssignments = Supervisor::withoutGlobalScope('default_order')
+            ->where('user_id', $this->user->id)
+            ->exists();
+        $hasInstructorAssignments = Instructor::where('user_id', $this->user->id)->exists();
+
+        $isSupervisor = $isSupervisor || $hasSupervisorAssignments;
+        $isInstructor = $isInstructor || $hasInstructorAssignments;
+
         // Récupérer le terme de recherche (ID de l'apprenti)
         $search = $request->input('search', '');
 
@@ -1337,7 +1345,25 @@ class UserController extends Controller
         }
 
         // Récupérer tous les apprentis pour le select
-        if ($isSupervisor) {
+        if ($hasSupervisorAssignments || $hasInstructorAssignments) {
+            $assignedTraineeIds = $this->getAssignedTraineeIds($this->user->id);
+
+            $buildAssignedQuery = function () use ($assignedTraineeIds) {
+                return User::withoutGlobalScope('default_order')
+                    ->select('id', 'fname', 'lname', 'uid')
+                    ->where('is_deleted', 0)
+                    ->whereIn('id', $assignedTraineeIds);
+            };
+
+            $allTrainees = $this->applyTraineeListSort($buildAssignedQuery(), 'fname', 'asc')->get();
+
+            $query = $buildAssignedQuery();
+            if ($search) {
+                $query->where('id', $search);
+            }
+
+            $trainees = $this->applyTraineeListSort($query, $sortBy, $sortDir)->get();
+        } else if ($isSupervisor) {
             $allTraineesQuery = Supervisor::withoutGlobalScope('default_order')
                 ->join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
@@ -1413,6 +1439,24 @@ class UserController extends Controller
             'isInstructor' => $isInstructor,
             'search' => $search
         ]);
+    }
+
+    private function getAssignedTraineeIds(int $userId)
+    {
+        $supervisorIds = Supervisor::withoutGlobalScope('default_order')
+            ->join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+            ->join('users', 'user_training.user_id', '=', 'users.id')
+            ->where('users.is_deleted', 0)
+            ->where('supervisors.user_id', $userId)
+            ->pluck('users.id');
+
+        $instructorIds = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
+            ->join('users', 'user_training.user_id', '=', 'users.id')
+            ->where('users.is_deleted', 0)
+            ->where('instructors.user_id', $userId)
+            ->pluck('users.id');
+
+        return $supervisorIds->merge($instructorIds)->unique()->values();
     }
 
     private function applyTraineeListSort($query, string $sortBy, string $sortDir, string $columnPrefix = '')

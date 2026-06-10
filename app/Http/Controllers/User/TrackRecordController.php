@@ -1341,10 +1341,19 @@ class TrackRecordController extends Controller
             }
 
             $request->validate([
-                'trainer_id' => 'required|exists:trainers,id',
+                'trainer_id' => 'required|exists:users,id',
             ]);
 
-            BookletNotificationService::saveAttestorTrainer($userTraining, (int) $request->trainer_id);
+            $trainerId = BookletNotificationService::resolveTrainerIdForUser(
+                (int) $request->trainer_id,
+                (int) $this->company->id
+            );
+
+            if ($trainerId <= 0) {
+                return redirect()->back()->with('error', __('app.trainer_required_before_confirming_last_task'));
+            }
+
+            BookletNotificationService::saveAttestorTrainer($userTraining, $trainerId);
         }
 
         foreach ($trackRecords as $trackRecord) {
@@ -1362,6 +1371,7 @@ class TrackRecordController extends Controller
                 if ($trackRecord->instructor !== 1) {
                     $trackRecord->instructor = 1; // Set to "mastered" status
                 }
+                $trackRecord->instructor_id = $this->user->id;
                 $trackRecord->instructor_date = date('Y-m-d H:i:s');
                 $trackRecord->save();
             }
@@ -1486,10 +1496,17 @@ class TrackRecordController extends Controller
 
                 if ($requiresTrainerSelection && $request->filled('trainer_id')) {
                     $request->validate([
-                        'trainer_id' => 'required|exists:trainers,id',
+                        'trainer_id' => 'required|exists:users,id',
                     ]);
 
-                    BookletNotificationService::saveAttestorTrainer($user_training, (int) $request->trainer_id);
+                    $trainerId = BookletNotificationService::resolveTrainerIdForUser(
+                        (int) $request->trainer_id,
+                        (int) $this->company->id
+                    );
+
+                    if ($trainerId > 0) {
+                        BookletNotificationService::saveAttestorTrainer($user_training, $trainerId);
+                    }
                 }
 
                 if ($requiresTrainerSelection && $wantsToConfirm && !$request->filled('trainer_id')) {
@@ -1527,9 +1544,13 @@ class TrackRecordController extends Controller
         $requiresTrainerSelection = $isSupervisor
             && BookletNotificationService::requiresTrainerSelectionForSupervisor($track_record);
         $trainers = $requiresTrainerSelection
-            ? Trainer::where('company_id', $this->company->id)->get()
+            ? BookletNotificationService::getAttestorTrainerUsers((int) $this->company->id)
             : collect();
-        $selectedTrainerId = old('trainer_id', $track_record->user_training->booklet_attestor_trainer_id ?? '');
+        $selectedTrainerId = old('trainer_id', '');
+        if ($selectedTrainerId === '' && !empty($track_record->user_training->booklet_attestor_trainer_id)) {
+            $attestorTrainer = Trainer::find($track_record->user_training->booklet_attestor_trainer_id);
+            $selectedTrainerId = $attestorTrainer?->user_id ?? '';
+        }
 
         return view('train.test', compact(
             'track_record',
