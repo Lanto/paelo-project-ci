@@ -1485,23 +1485,15 @@ class UserController extends Controller
             ->get();
 
         // Get training groups
-        $training_groups = AssignedTraining::select('assigned_training.*', 'assigned_training.id')
-            ->leftJoin('training_group', 'training_group.id', '=', 'assigned_training.training_group_id')
-            ->leftJoin('training', 'training.id', '=', 'assigned_training.training_id')
-            ->leftJoin('categories', 'categories.id', '=', 'assigned_training.category_id')
-            ->leftJoin('platforms', 'platforms.id', '=', 'assigned_training.platform_id')
-            ->where('assigned_training.training_group_id', '!=', null)
-            ->where('assigned_training.user_id', $trainee_id)
+        $training_groups = AssignedTraining::with(['platform', 'activities', 'training_group', 'category', 'training'])
+            ->whereNotNull('training_group_id')
+            ->where('user_id', $trainee_id)
             ->get();
 
         // Get job itineraries
-        $job_itineraries = AssignedTraining::select('assigned_training.*', 'assigned_training.id')
-            ->leftJoin('job_training_group', 'job_training_group.id', '=', 'assigned_training.job_training_group_id')
-            ->leftJoin('training', 'training.id', '=', 'assigned_training.training_id')
-            ->leftJoin('categories', 'categories.id', '=', 'assigned_training.category_id')
-            ->leftJoin('platforms', 'platforms.id', '=', 'assigned_training.platform_id')
-            ->where('assigned_training.job_training_group_id', '!=', null)
-            ->where('assigned_training.user_id', $trainee_id)
+        $job_itineraries = AssignedTraining::with(['platform', 'activities', 'job_training_group', 'category', 'training'])
+            ->whereNotNull('job_training_group_id')
+            ->where('user_id', $trainee_id)
             ->get();
 
         // Get all assigned trainings for global tab (including non-completed)
@@ -1542,56 +1534,10 @@ class UserController extends Controller
             ->where('user_id', $trainee_id)
             ->get();
 
-        $services = TrainingService::all();
-        $users = User::all();
+        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $users = User::where('company_id', $this->company->id)->where('is_deleted', 0)->get();
 
-        $competencies = Competency::all();
-
-        // Calculate overall progress
-        $overall_progress = 0;
-        $total_trainings = $trainings->count() + $Othertrainings->count();
-        if ($total_trainings > 0) {
-            $total_progress = 0;
-            foreach ($trainings as $training) {
-                $progress = UserTraining::calculateProgress($training->id);
-                if ($progress) {
-                    $total_progress += ($progress[2] + $progress[3] + $progress[4]) / 3;
-                }
-            }
-            foreach ($Othertrainings as $training) {
-                $progress = UserTraining::calculateProgress($training->id);
-                if ($progress) {
-                    $total_progress += $progress[2];
-                }
-            }
-            $overall_progress = $total_progress / $total_trainings;
-        }
-
-
-        //calculate progress for each training
-        foreach ($Othertrainings as $other_training) {
-            $progress = UserTraining::calculateProgress($other_training->id);
-            if ($progress) {
-                $other_training['progress'] = $progress[2];
-            } else {
-                $other_training['progress'] = 0;
-            }
-        }
-
-        //calculate progress for category 3 trainings
-        foreach ($trainings as $training) {
-            $progress = UserTraining::calculateProgress($training->id);
-            if ($progress) {
-                $training['progressA'] = $progress[2];
-                $training['progressI'] = $progress[3];
-                $training['progressS'] = $progress[4];
-            } else {
-                $training['progressA'] = 0;
-                $training['progressI'] = 0;
-                $training['progressS'] = 0;
-            }
-        }
-
+        $competencies = Competency::where('company_id', $this->company->id)->get();
 
         $connected_user = $this->user;
         $role_id = optional(optional($connected_user->role_user)->role)->id;
@@ -1614,6 +1560,52 @@ class UserController extends Controller
             $isTrainer = true;
         }
 
+        // Calculate overall progress
+        $overall_progress = 0;
+        $total_trainings = $trainings->count() + $Othertrainings->count();
+        if ($total_trainings > 0) {
+            $total_progress = 0;
+            foreach ($trainings as $training) {
+                $progress = UserTraining::calculateProgress($training->id, null, $isSupervisor, $isInstructor, $isTrainer);
+                if ($progress) {
+                    $total_progress += ($progress[2] + $progress[3] + $progress[4]) / 3;
+                }
+            }
+            foreach ($Othertrainings as $training) {
+                $progress = UserTraining::calculateProgress($training->id, null, $isSupervisor, $isInstructor, $isTrainer);
+                if ($progress) {
+                    $total_progress += $progress[2];
+                }
+            }
+            $overall_progress = $total_progress / $total_trainings;
+        }
+
+
+        //calculate progress for each training
+        foreach ($Othertrainings as $other_training) {
+            $progress = UserTraining::calculateProgress($other_training->id, null, $isSupervisor, $isInstructor, $isTrainer);
+            if ($progress) {
+                $other_training['progress'] = $progress[2];
+            } else {
+                $other_training['progress'] = 0;
+            }
+        }
+
+        //calculate progress for category 3 trainings
+        foreach ($trainings as $training) {
+            $progress = UserTraining::calculateProgress($training->id, null, $isSupervisor, $isInstructor, $isTrainer);
+            if ($progress) {
+                $training['progressA'] = $progress[2];
+                $training['progressI'] = $progress[3];
+                $training['progressS'] = $progress[4];
+            } else {
+                $training['progressA'] = 0;
+                $training['progressI'] = 0;
+                $training['progressS'] = 0;
+            }
+        }
+
+
         $data = [
             'trainee_id' => $trainee_id,
             'categories' => $categories,
@@ -1624,8 +1616,8 @@ class UserController extends Controller
             'isInstructor' => $isInstructor,
             'isSupervisor' => $isSupervisor,
             'isTrainer' => $isTrainer,
-            'supervisors' => $supervisors,
-            'instructors' => $instructors,
+            'training_supervisors' => $supervisors,
+            'training_instructors' => $instructors,
             'evaluations' => $evaluations,
             'training_groups' => $training_groups,
             'job_itineraries' => $job_itineraries,
@@ -1635,9 +1627,6 @@ class UserController extends Controller
             'users' => $users,
             'competencies' => $competencies
         ];
-
-        $tmController = new TMController($request);
-        $data = $tmController->set_result('itinerary_job', [], $data, $trainee_id);
 
         return view('management.users.traineedetails', $data);
     }

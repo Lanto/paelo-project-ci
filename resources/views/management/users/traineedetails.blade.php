@@ -392,26 +392,35 @@
                                                 </div>
                                             </div>
 
+                                            @php
+                                                $trainingSupervisors = ($training_supervisors ?? collect())->where('user_training_id', $training->id);
+                                                $trainingInstructors = ($training_instructors ?? collect())->where('user_training_id', $training->id);
+                                            @endphp
+
                                             <div class="mb-2">
                                                 <b>{{ __('Supervisors') }}:</b>
-                                                @foreach($supervisors as $supervisor)
+                                                @forelse($trainingSupervisors as $supervisor)
                                                     @if($supervisor->prime)
                                                         <u>{{ $supervisor->fname }} {{ $supervisor->lname }}</u>{{ !$loop->last ? ',' : '' }}
                                                     @else
                                                         {{ $supervisor->fname }} {{ $supervisor->lname }}{{ !$loop->last ? ',' : '' }}
                                                     @endif
-                                                @endforeach
+                                                @empty
+                                                    <span class="text-muted">—</span>
+                                                @endforelse
                                             </div>
 
                                             <div class="mb-3">
                                                 <b>{{ __('Instructors') }}:</b>
-                                                @foreach($instructors as $instructor)
+                                                @forelse($trainingInstructors as $instructor)
                                                     @if($instructor->prime)
                                                         <u>{{ $instructor->fname }} {{ $instructor->lname }}</u>{{ !$loop->last ? ',' : '' }}
                                                     @else
                                                         {{ $instructor->fname }} {{ $instructor->lname }}{{ !$loop->last ? ',' : '' }}
                                                     @endif
-                                                @endforeach
+                                                @empty
+                                                    <span class="text-muted">—</span>
+                                                @endforelse
                                             </div>
 
                                             <hr class="border-dark border-1">
