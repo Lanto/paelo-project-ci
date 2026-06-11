@@ -9,6 +9,22 @@ use Illuminate\Http\Request;
 
 class PositionsController extends Controller
 {
+    private function labelValidationRules(): array
+    {
+        return [
+            'label_fr' => ['nullable', 'string', 'required_without:label_en'],
+            'label_en' => ['nullable', 'string', 'required_without:label_fr'],
+        ];
+    }
+
+    private function labelValidationMessages(): array
+    {
+        return [
+            'label_fr.required_without' => __('positions.validation.label_required'),
+            'label_en.required_without' => __('positions.validation.label_required'),
+        ];
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -31,10 +47,10 @@ class PositionsController extends Controller
      */
     public function store(Request $request)
     {
-        $validatedData = $request->validate([
-            'label_fr' => 'required|string',
-            'label_en' => 'required|string',
-        ]);
+        $validatedData = $request->validate(
+            $this->labelValidationRules(),
+            $this->labelValidationMessages()
+        );
 
         if($validatedData) {
             $validatedData['company_id'] = auth()->user()->company->id;
@@ -74,10 +90,10 @@ class PositionsController extends Controller
      */
     public function update(Request $request, $locale, Positions $position)
     {
-        $validatedData = $request->validate([
-            'label_fr' => 'required|string',
-            'label_en' => 'required|string',
-        ]);
+        $validatedData = $request->validate(
+            $this->labelValidationRules(),
+            $this->labelValidationMessages()
+        );
 
         if($validatedData) {
             $position->update($validatedData);

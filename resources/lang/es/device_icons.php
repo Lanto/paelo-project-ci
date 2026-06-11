@@ -11,6 +11,10 @@ return [
             'description_fr' => 'Descripción FR',
             'icon' => 'Icono',
         ],
+        'description_one_required' => 'Complete al menos la descripción en francés o en inglés.',
+    ],
+    'validation' => [
+        'description_required' => 'Complete al menos la descripción en francés o en inglés.',
     ],
     'items' => 'Elementos',
     'message' => [

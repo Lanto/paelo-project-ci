@@ -86,6 +86,7 @@ class LockoutsController extends Controller
             $lockout->department_id = $validated['department_id'];
             $lockout->sub_department_id = $validated['sub_department_id'];
             $lockout->location_id = $validated['location_id'];
+            $lockout->equipment_location = $validated['equipment_location'];
             $lockout->save();
 
             LockoutHistory::logAction(auth()->user()->id, LockoutHistory::ACTION_CREATE, LockoutHistory::OBJECT_LOCKOUT, $lockout->id);
@@ -1112,7 +1113,7 @@ class LockoutsController extends Controller
 
         $user->update([
             'is_lockout_resp' => $request->has('is_lockout_resp') ? 1 : 0,
-            'lockout_role' => $request->input('lockout_role'),
+            'lockout_role' => $request->input('lockout_role') ?: null,
         ]);
 
         return redirect()->route('lockouts.users', [app()->getLocale()])

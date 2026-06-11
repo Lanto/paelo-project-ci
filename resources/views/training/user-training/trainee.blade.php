@@ -292,19 +292,12 @@
                                                 }
 
                                             @endphp
-                                            @if($isInstructor && $allTasksCompletedByTrainee)
-                                                <p>
-                                                    <a href="{{ route('track-record.validate-module', [$locale, $trackrecord->module_id, $trackrecord->user_training_id]) }}" class="btn btn-warning btn-sm" onclick="return confirm('{{ __('app.validate_all_tasks_in_this_module') }}')">
-                                                        <iconify-icon icon="codicon:check" class="text-white"></iconify-icon> {{ __('app.validate_all_tasks_in_this_module') }}
-                                                    </a>
-                                                </p>
-                                            @elseif($isSupervisor && $allTasksCompletedByInstructor)
-                                                <p>
-                                                    <a href="{{ route('track-record.validate-module', [$locale, $trackrecord->module_id, $trackrecord->user_training_id]) }}" class="btn btn-warning btn-sm" onclick="return confirm('{{ __('app.validate_all_tasks_in_this_module') }}')">
-                                                        <iconify-icon icon="codicon:check" class="text-white"></iconify-icon> {{ __('app.validate_all_tasks_in_this_module') }}
-                                                    </a>
-                                                </p>
-                                            @endif
+                                            @include('training.user-training._validate_module_button', [
+                                                'moduleId' => $trackrecord->module_id,
+                                                'userTrainingId' => $trackrecord->user_training_id,
+                                                'allTasksCompletedByTrainee' => $allTasksCompletedByTrainee,
+                                                'allTasksCompletedByInstructor' => $allTasksCompletedByInstructor,
+                                            ])
 
                                         </td>
 

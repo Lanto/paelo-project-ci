@@ -14,21 +14,34 @@ class Instructions extends Model
     protected $fillable = [
         'label_fr',
         'label_en',
-        'company',
+        'company_id',
     ];
 
     public function company()
     {
-        return $this->belongsTo(Company::class, 'company');
+        return $this->belongsTo(Company::class, 'company_id');
     }
 
     public function getLabelFullAttribute()
     {
-        return "FR: {$this->label_fr}<br>EN: {$this->label_en}";
+        $parts = [];
+        if (trim((string) $this->label_fr) !== '') {
+            $parts[] = "FR: {$this->label_fr}";
+        }
+        if (trim((string) $this->label_en) !== '') {
+            $parts[] = "EN: {$this->label_en}";
+        }
+
+        return implode('<br>', $parts);
     }
 
-    public function getLabelAttribute($value)
+    public function getLabelAttribute()
     {
-        return "FR: {$this->label_fr} | EN: {$this->label_en}";
+        $labels = array_filter(
+            [$this->label_fr, $this->label_en],
+            fn($label) => trim((string) $label) !== ''
+        );
+
+        return implode(' / ', $labels);
     }
 }

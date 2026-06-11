@@ -31,6 +31,7 @@
     <tr>
         <td style="width:33.33%; text-align:center; padding:1rem">
             <h3>{{ $lockout->equipment_id }}</h3>
+            <span>{{ $lockout->equipment_description }}</span>
         </td>
         <td style="width:33.33%; text-align:center; padding:1rem">
             @if($lockout->equipment_image)

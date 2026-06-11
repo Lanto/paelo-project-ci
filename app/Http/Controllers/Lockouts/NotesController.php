@@ -10,6 +10,22 @@ use Illuminate\Support\Facades\Storage;
 
 class NotesController extends Controller
 {
+    private function labelValidationRules(): array
+    {
+        return [
+            'label_fr' => ['nullable', 'string', 'required_without:label_en'],
+            'label_en' => ['nullable', 'string', 'required_without:label_fr'],
+        ];
+    }
+
+    private function labelValidationMessages(): array
+    {
+        return [
+            'label_fr.required_without' => __('notes.validation.label_required'),
+            'label_en.required_without' => __('notes.validation.label_required'),
+        ];
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -32,11 +48,9 @@ class NotesController extends Controller
      */
     public function store(Request $request)
     {
-        $validatedData = $request->validate([
-            'label_fr' => 'required|string',
-            'label_en' => 'required|string',
-            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048'
-        ]);
+        $validatedData = $request->validate(array_merge($this->labelValidationRules(), [
+            'image' => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]), $this->labelValidationMessages());
 
         if ($request->hasFile('image')) {
             $imageName = time() . '_' . $request->file('image')->getClientOriginalName();
@@ -86,11 +100,9 @@ class NotesController extends Controller
      */
     public function update(Request $request, $locale, Notes $note)
     {
-        $validatedData = $request->validate([
-            'label_fr' => 'required|string',
-            'label_en' => 'required|string',
-            'image' => 'sometimes|image|mimes:jpeg,png,jpg,gif|max:2048'
-        ]);
+        $validatedData = $request->validate(array_merge($this->labelValidationRules(), [
+            'image' => 'sometimes|image|mimes:jpeg,png,jpg,gif|max:2048',
+        ]), $this->labelValidationMessages());
 
         if ($request->hasFile('image')) {
             if ($note->image && $note->image !== Notes::DEFAULT_IMAGES) {

@@ -4,7 +4,7 @@ return [
     'create_device' => 'Create Device',
     'device_management' => 'Device Management',
     'edit_device' => 'Edit Device',
-     'items' => 'devis',
+    'items' => 'devis',
     'form' => [
         'label' => [
             'choose_energy' => 'Choose Energy',
@@ -44,6 +44,7 @@ return [
         'need_lockpad' => 'Need Lockpad',
         'order' => 'Order',
         'position' => 'Position',
+        'position_cad' => 'Lockout position',
         'position_decad' => 'Position Decad',
     ],
 ];

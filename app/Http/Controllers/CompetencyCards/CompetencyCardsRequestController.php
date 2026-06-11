@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Models\Competency; // assuming you have a Competency model
 use App\Models\CompetencyCard;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 
 class CompetencyCardsRequestController extends Controller
@@ -79,12 +80,14 @@ class CompetencyCardsRequestController extends Controller
                 ->unique()
                 ->values();
 
+            $validatedApproverIds = $this->validateCompetencyCardApprovers($selectedApproverIds->all());
+
             $competencycards = new CompetencyCard();
             $competencycards->competency_name = $request->input('competency_name');
             $competencycards->training_service = $request->input('training_service');
-            $competencycards->approved = $selectedApproverIds->isNotEmpty() ? 1 : (int) $request->input('approved', 0);
-            // Keep backward compatibility: the table stores a single approver id.
-            $competencycards->approved_by = $selectedApproverIds->first();
+            $competencycards->approved = 0;
+            $competencycards->approvers = array_map('intval', $validatedApproverIds);
+            $competencycards->approved_by = null;
             $competencycards->created_by = $request->input('created_by');
             $competencycards->company_id = auth()->user()->company_id;
             // Gestion du fichier 'coursePlan'
@@ -103,8 +106,8 @@ class CompetencyCardsRequestController extends Controller
             }
             $competencycards->save();
 
-            if ($selectedApproverIds->isNotEmpty()) {
-                $approvers = User::whereIn('id', $selectedApproverIds)
+            if (!empty($validatedApproverIds)) {
+                $approvers = User::whereIn('id', $validatedApproverIds)
                     ->where('company_id', auth()->user()->company_id)
                     ->get();
 
@@ -130,11 +133,42 @@ class CompetencyCardsRequestController extends Controller
     }
 
     /**
-     * Display the specified resource.
+     * Display competency card request details (approver page).
      */
-    public function show(string $id)
+    public function show($locale, $id)
     {
-        //
+        if ($redirect = $this->redirectIfContractorWithoutEmployer($this->locale)) {
+            return $redirect;
+        }
+
+        $competencyCard = CompetencyCard::where('id', $id)
+            ->where('company_id', $this->company->id)
+            ->firstOrFail();
+
+        $approverIds = $competencyCard->getApproverIds();
+        $approverUsers = collect();
+
+        if (!empty($approverIds)) {
+            $usersById = User::whereIn('id', $approverIds)->get()->keyBy('id');
+            $approverUsers = collect($approverIds)
+                ->map(fn ($approverId) => $usersById->get((int) $approverId))
+                ->filter();
+        }
+
+        $validatedByUser = null;
+        if ($competencyCard->approved && $competencyCard->approved_by) {
+            $validatedByUser = User::find($competencyCard->approved_by);
+        }
+
+        $canApprove = $competencyCard->userCanApprove();
+
+        return view('management.competency_cards.competency_cards_requests_show', compact(
+            'competencyCard',
+            'canApprove',
+            'approverUsers',
+            'approverIds',
+            'validatedByUser'
+        ));
     }
 
     /**
@@ -167,12 +201,9 @@ class CompetencyCardsRequestController extends Controller
         // Recherche de la carte de compétence
         $competencycards = CompetencyCard::findOrFail($id);
 
-        // Mise à jour des champs
+        // Mise à jour des champs (sans modifier le statut d'approbation)
         $competencycards->competency_name = $request->input('competency_name');
         $competencycards->training_service = $request->input('training_service');
-        $competencycards->approved = $request->input('approved');
-        $competencycards->approved_by = $request->input('approved_by');
-        $competencycards->created_by = $request->input('created_by');
         $competencycards->company_id = auth()->user()->company_id;
 
        
@@ -195,19 +226,6 @@ class CompetencyCardsRequestController extends Controller
 
         // Sauvegarder les changements
         $competencycards->save();
-
-        $competency = new Competency();
-        $competency->name = $request->input('competency_name');
-        $competency->prefix = $request->input('competency_name');
-        $competency->company_id = auth()->user()->company_id;
-        $competency->save();
-
-        $trainingService = new TrainingService();
-        $trainingService->name = $request->input('training_service');
-        $trainingService->company_id = auth()->user()->company_id;
-        $trainingService->competency_id = $competency->id;
-        $trainingService->save();
-
 
         // Retourner une réponse JSON si la requête est AJAX
         if ($request->ajax()) {
@@ -285,7 +303,7 @@ class CompetencyCardsRequestController extends Controller
      * @param int $id
      * @return \Symfony\Component\HttpFoundation\BinaryFileResponse|\Illuminate\Http\RedirectResponse
      */
-    public function view($locale, $id)
+    public function viewCurriculum($locale, $id)
     {
         try {
             $competencyCard = CompetencyCard::where('id', $id)
@@ -318,5 +336,114 @@ class CompetencyCardsRequestController extends Controller
         } catch (\Exception $e) {
             return redirect()->back()->with('error', __('users.view_failed') . ': ' . $e->getMessage());
         }
+    }
+
+    /**
+     * Approve a competency card request.
+     */
+    public function approve($locale, Request $request, $id)
+    {
+        try {
+            $request->validate([
+                'prefix' => 'required|string|max:255',
+            ]);
+
+            $competencyCard = CompetencyCard::where('id', $id)
+                ->where('company_id', $this->company->id)
+                ->where('approved', 0)
+                ->firstOrFail();
+
+            if (!$competencyCard->userCanApprove()) {
+                return redirect()->route('competencycardrequests.show', ['locale' => $locale, 'id' => $id])
+                    ->with('error', __('users.competency_card_approve_unauthorized'));
+            }
+
+            $prefix = trim($request->input('prefix'));
+
+            DB::transaction(function () use ($competencyCard, $prefix) {
+                $competencyCard->approved = 1;
+                $competencyCard->approved_by = auth()->id();
+                $competencyCard->save();
+
+                $competency = Competency::create([
+                    'name' => $competencyCard->competency_name,
+                    'prefix' => $prefix,
+                    'company_id' => $this->company->id,
+                ]);
+
+                TrainingService::create([
+                    'name' => $competencyCard->training_service,
+                    'company_id' => $this->company->id,
+                    'competency_id' => $competency->id,
+                    'curriculum' => $competencyCard->curriculum,
+                ]);
+            });
+
+            return redirect()->route('competencycardrequests.index', $locale)
+                ->with('success', __('users.competency_card_approved_successfully'));
+        } catch (\Illuminate\Validation\ValidationException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            return redirect()->route('competencycardrequests.show', ['locale' => $locale, 'id' => $id])
+                ->with('error', __('users.competency_card_approve_error') . ': ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Refuse (delete) a pending competency card request.
+     */
+    public function refuse($locale, $id)
+    {
+        try {
+            $competencyCard = CompetencyCard::where('id', $id)
+                ->where('company_id', $this->company->id)
+                ->where('approved', 0)
+                ->firstOrFail();
+
+            if (!$competencyCard->userCanApprove()) {
+                return redirect()->route('competencycardrequests.index', $locale)
+                    ->with('error', __('users.competency_card_approve_unauthorized'));
+            }
+
+            $competencyCard->delete();
+
+            return redirect()->route('competencycardrequests.index', $locale)
+                ->with('success', __('users.competency_card_refused_successfully'));
+        } catch (\Exception $e) {
+            return redirect()->back()
+                ->with('error', __('users.competency_card_refuse_error') . ': ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * @param  array<int>  $approverIds
+     * @return array<int>
+     */
+    private function validateCompetencyCardApprovers(array $approverIds): array
+    {
+        $approverIds = collect($approverIds)
+            ->filter()
+            ->map(fn ($id) => (int) $id)
+            ->unique()
+            ->values();
+
+        if ($approverIds->isEmpty()) {
+            throw new \InvalidArgumentException(__('users.competency_card_approvers_required'));
+        }
+
+        $validatedIds = User::whereIn('id', $approverIds)
+            ->where('company_id', $this->company->id)
+            ->whereHas('role_user', function ($query) {
+                $query->whereIn('role_id', [1, 5]);
+            })
+            ->pluck('id')
+            ->map(fn ($id) => (int) $id)
+            ->values();
+
+        if ($validatedIds->count() !== $approverIds->count()) {
+            throw new \InvalidArgumentException(__('users.competency_card_approvers_invalid'));
+        }
+
+        return $validatedIds->all();
     }
 }

@@ -14,7 +14,7 @@ Demande d'approbation de carte de competence / Competency Card Approval Request
     <p><strong>Service de formation</strong> : {{ $competencyCard->training_service ?? '-' }}</p>
 
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ route('competencycardrequests.index', ['locale' => 'fr']) }}" class="button">
+        <a href="{{ route('competencycardrequests.show', ['locale' => 'fr', 'id' => $competencyCard->id]) }}" class="button">
             Cliquer ici pour traiter la demande
         </a>
     </p>
@@ -31,7 +31,7 @@ Demande d'approbation de carte de competence / Competency Card Approval Request
     <p><strong>Training service</strong>: {{ $competencyCard->training_service ?? '-' }}</p>
 
     <p style="text-align: center; margin-top: 30px;">
-        <a href="{{ route('competencycardrequests.index', ['locale' => 'en']) }}" class="button">
+        <a href="{{ route('competencycardrequests.show', ['locale' => 'en', 'id' => $competencyCard->id]) }}" class="button">
             Click here to review the request
         </a>
     </p>

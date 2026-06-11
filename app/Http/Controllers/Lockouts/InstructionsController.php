@@ -9,6 +9,22 @@ use Illuminate\Http\Request;
 
 class InstructionsController extends Controller
 {
+    private function labelValidationRules(): array
+    {
+        return [
+            'label_fr' => ['nullable', 'string', 'required_without:label_en'],
+            'label_en' => ['nullable', 'string', 'required_without:label_fr'],
+        ];
+    }
+
+    private function labelValidationMessages(): array
+    {
+        return [
+            'label_fr.required_without' => __('instructions.validation.label_required'),
+            'label_en.required_without' => __('instructions.validation.label_required'),
+        ];
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -31,13 +47,13 @@ class InstructionsController extends Controller
      */
     public function store(Request $request)
     {
-        $validatedData = $request->validate([
-            'label_fr' => 'required|string',
-            'label_en' => 'required|string',
-        ]);
+        $validatedData = $request->validate(
+            $this->labelValidationRules(),
+            $this->labelValidationMessages()
+        );
 
         if($validatedData) {
-            $validatedData['company'] = auth()->user()->company->id;
+            $validatedData['company_id'] = auth()->user()->company->id;
 
             $instruction = Instructions::create($validatedData);
 
@@ -74,10 +90,10 @@ class InstructionsController extends Controller
      */
     public function update(Request $request, $locale, Instructions $instruction)
     {
-        $validatedData = $request->validate([
-            'label_fr' => 'required|string',
-            'label_en' => 'required|string',
-        ]);
+        $validatedData = $request->validate(
+            $this->labelValidationRules(),
+            $this->labelValidationMessages()
+        );
 
         if($validatedData) {
             $instruction->update($validatedData);

@@ -10,15 +10,11 @@ return [
             'label' => 'Label',
             'label_en' => 'Label EN',
             'label_fr' => 'Label FR',
-            'type' => 'Type',
         ],
-        'option' => [
-            'electrique' => 'Electric',
-            'mecanique' => 'Mecanic',
-        ],
-        'placeholder' => [
-            'type' => 'Choose A Type for Energy',
-        ],
+        'label_one_required' => 'Fill in at least the French or English label.',
+    ],
+    'validation' => [
+        'label_required' => 'Fill in at least the French or English label.',
     ],
     'items' => 'Energies',
     'message' => [
@@ -29,6 +25,5 @@ return [
     'table' => [
         'id' => 'ID',
         'label' => 'Label',
-        'type' => 'Type',
     ],
 ];

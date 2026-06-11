@@ -14,11 +14,12 @@
                     <section class="section">
                         <form action="{{ route('energies.store', [$locale]) }}" method="POST" enctype="multipart/form-data">
                             @csrf
+                            <p class="text-muted small mb-3">{{ __('energies.form.label_one_required') }}</p>
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
                                         <label for="label_fr">{{ __('energies.form.label.label_fr') }}</label>
-                                        <input type="text" class="form-control" id="label_fr" name="label_fr" value="" required>
+                                        <input type="text" class="form-control" id="label_fr" name="label_fr" value="{{ old('label_fr') }}">
                                         @error("label_fr")
                                         <div>{{ $message }}</div>
                                         @enderror
@@ -29,23 +30,8 @@
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
                                         <label for="label_en">{{ __('energies.form.label.label_en') }}</label>
-                                        <input type="text" class="form-control" id="label_en" name="label_en" value="" required>
+                                        <input type="text" class="form-control" id="label_en" name="label_en" value="{{ old('label_en') }}">
                                         @error("label_en")
-                                        <div>{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group mb-3">
-                                        <label for="type">{{ __('energies.form.label.type') }}</label>
-                                        <select class="form-control" id="type" name="type" required>
-                                            <option value="">{{ __('energies.form.placeholder.type') }}</option>
-                                            <option value="ELECTRIQUE">{{ __('energies.form.option.electrique') }}</option>
-                                            <option value="MECANIQUE">{{ __('energies.form.option.mecanique') }}</option>
-                                        </select>
-                                        @error("type")
                                         <div>{{ $message }}</div>
                                         @enderror
                                     </div>

@@ -9,6 +9,10 @@ return [
             'label_en' => 'Label EN',
             'label_fr' => 'Label FR',
         ],
+        'label_one_required' => 'Fill in at least the French or English label.',
+    ],
+    'validation' => [
+        'label_required' => 'Fill in at least the French or English label.',
     ],
     'instruction_management' => 'Instruction Management',
     'items' => 'Items',

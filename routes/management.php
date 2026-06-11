@@ -269,12 +269,15 @@ Route::middleware('auth', 'access')->group(function () {
         Route::get('/management/competency_cards/competency_card_requests', [CompetencyCardsRequestController::class, 'index'])->name('competencycardrequests.index');
         Route::get('/management/competency_cards/competency_card_requests/create', [CompetencyCardsRequestController::class, 'create'])->name('competencycardrequests.create');
         Route::post('/management/competency_cards/competency_card_requests', [CompetencyCardsRequestController::class, 'store'])->name('competencycardrequests.store');
+        Route::get('/management/competency_cards/competency_card_requests/{id}/show', [CompetencyCardsRequestController::class, 'show'])->name('competencycardrequests.show');
         Route::get('/management/competency_cards/competency_card_requests/{id}/edit', [CompetencyCardsRequestController::class, 'edit'])->name('competencycardrequests.edit');
         Route::put('/management/competency_cards/competency_card_requests/{id}', [CompetencyCardsRequestController::class, 'update'])->name('competencycardrequests.update');
         Route::delete('/management/competency_cards/competency_card_requests/{id}', [CompetencyCardsRequestController::class, 'destroy'])->name('competencycardrequests.destroy');
-        Route::get('/management/competency_cards/competency_card_requests/{id}/download', [CompetencyCardsRequestController::class, 'download'])->name('competencycardrequests.download');
-        Route::get('/management/competency_cards/competency_card_requests/{id}/view', [CompetencyCardsRequestController::class, 'view'])->name('competencycardrequests.view');
+        Route::get('/management/competency_cards/competency_card_requests/{id}/download', [CompetencyCardsRequestController::class, 'downloadCompetencyCard'])->name('competencycardrequests.download');
+        Route::get('/management/competency_cards/competency_card_requests/{id}/curriculum', [CompetencyCardsRequestController::class, 'viewCurriculum'])->name('competencycardrequests.curriculum');
+        Route::get('/management/competency_cards/competency_card_requests/{id}/view', [CompetencyCardsRequestController::class, 'viewCurriculum'])->name('competencycardrequests.view');
         Route::post('/management/competency_cards/competency_card_requests/{id}/approve', [CompetencyCardsRequestController::class, 'approve'])->name('competencycardrequests.approve');
+        Route::post('/management/competency_cards/competency_card_requests/{id}/refuse', [CompetencyCardsRequestController::class, 'refuse'])->name('competencycardrequests.refuse');
     });
 
     // competency_cards_Request

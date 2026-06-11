@@ -11,6 +11,10 @@ return [
             'description_fr' => 'Description FR',
             'icon' => 'Icon',
         ],
+        'description_one_required' => 'Fill in at least the French or English description.',
+    ],
+    'validation' => [
+        'description_required' => 'Fill in at least the French or English description.',
     ],
     'items' => 'Items',
     'message' => [

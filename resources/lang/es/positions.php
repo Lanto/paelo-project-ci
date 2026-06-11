@@ -9,6 +9,10 @@ return [
             'label_en' => 'etiqueta EN',
             'label_fr' => 'etiqueta FR',
         ],
+        'label_one_required' => 'Complete al menos la etiqueta en francés o en inglés.',
+    ],
+    'validation' => [
+        'label_required' => 'Complete al menos la etiqueta en francés o en inglés.',
     ],
     'items' => 'elementos',
     'position_management' => 'Gestión de puestos',

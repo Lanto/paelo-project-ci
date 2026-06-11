@@ -34,4 +34,9 @@ return [
     'nouveau_formulaire_assigne_title' => 'Nouveau formulaire',
     'vous_avez_ete_assigne_au_formulaire' => 'Vous avez été affecté à un nouveau formulaire.',
     'log_into_your_account_form' => 'Veuillez vous connecter à votre compte pour commencer votre formulaire.',
+    'booklet_completed_by_trainee_message' => 'Un carnet de compagnonnage interactif dont vous êtes l\'instructeur a été complété par l\'apprenti. Veuillez vous connecter à votre compte pour le compléter.',
+    'booklet_completed_by_instructor_message' => 'Un carnet de compagnonnage interactif dont vous êtes le superviseur a été complété par l\'instructeur. Veuillez vous connecter à votre compte pour le compléter.',
+    'booklet_completed_attestor_message' => 'Un carnet de compagnonnage interactif a été complété. Veuillez vous connecter à votre compte pour fournir l\'attestation ou la certification.',
+    'log_into_your_account_booklet_complete' => 'Veuillez vous connecter à votre compte pour le compléter.',
+    'log_into_your_account_booklet_attest' => 'Veuillez vous connecter à votre compte pour fournir l\'attestation ou la certification.',
 ];

@@ -15,11 +15,12 @@
                         {{--mechanism form --}}
                         <form action="{{ route('positions.store', $locale) }}" method="POST">
                             @csrf
+                            <p class="text-muted small mb-3">{{ __('positions.form.label_one_required') }}</p>
                             <div class="row">
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
                                         <label for="label_fr">{{ __('positions.form.label.label_fr') }}</label>
-                                        <input type="text" class="form-control" id="label_fr" name="label_fr" value="" required>
+                                        <input type="text" class="form-control" id="label_fr" name="label_fr" value="{{ old('label_fr') }}">
                                         @error("label_fr")
                                         <div>{{ $message }}</div>
                                         @enderror
@@ -30,7 +31,7 @@
                                 <div class="col-md-6">
                                     <div class="form-group mb-3">
                                         <label for="label_en">{{ __('positions.form.label.label_en') }}</label>
-                                        <input type="text" class="form-control" id="label_en" name="label_en" value="" required>
+                                        <input type="text" class="form-control" id="label_en" name="label_en" value="{{ old('label_en') }}">
                                         @error("label_en")
                                         <div>{{ $message }}</div>
                                         @enderror

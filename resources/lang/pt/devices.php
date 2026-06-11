@@ -44,6 +44,7 @@ return [
         'need_lockpad' => 'Cadeado necessário',
         'order' => 'Ordem',
         'position' => 'Posição',
+        'position_cad' => 'Posição de bloqueio',
         'position_decad' => 'Posição Década',
     ],
 ];

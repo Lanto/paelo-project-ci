@@ -4,7 +4,7 @@ return [
     'create_device' => 'Crear dispositivo',
     'device_management' => 'Gestión de dispositivos',
     'edit_device' => 'Editar dispositivo',
-     'items' => 'dispositivos',
+    'items' => 'dispositivos',
     'form' => [
         'label' => [
             'choose_energy' => 'Elegir energía',
@@ -44,6 +44,7 @@ return [
         'need_lockpad' => 'Candado necesario',
         'order' => 'Orden',
         'position' => 'Posición',
+        'position_cad' => 'Posición de bloqueo',
         'position_decad' => 'Posición Década',
     ],
 ];

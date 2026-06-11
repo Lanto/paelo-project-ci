@@ -491,6 +491,8 @@ return [
     "Instructor" => "Instructeur",
     "the_trainee_can_perform_the_task_autonomously_and_safely" => "L'apprenti est capable d'effectuer la tâche de manière autonome et en toute sécurité",
     "the_trainee_has_mastered_the_task" => "L'apprenti a maîtrisé la tâche",
+    "select_trainer_before_confirming_last_task" => "Veuillez sélectionner un formateur avant de confirmer la maîtrise de la dernière tâche.",
+    "trainer_required_before_confirming_last_task" => "Vous devez sélectionner un formateur avant de confirmer la maîtrise de la dernière tâche.",
     "comments" => "Commentaires",
     "i_read_the_task_and_it_is_in_progress" => "J'ai lu la tâche et elle est en cours d'apprentissage",
     "i_read_the_task" => "J'ai lu la tâche",

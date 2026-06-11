@@ -25,12 +25,25 @@ class DeviceIcons extends Model
 
     public function getDescriptionFullAttribute()
     {
-        return "FR: {$this->description_fr}<br>EN: {$this->description_en}";
+        $parts = [];
+        if (trim((string) $this->description_fr) !== '') {
+            $parts[] = "FR: {$this->description_fr}";
+        }
+        if (trim((string) $this->description_en) !== '') {
+            $parts[] = "EN: {$this->description_en}";
+        }
+
+        return implode('<br>', $parts);
     }
 
     public function getDescriptionAttribute()
     {
-        return "FR: {$this->description_fr} | EN: {$this->description_en}";
+        $descriptions = array_filter(
+            [$this->description_fr, $this->description_en],
+            fn ($description) => trim((string) $description) !== ''
+        );
+
+        return implode(' / ', $descriptions);
     }
 
     public function getIconAttribute($value)

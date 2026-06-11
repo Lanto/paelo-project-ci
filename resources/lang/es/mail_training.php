@@ -31,4 +31,9 @@ return [
     'vous_avez_ete_assigne_au_departement_de_formation' => 'Se le ha asignado una nueva formación departamental.',
     'vous_avez_ete_assigne_au_parcours_de_formation' => 'Se le ha asignado un nuevo itinerario de formación.',
     'vous_pouvez_acceder_a_votre_formation' => 'Puede acceder a su formación haciendo clic en el botón de abajo.',
+    'booklet_completed_by_trainee_message' => 'Un cuaderno de aprendiz interactivo del que usted es instructor ha sido completado por el aprendiz. Inicie sesión en su cuenta para completarlo.',
+    'booklet_completed_by_instructor_message' => 'Un cuaderno de aprendiz interactivo del que usted es supervisor ha sido completado por el instructor. Inicie sesión en su cuenta para completarlo.',
+    'booklet_completed_attestor_message' => 'Se ha completado un cuaderno de aprendiz interactivo. Inicie sesión en su cuenta para proporcionar la attestation o la certificación.',
+    'log_into_your_account_booklet_complete' => 'Inicie sesión en su cuenta para completarlo.',
+    'log_into_your_account_booklet_attest' => 'Inicie sesión en su cuenta para proporcionar la attestation o la certificación.',
 ];

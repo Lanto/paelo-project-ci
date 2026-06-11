@@ -841,6 +841,8 @@ return [
     'text_show_in_recurring_calendar' => 'A seleção padrão irá criar a formação apenas uma vez, na data escolhida.',
     'the_trainee_can_perform_the_task_autonomously_and_safely' => 'O formando pode realizar a tarefa autonomamente e em segurança',
     'the_trainee_has_mastered_the_task' => 'O formando dominou a tarefa',
+    'select_trainer_before_confirming_last_task' => 'Selecione um formador antes de confirmar o domínio da última tarefa.',
+    'trainer_required_before_confirming_last_task' => 'Deve selecionar um formador antes de confirmar o domínio da última tarefa.',
     'theory_by_trainer' => 'Teoria pelo formador',
     'theory_exercises' => 'Teoria/Exercícios',
     'three_months' => 'Três meses',
