@@ -10,6 +10,8 @@ use App\Models\UsersRoles;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use App\Models\Matricule;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Session;
 
 
 class CompaniesController extends Controller
@@ -26,7 +28,7 @@ class CompaniesController extends Controller
             2 => __('users.technical_problem'), 
             3 => __('users.temporary_shutdown')
         ];
-        $is_maintenance_active = Company::where('disabled', 2)->exists();
+        $is_maintenance_active = Company::where('disabled', '!=', 0)->exists();
         return view('admin.companies.company', compact('companies', 'groups', 'disableds', 'is_maintenance_active'));
     }
 
@@ -41,7 +43,7 @@ class CompaniesController extends Controller
             2 => __('users.technical_problem'), 
             3 => __('users.temporary_shutdown')
         ];
-        $is_maintenance_active = Company::where('disabled', 2)->exists();
+        $is_maintenance_active = Company::where('disabled', '!=', 0)->exists();
         return view('admin.companies.company', compact('companies', 'groups', 'disableds', 'is_maintenance_active'));
     }
     /*
@@ -252,6 +254,11 @@ class CompaniesController extends Controller
         // Mettre à jour les attributs de l'entreprise
         $company->update($validatedData);
 
+        // Si la compagnie vient d'être désactivée, déconnecter ses utilisateurs
+        if (isset($validatedData['disabled']) && $validatedData['disabled'] != 0) {
+            $this->invalidateSessionsForCompany($company->id);
+        }
+
         // Redirection avec un message de succès
         return redirect()->route('companies.index', $locale)->with('success', 'Company updated successfully.');
     }
@@ -301,24 +308,86 @@ class CompaniesController extends Controller
     }
 
     /**
-     * Mettre toutes les compagnies en mode maintenance (problème technique)
+     * Mettre les compagnies sélectionnées en mode maintenance (problème technique)
      */
-    public function enableMaintenanceAll($locale)
+    public function enableMaintenanceAll($locale, Request $request)
     {
-        Company::where('id', '!=', 0)->update(['disabled' => 2]);
+        $companyIds = $request->input('company_ids', []);
+
+        if (!empty($companyIds)) {
+            Company::whereIn('id', $companyIds)->update(['disabled' => 2]);
+
+            // Déconnecter les utilisateurs des compagnies désactivées
+            $this->invalidateSessionsForCompanyIds($companyIds);
+        }
 
         return redirect()->route('companies.index', $locale)
             ->with('success', __('company.maintenance_mode_enabled'));
     }
 
     /**
-     * Réactiver toutes les compagnies (désactiver le mode maintenance)
+     * Réactiver les compagnies sélectionnées (désactiver le mode maintenance)
      */
-    public function disableMaintenanceAll($locale)
+    public function disableMaintenanceAll($locale, Request $request)
     {
-        Company::where('disabled', '!=', 0)->update(['disabled' => 0]);
+        $companyIds = $request->input('company_ids', []);
+
+        if (!empty($companyIds)) {
+            Company::whereIn('id', $companyIds)->update(['disabled' => 0]);
+        }
 
         return redirect()->route('companies.index', $locale)
             ->with('success', __('company.maintenance_mode_disabled'));
+    }
+
+    /**
+     * Invalider les sessions de tous les utilisateurs des compagnies désactivées
+     * (sauf strainer1)
+     */
+    protected function invalidateSessionsForDisabledCompanies(): void
+    {
+        $this->invalidateSessionsForCompanyIds(
+            Company::where('disabled', '!=', 0)->pluck('id')->toArray()
+        );
+    }
+
+    /**
+     * Invalider les sessions des utilisateurs d'une compagnie spécifique
+     */
+    protected function invalidateSessionsForCompany(int $companyId): void
+    {
+        $this->invalidateSessionsForCompanyIds([$companyId]);
+    }
+
+    /**
+     * Supprimer les sessions en base de données pour les utilisateurs des compagnies données
+     * (sauf strainer1)
+     */
+    protected function invalidateSessionsForCompanyIds(array $companyIds): void
+    {
+        if (empty($companyIds)) {
+            return;
+        }
+
+        // Récupérer les IDs des utilisateurs à déconnecter (sauf strainer1 et administrator)
+        $userIds = User::whereIn('company_id', $companyIds)
+            ->whereNotIn('username', ['strainer1', 'administrator'])
+            ->where('is_deleted', 0)
+            ->pluck('id')
+            ->toArray();
+
+        if (empty($userIds)) {
+            return;
+        }
+
+        // Si sessions stockées en base de données
+        if (config('session.driver') === 'database') {
+            DB::table(config('session.table', 'sessions'))
+                ->whereIn('user_id', $userIds)
+                ->delete();
+        }
+
+        // Si sessions stockées en fichier, on supprime les fichiers
+        // (Le middleware CheckCompanyDisabled les déconnectera à la prochaine requête)
     }
 }

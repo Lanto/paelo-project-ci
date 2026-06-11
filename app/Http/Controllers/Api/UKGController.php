@@ -32,6 +32,9 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use Illuminate\Mail\Mailables\Attachment;
 
 class UKGController
 {
@@ -43,6 +46,7 @@ class UKGController
     // Collecteurs d'événements pour le rapport email
     protected $events = [];
     protected $errors = [];
+    protected $emailErrors = []; // Erreurs email spécifiques (pour fichier Excel en PJ)
 
     /**
      * __construct
@@ -133,9 +137,19 @@ class UKGController
                                 $this->addError('Create/Update Failed', 'Employee Number: ' . $EmployeeNumber . ' — ' . $user);
                             }
                         }
-                        else 
+                        else
                         {
-                            $this->addError('Email non valide', 'Employee: ' . $EmployeeNumber . ' (' . $EmployeeName . ') — Email: "' . $EmailAddress . '" — Raison: ' . $emailValidation['reason']);
+                            // Utilisateur NON créé/mis à jour — signalé dans le rapport d'erreurs
+                            $reason = $emailValidation['reason'] ?? 'Email invalide';
+                            $this->emailErrors[] = [
+                                'matricule' => $EmployeeNumber,
+                                'nom' => $EmployeeName,
+                                'email' => $EmailAddress ?: '(vide)',
+                                'raison' => $reason,
+                            ];
+                            $this->addError('Email invalide — utilisateur non créé', 
+                                'Matricule: ' . $EmployeeNumber . ' | Nom: ' . $EmployeeName . ' | Email: "' . ($EmailAddress ?: '(vide)') . '" | Raison: ' . $reason);
+                            echo $EmployeeNumber . ' BLOQUÉ — ' . $reason . PHP_EOL;
                         }
                     }
 
@@ -633,21 +647,41 @@ class UKGController
 
     /**
      * Envoyer les emails récapitulatifs
-     * - mfabrice@paelo.ca : TOUS les événements (résumé complet)
-     * - vmfabs@gmail.com : SEULEMENT les erreurs
+     * - mfabrice@paelo.ca : TOUS les événements (résumé complet) + Excel erreurs email en PJ
+     * - Autres destinataires : SEULEMENT les erreurs + Excel erreurs email en PJ
      */
     protected function sendSummaryEmails(): void
     {
+        $excelPath = null;
+
+        // Générer le fichier Excel si il y a des erreurs email
+        if (count($this->emailErrors)) {
+            $excelPath = $this->generateEmailErrorsExcel();
+        }
+
         // Email 1 : Tous les événements → mfabrice@paelo.ca
         $summaryData = [];
+        $i = 1;
         foreach ($this->events as $event) {
-            $summaryData['[' . $event['time'] . '] ' . $event['label']] = $event['detail'];
+            $summaryData[$i . '. [' . $event['time'] . '] ' . $event['label']] = $event['detail'];
+            $i++;
+        }
+
+        // Ajouter un résumé des erreurs email dans le corps
+        if (count($this->emailErrors)) {
+            $summaryData['📊 RÉSUMÉ ERREURS EMAIL'] = count($this->emailErrors) . ' utilisateur(s) non créé(s) à cause d\'erreurs email. Voir fichier Excel en pièce jointe pour la liste complète.';
         }
 
         if (count($summaryData)) {
             try {
-                Mail::to('mfabrice@paelo.ca')
-                    ->send(new ApiUKGEmail($summaryData, $this->user));
+                $mail = new ApiUKGEmail($summaryData, $this->user);
+                if ($excelPath && file_exists($excelPath)) {
+                    $mail->attach($excelPath, [
+                        'as' => 'erreurs_email_ukg_' . date('Y-m-d') . '.xlsx',
+                        'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    ]);
+                }
+                Mail::to('mfabrice@paelo.ca')->send($mail);
                 echo '[Mail] Récapitulatif complet envoyé à mfabrice@paelo.ca' . PHP_EOL;
             } catch (\Throwable $e) {
                 echo '[Mail] Échec envoi récapitulatif : ' . $e->getMessage() . PHP_EOL;
@@ -655,28 +689,97 @@ class UKGController
             }
         }
 
-        // Email 2 : Seulement les erreurs → vmfabs@gmail.com + mario + elevesque + support
+        // Email 2 : Seulement les erreurs → destinataires
         if (count($this->errors)) {
             $errorData = [];
+            $i = 1;
             foreach ($this->errors as $error) {
-                $errorData['[' . $error['time'] . '] ' . $error['label']] = $error['detail'];
+                $errorData[$i . '. [' . $error['time'] . '] ' . $error['label']] = $error['detail'];
+                $i++;
+            }
+
+            if (count($this->emailErrors)) {
+                $errorData['📊 TOTAL ERREURS EMAIL'] = count($this->emailErrors) . ' utilisateur(s) bloqué(s). Voir fichier Excel en pièce jointe.';
             }
 
             $errorRecipients = [
                 'vmfabs@gmail.com',
                 'mario@paelo.ca',
+                'lderagon@infasco.com',
                 'elevesque@mpg.heicocompanies.com',
                 'support@paelo.ca',
             ];
 
             try {
-                Mail::to($errorRecipients)
-                    ->send(new ApiUKGEmail($errorData, $this->user));
+                $mail = new ApiUKGEmail($errorData, $this->user);
+                if ($excelPath && file_exists($excelPath)) {
+                    $mail->attach($excelPath, [
+                        'as' => 'erreurs_email_ukg_' . date('Y-m-d') . '.xlsx',
+                        'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                    ]);
+                }
+                Mail::to($errorRecipients)->send($mail);
                 echo '[Mail] Erreurs envoyées à ' . implode(', ', $errorRecipients) . PHP_EOL;
             } catch (\Throwable $e) {
                 echo '[Mail] Échec envoi erreurs : ' . $e->getMessage() . PHP_EOL;
                 Log::error('[UKG] Échec envoi email erreurs : ' . $e->getMessage());
             }
+        }
+
+        // Nettoyer le fichier temporaire
+        if ($excelPath && file_exists($excelPath)) {
+            @unlink($excelPath);
+        }
+    }
+
+    /**
+     * Générer un fichier Excel avec la liste des erreurs email
+     * @return string|null Chemin du fichier temporaire
+     */
+    protected function generateEmailErrorsExcel(): ?string
+    {
+        try {
+            $spreadsheet = new Spreadsheet();
+            $sheet = $spreadsheet->getActiveSheet();
+            $sheet->setTitle('Erreurs Email UKG');
+
+            // En-têtes
+            $sheet->setCellValue('A1', 'Matricule');
+            $sheet->setCellValue('B1', 'Nom');
+            $sheet->setCellValue('C1', 'Email');
+            $sheet->setCellValue('D1', 'Raison du blocage');
+
+            // Style en-têtes
+            $headerStyle = [
+                'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+                'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['rgb' => 'D32F2F']],
+            ];
+            $sheet->getStyle('A1:D1')->applyFromArray($headerStyle);
+
+            // Données
+            $row = 2;
+            foreach ($this->emailErrors as $error) {
+                $sheet->setCellValue('A' . $row, $error['matricule']);
+                $sheet->setCellValue('B' . $row, $error['nom']);
+                $sheet->setCellValue('C' . $row, $error['email']);
+                $sheet->setCellValue('D' . $row, $error['raison']);
+                $row++;
+            }
+
+            // Auto-largeur colonnes
+            foreach (['A', 'B', 'C', 'D'] as $col) {
+                $sheet->getColumnDimension($col)->setAutoSize(true);
+            }
+
+            // Sauvegarder dans un fichier temporaire
+            $filePath = storage_path('app/ukg_email_errors_' . date('Ymd_His') . '.xlsx');
+            $writer = new Xlsx($spreadsheet);
+            $writer->save($filePath);
+
+            return $filePath;
+        } catch (\Throwable $e) {
+            Log::error('[UKG] Échec génération Excel erreurs email : ' . $e->getMessage());
+            return null;
         }
     }
 

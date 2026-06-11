@@ -664,6 +664,7 @@ class TMController extends Controller
     protected function itinerary_job_export_data($is_excel=false)
     {
         $result_job_training_groups = Session::get('result_job_training_groups', []);
+        $result_trainings_vals = Session::get('result_trainings_vals', []);
         $result_itinerary_job = Session::get('result_itinerary_job', []);
         $result_users = Session::get('result_users', []);
         $col_user = (!in_array($this->user->role_user->role->id, [2, 3, 5])) ? 29 : 24;
@@ -799,7 +800,10 @@ class TMController extends Controller
                     $category_vals = $categories['vals'];
                     foreach ($category_vals as $training)
                     {
-                        $state = $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false;
+                        // $state = $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false;
+                        $state = $type_id === JobTrainingGroup::COMPETENCY_TYPE_ID
+                            ? ($result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false)
+                            : ($result_trainings_vals[$user_id][$type_id][$training->id] ?? false);
 
                         if ($type_id === JobTrainingGroup::COMPETENCY_TYPE_ID) {
                             $data[$user_id][] = $is_excel ? ($state ?: '') : '';
@@ -1152,6 +1156,7 @@ class TMController extends Controller
             $data['result_itinerary_job'] = $result_itinerary_job;
             $data['result_job_training_groups'] = $job_training_groups;
 
+            Session::put('result_trainings_vals', $data['result_trainings_vals']);
             Session::put('result_itinerary_job', $data['result_itinerary_job']);
             Session::put('result_job_training_groups', $data['result_job_training_groups']);
         }
@@ -1236,7 +1241,7 @@ class TMController extends Controller
         // On ne charge plus user_training.track_records ni user_training_modules via with().
         // Le progress est calculé en SQL (voir _buildProgressMap) — beaucoup plus rapide.
         $assigned_trainings_qb = $assigned_trainings_qb->with([
-            'user:id,fname,lname,ref,uid,department_id,location_id,employer_id,company_id',
+            'user:*',
             'training:id,name,prefix,category_id,platform_id,result',
             'training.category:id,code',
             'training.platform:id,type',

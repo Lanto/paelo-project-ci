@@ -155,20 +155,33 @@ class XAPIService
             'last_activity' => null,
         ];
 
-        // Count completion verbs - but only mark as completed if we have multiple completion statements
-        // or if this is the last task in the module
+        // Count completion verbs - but only for course-level statements (not individual questions)
         $completion_count = 0;
         $passed_count = 0;
+        
+        // Get the main activity_id from scorm_data to identify course-level statements
+        $scorm_data = json_decode($trackRecord->scorm_data, true);
+        $main_activity_id = $scorm_data['xapi']['activity_id'] ?? null;
 
         foreach ($statements as $statement) {
-            // Some players (notably Articulate) signal completion via verb id without setting result.completion.
             $verbId = $statement['verb']['id'] ?? null;
+            
+            // Determine if this statement is about the course (not a sub-activity/question)
+            $objectId = $statement['object']['id'] ?? null;
+            $objectType = $statement['object']['definition']['type'] ?? '';
+            $isCourseLevel = ($objectId === $main_activity_id) 
+                || str_contains($objectType, 'course')
+                || str_contains($objectType, 'module')
+                || $objectId === null;
+
             if (is_string($verbId) && $verbId !== '') {
                 $verbIdLower = strtolower($verbId);
                 if (str_contains($verbIdLower, 'completed')) {
+                    // completed verb counts even at question level
                     $completion_count++;
                 }
-                if (str_contains($verbIdLower, 'passed')) {
+                if (str_contains($verbIdLower, 'passed') && $isCourseLevel) {
+                    // passed verb only counts at course level
                     $passed_count++;
                 }
                 if (str_contains($verbIdLower, 'failed')) {
@@ -207,14 +220,14 @@ class XAPIService
             }
         }
 
-        // Only mark as completed if we have multiple completion statements
-        // This prevents marking as completed when only the first question is done
-        // Require at least 2 completion statements to consider the module complete
-        if ($completion_count >= 2) {
+        // Only mark as completed if we have completion statements
+        if ($completion_count >= 1) {
             $summary['completed'] = true;
         }
 
-        if ($passed_count >= 1) {
+        // Only mark as passed if we have a passed verb AND (score >= 100% OR completion is also true)
+        // This prevents marking as passed when only a single question is answered correctly
+        if ($passed_count >= 1 && ($summary['score_scaled'] >= 1.0 || $summary['score_raw'] >= 100 || $completion_count >= 1)) {
             $summary['passed'] = true;
         }
 

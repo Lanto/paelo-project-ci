@@ -95,7 +95,13 @@ class TrainingController extends Controller
         $preview_training_id = session()->get('preview_training_id', false);
         $preview_module_id = session()->get('preview_module_id', false);
         $preview_task_id = session()->get('preview_task_id', false);
-        session()->forget(['preview_training_id', 'track_records', 'preview_module_id', 'preview_task_id']);
+        
+        // Nettoyer les track_records de preview SCORM/xAPI sauvegardés en base
+        $previewIds = session()->get('preview_track_record_ids', []);
+        if (!empty($previewIds)) {
+            TrackRecord::whereIn('id', $previewIds)->delete();
+        }
+        session()->forget(['preview_training_id', 'track_records', 'preview_module_id', 'preview_task_id', 'preview_track_record_ids']);
 
         if ($preview_training_id && $preview_module_id)
         {
@@ -342,7 +348,12 @@ class TrainingController extends Controller
      */
     public function view(String $locale, Training $training)
     {
-        session()->forget(['preview_training_id', 'track_records', 'preview_module_id', 'preview_task_id']);
+        // Nettoyer les track_records de preview SCORM/xAPI sauvegardés en base
+        $previewIds = session()->get('preview_track_record_ids', []);
+        if (!empty($previewIds)) {
+            TrackRecord::whereIn('id', $previewIds)->delete();
+        }
+        session()->forget(['preview_training_id', 'track_records', 'preview_module_id', 'preview_task_id', 'preview_track_record_ids']);
 
         $data = $this->data;
 
@@ -1215,6 +1226,36 @@ class TrainingController extends Controller
         $user_training = new UserTraining();
         $user_training->id = $training->id;
         $user_training->training = $training;
+
+        // Pour les contenus SCORM/xAPI, sauvegarder en base car ils font des requêtes HTTP au LRS
+        // qui ne partagent pas la session PHP
+        if (in_array($task->data_type, ['scorm', 'xapi'])) {
+            $track_record = TrackRecord::create([
+                'user_training_id' => $user_training->id,
+                'module_id' => $module->id,
+                'module_order' => $module->pivot->order,
+                'module_name' => $module->name,
+                'task_id' => $task->id,
+                'task_order' => $task->order,
+                'task_title' => $task->title,
+                'task_data_path' => $task->data_path,
+                'data_type' => $task->data_type,
+                'trainee' => 0,
+                'instructor' => 0,
+                'supervisor' => 0,
+                'question' => $task->question,
+                'answer_type' => $task->answer_type,
+                'answer_points' => -1,
+                'task_duration' => $task->duration,
+            ]);
+
+            // Sauvegarder l'ID pour le nettoyage après le preview
+            $previewIds = session()->get('preview_track_record_ids', []);
+            $previewIds[] = $track_record->id;
+            session()->put('preview_track_record_ids', $previewIds);
+
+            return $track_record;
+        }
 
         $track_record = new TrackRecord();
         $track_record->user_training_id = $user_training->id;

@@ -23,4 +23,10 @@ return [
     'confirm_maintenance_disable' => 'Êtes-vous sûr de vouloir réactiver TOUTES les compagnies ?',
     'maintenance_mode_enabled' => 'Mode maintenance activé pour toutes les compagnies.',
     'maintenance_mode_disabled' => 'Toutes les compagnies ont été réactivées.',
+    'reactivate_selection_title' => 'Réactiver les compagnies',
+    'reactivate_selection_description' => 'Sélectionnez les compagnies à réactiver. Décochez celles que vous souhaitez garder désactivées.',
+    'confirm_reactivate_selected' => 'Réactiver les compagnies sélectionnées',
+    'disable_selection_title' => 'Désactiver les compagnies (mode maintenance)',
+    'disable_selection_description' => 'Sélectionnez les compagnies à mettre en mode maintenance. Décochez celles que vous souhaitez garder actives.',
+    'confirm_disable_selected' => 'Désactiver les compagnies sélectionnées',
 ];
