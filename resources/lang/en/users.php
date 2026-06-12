@@ -41,6 +41,8 @@ return [
     "bulk_edit" => "Bulk Edit",
     "bulk_edit_users" => "Bulk Edit Users",
     "bulk_status_change" => "Bulk Status Change",
+    "bulk_user_status_update_activation" => "Bulk user status activation",
+    "bulk_user_status_update_deactivation" => "Bulk user status deactivation",
     "by" => "By",
     "cancel" => "Cancel",
     "cannot_use_both_services" => "You cannot select an existing service and create a new one at the same time.",

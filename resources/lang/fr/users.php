@@ -42,6 +42,8 @@ return [
     "bulk_edit" => "Modification utilisateur en masse",
     "bulk_edit_users" => "Modification en bloc des utilisateurs",
     "bulk_status_change" => "Activation/désactivation en masse par matricule",
+    "bulk_user_status_update_activation" => "Activation status utililsateur en masse",
+    "bulk_user_status_update_deactivation" => "Désactivation status utililsateur en masse",
     "by" => "Par",
     "cancel" => "Annuler",
     "cannot_use_both_services" => "Vous ne pouvez pas sélectionner un service existant et en créer un nouveau en même temps.",

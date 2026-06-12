@@ -22,7 +22,7 @@
         <div class="card-body">
             <!-- Filtres -->
             <form id="filterForm" method="GET" action="{{ route('admin.logs.index', $locale) }}">
-                <div class="row mb-4">
+                {{-- <div class="row mb-4">
                     <div class="col-md-3">
                         <label for="user_filter" class="form-label">{{ __('app.user') }}</label>
                         <select class="form-select" id="user_filter" name="user_id">
@@ -60,33 +60,33 @@
                             </a>
                         </div>
                     </div>
-                </div>
+                </div> --}}
 
             <!-- Tableau des logs -->
             <div class="table-responsive">
                 <table id="logs_table" class="table table-striped table-bordered display text-nowrap">
                     <thead>
                         <tr>
-                            <th>ID</th>
+                            {{-- <th>ID</th> --}}
                             <th>Date/Heure</th>
                             <th>{{ __('users.user') }}</th>
                             <th>{{ __('users.activity') }}</th>
                             <th>{{ __('app.comments') }}</th>
                         </tr>
                         <tr class="table-search-row">
-                            <th><input type="text" class="form-control form-control-sm column-search" name="search_id" placeholder="ID" value="{{ request('search_id') }}"></th>
-                            <th><input type="text" class="form-control form-control-sm column-search" name="search_date" placeholder="Date/Heure" value="{{ request('search_date') }}"></th>
-                            <th><input type="text" class="form-control form-control-sm column-search" name="search_user" placeholder="{{ __('users.user') }}" value="{{ request('search_user') }}"></th>
-                            <th><input type="text" class="form-control form-control-sm column-search" name="search_activity" placeholder="{{ __('users.activity') }}" value="{{ request('search_activity') }}"></th>
-                            <th><input type="text" class="form-control form-control-sm column-search" name="search_comment" placeholder="{{ __('app.comments') }}" value="{{ request('search_comment') }}"></th>
+                            {{-- <th><input type="text" class="form-control form-control-sm column-search" name="search_id" placeholder="ID" value="{{ request('search_id') }}"></th> --}}
+                            <th><input type="text" class="form-control column-search" name="search_date" placeholder="Date/Heure" value="{{ request('search_date') }}"></th>
+                            <th><input type="text" class="form-control column-search" name="search_user" placeholder="{{ __('users.user') }}" value="{{ request('search_user') }}"></th>
+                            <th><input type="text" class="form-control column-search" name="search_activity" placeholder="{{ __('users.activity') }}" value="{{ request('search_activity') }}"></th>
+                            <th><input type="text" class="form-control column-search" name="search_comment" placeholder="{{ __('app.comments') }}" value="{{ request('search_comment') }}"></th>
                         </tr>
                     </thead>
                     <tbody>
                         @forelse($logs as $log)
                         <tr>
-                            <td>{{ $log->id }}</td>
+                            {{-- <td>{{ $log->id }}</td> --}}
                             <td>{{ $log->time->format('d/m/Y H:i:s') }}</td>
-                            <td>{{ $log->user ? $log->user->full_name : 'N/A' }}</td>
+                            <td>{{ $log->user ? $log->user->full_name : 'N/A' }} {{ $log->user ? ('(' . $log->user->uid . ')') : '' }}</td>
                             <td>{{ $log->activity_type_text }}</td>
                             <td>{{ $log->comment ?? 'N/A' }}</td>
                         </tr>

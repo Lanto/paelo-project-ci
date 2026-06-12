@@ -42,6 +42,8 @@ return [
     'bulk_edit' => 'Edición en masa',
     'bulk_edit_users' => 'Modificación en bloque de usuarios',
     'bulk_status_change' => 'Cambiar estado en masa',
+    'bulk_user_status_update_activation' => 'Activación masiva del estado de usuario',
+    'bulk_user_status_update_deactivation' => 'Desactivación masiva del estado de usuario',
     'by' => 'por',
     'cancel' => 'Cancelar',
     'cannot_use_both_services' => 'No puede seleccionar un servicio existente y crear uno nuevo al mismo tiempo.',

@@ -199,7 +199,7 @@ class LogService
     {
         return self::log(
             Logs::ACTIVITY_TYPES['TRAINING_ASSIGNMENT'] ?? Logs::ACTION_TRAINING_ASSIGNMENT,
-            "Assignation de formation '{$training->name}' à {$user->fname} {$user->lname}",
+            "Assignation de formation '{$training->name}' à {$user->fname} {$user->lname} ({$user->uid})",
             $assignedBy
         );
     }
