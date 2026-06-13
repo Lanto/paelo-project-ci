@@ -62,10 +62,10 @@ class TrainController extends Controller
                                     ->get();
                 // Formulaires de superviseur assignés à l'utilisateur (affichés dans "Formulaire original")
                 // Inclut :
-                // 1. Les formulaires assignés qui n'ont jamais été sauvegardés (answers NULL ou vide)
-                // 2. Les formulaires assignés qui ont été soumis (is_submitted = 1)
-                // EXCLUT les formulaires sauvegardés mais non soumis (brouillons) - ceux-ci vont dans le 2ème tableau
-                // IMPORTANT: On utilise innerJoin pour s'assurer qu'on ne récupère que les formulaires qui existent dans user_forms
+                // 1. Les formulaires assignés qui n'ont jamais été sauvegardés (answers NULL ou vide) — vierges
+                // 2. Les formulaires soumis mais non terminés (is_submitted=1, completed=0) — éditables
+                // 3. Les formulaires soumis ET terminés (is_submitted=1, completed=1) — en lecture seule
+                // EXCLUT les brouillons (answers non vide, is_submitted=0) — ceux-ci vont dans le 2ème tableau
                 $supervisor_user_forms = UserForm::select('user_forms.*')
                                     ->join('forms', 'forms.id', '=', 'user_forms.form_id')
                                     ->where('user_forms.user_id', $this->user->id)
@@ -73,15 +73,23 @@ class TrainController extends Controller
                                     ->where('user_forms.active', 1)
                                     ->where('forms.is_supervisor', 1)
                                     ->where(function($query) {
-                                        // Formulaires jamais sauvegardés (answers NULL ou vide) et non complétés
+                                        // Formulaires vierges OU soumis (peu importe completed)
                                         $query->where(function($q) {
-                                            $q->whereNull('user_forms.answers')
-                                              ->orWhere('user_forms.answers', '');
-                                        })->where(function($q) {
-                                            $q->where('user_forms.completed', 0)
-                                              ->orWhereNull('user_forms.completed');
-                                        });
+                                            // Vierges (jamais sauvegardés)
+                                            $q->where(function($q2) {
+                                                $q2->whereNull('user_forms.answers')
+                                                   ->orWhere('user_forms.answers', '')
+                                                   ->orWhere('user_forms.answers', 'a:0:{}');
+                                            })->where(function($q2) {
+                                                $q2->where('user_forms.completed', 0)
+                                                   ->orWhereNull('user_forms.completed');
+                                            });
+                                        })
+                                        // OU soumis (1ère ou 2ème soumission)
+                                        ->orWhere('user_forms.is_submitted', 1);
                                     })
+                                    ->orderBy('user_forms.completed', 'ASC')
+                                    ->orderBy('user_forms.completed_date', 'DESC')
                                     ->orderBy('user_forms.id', 'DESC')
                                     ->get();
                 $supervisor_forms = [];

@@ -195,7 +195,7 @@ use Illuminate\Support\Facades\DB;
                                 <label class="control-label" for="users-lang">{{ __('users.language') }}</label>
                                 <select id="users-lang" class="form-control input-lg @error('lang') is-invalid @enderror" name="lang">
                                     @foreach($langues as $langue)
-                                    <option value="{{ $langue->id }}" {{ old('lang', $isEdit ? $user->lang : '') == $langue->id ? 'selected' : '' }}>{{ $langue->name }}</option>
+                                    <option value="{{ $langue->code }}" {{ old('lang', $isEdit ? ($user->LangCode ?? '') : '') == $langue->code ? 'selected' : '' }}>{{ $langue->name }}</option>
                                     @endforeach
                                 </select>
                                 @error('lang')

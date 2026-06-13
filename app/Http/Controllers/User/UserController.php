@@ -299,14 +299,14 @@ class UserController extends Controller
     {
         $data = [];
 
-        $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->orderBy('name')->get();
         $data['roles'] = Role::where('status', 1)->get();
         $data['langs'] = Langs::all();
-        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['departments'] = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['locations'] = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['employers'] = Employer::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['departments'] = Department::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['locations'] = Location::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['employers'] = Employer::where('company_id', $this->company->id)->orderBy('name')->get();
         $data['lockouts'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
@@ -315,15 +315,15 @@ class UserController extends Controller
             'active'   => __('users.active'),
         ];
         $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
-        $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['jobs_family'] = JobFamily::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['sections'] = Section::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['subjobs'] = Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['works'] = Work::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['jobs_family'] = JobFamily::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['teams'] = Team::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['sections'] = Section::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['subjobs'] = Subjob::where('company_id', $this->company->id)->orderBy('name')->get();
         $data['supervisors'] = [];
-        $job_status = WorkStatus::where('company_id', $this->company->id)->get();
+        $job_status = WorkStatus::where('company_id', $this->company->id)->orderBy('name')->get();
         if ($job_status->isEmpty()) {
-            $job_status = WorkStatus::where('company_id', 1)->get();
+            $job_status = WorkStatus::where('company_id', 1)->orderBy('name')->get();
         }
         $data['job_status'] = $job_status;
 

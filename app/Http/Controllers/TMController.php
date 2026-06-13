@@ -1431,30 +1431,30 @@ class TMController extends Controller
                 ->orWhere('id', $this->company->id)
                 ->pluck('id');
 
-            $company_work_statuses = \App\Models\WorkStatus::where('company_id', $this->company->id)->get();
+            $company_work_statuses = \App\Models\WorkStatus::where('company_id', $this->company->id)->orderBy('name')->get();
 
             return [
-                'employers'         => \App\Models\Employer::where('company_id', $this->company->id)->get(),
+                'employers'         => \App\Models\Employer::where('company_id', $this->company->id)->orderBy('name')->get(),
                 'roles'             => \App\Models\Role::where('status', 1)->get(),
-                'departments'       => \App\Models\Department::where('company_id', $this->company->id)->get(),
-                'subdepartments'    => \App\Models\Subdepartment::where('company_id', $this->company->id)->get(),
-                'locations'         => \App\Models\Location::where('company_id', $this->company->id)->get(),
-                'teams'             => \App\Models\Team::where('company_id', $this->company->id)->get(),
-                'employe_categories'=> \App\Models\EmployeCategory::where('company_id', $this->company->id)->get(),
-                'place_of_births'   => \App\Models\PlaceOfBirth::where('company_id', $this->company->id)->get(),
+                'departments'       => \App\Models\Department::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'subdepartments'    => \App\Models\Subdepartment::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'locations'         => \App\Models\Location::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'teams'             => \App\Models\Team::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'employe_categories'=> \App\Models\EmployeCategory::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'place_of_births'   => \App\Models\PlaceOfBirth::where('company_id', $this->company->id)->orderBy('name')->get(),
                 'jobs_status'       => $company_work_statuses->count() > 0
                                         ? $company_work_statuses
-                                        : \App\Models\WorkStatus::where('company_id', 1)->get(),
+                                        : \App\Models\WorkStatus::where('company_id', 1)->orderBy('name')->get(),
                 'langs'             => \App\Models\Langs::all(),
-                'sections'          => \App\Models\Section::where('company_id', $this->company->id)->get(),
-                'subjobs'           => \App\Models\Subjob::where('company_id', $this->company->id)->get(),
-                'job_families'      => \App\Models\JobFamily::where('company_id', $this->company->id)->get(),
+                'sections'          => \App\Models\Section::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'subjobs'           => \App\Models\Subjob::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'job_families'      => \App\Models\JobFamily::where('company_id', $this->company->id)->orderBy('name')->get(),
                 'platforms'         => \App\Models\Platform::whereIn('id', [1, 2, 5])->get(),
                 'categories'        => \App\Models\Category::whereIn('id', [1, 2, 3, 4, 5, 6])->get(),
-                'trainings'         => \App\Models\Training::whereIn('company_id', $company_ids)->where('active', 1)->select('id', 'name', 'prefix')->get(),
+                'trainings'         => \App\Models\Training::whereIn('company_id', $company_ids)->where('active', 1)->select('id', 'name', 'prefix')->orderBy('name')->get(),
                 'trainers'          => \App\Models\Trainer::where('company_id', $this->company->id)->get(),
-                'equipements'       => \App\Models\Equipement::where('company_id', $this->company->id)->get(),
-                'works'             => \App\Models\Work::where('company_id', $this->company->id)->get(),
+                'equipements'       => \App\Models\Equipement::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'works'             => \App\Models\Work::where('company_id', $this->company->id)->orderBy('name')->get(),
             ];
         });
     }

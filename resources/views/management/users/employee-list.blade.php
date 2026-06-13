@@ -185,7 +185,7 @@
                                     <td>{{ optional($employee->work)->name }}</td>
                                     <td>{{ $employee->email }}</td>
                                     <td>{{ $employee->email2 }}</td>
-                                    <td>{{ $employee->lang == 1 || $employee->lang == "en" ? __('app.language_english') : ($employee->lang == 2 || $employee->lang == "es" ? __('app.language_spanish') : ($employee->lang == 3 || $employee->lang == "fr" ? __('app.language_french') : ($employee->lang == 4 || $employee->lang == "pt" ? __('app.language_portuguese') : $employee->lang))) }}</td>
+                                    <td>{{ $employee->LangName }}</td>
                                     <td>{{ $employee->datestart }}</td>
                                     <td>{{ $employee->datestop }}</td>
                                     <td>{{ optional($employee->department)->name }}</td>

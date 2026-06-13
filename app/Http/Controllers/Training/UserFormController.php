@@ -541,8 +541,21 @@ class UserFormController extends Controller
                 
                 if ($is_submitted)
                 {
-                    $data_user_form['completed'] = 1;
-                    $data_user_form['completed_date'] = date('Y-m-d');
+                    // Pour les formulaires de superviseur :
+                    // - 1ère soumission (depuis brouillon ou vierge) : is_submitted=1, completed=0 (déplacé en haut, éditable)
+                    // - 2ème soumission (depuis le haut, déjà is_submitted=1) : completed=1, terminé
+                    if ($form->is_supervisor == 1 && $user_form && !$user_form->is_submitted)
+                    {
+                        // Première soumission : marquer comme soumis mais PAS terminé
+                        $data_user_form['completed'] = 0;
+                        $data_user_form['completed_date'] = null;
+                    }
+                    else
+                    {
+                        // Soumission finale (ou formulaire non-superviseur) : marquer comme terminé
+                        $data_user_form['completed'] = 1;
+                        $data_user_form['completed_date'] = date('Y-m-d');
+                    }
                     $assigned_to_user = $form->assigned_to_user;
                     if (count($assigned_to_user))
                     {

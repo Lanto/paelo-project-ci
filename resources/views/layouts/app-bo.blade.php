@@ -14,6 +14,52 @@
     .select2-auto-height .select2-container .select2-selection__rendered {
         line-height: 58px !important;
     }
+
+    /* === AMÉLIORATION GLOBALE DES TABLEAUX AVEC FILTRES === */
+    .table-responsive table thead .form-select,
+    .table-responsive table thead .form-control {
+        min-width: 130px;
+        font-size: 12px;
+        padding: 4px 8px;
+    }
+
+    .table-responsive table thead th {
+        white-space: nowrap;
+        vertical-align: middle;
+        font-size: 13px;
+    }
+
+    .table-responsive table thead .form-select.select2,
+    .table-responsive table thead .select2-container {
+        min-width: 140px !important;
+    }
+
+    .table-responsive table tbody td {
+        white-space: nowrap;
+        vertical-align: middle;
+        font-size: 13px;
+    }
+
+    /* Colonne Actions globale : ne jamais couper les boutons */
+    .table-responsive table tbody td:first-child {
+        min-width: 200px;
+        overflow: visible;
+    }
+
+    .table-responsive table thead .daterange {
+        min-width: 155px;
+    }
+
+    /* Select2 global dans les tableaux */
+    .table-responsive .select2-container .select2-selection--single {
+        height: 32px;
+        font-size: 12px;
+    }
+
+    .table-responsive .select2-container .select2-selection__rendered {
+        line-height: 30px;
+        font-size: 12px;
+    }
 </style>
 <head>
     <!-- Required meta tags -->
