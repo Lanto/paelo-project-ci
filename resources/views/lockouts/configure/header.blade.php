@@ -64,16 +64,41 @@
     </div>
 </div>
 
+@php
+    $statusActor = match ($lockout->status) {
+        'draft' => [
+            'by_label' => __('lockouts.label.created_by'),
+            'at_label' => __('lockouts.label.created_at'),
+            'by_name' => $lockout->createdBy?->fullname,
+            'at_date' => $lockout->created_at?->format('d/m/Y'),
+        ],
+        'writed', 'in_verification' => [
+            'by_label' => __('lockouts.label.redacted_by'),
+            'at_label' => __('lockouts.label.redacted_at'),
+            'by_name' => $lockout->createdBy?->fullname,
+            'at_date' => $lockout->updated_at?->format('d/m/Y'),
+        ],
+        'approved' => [
+            'by_label' => __('lockouts.label.approved_by'),
+            'at_label' => __('lockouts.label.approved_at'),
+            'by_name' => $lockout->approvedBy?->fullname,
+            'at_date' => $lockout->approved_at?->format('d/m/Y'),
+        ],
+        default => null,
+    };
+@endphp
+@if($statusActor)
 <div class="row border py-3">
-    <div class="col-6 py-0">
-        <label class="form-label mb-0">{{ __('lockouts.label.redacted_by') }} :</label>
-        <div>John Doe</div>
+    <div class="col-6 py-0 d-flex align-items-center gap-2">
+        <label class="form-label mb-0">{{ $statusActor['by_label'] }} :</label>
+        <div>{{ $statusActor['by_name'] ?? '-' }}</div>
     </div>
-    <div class="col-6 py-0">
-        <label class="form-label mb-0">{{ __('lockouts.label.redacted_at') }} :</label>
-        <div>12/12/2024</div>
+    <div class="col-6 py-0 d-flex align-items-center gap-2">
+        <label class="form-label mb-0">{{ $statusActor['at_label'] }} :</label>
+        <div>{{ $statusActor['at_date'] ?? '-' }}</div>
     </div>
 </div>
+@endif
 
 @if($lockout->status == 'verified' or $lockout_verifications->count() > 0)
     <div class="row border py-3">

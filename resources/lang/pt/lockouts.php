@@ -43,9 +43,11 @@ return [
     'form_edit' => 'Formulário de modificação da ficha',
     'label' => [
         'comment_delete' => 'Comentário',
+        'created_at' => 'Criado em',
+        'created_by' => 'Criado por',
         'printed_at' => 'Impresso em',
-        'redacted_at' => 'Criado em',
-        'redacted_by' => 'Criado por',
+        'redacted_at' => 'Redigido em',
+        'redacted_by' => 'Redigido por',
         'version' => 'Versão',
         'approved_by' => 'Aprovado por',
         'approved_at' => 'Aprovado em',

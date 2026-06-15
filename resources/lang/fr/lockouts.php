@@ -43,9 +43,11 @@ return [
     'form_edit' => 'Formulaire de modification de la fiche',
     'label' => [
         'comment_delete' => 'Commentaire',
+        'created_at' => 'Créé le',
+        'created_by' => 'Créé par',
         'printed_at' => 'Imprimé le',
-        'redacted_at' => 'Créé le',
-        'redacted_by' => 'Créé par',
+        'redacted_at' => 'Rédigé le',
+        'redacted_by' => 'Rédigé par',
         'version' => 'Version',
         'approved_by' => 'Approuvé par',
         'approved_at' => 'Approuvé le',

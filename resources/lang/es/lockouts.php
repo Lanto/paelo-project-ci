@@ -43,9 +43,11 @@ return [
     'form_edit' => 'Formulario de modificación de la hoja',
     'label' => [
         'comment_delete' => 'Comentario',
+        'created_at' => 'Creado el',
+        'created_by' => 'Creado por',
         'printed_at' => 'Impreso el',
-        'redacted_at' => 'Creado el',
-        'redacted_by' => 'Creado por',
+        'redacted_at' => 'Redactado el',
+        'redacted_by' => 'Redactado por',
         'version' => 'Versión',
         'approved_by' => 'Aprobado por',
         'approved_at' => 'Aprobado el',

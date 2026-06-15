@@ -43,7 +43,7 @@
                             <td>
                                 <div class="d-inline-flex">
                                     @if ($item->order > 1)
-                                        <form action="{{ route('lockouts.configure.items.move.up', [$locale, $lockout, $item->itemable_id]) }}" method="post">
+                                        <form action="{{ route('lockouts.configure.items.move.up', [$locale, $lockout, $item]) }}" method="post">
                                             @csrf
                                             <button type="submit" class="btn btn-link p-0">
                                                 <i class="ti ti-arrow-up fs-5 text-primary" title="{{ __('app.button.title.move_up') }}"></i>
@@ -51,7 +51,7 @@
                                         </form>
                                     @endif
                                     @if ($item->order < count($lockout->allItems))
-                                        <form action="{{ route('lockouts.configure.items.move.down', [$locale, $lockout, $item->itemable_id]) }}" method="post">
+                                        <form action="{{ route('lockouts.configure.items.move.down', [$locale, $lockout, $item]) }}" method="post">
                                             @csrf
                                             <button type="submit" class="btn btn-link p-0">
                                                 <i class="ti ti-arrow-down fs-5 text-primary" title="{{ __('app.button.title.move_down') }}"></i>
@@ -89,7 +89,7 @@
                             <td>
                                 <div class="d-inline-flex">
                                     @if ($item->order > 1)
-                                        <form action="{{ route('lockouts.configure.items.move.up', [$locale, $lockout, $item->itemable_id]) }}" method="post">
+                                        <form action="{{ route('lockouts.configure.items.move.up', [$locale, $lockout, $item]) }}" method="post">
                                             @csrf
                                             <button type="submit" class="btn btn-link p-0">
                                                 <i class="ti ti-arrow-up fs-5 text-primary" title="{{ __('app.button.title.move_up') }}"></i>
@@ -97,7 +97,7 @@
                                         </form>
                                     @endif
                                     @if ($item->order < count($lockout->allItems))
-                                        <form action="{{ route('lockouts.configure.items.move.down', [$locale, $lockout, $item->itemable_id]) }}" method="post">
+                                        <form action="{{ route('lockouts.configure.items.move.down', [$locale, $lockout, $item]) }}" method="post">
                                             @csrf
                                         <button type="submit" class="btn btn-link p-0">
                                             <i class="ti ti-arrow-down fs-5 text-primary" title="{{ __('app.button.title.move_down') }}"></i>

@@ -43,9 +43,11 @@ return [
     'form_edit' => 'Edit Form',
     'label' => [
         'comment_delete' => 'Comment',
+        'created_at' => 'Created on',
+        'created_by' => 'Created by',
         'printed_at' => 'Printed on',
-        'redacted_at' => 'Created on',
-        'redacted_by' => 'Created By',
+        'redacted_at' => 'Written on',
+        'redacted_by' => 'Written by',
         'version' => 'Version',
         'approved_by' => 'Approved by',
         'approved_at' => 'Approved on',
