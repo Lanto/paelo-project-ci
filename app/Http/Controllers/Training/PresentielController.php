@@ -536,7 +536,8 @@ class PresentielController extends Controller
                 $user_training->fname = User::find($trainee_id)->fname;
                 $user_training->lname = User::find($trainee_id)->lname;
                 $user_training->category_id = $presentiel->training->category_id;
-                $user_training->training_id = $presentiel->id;
+                $user_training->training_id = $presentiel->training->id; // ✅ ID de la formation originale (table training)
+                $user_training->presentiel_id = $presentiel->id;         // ✅ ID de la session présentielle (table presentiel)
                 $user_training->user_id = $trainee_id;           
                 $user_training->attestation = 0;
                 $user_training->certification = 0;
@@ -544,6 +545,7 @@ class PresentielController extends Controller
                 $user_training->assigned_date = $presentiel->start_date;
                 $user_training->activate_on = $presentiel->start_date;
                 $user_training->due_date = $presentiel->end_date;
+                $user_training->active = 1;
                 $user_training->save();
 
                 $refresh = $presentiel->training->refresh;
@@ -592,13 +594,17 @@ class PresentielController extends Controller
 
         foreach ($trainees as $trainee_id)
         {
+            $user = User::find($trainee_id);
+            if (!$user) continue;
+
             $user_training = new UserTraining();
             $user_training->platform_id = $presentiel->training->platform_id;
             $user_training->name = $presentiel->training->name;
-            $user_training->fname = User::find($trainee_id)->fname;
-            $user_training->lname = User::find($trainee_id)->lname;
+            $user_training->fname = $user->fname;
+            $user_training->lname = $user->lname;
             $user_training->category_id = $presentiel->training->category_id;
-            $user_training->training_id = $presentiel->id;
+            $user_training->training_id = $presentiel->training->id; // ✅ ID de la formation originale (table training)
+            $user_training->presentiel_id = $presentiel->id;         // ✅ ID de la session présentielle (table presentiel)
             $user_training->user_id = $trainee_id;
             $user_training->attestation = 0;
             $user_training->certification = 0;
@@ -606,6 +612,7 @@ class PresentielController extends Controller
             $user_training->assigned_date = $presentiel->start_date;
             $user_training->activate_on = $presentiel->start_date;
             $user_training->due_date = $presentiel->end_date;
+            $user_training->active = 1;
             
             $user_training->save();
 

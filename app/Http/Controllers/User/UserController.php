@@ -440,23 +440,22 @@ class UserController extends Controller
             ->with('assigned_trainings')
             ->get();
 
-        // Pour les formations présentielles, nous devons récupérer les informations de formation différemment
-        // car training_id pointe vers l'ID de la session présentiel, pas vers l'ID de la formation originale
+        // Pour les formations présentielles, récupérer le nom via la relation training
+        // (training_id pointe maintenant correctement vers la table training après le fix)
         foreach ($user_presentiel_trainings as $user_training) {
-
-            // Récupérer la session présentiel
-            $presentiel = \App\Models\Presentiel::find($user_training->training_id);
-            if ($presentiel) {
-                // Récupérer la formation originale
-                $original_training = \App\Models\Training::find($presentiel->training_id);
-                if ($original_training) {
-                    // Créer un objet training factice avec les bonnes informations
-                    $user_training->training = $original_training;
-                    $user_training->training->duration = $this->sec_to_time($original_training->duration_pr + $original_training->duration_th);
+            if ($user_training->training && $user_training->training->id) {
+                $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_th);
+            } elseif ($user_training->presentiel_id) {
+                // Fallback pour les anciennes données : si training_id ne résout pas, utiliser presentiel_id
+                $presentiel = \App\Models\Presentiel::find($user_training->presentiel_id);
+                if ($presentiel) {
+                    $original_training = \App\Models\Training::find($presentiel->training_id);
+                    if ($original_training) {
+                        $user_training->training = $original_training;
+                        $user_training->training->duration = $this->sec_to_time($original_training->duration_pr + $original_training->duration_th);
+                    }
                 }
             }
-
-            // $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_th);
         }
 
         $data['user_forms_7'] = [];

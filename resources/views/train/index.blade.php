@@ -448,23 +448,20 @@
                                             @foreach ($supervisor_user_forms as $user_form)
                                             <tr>
                                                 <td class="text-center" width="25%">
-                                                    @if ($user_form->completed && $user_form->is_submitted)
-                                                    {{-- Terminé (soumis depuis le haut) --}}
+                                                    @if ($user_form->completed)
                                                     <i class="ti ti-circle-check fs-5 text-success"></i>
                                                     <span>&nbsp;{{ $user_form->completed_date }}</span>
                                                     @else
-                                                    {{-- Non terminé (vierge ou soumis depuis brouillon) --}}
+                                                    <i class="ti ti-circle-x fs-7 text-danger"></i>
                                                     @endif
                                                 </td>
                                                 <td>{{ $user_form->form->name }}</td>
                                                 <td class="table-actions">
-                                                    @if ($user_form->completed && $user_form->is_submitted)
-                                                    {{-- Terminé : icône œil (lecture seule) --}}
+                                                    @if ($user_form->completed)
                                                     <a href="{{ route('user-form.view-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('title.view') }}">
                                                         <i class="ti ti-eye fs-6 text-primary"></i>
                                                     </a>
                                                     @else
-                                                    {{-- Éditable : icône play --}}
                                                     <a href="{{ route('user-form.edit-form-id', [$locale, $user_form->id]) }}" data-bs-toggle-tooltip="{{ __('app.start') }}">
                                                         <i class="ti ti-player-play fs-6 text-primary"></i>
                                                     </a>
