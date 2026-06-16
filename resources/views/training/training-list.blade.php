@@ -58,7 +58,7 @@ foreach ($is_visible_training_list as $var => $val)
                 @endif
             </div>
         </div>
-        <form action="{{ route($group_company_id ? 'training.index.group.company' : 'training.index', $locale) }}" name="form-search" method="GET" id="form-search-{{ $category_id }}">
+        <form action="{{ route($group_company_id ? 'training.index.group.company' : ($is_archived ? 'training.index.full' : 'training.index'), array_merge([$locale], $is_archived ? [$is_archived] : [])) }}" name="form-search" method="GET" id="form-search-{{ $category_id }}">
             <input type="hidden" name="page_number" value="{{ $page_number }}"/>
             <div class="{{ $setting->table_div_class }}">
                 <table class="{{ $setting->table_class }}">

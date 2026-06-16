@@ -30,10 +30,10 @@
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-floating mb-3 select2-auto-height">
-                                <select class="form-select" id="line_id" name="line_id" aria-label="{{ __('app.' . $create_select_title) }}">
-                                    <option>{{ __('app.select') }} ...</option>
+                                <select class="form-select select2-search" id="line_id" name="line_id" aria-label="{{ __('app.' . $create_select_title) }}">
+                                    <option value="">{{ __('app.select') }} ...</option>
                                     @foreach ($type_list as $type_line)
-                                    <option value="{{ $type_line->id }}">{{ $type_line->name }}</option>
+                                    <option value="{{ $type_line->id }}">{{ $type_line->prefix ? $type_line->prefix . ' — ' : '' }}{{ $type_line->name }}</option>
                                     @endforeach
                                 </select>
                                 <label for="line_id">{{ __("app.$create_select_title") }}</label>
@@ -81,11 +81,26 @@
         const submitBtn = $("#submitBtn");
         const selectElement = $("#line_id");
 
+        // Initialiser Select2 avec recherche par texte
+        selectElement.select2({
+            width: '100%',
+            placeholder: '{{ __("app.search") }}...',
+            allowClear: true,
+            language: {
+                noResults: function() {
+                    return '{{ __("app.no_results_found") }}';
+                },
+                searching: function() {
+                    return '{{ __("app.searching") }}...';
+                }
+            }
+        });
+
         function updateSubmitButton() {
-            submitBtn.prop('disabled', !selectElement.val() || selectElement.val() === "{{ __('app.select') }} ...");
+            submitBtn.prop('disabled', !selectElement.val() || selectElement.val() === '');
         }
 
-        selectElement.change(function() {
+        selectElement.on('change', function() {
             updateSubmitButton();
         });
 
