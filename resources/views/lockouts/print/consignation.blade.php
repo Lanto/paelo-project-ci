@@ -25,7 +25,7 @@
             <tr>
                 <td>{{ $item->order }}</td>
                 <td>{{ $item->itemable->device_id }}</td>
-                <td><img src="{{ $item->itemable->icon->icon }}" alt="{{ $item->itemable->icon->icon }}" title="{{ $item->itemable->icon->icon }}" style="max-width:50px"></td>
+                <td><img src="{{ $item->itemable->icon?->icon }}" alt="{{ $item->itemable->icon?->icon }}" title="{{ $item->itemable->icon?->icon }}" style="max-width:50px"></td>
                 <td>{{ $item->itemable->energy->label }}</td>
                 <td>{{ $item->itemable->emplacement }}</td>
                 <td>{{ $item->itemable->instruction->label }}</td>

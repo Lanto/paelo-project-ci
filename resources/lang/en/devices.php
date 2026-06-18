@@ -46,5 +46,6 @@ return [
         'position' => 'Position',
         'position_cad' => 'Lockout position',
         'position_decad' => 'Position Decad',
+        'note' => 'Note',
     ],
 ];

@@ -47,5 +47,6 @@ return [
         'position' => 'Position',
         'position_cad' => 'Position de cadenassage',
         'position_decad' => 'Position de décadenassage',
+        'note' => 'Note',
     ],
 ];
