@@ -6,10 +6,12 @@ use App\Jobs\BookletAttestorCompletedNotificationJob;
 use App\Jobs\BookletInstructorCompletedNotificationJob;
 use App\Jobs\BookletTraineeCompletedNotificationJob;
 use App\Models\AssignedTraining;
+use App\Models\Role;
 use App\Models\TrackRecord;
 use App\Models\Trainer;
 use App\Models\User;
 use App\Models\UserTraining;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 class BookletNotificationService
@@ -157,18 +159,23 @@ class BookletNotificationService
     }
 
     /**
-     * Utilisateurs éligibles comme formateur attesteur (rôle formateur).
+     * Utilisateurs éligibles comme formateur attesteur (superformateur et formateur).
      */
     public static function getAttestorTrainerUsers(int $companyId)
     {
         return User::withoutGlobalScope('default_order')
             ->join('users_roles', 'users.id', '=', 'users_roles.user_id')
-            ->where('users_roles.role_id', 5)
+            ->whereIn('users_roles.role_id', [Role::SUPER_TRAINER_ROLE_ID, 5])
             ->where('users.company_id', $companyId)
             ->where('users.is_deleted', 0)
             ->whereIn('users.status', [1, 3, -10, 0])
-            ->select('users.id', 'users.fname', 'users.lname')
-            ->distinct()
+            ->select(
+                'users.id',
+                'users.fname',
+                'users.lname',
+                DB::raw('MIN(users_roles.role_id) as attestor_role_id')
+            )
+            ->groupBy('users.id', 'users.fname', 'users.lname')
             ->orderByRaw('LOWER(users.fname) ASC')
             ->orderByRaw('LOWER(users.lname) ASC')
             ->get();
@@ -181,7 +188,7 @@ class BookletNotificationService
     {
         $user = User::withoutGlobalScope('default_order')
             ->join('users_roles', 'users.id', '=', 'users_roles.user_id')
-            ->where('users_roles.role_id', 5)
+            ->whereIn('users_roles.role_id', [Role::SUPER_TRAINER_ROLE_ID, 5])
             ->where('users.id', $userId)
             ->where('users.company_id', $companyId)
             ->where('users.is_deleted', 0)

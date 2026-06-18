@@ -248,6 +248,11 @@
                                                     @foreach ($trainers as $trainer)
                                                         <option value="{{ $trainer->id }}" {{ (string) $selectedTrainerId === (string) $trainer->id ? 'selected' : '' }}>
                                                             {{ $trainer->fname }} {{ $trainer->lname }}
+                                                            @if ((int) ($trainer->attestor_role_id ?? 0) === \App\Models\Role::SUPER_TRAINER_ROLE_ID)
+                                                                ({{ __('users.super_Trainer') }})
+                                                            @else
+                                                                ({{ __('users.trainer') }})
+                                                            @endif
                                                         </option>
                                                     @endforeach
                                                 </select>
