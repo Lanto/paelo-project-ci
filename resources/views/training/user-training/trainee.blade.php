@@ -334,7 +334,7 @@
                                         </td>
                                         <td>
                                             @if($trackrecord->instructor_user)
-                                                {{ $trackrecord->instructor_user->fname }} {{ $trackrecord->instructor_user->lname }}
+                                                {{ $trackrecord->instructor_user->fname }} {{ $trackrecord->instructor_user->lname }}@if($trackrecord->instructor_date) ({{ $trackrecord->instructor_date }})@endif
                                             @endif
                                         </td>
                                     @endif
@@ -348,7 +348,7 @@
                                         </td>
                                         <td>
                                             @if($trackrecord->supervisor_user)
-                                                {{ $trackrecord->supervisor_user->fname }} {{ $trackrecord->supervisor_user->lname }}
+                                                {{ $trackrecord->supervisor_user->fname }} {{ $trackrecord->supervisor_user->lname }}@if($trackrecord->supervisor_date) ({{ $trackrecord->supervisor_date }})@endif
                                             @endif
                                         </td>
                                     @endif
