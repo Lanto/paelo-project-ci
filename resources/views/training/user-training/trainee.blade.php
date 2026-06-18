@@ -8,7 +8,7 @@
             <div class="card">
                 <div class="card-header">
                     <div class="mb-4">
-                        <a href="{{ route('train-user.index', [$locale, 3]) }}" class="btn btn-info">
+                        <a href="{{ route('users.traineedetails', [$locale, $model->user_id]) }}" class="btn btn-info">
                             <iconify-icon icon="ph:arrow-left-bold"></iconify-icon>
                             {{ __('app.back') }}
                         </a>
