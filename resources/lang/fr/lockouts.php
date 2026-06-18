@@ -219,7 +219,8 @@ return [
             'DELETE' => 'Supprimer',
             'DUPLICATION' => 'Dupliquer',
             'DOWNLOAD BLANK LOCKOUT' => 'Télécharger la fiche de cadenassage vierge',
-            
+            'AJOUT D\'UN APPROBATEUR' => 'Ajouter un approbateur',
+            "AJOUT D'UN VERIFICATEUR" => 'Ajouter un vérificateur',
         ],
         'object' => [
             'LOCKOUT' => 'Cadenassage',
@@ -227,6 +228,11 @@ return [
             'NOTE' => 'Note',
             'DEVICE' => 'Dispositif',
             'MECHANISM' => 'Mécanisme',
+            'INSTRUCTION' => 'Instruction',
+            'DEVICE ICON' => 'Icône de dispositif',
+            'ENERGY' => 'Énergie',
+            'POSITION' => 'Position',
         ],
     ],
+    'no_data_available' => 'Aucune donnée de fiche disponible',
 ];

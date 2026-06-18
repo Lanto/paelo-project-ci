@@ -228,4 +228,5 @@ return [
             'MECHANISM' => 'Mecanismo',
         ],
     ],
+    'no_data_available' => 'No hay datos disponibles',
 ];

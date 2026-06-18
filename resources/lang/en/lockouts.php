@@ -215,6 +215,9 @@ return [
             'DELETE' => 'Delete',
             'DUPLICATION' => 'Duplicate',
             'DOWNLOAD BLANK LOCKOUT' => 'Download blank lockout sheet',
+            'AJOUT D\'UN APPROBATEUR' => 'Add an approver',
+            "AJOUT D'UN VERIFICATEUR" => 'Add a verifier',
+
         ],
         'object' => [
             'LOCKOUT' => 'Lockout',
@@ -222,6 +225,11 @@ return [
             'NOTE' => 'Note',
             'DEVICE' => 'Device',
             'MECHANISM' => 'Mechanism',
+            'INSTRUCTION' => 'Instruction',
+            'DEVICE ICON' => 'Device icon',
+            'ENERGY' => 'Energy',
+            'POSITION' => 'Position',
         ],
     ],
+    'no_data_available' => 'No data available',
 ];

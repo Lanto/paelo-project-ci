@@ -20,5 +20,6 @@ return [
     'table' => [
         'label_en' => 'Label EN',
         'label_fr' => 'Label FR',
+        'id' => 'INST',
     ],
 ];

@@ -214,6 +214,8 @@ return [
             'DELETE' => 'Excluir',
             'DUPLICATION' => 'Duplicar',
             'DOWNLOAD BLANK LOCKOUT' => 'Baixar ficha de bloqueio em branco',
+            'AJOUT D\'UN APPROBATEUR' => 'Adicionar um aprovador',
+            "AJOUT D'UN VERIFICATEUR" => 'Adicionar um verificador',
         ],
         'object' => [
             'LOCKOUT' => 'Bloqueio',
@@ -221,6 +223,11 @@ return [
             'NOTE' => 'Nota',
             'DEVICE' => 'Dispositivo',
             'MECHANISM' => 'Mecanismo',
+            'INSTRUCTION' => 'Instrução',
+            'DEVICE ICON' => 'Ícone de dispositivo',
+            'ENERGY' => 'Energia',
+            'POSITION' => 'Cargo',
         ],
     ],
+    'no_data_available' => 'Nenhum dado de ficha disponível',
 ];

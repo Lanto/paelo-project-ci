@@ -1341,4 +1341,6 @@ return [
     "delete_itinerary" => "Delete Itinerary",
     "not_started_yet" => "Not started yet",
     "reminder_active_uncompleted_note" => "Please note that only active users with the selected training marked as not completed in their account are displayed here.",
+    'object' => 'Object',
+    'comment' => 'Comment',
 ];
