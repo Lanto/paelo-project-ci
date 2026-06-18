@@ -607,9 +607,9 @@ $max_attendancy = $presentiel->training->max_attendancy ?? 0;
             const start_date = '{{ $presentiel->start_date }}';
             const cur_date = '{{ date("Y-m-d") }}';
             if (cur_date < start_date) {
-                const now_attendancy = '{{ $now_attendancy }}';
-                const max_attendancy = '{{ $max_attendancy }}';
-                if (now_attendancy >= max_attendancy) {
+                const now_attendancy = parseInt('{{ $now_attendancy }}');
+                const max_attendancy = parseInt('{{ $max_attendancy }}');
+                if (max_attendancy > 0 && now_attendancy >= max_attendancy) {
                     $('#register_participant').hide();
                     $('#message_register_participant').hide();
                     $('#course_has_reached_maximum_capacity').show();

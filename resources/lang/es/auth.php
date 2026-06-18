@@ -113,4 +113,5 @@ return [
     'licence_expired_message' => "La licencia de su empresa ha expirado. Por favor, contacte a support@paelo.ca para solicitar una renovación.",
     'temporary_shutdown_message' => "La aplicación no está disponible actualmente debido a un cierre temporal. Por favor, inténtelo de nuevo más tarde o contacte a support@paelo.ca para más detalles.",
     'technical_problem_message' => "La aplicación no está disponible actualmente por razones de mantenimiento técnico. Por favor, inténtelo de nuevo más tarde o contacte a support@paelo.ca para más detalles.",
+    'use_username_instead' => "Esta dirección de correo electrónico está vinculada a varias cuentas. Por favor, utilice su nombre de usuario en lugar del correo electrónico para iniciar sesión.",
 ];

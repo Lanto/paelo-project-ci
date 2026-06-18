@@ -15,5 +15,11 @@ return [
     'confirmation_duplication' => 'Confirmação de duplicação',
     'destination_company' => 'Empresa de destino',
     'source_company' => 'Empresa de origem',
+    'reactivate_selection_title' => 'Reactivar empresas',
+    'reactivate_selection_description' => 'Seleccione las empresas a reactivar. Desmarque las que desea mantener desactivadas.',
+    'confirm_reactivate_selected' => 'Reactivar empresas seleccionadas',
+    'disable_selection_title' => 'Desactivar empresas (modo mantenimiento)',
+    'disable_selection_description' => 'Seleccione las empresas a poner en modo mantenimiento. Desmarque las que desea mantener activas.',
+    'confirm_disable_selected' => 'Desactivar empresas seleccionadas',
 
 ];

@@ -79,12 +79,27 @@ class LoginRequest extends FormRequest
 
         $this->setCompanyByCode();
 
+        // Vérifier si l'email est utilisé par plusieurs utilisateurs dans la même compagnie
+        if ($this->inputType === 'email') {
+            $duplicateCount = User::where('email', $this->input('email'))
+                ->where('company_id', $this->input('company_id'))
+                ->where('is_deleted', 0)
+                ->count();
+
+            if ($duplicateCount > 1) {
+                throw ValidationException::withMessages([
+                    'duplicate_email' => __('auth.use_username_instead'),
+                ])->redirectTo(route('login', ['locale' => app()->getLocale()]));
+            }
+        }
+
         // Vérifier le statut de la compagnie (licence expirée, fermeture temporaire)
         $company = Company::find($this->input('company_id'));
         if ($company && $company->disabled && $company->disabled != 0) {
             $username = $this->input('username') ?? $this->input('email') ?? $this->input('input_type');
-            // Seul strainer1 peut se connecter si la compagnie est désactivée
-            if (strtolower(trim($username)) !== 'strainer1') {
+            // Seul strainer1 et administrator peuvent se connecter si la compagnie est désactivée
+                $protectedUsernames = ['strainer1', 'administrator'];
+                if (!in_array(strtolower(trim($username)), $protectedUsernames)) {
                 $disabledType = (int) $company->disabled;
                 if ($disabledType === 1) {
                     // Licence expirée

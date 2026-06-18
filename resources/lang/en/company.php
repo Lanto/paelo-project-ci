@@ -21,4 +21,10 @@ return [
     'confirm_maintenance_disable' => 'Are you sure you want to reactivate ALL companies?',
     'maintenance_mode_enabled' => 'Maintenance mode enabled for all companies.',
     'maintenance_mode_disabled' => 'All companies have been reactivated.',
+    'reactivate_selection_title' => 'Reactivate companies',
+    'reactivate_selection_description' => 'Select the companies to reactivate. Uncheck those you want to keep disabled.',
+    'confirm_reactivate_selected' => 'Reactivate selected companies',
+    'disable_selection_title' => 'Disable companies (maintenance mode)',
+    'disable_selection_description' => 'Select the companies to put in maintenance mode. Uncheck those you want to keep active.',
+    'confirm_disable_selected' => 'Disable selected companies',
 ];

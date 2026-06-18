@@ -901,6 +901,17 @@ class User extends Authenticatable
     }
 
     /**
+     * getLangNameAttribute — Retourne le nom complet de la langue (Français, English, etc.)
+     */
+    public function getLangNameAttribute()
+    {
+        if (is_numeric($this->lang)) {
+            return \App\Models\Langs::where('id', $this->lang)->value('name') ?? '';
+        }
+        return \App\Models\Langs::where('code', $this->lang)->value('name') ?? '';
+    }
+
+    /**
      * getFullNamesAttribute
      */
     public function getFullNamesAttribute()

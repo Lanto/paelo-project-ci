@@ -664,6 +664,7 @@ class TMController extends Controller
     protected function itinerary_job_export_data($is_excel=false)
     {
         $result_job_training_groups = Session::get('result_job_training_groups', []);
+        $result_trainings_vals = Session::get('result_trainings_vals', []);
         $result_itinerary_job = Session::get('result_itinerary_job', []);
         $result_users = Session::get('result_users', []);
         $col_user = (!in_array($this->user->role_user->role->id, [2, 3, 5])) ? 29 : 24;
@@ -799,7 +800,10 @@ class TMController extends Controller
                     $category_vals = $categories['vals'];
                     foreach ($category_vals as $training)
                     {
-                        $state = $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false;
+                        // $state = $result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false;
+                        $state = $type_id === JobTrainingGroup::COMPETENCY_TYPE_ID
+                            ? ($result_itinerary_job[$user_id][$job_training_group_id][$type_id][$training->id] ?? false)
+                            : ($result_trainings_vals[$user_id][$type_id][$training->id] ?? false);
 
                         if ($type_id === JobTrainingGroup::COMPETENCY_TYPE_ID) {
                             $data[$user_id][] = $is_excel ? ($state ?: '') : '';
@@ -844,13 +848,32 @@ class TMController extends Controller
         {
             if (count($request_data))
             {
-                $assigned_trainings =  $assigned_trainings_qb->distinct('assigned_training.id')->get();
+                if ($type == 'itinerary_job')
+                {
+                    $assigned_trainings =  $assigned_trainings_qb->get();
+                }
+                else 
+                {
+                    $assigned_trainings =  $assigned_trainings_qb->distinct('assigned_training.id')->get();
+                }
             }
             else 
             {
                 $assigned_trainings =  $assigned_trainings_qb->where('assigned_training.id', 0)->get();
             }
         }
+
+        /*
+        $sql = \Illuminate\Support\Str::replaceArray(
+            '?',
+            array_map(function ($value) {
+                return is_numeric($value) ? $value : "'" . addslashes($value) . "'";
+            }, $assigned_trainings_qb->getBindings()),
+            $assigned_trainings_qb->toSql()
+        );
+        var_dump($sql);
+        */
+
         Log::info('TMController::set_result get', ['type' => $type]);
 
         $job_training_groups_ids = [];
@@ -880,7 +903,8 @@ class TMController extends Controller
                 $job_training_groups_ids[$assigned_training->job_training_group_id] = $assigned_training->job_training_group_id;
             }
             $users[$user->id] = $user;
-            if ($assigned_training->user_training_id) {
+            if ($assigned_training->user_training_id) 
+            {
                 $user_training_ids[$assigned_training->user_training_id] = $assigned_training->user_training_id;
             }
         }
@@ -952,7 +976,8 @@ class TMController extends Controller
                         }
                     }
                     $result[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
-                    if (!empty($assigned_training->job_training_group_id)) {
+                    if (!empty($assigned_training->job_training_group_id)) 
+                    {
                         $result_itinerary_job[$user_id][$assigned_training->job_training_group_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
                     }
                     $result_trainings_vals[$user_id][$type_id][$training_id] = ['value' => $value, 'color' => $color];
@@ -981,7 +1006,7 @@ class TMController extends Controller
                 ->get(['user_id', 'job_training_group_id'])
                 ->groupBy('user_id')
                 ->map(fn ($rows) => $rows->pluck('job_training_group_id')->flip()->all());
-
+            
             foreach ($job_training_groups as $job_training_group)
             {
                 $job_training_group_id = $job_training_group->id;
@@ -1017,6 +1042,9 @@ class TMController extends Controller
             $job_training_groups = $new_job_training_groups;
             $result_stats['job_training_group'] = count($job_training_groups);
             
+            $job_training_group_prefix_ids = $this->request_data['job_training_group_prefix_id'] ?? [];
+            $job_training_group_ids = $this->request_data['job_training_group_id'] ?? [];
+            
             // Supprimer les utilisateurs qui ne font pas partis
             // Utiliser la map pré-chargée — plus de requête dans la boucle
             $exist_job_training_group_ids = [];
@@ -1038,9 +1066,14 @@ class TMController extends Controller
                 {
                     if (count($request_data))
                     {
-                        unset($result_itinerary_job[$user_id]);
-                        unset($result[$user_id]);
-                        unset($users[$user_id]);
+                        if (count($job_training_group_prefix_ids) == 0 && count($job_training_group_ids) == 0)
+                        {
+                            /*
+                            unset($result_itinerary_job[$user_id]);
+                            unset($result[$user_id]);
+                            unset($users[$user_id]);
+                            */
+                        }
                     }
                 }
             }
@@ -1050,7 +1083,10 @@ class TMController extends Controller
             {
                 if (!in_array($job_training_group_id, $exist_job_training_group_ids))
                 {
-                    unset($job_training_groups[$job_training_group_id]);
+                    if (count($job_training_group_prefix_ids) == 0 && count($job_training_group_ids) == 0)
+                    {
+                        unset($job_training_groups[$job_training_group_id]);
+                    }
                 }
             }
 
@@ -1120,6 +1156,7 @@ class TMController extends Controller
             $data['result_itinerary_job'] = $result_itinerary_job;
             $data['result_job_training_groups'] = $job_training_groups;
 
+            Session::put('result_trainings_vals', $data['result_trainings_vals']);
             Session::put('result_itinerary_job', $data['result_itinerary_job']);
             Session::put('result_job_training_groups', $data['result_job_training_groups']);
         }
@@ -1204,7 +1241,7 @@ class TMController extends Controller
         // On ne charge plus user_training.track_records ni user_training_modules via with().
         // Le progress est calculé en SQL (voir _buildProgressMap) — beaucoup plus rapide.
         $assigned_trainings_qb = $assigned_trainings_qb->with([
-            'user:id,fname,lname,ref,uid,department_id,location_id,employer_id,company_id',
+            'user:*',
             'training:id,name,prefix,category_id,platform_id,result',
             'training.category:id,code',
             'training.platform:id,type',
@@ -1214,15 +1251,18 @@ class TMController extends Controller
         ]);
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users', 'users.id', '=', 'assigned_training.user_id');
         $assigned_trainings_qb = $assigned_trainings_qb->where('users.is_deleted', 0)->where('users.status', '!=', 0);
-        $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'assigned_training.user_id');
-        $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training', 'training.id', '=', 'assigned_training.training_id');
-        $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('activities', 'activities.assigned_training_id', '=', 'assigned_training.id');
-        $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training_demand', 'training_demand.id', '=', 'assigned_training.training_demand_id');
+        if ($type == 'supervisor')
+        {
+            $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'assigned_training.user_id');
+            $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training', 'training.id', '=', 'assigned_training.training_id');
+            $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('activities', 'activities.assigned_training_id', '=', 'assigned_training.id');
+            $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training_demand', 'training_demand.id', '=', 'assigned_training.training_demand_id');
+        }
         if ($type == 'itinerary_job')
         {
             $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('job_training_selection', 'job_training_selection.training_id', '=', 'assigned_training.training_id');
             $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('job_training_group', 'job_training_group.id', '=', 'job_training_selection.job_training_group_id');
-            $assigned_trainings_qb = $assigned_trainings_qb->whereNotNull('job_training_selection.id');
+            // $assigned_trainings_qb = $assigned_trainings_qb->whereNotNull('job_training_selection.id');
         }
         if (!$is_training_administrator)
         {
@@ -1391,30 +1431,30 @@ class TMController extends Controller
                 ->orWhere('id', $this->company->id)
                 ->pluck('id');
 
-            $company_work_statuses = \App\Models\WorkStatus::where('company_id', $this->company->id)->get();
+            $company_work_statuses = \App\Models\WorkStatus::where('company_id', $this->company->id)->orderBy('name')->get();
 
             return [
-                'employers'         => \App\Models\Employer::where('company_id', $this->company->id)->get(),
+                'employers'         => \App\Models\Employer::where('company_id', $this->company->id)->orderBy('name')->get(),
                 'roles'             => \App\Models\Role::where('status', 1)->get(),
-                'departments'       => \App\Models\Department::where('company_id', $this->company->id)->get(),
-                'subdepartments'    => \App\Models\Subdepartment::where('company_id', $this->company->id)->get(),
-                'locations'         => \App\Models\Location::where('company_id', $this->company->id)->get(),
-                'teams'             => \App\Models\Team::where('company_id', $this->company->id)->get(),
-                'employe_categories'=> \App\Models\EmployeCategory::where('company_id', $this->company->id)->get(),
-                'place_of_births'   => \App\Models\PlaceOfBirth::where('company_id', $this->company->id)->get(),
+                'departments'       => \App\Models\Department::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'subdepartments'    => \App\Models\Subdepartment::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'locations'         => \App\Models\Location::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'teams'             => \App\Models\Team::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'employe_categories'=> \App\Models\EmployeCategory::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'place_of_births'   => \App\Models\PlaceOfBirth::where('company_id', $this->company->id)->orderBy('name')->get(),
                 'jobs_status'       => $company_work_statuses->count() > 0
                                         ? $company_work_statuses
-                                        : \App\Models\WorkStatus::where('company_id', 1)->get(),
+                                        : \App\Models\WorkStatus::where('company_id', 1)->orderBy('name')->get(),
                 'langs'             => \App\Models\Langs::all(),
-                'sections'          => \App\Models\Section::where('company_id', $this->company->id)->get(),
-                'subjobs'           => \App\Models\Subjob::where('company_id', $this->company->id)->get(),
-                'job_families'      => \App\Models\JobFamily::where('company_id', $this->company->id)->get(),
+                'sections'          => \App\Models\Section::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'subjobs'           => \App\Models\Subjob::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'job_families'      => \App\Models\JobFamily::where('company_id', $this->company->id)->orderBy('name')->get(),
                 'platforms'         => \App\Models\Platform::whereIn('id', [1, 2, 5])->get(),
                 'categories'        => \App\Models\Category::whereIn('id', [1, 2, 3, 4, 5, 6])->get(),
-                'trainings'         => \App\Models\Training::whereIn('company_id', $company_ids)->where('active', 1)->select('id', 'name', 'prefix')->get(),
+                'trainings'         => \App\Models\Training::whereIn('company_id', $company_ids)->where('active', 1)->select('id', 'name', 'prefix')->orderBy('name')->get(),
                 'trainers'          => \App\Models\Trainer::where('company_id', $this->company->id)->get(),
-                'equipements'       => \App\Models\Equipement::where('company_id', $this->company->id)->get(),
-                'works'             => \App\Models\Work::where('company_id', $this->company->id)->get(),
+                'equipements'       => \App\Models\Equipement::where('company_id', $this->company->id)->orderBy('name')->get(),
+                'works'             => \App\Models\Work::where('company_id', $this->company->id)->orderBy('name')->get(),
             ];
         });
     }

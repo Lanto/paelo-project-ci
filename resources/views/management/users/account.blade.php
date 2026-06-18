@@ -55,7 +55,7 @@
                                                         <td class="fw-bold text-muted">Matricule</td>
                                                         <td class="border-end">{{ $user->uid }}</td>
                                                         <td class="fw-bold text-muted">{{ __('users.lang') }}</td>
-                                                        <td>{{ $user->lang == 3 ? 'fr' : ($user->lang == 1 ? 'en' : ($user->lang == 2 ? 'es' : ($user->lang == 4 ? 'pt' : ''))) }}</td>
+                                                        <td>{{ $user->LangName }}</td>
                                                     </tr>
                                                     <tr>
                                                         <td class="fw-bold text-muted">Sexe</td>

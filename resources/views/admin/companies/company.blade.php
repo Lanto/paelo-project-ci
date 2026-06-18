@@ -10,22 +10,15 @@
                         <h3>{{ __('users.company') }}</h3>
                     </div>
                     <div class="col-md-6">
-                        @if(!$is_maintenance_active)
-                        <form action="{{ route('companies.maintenance.enable', $locale) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('company.confirm_maintenance_enable') }}')">
-                            @csrf
-                            <button type="submit" class="btn btn-danger me-2">
-                                <i class="ti ti-alert-triangle fs-4"></i>
-                                {{ __('company.enable_maintenance_all') }}
-                            </button>
-                        </form>
-                        @else
-                        <form action="{{ route('companies.maintenance.disable', $locale) }}" method="POST" class="d-inline" onsubmit="return confirm('{{ __('company.confirm_maintenance_disable') }}')">
-                            @csrf
-                            <button type="submit" class="btn btn-success me-2">
-                                <i class="ti ti-power fs-4"></i>
-                                {{ __('company.disable_maintenance_all') }}
-                            </button>
-                        </form>
+                        <button type="button" class="btn btn-danger me-2" data-bs-toggle="modal" data-bs-target="#disableCompaniesModal">
+                            <i class="ti ti-alert-triangle fs-4"></i>
+                            {{ __('company.enable_maintenance_all') }}
+                        </button>
+                        @if($is_maintenance_active)
+                        <button type="button" class="btn btn-success me-2" data-bs-toggle="modal" data-bs-target="#reactivateCompaniesModal">
+                            <i class="ti ti-power fs-4"></i>
+                            {{ __('company.disable_maintenance_all') }}
+                        </button>
                         @endif
                         <a class="btn btn-warning me-2" href="#" data-bs-toggle="modal" data-bs-target="#primary-header-modal-parent">
                             <i class="ti ti-circle-plus fs-4"></i>
@@ -50,7 +43,7 @@
                             <th>{{ __('users.max_user_number') }}</th>
                             <th>{{ __('auth.login_code') }}</th>
                             <th>{{ __('users.licence_type') }}</th>
-                            <th>{{ __('users.display') }}</th>
+                            <!--<th>{{ __('users.display') }}</th>!-->
                             <th>{{ __('users.disabled') }}</th>
                             <!-- <th>Stripe customer id</th>-->
                             <th>{{ __('app.actions') }}</th>
@@ -81,13 +74,14 @@
                                 LMS
                                 @endif
                             </td>
+                            <!--
                             <td class="text-center">
                                 @if ($company->display)
                                 <i class="ti ti-check fs-6 text-success"></i>
                                 @else
                                 <i class="ti ti-circle-x fs-6 text-danger"></i>
                                 @endif
-                            </td>
+                            </td>!-->
                             <td class="text-center">
                                 @if ($company->disabled)
                                 <i class="ti ti-check fs-6 text-success"></i>
@@ -223,6 +217,141 @@ $(document).ready(function() {
         let parent_company = selected.data('parent-company');
         $('#parent-compnay-name').val(parent_company);
     });
+
+    // Sélection multiple - Réactivation compagnies
+    $('#selectAllCompanies').on('change', function() {
+        $('.company-reactivate-checkbox').prop('checked', $(this).is(':checked'));
+    });
+
+    $('.company-reactivate-checkbox').on('change', function() {
+        let total = $('.company-reactivate-checkbox').length;
+        let checked = $('.company-reactivate-checkbox:checked').length;
+        $('#selectAllCompanies').prop('checked', total === checked);
+        $('#selectAllCompanies').prop('indeterminate', checked > 0 && checked < total);
+    });
+
+    // Sélection multiple - Désactivation compagnies
+    $('#selectAllCompaniesDisable').on('change', function() {
+        $('.company-disable-checkbox').prop('checked', $(this).is(':checked'));
+    });
+
+    $('.company-disable-checkbox').on('change', function() {
+        let total = $('.company-disable-checkbox').length;
+        let checked = $('.company-disable-checkbox:checked').length;
+        $('#selectAllCompaniesDisable').prop('checked', total === checked);
+        $('#selectAllCompaniesDisable').prop('indeterminate', checked > 0 && checked < total);
+    });
 });
 </script>
+
+{{-- Modale de désactivation en masse avec sélection multiple --}}
+<div class="modal fade" id="disableCompaniesModal" tabindex="-1" aria-labelledby="disableCompaniesModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg" style="max-height: 80vh;">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title text-white" id="disableCompaniesModalLabel">
+                    <i class="ti ti-alert-triangle"></i> {{ __('company.disable_selection_title') }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ route('companies.maintenance.enable', $locale) }}" method="POST">
+                @csrf
+                <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+                    <p class="text-muted mb-3">{{ __('company.disable_selection_description') }}</p>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;">
+                                        <input type="checkbox" id="selectAllCompaniesDisable" class="form-check-input" checked>
+                                    </th>
+                                    <th>{{ __('other.company_name') }}</th>
+                                    <th>{{ __('users.disabled') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($companies->where('disabled', 0) as $activeCompany)
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" name="company_ids[]" value="{{ $activeCompany->id }}" class="form-check-input company-disable-checkbox" checked>
+                                    </td>
+                                    <td>{{ $activeCompany->name }}</td>
+                                    <td><span class="badge bg-success">{{ __('app.active') }}</span></td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('app.cancel') }}</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="ti ti-alert-triangle"></i> {{ __('company.confirm_disable_selected') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{{-- Modale de réactivation en masse avec sélection multiple --}}
+<div class="modal fade" id="reactivateCompaniesModal" tabindex="-1" aria-labelledby="reactivateCompaniesModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable modal-lg" style="max-height: 80vh;">
+        <div class="modal-content">
+            <div class="modal-header bg-success text-white">
+                <h5 class="modal-title text-white" id="reactivateCompaniesModalLabel">
+                    <i class="ti ti-power"></i> {{ __('company.reactivate_selection_title') }}
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form action="{{ route('companies.maintenance.disable', $locale) }}" method="POST">
+                @csrf
+                <div class="modal-body" style="max-height: 60vh; overflow-y: auto;">
+                    <p class="text-muted mb-3">{{ __('company.reactivate_selection_description') }}</p>
+                    
+                    <div class="table-responsive">
+                        <table class="table table-striped table-hover">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;">
+                                        <input type="checkbox" id="selectAllCompanies" class="form-check-input" checked>
+                                    </th>
+                                    <th>{{ __('other.company_name') }}</th>
+                                    <th>{{ __('users.disabled') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach($companies->where('disabled', '!=', 0) as $disabledCompany)
+                                <tr>
+                                    <td>
+                                        <input type="checkbox" name="company_ids[]" value="{{ $disabledCompany->id }}" class="form-check-input company-reactivate-checkbox" checked>
+                                    </td>
+                                    <td>{{ $disabledCompany->name }}</td>
+                                    <td>
+                                        @if($disabledCompany->disabled == 1)
+                                            <span class="badge bg-warning">{{ __('users.license_expired') }}</span>
+                                        @elseif($disabledCompany->disabled == 2)
+                                            <span class="badge bg-danger">{{ __('users.technical_problem') }}</span>
+                                        @elseif($disabledCompany->disabled == 3)
+                                            <span class="badge bg-dark">{{ __('users.temporary_shutdown') }}</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ __('app.cancel') }}</button>
+                    <button type="submit" class="btn btn-success">
+                        <i class="ti ti-power"></i> {{ __('company.confirm_reactivate_selected') }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @endsection

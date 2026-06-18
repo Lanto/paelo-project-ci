@@ -21,90 +21,21 @@ class CompetencyUserController extends Controller
      */
     public function list(Request $request)
     {
-        $searchUser        = $request->input('user_name');
-        $searchService     = $request->input('service_name');
-        $searchCompetency  = $request->input('competency_name');
-        $searchDate        = $request->input('date_of_issue');
-        $searchValidity    = $request->input('validity');
-        $searchValidate    = $request->input('validate');
-        $searchCertificate = $request->input('certificate');
+        $query = $this->buildListQuery($request);
 
-        $query = CompetencyUser::query()
-            ->with([
-                'competency:id,name',
-                'service:id,name',
-                'user:id,fname,lname',
-            ])
-            ->where('user_competencies.company_id', $this->company->id);
-
-        if (auth()->user()->role_user->role_id == 6) {
-            $query->whereHas('user', function ($q) {
-                $q->where('employer_id', auth()->user()->employer_id);
-            });
-        }
-
-        if (!empty($searchUser)) {
-            $query->whereHas('user', function ($q) use ($searchUser) {
-                $q->where(function ($sub) use ($searchUser) {
-                    $sub->where('fname', 'like', "%{$searchUser}%")
-                        ->orWhere('lname', 'like', "%{$searchUser}%");
-                });
-            });
-        }
-
-        if (!empty($searchService)) {
-            $query->whereHas('service', function ($q) use ($searchService) {
-                $q->where('name', 'like', "%{$searchService}%");
-            });
-        }
-
-        if (!empty($searchCompetency)) {
-            $query->whereHas('competency', function ($q) use ($searchCompetency) {
-                $q->where('name', 'like', "%{$searchCompetency}%");
-            });
-        }
-
-        if (!empty($searchDate)) {
-            $query->whereDate('user_competencies.date', $searchDate);
-        }
-
-        if ($searchValidity !== null && $searchValidity !== '') {
-            $query->where('user_competencies.validity', 'like', "%{$searchValidity}%");
-        }
-
-        if (!empty($searchCertificate)) {
-            $query->where('user_competencies.certification', 'like', "%{$searchCertificate}%");
-        }
-
-        if ($searchValidate !== null && $searchValidate !== '') {
-            $val = (int) $searchValidate;
-            $now = now()->format('Y-m-d');
-
-            if ($val === 1) {
-                $query->whereRaw('DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) >= ?', [$now]);
-            } else {
-                $query->where(function ($q) use ($now) {
-                    $q->whereRaw('DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) < ?', [$now])
-                        ->orWhereNull('user_competencies.date')
-                        ->orWhereNull('user_competencies.validity');
-                });
-            }
-        }
-
-        $competencyUsers = $query
+        $orderedQuery = $query
             ->join('users', 'users.id', '=', 'user_competencies.user_id')
             ->orderBy('users.fname')
             ->orderBy('users.lname')
             ->orderBy('user_competencies.id')
-            ->select('user_competencies.*')
-            ->paginate(10)
-            ->appends($request->except('page'));
+            ->select('user_competencies.*');
 
-        $userRowspan = [];
-        foreach ($competencyUsers as $competencyUser) {
-            if ($competencyUser->user_id) {
-                $userRowspan[$competencyUser->user_id] = ($userRowspan[$competencyUser->user_id] ?? 0) + 1;
-            }
+        $perPage = $request->input('per_page');
+        if ($perPage === 'all') {
+            $count = (clone $orderedQuery)->count();
+            $competencyUsers = $orderedQuery->paginate($count ?: 1)->appends($request->except('page'));
+        } else {
+            $competencyUsers = $orderedQuery->paginate(10)->appends($request->except('page'));
         }
 
         $canEditModal = !in_array(auth()->user()->role_user->role->id, [2, 3, 5]);
@@ -137,7 +68,6 @@ class CompetencyUserController extends Controller
             'services',
             'users',
             'competencies',
-            'userRowspan',
             'canEditModal'
         ));
     }
@@ -350,7 +280,7 @@ class CompetencyUserController extends Controller
     /**
      * Export competency users to Excel file
      */
-    public function export()
+    public function export(Request $request)
     {
         $spreadsheet = new Spreadsheet();
         $sheet = $spreadsheet->getActiveSheet();
@@ -366,10 +296,12 @@ class CompetencyUserController extends Controller
         $sheet->setCellValue('G' . $row, __('users.validate'));
         $sheet->setCellValue('H' . $row, __('users.certificate'));
 
-        // Get competency users data
-        $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
-            ->where('company_id', $this->company->id)
-            ->orderBy('id', 'asc')
+        $competencyUsers = $this->buildListQuery($request)
+            ->join('users', 'users.id', '=', 'user_competencies.user_id')
+            ->orderBy('users.fname')
+            ->orderBy('users.lname')
+            ->orderBy('user_competencies.id')
+            ->select('user_competencies.*')
             ->get();
 
         $row = 2;
@@ -428,5 +360,80 @@ class CompetencyUserController extends Controller
         } catch (\Exception $e) {
             return redirect()->back()->with('error', __('users.error_loading_certification') . ': ' . $e->getMessage());
         }
+    }
+
+    private function buildListQuery(Request $request)
+    {
+        $searchUser        = $request->input('user_name');
+        $searchService     = $request->input('service_name');
+        $searchCompetency  = $request->input('competency_name');
+        $searchDate        = $request->input('date_of_issue');
+        $searchValidity    = $request->input('validity');
+        $searchValidate    = $request->input('validate');
+        $searchCertificate = $request->input('certificate');
+
+        $query = CompetencyUser::query()
+            ->with([
+                'competency:id,name',
+                'service:id,name',
+                'user:id,fname,lname',
+            ])
+            ->where('user_competencies.company_id', $this->company->id);
+
+        if (auth()->user()->role_user->role_id == 6) {
+            $query->whereHas('user', function ($q) {
+                $q->where('employer_id', auth()->user()->employer_id);
+            });
+        }
+
+        if (!empty($searchUser)) {
+            $query->whereHas('user', function ($q) use ($searchUser) {
+                $q->where(function ($sub) use ($searchUser) {
+                    $sub->where('fname', 'like', "%{$searchUser}%")
+                        ->orWhere('lname', 'like', "%{$searchUser}%");
+                });
+            });
+        }
+
+        if (!empty($searchService)) {
+            $query->whereHas('service', function ($q) use ($searchService) {
+                $q->where('name', 'like', "%{$searchService}%");
+            });
+        }
+
+        if (!empty($searchCompetency)) {
+            $query->whereHas('competency', function ($q) use ($searchCompetency) {
+                $q->where('name', 'like', "%{$searchCompetency}%");
+            });
+        }
+
+        if (!empty($searchDate)) {
+            $query->whereDate('user_competencies.date', $searchDate);
+        }
+
+        if ($searchValidity !== null && $searchValidity !== '') {
+            $query->where('user_competencies.validity', 'like', "%{$searchValidity}%");
+        }
+
+        if (!empty($searchCertificate)) {
+            $query->where('user_competencies.certification', 'like', "%{$searchCertificate}%");
+        }
+
+        if ($searchValidate !== null && $searchValidate !== '') {
+            $val = (int) $searchValidate;
+            $now = now()->format('Y-m-d');
+
+            if ($val === 1) {
+                $query->whereRaw('DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) >= ?', [$now]);
+            } else {
+                $query->where(function ($q) use ($now) {
+                    $q->whereRaw('DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) < ?', [$now])
+                        ->orWhereNull('user_competencies.date')
+                        ->orWhereNull('user_competencies.validity');
+                });
+            }
+        }
+
+        return $query;
     }
 }

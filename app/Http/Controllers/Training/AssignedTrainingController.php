@@ -370,7 +370,7 @@ class AssignedTrainingController extends Controller
             $data['users'] = User::where('company_id', $this->company->id)
                 ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
                 ->select('id', 'lname', 'fname', 'ref', 'uid')->get();
-            $data['employers'] = Employer::where('company_id', $this->company->id)->get();
+            $data['employers'] = Employer::where('company_id', $this->company->id)->orderBy('name')->get();
         }
 
         $group_company_id = $this->company->group_company_id;
@@ -388,20 +388,20 @@ class AssignedTrainingController extends Controller
         $data['is_training_administrator'] = $this->user->role_user->role_id == 8;
         $data['company_list'] = $company_list;
         $data['roles'] = Role::where('status', 1)->get();
-        $data['departments'] = Department::where('company_id', $this->company->id)->get();
-        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->get();
-        $data['locations'] = Location::where('company_id', $this->company->id)->get();
-        $data['teams'] = Team::where('company_id', $this->company->id)->get();
-        $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->get();
-        $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->get();
+        $data['departments'] = Department::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['locations'] = Location::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['teams'] = Team::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->orderBy('name')->get();
         $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
-        $company_work_statuses = WorkStatus::where('company_id', $this->company->id)->get();
+        $company_work_statuses = WorkStatus::where('company_id', $this->company->id)->orderBy('name')->get();
 
         if ($company_work_statuses->count() > 0) {
             $data['jobs_status'] = $company_work_statuses;
         } else {
-            $data['jobs_status'] = WorkStatus::where('company_id', 1)->get();
+            $data['jobs_status'] = WorkStatus::where('company_id', 1)->orderBy('name')->get();
         }
         $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['lockouts'] = [0 => __('app.no'), 1 => __('app.yes')];
@@ -415,10 +415,10 @@ class AssignedTrainingController extends Controller
         $data['trainings'] = Training::whereIn('company_id', $company_ids)->where('active', 1)->select('id', 'name', 'prefix')->get();
         $data['training_status'] = ['In Progress' => __('app.in_progress'), 'Need for Practice' => __('app.need_for_practice'), 'Completed' => __('app.completed')];
         $data['trainers'] = Trainer::where('company_id', $this->company->id)->get();
-        $data['sections'] = Section::where('company_id', $this->company->id)->get();
-        $data['subjobs'] = Subjob::where('company_id', $this->company->id)->get();
-        $data['works'] = Work::where('company_id', $this->company->id)->get();
-        $data['jobs_family'] = JobFamily::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['sections'] = Section::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['subjobs'] = Subjob::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['works'] = Work::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['jobs_family'] = JobFamily::where('company_id', $this->company->id)->orderBy('name')->get();
         $data['supervisors'] = [];
 
         $data['format']  = ['csv' => __('app.CSV'), 'html' => __('app.HTML'), 'txt' => __('app.Text'), 'pdf' => __('app.PDF'), 'xls' => __('app.Excel_95'), 'xlsx' => __('app.Excel_2007')];

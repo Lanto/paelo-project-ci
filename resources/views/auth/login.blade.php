@@ -102,19 +102,37 @@
     <h3>{{ __('auth.login') }}</h3>
 </div>
 
-{{-- ⚠️ Message licence expirée --}}
+{{-- ⚠️ TOUS LES MESSAGES D'ERREUR — sous le logo, fond rouge --}}
+
+{{-- Message email relié à plusieurs comptes --}}
+@if($errors->has('duplicate_email'))
+<div class="alert text-center mb-3" style="font-weight: bold; background-color: #dc3545; color: #fff; border: none; border-radius: 5px;">
+    <i class="ti ti-alert-triangle fs-5"></i><br>
+    {{ $errors->first('duplicate_email') }}
+</div>
+@endif
+
+{{-- Message licence expirée --}}
 @if($errors->has('company_disabled') && $errors->first('company_disabled') === 'licence_expired')
-<div class="alert alert-danger text-center mb-3" style="font-weight: bold;">
+<div class="alert text-center mb-3" style="font-weight: bold; background-color: #dc3545; color: #fff; border: none; border-radius: 5px;">
     <i class="ti ti-alert-circle fs-5"></i><br>
     {{ __('auth.licence_expired_message') }}
 </div>
 @endif
 
-{{-- � Message problème technique / maintenance --}}
+{{-- Message problème technique / maintenance --}}
 @if($errors->has('company_disabled') && $errors->first('company_disabled') === 'technical_problem')
-<div class="alert alert-warning text-center mb-3" style="font-weight: bold;">
-    <i class="ti ti-tool fs-5"></i><br>
+<div class="alert text-center mb-3" style="font-weight: bold; background-color: #dc3545; color: #fff; border: none; border-radius: 5px;">
+    <i class="ti ti-alert-circle fs-5"></i><br>
     {{ __('auth.technical_problem_message') }}
+</div>
+@endif
+
+{{-- Message fermeture temporaire --}}
+@if($errors->has('company_disabled') && $errors->first('company_disabled') === 'temporary_shutdown')
+<div class="alert text-center mb-3" style="font-weight: bold; background-color: #dc3545; color: #fff; border: none; border-radius: 5px;">
+    <i class="ti ti-alert-circle fs-5"></i><br>
+    ⚠️ {{ __('auth.temporary_shutdown_message') }} ⚠️
 </div>
 @endif
 
@@ -325,39 +343,6 @@
             {{ __('app.login_as_microsoft') }}
         </a>
     </div>
-@endif
-
-{{-- 🚨 Bandeau défilant fermeture temporaire --}}
-@if($errors->has('company_disabled') && $errors->first('company_disabled') === 'temporary_shutdown')
-<style>
-    .shutdown-marquee {
-        background-color: #dc3545;
-        color: white;
-        padding: 10px 0;
-        overflow: hidden;
-        white-space: nowrap;
-        position: fixed;
-        bottom: 0;
-        left: 0;
-        right: 0;
-        z-index: 9999;
-        font-weight: bold;
-        font-size: 15px;
-        box-shadow: 0 -2px 10px rgba(0,0,0,0.3);
-    }
-    .shutdown-marquee span {
-        display: inline-block;
-        padding-left: 100%;
-        animation: marquee 20s linear infinite;
-    }
-    @keyframes marquee {
-        0% { transform: translateX(0); }
-        100% { transform: translateX(-100%); }
-    }
-</style>
-<div class="shutdown-marquee">
-    <span>⚠️ {{ __('auth.temporary_shutdown_message') }} ⚠️</span>
-</div>
 @endif
 
 @endsection

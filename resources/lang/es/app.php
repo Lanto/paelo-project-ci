@@ -841,6 +841,8 @@ return [
     'text_show_in_recurring_calendar' => 'La selección predeterminada creará la formación solo una vez, en la fecha elegida.',
     'the_trainee_can_perform_the_task_autonomously_and_safely' => 'El aprendiz puede realizar la tarea de forma autónoma y segura',
     'the_trainee_has_mastered_the_task' => 'El aprendiz ha dominado la tarea',
+    'select_trainer_before_confirming_last_task' => 'Seleccione un formador antes de confirmar el dominio de la última tarea.',
+    'trainer_required_before_confirming_last_task' => 'Debe seleccionar un formador antes de confirmar el dominio de la última tarea.',
     'theory_by_trainer' => 'Teoría por el formador',
     'theory_exercises' => 'Teoría/Ejercicios',
     'three_months' => 'Tres meses',

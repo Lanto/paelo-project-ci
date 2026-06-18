@@ -222,12 +222,13 @@ class TrainController extends Controller
     {
         $video = "video_$locale";
         $tutorial_video = $category->$video;
-        if (!$tutorial_video)
-        {
-            $tutorial_video = 'videos/default-category-tutorial-video.mp4';
+        
+        // Retourner null si la catégorie n'a pas de vidéo configurée
+        if (!$tutorial_video || trim($tutorial_video) === '') {
+            return null;
         }
-        $tutorial_video = Storage::url($tutorial_video);
-        return $tutorial_video;
+
+        return Storage::url($tutorial_video);
     }
 
     /**

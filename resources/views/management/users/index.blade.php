@@ -9,6 +9,61 @@
         right: 25px;
         z-index: 10;
     }
+
+    /* Amélioration affichage des filtres dans le tableau utilisateurs */
+    #table-users thead .form-select,
+    #table-users thead .form-control {
+        min-width: 130px;
+        font-size: 12px;
+        padding: 4px 8px;
+        white-space: nowrap;
+        overflow: visible;
+    }
+
+    #table-users thead th {
+        min-width: 120px;
+        white-space: nowrap;
+        vertical-align: middle;
+        font-size: 13px;
+    }
+
+    #table-users thead .form-select.select2 {
+        min-width: 150px;
+    }
+
+    /* Afficher le texte complet dans les cellules du tableau */
+    #table-users tbody td {
+        white-space: nowrap;
+        vertical-align: middle;
+        font-size: 13px;
+    }
+
+    /* Colonne Actions : afficher TOUS les boutons sans coupure */
+    #table-users tbody td:first-child,
+    #table-users thead th:first-child {
+        min-width: 280px;
+        white-space: nowrap;
+        overflow: visible;
+    }
+
+    #table-users tbody td:first-child .btn {
+        margin-bottom: 2px;
+    }
+
+    /* Les colonnes de dates un peu plus larges */
+    #table-users thead .daterange {
+        min-width: 160px;
+    }
+
+    /* Select2 dans le tableau - afficher le texte complet */
+    #table-users .select2-container {
+        min-width: 130px !important;
+    }
+
+    #table-users .select2-container .select2-selection--single {
+        height: 32px;
+        font-size: 12px;
+    }
 </style>
 @php 
 $is_visible_list = App\Helper\TableView::is_visible('visible_users');
@@ -984,13 +1039,7 @@ foreach ($is_visible_list as $var => $val)
                                     @endif
                                     @endif
                                     @if ($is_visible_lang)
-                                    <td>
-                                        @foreach ($langs as $ln)
-                                        @if ($ln->code == $user->lang || $ln->id == $user->lang)
-                                        {{ $ln->name }}
-                                        @endif
-                                        @endforeach
-                                    </td>
+                                    <td>{{ $user->LangName }}</td>
                                     @endif
                                     @if(!in_array(Auth::user()->role_user->role_id, [2, 3, 5]))
                                     @if ($is_visible_sex)

@@ -89,10 +89,10 @@ $canAuthorize = ((int) $user->authorizer === (int) auth()->id()) || in_array((in
                             <label for="lang">{{ __('users.language') }}</label>
                             <select class="form-control" id="lang" name="lang" disabled>
                                 <option value="">{{ __('app.select') }}</option>
-                                <option value="en" {{ $user->lang == 'en' ? 'selected' : '' }}>English</option>
-                                <option value="fr" {{ $user->lang == 'fr' ? 'selected' : '' }}>Français</option>
-                                <option value="es" {{ $user->lang == 'es' ? 'selected' : '' }}>Español</option>
-                                <option value="pt" {{ $user->lang == 'pt' ? 'selected' : '' }}>Portugais</option>
+                                <option value="en" {{ $user->LangCode == 'en' ? 'selected' : '' }}>English</option>
+                                <option value="fr" {{ $user->LangCode == 'fr' ? 'selected' : '' }}>Français</option>
+                                <option value="es" {{ $user->LangCode == 'es' ? 'selected' : '' }}>Español</option>
+                                <option value="pt" {{ $user->LangCode == 'pt' ? 'selected' : '' }}>Portugais</option>
                             </select>
                         </div>
                     </div>

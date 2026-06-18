@@ -299,14 +299,14 @@ class UserController extends Controller
     {
         $data = [];
 
-        $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['place_of_births'] = PlaceOfBirth::where('company_id', $this->company->id)->orderBy('name')->get();
         $data['roles'] = Role::where('status', 1)->get();
         $data['langs'] = Langs::all();
-        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['departments'] = Department::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['locations'] = Location::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['employers'] = Employer::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['subdepartments'] = Subdepartment::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['departments'] = Department::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['locations'] = Location::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['employe_categories'] = EmployeCategory::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['employers'] = Employer::where('company_id', $this->company->id)->orderBy('name')->get();
         $data['lockouts'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['procedures'] = [0 => __('app.no'), 1 => __('app.yes')];
         $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
@@ -315,15 +315,15 @@ class UserController extends Controller
             'active'   => __('users.active'),
         ];
         $data['sexes'] = [0 => __('users.male'), 1 => __('users.female'), -1 => __('app.other')];
-        $data['works'] = Work::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['jobs_family'] = JobFamily::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['teams'] = Team::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['sections'] = Section::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
-        $data['subjobs'] = Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $data['works'] = Work::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['jobs_family'] = JobFamily::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['teams'] = Team::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['sections'] = Section::where('company_id', $this->company->id)->orderBy('name')->get();
+        $data['subjobs'] = Subjob::where('company_id', $this->company->id)->orderBy('name')->get();
         $data['supervisors'] = [];
-        $job_status = WorkStatus::where('company_id', $this->company->id)->get();
+        $job_status = WorkStatus::where('company_id', $this->company->id)->orderBy('name')->get();
         if ($job_status->isEmpty()) {
-            $job_status = WorkStatus::where('company_id', 1)->get();
+            $job_status = WorkStatus::where('company_id', 1)->orderBy('name')->get();
         }
         $data['job_status'] = $job_status;
 
@@ -335,6 +335,7 @@ class UserController extends Controller
      */
     public function view(Request $request, $locale, $id)
     {
+
         $editor = Auth::user(); // l'utilisateur connecté (celui qui fait l'action)
         $rols = [];
         $competencyUsers = CompetencyUser::with(['competency', 'service', 'user'])
@@ -346,8 +347,8 @@ class UserController extends Controller
         $services = TrainingService::where('company_id', $this->company->id)->get();
         $users = User::where('company_id', $this->company->id)->get();
         $user = User::with(['user_forms.form'])->findOrFail($id);
+        $this->check_company($user); //null
 
-        $this->check_company($user);
         
         $companies = Company::all();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
@@ -380,9 +381,6 @@ class UserController extends Controller
             $trainer_ids[] = $trainer->id;
         }
         $data['trainers'] = $trainers;
-
-
-
 
         $trainer_users = User::where('company_id', $this->company->id)->whereNotIn('id', $trainer_ids)->get();
         $data['trainer_users'] = $trainer_users;
@@ -440,23 +438,22 @@ class UserController extends Controller
             ->with('assigned_trainings')
             ->get();
 
-        // Pour les formations présentielles, nous devons récupérer les informations de formation différemment
-        // car training_id pointe vers l'ID de la session présentiel, pas vers l'ID de la formation originale
+            // Pour les formations présentielles, récupérer le nom via la relation training
+        // (training_id pointe maintenant correctement vers la table training)
         foreach ($user_presentiel_trainings as $user_training) {
-
-            // Récupérer la session présentiel
-            $presentiel = \App\Models\Presentiel::find($user_training->training_id);
-            if ($presentiel) {
-                // Récupérer la formation originale
-                $original_training = \App\Models\Training::find($presentiel->training_id);
-                if ($original_training) {
-                    // Créer un objet training factice avec les bonnes informations
-                    $user_training->training = $original_training;
-                    $user_training->training->duration = $this->sec_to_time($original_training->duration_pr + $original_training->duration_th);
+            if ($user_training->training && $user_training->training->id) {
+                $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_th);
+            } elseif ($user_training->presentiel_id) {
+                // Fallback : si training_id ne résout pas, utiliser presentiel_id
+                $presentiel = \App\Models\Presentiel::find($user_training->presentiel_id);
+                if ($presentiel) {
+                    $original_training = \App\Models\Training::find($presentiel->training_id);
+                    if ($original_training) {
+                        $user_training->training = $original_training;
+                        $user_training->training->duration = $this->sec_to_time($original_training->duration_pr + $original_training->duration_th);
+                    }
                 }
             }
-
-            // $user_training->training->duration = $this->sec_to_time($user_training->training->duration_pr + $user_training->training->duration_th);
         }
 
         $data['user_forms_7'] = [];
@@ -1323,21 +1320,59 @@ class UserController extends Controller
             $isContractor = true;
         }
 
+        $hasSupervisorAssignments = Supervisor::withoutGlobalScope('default_order')
+            ->where('user_id', $this->user->id)
+            ->exists();
+        $hasInstructorAssignments = Instructor::where('user_id', $this->user->id)->exists();
+
+        $isSupervisor = $isSupervisor || $hasSupervisorAssignments;
+        $isInstructor = $isInstructor || $hasInstructorAssignments;
+
         // Récupérer le terme de recherche (ID de l'apprenti)
         $search = $request->input('search', '');
 
+        $sortBy = $request->input('sort_by', 'fname');
+        $sortDir = $request->input('sort_dir', 'asc');
+        $allowedSort = ['lname', 'fname', 'uid'];
+        if (!in_array($sortBy, $allowedSort, true)) {
+            $sortBy = 'fname';
+        }
+        if (!in_array(strtolower($sortDir), ['asc', 'desc'], true)) {
+            $sortDir = 'asc';
+        }
+
         // Récupérer tous les apprentis pour le select
-        if ($isSupervisor) {
-            $allTrainees = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+        if ($hasSupervisorAssignments || $hasInstructorAssignments) {
+            $assignedTraineeIds = $this->getAssignedTraineeIds($this->user->id);
+
+            $buildAssignedQuery = function () use ($assignedTraineeIds) {
+                return User::withoutGlobalScope('default_order')
+                    ->select('id', 'fname', 'lname', 'uid')
+                    ->where('is_deleted', 0)
+                    ->whereIn('id', $assignedTraineeIds);
+            };
+
+            $allTrainees = $this->applyTraineeListSort($buildAssignedQuery(), 'fname', 'asc')->get();
+
+            $query = $buildAssignedQuery();
+            if ($search) {
+                $query->where('id', $search);
+            }
+
+            $trainees = $this->applyTraineeListSort($query, $sortBy, $sortDir)->get();
+        } else if ($isSupervisor) {
+            $allTraineesQuery = Supervisor::withoutGlobalScope('default_order')
+                ->join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
                 ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->orderBy('users.lname')
-                ->get();
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
 
-            $query = Supervisor::join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+            $allTrainees = $this->applyTraineeListSort($allTraineesQuery, 'fname', 'asc', 'users')->get();
+
+            $query = Supervisor::withoutGlobalScope('default_order')
+                ->join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('supervisors.user_id', $this->user->id)
@@ -1348,16 +1383,16 @@ class UserController extends Controller
                 $query->where('users.id', $search);
             }
 
-            $trainees = $query->get();
+            $trainees = $this->applyTraineeListSort($query, $sortBy, $sortDir, 'users')->get();
         } else if ($isInstructor) {
-            $allTrainees = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
+            $allTraineesQuery = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
                 ->where('users.is_deleted', 0)
                 ->where('instructors.user_id', $this->user->id)
                 ->select('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid')
-                ->orderBy('users.lname')
-                ->get();
+                ->groupBy('users.id', 'users.fname', 'users.lname', 'users.uid');
+
+            $allTrainees = $this->applyTraineeListSort($allTraineesQuery, 'fname', 'asc', 'users')->get();
 
             $query = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
                 ->join('users', 'user_training.user_id', '=', 'users.id')
@@ -1370,15 +1405,19 @@ class UserController extends Controller
                 $query->where('users.id', $search);
             }
 
-            $trainees = $query->get();
+            $trainees = $this->applyTraineeListSort($query, $sortBy, $sortDir, 'users')->get();
         } else {
-            $allTrainees = User::select('id', 'fname', 'lname', 'uid')
-                ->where('company_id', $this->user->company_id)
-                ->where('is_deleted', 0)
-                ->orderBy('lname')
-                ->get();
+            $allTrainees = $this->applyTraineeListSort(
+                User::withoutGlobalScope('default_order')
+                    ->select('id', 'fname', 'lname', 'uid')
+                    ->where('company_id', $this->user->company_id)
+                    ->where('is_deleted', 0),
+                'fname',
+                'asc'
+            )->get();
 
-            $query = User::select('id', 'fname', 'lname', 'uid')
+            $query = User::withoutGlobalScope('default_order')
+                ->select('id', 'fname', 'lname', 'uid')
                 ->where('company_id', $this->user->company_id)
                 ->where('is_deleted', 0);
 
@@ -1386,7 +1425,7 @@ class UserController extends Controller
                 $query->where('id', $search);
             }
 
-            $trainees = $query->orderBy('lname')->get();
+            $trainees = $this->applyTraineeListSort($query, $sortBy, $sortDir)->get();
         }
 
 
@@ -1397,6 +1436,45 @@ class UserController extends Controller
             'isInstructor' => $isInstructor,
             'search' => $search
         ]);
+    }
+
+    private function getAssignedTraineeIds(int $userId)
+    {
+        $supervisorIds = Supervisor::withoutGlobalScope('default_order')
+            ->join('user_training', 'supervisors.user_training_id', '=', 'user_training.id')
+            ->join('users', 'user_training.user_id', '=', 'users.id')
+            ->where('users.is_deleted', 0)
+            ->where('supervisors.user_id', $userId)
+            ->pluck('users.id');
+
+        $instructorIds = Instructor::join('user_training', 'instructors.user_training_id', '=', 'user_training.id')
+            ->join('users', 'user_training.user_id', '=', 'users.id')
+            ->where('users.is_deleted', 0)
+            ->where('instructors.user_id', $userId)
+            ->pluck('users.id');
+
+        return $supervisorIds->merge($instructorIds)->unique()->values();
+    }
+
+    private function applyTraineeListSort($query, string $sortBy, string $sortDir, string $columnPrefix = '')
+    {
+        $p = $columnPrefix !== '' ? $columnPrefix . '.' : '';
+
+        $query->reorder();
+
+        if ($sortBy === 'uid') {
+            return $query->orderBy($p . 'uid', $sortDir);
+        }
+
+        if ($sortBy === 'lname') {
+            return $query
+                ->orderByRaw('LOWER(' . $p . 'lname) ' . $sortDir)
+                ->orderByRaw('LOWER(' . $p . 'fname) ' . $sortDir);
+        }
+
+        return $query
+            ->orderByRaw('LOWER(' . $p . 'fname) ' . $sortDir)
+            ->orderByRaw('LOWER(' . $p . 'lname) ' . $sortDir);
     }
 
     public function traineeDetails(Request $request, $locale, $trainee_id)
@@ -1448,23 +1526,15 @@ class UserController extends Controller
             ->get();
 
         // Get training groups
-        $training_groups = AssignedTraining::select('assigned_training.*', 'assigned_training.id')
-            ->leftJoin('training_group', 'training_group.id', '=', 'assigned_training.training_group_id')
-            ->leftJoin('training', 'training.id', '=', 'assigned_training.training_id')
-            ->leftJoin('categories', 'categories.id', '=', 'assigned_training.category_id')
-            ->leftJoin('platforms', 'platforms.id', '=', 'assigned_training.platform_id')
-            ->where('assigned_training.training_group_id', '!=', null)
-            ->where('assigned_training.user_id', $trainee_id)
+        $training_groups = AssignedTraining::with(['platform', 'activities', 'training_group', 'category', 'training'])
+            ->whereNotNull('training_group_id')
+            ->where('user_id', $trainee_id)
             ->get();
 
         // Get job itineraries
-        $job_itineraries = AssignedTraining::select('assigned_training.*', 'assigned_training.id')
-            ->leftJoin('job_training_group', 'job_training_group.id', '=', 'assigned_training.job_training_group_id')
-            ->leftJoin('training', 'training.id', '=', 'assigned_training.training_id')
-            ->leftJoin('categories', 'categories.id', '=', 'assigned_training.category_id')
-            ->leftJoin('platforms', 'platforms.id', '=', 'assigned_training.platform_id')
-            ->where('assigned_training.job_training_group_id', '!=', null)
-            ->where('assigned_training.user_id', $trainee_id)
+        $job_itineraries = AssignedTraining::with(['platform', 'activities', 'job_training_group', 'category', 'training'])
+            ->whereNotNull('job_training_group_id')
+            ->where('user_id', $trainee_id)
             ->get();
 
         // Get all assigned trainings for global tab (including non-completed)
@@ -1505,56 +1575,10 @@ class UserController extends Controller
             ->where('user_id', $trainee_id)
             ->get();
 
-        $services = TrainingService::all();
-        $users = User::all();
+        $services = TrainingService::where('company_id', $this->company->id)->get();
+        $users = User::where('company_id', $this->company->id)->where('is_deleted', 0)->get();
 
-        $competencies = Competency::all();
-
-        // Calculate overall progress
-        $overall_progress = 0;
-        $total_trainings = $trainings->count() + $Othertrainings->count();
-        if ($total_trainings > 0) {
-            $total_progress = 0;
-            foreach ($trainings as $training) {
-                $progress = UserTraining::calculateProgress($training->id);
-                if ($progress) {
-                    $total_progress += ($progress[2] + $progress[3] + $progress[4]) / 3;
-                }
-            }
-            foreach ($Othertrainings as $training) {
-                $progress = UserTraining::calculateProgress($training->id);
-                if ($progress) {
-                    $total_progress += $progress[2];
-                }
-            }
-            $overall_progress = $total_progress / $total_trainings;
-        }
-
-
-        //calculate progress for each training
-        foreach ($Othertrainings as $other_training) {
-            $progress = UserTraining::calculateProgress($other_training->id);
-            if ($progress) {
-                $other_training['progress'] = $progress[2];
-            } else {
-                $other_training['progress'] = 0;
-            }
-        }
-
-        //calculate progress for category 3 trainings
-        foreach ($trainings as $training) {
-            $progress = UserTraining::calculateProgress($training->id);
-            if ($progress) {
-                $training['progressA'] = $progress[2];
-                $training['progressI'] = $progress[3];
-                $training['progressS'] = $progress[4];
-            } else {
-                $training['progressA'] = 0;
-                $training['progressI'] = 0;
-                $training['progressS'] = 0;
-            }
-        }
-
+        $competencies = Competency::where('company_id', $this->company->id)->get();
 
         $connected_user = $this->user;
         $role_id = optional(optional($connected_user->role_user)->role)->id;
@@ -1577,6 +1601,52 @@ class UserController extends Controller
             $isTrainer = true;
         }
 
+        // Calculate overall progress
+        $overall_progress = 0;
+        $total_trainings = $trainings->count() + $Othertrainings->count();
+        if ($total_trainings > 0) {
+            $total_progress = 0;
+            foreach ($trainings as $training) {
+                $progress = UserTraining::calculateProgress($training->id, null, $isSupervisor, $isInstructor, $isTrainer);
+                if ($progress) {
+                    $total_progress += ($progress[2] + $progress[3] + $progress[4]) / 3;
+                }
+            }
+            foreach ($Othertrainings as $training) {
+                $progress = UserTraining::calculateProgress($training->id, null, $isSupervisor, $isInstructor, $isTrainer);
+                if ($progress) {
+                    $total_progress += $progress[2];
+                }
+            }
+            $overall_progress = $total_progress / $total_trainings;
+        }
+
+
+        //calculate progress for each training
+        foreach ($Othertrainings as $other_training) {
+            $progress = UserTraining::calculateProgress($other_training->id, null, $isSupervisor, $isInstructor, $isTrainer);
+            if ($progress) {
+                $other_training['progress'] = $progress[2];
+            } else {
+                $other_training['progress'] = 0;
+            }
+        }
+
+        //calculate progress for category 3 trainings
+        foreach ($trainings as $training) {
+            $progress = UserTraining::calculateProgress($training->id, null, $isSupervisor, $isInstructor, $isTrainer);
+            if ($progress) {
+                $training['progressA'] = $progress[2];
+                $training['progressI'] = $progress[3];
+                $training['progressS'] = $progress[4];
+            } else {
+                $training['progressA'] = 0;
+                $training['progressI'] = 0;
+                $training['progressS'] = 0;
+            }
+        }
+
+
         $data = [
             'trainee_id' => $trainee_id,
             'categories' => $categories,
@@ -1587,8 +1657,8 @@ class UserController extends Controller
             'isInstructor' => $isInstructor,
             'isSupervisor' => $isSupervisor,
             'isTrainer' => $isTrainer,
-            'supervisors' => $supervisors,
-            'instructors' => $instructors,
+            'training_supervisors' => $supervisors,
+            'training_instructors' => $instructors,
             'evaluations' => $evaluations,
             'training_groups' => $training_groups,
             'job_itineraries' => $job_itineraries,
@@ -1598,9 +1668,6 @@ class UserController extends Controller
             'users' => $users,
             'competencies' => $competencies
         ];
-
-        $tmController = new TMController($request);
-        $data = $tmController->set_result('itinerary_job', [], $data, $trainee_id);
 
         return view('management.users.traineedetails', $data);
     }

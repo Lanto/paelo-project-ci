@@ -490,6 +490,8 @@ return [
     "Instructor" => "Instructor",
     "the_trainee_can_perform_the_task_autonomously_and_safely" => "The trainee can perform the task autonomously and safely",
     "the_trainee_has_mastered_the_task" => "The Trainee Has Mastered the Task",
+    "select_trainer_before_confirming_last_task" => "Please select a trainer before confirming mastery of the last task.",
+    "trainer_required_before_confirming_last_task" => "You must select a trainer before confirming mastery of the last task.",
     "comments" => "Comments",
     "i_read_the_task_and_it_is_in_progress" => "I read the task and it is in progress",
     "i_read_the_task" => "I Read the Task",

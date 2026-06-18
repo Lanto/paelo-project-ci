@@ -6,7 +6,6 @@
         border: 1px solid;
         border-radius: 8px;
         padding: 10px 10px 10px 10px;
-        /* background-color: #FFF8DC; */
     }
 
     .exam-answer-sortable {
@@ -14,15 +13,47 @@
         border-radius: 20px;
     }
 
-    /*
-    .exam-answer-sortable:focus,
-    .exam-answer-sortable:hover {
-        background-color: #eee;
+    /* Overlay pour bloquer les clics en dehors du SCORM */
+    .scorm-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1040;
+        background: rgba(0,0,0,0.3);
+        display: none;
     }
-    */
+    .scorm-overlay.active {
+        display: block;
+    }
+    /* Le contenu SCORM et les boutons passent au-dessus de l'overlay */
+    .scorm-active-zone {
+        position: relative;
+        z-index: 1050;
+    }
+    /* Bouton flottant soumettre en fullscreen */
+    #fullscreen-floating-btns {
+        background: rgba(0,0,0,0.7);
+        padding: 10px 15px;
+        border-radius: 10px;
+        cursor: grab;
+        user-select: none;
+    }
+    #fullscreen-floating-btns:active {
+        cursor: grabbing;
+    }
+    #fullscreen-floating-btns .btn {
+        cursor: pointer;
+    }
 </style>
+
+{{-- Overlay pour bloquer les menus --}}
+@if($track_record->user_training->training->platform_id == 1)
+<div class="scorm-overlay active" id="scorm-overlay"></div>
+@endif
 <div class="main-content container-fluid">
-    <section class="section">
+    <section class="section {{ $track_record->user_training->training->platform_id == 1 ? 'scorm-active-zone' : '' }}">
         <form action="" method="POST" enctype="multipart/form-data" class="needs-validation" id="form-track-record" novalidate>
             @csrf
             <input type="hidden" name="track_record_id" value="{{ $track_record->id }}" />
@@ -211,12 +242,21 @@
                                     $launchQuery = '?ShowDebug=1';
                                 }
                             @endphp
-                            <div class="p-3 text-center" id="contentTable" oncontextmenu="return false;">
+                            <div class="p-3 text-center" id="contentTable" oncontextmenu="return false;" style="position: relative;">
                                 <div class="mb-1">
-                                    <button type="button" class="btn btn-success btn-lg mb-4" onclick="openFullscreen(this);">
+                                    <button type="button" class="btn btn-success btn-lg mb-4" onclick="openFullscreenContainer();">
                                         {{ __('app.click_here_to_enlarge') }}
                                         &nbsp;
                                         <i class="ti ti-arrows-maximize"></i>
+                                    </button>
+                                </div>
+                                {{-- Bouton soumettre flottant dans le conteneur fullscreen --}}
+                                <div id="fullscreen-floating-btns" style="display:none; position:absolute; bottom:15px; left:15px; right:15px; z-index:9999;">
+                                    <button type="button" class="btn btn-danger" id="fs-stop-btn" style="border-radius:50px; padding:10px 20px; box-shadow:0 4px 12px rgba(0,0,0,0.4);">
+                                        <i class="ti ti-player-stop fs-4"></i> {{ __('app.stop_training') }}
+                                    </button>
+                                    <button type="button" class="btn btn-primary float-end" id="fs-submit-btn" disabled style="border-radius:50px; padding:10px 20px; box-shadow:0 4px 12px rgba(0,0,0,0.4);">
+                                        <i class="ti ti-checklist fs-4"></i> {{ __('app.submit') }}
                                     </button>
                                 </div>
                                 <iframe id="extContent"
@@ -258,6 +298,36 @@
                                         var w = document.getElementById("contentTable").offsetWidth;
                                         cont.style.width = 853 * w / 853;
                                         cont.style.height = 480 * w / 853;
+
+                                        // Injecter l'intercepteur dans l'iframe pour bloquer reports.easygenerator.com
+                                        cont.addEventListener('load', function() {
+                                            try {
+                                                var iframeWindow = cont.contentWindow;
+                                                if (iframeWindow) {
+                                                    // Intercepter XMLHttpRequest dans l'iframe
+                                                    var origOpen = iframeWindow.XMLHttpRequest.prototype.open;
+                                                    iframeWindow.XMLHttpRequest.prototype.open = function(method, url) {
+                                                        if (typeof url === 'string' && /reports\.easygenerator\.com/i.test(url)) {
+                                                            console.log('[Paelo] Blocked external LRS in iframe:', url);
+                                                            arguments[1] = 'data:application/json,[]';
+                                                        }
+                                                        return origOpen.apply(this, arguments);
+                                                    };
+                                                    // Intercepter fetch dans l'iframe
+                                                    var origFetch = iframeWindow.fetch;
+                                                    iframeWindow.fetch = function(resource, config) {
+                                                        if (typeof resource === 'string' && /reports\.easygenerator\.com/i.test(resource)) {
+                                                            console.log('[Paelo] Blocked external LRS fetch in iframe:', resource);
+                                                            return Promise.resolve(new iframeWindow.Response('[]', {status: 200, headers: {'Content-Type': 'application/json'}}));
+                                                        }
+                                                        return origFetch.call(this, resource, config);
+                                                    };
+                                                    console.log('[Paelo] Iframe interceptor injected successfully');
+                                                }
+                                            } catch(e) {
+                                                console.warn('[Paelo] Cannot inject into iframe (cross-origin):', e.message);
+                                            }
+                                        });
                                     }
                                     data = data_scorm;
 
@@ -293,7 +363,7 @@
                                                     }
 
                                                     const summary = result.summary;
-                                                    const isCompleted = Boolean(summary.completed || summary.passed);
+                                                    const isCompleted = Boolean(summary.completed || (summary.passed && (summary.score_scaled >= 1.0 || summary.score_raw >= 100)));
 
                                                     if (submitButton) submitButton.disabled = !isCompleted;
                                                     if (submitLink) {
@@ -689,6 +759,124 @@
 <script type="text/javascript">
     $(function() {
         $("#modal-dialog-result-exam").modal("show");
+    });
+</script>
+@endif
+
+@if(in_array($task->data_type, ['scorm', 'xapi']))
+<script>
+    // Mettre le conteneur en fullscreen (pas juste l'iframe)
+    function openFullscreenContainer() {
+        var container = document.getElementById("contentTable");
+        if (container.requestFullscreen) {
+            container.requestFullscreen();
+        } else if (container.mozRequestFullScreen) {
+            container.mozRequestFullScreen();
+        } else if (container.webkitRequestFullscreen) {
+            container.webkitRequestFullscreen();
+        } else if (container.msRequestFullscreen) {
+            container.msRequestFullscreen();
+        }
+    }
+
+    $(function() {
+        var fsSubmitBtn = document.getElementById('fs-submit-btn');
+        var fsStopBtn = document.getElementById('fs-stop-btn');
+        var floatingBtns = document.getElementById('fullscreen-floating-btns');
+        var submitStore = document.getElementById('submit_store');
+        var submitStoreLink = document.getElementById('submit_store_link');
+        var stopTraining = document.getElementById('stop_training');
+        var iframe = document.getElementById('extContent');
+        var enlargeBtn = document.querySelector('[onclick="openFullscreenContainer();"]');
+
+        // Afficher/cacher les boutons flottants en fullscreen
+        document.addEventListener('fullscreenchange', function() {
+            if (document.fullscreenElement === document.getElementById('contentTable')) {
+                floatingBtns.style.display = 'block';
+                // Cacher le bouton agrandir
+                if (enlargeBtn) enlargeBtn.style.display = 'none';
+                // Agrandir l'iframe en fullscreen
+                if (iframe) {
+                    iframe.style.width = '100%';
+                    iframe.style.height = 'calc(100vh - 80px)';
+                }
+                // Synchroniser l'état
+                syncFloatingSubmit();
+            } else {
+                floatingBtns.style.display = 'none';
+                // Réafficher le bouton agrandir
+                if (enlargeBtn) enlargeBtn.style.display = '';
+                // Restaurer la taille de l'iframe
+                if (iframe) {
+                    iframe.style.width = '1024px';
+                    iframe.style.height = '576px';
+                }
+            }
+        });
+
+        function syncFloatingSubmit() {
+            if (submitStore) {
+                fsSubmitBtn.disabled = submitStore.disabled;
+            } else if (submitStoreLink) {
+                fsSubmitBtn.disabled = (submitStoreLink.style.pointerEvents === 'none');
+            }
+        }
+
+        // Observer les changements du bouton principal
+        if (submitStore) {
+            new MutationObserver(syncFloatingSubmit).observe(submitStore, { attributes: true, attributeFilter: ['disabled'] });
+        }
+        if (submitStoreLink) {
+            new MutationObserver(syncFloatingSubmit).observe(submitStoreLink, { attributes: true, attributeFilter: ['style'] });
+        }
+
+        // Actions des boutons flottants
+        fsSubmitBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (submitStore && !submitStore.disabled) {
+                submitStore.click();
+            } else if (submitStoreLink && submitStoreLink.style.pointerEvents !== 'none') {
+                submitStoreLink.click();
+            }
+        });
+
+        fsStopBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            if (document.exitFullscreen) document.exitFullscreen();
+            setTimeout(function() {
+                if (stopTraining) {
+                    stopTraining.click();
+                } else {
+                    window.location.href = "{{ route('training.index', [$locale]) }}";
+                }
+            }, 200);
+        });
+
+        // Drag & Drop pour les boutons flottants
+        var isDragging = false;
+        var dragOffsetX = 0;
+        var dragOffsetY = 0;
+
+        floatingBtns.addEventListener('mousedown', function(e) {
+            // Ne pas drag si on clique sur un bouton
+            if (e.target.closest('.btn')) return;
+            isDragging = true;
+            dragOffsetX = e.clientX - floatingBtns.offsetLeft;
+            dragOffsetY = e.clientY - floatingBtns.offsetTop;
+            e.preventDefault();
+        });
+
+        document.addEventListener('mousemove', function(e) {
+            if (!isDragging) return;
+            floatingBtns.style.left = (e.clientX - dragOffsetX) + 'px';
+            floatingBtns.style.top = (e.clientY - dragOffsetY) + 'px';
+            floatingBtns.style.bottom = 'auto';
+            floatingBtns.style.right = 'auto';
+        });
+
+        document.addEventListener('mouseup', function() {
+            isDragging = false;
+        });
     });
 </script>
 @endif
