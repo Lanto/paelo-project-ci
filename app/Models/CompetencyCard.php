@@ -119,6 +119,14 @@ class CompetencyCard extends Model
         return [];
     }
 
+    /**
+     * Rôles autorisés à approuver ou refuser une demande en attente.
+     */
+    public static function approverRoleIds(): array
+    {
+        return [Role::SUPER_TRAINER_ROLE_ID, 5];
+    }
+
     public function userCanApprove(?int $userId = null): bool
     {
         if (!$this->isPending()) {
@@ -127,7 +135,12 @@ class CompetencyCard extends Model
 
         $userId = (int) ($userId ?? auth()->id());
 
-        return in_array($userId, $this->getApproverIds(), false);
+        return User::where('id', $userId)
+            ->where('company_id', $this->company_id)
+            ->whereHas('roles', function ($query) {
+                $query->whereIn('role_id', self::approverRoleIds());
+            })
+            ->exists();
     }
 
 }
