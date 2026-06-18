@@ -56,6 +56,8 @@ document.addEventListener("DOMContentLoaded", function () {
   // =====================================
   // widgest-chart-2
   // =====================================
+  var chart2Element = document.querySelector("#widgest-chart-2");
+  if (chart2Element) {
   var options = {
     series: [
       {
@@ -129,10 +131,11 @@ document.addEventListener("DOMContentLoaded", function () {
   };
 
   var chart = new ApexCharts(
-    document.querySelector("#widgest-chart-2"),
+    chart2Element,
     options
   );
   chart.render();
+  }
 
   // =====================================
   // widgest-chart-3
