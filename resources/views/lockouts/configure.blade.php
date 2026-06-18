@@ -67,6 +67,9 @@
                                         type="button" id="dropdownVerificationNotes" data-bs-toggle="dropdown"
                                         aria-expanded="false">
                                         <i class="ti ti-notes"></i> Note de vérification
+                                        @if (isset($lockout_note_verifications) && $lockout_note_verifications->count())
+                                            <span class="badge rounded-pill text-bg-primary">{{ $lockout_note_verifications->count() }}</span>
+                                        @endif
                                     </button>
                                     <ul class="dropdown-menu" aria-labelledby="dropdownVerificationNotes"
                                         style="min-width: 350px;max-height: 50vh;overflow-y: auto;">

@@ -281,7 +281,7 @@ class LockoutsController extends Controller
 
         return Pdf::view('lockouts.print', compact('lockout', 'linkedLockout'))
             ->format('a4')
-            ->name($lockout->code . '_' . $lockout->version . '.pdf')
+            ->name(__('lockouts.lockout_filename') . ' - ' . $lockout->equipment_id . ' - ' . $lockout->equipment_description . ' - ' . $lockout->code . ' - v' . $lockout->version . '.pdf')
             ->orientation('landscape')
             ->margins(20, 10, 20, 10) //margins($top, $right, $bottom, $left)
             ->headerView('lockouts.print.pdf_header', compact('lockout', 'linkedLockout'))
@@ -958,6 +958,60 @@ class LockoutsController extends Controller
         }
     }
 
+    public function storeVerification($locale, Lockouts $lockout, Request $request)
+    {
+        if (! in_array($lockout->status, ['writed', 'verified'])) {
+            return redirect()->back()->with('error', trans('lockouts.message.add_verifier_invalid_status'));
+        }
+
+        $validated = $request->validate([
+            'verified_by' => 'required|exists:users,id',
+            'verified_at' => 'required|date',
+        ]);
+
+        $user = User::where('id', $validated['verified_by'])
+            ->where('company_id', auth()->user()->company_id)
+            ->where('lockout_role', User::LOCKOUT_ROLE_CHECKER)
+            ->first();
+
+        if (is_null($user)) {
+            return back()->withErrors(['verified_by' => trans('lockouts.message.verifier_not_found')])->withInput();
+        }
+
+        $existingVerification = LockoutVerification::where('lockout_id', $lockout->id)
+            ->where('user_id', $validated['verified_by'])
+            ->where('is_deleted', false)
+            ->first();
+
+        if ($existingVerification) {
+            return back()->withErrors(['verified_by' => trans('lockouts.message.verifier_already_exists')])->withInput();
+        }
+
+        $lockoutVerification = new LockoutVerification();
+        $lockoutVerification->user_id = $validated['verified_by'];
+        $lockoutVerification->lockout_id = $lockout->id;
+        $lockoutVerification->date_verified = $validated['verified_at'];
+        $lockoutVerification->is_deleted = false;
+        $lockoutVerification->save();
+
+        if ($lockout->status === 'writed') {
+            $lockout->status = 'verified';
+            $lockout->save();
+        }
+
+        LockoutHistory::logAction(
+            auth()->user()->id,
+            LockoutHistory::ACTION_AJOUT_VERIFICATEUR,
+            LockoutHistory::OBJECT_LOCKOUT,
+            $lockout->id,
+            'Ajout du vérificateur ' . $user->fullname
+        );
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.add_verifier_success'))
+            ->withFragment('header');
+    }
+
     public function destroyVerification($locale, Lockouts $lockout, LockoutVerification $verification, Request $request)
     {
         $validated = $request->validate([
@@ -993,6 +1047,44 @@ class LockoutsController extends Controller
 
         return redirect()->route('lockouts.configure', [$locale, $lockout])
             ->with('success', trans('lockouts.message.delete_verification_success'))
+            ->withFragment('header');
+    }
+
+    public function storeApprover($locale, Lockouts $lockout, Request $request)
+    {
+        if ($lockout->status !== 'verified') {
+            return redirect()->back()->with('error', trans('lockouts.message.add_approver_invalid_status'));
+        }
+
+        $validated = $request->validate([
+            'approved_by' => 'required|exists:users,id',
+            'approved_at' => 'required|date',
+        ]);
+
+        $user = User::where('id', $validated['approved_by'])
+            ->where('company_id', auth()->user()->company_id)
+            ->where('lockout_role', User::LOCKOUT_ROLE_APPROVER)
+            ->first();
+
+        if (is_null($user)) {
+            return back()->withErrors(['approved_by' => trans('lockouts.message.approver_not_found')])->withInput();
+        }
+
+        $lockout->status = 'approved';
+        $lockout->approved_by = $validated['approved_by'];
+        $lockout->approved_at = $validated['approved_at'];
+        $lockout->save();
+
+        LockoutHistory::logAction(
+            auth()->user()->id,
+            LockoutHistory::ACTION_AJOUT_APPROBATEUR,
+            LockoutHistory::OBJECT_LOCKOUT,
+            $lockout->id,
+            'Approbation par ' . $user->fullname
+        );
+
+        return redirect()->route('lockouts.configure', [$locale, $lockout])
+            ->with('success', trans('lockouts.message.add_approver_success'))
             ->withFragment('header');
     }
 

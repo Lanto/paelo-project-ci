@@ -35,9 +35,13 @@ return [
             'approved_by' => 'Approbé par',
             'approved_at' => 'Approbé le',
             'approved_section_title' => 'Approbation de la fiche',
+            'add_verifier_section_title' => 'Ajouter un vérificateur',
         ],
         'select' => [
             'linked_lockout' => 'Fiche de cadenassage à lier',
+        ],
+        'button' => [
+            'approve' => 'Approuver',
         ],
     ],
     'form_edit' => 'Formulaire de modification de la fiche',
@@ -78,6 +82,14 @@ return [
         'add_trade_success' => 'Métier ajouté avec succès',
         'delete_trade_success' => 'Métier supprimé avec succès',
         'delete_verification_success' => 'Vérification supprimée avec succès',
+        'add_verifier_success' => 'Vérificateur ajouté avec succès',
+        'add_verifier_invalid_status' => 'Impossible d\'ajouter un vérificateur à cette fiche dans son état actuel.',
+        'verifier_not_found' => 'Vérificateur introuvable.',
+        'verifier_already_exists' => 'Ce vérificateur a déjà vérifié cette fiche.',
+        'add_approver_success' => 'Fiche approuvée avec succès',
+        'add_approver_invalid_status' => 'Impossible d\'approuver cette fiche dans son état actuel.',
+        'approver_not_found' => 'Approbateur introuvable.',
+        'delete_approver_success' => 'Approbation supprimée avec succès',
         'verification_not_found' => 'Vérification non trouvée',
         'confirm_delete_verification' => 'Êtes-vous sûr de vouloir supprimer cette vérification ?',
         'confirm_delete' => 'Êtes-vous sûr de vouloir supprimer cette fiche de cadenassage ?',
@@ -207,6 +219,7 @@ return [
             'DELETE' => 'Supprimer',
             'DUPLICATION' => 'Dupliquer',
             'DOWNLOAD BLANK LOCKOUT' => 'Télécharger la fiche de cadenassage vierge',
+            
         ],
         'object' => [
             'LOCKOUT' => 'Cadenassage',
