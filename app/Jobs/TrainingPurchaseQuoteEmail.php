@@ -27,17 +27,19 @@ class TrainingPurchaseQuoteEmail implements ShouldQueue
      */
     public function handle(): void
     {
-        if (!$this->canSendMail('TrainingPurchaseQuoteEmail - to: ' . $this->data['email_to'])) {
+        if (!$this->canSendMail('TrainingPurchaseQuoteEmail - to: ' . implode(',', (array)$this->data['email_to']))) {
             return;
         }
 
         try {
             $data = $this->data;
             $mailBuilder = Mail::to($data['email_to']);
-            $mailBuilder->cc($data['email_from']);
+            if (!empty($data['email_request'])) {
+                $mailBuilder->cc($data['email_request']);
+            }
             $mailBuilder->send(new TrainingPurchaseQuote($data));
         } catch (\Exception $e) {
-            $this->handleMailException($e, 'TrainingPurchaseQuoteEmail - to: ' . $this->data['email_to']);
+            $this->handleMailException($e, 'TrainingPurchaseQuoteEmail - to: ' . implode(',', (array)$this->data['email_to']));
         }
     }
 }
