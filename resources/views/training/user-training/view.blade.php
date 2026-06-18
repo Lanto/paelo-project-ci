@@ -29,7 +29,11 @@
                     </div>
                     <div class="col-md-6 text-end">
                         <h4 class="card-title">
-                            {{ $tasks_status[1] }} / {{ $tasks_status[0] }} {{ __('app.completed') }}
+                            @if (!empty($booklet_summary))
+                                {{ $booklet_summary['mastered'] }} / {{ $booklet_summary['total'] }} {{ __('app.trainee_mastered') }}
+                            @else
+                                {{ $tasks_status[1] }} / {{ $tasks_status[0] }} {{ __('app.completed') }}
+                            @endif
                         </h4>
                     </div>
                 </div>
@@ -355,15 +359,21 @@
                                                     @if (in_array($category_id, array(3, 4, 5, 6)))
                                                     <td>{{ $track_record->task->title }}</td>
                                                     <td>
-                                                        @if ($task_completed_date)
-                                                        <i class="ti ti-check fs-6 text-success"></i>
+                                                        @if ((int) $track_record->trainee === 0)
+                                                        <i class="ti ti-x fs-6 text-danger"></i>
+                                                        @elseif ((int) $track_record->trainee === 1)
+                                                        <i class="ti ti-check fs-6 text-warning"></i>
+                                                        @elseif ((int) $track_record->trainee === 2)
+                                                        <i class="ti ti-settings fs-6 text-primary"></i>
+                                                        @elseif ((int) $track_record->trainee >= 3)
+                                                        <i class="ti ti-checks fs-6 text-success"></i>
                                                         @else
                                                         <i class="ti ti-x fs-6 text-danger"></i>
                                                         @endif
                                                     </td>
-                                                    <td>{{ $task_completed_date }}</td>
+                                                    <td>{{ $track_record->trainee_date }}</td>
                                                     <td>
-                                                        @if ($track_record->instructor_date)
+                                                        @if ((int) $track_record->instructor === 1)
                                                         <i class="ti ti-check fs-6 text-success"></i>
                                                         @else
                                                         <i class="ti ti-x fs-6 text-danger"></i>
@@ -371,7 +381,7 @@
                                                     </td>
                                                     <td>{{ $track_record->instructor_date }}</td>
                                                     <td>
-                                                        @if ($track_record->supervisor_date)
+                                                        @if ((int) $track_record->supervisor === 1)
                                                         <i class="ti ti-check fs-6 text-success"></i>
                                                         @else
                                                         <i class="ti ti-x fs-6 text-danger"></i>
@@ -797,6 +807,7 @@
                 },
             },
             yaxis: {
+                max: 100,
                 title: {
                     text: "{{ __('app.completition_percentage') }}",
                 },
@@ -820,12 +831,22 @@
     });
 </script>
 
+@php
+    $statusChartCategories = [
+        __('app.total'),
+        __('app.trainee_read'),
+        __('app.trainee_in_progress'),
+        __('app.trainee_mastered'),
+        __('app.instructor'),
+        __('app.supervisor'),
+    ];
+@endphp
 <script type="text/javascript">
     $(function() {
         var options_basic = {
             series: [{
                 name: "{{ __('app.count') }}",
-                data: <?php echo json_encode($tasks_status) ?>
+                data: <?php echo json_encode($booklet_chart_data ?? $tasks_status) ?>
             }],
             chart: {
                 fontFamily: "inherit",
@@ -849,14 +870,7 @@
                 enabled: false,
             },
             xaxis: {
-                categories: [
-                    "{{ __('app.completed') }}",
-                    "{{ __('app.trainee_read') }}",
-                    "{{ __('app.trainee_in_progress') }}",
-                    "{{ __('app.trainee_mastered') }}",
-                    "{{ __('app.instructor') }}",
-                    "{{ __('app.supervisor') }}"
-                ],
+                categories: @json($statusChartCategories),
                 labels: {
                     style: {
                         colors: "#a1aab2",
