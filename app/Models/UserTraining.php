@@ -180,9 +180,7 @@ class UserTraining extends Model
         if ($is_supervisor || $is_instructor) {
             
             if ($user_training->category_id == 3) {
-                $pA = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'trainee'));
-                $pI = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'instructor'));
-                $pS = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'supervisor'));
+                [$pA, $pI, $pS] = self::bookletProgressPercentages($user_training_id);
                 $count = 1;
 
                 $title = self::getTrainingTitle($user_training);
@@ -201,9 +199,7 @@ class UserTraining extends Model
                 return [$user_training->category_id, "", $pA / $count, $pI / $count, $pS / $count, $count];
             }
             else if ($user_training->category_id == 4) {
-                $pA = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'trainee'));
-                $pI = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'instructor'));
-                $pS = intval(100 * self::percentageTasksCheckedBy($user_training_id, 'supervisor'));
+                [$pA, $pI, $pS] = self::bookletProgressPercentages($user_training_id);
                 $count = 1;
 
                 $title = self::getTrainingTitle($user_training);
@@ -212,24 +208,7 @@ class UserTraining extends Model
         }
         else {
             if ($user_training->category_id == 3) {
-                $total_tasksA = TrackRecord::where('user_training_id', $user_training_id)->count();
-                $completed_tasksA = TrackRecord::where('user_training_id', $user_training_id)
-                    ->where('trainee', 3)
-                    ->count();
-                $pA = $total_tasksA > 0 ? intval(($completed_tasksA / $total_tasksA) * 100) : 0;
-
-                $total_tasksI = TrackRecord::where('user_training_id', $user_training_id)->count();
-                $completed_tasksI = TrackRecord::where('user_training_id', $user_training_id)
-                    ->where('instructor', 1)
-                    ->count();
-                $pI = $total_tasksI > 0 ? intval(($completed_tasksI / $total_tasksI) * 100) : 0;
-
-                $total_tasksS = TrackRecord::where('user_training_id', $user_training_id)->count();
-                $completed_tasksS = TrackRecord::where('user_training_id', $user_training_id)
-                    ->where('supervisor', 1)
-                    ->count();
-                $pS = $total_tasksS > 0 ? intval(($completed_tasksS / $total_tasksS) * 100) : 0;
-                
+                [$pA, $pI, $pS] = self::bookletProgressPercentages($user_training_id);
                 $count = 1;
 
                 $title = self::getTrainingTitle($user_training);
@@ -255,9 +234,34 @@ class UserTraining extends Model
 
                 return [$user_training->category_id, "", $count > 0 ? ($pA / $count * 100) : 0, $count > 0 ? ($pI / $count) : 0, $count > 0 ? ($pS / $count) : 0, $count];
             }
+            else if ($user_training->category_id == 4) {
+                [$pA, $pI, $pS] = self::bookletProgressPercentages($user_training_id);
+                $count = 1;
+
+                $title = self::getTrainingTitle($user_training);
+                return [$user_training->category_id, $title, $pA, $pI, $pS, $user_training_id, $count];
+            }
         }
 
         return null;
+    }
+
+    private static function bookletProgressPercentages(int $user_training_id): array
+    {
+        $total = TrackRecord::where('user_training_id', $user_training_id)->count();
+        if ($total === 0) {
+            return [0, 0, 0];
+        }
+
+        $mastered = TrackRecord::where('user_training_id', $user_training_id)->where('trainee', 3)->count();
+        $instructor = TrackRecord::where('user_training_id', $user_training_id)->where('instructor', 1)->count();
+        $supervisor = TrackRecord::where('user_training_id', $user_training_id)->where('supervisor', 1)->count();
+
+        return [
+            intval(($mastered / $total) * 100),
+            intval(($instructor / $total) * 100),
+            intval(($supervisor / $total) * 100),
+        ];
     }
 
     private static function isTrainingCompleted($user_training): bool

@@ -717,11 +717,18 @@ class UserTrainingController extends Controller
             $completed_tasks_list_all = [];
             $completed_tasks_list_a_i_s = [];
             $chart_modules_label = [];
+            $categoryId = (int) $user_training->training->category->id;
+            $isBookletCategory = in_array($categoryId, [3, 4, 5, 6], true);
             foreach ($track_record_modules as $module_id => $list_task)
             {
                 $completed_tasks_list_a_i_s[$module_id]["i"] = 0;
                 $completed_tasks_list_a_i_s[$module_id]["s"] = 0;
                 $completed_tasks_list_a_i_s[$module_id]["a"] = 0;
+                if ($isBookletCategory) {
+                    $completed_tasks_list_a_i_s[$module_id]['a_read'] = 0;
+                    $completed_tasks_list_a_i_s[$module_id]['a_progress'] = 0;
+                    $completed_tasks_list_a_i_s[$module_id]['a_mastered'] = 0;
+                }
 
                 $completed_tasks_list[$module_id] = 0;
                 $completed = true;
@@ -730,9 +737,11 @@ class UserTrainingController extends Controller
                     $chart_modules_label[$module_id] = $track_record->module->name;
                     if ($i == 0)
                     {
-                        $timestamp = $track_record->last_stop;
+                        $timestamp = $isBookletCategory
+                            ? ($track_record->trainee_date ?: $track_record->last_stop)
+                            : $track_record->last_stop;
                     }
-                    if ($user_training->training->category->id == 2)
+                    if ($categoryId === 2)
                     {
                         if ($track_record->trainee == 0)
                         {
@@ -744,6 +753,38 @@ class UserTrainingController extends Controller
                             $completed_tasks++;
                             $completed_tasks_list[$module_id]++;
                             $completed_tasks_list_all[$module_id][$track_record->task_id] = $track_record->last_stop ? date("Y-m-d", $track_record->last_stop) : false;
+                        }
+                    }
+                    elseif ($isBookletCategory)
+                    {
+                        if ((int) $track_record->trainee === 0)
+                        {
+                            $completed = false;
+                            $completed_tasks_list_all[$module_id][$track_record->task_id] = false;
+                        }
+                        else
+                        {
+                            $completed_tasks++;
+                            $completed_tasks_list[$module_id]++;
+                            $completed_tasks_list_all[$module_id][$track_record->task_id] = $track_record->trainee_date ?: false;
+                        }
+
+                        if ((int) $track_record->trainee === 1) {
+                            $completed_tasks_list_a_i_s[$module_id]['a_read']++;
+                        } elseif ((int) $track_record->trainee === 2) {
+                            $completed_tasks_list_a_i_s[$module_id]['a_progress']++;
+                        } elseif ((int) $track_record->trainee >= 3) {
+                            $completed_tasks_list_a_i_s[$module_id]['a_mastered']++;
+                        }
+
+                        if ((int) $track_record->trainee > 0) {
+                            $completed_tasks_list_a_i_s[$module_id]['a']++;
+                        }
+                        if ((int) $track_record->instructor === 1) {
+                            $completed_tasks_list_a_i_s[$module_id]['i']++;
+                        }
+                        if ((int) $track_record->supervisor === 1) {
+                            $completed_tasks_list_a_i_s[$module_id]['s']++;
                         }
                     }
                     else
@@ -760,7 +801,7 @@ class UserTrainingController extends Controller
                             $completed_tasks_list_all[$module_id][$track_record->task_id] = $track_record->last_stop ? date("Y-m-d", $track_record->last_stop) : false;
                         }
                     }
-                    if ($completed_tasks_list_all[$module_id][$track_record->task_id])
+                    if (!$isBookletCategory && $completed_tasks_list_all[$module_id][$track_record->task_id])
                     {
                         if ($track_record->instructor)
                         {
@@ -777,7 +818,7 @@ class UserTrainingController extends Controller
                     }
                 }
                 $status_modules[$module_id]['completed'] = $completed;
-                $status_modules[$module_id]['date'] = $completed && $timestamp ? date("Y-m-d", $timestamp) : null;
+                $status_modules[$module_id]['date'] = $completed && $timestamp ? (is_numeric($timestamp) ? date("Y-m-d", $timestamp) : $timestamp) : null;
             }
             $data['status_modules'] = $status_modules;
             $data['track_record_modules'] = $track_record_modules;
@@ -785,8 +826,35 @@ class UserTrainingController extends Controller
             $data['completed_tasks_list_a_i_s'] = $completed_tasks_list_a_i_s;
             $data['completed_tasks_list_all'] = $completed_tasks_list_all;
             $tasks_total = count($user_training->track_records);
-            $tasks_status = [$tasks_total, $completed_tasks, $tasks_total - $completed_tasks];
+            $booklet_summary = null;
+            $booklet_chart_data = null;
+
+            if ($isBookletCategory) {
+                $booklet_summary = [
+                    'total' => $tasks_total,
+                    'mastered' => $user_training->track_records->where('trainee', 3)->count(),
+                    'read' => $user_training->track_records->where('trainee', 1)->count(),
+                    'in_progress' => $user_training->track_records->where('trainee', 2)->count(),
+                    'instructor' => $user_training->track_records->where('instructor', 1)->count(),
+                    'supervisor' => $user_training->track_records->where('supervisor', 1)->count(),
+                ];
+                $booklet_chart_data = [
+                    $tasks_total,
+                    $booklet_summary['read'],
+                    $booklet_summary['in_progress'],
+                    $booklet_summary['mastered'],
+                    $booklet_summary['instructor'],
+                    $booklet_summary['supervisor'],
+                ];
+                $tasks_status = $booklet_chart_data;
+            } else {
+                $tasks_status = [$tasks_total, $completed_tasks, $tasks_total - $completed_tasks];
+            }
+
             $data['tasks_status'] = $tasks_status;
+            $data['booklet_summary'] = $booklet_summary;
+            $data['booklet_chart_data'] = $booklet_chart_data;
+            $data['is_booklet_category'] = $isBookletCategory;
             $data['chart_modules_label'] = $chart_modules_label;
             $chart_modules_data = [
                 ["type" => "column", "name" => __('app.trainee_read'), "data" => []],
@@ -800,23 +868,30 @@ class UserTrainingController extends Controller
             foreach ($chart_modules_label as $module_id => $module_label)
             {
                 $a_i_s = $completed_tasks_list_a_i_s[$module_id] ?? [];
-                $chart_modules_data[0]['data'][$i] = $a_i_s["a"] ?? 0;
-                $chart_modules_data[1]['data'][$i] = $a_i_s["a"] ?? 0;
-                $chart_modules_data[2]['data'][$i] = $a_i_s["a"] ?? 0;
-                $chart_modules_data[3]['data'][$i] = $a_i_s["i"] ?? 0;
-                $chart_modules_data[4]['data'][$i] = $a_i_s["s"] ?? 0;
+                $moduleTaskCount = count($track_record_modules[$module_id] ?? []) ?: 1;
 
-                $total = 0;
-                for ($j = 0;$j < 5; $j++)
-                {
-                    $total += $chart_modules_data[$j]['data'][$i];
-                }
+                if ($isBookletCategory) {
+                    $chart_modules_data[0]['data'][$i] = round(($a_i_s['a_read'] ?? 0) / $moduleTaskCount * 100, 0);
+                    $chart_modules_data[1]['data'][$i] = round(($a_i_s['a_progress'] ?? 0) / $moduleTaskCount * 100, 0);
+                    $chart_modules_data[2]['data'][$i] = round(($a_i_s['a_mastered'] ?? 0) / $moduleTaskCount * 100, 0);
+                    $chart_modules_data[3]['data'][$i] = round(($a_i_s['i'] ?? 0) / $moduleTaskCount * 100, 0);
+                    $chart_modules_data[4]['data'][$i] = round(($a_i_s['s'] ?? 0) / $moduleTaskCount * 100, 0);
+                } else {
+                    $chart_modules_data[0]['data'][$i] = $a_i_s["a"] ?? 0;
+                    $chart_modules_data[1]['data'][$i] = $a_i_s["a"] ?? 0;
+                    $chart_modules_data[2]['data'][$i] = $a_i_s["a"] ?? 0;
+                    $chart_modules_data[3]['data'][$i] = $a_i_s["i"] ?? 0;
+                    $chart_modules_data[4]['data'][$i] = $a_i_s["s"] ?? 0;
 
-                if ($total > 0)
-                {
-                    for ($j = 0;$j < 5; $j++)
-                    {
-                        $chart_modules_data[$j]['data'][$i] = round($chart_modules_data[$j]['data'][$i] / $total ,0);
+                    $total = 0;
+                    for ($j = 0; $j < 5; $j++) {
+                        $total += $chart_modules_data[$j]['data'][$i];
+                    }
+
+                    if ($total > 0) {
+                        for ($j = 0; $j < 5; $j++) {
+                            $chart_modules_data[$j]['data'][$i] = round($chart_modules_data[$j]['data'][$i] / $total, 0);
+                        }
                     }
                 }
                 $i++;
