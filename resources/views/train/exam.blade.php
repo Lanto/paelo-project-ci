@@ -11,9 +11,9 @@
     .exam-answer-sortable {
         cursor: move;
         border-radius: 20px;
+        touch-action: none;
     }
 
-    /* Overlay pour bloquer les clics en dehors du SCORM */
     .scorm-overlay {
         position: fixed;
         top: 0;
@@ -27,28 +27,116 @@
     .scorm-overlay.active {
         display: block;
     }
-    /* Le contenu SCORM et les boutons passent au-dessus de l'overlay */
     .scorm-active-zone {
         position: relative;
         z-index: 1050;
     }
-    /* Bouton flottant soumettre en fullscreen */
+
+    /* Boutons flottants fullscreen SCORM */
     #fullscreen-floating-btns {
-        background: rgba(0,0,0,0.7);
-        padding: 10px 15px;
-        border-radius: 10px;
+        background: rgba(0,0,0,0.85);
+        padding: 12px 15px;
+        border-radius: 12px;
         cursor: grab;
         user-select: none;
+        position: fixed;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 99999;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: center;
+        max-width: calc(100vw - 40px);
+        transition: all 0.3s ease;
     }
     #fullscreen-floating-btns:active {
         cursor: grabbing;
     }
     #fullscreen-floating-btns .btn {
         cursor: pointer;
+        margin: 0;
+        white-space: nowrap;
+        font-size: 14px;
+        padding: 10px 18px;
+        border-radius: 50px;
+        flex: 0 1 auto;
+    }
+    #fullscreen-floating-btns .btn i {
+        margin-right: 5px;
+    }
+    @media (max-width: 768px) {
+        #fullscreen-floating-btns {
+            bottom: 10px;
+            left: 10px;
+            right: 10px;
+            transform: none;
+            padding: 8px 10px;
+            max-width: calc(100vw - 20px);
+        }
+        #fullscreen-floating-btns .btn {
+            font-size: 12px;
+            padding: 8px 12px;
+            flex: 1 1 0;
+            min-width: 0;
+        }
+        #fullscreen-floating-btns .btn i {
+            font-size: 14px;
+            margin-right: 3px;
+        }
+    }
+    @media (max-width: 480px) {
+        #fullscreen-floating-btns .btn {
+            font-size: 11px;
+            padding: 7px 10px;
+        }
+        #fullscreen-floating-btns .btn i {
+            font-size: 12px;
+        }
+    }
+
+    .embed-responsive {
+        position: relative;
+        width: 100%;
+        padding-bottom: 56.25%;
+        height: 0;
+        overflow: hidden;
+    }
+    .embed-responsive iframe,
+    .embed-responsive video,
+    .embed-responsive embed,
+    .embed-responsive object {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Bouton soumettre mobile : sticky en haut */
+    @media (max-width: 768px) {
+        .mobile-sticky-submit {
+            position: sticky;
+            top: 0;
+            z-index: 1030;
+            background: #fff;
+            padding: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            border-bottom: 2px solid #e0e0e0;
+        }
+        /* Inverser l'ordre des boutons sur mobile : Soumettre à gauche, Arrêter à droite */
+        .mobile-sticky-submit .btn-row-mobile {
+            display: flex;
+            flex-direction: row-reverse;
+        }
+        .mobile-sticky-submit .btn-row-mobile > div {
+            flex: 1;
+        }
     }
 </style>
 
-{{-- Overlay pour bloquer les menus --}}
 @if($track_record->user_training->training->platform_id == 1)
 <div class="scorm-overlay active" id="scorm-overlay"></div>
 @endif
@@ -94,9 +182,7 @@
                                 </span>
                             </div>
                         </div>
-                        <div class="col-md-3 text-end">
-
-                        </div>
+                        <div class="col-md-3 text-end"></div>
                     </div>
                 </div>
             </div>
@@ -109,20 +195,17 @@
                         <div class="col-md-12 text-center" id="data-path-col">
                             @php
                                 use App\Helper\FileHelper;
-                                
-                                // Détecter le type réel du fichier au lieu d'utiliser data_type
                                 $realFileType = null;
                                 if (!empty($data_path) && $task->data_type != 'url' && $task->data_type != 'scorm' && $task->data_type != 'media' && is_string($data_path)) {
                                     $realFileType = FileHelper::detectFileType($data_path);
                                 }
-                                // Utiliser le type détecté si disponible, sinon utiliser data_type
                                 $displayType = $realFileType ?: $task->data_type;
                             @endphp
-                            
+
                             @if ($displayType === 'image' && $data_path_name)
                             <img src="{{ $data_path }}" style="max-width:70%;height:auto;" title="{{ $data_path_name }}">
                             @endif
-                            
+
                             @if ($displayType === 'video' && $data_path_name)
                             <div class="text-center">
                                 <video id="task-video"
@@ -139,7 +222,6 @@
                                         const task_video = document.getElementById("task-video");
                                         const submit_store = document.getElementById("submit_store");
                                         const submit_store_link = document.getElementById("submit_store_link");
-                                        // Désactiver le bouton/lien soumettre jusqu'à la fin de la vidéo
                                         if (submit_store) submit_store.disabled = true;
                                         if (submit_store_link) {
                                             submit_store_link.style.pointerEvents = 'none';
@@ -155,7 +237,6 @@
                                         task_video.addEventListener("play", () => {
                                             if (typeof bouton !== 'undefined') bouton.disabled = true;
                                         });
-                                        
                                         <?php if ((isset($company) && $company->task_video_restrict_fstforward) || ($track_record->user_training->training->task_video_restrict_fstforward ?? false)) { ?>
                                         let lastTime = 0;
                                         task_video.addEventListener("timeupdate", () => {
@@ -170,14 +251,14 @@
                                 </script>
                             </div>
                             @endif
-                            
+
                             @if ($task->data_type == 'media' && $track_record->user_training->training->platform_id == 5)
                             <iframe width="100%" height="600px" frameborder="0" title="{{ $task->name }}"
                                 src="https://view.officeapps.live.com/op/embed.aspx?src={{ $data_path }}"
                                 allowfullscreen>
                             </iframe>
                             @endif
-                            
+
                             @if ($task->data_type == 'media' && $track_record->user_training->training->platform_id != 5)
                             @if (is_array($data_path) && !empty($data_path))
                                 <div class="image-container-pdf">
@@ -191,7 +272,7 @@
                                 <img src="{{ $data_path }}" style="max-width:70%;height:auto;" alt="{{ $task->title }}">
                             @endif
                             @endif
-                            
+
                             @if ($task->data_type == 'url' && $data_path)
                             <div class="embed-responsive embed-responsive-16by9">
                                 @if (strpos($data_path, 'iframe') !== false)
@@ -199,8 +280,8 @@
                                 @else
                                 <div class="text-start mb-5">
                                     <label>{{ __('app.provided_url') }}</label>
-                                    <div class="text-center">
-                                        <iframe width="600" height="400" class="embed-responsive-item"
+                                    <div class="embed-responsive">
+                                        <iframe class="embed-responsive-item"
                                             src="{{ $data_path }}" title="{{ $task->name }}"
                                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                                             allowfullscreen>
@@ -210,7 +291,7 @@
                                 @endif
                             </div>
                             @endif
-                            
+
                             @if ($task->data_type == 'scorm' && $data_path)
                             <script>
                                 let version = parseInt("{{ $scorm_manifest['version'] }}");
@@ -218,12 +299,10 @@
                                 var data_scorm = JSON.parse('{!! $scorm_data !!}');
                                 let _token = "{{ csrf_token() }}";
                                 let _id = "{{ $track_record->id }}";
-                                // Use relative URLs to avoid http/https (or host) mismatches that break cookies in fetch().
                                 let _url = "{{ route('track-record.store.scorm', ['locale' => $locale], false) }}";
                                 let _is_xapi = {{ ($scorm_manifest['schema'] ?? '') === 'xAPI' ? 'true' : 'false' }};
                                 let _xapi_summary_url = "{{ route('track-record.xapi.summary', ['track_record_id' => $track_record->id], false) }}";
                             </script>
-                            <!-- xAPI URL Fixer: Intercepts and fixes malformed xAPI URLs from SCORM players -->
                             <script src="{{ url('assets/js/xapi-url-fixer.js') }}"></script>
                             <script src="{{ url('assets/js/scorm/function.js') }}"></script>
                             <script src="{{ url('assets/js/scorm/api.js') }}"></script>
@@ -250,13 +329,13 @@
                                         <i class="ti ti-arrows-maximize"></i>
                                     </button>
                                 </div>
-                                {{-- Bouton soumettre flottant dans le conteneur fullscreen --}}
-                                <div id="fullscreen-floating-btns" style="display:none; position:absolute; bottom:15px; left:15px; right:15px; z-index:9999;">
-                                    <button type="button" class="btn btn-danger" id="fs-stop-btn" style="border-radius:50px; padding:10px 20px; box-shadow:0 4px 12px rgba(0,0,0,0.4);">
-                                        <i class="ti ti-player-stop fs-4"></i> {{ __('app.stop_training') }}
-                                    </button>
-                                    <button type="button" class="btn btn-primary float-end" id="fs-submit-btn" disabled style="border-radius:50px; padding:10px 20px; box-shadow:0 4px 12px rgba(0,0,0,0.4);">
+                                {{-- Boutons flottants fullscreen : Soumettre à gauche, Arrêter à droite --}}
+                                <div id="fullscreen-floating-btns" style="display:none;">
+                                    <button type="button" class="btn btn-primary" id="fs-submit-btn" disabled>
                                         <i class="ti ti-checklist fs-4"></i> {{ __('app.submit') }}
+                                    </button>
+                                    <button type="button" class="btn btn-danger" id="fs-stop-btn">
+                                        <i class="ti ti-player-stop fs-4"></i> {{ __('app.stop_training') }}
                                     </button>
                                 </div>
                                 <iframe id="extContent"
@@ -282,9 +361,6 @@
                                     let submitButton = document.getElementById("submit_store");
                                     let submitLink = document.getElementById("submit_store_link");
 
-                                    // Verrouiller le bouton/lien soumettre pour tous les SCORM (classique et xAPI).
-                                    // Pour le SCORM classique, function.js (LMSInitialize/LMSSetValue) gère le déverrouillage.
-                                    // Pour xAPI, le polling ci-dessous gère le déverrouillage.
                                     if (submitButton) {
                                         submitButton.disabled = true;
                                     }
@@ -299,12 +375,10 @@
                                         cont.style.width = 853 * w / 853;
                                         cont.style.height = 480 * w / 853;
 
-                                        // Injecter l'intercepteur dans l'iframe pour bloquer reports.easygenerator.com
                                         cont.addEventListener('load', function() {
                                             try {
                                                 var iframeWindow = cont.contentWindow;
                                                 if (iframeWindow) {
-                                                    // Intercepter XMLHttpRequest dans l'iframe
                                                     var origOpen = iframeWindow.XMLHttpRequest.prototype.open;
                                                     iframeWindow.XMLHttpRequest.prototype.open = function(method, url) {
                                                         if (typeof url === 'string' && /reports\.easygenerator\.com/i.test(url)) {
@@ -313,7 +387,6 @@
                                                         }
                                                         return origOpen.apply(this, arguments);
                                                     };
-                                                    // Intercepter fetch dans l'iframe
                                                     var origFetch = iframeWindow.fetch;
                                                     iframeWindow.fetch = function(resource, config) {
                                                         if (typeof resource === 'string' && /reports\.easygenerator\.com/i.test(resource)) {
@@ -333,7 +406,6 @@
 
                                     if (_is_xapi) {
                                         let xapiPoller = null;
-
                                         const refreshXapiSubmitState = function() {
                                             fetch(_xapi_summary_url, {
                                                 method: "GET",
@@ -344,27 +416,18 @@
                                                 credentials: "same-origin"
                                             })
                                                 .then(async response => {
-                                                    if (!response.ok) {
-                                                        return null;
-                                                    }
+                                                    if (!response.ok) return null;
                                                     const ct = response.headers.get("content-type") || "";
                                                     if (!ct.includes("application/json")) {
-                                                        // Cause fréquente : redirection auth vers une page HTML (cookies non envoyés).
-                                                        if (debug) {
-                                                            console.error("xAPI summary non-JSON response", { url: _xapi_summary_url, contentType: ct, status: response.status });
-                                                        }
+                                                        if (debug) console.error("xAPI summary non-JSON response", { url: _xapi_summary_url, contentType: ct, status: response.status });
                                                         return null;
                                                     }
                                                     return response.json();
                                                 })
                                                 .then(result => {
-                                                    if (!result || !result.success || !result.summary) {
-                                                        return;
-                                                    }
-
+                                                    if (!result || !result.success || !result.summary) return;
                                                     const summary = result.summary;
                                                     const isCompleted = Boolean(summary.completed || (summary.passed && (summary.score_scaled >= 1.0 || summary.score_raw >= 100)));
-
                                                     if (submitButton) submitButton.disabled = !isCompleted;
                                                     if (submitLink) {
                                                         if (isCompleted) {
@@ -377,7 +440,6 @@
                                                             submitLink.setAttribute('aria-disabled', 'true');
                                                         }
                                                     }
-
                                                     if (isCompleted && xapiPoller) {
                                                         clearInterval(xapiPoller);
                                                         xapiPoller = null;
@@ -385,7 +447,6 @@
                                                 })
                                                 .catch(error => debug ? console.error("xAPI summary error:", error) : false);
                                         };
-
                                         refreshXapiSubmitState();
                                         xapiPoller = setInterval(refreshXapiSubmitState, 3000);
                                     }
@@ -452,22 +513,14 @@
                         @case (4)
                         @php
                         $select_option = '';
-                        foreach ($task->answers_random as $answer)
-                        {
-                        $select_option .= '<option value="'.$answer->id.'">'.$answer->answer.'</option>';
+                        foreach ($task->answers_random as $answer) {
+                            $select_option .= '<option value="'.$answer->id.'">'.$answer->answer.'</option>';
                         }
-                        $select = '
-                        <select id="answer" name="answer">
-                            <option value="0">'.__("app.select").'</option>
-                            '.$select_option.'
-                        </select>
-                        ';
+                        $select = '<select id="answer" name="answer"><option value="0">'.__("app.select").'</option>'.$select_option.'</select>';
                         $question = str_replace('___', $select, $task->question);
                         @endphp
                         <b>{{ __('app.question') }} ({{ __('app.select_the_correct_answer_to_make_the_sentence_correct') }}) : </b>
-                        <div class="exam">
-                            {!! $question !!}
-                        </div>
+                        <div class="exam">{!! $question !!}</div>
                         @break
                         @case (5)
                         @php
@@ -475,9 +528,7 @@
                         $question = str_replace('___', $input, $task->question);
                         @endphp
                         <b>{{ __('app.question') }} ({{ __('app.fill_the_correct_number_in_the_field') }}) : </b>
-                        <div class="exam">
-                            {!! $question !!}
-                        </div>
+                        <div class="exam">{!! $question !!}</div>
                         @break
                         @case (6)
                         @php $seconds = 5; @endphp
@@ -485,9 +536,7 @@
                             <b>{{ __('app.time_left') }} <span id="seconds" class="text-danger">{{ $seconds }}</span> {{ __('app.seconds') }}</b>
                         </div>
                         <div class="progress down-timer" style="height: 30px;">
-                            <div class="progress-bar text-bg-danger" role="progressbar" style="width: 100%;" id="progress-bar">
-
-                            </div>
+                            <div class="progress-bar text-bg-danger" role="progressbar" style="width: 100%;" id="progress-bar"></div>
                         </div>
                         <div class="text-center mt-5" id="div-button-timer">
                             <a href="#" type="button" id="timed_btn" class="btn btn-lg btn-primary pull-left">
@@ -529,22 +578,14 @@
                             <table class="{{ $setting->table_class }}">
                                 <tbody class="{{ $setting->table_tbody_class }}">
                                     @foreach ($documents as $document_name => $document_path)
-                                    @php
-                                    $link_path = route('other.download', [$locale, $document_name]);
-                                    @endphp
+                                    @php $link_path = route('other.download', [$locale, $document_name]); @endphp
                                     <tr>
                                         <td>
-                                            <a href="{{ $link_path }}">
-                                                <h5>{{ $document_name }}</h5>
-                                            </a>
+                                            <a href="{{ $link_path }}"><h5>{{ $document_name }}</h5></a>
                                         </td>
                                         <td class="table-actions">
-                                            <a href="{{ $link_path }}" class="text-primary edit">
-                                                <i class="ti ti-download fs-5"></i>
-                                            </a>
-                                            <a href="{{ str_replace('public/', '/storage/', $document_path) }}" target="_blank" class="text-primary edit">
-                                                <i class="ti ti-eye fs-5"></i>
-                                            </a>
+                                            <a href="{{ $link_path }}" class="text-primary edit"><i class="ti ti-download fs-5"></i></a>
+                                            <a href="{{ str_replace('public/', '/storage/', $document_path) }}" target="_blank" class="text-primary edit"><i class="ti ti-eye fs-5"></i></a>
                                         </td>
                                     </tr>
                                     @endforeach
@@ -555,9 +596,10 @@
                     @endif
                 </div>
             </div>
-            <div class="card">
+            <div class="card mobile-sticky-submit">
                 <div class="card-body">
-                    <div class="row">
+                    {{-- Ajout de la classe btn-row-mobile pour inverser l'ordre sur mobile --}}
+                    <div class="row btn-row-mobile">
                         <div class="col-md-6 text-center">
                             @if ($track_record->id < 0)
                             <a href="{{ route('training.index', [$locale]) }}" class="btn btn-danger">
@@ -615,7 +657,6 @@
                 <input type="hidden" name="track_record_id" value="{{ $track_record->id }}" />
                 <div class="modal-header modal-colored-header bg-info text-white">
                     <h4 class="modal-title text-white" id="modal-dialog-result-exam-label">
-                        <!-- {{ __('app.feedback') }} : -->
                         {{ $track_record->user_training->training->name }}
                     </h4>
                 </div>
@@ -720,8 +761,55 @@
             form_track_record.attr("action", "{{ route('track-record.store', [$locale]) }}");
         });
 
-        $("#sortable-list").sortable();
+        $("#sortable-list").sortable({
+            handle: ".exam-answer-sortable",
+            tolerance: "pointer",
+            cursor: "move"
+        });
         $("#sortable-list").disableSelection();
+
+        (function() {
+            var isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+            if (isTouchDevice) {
+                var sortableEl = document.getElementById('sortable-list');
+                if (!sortableEl) return;
+                var dragEl = null;
+                var startY = 0;
+
+                sortableEl.addEventListener('touchstart', function(e) {
+                    var li = e.target.closest('li');
+                    if (!li || !sortableEl.contains(li)) return;
+                    dragEl = li;
+                    startY = e.touches[0].clientY;
+                    dragEl.style.opacity = '0.7';
+                    dragEl.style.background = '#e3f2fd';
+                }, {passive: true});
+
+                sortableEl.addEventListener('touchmove', function(e) {
+                    if (!dragEl) return;
+                    e.preventDefault();
+                    var touchY = e.touches[0].clientY;
+                    var items = Array.from(sortableEl.querySelectorAll('li'));
+                    for (var i = 0; i < items.length; i++) {
+                        var rect = items[i].getBoundingClientRect();
+                        var midY = rect.top + rect.height / 2;
+                        if (touchY < midY && items[i] !== dragEl) {
+                            sortableEl.insertBefore(dragEl, items[i]);
+                            break;
+                        } else if (i === items.length - 1 && touchY > midY) {
+                            sortableEl.appendChild(dragEl);
+                        }
+                    }
+                }, {passive: false});
+
+                sortableEl.addEventListener('touchend', function(e) {
+                    if (!dragEl) return;
+                    dragEl.style.opacity = '1';
+                    dragEl.style.background = '';
+                    dragEl = null;
+                }, {passive: true});
+            }
+        })();
     });
 </script>
 
@@ -765,7 +853,6 @@
 
 @if(in_array($task->data_type, ['scorm', 'xapi']))
 <script>
-    // Mettre le conteneur en fullscreen (pas juste l'iframe)
     function openFullscreenContainer() {
         var container = document.getElementById("contentTable");
         if (container.requestFullscreen) {
@@ -789,24 +876,18 @@
         var iframe = document.getElementById('extContent');
         var enlargeBtn = document.querySelector('[onclick="openFullscreenContainer();"]');
 
-        // Afficher/cacher les boutons flottants en fullscreen
         document.addEventListener('fullscreenchange', function() {
             if (document.fullscreenElement === document.getElementById('contentTable')) {
-                floatingBtns.style.display = 'block';
-                // Cacher le bouton agrandir
+                floatingBtns.style.display = 'flex';
                 if (enlargeBtn) enlargeBtn.style.display = 'none';
-                // Agrandir l'iframe en fullscreen
                 if (iframe) {
                     iframe.style.width = '100%';
                     iframe.style.height = 'calc(100vh - 80px)';
                 }
-                // Synchroniser l'état
                 syncFloatingSubmit();
             } else {
                 floatingBtns.style.display = 'none';
-                // Réafficher le bouton agrandir
                 if (enlargeBtn) enlargeBtn.style.display = '';
-                // Restaurer la taille de l'iframe
                 if (iframe) {
                     iframe.style.width = '1024px';
                     iframe.style.height = '576px';
@@ -822,7 +903,6 @@
             }
         }
 
-        // Observer les changements du bouton principal
         if (submitStore) {
             new MutationObserver(syncFloatingSubmit).observe(submitStore, { attributes: true, attributeFilter: ['disabled'] });
         }
@@ -830,7 +910,6 @@
             new MutationObserver(syncFloatingSubmit).observe(submitStoreLink, { attributes: true, attributeFilter: ['style'] });
         }
 
-        // Actions des boutons flottants
         fsSubmitBtn.addEventListener('click', function(e) {
             e.stopPropagation();
             if (submitStore && !submitStore.disabled) {
@@ -858,7 +937,6 @@
         var dragOffsetY = 0;
 
         floatingBtns.addEventListener('mousedown', function(e) {
-            // Ne pas drag si on clique sur un bouton
             if (e.target.closest('.btn')) return;
             isDragging = true;
             dragOffsetX = e.clientX - floatingBtns.offsetLeft;
@@ -872,9 +950,33 @@
             floatingBtns.style.top = (e.clientY - dragOffsetY) + 'px';
             floatingBtns.style.bottom = 'auto';
             floatingBtns.style.right = 'auto';
+            floatingBtns.style.transform = 'none';
         });
 
         document.addEventListener('mouseup', function() {
+            isDragging = false;
+        });
+
+        // Support tactile pour le drag sur mobile
+        floatingBtns.addEventListener('touchstart', function(e) {
+            if (e.target.closest('.btn')) return;
+            isDragging = true;
+            var touch = e.touches[0];
+            dragOffsetX = touch.clientX - floatingBtns.offsetLeft;
+            dragOffsetY = touch.clientY - floatingBtns.offsetTop;
+        }, {passive: true});
+
+        document.addEventListener('touchmove', function(e) {
+            if (!isDragging) return;
+            var touch = e.touches[0];
+            floatingBtns.style.left = (touch.clientX - dragOffsetX) + 'px';
+            floatingBtns.style.top = (touch.clientY - dragOffsetY) + 'px';
+            floatingBtns.style.bottom = 'auto';
+            floatingBtns.style.right = 'auto';
+            floatingBtns.style.transform = 'none';
+        }, {passive: true});
+
+        document.addEventListener('touchend', function() {
             isDragging = false;
         });
     });
