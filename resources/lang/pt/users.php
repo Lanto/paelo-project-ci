@@ -96,6 +96,8 @@ return [
     'competency_user_delete_error' => 'Erro ao eliminar a competência de utilizador',
     'competency_details' => 'Competência detalhada',
     'competency_name' => 'Nome da competência',
+    'competency_name_already_taken' => 'Este nome de competência já está em uso.',
+    'competency_prefix_already_taken' => 'Este prefixo já está em uso.',
     'completed_trainings' => 'Formações concluídas',
     'completion_date' => 'Data de conclusão',
     'confirm_disable_all_users' => 'Tem a certeza que deseja desativar todos os utilizadores?',

@@ -95,6 +95,8 @@ return [
     "competency_user_delete_error" => "Erreur lors de la suppression de la compétence utilisateur",
     "competency_details" => "Compétence détaillée",
     "competency_name" => "Nom de la compétence",
+    "competency_name_already_taken" => "Ce nom de compétence est déjà utilisé.",
+    "competency_prefix_already_taken" => "Ce préfixe est déjà utilisé.",
     "completed_trainings" => "Formations complétées",
     "completion_date" => "Date d'achèvement",
     "confirm_disable_all_users" => "Êtes-vous sûr de vouloir désactiver tous les autres utilisateurs ?",
