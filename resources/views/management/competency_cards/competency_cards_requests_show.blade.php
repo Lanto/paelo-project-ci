@@ -148,10 +148,13 @@
 
             @if($canApprove)
             <div class="prefix-section">
+                @error('name')
+                    <div class="alert alert-danger">{{ $message }}</div>
+                @enderror
                 <form id="approve_competency_form" action="{{ route('competencycardrequests.approve', ['locale' => app()->getLocale(), 'id' => $competencyCard->id]) }}" method="POST">
                     @csrf
                     <label for="prefix" class="form-label fw-bold">{{ __('users.please_add_prefix') }}</label>
-                    <input type="text" id="prefix" name="prefix" class="form-control" value="{{ old('prefix', $competencyCard->competency_name) }}" required maxlength="255">
+                    <input type="text" id="prefix" name="prefix" class="form-control @error('prefix') is-invalid @enderror" value="{{ old('prefix', $competencyCard->competency_name) }}" required maxlength="255">
                     @error('prefix')
                         <div class="text-danger small mt-1">{{ $message }}</div>
                     @enderror

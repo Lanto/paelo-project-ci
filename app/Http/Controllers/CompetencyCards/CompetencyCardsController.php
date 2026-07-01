@@ -47,17 +47,15 @@ class CompetencyCardsController extends Controller
      */
     public function store($locale,Request $request)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'prefix' => 'required|string|max:255',
-            'company_id' => 'nullable|integer',
-
-        ]);
+        $request->validate(
+            $this->competencyValidationRules(),
+            $this->competencyValidationMessages()
+        );
     
-        $competency = new competency();
-        $competency->name = $request->input('name');
-        $competency->prefix = $request->input('prefix');
-        $competency->company_id = auth()->user()->company_id;
+        $competency = new Competency();
+        $competency->name = trim($request->input('name'));
+        $competency->prefix = trim($request->input('prefix'));
+        $competency->company_id = $this->company->id;
         $competency->save();
     
         if ($request->ajax()) {
@@ -84,7 +82,7 @@ class CompetencyCardsController extends Controller
     {
         // Votre logique ici
         
-        $competency = competency::findOrFail($id);
+        $competency = Competency::findOrFail($id);
         return view('management.competency_cards.competency', compact('competency'));
     }
 
@@ -93,17 +91,15 @@ class CompetencyCardsController extends Controller
      */
     public function update($locale,Request $request, string $id)
     {
-        $request->validate([
-            'name' => 'required|string|max:255',
-            'prefix' => 'required|string|max:255',
-            'company_id' => 'nullable|integer',
-
-        ]);
+        $request->validate(
+            $this->competencyValidationRules((int) $id),
+            $this->competencyValidationMessages()
+        );
     
-        $competency = competency::findOrFail($id);
-        $competency->name = $request->input('name');
-        $competency->prefix = $request->input('prefix');
-        $competency->company_id = auth()->user()->company_id;
+        $competency = Competency::findOrFail($id);
+        $competency->name = trim($request->input('name'));
+        $competency->prefix = trim($request->input('prefix'));
+        $competency->company_id = $this->company->id;
         $competency->save();
 
     if ($request->ajax()) {
@@ -119,9 +115,25 @@ class CompetencyCardsController extends Controller
      */
     public function destroy($locale,string $id)
     {
-        $competency = competency::findOrFail($id);
+        $competency = Competency::findOrFail($id);
         $competency->delete();
 
         return redirect()->route('competency.index', $locale)->with('success', 'competency deleted successfully.');
+    }
+
+    private function competencyValidationRules(?int $ignoreId = null): array
+    {
+        $companyId = $this->company->id;
+
+        return [
+            'name' => ['required', 'string', 'max:255', Competency::uniqueNameRule($companyId, $ignoreId)],
+            'prefix' => ['required', 'string', 'max:255', Competency::uniquePrefixRule($companyId, $ignoreId)],
+            'company_id' => 'nullable|integer',
+        ];
+    }
+
+    private function competencyValidationMessages(): array
+    {
+        return Competency::validationMessages();
     }
 }

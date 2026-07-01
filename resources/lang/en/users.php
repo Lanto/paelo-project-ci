@@ -95,6 +95,8 @@ return [
     "competency_user_delete_error" => "Error deleting user competency",
     "competency_details" => "Competency information",
     "competency_name" => "Competency Name",
+    "competency_name_already_taken" => "This competency name is already in use.",
+    "competency_prefix_already_taken" => "This prefix is already in use.",
     "completed_trainings" => "Completed Trainings",
     "completion_date" => "Completion Date",
     "confirm_disable_all_users" => "Are you sure you want to disable all other users?",

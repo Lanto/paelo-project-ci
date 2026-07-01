@@ -97,6 +97,8 @@ return [
     'competency_user_delete_error' => 'Error al eliminar la competencia de usuario',
     'competency_details' => 'Competencias detalladas',
     'competency_name' => 'Nombre de la competencia',
+    'competency_name_already_taken' => 'Este nombre de competencia ya está en uso.',
+    'competency_prefix_already_taken' => 'Este prefijo ya está en uso.',
     'completed_trainings' => 'Formaciones completadas',
     'completion_date' => 'Fecha de finalización',
     'confirm_disable_all_users' => '¿Está seguro de que desea deshabilitar todos los usuarios?',
