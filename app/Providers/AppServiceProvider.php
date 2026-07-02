@@ -13,7 +13,10 @@ use Illuminate\Support\Facades\Lang;
 use Illuminate\Support\Facades\Schema;
 use App\Exceptions\Handler;
 use App\Models\User;
+use App\Models\UserTrainingQueue;
+use App\Models\UserForm;
 use App\Observers\UserObserver;
+use Illuminate\Queue\Events\JobQueued;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use SocialiteProviders\Manager\SocialiteWasCalled;
 use SocialiteProviders\Azure\Provider as AzureProvider;
@@ -235,5 +238,58 @@ class AppServiceProvider extends ServiceProvider
 
         // Register the User Observer
         User::observe(UserObserver::class);
+
+        $this->registerInactiveTrainingAssignmentNotificationFlash();
+    }
+
+    private function registerInactiveTrainingAssignmentNotificationFlash(): void
+    {
+        // Accumule les profils inactifs ignorés durant la requête pour composer un message précis
+        // (utile quand une assignation par lot / présentielle mélange des actifs et des inactifs).
+        $skippedUsers = [];
+
+        $markSkipped = function (?int $userId) use (&$skippedUsers): void {
+            if (!$userId || !session()->isStarted()) {
+                return;
+            }
+
+            if (!isset($skippedUsers[$userId])) {
+                $user = User::find($userId);
+
+                if (!$user?->isInactive()) {
+                    return;
+                }
+
+                $skippedUsers[$userId] = trim($user->full_name) !== '' ? trim($user->full_name) : ($user->email ?? ('#' . $userId));
+            }
+
+            $names = implode(', ', $skippedUsers);
+            $message = count($skippedUsers) > 1
+                ? __('app.training_notification_skipped_inactive_users', ['users' => $names])
+                : __('app.training_notification_skipped_inactive_user', ['user' => $names]);
+
+            session()->flash('warning_center', e($message));
+        };
+
+        // Cas d'envoi immédiat : dès qu'une notification de formation est mise en file pendant
+        // la requête (solo LMS, présentiel, groupe, itinéraire, département), on vérifie le
+        // destinataire. Fiable quel que soit le flux, même si aucune nouvelle formation n'est créée.
+        Event::listen(function (JobQueued $event) use ($markSkipped) {
+            $job = $event->job;
+
+            if ($job instanceof \App\Jobs\TrainingEmailJob || $job instanceof \App\Jobs\GroupTrainingEmailJob) {
+                $markSkipped(isset($job->user->id) ? (int) $job->user->id : null);
+            } elseif ($job instanceof \App\Jobs\TrainingEmailPresentielJob) {
+                $markSkipped($job->trainee_id ? (int) $job->trainee_id : null);
+            }
+        });
+
+        // Cas d'assignation par lot : la notification est envoyée plus tard par le cron, donc on
+        // s'appuie sur la mise en file de la formation pendant la requête.
+        UserTrainingQueue::created(fn (UserTrainingQueue $queue) => $markSkipped((int) $queue->user_id));
+
+        // Assignation de formulaire : le mail part en synchrone (dispatchSync, pas de JobQueued),
+        // on s'appuie donc sur la création du UserForm pendant la requête.
+        UserForm::created(fn (UserForm $userForm) => $markSkipped((int) $userForm->user_id));
     }
 }

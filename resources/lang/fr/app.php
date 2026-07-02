@@ -1211,6 +1211,9 @@ return [
 
     "logs_management" => "Gestion des journaux",
     'trainings_queued_message_info' => "La/les formation(s) a/ont été mise(s) en file d'attente pour être attribuée(s), et elle(s) apparaîtra/ont dans le profil de l'utilisateur après 8p.m.",
+    'training_notification_skipped_inactive' => 'Notification non envoyée car profil inactif',
+    'training_notification_skipped_inactive_user' => 'Notification non envoyée pour cet utilisateur car il est inactif : :user',
+    'training_notification_skipped_inactive_users' => 'Notifications non envoyées pour ces utilisateurs car ils sont inactifs : :users',
     'trainings_queued_message' => ":assigned formation(s) assignée(s) et :skipped ignorée(s) pour le groupe :group",
     "retake_exam" => "Refaire l'examen",
     'create_groupe_formation' => 'Créer un groupe de formation',

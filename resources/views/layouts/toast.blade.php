@@ -32,7 +32,8 @@
                     showMethod: "fadeIn",
                     hideMethod: "fadeOut",
                     timeOut: timeOutStay,
-                    closeButton: true
+                    closeButton: true,
+                    escapeHtml: false
                 }
             );}, Timeout);
     });
@@ -105,6 +106,23 @@
             );}, Timeout);
     });
 </script>
+@endif
+
+@if (session('warning_center'))
+<div id="inactive-notif-popup" style="position:fixed; top:20px; left:50%; transform:translateX(-50%); z-index:100000; width:auto; max-width:92%;">
+    <div class="alert alert-dismissible fade show text-center" role="alert"
+         style="margin:0; background-color:#f8d7da; border:2px solid #dc3545; border-radius:10px; box-shadow:0 10px 35px rgba(0,0,0,0.35); padding:16px 48px 16px 24px;">
+        <div class="d-flex justify-content-center align-items-center">
+            <div class="flex-shrink-0">
+                <i class="ti ti-alert-triangle" style="font-size:26px; color:#b02a37;"></i>
+            </div>
+            <div class="ms-3" style="color:#842029; font-size:15px; font-weight:600;">
+                {!! session('warning_center') !!}
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+</div>
 @endif
 
 @if (session('error'))
