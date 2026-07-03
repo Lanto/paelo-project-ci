@@ -60,7 +60,7 @@
     </div>
 </div>
 
-@if (isset($mode) && $mode == 'configure' && ($lockout->status != 'approved' || $lockout->status != 'verified'))
+@if (isset($mode) && $mode == 'configure' && !in_array($lockout->status, ['verified', 'approved']))
     <div class="row py-3">
         <div class="col-12">
             <!-- create form to add trades to the lockout-->

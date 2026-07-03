@@ -32,7 +32,12 @@
             <tr>
                 <td class="text-center align-middle">{{ $loop->index + 1 }}</td>
                 <td class="text-center align-middle">
-                    <img src="{{ $item->itemable->mechanism->icon }}" alt="{{ $item->itemable->mechanism->type }}" title="{{ $item->itemable->mechanism->title }}" style="max-width:50px">
+                    @include('lockouts.print._image', [
+                        'src' => $item->itemable->mechanism->icon,
+                        'alt' => $item->itemable->mechanism->type,
+                        'title' => $item->itemable->mechanism->title,
+                        'style' => 'max-width:50px',
+                    ])
                 </td>
                 <td class="align-middle">{{ $item->itemable->mechanism->type }}</td>
                 <td class="text-center align-middle">

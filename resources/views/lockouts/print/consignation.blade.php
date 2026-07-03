@@ -25,15 +25,20 @@
             <tr>
                 <td>{{ $item->order }}</td>
                 <td>{{ $item->itemable->device_id }}</td>
-                <td><img src="{{ $item->itemable->icon?->icon }}" alt="{{ $item->itemable->icon?->icon }}" title="{{ $item->itemable->icon?->icon }}" style="max-width:50px"></td>
+                <td>@include('lockouts.print._image', ['src' => $item->itemable->icon?->icon, 'alt' => $item->itemable->icon?->description ?? '', 'style' => 'max-width:50px'])</td>
                 <td>{{ $item->itemable->energy->label }}</td>
                 <td>{{ $item->itemable->emplacement }}</td>
                 <td>{{ $item->itemable->instruction->label }}</td>
-                <td><img src="{{ $item->itemable->image }}" alt="{{ $item->itemable->image }}" title="{{ $item->itemable->image }}" style="max-width:50px"></td>
+                <td>@include('lockouts.print._image', ['src' => $item->itemable->image, 'alt' => $item->itemable->device_id ?? '', 'style' => 'max-width:50px'])</td>
                 <td>{{ $item->itemable->position->label }}</td>
                 <td>{{ $item->itemable->need_lockpad ? __('app.yes') : __('app.no') }}</td>
                 <td>
-                    <img src="{{ $item->itemable->mechanism->icon }}" alt="{{ $item->itemable->mechanism->type }}" title="{{ $item->itemable->mechanism->title }}" style="max-width:50px">
+                    @include('lockouts.print._image', [
+                        'src' => $item->itemable->mechanism->icon,
+                        'alt' => $item->itemable->mechanism->type,
+                        'title' => $item->itemable->mechanism->title,
+                        'style' => 'max-width:50px',
+                    ])
                 </td>
             </tr>
         @elseif ($lockout->isNote($item))
@@ -43,7 +48,12 @@
                     {!! $item->itemable->labelFull !!}
                     @if ($item->itemable->image)
                         <div style="width:100%; text-align:center">
-                            <img src="{{ $item->itemable->image }}" alt="{{ $item->itemable->title }}" title="{{ $item->itemable->title }}" style="max-width:100px">
+                            @include('lockouts.print._image', [
+                                'src' => $item->itemable->image,
+                                'alt' => $item->itemable->title,
+                                'title' => $item->itemable->title,
+                                'style' => 'max-width:100px',
+                            ])
                         </div>
                     @endif
                 </td>

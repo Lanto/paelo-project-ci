@@ -2,7 +2,11 @@
     <tr>
         <td style="width:20%; text-align:center; padding:1rem">
             @if($lockout->company->logo)
-                <img src="{{ asset('storage/' . $lockout->company->logo) }}" style="height:100px; width:auto; margin:auto" alt="Main Logo">
+                @include('lockouts.print._image', [
+                    'src' => 'storage/' . $lockout->company->logo,
+                    'alt' => 'Main Logo',
+                    'style' => 'height:100px; width:auto; margin:auto',
+                ])
             @endif
             <div style="margin-top:0.5rem">{{ $lockout->company->name }}</div>
         </td>
@@ -35,7 +39,11 @@
         </td>
         <td style="width:33.33%; text-align:center; padding:1rem">
             @if($lockout->equipment_image)
-                <img src="{{ $lockout->equipment_image_filepath }}" alt="Equipment Image" style="max-height:150px">
+                @include('lockouts.print._image', [
+                    'src' => $lockout->equipment_image_filepath,
+                    'alt' => 'Equipment Image',
+                    'style' => 'max-height:150px',
+                ])
             @endif
         </td>
         <td style="width:33.33%; text-align:center; padding:1rem">
