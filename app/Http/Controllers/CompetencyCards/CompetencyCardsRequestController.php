@@ -11,6 +11,7 @@ use App\Models\CompetencyCard;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
 
 class CompetencyCardsRequestController extends Controller
 {
@@ -65,14 +66,19 @@ class CompetencyCardsRequestController extends Controller
         //
         try {
             $request->validate([
-                'competency_name' => 'required|string|max:255',
+                'competency_name' => [
+                    'required',
+                    'string',
+                    'max:255',
+                    Competency::uniqueNameRule($this->company->id),
+                ],
                 'training_service' => 'required|string|max:255',
                 'coursePlan' => 'nullable|mimes:pdf,docx,jpg,jpeg,png|max:2048',
                 'approved' => 'nullable|boolean',
                 'approved_by' => 'required|array|min:1',
                 'approved_by.*' => 'required|exists:users,id',
                 'created_by' => 'nullable|exists:users,id',
-            ]);
+            ], Competency::validationMessages());
 
             $selectedApproverIds = collect($request->input('approved_by', []))
                 ->filter()
@@ -344,10 +350,6 @@ class CompetencyCardsRequestController extends Controller
     public function approve($locale, Request $request, $id)
     {
         try {
-            $request->validate([
-                'prefix' => 'required|string|max:255',
-            ]);
-
             $competencyCard = CompetencyCard::where('id', $id)
                 ->where('company_id', $this->company->id)
                 ->where('approved', 0)
@@ -357,6 +359,18 @@ class CompetencyCardsRequestController extends Controller
                 return redirect()->route('competencycardrequests.show', ['locale' => $locale, 'id' => $id])
                     ->with('error', __('users.competency_card_approve_unauthorized'));
             }
+
+            Validator::make(
+                [
+                    'name' => $competencyCard->competency_name,
+                    'prefix' => trim((string) $request->input('prefix')),
+                ],
+                [
+                    'name' => ['required', 'string', 'max:255', Competency::uniqueNameRule($this->company->id)],
+                    'prefix' => ['required', 'string', 'max:255', Competency::uniquePrefixRule($this->company->id)],
+                ],
+                Competency::validationMessages()
+            )->validate();
 
             $prefix = trim($request->input('prefix'));
 

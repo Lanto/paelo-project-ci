@@ -94,30 +94,23 @@
                                     <div class="col-md-12">
                                         <div class="form-group field-location_company required">
                                             <label class="control-label" for="name">{{ __('menus.competency_name') }}</label>
-                                            <input type="text" id="name" class="form-control" name="name" maxlength="255" aria-required="true">
-                                            <div class="help-block"></div>
-                                            @error('name')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
+                                            <input type="text" id="name" class="form-control @if(old('_method') !== 'PUT') @error('name') is-invalid @enderror @endif" name="name" value="{{ old('_method') !== 'PUT' ? old('name') : '' }}" maxlength="255" aria-required="true">
+                                            @if(old('_method') !== 'PUT')
+                                                @error('name')
+                                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                                @enderror
+                                            @endif
                                         </div>
                                         <div class="form-group field-location_company required">
-                                            <label class="control-label" for="name">Prefix</label>
-                                            <input type="text" id="prefix" class="form-control" name="prefix" maxlength="255" aria-required="true">
-                                            <div class="help-block"></div>
-                                            @error('prefix')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
+                                            <label class="control-label" for="prefix">Prefix</label>
+                                            <input type="text" id="prefix" class="form-control @if(old('_method') !== 'PUT') @error('prefix') is-invalid @enderror @endif" name="prefix" value="{{ old('_method') !== 'PUT' ? old('prefix') : '' }}" maxlength="255" aria-required="true">
+                                            @if(old('_method') !== 'PUT')
+                                                @error('prefix')
+                                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                                @enderror
+                                            @endif
                                         </div>
                                     </div>
-                                    @if ($errors->any())
-                                    <div class="alert alert-danger">
-                                        <ul>
-                                            @foreach ($errors->all() as $error)
-                                            <li>{{ $error }}</li>
-                                            @endforeach
-                                        </ul>
-                                    </div>
-                                    @endif
                                 </div>
                             
                         </div>
@@ -156,34 +149,28 @@
                             <form id="edit-location-form-{{ $location->id }}" action="{{ route('competency.update', ['locale' => app()->getLocale(), 'id' => $location->id]) }}" method="post">
                                 @csrf
                                 @method('PUT')
+                                <input type="hidden" name="competency_id" value="{{ $location->id }}">
                                 <div class="row">
                                     <div class="col-md-12">
                                         <div class="form-group field-location_company required">
                                             <label class="control-label" for="edit-location-name-{{ $location->id }}">{{ __('menus.competency_name') }}</label>
-                                            <input type="text" id="edit-location-name-{{ $location->id }}" value="{{ old('name', $location->name) }}" class="form-control" name="name" maxlength="255" aria-required="true">
-                                            <div class="help-block"></div>
-                                            @error('name')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
+                                            <input type="text" id="edit-location-name-{{ $location->id }}" value="{{ old('competency_id') == $location->id ? old('name', $location->name) : $location->name }}" class="form-control @if(old('competency_id') == $location->id) @error('name') is-invalid @enderror @endif" name="name" maxlength="255" aria-required="true">
+                                            @if(old('competency_id') == $location->id)
+                                                @error('name')
+                                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                                @enderror
+                                            @endif
                                         </div>
                                         <div class="form-group field-location_company required">
-                                            <label class="control-label" for="edit-location-name-{{ $location->id }}">Prefix</label>
-                                            <input type="text" id="edit-location-name-{{ $location->id }}" value="{{ old('prefix', $location->prefix) }}" class="form-control" name="prefix" maxlength="255" aria-required="true">
-                                            <div class="help-block"></div>
-                                            @error('prefix')
-                                            <div class="text-danger">{{ $message }}</div>
-                                            @enderror
+                                            <label class="control-label" for="edit-location-prefix-{{ $location->id }}">Prefix</label>
+                                            <input type="text" id="edit-location-prefix-{{ $location->id }}" value="{{ old('competency_id') == $location->id ? old('prefix', $location->prefix) : $location->prefix }}" class="form-control @if(old('competency_id') == $location->id) @error('prefix') is-invalid @enderror @endif" name="prefix" maxlength="255" aria-required="true">
+                                            @if(old('competency_id') == $location->id)
+                                                @error('prefix')
+                                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                                @enderror
+                                            @endif
                                         </div>
                                     </div>
-                                    @if ($errors->any())
-                                    <div class="alert alert-danger">
-                                        <ul>
-                                            @foreach ($errors->all() as $error)
-                                            <li>{{ $error }}</li>
-                                            @endforeach
-                                        </ul>
-                                    </div>
-                                    @endif
                                 </div>
                             
                         </div>
@@ -204,3 +191,23 @@
 </div>
 @endforeach
 @endsection
+
+@push('scripts')
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    @if ($errors->any())
+        @if (old('_method') === 'PUT' && old('competency_id'))
+            var editModal = document.getElementById('edit-location-modal-{{ old('competency_id') }}');
+            if (editModal) {
+                new bootstrap.Modal(editModal).show();
+            }
+        @else
+            var createModal = document.getElementById('createLocationModal');
+            if (createModal) {
+                new bootstrap.Modal(createModal).show();
+            }
+        @endif
+    @endif
+});
+</script>
+@endpush

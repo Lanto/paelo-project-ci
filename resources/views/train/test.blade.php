@@ -73,10 +73,27 @@
                         <div class="col-9 text-center">
                             @php
                                 $totalTasks = App\Models\TrackRecord::where('user_training_id', $track_record->user_training_id)->count();
-                                $masteredTasks = App\Models\TrackRecord::where('user_training_id', $track_record->user_training_id)
-                                    ->where('trainee', 3)
-                                    ->count();
-                                $progressPercentage = ($totalTasks > 0) ? round(($masteredTasks / $totalTasks) * 100) : 0;
+                                $fromRoute = request()->input('from', 'user-training.trainee');
+
+                                if ($fromRoute === 'user-training.manage-trainee') {
+                                    $completedTasks = App\Models\TrackRecord::where('user_training_id', $track_record->user_training_id)
+                                        ->where('instructor', 1)
+                                        ->count();
+                                } elseif ($isInstructor) {
+                                    $completedTasks = App\Models\TrackRecord::where('user_training_id', $track_record->user_training_id)
+                                        ->where('instructor', 1)
+                                        ->count();
+                                } elseif ($isSupervisor) {
+                                    $completedTasks = App\Models\TrackRecord::where('user_training_id', $track_record->user_training_id)
+                                        ->where('supervisor', 1)
+                                        ->count();
+                                } else {
+                                    $completedTasks = App\Models\TrackRecord::where('user_training_id', $track_record->user_training_id)
+                                        ->where('trainee', 3)
+                                        ->count();
+                                }
+
+                                $progressPercentage = ($totalTasks > 0) ? round(($completedTasks / $totalTasks) * 100) : 0;
                             @endphp
 
                             <div class="progress mb-3">
@@ -248,6 +265,11 @@
                                                     @foreach ($trainers as $trainer)
                                                         <option value="{{ $trainer->id }}" {{ (string) $selectedTrainerId === (string) $trainer->id ? 'selected' : '' }}>
                                                             {{ $trainer->fname }} {{ $trainer->lname }}
+                                                            @if ((int) ($trainer->attestor_role_id ?? 0) === \App\Models\Role::SUPER_TRAINER_ROLE_ID)
+                                                                ({{ __('users.super_Trainer') }})
+                                                            @else
+                                                                ({{ __('users.trainer') }})
+                                                            @endif
                                                         </option>
                                                     @endforeach
                                                 </select>

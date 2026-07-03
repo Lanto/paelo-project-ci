@@ -11,6 +11,8 @@ use App\Models\Department;
 use App\Models\Equipement;
 use App\Models\Form;
 use App\Models\Group;
+use App\Models\Instructor;
+use App\Models\Supervisor;
 use App\Models\Location;
 use App\Models\Module;
 use App\Models\Platform;
@@ -24,6 +26,7 @@ use App\Models\Training;
 use App\Models\TrainingLevel;
 use App\Models\TrainingResult;
 use App\Models\UserTraining;
+use App\Models\UserTrainingModule;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Storage;
@@ -1757,7 +1760,10 @@ class TrainingController extends Controller
                     []
                 );
 
-                if ($durationMinutes > 0) {
+                $importCompleted = false;
+                $effectiveCompletionDate = null;
+
+                if ($durationMinutes > 0 && $category !== 'carnet') {
                     $firstTrack = $userTraining->track_records()->orderBy('id')->first();
                     if ($firstTrack) {
                         $firstTrack->duration = $durationMinutes * 60;
@@ -1786,6 +1792,8 @@ class TrainingController extends Controller
                     $assignedTraining->training_passed = 1;
                     $assignedTraining->save();
                     $this->markAssignedTrainingActivitiesCompleted($assignedTraining, $durationMinutes);
+                    $importCompleted = true;
+                    $effectiveCompletionDate = $certDate ?: $attestDate;
 
                 }
                 if (!$attestDate && !$certDate && $completionDate) {
@@ -1811,6 +1819,12 @@ class TrainingController extends Controller
                     }
                     $assignedTraining->save();
                     $this->markAssignedTrainingActivitiesCompleted($assignedTraining, $durationMinutes);
+                    $importCompleted = true;
+                    $effectiveCompletionDate = $completionDate;
+                }
+
+                if ($importCompleted && $category === 'carnet') {
+                    $this->markBookletTrackRecordsCompleted($userTraining, $effectiveCompletionDate, $durationMinutes);
                 }
 
                 DB::commit();
@@ -1854,6 +1868,66 @@ class TrainingController extends Controller
             $activity->completed = 1;
             $activity->status = 'Completed';
             $activity->save();
+        }
+    }
+
+    /**
+     * Marque toutes les tâches d'un carnet importé comme complétées
+     * (apprenti maîtrise, instructeur et superviseur validés).
+     */
+    private function markBookletTrackRecordsCompleted(UserTraining $userTraining, ?string $completionDate, int $durationMinutes = 0): void
+    {
+        $timestamp = $completionDate ? strtotime($completionDate) : time();
+        if ($timestamp === false) {
+            $timestamp = time();
+        }
+        $dateStr = $completionDate ?: date('Y-m-d');
+        $dateTimeStr = date('Y-m-d H:i:s', $timestamp);
+
+        $instructor = Instructor::where('user_training_id', $userTraining->id)
+            ->orderByDesc('prime')
+            ->first();
+        $supervisor = Supervisor::where('user_training_id', $userTraining->id)
+            ->orderByDesc('prime')
+            ->first();
+
+        $trackRecords = $userTraining->track_records()->get();
+        $trackCount = $trackRecords->count();
+        $perTaskDuration = ($durationMinutes > 0 && $trackCount > 0)
+            ? (int) round(($durationMinutes * 60) / $trackCount)
+            : 0;
+
+        foreach ($trackRecords as $trackRecord) {
+            $trackRecord->trainee = 3;
+            $trackRecord->instructor = 1;
+            $trackRecord->supervisor = 1;
+            $trackRecord->trainee_date = $dateTimeStr;
+            $trackRecord->instructor_date = $dateTimeStr;
+            $trackRecord->supervisor_date = $dateTimeStr;
+
+            if ($instructor) {
+                $trackRecord->instructor_id = $instructor->user_id;
+            }
+            if ($supervisor) {
+                $trackRecord->supervisor_id = $supervisor->user_id;
+            }
+            if ($perTaskDuration > 0) {
+                $trackRecord->duration = $perTaskDuration;
+            }
+            if (!$trackRecord->last_start) {
+                $trackRecord->last_start = $timestamp;
+            }
+            if (!$trackRecord->last_stop) {
+                $trackRecord->last_stop = $trackRecord->last_start + ($perTaskDuration > 0 ? $perTaskDuration : 0);
+            }
+            $trackRecord->answer_points = $trackRecord->task_id;
+            $trackRecord->save();
+        }
+
+        foreach ($userTraining->user_training_modules as $userTrainingModule) {
+            $userTrainingModule->completion_date = $dateStr;
+            $userTrainingModule->score = 100;
+            $userTrainingModule->save();
         }
     }
 

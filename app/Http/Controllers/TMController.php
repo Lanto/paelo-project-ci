@@ -37,6 +37,7 @@ use App\Models\User;
 use App\Models\UserTrainingJob;
 use App\Models\Work;
 use App\Models\WorkStatus;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Session;
@@ -58,6 +59,8 @@ class TMController extends Controller
      */
     public function index(Request $request)
     {
+        $isContractorResponsible = optional($this->user->role_user)->role_id === Role::CONTRACTOR_RESPONSIBLE_ROLE_ID;
+
         // Fetch categories
         $categories = Category::orderBy('cat_num', 'asc')
             ->select('cat_num', 'new_name', 'image', 'id', 'code')
@@ -68,36 +71,61 @@ class TMController extends Controller
             ->select('id', 'name', 'prefix', 'image', 'disable', 'category_id', 'platform_id')
             ->get();
 
-        // Fetch assigned trainings
-        $assigned_trainings = AssignedTraining::where('company_id', $this->company->id)
-            //->where('company_id', $this->company->id)
-            ->get();
-        $user_trainings = UserTraining::where('company_id', $this->company->id)
-            //->where('company_id', $this->company->id)
-            ->get();
+        if ($isContractorResponsible) {
+            $assigned_trainings = $this->contractorAssignedTrainingsQuery()->get();
+            $contractorUsersQuery = User::query()
+                ->where('company_id', $this->company->id)
+                ->where('is_deleted', 0)
+                ->when(
+                    !empty($this->user->employer_id),
+                    fn ($query) => $query->where('employer_id', $this->user->employer_id),
+                    fn ($query) => $query->whereRaw('0 = 1')
+                );
+            $user_trainings = UserTraining::query()
+                ->where('user_training.company_id', $this->company->id)
+                ->join('users', 'users.id', '=', 'user_training.user_id')
+                ->join('training', 'training.id', '=', 'user_training.training_id')
+                ->where('users.is_deleted', 0)
+                ->where('training.contractor_assign', 1)
+                ->when(
+                    !empty($this->user->employer_id),
+                    fn ($query) => $query->where('users.employer_id', $this->user->employer_id),
+                    fn ($query) => $query->whereRaw('0 = 1')
+                )
+                ->select('user_training.*')
+                ->get();
+            $user = (clone $contractorUsersQuery)
+                ->whereIn('status', [User::STATUS_ACTIVE, User::STATUS_PASSWORDRESET, User::STATUS_PASSWORDCHANGE])
+                ->get();
+            $usersTemporary = (clone $contractorUsersQuery)
+                ->where('status', User::STATUS_AUTHORIZED)
+                ->count();
+            $training_chart_data = $this->buildContractorTrainingChartData($assigned_trainings);
+        } else {
+            // Fetch assigned trainings
+            $assigned_trainings = AssignedTraining::where('company_id', $this->company->id)
+                ->get();
+            $user_trainings = UserTraining::where('company_id', $this->company->id)
+                ->get();
+            $user = User::where('company_id', $this->company->id)
+                ->get();
+            $usersTemporary = User::where('company_id', $this->company->id)
+                ->where('temporary_log', 1)
+                ->where('status', -1)
+                ->where('is_deleted', 0)
+                ->count();
+            $training_chart_data = [];
+        }
 
         $presentiel = Presentiel::where('company_id', $this->company->id)
-            //->where('company_id', $this->company->id)
             ->get();
 
         $training_demande = TrainingDemand::where('company_id', $this->company->id)
-            //->where('company_id', $this->company->id)
             ->get();
         $competancy = CompetencyCard::where('company_id', $this->company->id)
-            //->where('company_id', $this->company->id)
             ->get();
         $training_report = TrainingReport::where('company_id', $this->company->id)
-            //->where('company_id', $this->company->id)
             ->get();
-        $user = User::where('company_id', $this->company->id)
-            //->where('company_id', $this->company->id)
-            ->get();
-
-        $usersTemporary = User::where('company_id', $this->company->id)
-            ->where('temporary_log', 1)
-            ->where('status', -1)
-            ->where('is_deleted', 0)
-            ->count();
         // Initialize counters
         $online_training_and_evaluation = 0;
         $external_presentiel = 0;
@@ -153,10 +181,60 @@ class TMController extends Controller
             'company',
             'training_reports',
             'users',
-            'users_temporary'
+            'users_temporary',
+            'isContractorResponsible',
+            'training_chart_data'
         );
 
         return view('admin.tm', $data);
+    }
+
+    /**
+     * Formations assignées visibles par le contracteur responsable.
+     */
+    protected function contractorAssignedTrainingsQuery()
+    {
+        return AssignedTraining::query()
+            ->where('assigned_training.company_id', $this->company->id)
+            ->join('users', 'users.id', '=', 'assigned_training.user_id')
+            ->join('training', 'training.id', '=', 'assigned_training.training_id')
+            ->where('users.is_deleted', 0)
+            ->where('training.contractor_assign', 1)
+            ->when(
+                !empty($this->user->employer_id),
+                fn ($query) => $query->where('users.employer_id', $this->user->employer_id),
+                fn ($query) => $query->whereRaw('0 = 1')
+            )
+            ->select('assigned_training.*');
+    }
+
+    /**
+     * Données mensuelles pour le graphique Formations du contracteur responsable.
+     *
+     * @return array<int, int>
+     */
+    protected function buildContractorTrainingChartData($assigned_trainings): array
+    {
+        $months = [];
+        for ($i = 7; $i >= 0; $i--) {
+            $months[] = now()->subMonths($i)->format('Y-m');
+        }
+
+        $counts = array_fill_keys($months, 0);
+
+        foreach ($assigned_trainings as $assigned_training) {
+            $dateValue = $assigned_training->start_date ?: $assigned_training->created_at;
+            if (!$dateValue) {
+                continue;
+            }
+
+            $monthKey = Carbon::parse($dateValue)->format('Y-m');
+            if (array_key_exists($monthKey, $counts)) {
+                $counts[$monthKey]++;
+            }
+        }
+
+        return array_values($counts);
     }
 
     /**
@@ -1250,11 +1328,13 @@ class TMController extends Controller
             'user_training.training:id,result,category_id',
         ]);
         $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users', 'users.id', '=', 'assigned_training.user_id');
+        $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'assigned_training.user_id');
+        $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training', 'training.id', '=', 'assigned_training.training_id');
+
         $assigned_trainings_qb = $assigned_trainings_qb->where('users.is_deleted', 0)->where('users.status', '!=', 0);
         if ($type == 'supervisor')
         {
-            $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('users_roles', 'users_roles.user_id', '=', 'assigned_training.user_id');
-            $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training', 'training.id', '=', 'assigned_training.training_id');
+           
             $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('activities', 'activities.assigned_training_id', '=', 'assigned_training.id');
             $assigned_trainings_qb = $assigned_trainings_qb->leftJoin('training_demand', 'training_demand.id', '=', 'assigned_training.training_demand_id');
         }

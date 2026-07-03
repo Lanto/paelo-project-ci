@@ -25,6 +25,11 @@ class PostmarkService
      */
     public static function isOutboundOperational(): bool
     {
+        // Ne vérifier Postmark que si le mailer est configuré sur postmark
+        if (config('mail.default') !== 'postmark') {
+            return true;
+        }
+
         return Cache::remember(self::CACHE_KEY, self::CACHE_TTL, function () {
             return self::checkOutboundStatus();
         });

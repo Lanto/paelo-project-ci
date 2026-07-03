@@ -165,7 +165,7 @@ class TrainingPurchaseController extends Controller
     {
         $email_request = $this->user->email ?? $this->user->email2;
         $email_from = 'support@paelo.ca';
-        $email_to = $this->training_credit_exchange_rate ? $this->training_credit_exchange_rate->email : false;
+        $email_to = $this->training_credit_exchange_rate ? $this->training_credit_exchange_rate->email : 'mfabrice@paelo.ca';
         $name = $request->input('name');
         $amount = $request->input('amount');
         $applicant_message = $request->input('message');
@@ -181,9 +181,20 @@ class TrainingPurchaseController extends Controller
                 'email_request' => $email_request,
                 'user' => $this->user
             ];
-            dispatch(new TrainingPurchaseQuoteEmail($data));
+            try {
+                TrainingPurchaseQuoteEmail::dispatchSync($data);
+            } catch (\Exception $e) {
+                \Log::error('[TrainingPurchase] Erreur envoi mail devis: ' . $e->getMessage());
+                return redirect()->back()->with('error', __('app.error_sending_quote_request') . ' — ' . $e->getMessage());
+            }
             return redirect()->back()->with('success', __('app.request_quote_for_adding_credits_send'));
         } else {
+            \Log::warning('[TrainingPurchase] Données manquantes pour envoi devis', [
+                'email_to' => $email_to,
+                'name' => $name,
+                'amount' => $amount,
+                'message' => $applicant_message,
+            ]);
             return redirect()->back()->with('error', __('app.error_sending_quote_request'));
         }
     }
@@ -225,6 +236,13 @@ class TrainingPurchaseController extends Controller
                 $customer = Customer::create([
                     'email' => $email,
                     'name' => $this->user->fname . ' ' . $this->user->lname,
+                    'address' => [
+                        'country' => 'CA',
+                        'state' => 'QC',
+                    ],
+                    'tax' => [
+                        'validate_location' => 'deferred',
+                    ],
                     'metadata' => [
                         'user_id' => $this->user->id,
                         'company_id' => $this->company->id
@@ -251,6 +269,7 @@ class TrainingPurchaseController extends Controller
                     'auto_advance' => true,
                     'collection_method' => 'send_invoice',
                     'due_date' => strtotime('+1 days'),
+                    'automatic_tax' => ['enabled' => true],
                     'metadata' => ['order_note' => env('APP_URL')]
                 ]);
 
@@ -259,7 +278,8 @@ class TrainingPurchaseController extends Controller
                     'amount' => $amount_cents,
                     'currency' => 'cad',
                     'description' => $description,
-                    'invoice' => $invoice->id
+                    'invoice' => $invoice->id,
+                    'tax_behavior' => 'exclusive',
                 ]);
 
                 $final_invoice = $invoice->finalizeInvoice();

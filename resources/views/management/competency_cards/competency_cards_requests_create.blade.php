@@ -177,7 +177,10 @@
                     @csrf
                     <div class="mb-3">
                         <label for="competency_name" class="form-label">{{ __('users.competency_name') }}</label>
-                        <input type="text" name="competency_name" class="form-control" required>
+                        <input type="text" name="competency_name" class="form-control @error('competency_name') is-invalid @enderror" value="{{ old('competency_name') }}" required>
+                        @error('competency_name')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
                     </div>
                     <div class="mb-3">
                         <label for="training_service" class="form-label">{{ __('users.training_service') }}</label>

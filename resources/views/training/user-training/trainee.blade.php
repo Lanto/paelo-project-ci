@@ -8,7 +8,7 @@
             <div class="card">
                 <div class="card-header">
                     <div class="mb-4">
-                        <a href="{{ route('train-user.index', [$locale, 3]) }}" class="btn btn-info">
+                        <a href="{{ route('users.traineedetails', [$locale, $model->user_id]) }}" class="btn btn-info">
                             <iconify-icon icon="ph:arrow-left-bold"></iconify-icon>
                             {{ __('app.back') }}
                         </a>
@@ -334,7 +334,7 @@
                                         </td>
                                         <td>
                                             @if($trackrecord->instructor_user)
-                                                {{ $trackrecord->instructor_user->fname }} {{ $trackrecord->instructor_user->lname }}
+                                                {{ $trackrecord->instructor_user->fname }} {{ $trackrecord->instructor_user->lname }}@if($trackrecord->instructor_date) ({{ $trackrecord->instructor_date }})@endif
                                             @endif
                                         </td>
                                     @endif
@@ -348,7 +348,7 @@
                                         </td>
                                         <td>
                                             @if($trackrecord->supervisor_user)
-                                                {{ $trackrecord->supervisor_user->fname }} {{ $trackrecord->supervisor_user->lname }}
+                                                {{ $trackrecord->supervisor_user->fname }} {{ $trackrecord->supervisor_user->lname }}@if($trackrecord->supervisor_date) ({{ $trackrecord->supervisor_date }})@endif
                                             @endif
                                         </td>
                                     @endif

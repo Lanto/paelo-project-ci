@@ -278,8 +278,8 @@
                             <div class="form-floating mb-3">
                                 <select class="form-select" id="company_id" name="company_id" aria-label="{{ __('app.company') }}" required>
                                     <option value="">{{ __('app.select') }}...</option>
-                                    @foreach ($companies as $company)
-                                    <option value="{{ $company->id }}">{{ $company->name }}</option>
+                                    @foreach ($companies as $comp)
+                                    <option value="{{ $comp->id }}">{{ $comp->name }}</option>
                                     @endforeach
                                 </select>
                                 <label for="company_id">{{ __('app.company') }}</label>
