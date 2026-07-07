@@ -33,7 +33,10 @@ class TrainingEmailPresentielJob implements ShouldQueue
     public function handle(): void
     {
         $user = User::find($this->trainee_id);
-        
+        if (!$user || $user->isInactive()) {
+            return;
+        }
+
         if (!$this->canSendMail('TrainingEmailPresentielJob - user: ' . ($user->email ?? $user->id))) {
             return;
         }

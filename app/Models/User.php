@@ -52,6 +52,11 @@ class User extends Authenticatable
     const STATUS_PASSWORDRESET = 2;
     const STATUS_PASSWORDCHANGE = 3;
     const STATUS_ALL_ACTIVE_SEARCH = 100;
+
+    public function isInactive(): bool
+    {
+        return (int) $this->status === self::STATUS_INACTIVE;
+    }
     
     // Lockout roles
     const LOCKOUT_ROLE_CHECKER = 'checker';

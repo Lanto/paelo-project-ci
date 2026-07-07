@@ -116,7 +116,7 @@ class TrainingReportController extends Controller
 
         $categories = Category::select('categories.id', 'categories.code', 'menus.icon')
                             ->leftJoin('menus', 'menus.menu_level3', 'categories.code')
-                            ->whereIn('categories.id', [1, 2, 3, 6])
+                            ->whereIn('categories.id', [1, 2, 3, 6, 7])
                             ->get();
         $new_categories = [];
         foreach($categories as $category)

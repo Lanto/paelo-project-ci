@@ -805,6 +805,10 @@ Route::middleware('auth', 'access')->prefix('{locale}')->group(function ()
         ->name('statistic.user-training.result');
     Route::get('/user-training/export', [StatisticController::class, 'user_training_export'])
         ->name('statistic.user-training.export');
+    Route::get('/user-form/result', [StatisticController::class, 'user_form_result'])
+        ->name('statistic.user-form.result');
+    Route::get('/user-form/export', [StatisticController::class, 'user_form_export'])
+        ->name('statistic.user-form.export');
     Route::get('training-group/export', [StatisticController::class, 'training_group_export'])
         ->name('statistic.training-group.export');
     Route::get('/job-training/export', [StatisticController::class, 'job_training_export'])
