@@ -947,6 +947,8 @@ return [
     'trainings_planned_to_be_completed_and_not_yet_completed' => 'Formações planeadas para serem concluídas e não concluídas',
     'trainings_queued_message' => ':assigned formação(ões) atribuída(s) e :skipped ignorada(s) para o grupo :group',
     'trainings_queued_message_info' => 'A(s) formação(ões) foi/foram colocada(s) em fila para ser(em) atribuída(s), e aparecerá(ão) no perfil do utilizador após as 20h.',
+    'user_inactive_cannot_receive_notification_line1' => 'O utilizador está inativo',
+    'user_inactive_cannot_receive_notification_line2' => 'e não pode receber notificações.',
     'training_notification_skipped_inactive' => 'Notificação não enviada porque o perfil está inativo',
     'training_notification_skipped_inactive_user' => 'Notificação não enviada para este utilizador porque está inativo: :user',
     'training_notification_skipped_inactive_users' => 'Notificações não enviadas para estes utilizadores porque estão inativos: :users',
