@@ -22,19 +22,17 @@
         <div class="card-body">
             <!-- Filtres -->
             <form id="filterForm" method="GET" action="{{ route('admin.logs.index', $locale) }}">
-                {{-- <div class="row mb-4">
+                <div class="row mb-4">
                     <div class="col-md-3">
                         <label for="user_filter" class="form-label">{{ __('app.user') }}</label>
-                        <select class="form-select" id="user_filter" name="user_id">
+                        <select class="form-select select2 ajax-users-select2" id="user_filter" name="user_id" style="width: 100%;">
                             <option value="">{{ __('users.all_users') }}</option>
-                            @foreach($users as $user)
-                            <option value="{{ $user->id }}" {{ request('user_id') == $user->id ? 'selected' : '' }}>
-                                {{ $user->full_name }}
-                            </option>
-                            @endforeach
+                            @if($selectedUser)
+                            <option value="{{ $selectedUser->id }}" selected>{{ $selectedUser->fullnames }}</option>
+                            @endif
                         </select>
                     </div>
-                    <div class="col-md-3">
+                    <div class="col">
                         <label for="activity_filter" class="form-label">{{ __('users.activity') }}</label>
                         <select class="form-select" id="activity_filter" name="activity_type">
                             <option value="">{{ __('users.all_activity') }}</option>
@@ -45,11 +43,20 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col">
                         <label for="start_date" class="form-label">Date</label>
                         <input type="date" class="form-control" id="start_date" name="start_date" value="{{ request('start_date') }}">
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-3">
+                        <label for="search_comment" class="form-label">{{ __('app.comments') }}</label>
+                        <input type="text"
+                               class="form-control column-search"
+                               id="search_comment"
+                               name="search_comment"
+                               value="{{ request('search_comment') }}"
+                               placeholder="{{ __('app.comments') }}">
+                    </div>
+                    <div class="col-md">
                         <label class="form-label">&nbsp;</label>
                         <div>
                             <button type="submit" class="btn btn-primary">
@@ -60,7 +67,7 @@
                             </a>
                         </div>
                     </div>
-                </div> --}}
+                </div>
 
             <!-- Tableau des logs -->
             <div class="table-responsive">
@@ -73,13 +80,13 @@
                             <th>{{ __('users.activity') }}</th>
                             <th>{{ __('app.comments') }}</th>
                         </tr>
-                        <tr class="table-search-row">
-                            {{-- <th><input type="text" class="form-control form-control-sm column-search" name="search_id" placeholder="ID" value="{{ request('search_id') }}"></th> --}}
+                        {{-- <tr class="table-search-row">
+                            <th><input type="text" class="form-control form-control-sm column-search" name="search_id" placeholder="ID" value="{{ request('search_id') }}"></th>
                             <th><input type="text" class="form-control column-search" name="search_date" placeholder="Date/Heure" value="{{ request('search_date') }}"></th>
                             <th><input type="text" class="form-control column-search" name="search_user" placeholder="{{ __('users.user') }}" value="{{ request('search_user') }}"></th>
                             <th><input type="text" class="form-control column-search" name="search_activity" placeholder="{{ __('users.activity') }}" value="{{ request('search_activity') }}"></th>
                             <th><input type="text" class="form-control column-search" name="search_comment" placeholder="{{ __('app.comments') }}" value="{{ request('search_comment') }}"></th>
-                        </tr>
+                        </tr> --}}
                     </thead>
                     <tbody>
                         @forelse($logs as $log)
@@ -112,22 +119,31 @@
 
 @endsection
 
-@section('scripts')
-<script>
-    $(document).ready(function() {
-        // Filtrage automatique lors du changement des filtres principaux
-        $('#user_filter, #activity_filter, #start_date').on('change', function() {
-            $('#filterForm').submit();
-        });
+@push('styles')
+<style>
 
-        // Recherche par colonne avec debounce (envoie au serveur après 500ms d'inactivité)
-        var searchTimeout = null;
-        $('.column-search').on('keyup', function() {
-            clearTimeout(searchTimeout);
-            searchTimeout = setTimeout(function() {
-                $('#filterForm').submit();
-            }, 500);
-        });
-    });
-</script>
-@endsection
+    #user_filter + .select2-container .select2-selection__rendered {
+        line-height: none;
+    }
+
+    #user_filter + .select2-container .select2-selection__arrow {
+        height: 100%;
+        top: 0;
+        right: 0;
+    }
+
+    #user_filter + .select2-container .select2-selection__arrow b {
+        top: 50%;
+        margin-top: 10px;
+        margin-left: -20px;
+    }
+
+    #user_filter + .select2-container .select2-selection__clear {
+        padding-top: 0;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        margin-right: 25px;
+    }
+</style>
+@endpush

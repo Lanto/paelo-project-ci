@@ -661,6 +661,8 @@ class TrainingController extends Controller
 
             $training->delete();
 
+            LogService::logTrainingDeletion($training, Auth::id());
+
             return redirect()->route('training.index', $locale)->with('success', __('message.successfully_deleted'));
         } 
         else 

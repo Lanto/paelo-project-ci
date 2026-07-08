@@ -78,14 +78,14 @@ class LogController extends Controller
         // Récupérer les logs avec pagination
         $logs = $query->orderBy('time', 'desc')->paginate(50);
         
-        // Récupérer tous les utilisateurs pour le filtre
-        $users = User::where('company_id', Auth::user()->company_id)
-            ->where('is_deleted', 0)
-            ->orderBy('fname', 'asc')
-            ->orderBy('lname', 'asc')
-            ->get();
+        $selectedUser = null;
+        if ($userId) {
+            $selectedUser = User::where('company_id', Auth::user()->company_id)
+                ->where('is_deleted', 0)
+                ->find($userId);
+        }
 
-        return view('admin.logs.index', compact('logs', 'users'));
+        return view('admin.logs.index', compact('logs', 'selectedUser'));
     }
 
     /**
