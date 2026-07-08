@@ -13,7 +13,7 @@
                         </h4>
                         <div class="mb-3 card-subtitle"><b> {{ __('users.id_matricule_num') }} : </b> {{ $user->uid }}</div>
                         @if($user->isInactive())
-                        <span class="badge bg-danger-subtle text-danger fs-2 py-2 px-3 d-inline-flex flex-column align-items-center text-center" style="font-weight: 500; border-radius: 6px; border: 1px solid rgba(231, 76, 60, 0.2); line-height: 1.3;">
+                        <span class="badge bg-danger-subtle text-danger fs-2 py-2 px-3 d-inline-flex flex-column align-items-center text-center" style="font-weight: 500; border-radius: 6px; border: 1px solid rgba(231, 76, 60, 0.2); line-height: 1.3; margin-left: -25px; margin-right: 15px;">
                             <span><i class="ti ti-alert-circle me-1"></i>{{ __('app.user_inactive_cannot_receive_notification_line1') }}</span>
                             <span>{{ __('app.user_inactive_cannot_receive_notification_line2') }}</span>
                         </span>
@@ -23,8 +23,10 @@
                         <a href="{{ route('users.view', [$locale, $user->id]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.go_to_user_folder') }}
                         </a>
-                        @php $is_contractor_responsible = optional(auth()->user()->role_user)->role_id == 6; @endphp
-                        @if(!$is_contractor_responsible)
+                        @php
+                            $is_contractor_responsible = $is_contractor_responsible ?? (optional(auth()->user()->role_user)->role_id == 6);
+                            $visible_contractor_category_ids = $visible_contractor_category_ids ?? [];
+                        @endphp
                         <div class="btn-group">
                             <button class="btn btn-success dropdown-toggle" type="button" id="dropdown_select_solo_training" data-bs-toggle="dropdown" aria-expanded="false">
                                 {{ __('app.select_solo_training') }}
@@ -32,6 +34,9 @@
                             <ul class="dropdown-menu" aria-labelledby="dropdown_select_solo_training">
                                 @foreach ($categories as $category)
                                     @if ($category->id == 8)
+                                        @continue
+                                    @endif
+                                    @if ($is_contractor_responsible && !in_array($category->id, $visible_contractor_category_ids))
                                         @continue
                                     @endif
                                 <li>
@@ -48,7 +53,6 @@
                                 @endforeach
                             </ul>
                         </div>
-                        @endif
                         <a href="{{ route('user-training.create-group', [$locale, $user->id, 1]) }}" class="btn btn-success d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             {{ __('app.select_group_training') }}
                         </a>
@@ -105,6 +109,7 @@
                 <div class="tab-content" id="assign-user-pills-tabContent">
                     <div class="tab-pane fade show active" id="assign-pills-trainings" role="tabpanel" aria-labelledby="assign-pills-trainings-tab" tabindex="0">
         <!-- online_training_and_evaluation -->
+        @if (empty($is_contractor_responsible) || in_array(1, $visible_contractor_category_ids ?? []))
         @php
         $category_id = 1;
         $training_name = "online_training_and_evaluation";
@@ -112,8 +117,10 @@
         $user_trainings = $user_trainings_1;
         @endphp
         @include("training.user-assign.training-list")
+        @endif
 
         <!-- online_reading_procedures -->
+        @if (empty($is_contractor_responsible) || in_array(2, $visible_contractor_category_ids ?? []))
         @php
         $category_id = 2;
         $training_name = "online_reading_procedures";
@@ -121,8 +128,10 @@
         $user_trainings = $user_trainings_2;
         @endphp
         @include("training.user-assign.training-list")
+        @endif
 
         <!-- interactive_apprentice_booklet -->
+        @if (empty($is_contractor_responsible) || in_array(3, $visible_contractor_category_ids ?? []))
         @php
         $category_id = 3;
         $training_name = "interactive_apprentice_booklet";
@@ -130,8 +139,10 @@
         $user_trainings = $user_trainings_3;
         @endphp
         @include("training.user-assign.training-list")
+        @endif
 
         <!-- interactive_survey -->
+        @if (empty($is_contractor_responsible) || in_array(4, $visible_contractor_category_ids ?? []))
         @php
         $category_id = 4;
         $training_name = "interactive_survey";
@@ -139,8 +150,10 @@
         $user_trainings = $user_trainings_4;
         @endphp
         @include("training.user-assign.training-list")
+        @endif
 
         <!-- personal_survey -->
+        @if (empty($is_contractor_responsible) || in_array(5, $visible_contractor_category_ids ?? []))
         @php
         $category_id = 5;
         $training_name = "personal_survey";
@@ -148,8 +161,10 @@
         $user_trainings = $user_trainings_5;
         @endphp
         @include("training.user-assign.training-list")
+        @endif
 
         <!-- inspection_of_equipment_in_3d -->
+        @if (empty($is_contractor_responsible) || in_array(6, $visible_contractor_category_ids ?? []))
         @php
         $category_id = 6;
         $training_name = "inspection_of_equipment_in_3d";
@@ -157,8 +172,10 @@
         $user_trainings = $user_trainings_6;
         @endphp
         @include("training.user-assign.training-list")
+        @endif
 
         <!-- form -->
+        @if (empty($is_contractor_responsible) || in_array(7, $visible_contractor_category_ids ?? []))
         @php
         $category_id = 7;
         $training_name = "form";
@@ -166,6 +183,7 @@
         $user_forms = $user_forms_7;
         @endphp
         @include("training.user-assign.form-list")
+        @endif
 
         <!-- reports - Masqué car category_id = 8 -->
         {{-- @php
@@ -177,6 +195,7 @@
         @include("training.user-assign.report-list") --}}
 
         <!-- work_card -->
+        @if (empty($is_contractor_responsible) || in_array(9, $visible_contractor_category_ids ?? []))
         @php
         $category_id = 9;
         $training_name = "work_card";
@@ -184,6 +203,7 @@
         $user_forms = $user_forms_9;
         @endphp
         @include("training.user-assign.form-list")
+        @endif
                     </div>
                     <div class="tab-pane fade" id="assign-pills-itinerary" role="tabpanel" aria-labelledby="assign-pills-itinerary-tab" tabindex="0">
                         @include('management.users.jobitinerary', ['standalone' => true])
