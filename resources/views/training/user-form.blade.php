@@ -611,7 +611,7 @@
                             else if (isset($assigned_training) && $assigned_training) $route = route('user-form.store-presentiel', $locale);
                             else $route = route('user-form.store-fill', $locale);
                             @endphp
-                            <form action="{{ $route }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
+                            <form id="userFormMain" action="{{ $route }}" method="POST" enctype="multipart/form-data" class="needs-validation" novalidate>
                                 @csrf
                                 @if (isset($assigned_training))
                                 <input type="hidden" name="assigned_training_id" value="{{ $assigned_training->id ?? '' }}" />
@@ -648,7 +648,7 @@
                         <div class="form-actions">
                             <div class="text-center py-4">
                                 @if (isset($fill) || $form->is_supervisor)
-                                <button type="submit" class="btn btn-lg btn-outline-primary m-2 px-5 shadow-sm" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();" style="min-width: 220px;">
+                                <button type="submit" id="btnSaveDraft" formnovalidate class="btn btn-lg btn-outline-primary m-2 px-5 shadow-sm" onclick="if(typeof save_signature === 'function') save_signature(); if(typeof save_signature_i === 'function') save_signature_i(); if(typeof save_signature_s === 'function') save_signature_s();" style="min-width: 220px;">
                                     <i class="ti ti-device-floppy fs-5 me-2"></i>
                                     {{ __('app.save_the_form_as_it_is') }}
                                 </button>
@@ -665,6 +665,36 @@
                             </div>
                         </div>
                         </form>
+                        <script>
+                            // Les champs obligatoires ne sont validés que lors d'une vraie soumission
+                            // ("Soumettre le formulaire"). Le bouton "Enregistrer le formulaire tel
+                            // qu'elle" enregistre un brouillon sans forcer le remplissage des champs requis.
+                            (function() {
+                                var form = document.getElementById('userFormMain');
+                                if (!form) return;
+
+                                var draftBtn = document.getElementById('btnSaveDraft');
+                                var draftClicked = false;
+
+                                if (draftBtn) {
+                                    draftBtn.addEventListener('click', function() {
+                                        draftClicked = true;
+                                    });
+                                }
+
+                                // Ce listener est enregistré au chargement de la page, donc AVANT celui
+                                // de bootstrap-validation-init.js (attaché sur l'événement "load").
+                                // stopImmediatePropagation() empêche alors la validation Bootstrap de
+                                // bloquer la soumission d'un brouillon.
+                                form.addEventListener('submit', function(e) {
+                                    var isDraft = draftClicked || (e.submitter && e.submitter === draftBtn);
+                                    if (isDraft) {
+                                        e.stopImmediatePropagation();
+                                    }
+                                    draftClicked = false;
+                                }, false);
+                            })();
+                        </script>
                         @else
                         <div class="niobec-form-content">
                             @foreach ($form_fields as $i => $form_field)

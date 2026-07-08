@@ -12,6 +12,12 @@
                             {{ $user->fname }} {{ $user->lname }}
                         </h4>
                         <div class="mb-3 card-subtitle"><b> {{ __('users.id_matricule_num') }} : </b> {{ $user->uid }}</div>
+                        @if($user->isInactive())
+                        <span class="badge bg-danger-subtle text-danger fs-2 py-2 px-3 d-inline-flex flex-column align-items-center text-center" style="font-weight: 500; border-radius: 6px; border: 1px solid rgba(231, 76, 60, 0.2); line-height: 1.3;">
+                            <span><i class="ti ti-alert-circle me-1"></i>{{ __('app.user_inactive_cannot_receive_notification_line1') }}</span>
+                            <span>{{ __('app.user_inactive_cannot_receive_notification_line2') }}</span>
+                        </span>
+                        @endif
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
                         <a href="{{ route('users.view', [$locale, $user->id]) }}" class="btn btn-primary d-flex align-items-center gap-1 fs-3 py-2 px-9">

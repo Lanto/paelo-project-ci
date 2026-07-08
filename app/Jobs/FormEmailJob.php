@@ -24,6 +24,12 @@ class FormEmailJob implements ShouldQueue
 
     public function handle(): void
     {
+        // Recharger le statut depuis la base pour bloquer les profils inactifs.
+        $this->user = User::find($this->user->id) ?? $this->user;
+        if ($this->user->isInactive()) {
+            return;
+        }
+
         $email = $this->user->email ?: $this->user->email2;
         if (!$email) {
             return;

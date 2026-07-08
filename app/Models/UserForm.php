@@ -70,4 +70,119 @@ class UserForm extends Model
     {
         return $this->hasOne(AssignedTraining::class, 'id', 'assigned_training_id')->withDefault();
     }
+
+    /**
+     * Réponses du formulaire (tableau).
+     */
+    public function parsedAnswers(): array
+    {
+        if (empty($this->answers)) {
+            return [];
+        }
+
+        if (is_array($this->answers)) {
+            return $this->answers;
+        }
+
+        $unserialized = @unserialize($this->answers);
+
+        return is_array($unserialized) ? $unserialized : [];
+    }
+
+    /**
+     * Utilisateur choisi dans le champ « Assigner à » (formulaire superviseur).
+     */
+    public function getAssignedUserFromAnswers(): ?User
+    {
+        $form = $this->form;
+        if (!$form->id || !$form->is_supervisor) {
+            return null;
+        }
+
+        $assigned_to_user_field = $form->relationLoaded('assigned_to_user')
+            ? $form->assigned_to_user->first()
+            : $form->assigned_to_user()->first();
+        if (!$assigned_to_user_field) {
+            return null;
+        }
+
+        $answers = $this->parsedAnswers();
+        if (!$answers) {
+            return null;
+        }
+
+        $assigned_user_id = null;
+        $assigned_field_key = 'field[' . $assigned_to_user_field->id . ']';
+        $field_with_underscores = str_replace(' ', '_', $assigned_to_user_field->field);
+
+        foreach ($answers as $answer_key => $answer_val) {
+            if ($answer_key === $assigned_field_key) {
+                $assigned_user_id = $answer_val;
+                break;
+            }
+            if (strpos($answer_key, '[') !== false) {
+                $field_base = substr($answer_key, 0, strpos($answer_key, '['));
+                if ($field_base === $field_with_underscores || $field_base === $assigned_to_user_field->field) {
+                    $assigned_user_id = $answer_val;
+                    break;
+                }
+            } elseif ($answer_key === $assigned_to_user_field->field) {
+                $assigned_user_id = $answer_val;
+                break;
+            }
+        }
+
+        if (!$assigned_user_id) {
+            return null;
+        }
+
+        return User::find($assigned_user_id);
+    }
+
+    /**
+     * Apprenti affiché dans les statistiques.
+     */
+    public function getStatisticTrainee(): User
+    {
+        if ($this->form->is_supervisor) {
+            return $this->getAssignedUserFromAnswers() ?? $this->user;
+        }
+
+        return $this->user;
+    }
+
+    /**
+     * Superviseur ayant assigné le formulaire (formulaire superviseur uniquement).
+     */
+    public function getAssigningSupervisor(): ?User
+    {
+        if (!$this->form->is_supervisor) {
+            return null;
+        }
+
+        $assigned_user = $this->getAssignedUserFromAnswers();
+
+        if ($assigned_user && (int) $this->user_id !== (int) $assigned_user->id) {
+            return $this->user->id ? $this->user : null;
+        }
+
+        if ($assigned_user && (int) $this->user_id === (int) $assigned_user->id) {
+            $blank_copy = self::where('form_id', $this->form_id)
+                ->where('id', '!=', $this->id)
+                ->where('user_id', '!=', $assigned_user->id)
+                ->where(function ($query) {
+                    $query->whereNull('answers')
+                        ->orWhere('answers', '')
+                        ->orWhere('answers', 'a:0:{}');
+                })
+                ->orderByDesc('created_at')
+                ->first();
+
+            if ($blank_copy?->user_id) {
+                return User::find($blank_copy->user_id);
+            }
+        }
+
+        return $this->user->id ? $this->user : null;
+    }
 }

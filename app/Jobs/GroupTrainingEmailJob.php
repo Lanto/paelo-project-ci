@@ -34,6 +34,12 @@ class GroupTrainingEmailJob implements ShouldQueue
      */
     public function handle(): void
     {
+        // Recharger le statut depuis la base (le user sérialisé dans la file peut être périmé)
+        $this->user = User::find($this->user->id) ?? $this->user;
+        if ($this->user->isInactive()) {
+            return;
+        }
+
         if (!$this->canSendMail('GroupTrainingEmailJob - user: ' . $this->user->email)) {
             return;
         }

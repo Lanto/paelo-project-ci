@@ -10,7 +10,7 @@ use App\Models\Training;
 use App\Models\UserActivity;
 use App\Models\UserTraining;
 use App\Models\UserTrainingGroup;
-use App\Models\UserTrainingJob;
+use App\Models\UserForm;
 use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -252,6 +252,143 @@ class StatisticController extends Controller
         $this->user_training_query($request, $data);
 
         return view('training.report.user-training-result', $data);
+    }
+
+    /**
+     * user_form_result
+     */
+    public function user_form_result(Request $request)
+    {
+        $data = $request->all();
+
+        $data = $this->get_not_null($data);
+
+        $this->user_form_query($request, $data);
+
+        return view('training.report.user-form-result', $data);
+    }
+
+    /**
+     * user_form_export
+     */
+    public function user_form_export(Request $request)
+    {
+        $data = array();
+        $user_forms = $this->user_form_query($request, $data, false);
+
+        $data = [
+            [
+                __("app.matricule"),
+                __("app.trainee"),
+                __("app.status"),
+                __("app.date"),
+                __("app.form_name"),
+                __("app.form_type"),
+                __("app.supervisor"),
+            ]
+        ];
+        foreach ($user_forms as $user_form)
+        {
+            $form = $user_form->form;
+            if (!$form->name) continue;
+
+            $trainee = $user_form->getStatisticTrainee();
+            $assigning_supervisor = $user_form->getAssigningSupervisor();
+            $user_is_active = in_array((int) $trainee->status, [1, 2, 3]);
+
+            $data[$user_form->id] = [
+                $trainee->uid,
+                $trainee->lname . ' ' . $trainee->fname,
+                $user_is_active ? __('app.active') : __('app.inactive'),
+                $user_form->completed_date ?? date('Y-m-d', strtotime($user_form->created_at)),
+                $form->name,
+                $this->user_form_type_label($form),
+                $assigning_supervisor ? $assigning_supervisor->lname . ' ' . $assigning_supervisor->fname : '',
+            ];
+        }
+
+        $filename = "export_user_form_" . date('Ymd_His') . ".csv";
+
+        $handle = fopen($filename, 'w+');
+        foreach ($data as $row)
+        {
+            fputcsv($handle, $row);
+        }
+        fclose($handle);
+
+        return Response::download($filename)->deleteFileAfterSend();
+    }
+
+    /**
+     * user_form_query
+     */
+    protected function user_form_query(Request $request, &$data, bool $paginate = true)
+    {
+        $start_date = $request->input('start_date') ?? $request->start_date;
+        $end_date = $request->input('end_date') ?? $request->end_date;
+        $type = $request->input('type') ?? $request->type;
+        $start = $start_date ?? date('Y-m-d');
+        $end = $end_date ?? date('Y-m-d');
+
+        $category = Category::where('code', $type)->first();
+        if (!$category) {
+            $data['start_date'] = $start_date;
+            $data['end_date'] = $end_date;
+            $data['type'] = $type;
+            $data['user_forms'] = $paginate
+                ? UserForm::whereRaw('1 = 0')->paginate($this->setting->paginate)
+                : collect();
+
+            return $data['user_forms'];
+        }
+
+        $user_form_qb = UserForm::with(['user', 'form.assigned_to_user'])
+            ->whereHas('form', function ($query) use ($category) {
+                $query->where('company_id', $this->company->id)
+                    ->where('category_id', $category->id);
+            })
+            ->where(function ($query) use ($start, $end) {
+                $query->whereBetween(DB::raw('DATE(user_forms.created_at)'), [$start, $end])
+                    ->orWhereBetween(DB::raw('DATE(user_forms.completed_date)'), [$start, $end]);
+            })
+            ->where(function ($query) {
+                $query->whereHas('form', function ($q) {
+                    $q->where('is_supervisor', '!=', 1);
+                })
+                ->orWhere('user_forms.completed', 1)
+                ->orWhere(function ($sub) {
+                    $sub->whereNotNull('user_forms.answers')
+                        ->where('user_forms.answers', '!=', '')
+                        ->where('user_forms.answers', '!=', 'a:0:{}');
+                });
+            })
+            ->orderBy('user_forms.created_at', 'desc');
+
+        $user_forms = $paginate
+            ? $user_form_qb->paginate($this->setting->paginate)
+            : $user_form_qb->get();
+
+        $data['start_date'] = $start_date;
+        $data['end_date'] = $end_date;
+        $data['type'] = $type;
+        $data['user_forms'] = $user_forms;
+
+        return $user_forms;
+    }
+
+    /**
+     * Libellé du type de formulaire.
+     */
+    protected function user_form_type_label($form): string
+    {
+        if ($form->is_supervisor == 1) {
+            return __('app.supervisor_s_form');
+        }
+        if ($form->is_meeting == 1) {
+            return __('app.meeting_form');
+        }
+
+        return __('app.simple_form');
     }
 
     /**
