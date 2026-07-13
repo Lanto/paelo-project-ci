@@ -18,7 +18,7 @@
                             {{ __('app.Total') }} <b>{{ $totalDetails }}</b> {{ __('inspection.elements') }}
                         </div>
                     </div>
-                    <a href="{{ route('user-inspections.index', $locale) }}" class="btn btn-secondary">
+                    <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('user-inspections.index', $locale) }}" class="btn btn-secondary">
                         <i class="ti ti-arrow-left fs-4"></i>
                         {{ __('app.button.back_to_list') }}
                     </a>

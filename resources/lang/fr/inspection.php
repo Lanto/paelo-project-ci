@@ -146,6 +146,7 @@ return [
     'user_not_authenticated' => 'Utilisateur non authentifié',
     'inspection_not_assigned' => 'Inspection non assignée',
     'view_completed_inspection' => 'Voir l\'inspection complétée',
+    'view_non_conformities' => 'Visualiser les non-conformités',
     'non_conformity_details' => 'Détails de non-conformité',
     'view_image' => 'Voir l\'image',
     'inspection_reports_management' => 'Gestion du rapport d\'inspection',

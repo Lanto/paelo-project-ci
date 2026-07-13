@@ -144,6 +144,7 @@
                                     <th>{{ __('inspection.employee_name') }}</th>
                                     <th>{{ __('inspection.inspection_date') }}</th>
                                     <th>{{ __('inspection.status') }}</th>
+                                    <th class="sticky-search-button table-actions">{{ __('app.actions') }}</th>
                                 </tr>
                                 </thead>
                                 <tbody class="{{ $setting->table_tbody_class }}">
@@ -166,6 +167,15 @@
                                                 </span>
                                             @else
                                                 {{ __('inspection.' . strtolower($inspection->status)) }}
+                                            @endif
+                                        </td>
+                                        <td class="sticky-search-button">
+                                            @if(strtolower($inspection->status) === 'closed' || $inspection->nonConformities->isNotEmpty())
+                                                <a href="{{ route('user-inspections.view-completed', [$locale, 'userInspection' => $inspection->id]) }}"
+                                                   class="text-primary view"
+                                                   title="{{ __('inspection.view_non_conformities') }}">
+                                                    <i class="ti ti-eye fs-5"></i>
+                                                </a>
                                             @endif
                                         </td>
                                     </tr>
@@ -245,6 +255,7 @@
                                 <th>{{ __('inspection.resolution_date') }}</th>
                                 <th>{{ __('inspection.responsible') }}</th>
                                 <th>{{ __('inspection.status') }}</th>
+                                <th class="sticky-search-button table-actions">{{ __('app.actions') }}</th>
                             </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
@@ -310,13 +321,20 @@
                                                                 <span class="badge bg-danger">{{ __('inspection.not_resolved') }}</span>
                                                             @endif
                                                         </td>
+                                                        <td class="sticky-search-button">
+                                                            <a href="{{ route('user-inspections.view-completed', [$locale, 'userInspection' => $userInspection->id]) }}"
+                                                               class="text-primary view"
+                                                               title="{{ __('inspection.view_non_conformities') }}">
+                                                                <i class="ti ti-eye fs-5"></i>
+                                                            </a>
+                                                        </td>
                                                     </tr>
                                                 @endforeach
                                             @endforeach
                                         @endforeach
                                     @endforeach
                                 @empty
-                                    <tr><td colspan="10" class="text-center text-muted">-</td></tr>
+                                    <tr><td colspan="11" class="text-center text-muted">-</td></tr>
                                 @endforelse
                             </tbody>
                         </table>

@@ -109,6 +109,7 @@ return [
     'user_not_authenticated' => 'Usuário não autenticado',
     'inspection_not_assigned' => 'Inspeção não atribuída',
     'view_completed_inspection' => 'Ver Inspeção Concluída',
+    'view_non_conformities' => 'Ver não conformidades',
     'non_conformity_details' => 'Detalhes de Não Conformidade',
     'view_image' => 'Ver Imagem',
     'in_progress' => 'Em Progresso',

@@ -448,9 +448,11 @@ class InspectionController extends Controller
             abort(401);
         }
 
-        // Récupérer l'inspection de l'utilisateur
-        $userInspection = UserInspection::where('user_id', $user->id)
-            ->where('id', $userInspectionId)
+        $userInspection = UserInspection::where('id', $userInspectionId)
+            ->where(function ($query) use ($user) {
+                $query->where('user_id', $user->id)
+                    ->orWhere('company_id', $user->company_id);
+            })
             ->with('user')
             ->firstOrFail();
 
