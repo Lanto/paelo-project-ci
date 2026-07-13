@@ -455,7 +455,8 @@
                             @endif
                         </div>
                     </div>
-                    @if ($task->answer_type && count($task->answers_random))
+                    @php $is_survey_task = ($track_record->user_training->training->category_id == 5); @endphp
+                    @if ($task->answer_type && (count($task->answers_random) || $is_survey_task))
                     @if (in_array($task->answer_type, array(1, 2, 3, 6)))
                     <div class="mt-5 fs-5">
                         <b>{{ __('app.question') }} : </b>
@@ -465,7 +466,31 @@
                     <div class="mt-5 fs-5">
                         @switch ($task->answer_type)
                         @case (1)
-                        @if (count($task->answers_random))
+                        @if ($is_survey_task)
+                        {{-- Sondage personnel : affichage étoiles/émojis horizontal --}}
+                        <b>{{ __('app.select') }} : </b>
+                        <div class="exam">
+                            @php $emojis = ['😟', '😕', '😐', '🙂', '😃']; @endphp
+                            <div class="d-flex align-items-center justify-content-center gap-3 flex-wrap py-3">
+                            @if (count($task->answers_random))
+                                @foreach ($task->answers_random as $i => $answer)
+                                <label for="answer-{{ $answer->id }}" class="text-center" style="cursor:pointer;">
+                                    <input class="form-check-input d-block mx-auto mb-1" type="radio" name="answer" id="answer-{{ $answer->id }}" value="{{ $answer->id }}" style="width:24px;height:24px;">
+                                    <span style="font-size:2rem;">{{ $emojis[$i] ?? '⭐' }}</span>
+                                </label>
+                                @endforeach
+                            @else
+                                @for ($star = 1; $star <= 5; $star++)
+                                <label for="answer-star-{{ $star }}" class="text-center" style="cursor:pointer;">
+                                    <input class="form-check-input d-block mx-auto mb-1" type="radio" name="answer" id="answer-star-{{ $star }}" value="{{ $star }}" style="width:24px;height:24px;">
+                                    <span style="font-size:2rem;">{{ $emojis[$star - 1] }}</span>
+                                </label>
+                                @endfor
+                            @endif
+                            </div>
+                        </div>
+                        @elseif (count($task->answers_random))
+                        {{-- Formations normales : QCM classique --}}
                         <b>{{ __('app.select_the_correct_answer') }} : </b>
                         <div class="exam">
                             @foreach ($task->answers_random as $answer)
@@ -480,7 +505,13 @@
                         @endif
                         @break
                         @case (2)
-                        @if (count($task->answers_random))
+                        @if ($is_survey_task)
+                        {{-- Sondage : champ texte libre --}}
+                        <b>{{ __('app.free_text') }} : </b>
+                        <div class="exam">
+                            <textarea class="form-control" name="answer" id="answer-text" rows="5" placeholder="{{ __('app.comment') }}..." style="min-height:120px;"></textarea>
+                        </div>
+                        @elseif (count($task->answers_random))
                         <b>{{ __('app.select_the_correct_answers') }} : </b>
                         <div class="exam">
                             @foreach ($task->answers_random as $answer)

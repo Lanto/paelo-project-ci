@@ -1352,4 +1352,9 @@ return [
     "reminder_active_uncompleted_note" => "Please note that only active users with the selected training marked as not completed in their account are displayed here.",
     'object' => 'Object',
     'comment' => 'Comment',
+    'response' => 'Response',
+    'rating' => 'Stars',
+    'grade' => 'Grade',
+    'free_text' => 'Free text',
+    'survey_no_correct_answer' => 'Survey: there is no right or wrong answer',
 ];

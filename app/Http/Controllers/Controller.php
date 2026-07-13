@@ -360,7 +360,7 @@ abstract class Controller
 
     /**
      * File Download
-     */
+     *
     public function download($locale, $filename, $id=false)
     {
         if ($id)
@@ -380,7 +380,75 @@ abstract class Controller
         abort(404, __('message.file_not_found'));
     }
 
+*/
+    public function download($locale, $filename, $id = false)
+    {
+        $downloads = Session::get('downloads', []);
+        $filepath = $downloads[$filename] ?? '';
+        
+        $foundDisk = null; // Pour savoir sur quel disque on a trouvé le fichier
 
+        // 1. Si un chemin est déjà en session, on vérifie sur quel disque il est valide
+        if (!empty(trim($filepath))) {
+            if (Storage::exists($filepath)) {
+                $foundDisk = 'default';
+            } elseif (Storage::disk('public')->exists($filepath)) {
+                $foundDisk = 'public';
+            } else {
+                // Le chemin en session est corrompu/invalide, on remet à zéro
+                $filepath = '';
+            }
+        }
+
+        // 2. Si toujours pas trouvé, on lance la recherche globale
+        if (empty($foundDisk)) {
+            \Log::info('Chemin vide ou invalide. Lancement de la recherche globale pour : ' . $filename);
+            
+            // --- ESSAI A : Méthode standard (pour les autres compagnies) ---
+            $possibleDirectories = ['formations', 'documents', ''];
+            foreach ($possibleDirectories as $dir) {
+                $testPath = $dir === '' ? $filename : $dir . '/' . $filename;
+                if (Storage::exists($testPath)) {
+                    $filepath = $testPath;
+                    $foundDisk = 'default';
+                    break;
+                }
+            }
+
+            // --- ESSAI B : Méthode Storyline (Spécifique à la company 24) ---
+            // On cherche UNIQUEMENT dans le dossier "directories" pour que ce soit rapide
+            if (!$foundDisk) {
+                $publicFiles = Storage::disk('public')->allFiles('directories'); 
+                
+                foreach ($publicFiles as $file) {
+                    // On compare juste le nom du fichier à la fin du chemin
+                    if (basename($file) === $filename) {
+                        $filepath = $file;
+                        $foundDisk = 'public';
+                        \Log::info('Fichier Storyline retrouvé dans le disque public : ' . $filepath);
+                        break;
+                    }
+                }
+            }
+            
+            // On sauvegarde le bon chemin en session pour les prochains clics (très rapide ensuite)
+            if ($foundDisk && !empty($filepath)) {
+                $downloads[$filename] = $filepath;
+                Session::put('downloads', $downloads);
+            }
+        }
+
+        // 3. Téléchargement final avec le bon disque
+        if ($foundDisk === 'default' && Storage::exists($filepath)) {
+            return Storage::download($filepath, $filename);
+        } 
+        elseif ($foundDisk === 'public' && Storage::disk('public')->exists($filepath)) {
+            return Storage::disk('public')->download($filepath, $filename);
+        }
+
+        // 4. Si vraiment introuvable nulle part
+        abort(404, __('message.file_not_found'));
+    }
     /**
      * unserialize
      */

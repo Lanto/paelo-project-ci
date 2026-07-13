@@ -49,8 +49,10 @@
                                 <tr>
                                     <th class="table-reference" style="display: none;">#</th>
                                     <th>{{ __("app.answer") }}</th>
+                                    @if ($training->category_id != 5)
                                     <th>{{ __("app.correct") }}</th>
-                                    @if (in_array($task->answer_type, [1]))
+                                    @endif
+                                    @if (in_array($task->answer_type, [1]) && $training->category_id != 5)
                                     <th>{{ __("app.feedback") }}</th>
                                     @endif
                                     <th>{{ __("app.filename") }}</th>
@@ -69,8 +71,10 @@
                                 <tr data-id="{{ $answer->id }}">
                                     <td class="table-reference" style="display: none;">{{ $answer->id }}</td>
                                     <td>{{ $answer->answer }}</td>
+                                    @if ($training->category_id != 5)
                                     <td><i class="ti ti-{{ $answer->correct ? 'square-check' : 'square' }} fs-5"></i></td>
-                                    @if (in_array($task->answer_type, [1]))
+                                    @endif
+                                    @if (in_array($task->answer_type, [1]) && $training->category_id != 5)
                                     <td>{{ $answer->feedback }}</td>
                                     @endif
                                     <td>{{ $answer->filename }}</td>

@@ -40,10 +40,16 @@
                     </div>
                     <div class="row mt-3 mb-3">
                         <div class="col-md-12">
+                            @if ($training->category_id != 5)
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input" type="checkbox" name="correct" id="correct" value="1" {{ old('correct') ? 'checked' : (isset($answer) && $answer->correct ? 'checked' : '') }}>
                                 <label class="form-check-label" for="correct">{{ __('app.correct') }}</label>
                             </div>
+                            @else
+                            <div class="alert alert-info">
+                                <i class="ti ti-info-circle"></i> {{ __('app.survey_no_correct_answer') ?? 'Sondage : pas de bonne/mauvaise réponse' }}
+                            </div>
+                            @endif
                         </div>
                     </div>
                     @if (in_array($task->answer_type, [1]) && $module->type != 'Exam')

@@ -57,7 +57,7 @@
                                 <th class="table-reference"></th>
                                 <th>{{ __("app.name") }}</th>
                                 @if ($training->category_id != 2)
-                                @if ($training->category_id != 3)
+                                @if ($training->category_id != 3 && $training->category->id !=5)
                                 <th>{{ __("app.type") }}</th>
                                 @endif
                                 @endif
@@ -80,7 +80,7 @@
                                 <td class="table-reference drag-handle" style="cursor: move;" data-bs-toggle-tooltip="{{ __('title.up_down') }}"><i class="ti ti-arrows-up-down fs-5"></i></td>
                                 <td>{{ $module->name }}</td>
                                 @if ($training->category_id != 2)
-                                @if ($training->category_id != 3)
+                                @if ($training->category_id != 3 && $training->category_id != 5)
                                 <td>{{ __('app.' . $module->type) }}</td>
                                 @endif
                                 @endif
@@ -194,7 +194,7 @@
                     </div>
                     @if ($training->category_id != 2)
                     @if ($training->category_id != 3)
-                    @if ($training->platform_id != 5)
+                    @if ($training->platform_id != 5 && $training->category->id !=5)
                     <div class="row">
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
@@ -261,7 +261,7 @@
                                         </div>
                                     </th>
                                     <th>{{ __("app.name") }}</th>
-                                    <th>{{ __("app.type") }}</th>
+                                    @if($training->category->id !=5)<th>{{ __("app.type") }}</th>@endif
                                 </tr>
                             </thead>
                             <tbody class="{{ $setting->table_tbody_class }}">
@@ -274,7 +274,7 @@
                                         </div>
                                     </td>
                                     <td>{{ $module->name }}</td>
-                                    <td>{{ $module->type }}</td>
+                                     @if ($training->category->id !=5)<td>{{ $module->type }}</td>@endif
                                 </tr>
                                 @endforeach
                             </tbody>

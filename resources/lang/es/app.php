@@ -1191,4 +1191,9 @@ return [
     "delete_itinerary" => "Eliminar Itinerario",
     "not_started_yet" => "Aún no iniciado",
     "reminder_active_uncompleted_note" => "Tenga en cuenta que aqui solo se muestran los usuarios activos con la formacion seleccionada marcada como no completada en su cuenta.",
+    "response" => "Respuesta",
+    "rating" => "Estrellas",
+    "grade" => "Nota",
+    "free_text" => "Texto libre",
+    "survey_no_correct_answer" => "Encuesta: no hay respuesta correcta ni incorrecta",
 ];

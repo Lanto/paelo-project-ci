@@ -85,6 +85,10 @@
                             <br />
                             <div class="form-floating mb-3">
                                 <select class="form-select" id="answer_type" name="answer_type" aria-label="{{ __('app.type_of_answer') }}" required>
+                                    @if ($training->category_id = 5)
+                                    <option value="1">{{ __('app.grade') }}</option>
+                                    <option value="2">{{ __('app.free_text') }}</option>
+                                    @else
                                     <option value="">{{ __('app.select') }} ...</option>
                                     <option value="1">{{ __('app.SingleChoice') }}</option>
                                     <option value="2">{{ __('app.MultipleChoice') }}</option>
@@ -92,6 +96,7 @@
                                     <option value="4">{{ __('app.Fill_in_the_blank') }}</option>
                                     <option value="5">{{ __('app.Fill_in_a_number') }}</option>
                                     <option value="6">{{ __('app.TimedSingleChoice') }}</option>
+                                    @endif
                                 </select>
                                 <label for="answer_type">{{ __('app.type_of_answer') }}</label>
                             </div>

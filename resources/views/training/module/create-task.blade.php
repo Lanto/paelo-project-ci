@@ -53,7 +53,7 @@
                                 <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_media" value="media" {{ $data_type_checked_media }} required>
                                 <label class="form-check-label" for="data_type_media">{{ __('app.media_question') }}</label>
                             </div>
-                            @if ($training->platform_id != 5)
+                            @if ($training->platform_id != 5 && $training->category->id !=5)
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_url" value="url" {{ $data_type_checked_url }} required>
                                 <label class="form-check-label" for="data_type_url">{{ __('app.url') }}</label>
@@ -139,6 +139,7 @@
                             </div>
                         </div>
                     </div>
+                     @if ($training->category->id !=5)
                     <div class="row div_documents div_task">
                         <div class="col-md-12 mt-3">
                             <div class="form-label">
@@ -154,6 +155,8 @@
                         </div>
                     </div>
                     @endif
+                    @endif
+                    @if ($training->category->id !=5)
                     <div class="row div_extra_link div_task mt-3">
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
@@ -162,6 +165,7 @@
                             </div>
                         </div>
                     </div>
+                    @endif
                     @endif
                     @endif
                     <div class="form-actions">

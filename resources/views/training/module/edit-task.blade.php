@@ -52,7 +52,7 @@
                                 <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_media" value="media" {{ $data_type_checked_media }} disabled>
                                 <label class="form-check-label" for="data_type_media">{{ __('app.media_question') }}</label>
                             </div>
-                            @if ($training->platform_id != 5)
+                           @if ($training->platform_id != 5 && $training->category->id !=5)
                             <div class="form-check form-check-inline">
                                 <input class="form-check-input data_type" type="radio" name="data_type" id="data_type_url" value="url" {{ $data_type_checked_url }} disabled>
                                 <label class="form-check-label" for="data_type_url">{{ __('app.url') }}</label>
@@ -72,7 +72,7 @@
                             @endif
                         </div>
                     </div>
-                    @if ($training->platform_id != 5)
+                    @if ($training->platform_id != 5 && $training->category->id !=5)
                     @if ($training->category->id != 2)
                     @if ($training->category->id != 3)
                     <div class="row div_documents div_task">
@@ -178,6 +178,10 @@
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
                                 <select class="form-select" id="answer_type" name="answer_type" aria-label="{{ __('app.type_of_answer') }}" disabled>
+                                    @if ($training->category_id = 5)
+                                    <option value="1">{{ __('app.grade') }}</option>
+                                    <option value="2">{{ __('app.free_text') }}</option>
+                                    @else
                                     <option value="">{{ __('app.select') }} ...</option>
                                     <option value="1" {{ $task->answer_type == 1 ? 'selected' : ''}}>{{ __('app.SingleChoice') }}</option>
                                     <option value="2" {{ $task->answer_type == 2 ? 'selected' : ''}}>{{ __('app.MultipleChoice') }}</option>
@@ -185,6 +189,7 @@
                                     <option value="4" {{ $task->answer_type == 4 ? 'selected' : ''}}>{{ __('app.Fill_in_the_blank') }}</option>
                                     <option value="5" {{ $task->answer_type == 5 ? 'selected' : ''}}>{{ __('app.Fill_in_a_number') }}</option>
                                     <option value="6" {{ $task->answer_type == 6 ? 'selected' : ''}}>{{ __('app.TimedSingleChoice') }}</option>
+                                    @endif
                                 </select>
                                 <label for="answer_type">{{ __('app.type_of_answer') }}</label>
                             </div>

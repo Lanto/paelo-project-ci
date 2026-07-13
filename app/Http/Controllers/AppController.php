@@ -90,7 +90,16 @@ class AppController extends Controller
                     $cur_progress++;
                 }
             }
-            elseif (in_array((int) $user_training->training->category_id, [3, 4, 5, 6], true))
+            elseif ((int) $user_training->training->category_id === 5)
+            {
+                // Sondage personnel : complété si trainee >= 3 (pas besoin d'instructeur/superviseur)
+                if ((int) $track_record->trainee < 3) {
+                    $completed = false;
+                } else {
+                    $cur_progress++;
+                }
+            }
+            elseif (in_array((int) $user_training->training->category_id, [3, 4, 6], true))
             {
                 if ((int) $track_record->trainee < 3
                     || (int) $track_record->instructor !== 1
