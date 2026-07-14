@@ -19,7 +19,7 @@ class EmployerDocumentController extends Controller
     /**
      * Display a listing of the employer documents.
      */
-    public function index()
+    public function index(Request $request)
     {
         if ($redirect = $this->redirectIfContractorWithoutEmployer(app()->getLocale())) {
             return $redirect;
@@ -33,7 +33,40 @@ class EmployerDocumentController extends Controller
             $documentsQuery->where('creator_id', auth()->id());
         }
 
-        $documents = $documentsQuery->paginate(10);
+        if ($request->filled('employer_name')) {
+            $documentsQuery->whereHas('employer', function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->input('employer_name') . '%');
+            });
+        }
+
+        if ($request->filled('document_name')) {
+            $documentsQuery->whereHas('document', function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->input('document_name') . '%');
+            });
+        }
+
+        if ($request->filled('establishment_name')) {
+            $documentsQuery->whereHas('establishment', function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->input('establishment_name') . '%');
+            });
+        }
+
+        if ($request->filled('document_date')) {
+            $search = $request->input('document_date');
+            $documentsQuery->whereRaw("DATE_FORMAT(date, '%d/%m/%Y') LIKE ?", ['%' . $search . '%']);
+        }
+
+        if ($request->filled('validity_date')) {
+            $search = $request->input('validity_date');
+            $documentsQuery->whereRaw("DATE_FORMAT(validity, '%d/%m/%Y') LIKE ?", ['%' . $search . '%']);
+        }
+
+        if ($request->filled('approval_status') && in_array($request->input('approval_status'), ['0', '1'], true)) {
+            $documentsQuery->where('is_approuved', (bool) $request->input('approval_status'));
+        }
+
+        $documents = $documentsQuery->orderByDesc('id')->paginate(10);
+        $documents->appends($request->query());
 
         return view('management.employer_documents.index', compact('documents'));
     }

@@ -216,6 +216,16 @@
                         </div>
                     </div>
                     @endif
+                    @if (in_array($category->id, [2, 6]))
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="contractor_assign" name="contractor_assign" value="1" placeholder="{{ __('app.can_be_assigned_by_a_contractor') }}" {{ old('contractor_assign') ? 'checked' : (isset($training) && $training->contractor_assign ? 'checked' : '') }}>
+                                <label class="form-check-label" for="contractor_assign">{{ __('app.can_be_assigned_by_a_contractor') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                    @endif
                     <div class="form-actions">
                         <div class="card-body border-top text-center">
                             <button type="submit" class="btn btn-primary">

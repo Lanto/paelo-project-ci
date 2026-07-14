@@ -238,7 +238,7 @@
                     disable.style.display = "none";
                     if (signer) signer.style.display = "none";
                     self.style.display = "none";
-                    contractor.style.display = "none";
+                    contractor.style.display = "flex";
                     form.style.display = "none";
                     survey.style.display = "none";
                     following.style.display = "flex";

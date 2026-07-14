@@ -17,11 +17,25 @@ class CompetencyCardsRequestController extends Controller
      * Display a listing of the resource.
      */
 
-    public function index()
+    public function index(Request $request)
     {
         $users = User::all();
-        $pending_competency_cards = CompetencyCard::where('approved', false)->get();
-        $approved_competency_cards = CompetencyCard::where('approved', true)->get();
+
+        $pendingQuery = CompetencyCard::where('approved', false);
+        $approvedQuery = CompetencyCard::where('approved', true);
+
+        if ($request->filled('training_service')) {
+            $pendingQuery->where('training_service', 'like', '%' . $request->input('training_service') . '%');
+            $approvedQuery->where('training_service', 'like', '%' . $request->input('training_service') . '%');
+        }
+
+        if ($request->filled('competency_name')) {
+            $pendingQuery->where('competency_name', 'like', '%' . $request->input('competency_name') . '%');
+            $approvedQuery->where('competency_name', 'like', '%' . $request->input('competency_name') . '%');
+        }
+
+        $pending_competency_cards = $pendingQuery->get();
+        $approved_competency_cards = $approvedQuery->get();
         $competencies = CompetencyCard::all();
 
         return view('management.competency_cards.competency_cards_requests_create', compact('competencies','users','pending_competency_cards','approved_competency_cards'));

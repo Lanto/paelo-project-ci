@@ -772,10 +772,10 @@ class UserController extends Controller
             return redirect()->back()->withErrors(['error' => __('users.creation_failed')]);
         }
 
-        // ✅ 8. Envoi d’e-mail (si statut actif)
-        $emailToSend = $user->email ?: $user->email2;
-        if ($emailToSend && !in_array($user->status, [0, '0'])) {
-            \App\Helper\MailHelper::send($emailToSend, new UserCreated($user, $request->password, $emailToSend), null, 'User created - ' . $emailToSend);
+        // ✅ 8. Envoi d’e-mail (si statut actif) — email pro + CC personnel si les 2 existent
+        $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+        if ($recipients['to'] && !in_array($user->status, [0, '0'])) {
+            \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $request->password, $recipients['to']), $recipients['cc'], 'User created - ' . $recipients['to']);
         }
 
 
@@ -1030,9 +1030,10 @@ class UserController extends Controller
             // check user has been actived (le statut 1 est le statut final "actif")
             if ($oldStatus != $newStatus && $newStatus == 1) {
                 LogService::logUserActivation($user, Auth::id());
-                $email = $user->email ?: $user->email2;
-                $email2 = $user->email2 ?: $user->email;
-                \App\Helper\MailHelper::send($email, new UserReactivated($user), $email2, 'User reactivated - ' . $email);
+                $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+                if ($recipients['to']) {
+                    \App\Helper\MailHelper::send($recipients['to'], new UserReactivated($user), $recipients['cc'], 'User reactivated - ' . $recipients['to']);
+                }
             }
 
             // check user has been deactivated (le statut 0 est "inactif")
@@ -1044,8 +1045,8 @@ class UserController extends Controller
             \Log::info('Debug notification: oldStatus=' . $oldStatus . ', newStatus=' . $newStatus);
             if ($oldStatus == 0 && $newStatus == 3) {
                 \Log::info('Sending notification for user activation');
-                $email = $user->email ?: $user->email2;
-                if ($email) {
+                $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+                if ($recipients['to']) {
                     // Générer un nouveau mot de passe temporaire
                     // NOTE: Assurez-vous que la méthode generateSecurePassword() existe dans la classe (ou la trait)
                     $tempPassword = $this->generateSecurePassword();
@@ -1056,8 +1057,8 @@ class UserController extends Controller
                     $user->save(); // Sauvegarde ici pour avoir le nouveau mot de passe/status
 
                     // Envoyer la notification
-                    \App\Helper\MailHelper::send($email, new UserCreated($user, $tempPassword, $email), null, 'User created (password change) - ' . $email);
-                    \Log::info('Notification sent to: ' . $email);
+                    \App\Helper\MailHelper::send($recipients['to'], new UserCreated($user, $tempPassword, $recipients['to']), $recipients['cc'], 'User created (password change) - ' . $recipients['to']);
+                    \Log::info('Notification sent to: ' . $recipients['to']);
                 } else {
                     \Log::info('No email found for user');
                 }
@@ -2226,17 +2227,17 @@ class UserController extends Controller
     public function notify(Request $request, $locale, User $user)
     {
         $notification_type = $request->notification_type;
-        // Send a friendly reminder to the user
-        $email = $user->email ? $user->email : $user->email2;
+        // Send a friendly reminder to the user (email pro + CC personnel si les 2 existent)
+        $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
 
-        // if not email, thorw an error
-        if (!$email) {
+        // if not email, throw an error
+        if (!$recipients['to']) {
             return redirect()->route('users.index', [$locale, $request->session()->get('management.users.list.is_temporary')])->with('error', __('app.no_email_found'));
         }
 
         switch ($notification_type) {
             case User::FRIENDLY_REMINDER_NOTIFICATION:
-                $result = $this->sendFriendlyReminder($user, $email);
+                $result = $this->sendFriendlyReminder($user, $recipients['to'], $recipients['cc']);
                 if (!$result['success']) {
                     return redirect()->route('users.index', [$locale, $request->session()->get('management.users.list.is_temporary')])->with('error', $result['message']);
                 }
@@ -2246,9 +2247,14 @@ class UserController extends Controller
         return redirect()->route('users.index', [$locale, $request->session()->get('management.users.list.is_temporary')])->with('success', __('app.notification_sent_successfully'));
     }
 
-    private function sendFriendlyReminder(User $user, $email)
+    private function sendFriendlyReminder(User $user, $email, $cc = null)
     {
-        return \App\Helper\MailHelper::send($email, new FriendlyReminderMail($user), null, 'Friendly reminder - user: ' . $email);
+        return \App\Helper\MailHelper::send(
+            $email,
+            new FriendlyReminderMail($user, $cc),
+            $cc,
+            'Friendly reminder - user: ' . $email . ($cc ? ' (cc: ' . $cc . ')' : '')
+        );
     }
 
     public function ExternalTrainingFolder(Request $request)
@@ -3797,7 +3803,7 @@ class UserController extends Controller
         ]);
     }
 
-    public function contractor_inventory($locale)
+    public function contractor_inventory($locale, Request $request)
     {
         if ($redirect = $this->redirectIfContractorWithoutEmployer($locale)) {
             return $redirect;
@@ -3816,8 +3822,61 @@ class UserController extends Controller
                 'users.company_id'
             )
             ->where('users.company_id', $this->company->id);
+
         $this->scopeContractorEmployer($competencyUsers_qb, 'users.employer_id');
-        $competencyUsers = $competencyUsers_qb->get();
+
+        if ($request->filled('company')) {
+            $competencyUsers_qb->whereHas('company', function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->input('company') . '%');
+            });
+        }
+
+        if ($request->filled('last_name')) {
+            $competencyUsers_qb->where('users.lname', 'like', '%' . $request->input('last_name') . '%');
+        }
+
+        if ($request->filled('first_name')) {
+            $competencyUsers_qb->where('users.fname', 'like', '%' . $request->input('first_name') . '%');
+        }
+
+        if ($request->filled('training_service')) {
+            $competencyUsers_qb->whereHas('service', function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->input('training_service') . '%');
+            });
+        }
+
+        if ($request->filled('competency')) {
+            $competencyUsers_qb->whereHas('competency', function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->input('competency') . '%');
+            });
+        }
+
+        if ($request->filled('employer')) {
+            $competencyUsers_qb->where('employers.name', 'like', '%' . $request->input('employer') . '%');
+        }
+
+        if ($request->filled('date')) {
+            $search = $request->input('date');
+            $competencyUsers_qb->whereRaw("DATE_FORMAT(user_competencies.date, '%Y-%m-%d') LIKE ?", ['%' . $search . '%']);
+        }
+
+        if ($request->filled('validity') && in_array($request->input('validity'), ['valid', 'expired'], true)) {
+            if ($request->input('validity') === 'valid') {
+                $competencyUsers_qb->whereRaw(
+                    "DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) > CURDATE()"
+                );
+            } else {
+                $competencyUsers_qb->whereRaw(
+                    "(user_competencies.date IS NULL OR DATE_ADD(user_competencies.date, INTERVAL user_competencies.validity YEAR) <= CURDATE())"
+                );
+            }
+        }
+
+        if ($request->filled('certificate') && in_array($request->input('certificate'), ['1', '0'], true)) {
+            $competencyUsers_qb->where('user_competencies.certification', (bool) $request->input('certificate'));
+        }
+
+        $competencyUsers = $competencyUsers_qb->paginate(25)->appends($request->query());
 
         return view('management.users.contractor-inventory', [
             '_user' => $user,

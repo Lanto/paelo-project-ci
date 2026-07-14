@@ -15,10 +15,24 @@ class GeneralDocumentController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function index()
+    public function index(Request $request)
     {
-        $documents = GeneralDocument::with('company')->paginate(10);
-        return view('management.general_documents.index', compact('documents'));
+        $search = $request->input('search');
+
+        $documents = GeneralDocument::with('company')
+            ->when($search, function ($query, $search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%")
+                        ->orWhereHas('company', function ($companyQuery) use ($search) {
+                            $companyQuery->where('name', 'like', "%{$search}%");
+                        });
+                });
+            })
+            ->paginate(10);
+
+        $documents->appends($request->only('search'));
+
+        return view('management.general_documents.index', compact('documents', 'search'));
     }
 
     /**
@@ -189,7 +203,7 @@ class GeneralDocumentController extends Controller
      *
      * @return \Illuminate\Http\Response
      */
-    public function approvedIndex()
+    public function approvedIndex(Request $request)
     {
         $documentsQuery = EmployerDocument::with(['document', 'employer', 'establishment', 'creator', 'approver'])
             ->where('company_id', auth()->user()->company_id)
@@ -201,7 +215,40 @@ class GeneralDocumentController extends Controller
             $documentsQuery->whereIn('employer_id', $employerId ? [$employerId] : []);
         }
 
+        if ($request->filled('employer_name')) {
+            $documentsQuery->whereHas('employer', function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->input('employer_name') . '%');
+            });
+        }
+
+        if ($request->filled('document_name')) {
+            $documentsQuery->whereHas('document', function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->input('document_name') . '%');
+            });
+        }
+
+        if ($request->filled('establishment_name')) {
+            $documentsQuery->whereHas('establishment', function ($query) use ($request) {
+                $query->where('name', 'like', '%' . $request->input('establishment_name') . '%');
+            });
+        }
+
+        if ($request->filled('document_date')) {
+            $search = $request->input('document_date');
+            $documentsQuery->whereRaw("DATE_FORMAT(date, '%d/%m/%Y') LIKE ?", ['%' . $search . '%']);
+        }
+
+        if ($request->filled('validity_date')) {
+            $search = $request->input('validity_date');
+            $documentsQuery->whereRaw("DATE_FORMAT(validity, '%d/%m/%Y') LIKE ?", ['%' . $search . '%']);
+        }
+
+        if ($request->filled('approval_status') && in_array($request->input('approval_status'), ['0', '1'], true)) {
+            $documentsQuery->where('is_approuved', (bool) $request->input('approval_status'));
+        }
+
         $documents = $documentsQuery->orderByDesc('id')->paginate(10);
+        $documents->appends($request->query());
 
         return view('management.general_documents.approved', compact('documents'));
     }
