@@ -247,7 +247,7 @@ class LogService
     {
         return self::log(
             Logs::ACTIVITY_TYPES['TRAINING_CREATION'] ?? Logs::ACTION_TRAINING_CREATION,
-            "Création de la formation '{$training->name}'",
+            "Formation : '{$training->name} ({$training->prefix}) [{$training->id}]'",
             $createdBy
         );
     }
@@ -256,7 +256,7 @@ class LogService
     {
         return self::log(
             Logs::ACTIVITY_TYPES['TRAINING_MODIFICATION'] ?? Logs::ACTION_TRAINING_MODIFICATION,
-            "Modification de la formation '{$training->name}'",
+            "Formation : '{$training->name} ({$training->prefix}) [{$training->id}]'",
             $modifiedBy
         );
     }
@@ -283,7 +283,7 @@ class LogService
     {
         return self::log(
             Logs::ACTIVITY_TYPES['TRAINING_DELETION'] ?? Logs::ACTION_TRAINING_DELETION,
-            "Suppression de la formation '{$training->name}'",
+            "Suppression de la formation '{$training->name} ({$training->prefix}) [{$training->id}]'",
             $deletedBy
         );
     }
