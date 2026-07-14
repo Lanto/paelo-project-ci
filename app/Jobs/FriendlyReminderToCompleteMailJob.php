@@ -2,6 +2,7 @@
 
 namespace App\Jobs;
 
+use App\Helper\MailHelper;
 use App\Mail\FriendlyReminderToCompleteMail;
 use App\Models\User;
 use App\Traits\SafeMailSender;
@@ -32,24 +33,27 @@ class FriendlyReminderToCompleteMailJob implements ShouldQueue
     public function handle(): void
     {
         $user = User::find($this->user_id);
-        
-        if (!$this->canSendMail('FriendlyReminderToCompleteMailJob - user: ' . ($user->email ?? $user->id))) {
+
+        if (!$user || !$this->canSendMail('FriendlyReminderToCompleteMailJob - user: ' . ($user->email ?? $user->id))) {
             return;
         }
 
-        $mailBuilder = null;
-        $email = $user->email ? $user->email : $user->email2;
-        
-        if(!is_null($email) && $email != '') {
-            $mailBuilder = Mail::to($email);
+        $recipients = MailHelper::resolveUserRecipients($user);
+        $email = $recipients['to'];
+
+        if (is_null($email) || $email === '') {
+            return;
         }
 
-        if($mailBuilder != null) {
-            try {
-                $mailBuilder->send(new FriendlyReminderToCompleteMail($user, $this->managerMessage));
-            } catch (\Exception $e) {
-                $this->handleMailException($e, 'FriendlyReminderToCompleteMailJob - user: ' . $email);
-            }
+        $mailBuilder = Mail::to($email);
+        if ($recipients['cc']) {
+            $mailBuilder->cc($recipients['cc']);
+        }
+
+        try {
+            $mailBuilder->send(new FriendlyReminderToCompleteMail($user, $this->managerMessage, $recipients['cc']));
+        } catch (\Exception $e) {
+            $this->handleMailException($e, 'FriendlyReminderToCompleteMailJob - user: ' . $email);
         }
     }
 }

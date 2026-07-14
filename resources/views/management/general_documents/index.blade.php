@@ -26,46 +26,74 @@
                 </div>
             @endif
 
-            <div class="table-responsive">
-                <table class="table table-striped">
-                    <thead>
-                        <tr>
-                            <th>#</th>
-                            <th>{{ __('general_documents.name') }}</th>
-                            <th>{{ __('other.action') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @foreach($documents as $index => $document)
+            <form action="{{ route('general-documents.index', ['locale' => app()->getLocale()]) }}" method="GET" id="form-search">
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
                             <tr>
-                                <td>{{ $index + 1 }}</td>
-                                <td>{{ $document->name }}</td>
-                                <td>
-                                    @if(auth()->user()->role_user->role_id != 6)
-                                        <div class="btn-group">
-                                            <a href="{{ route('general-documents.edit', ['locale' => app()->getLocale(), 'id' => $document->id]) }}" class="btn btn-warning btn-sm">
-                                                <i class="fas fa-edit"></i>
-                                            </a>
-                                            <form action="{{ route('general-documents.destroy', ['locale' => app()->getLocale(), 'id' => $document->id]) }}" method="POST" style="display: inline;">
-                                                @csrf
-                                                @method('DELETE')
-                                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('{{ __('general_documents.confirm_delete') }}')">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </form>
-                                        </div>
-                                    @else
-                                        <span class="text-muted">-</span>
-                                    @endif
-                                </td>
+                                <th>#</th>
+                                <th>{{ __('general_documents.name') }}</th>
+                                <th>{{ __('other.action') }}</th>
                             </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+                            <tr>
+                                <th></th>
+                                <th>
+                                    <input type="text"
+                                           name="search"
+                                           class="form-control form-control-sm"
+                                           value="{{ request('search') }}"
+                                           placeholder="{{ __('app.search') }}">
+                                </th>
+                                <th>
+                                    <div class="d-flex gap-1">
+                                        <button type="submit" class="btn btn-primary btn-sm" title="{{ __('app.search') }}">
+                                            <i class="fas fa-search"></i>
+                                        </button>
+                                        @if(request('search'))
+                                            <a href="{{ route('general-documents.index', ['locale' => app()->getLocale()]) }}" class="btn btn-secondary btn-sm" title="{{ __('groups.clear') }}">
+                                                <i class="fas fa-times"></i>
+                                            </a>
+                                        @endif
+                                    </div>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($documents as $index => $document)
+                                <tr>
+                                    <td>{{ $documents->firstItem() + $index }}</td>
+                                    <td>{{ $document->name }}</td>
+                                    <td>
+                                        @if(auth()->user()->role_user->role_id != 6)
+                                            <div class="btn-group">
+                                                <a href="{{ route('general-documents.edit', ['locale' => app()->getLocale(), 'id' => $document->id]) }}" class="btn btn-warning btn-sm">
+                                                    <i class="fas fa-edit"></i>
+                                                </a>
+                                                <form action="{{ route('general-documents.destroy', ['locale' => app()->getLocale(), 'id' => $document->id]) }}" method="POST" style="display: inline;">
+                                                    @csrf
+                                                    @method('DELETE')
+                                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('{{ __('general_documents.confirm_delete') }}')">
+                                                        <i class="fas fa-trash"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        @else
+                                            <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="3" class="text-center text-muted">{{ __('other.no_results_found') }}</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </form>
 
             <div class="d-flex justify-content-center mt-4">
-                {{ $documents->links() }}
+                {{ $documents->appends(request()->query())->links() }}
             </div>
         </div>
     </div>

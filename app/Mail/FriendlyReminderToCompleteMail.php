@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -17,14 +18,17 @@ class FriendlyReminderToCompleteMail extends Mailable
 
     public ?string $managerMessage;
 
+    public ?string $ccEmail;
+
     /**
      * Create a new message instance.
      */
-    public function __construct(User $user, ?string $managerMessage = null)
+    public function __construct(User $user, ?string $managerMessage = null, ?string $ccEmail = null)
     {
         $this->user = $user;
         $trimmed = $managerMessage !== null ? trim($managerMessage) : '';
         $this->managerMessage = $trimmed !== '' ? $trimmed : null;
+        $this->ccEmail = $ccEmail;
     }
 
     /**
@@ -32,8 +36,14 @@ class FriendlyReminderToCompleteMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $cc = [];
+        if (!empty($this->ccEmail)) {
+            $cc[] = new Address($this->ccEmail);
+        }
+
         return new Envelope(
             subject: 'PAELO - Rappel de formation / Training reminder',
+            cc: $cc,
         );
     }
 

@@ -4,8 +4,8 @@ namespace App\Mail;
 
 use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -16,12 +16,15 @@ class FriendlyReminderMail extends Mailable
 
     public $user;
 
+    public ?string $ccEmail;
+
     /**
      * Create a new message instance.
      */
-    public function __construct(User $user)
+    public function __construct(User $user, ?string $ccEmail = null)
     {
         $this->user = $user;
+        $this->ccEmail = $ccEmail;
     }
 
     /**
@@ -29,8 +32,14 @@ class FriendlyReminderMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $cc = [];
+        if (!empty($this->ccEmail)) {
+            $cc[] = new Address($this->ccEmail);
+        }
+
         return new Envelope(
             subject: 'PAELO - Rappel d\'accès à l\'application / App access reminder',
+            cc: $cc,
         );
     }
 

@@ -24,7 +24,7 @@ class CompetencyCardsRequestController extends Controller
         return $this->index();
     }
 
-    public function index()
+    public function index(Request $request)
     {
         if ($redirect = $this->redirectIfContractorWithoutEmployer($this->locale)) {
             return $redirect;
@@ -35,16 +35,27 @@ class CompetencyCardsRequestController extends Controller
         })
         ->where('company_id', $this->company->id)
         ->get();
-        //$competencies = competency::all();
+
         $competencies = CompetencyCard::where('company_id', $this->company->id)->get();
 
-        $pending_competency_cards = CompetencyCard::where('approved', 0)
-        ->where('company_id', $this->company->id)
-        ->get();
+        $pendingQuery = CompetencyCard::where('approved', 0)
+            ->where('company_id', $this->company->id);
 
-        $approved_competency_cards = CompetencyCard::where('approved', 1)
-        ->where('company_id', $this->company->id)
-        ->get();
+        $approvedQuery = CompetencyCard::where('approved', 1)
+            ->where('company_id', $this->company->id);
+
+        if ($request->filled('training_service')) {
+            $pendingQuery->where('training_service', 'like', '%' . $request->input('training_service') . '%');
+            $approvedQuery->where('training_service', 'like', '%' . $request->input('training_service') . '%');
+        }
+
+        if ($request->filled('competency_name')) {
+            $pendingQuery->where('competency_name', 'like', '%' . $request->input('competency_name') . '%');
+            $approvedQuery->where('competency_name', 'like', '%' . $request->input('competency_name') . '%');
+        }
+
+        $pending_competency_cards = $pendingQuery->get();
+        $approved_competency_cards = $approvedQuery->get();
 
         return view('management.competency_cards.competency_cards_requests_create', compact('competencies','users','pending_competency_cards','approved_competency_cards'));
     }
