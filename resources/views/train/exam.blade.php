@@ -274,120 +274,20 @@
                             @endif
 
                             @if ($task->data_type == 'url' && $data_path)
-                            <div class="url-iframe-container">
+                            <div class="embed-responsive embed-responsive-16by9">
                                 @if (strpos($data_path, 'iframe') !== false)
                                 {!! $data_path !!}
                                 @else
-                                <div class="text-start mb-3">
+                                <div class="text-start mb-5">
                                     <label>{{ __('app.provided_url') }}</label>
-                                </div>
-                                {{-- Barre de contrôle responsive --}}
-                                <div class="iframe-toolbar d-flex align-items-center gap-2 mb-2 flex-wrap">
-                                    <div class="btn-group btn-group-sm" role="group" aria-label="Responsive sizes">
-                                        <button type="button" class="btn btn-outline-secondary iframe-size-btn active" data-width="100%" data-height="700px" title="Desktop">
-                                            <i class="ti ti-device-desktop fs-5"></i>
-                                        </button>
-                                        <button type="button" class="btn btn-outline-secondary iframe-size-btn" data-width="768px" data-height="600px" title="Tablet">
-                                            <i class="ti ti-device-tablet fs-5"></i>
-                                        </button>
-                                        <button type="button" class="btn btn-outline-secondary iframe-size-btn" data-width="375px" data-height="667px" title="Mobile">
-                                            <i class="ti ti-device-mobile fs-5"></i>
-                                        </button>
+                                    <div class="embed-responsive">
+                                        <iframe class="embed-responsive-item"
+                                            src="{{ $data_path }}" title="{{ $task->name }}"
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                                            allowfullscreen>
+                                        </iframe>
                                     </div>
-                                    <div class="d-flex align-items-center gap-2 ms-auto">
-                                        <label class="mb-0 small text-muted">{{ __('app.width') }}:</label>
-                                        <input type="number" class="form-control form-control-sm" id="iframe-custom-width" value="100" min="300" max="2000" style="width: 75px;">
-                                        <select class="form-select form-select-sm" id="iframe-width-unit" style="width: 60px;">
-                                            <option value="%">%</option>
-                                            <option value="px">px</option>
-                                        </select>
-                                        <label class="mb-0 small text-muted ms-2">{{ __('app.height') }}:</label>
-                                        <input type="number" class="form-control form-control-sm" id="iframe-custom-height" value="700" min="200" max="2000" style="width: 75px;">
-                                        <span class="small text-muted">px</span>
-                                        <button type="button" class="btn btn-sm btn-primary" id="iframe-apply-size">
-                                            <i class="ti ti-check"></i>
-                                        </button>
-                                    </div>
-                                    <button type="button" class="btn btn-sm btn-success" id="iframe-fullscreen-btn" title="{{ __('app.fullscreen') }}">
-                                        <i class="ti ti-arrows-maximize fs-5"></i>
-                                    </button>
                                 </div>
-                                {{-- Conteneur iframe redimensionnable --}}
-                                <div class="iframe-resizable-wrapper" id="iframe-resizable-wrapper" style="width: 100%; height: 700px; margin: 0 auto; border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden; resize: both; position: relative; transition: width 0.3s ease, height 0.3s ease;">
-                                    <iframe id="url-task-iframe"
-                                        src="{{ $data_path }}" title="{{ $task->name }}"
-                                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                                        allowfullscreen
-                                        style="width: 100%; height: 100%; border: none;">
-                                    </iframe>
-                                </div>
-                                <div class="text-center mt-1">
-                                    <small class="text-muted" id="iframe-size-indicator">100% × 700px</small>
-                                </div>
-                                <script>
-                                    document.addEventListener('DOMContentLoaded', function() {
-                                        const wrapper = document.getElementById('iframe-resizable-wrapper');
-                                        const indicator = document.getElementById('iframe-size-indicator');
-                                        const widthInput = document.getElementById('iframe-custom-width');
-                                        const widthUnit = document.getElementById('iframe-width-unit');
-                                        const heightInput = document.getElementById('iframe-custom-height');
-
-                                        // Boutons preset
-                                        document.querySelectorAll('.iframe-size-btn').forEach(btn => {
-                                            btn.addEventListener('click', function() {
-                                                document.querySelectorAll('.iframe-size-btn').forEach(b => b.classList.remove('active'));
-                                                this.classList.add('active');
-                                                wrapper.style.width = this.dataset.width;
-                                                wrapper.style.height = this.dataset.height;
-                                                updateIndicator();
-                                                updateInputs();
-                                            });
-                                        });
-
-                                        // Bouton appliquer taille custom
-                                        document.getElementById('iframe-apply-size').addEventListener('click', function() {
-                                            const w = widthInput.value + widthUnit.value;
-                                            const h = heightInput.value + 'px';
-                                            wrapper.style.width = w;
-                                            wrapper.style.height = h;
-                                            document.querySelectorAll('.iframe-size-btn').forEach(b => b.classList.remove('active'));
-                                            updateIndicator();
-                                        });
-
-                                        // Plein écran
-                                        document.getElementById('iframe-fullscreen-btn').addEventListener('click', function() {
-                                            const iframe = document.getElementById('url-task-iframe');
-                                            if (iframe.requestFullscreen) {
-                                                iframe.requestFullscreen();
-                                            } else if (iframe.webkitRequestFullscreen) {
-                                                iframe.webkitRequestFullscreen();
-                                            }
-                                        });
-
-                                        // Observer le redimensionnement manuel (resize: both)
-                                        const resizeObserver = new ResizeObserver(() => {
-                                            updateIndicator();
-                                        });
-                                        resizeObserver.observe(wrapper);
-
-                                        function updateIndicator() {
-                                            const rect = wrapper.getBoundingClientRect();
-                                            indicator.textContent = Math.round(rect.width) + 'px × ' + Math.round(rect.height) + 'px';
-                                        }
-
-                                        function updateInputs() {
-                                            const w = wrapper.style.width;
-                                            if (w.includes('%')) {
-                                                widthInput.value = parseInt(w);
-                                                widthUnit.value = '%';
-                                            } else {
-                                                widthInput.value = parseInt(w);
-                                                widthUnit.value = 'px';
-                                            }
-                                            heightInput.value = parseInt(wrapper.style.height);
-                                        }
-                                    });
-                                </script>
                                 @endif
                             </div>
                             @endif
@@ -917,7 +817,7 @@
         });
 
         $("#sortable-list").sortable({
-            handle: ".exam-answer-sortable",
+            items: "li",
             tolerance: "pointer",
             cursor: "move"
         });
