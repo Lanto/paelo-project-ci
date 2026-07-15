@@ -34,7 +34,7 @@ class SecureHeaders
             
             "font-src 'self' data: https://fonts.gstatic.com https://fonts.bunny.net https://cdnjs.cloudflare.com https://*.officeapps.live.com https://*.office.net",
             
-            "frame-src 'self' https://view.officeapps.live.com https://*.officeapps.live.com https://*.office.net https://*.microsoft.com https://js.stripe.com https://my.matterport.com https://www.youtube.com https://youtube.com https://youtu.be https://consent.cookiebot.com",
+            "frame-src 'self' https://view.officeapps.live.com https://*.officeapps.live.com https://*.office.net https://*.microsoft.com https://js.stripe.com https://my.matterport.com https://www.youtube.com https://youtube.com https://youtu.be https://consent.cookiebot.com https://*.run.app",
             
             "frame-ancestors 'self'",
             "form-action 'self'",

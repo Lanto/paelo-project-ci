@@ -122,28 +122,37 @@
                 <div class="{{ $setting->table_div_class }}">
                     <table class="{{ $setting->table_class }}">
                         <tbody class="{{ $setting->table_tbody_class }}">
-                            @foreach ($documents as $document_name => $document_path)
-                            @php
-                            $link_path = route('other.download', [$locale, $document_name]);
-                            $action = route('training.file.delete', [$locale, $document_name]);
-                            $id = $training->id;
-                            $name = $document_name;
-                            $message_question = __('message.training_confirm_delete_file');
-                            $message_warning = __('message.training_confirm_delete_file_message');
-                            @endphp
-                            <tr>
-                                <td><a href="{{ $link_path }}">
-                                        <h5>{{ $document_name }}</h5>
-                                    </a></td>
-                                <td class="table-actions">
-                                    <a href="{{ $link_path }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('app.download') }}">
-                                        <i class="ti ti-download fs-5"></i>
-                                    </a>
-                                    <a href="#" onclick="set_data_delete('{{ $action }}', '{{ $id }}', '{{ addslashes($name) }}', '{{ $message_warning }}', '{{ $message_question }}')" data-bs-toggle="modal" data-bs-target="#modal-dialog-delete" class="text-danger delete" data-bs-toggle-tooltip="{{ __('title.delete') }}">
-                                        <i class="ti ti-trash fs-5"></i>
-                                    </a>
-                                </td>
-                            </tr>
+                             @foreach ($documents as $document_name => $document_path)
+                                @php
+                                $link_path = route('other.download', [$locale, $document_name]);
+                                $action = route('training.file.delete', [$locale, $training->id, $document_name]);
+                                $id = $training->id;
+                                $name = $document_name;
+                                $message_question = __('message.training_confirm_delete_file');
+                                $message_warning = __('message.training_confirm_delete_file_message');
+                                @endphp
+                                <tr>
+                                    <td><a href="{{ $link_path }}"><h5>{{ $document_name }}</h5></a></td>
+                                    <td class="table-actions">
+                                        <a href="{{ $link_path }}" class="text-primary edit" data-bs-toggle-tooltip="{{ __('app.download') }}">
+                                            <i class="ti ti-download fs-5"></i>
+                                        </a>
+                                                                                <!-- CORRECTION ICI : href="javascript:void(0);" au lieu de href="#" -->
+                                        <a href="#" 
+                                           data-action="{{ $action }}"
+                                           data-id="{{ $id }}" 
+                                           data-name="{{ addslashes($name) }}"
+                                           data-message="{{ $message_warning }}"
+                                           data-question="{{ $message_question }}"
+                                           onclick="openDeleteModal(this)" 
+                                           data-bs-toggle="modal" 
+                                           data-bs-target="#modal-dialog-delete" 
+                                           class="text-danger delete" 
+                                           data-bs-toggle-tooltip="{{ __('title.delete') }}">
+                                            <i class="ti ti-trash fs-5"></i>
+                                        </a>
+                                    </td>
+                                </tr>
                             @endforeach
                         </tbody>
                     </table>

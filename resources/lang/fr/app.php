@@ -556,6 +556,7 @@ return [
     "form_name" => "Nom du formulaire",
     "reset_filter" => "Réinitialiser le filtre",
     "search" => "Recherche",
+    "type_at_least_3_characters" => "Saisissez au moins 3 caractères",
     "show_all_data" => "Afficher toutes les données",
     "export_trainings_to_csv" => "Exporter des formations au format CSV",
     "user_department" => "Utilisateur de département",
@@ -734,6 +735,7 @@ return [
     "board" => "Tableau de bord",
     "show_graph" => "Afficher le graphique",
     "show_progress" => "Afficher la progression",
+    "show_results" => "Montrer les résultats",
     "not_available" => "Non disponible",
     "external_file" => "Fichier externe",
     "create_external_file_training_name" => "Ajouter un fichier de formation externe",
@@ -1371,5 +1373,8 @@ return [
     "grade" => "Grade",
     "free_text" => "Texte libre",
     "survey_no_correct_answer" => "Sondage : il n'y a pas de bonne ou de mauvaise réponse",
+    "width" => "Largeur",
+    "height" => "Hauteur",
+    "fullscreen" => "Plein écran",
 ];
 

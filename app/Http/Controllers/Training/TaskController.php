@@ -594,10 +594,17 @@ class TaskController extends Controller
 
         if ($saved)
         {
+            // Sondage personnel : rediriger vers le module directement (pas besoin de réponses)
+            if ($training->category_id == 5) {
+                return redirect()->route('module.view', [$locale, $module, $training])->with('success', __('message.successfully_registered'));
+            }
             return redirect()->route('answer.index', [$locale, $training, $module, $task])->with('success', __('message.successfully_registered'));
         }
         else
         {
+            if ($training->category_id == 5) {
+                return redirect()->route('module.view', [$locale, $module, $training])->with('error', __('message.error_registered'));
+            }
             return redirect()->route('answer.index', [$locale, $training, $module, $task])->with('error', __('message.error_registered'));
         }
     }

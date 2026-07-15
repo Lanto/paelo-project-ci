@@ -400,11 +400,12 @@ class TrainingController extends Controller
             'platform_id' => 'required',
             'name' => 'required',
             'prefix' => 'required',
-              'result' => 'required',
+            'result' => 'required',
         ];
         if ($training)
         {
             unset($validation['platform_id']);
+            unset($validation['result']);
         }
         if ($procedure)
         {
@@ -479,6 +480,15 @@ class TrainingController extends Controller
         {
             $this->check_company($training);
 
+            // Ne pas écraser platform_id si non soumis dans le formulaire
+            if (!$request->filled('platform_id')) {
+                unset($data['platform_id']);
+            }
+            // Ne pas écraser result si non soumis
+            if (!$request->has('result') || $request->input('result') === '' || $request->input('result') === null) {
+                unset($data['result']);
+            }
+
             if ($rev && $training->rev != $rev)
             {
                 $training_log->save();
@@ -503,8 +513,8 @@ class TrainingController extends Controller
             } 
             catch (QueryException $e)
             {
-                $platform = Platform::find($data['platform_id']);
-                $attribute = ($platform->type ?? '') . ' - ' . $data['name'];
+                $platform = Platform::find($data['platform_id'] ?? $training->platform_id);
+                $attribute = ($platform->type ?? '') . ' - ' . ($data['name'] ?? $training->name);
                 return Controller::query_exception($e, $attribute);
             }
             
@@ -544,8 +554,8 @@ class TrainingController extends Controller
             } 
             catch (QueryException $e)
             {
-                $platform = Platform::find($data['platform_id']);
-                $attribute = ($platform->type ?? '') . ' - ' . $data['name'];
+                $platform = Platform::find($data['platform_id'] ?? null);
+                $attribute = ($platform->type ?? '') . ' - ' . ($data['name'] ?? '');
                 return Controller::query_exception($e, $attribute);
             }
             $category_id = $request->category_id;
@@ -582,7 +592,7 @@ class TrainingController extends Controller
             }
         }
         
-        return redirect()->route('training.index', $locale)->with('success', __('message.successfully_registered'));
+        return redirect()->route('training.index', $locale)->with('success', __('message.successfully_registered'))->with('highlight_training', $training->id);
     }
 
     /**
@@ -779,34 +789,78 @@ class TrainingController extends Controller
     /**
      * delete_file
      */
-    public function delete_file(Request $request, $locale, $filename)
+    public function delete_file($locale, $training_id, $filename)
     {
-        $training_id = $request->id;
+        // 1. Récupération via l'URL (plus de $request->id null)
         $training = Training::find($training_id);
 
-        if ($training) 
-        {
-            $this->check_company($training);
+        if (!$training) {
+            return redirect()->back()->with('error', __('message.error_deleting'));
+        }
 
+        $this->check_company($training);
+
+        $deleted = false;
+        $filepath_to_delete = '';
+
+        // 2. Chercher en session (pour le bug Company 24 / Storyline)
+        $downloads = Session::get('downloads', []);
+        if (isset($downloads[$filename]) && !empty(trim($downloads[$filename]))) {
+            $filepath_to_delete = $downloads[$filename];
+        }
+
+        // 3. Chercher en base de données (pour les autres compagnies)
+        if (empty($filepath_to_delete)) {
             $documents = $this->unserialize($training->documents);
-            
-            if (array_key_exists($filename, $documents))
-            {
-                if (Storage::exists($documents[$filename]))
-                {
-                    Storage::delete($documents[$filename]);
+            if (is_array($documents) && array_key_exists($filename, $documents)) {
+                $filepath_to_delete = $documents[$filename];
+            }
+        }
+
+        // 4. Suppression physique du fichier
+        if (!empty($filepath_to_delete)) {
+            if (Storage::disk('public')->exists($filepath_to_delete)) {
+                Storage::disk('public')->delete($filepath_to_delete);
+                $deleted = true;
+            } elseif (Storage::exists($filepath_to_delete)) {
+                Storage::delete($filepath_to_delete);
+                $deleted = true;
+            }
+        }
+
+        // 5. Ultime recours : recherche dans le dossier 'directories'
+        if (!$deleted) {
+            $publicFiles = Storage::disk('public')->allFiles('directories');
+            foreach ($publicFiles as $file) {
+                if (basename($file) === $filename) {
+                    Storage::disk('public')->delete($file);
+                    $deleted = true;
+                    $filepath_to_delete = $file;
+                    break;
                 }
+            }
+        }
+
+        // 6. Mise à jour de la base de données
+        if ($deleted) {
+            $documents = $this->unserialize($training->documents);
+            if (is_array($documents) && array_key_exists($filename, $documents)) {
                 unset($documents[$filename]);
                 $training->update(["documents" => serialize($documents)]);
-                
-                return redirect()->route('training.view', [$locale, $training])->with('success', __('message.successfully_deleted'));
             }
-            return redirect()->route('training.view', [$locale, $training])->with('warning', __('message.not_found'));
-        } 
-        else 
-        {
-            return redirect()->route('training.index', $locale)->with('error', __('message.error_deleting'));
         }
+
+        // 7. Nettoyage de la session
+        if (isset($downloads[$filename])) {
+            unset($downloads[$filename]);
+            Session::put('downloads', $downloads);
+        }
+
+        if ($deleted) {
+            return redirect()->back()->with('success', __('message.successfully_deleted'));
+        }
+
+        return redirect()->back()->with('error', __('message.not_found'));
     }
 
     /**

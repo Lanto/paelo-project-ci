@@ -791,6 +791,7 @@ return [
     'show_last_3_months' => 'Mostrar os últimos 3 meses',
     'show_password' => 'Mostrar palavra-passe',
     'show_progress' => 'Mostrar progresso',
+    'show_results' => 'Mostrar resultados',
     'showing' => 'A mostrar',
     'signer' => 'Assinante',
     'six_months' => 'Seis meses',
@@ -1194,4 +1195,7 @@ return [
     "grade" => "Nota",
     "free_text" => "Texto livre",
     "survey_no_correct_answer" => "Pesquisa: não há resposta certa ou errada",
+    "width" => "Largura",
+    "height" => "Altura",
+    "fullscreen" => "Tela cheia",
 ];

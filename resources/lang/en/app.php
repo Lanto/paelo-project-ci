@@ -559,6 +559,7 @@ return [
     "simple_form" => "Simple Form",
     "reset_filter" => "Reset Filter",
     "search" => "Search",
+    "type_at_least_3_characters" => "Type at least 3 characters",
     "show_all_data" => "Show All Data",
     "export_trainings_to_csv" => "Export Trainings to CSV",
     "user_department" => "User Department",
@@ -737,6 +738,7 @@ return [
     "board" => "Board",
     "show_graph" => "Show Graph",
     "show_progress" => "Show Progress",
+    "show_results" => "Show Results",
     "not_available" => "Not Available",
     "external_file" => "External File",
     "create_external_file_training_name" => "Add external file training course",
@@ -1357,4 +1359,7 @@ return [
     'grade' => 'Grade',
     'free_text' => 'Free text',
     'survey_no_correct_answer' => 'Survey: there is no right or wrong answer',
+    'width' => 'Width',
+    'height' => 'Height',
+    'fullscreen' => 'Fullscreen',
 ];

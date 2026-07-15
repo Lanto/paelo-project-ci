@@ -454,9 +454,48 @@ class StatisticController extends Controller
 
         $user_training_qb = UserTraining::select('user_training.*');
         $user_training_qb = $user_training_qb->leftJoin('training', 'training.id', 'user_training.training_id');
+        $user_training_qb = $user_training_qb->leftJoin('users', 'users.id', 'user_training.user_id');
         $user_training_qb = $user_training_qb->where('user_training.company_id', $this->company->id);
         $user_training_qb = $user_training_qb->where('training.category_id', $category->id);
         $user_training_qb = $user_training_qb->whereBetween('user_training.assigned_date', [$start, $end]);
+
+        // Filtres par colonne (recherche server-side)
+        if ($request->filled('filter_trainee')) {
+            $filter = $request->input('filter_trainee');
+            $user_training_qb = $user_training_qb->where(function ($q) use ($filter) {
+                $q->where('users.fname', 'LIKE', "%{$filter}%")
+                  ->orWhere('users.lname', 'LIKE', "%{$filter}%");
+            });
+        }
+        if ($request->filled('filter_training')) {
+            $user_training_qb = $user_training_qb->where('training.name', 'LIKE', '%' . $request->input('filter_training') . '%');
+        }
+        if ($request->filled('filter_start')) {
+            $user_training_qb = $user_training_qb->where('user_training.assigned_date', 'LIKE', '%' . $request->input('filter_start') . '%');
+        }
+        if ($request->filled('filter_status')) {
+            $statusFilter = $request->input('filter_status');
+            if ($statusFilter === '1') {
+                $user_training_qb = $user_training_qb->where('user_training.active', 1);
+            } elseif ($statusFilter === '0') {
+                $user_training_qb = $user_training_qb->where('user_training.active', 0);
+            }
+        }
+
+        // Tri
+        $sort = $request->input('sort');
+        $direction = $request->input('direction', 'asc');
+        $direction = in_array($direction, ['asc', 'desc']) ? $direction : 'asc';
+        if ($sort === 'trainee') {
+            $user_training_qb = $user_training_qb->orderBy('users.fname', $direction)->orderBy('users.lname', $direction);
+        } elseif ($sort === 'start') {
+            $user_training_qb = $user_training_qb->orderBy('user_training.assigned_date', $direction);
+        } elseif ($sort === 'training') {
+            $user_training_qb = $user_training_qb->orderBy('training.name', $direction);
+        } else {
+            $user_training_qb = $user_training_qb->orderBy('users.fname', 'asc');
+        }
+
         $user_trainings = $user_training_qb->paginate($this->setting->paginate);
         
         $data['start_date'] = $start_date;

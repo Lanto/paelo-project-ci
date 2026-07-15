@@ -109,14 +109,40 @@ class TrainingReportController extends Controller
     {
         $data = $this->data;
         
-        $qb_training_reports = TrainingReport::where('company_id', $this->company->id)
-                                ->orWhereNull('company_id');
+        $qb_training_reports = TrainingReport::where(function ($q) {
+            $q->where('company_id', $this->company->id)
+              ->orWhereNull('company_id');
+        });
+
+        // Filtres server-side
+        if ($request->filled('filter_name')) {
+            $qb_training_reports = $qb_training_reports->where('name', 'LIKE', '%' . $request->input('filter_name') . '%');
+        }
+        if ($request->filled('filter_start_date')) {
+            $qb_training_reports = $qb_training_reports->where('start_date', 'LIKE', '%' . $request->input('filter_start_date') . '%');
+        }
+        if ($request->filled('filter_description')) {
+            $qb_training_reports = $qb_training_reports->where('description', 'LIKE', '%' . $request->input('filter_description') . '%');
+        }
+
+        // Tri
+        $sort = $request->input('sort');
+        $direction = in_array($request->input('direction'), ['asc', 'desc']) ? $request->input('direction') : 'asc';
+        if ($sort === 'name') {
+            $qb_training_reports = $qb_training_reports->orderBy('name', $direction);
+        } elseif ($sort === 'start_date') {
+            $qb_training_reports = $qb_training_reports->orderBy('start_date', $direction);
+        } elseif ($sort === 'description') {
+            $qb_training_reports = $qb_training_reports->orderBy('description', $direction);
+        } elseif ($sort === 'scheduled') {
+            $qb_training_reports = $qb_training_reports->orderBy('scheduled', $direction);
+        }
 
         $training_reports = $qb_training_reports->paginate($this->setting->paginate);
 
         $categories = Category::select('categories.id', 'categories.code', 'menus.icon')
                             ->leftJoin('menus', 'menus.menu_level3', 'categories.code')
-                            ->whereIn('categories.id', [1, 2, 3, 6, 7])
+                            ->whereIn('categories.id', [1, 2, 3, 5, 6, 7])
                             ->get();
         $new_categories = [];
         foreach($categories as $category)

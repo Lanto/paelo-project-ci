@@ -335,4 +335,9 @@
     });
 </script>
 @endif
+
+@if ($completed_training && request()->get('ct'))
+    @include('components.confetti-celebration')
+@endif
+
 @endsection

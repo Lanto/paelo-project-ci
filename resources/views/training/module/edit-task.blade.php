@@ -178,9 +178,9 @@
                         <div class="col-md-12">
                             <div class="form-floating mb-3">
                                 <select class="form-select" id="answer_type" name="answer_type" aria-label="{{ __('app.type_of_answer') }}" disabled>
-                                    @if ($training->category_id = 5)
-                                    <option value="1">{{ __('app.grade') }}</option>
-                                    <option value="2">{{ __('app.free_text') }}</option>
+                                    @if ($training->category_id == 5)
+                                    <option value="1" {{ $task->answer_type == 1 ? 'selected' : '' }}>{{ __('app.grade') }}</option>
+                                    <option value="2" {{ $task->answer_type == 2 ? 'selected' : '' }}>{{ __('app.free_text') }}</option>
                                     @else
                                     <option value="">{{ __('app.select') }} ...</option>
                                     <option value="1" {{ $task->answer_type == 1 ? 'selected' : ''}}>{{ __('app.SingleChoice') }}</option>
@@ -196,6 +196,7 @@
                         </div>
                     </div>
                     <div class="card div_answers div_task">
+                        @if ($training->category_id != 5)
                         <div class="card-body">
                             <div class="d-md-flex align-items-center justify-content-between">
                                 <div class="mb-4 mb-md-0">
@@ -252,6 +253,7 @@
                                 </table>
                             </div>
                         </div>
+                        @endif
                     </div>
                     @endif
                     @endif

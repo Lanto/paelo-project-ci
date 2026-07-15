@@ -277,4 +277,20 @@
     });
 </script>
 
+@if (session('highlight_training'))
+<script type="text/javascript">
+    $(document).ready(function() {
+        var trainingId = "{{ session('highlight_training') }}";
+        var row = document.getElementById("training-row-" + trainingId);
+        if (row) {
+            row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            $(row).addClass("table-warning");
+            setTimeout(function() {
+                $(row).removeClass("table-warning");
+            }, 3000);
+        }
+    });
+</script>
+@endif
+
 @endsection

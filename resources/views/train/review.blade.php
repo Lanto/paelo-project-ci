@@ -141,4 +141,9 @@
         $("#modal-dialog-module-review").modal("show");
     });
 </script>
+
+@if ($module_question_ok || $module_exam_ok)
+    @include('components.confetti-celebration')
+@endif
+
 @endsection
