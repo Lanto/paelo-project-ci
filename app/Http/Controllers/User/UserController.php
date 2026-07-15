@@ -3892,6 +3892,9 @@ class UserController extends Controller
 
     public function importHandle($locale, Request $request): RedirectResponse
     {
+        $inserted = 0;
+        $failure = 0;
+        $updated = 0;
 
         if ($request->hasFile('users_file')) {
 
@@ -4169,8 +4172,15 @@ class UserController extends Controller
         // choose email and send email here with password
 
         if ($notify_users && 3 === $user->status) {
-            $email = $user->email ? $user->email : $user->email2;
-            \App\Helper\MailHelper::send($email, new UserCreated($user, $user->password_plain, $email), null, 'User created (import) - ' . $email);
+            $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+            if ($recipients['to']) {
+                \App\Helper\MailHelper::send(
+                    $recipients['to'],
+                    new UserCreated($user, $user->password_plain, $recipients['to']),
+                    $recipients['cc'],
+                    'User created (import) - ' . $recipients['to']
+                );
+            }
         }
 
         return true;
@@ -4355,8 +4365,15 @@ class UserController extends Controller
         if (!$user->update()) return false;
 
         if ($notify_users && 0 === $old_status && 3 === $user->status) {
-            $email = $user->email ? $user->email : $user->email2;
-            \App\Helper\MailHelper::send($email, new UserCreated($user, $user->password_plain, $email), null, 'User created (status change) - ' . $email);
+            $recipients = \App\Helper\MailHelper::resolveUserRecipients($user);
+            if ($recipients['to']) {
+                \App\Helper\MailHelper::send(
+                    $recipients['to'],
+                    new UserCreated($user, $user->password_plain, $recipients['to']),
+                    $recipients['cc'],
+                    'User created (status change) - ' . $recipients['to']
+                );
+            }
         }
 
         return true;
