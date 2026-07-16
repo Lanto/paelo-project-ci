@@ -401,11 +401,12 @@ class TrainingController extends Controller
             'platform_id' => 'required',
             'name' => 'required',
             'prefix' => 'required',
-              'result' => 'required',
+            'result' => 'required',
         ];
         if ($training)
         {
             unset($validation['platform_id']);
+            unset($validation['result']);
         }
         if ($procedure)
         {
@@ -554,8 +555,8 @@ class TrainingController extends Controller
             } 
             catch (QueryException $e)
             {
-                $platform = Platform::find($data['platform_id']);
-                $attribute = ($platform->type ?? '') . ' - ' . $data['name'];
+                $platform = Platform::find($data['platform_id'] ?? null);
+                $attribute = ($platform->type ?? '') . ' - ' . ($data['name'] ?? '');
                 return Controller::query_exception($e, $attribute);
             }
             $category_id = $request->category_id;

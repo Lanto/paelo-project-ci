@@ -138,7 +138,15 @@ class TrainingReportController extends Controller
             $qb_training_reports = $qb_training_reports->orderBy('scheduled', $direction);
         }
 
-        $training_reports = $qb_training_reports->paginate($this->setting->paginate);
+        // Pagination ou affichage de tous les résultats
+        if ($request->input('show_all') === '1') {
+            $all = $qb_training_reports->get();
+            $training_reports = new \Illuminate\Pagination\LengthAwarePaginator(
+                $all, $all->count(), $all->count() ?: 1, 1
+            );
+        } else {
+            $training_reports = $qb_training_reports->paginate($this->setting->paginate);
+        }
 
         $categories = Category::select('categories.id', 'categories.code', 'menus.icon')
                             ->leftJoin('menus', 'menus.menu_level3', 'categories.code')

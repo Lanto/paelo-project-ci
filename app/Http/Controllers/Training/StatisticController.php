@@ -399,44 +399,165 @@ class StatisticController extends Controller
         $data = array();
         $user_trainings = $this->user_training_query($request, $data);
 
-        $data = [
-            [
+        $is_survey = ($request->input('type') ?? '') === 'personal_survey';
+        $show_simple = $request->input('view_mode') === 'simple';
+        $format = $request->input('format', 'csv');
+
+        // Construire les données
+        if ($show_simple || $is_survey) {
+            $headers = [
                 __("app.trainee"),
                 __("app.status"),
                 __("app.start"),
-                __("app.progress"),
+                __("app.progress") . ' (' . __("app.a") . ')',
                 __("app.attestation"),
                 __("app.training"),
-                __("app.time_taken")
-            ]
-        ];
+            ];
+        } else {
+            $headers = [
+                __("app.trainee"),
+                __("app.status"),
+                __("app.supervisors"),
+                __("app.instructors"),
+                __("app.start"),
+                __("app.progress") . ' (' . __("app.a") . ')',
+                __("app.progress") . ' (' . __("app.i") . ')',
+                __("app.progress") . ' (' . __("app.s") . ')',
+                __("app.attestation"),
+                __("app.training"),
+                __("app.time_taken"),
+            ];
+        }
+
+        $rows = [];
+        $row_colors = [];
         foreach ($user_trainings as $user_training)
         {
             $training = $user_training->training;
             $user = $user_training->user;
-            if (!$training->name) continue;
-            
-            $data[$user_training->id] = [
-                $user->fname . ' ' . $user->lname,
-                $user_training->active ? __('app.yes') : __('app.no'),
-                $user_training->assigned_date,
-                $user_training->progress . '%',
-                $user_training->attest_date ?? $user_training->cert_date,
-                $training->name,
-                Times::sec_to_time_full($user_training->th_duration_taken + $user_training->pr_duration_taken)
-            ];
+            if (!$training || !$training->name) continue;
+
+            $progress = $user_training->progress;
+            // Couleur selon le progrès
+            if ($progress >= 91 && $progress <= 100) {
+                $color = '00C853'; // vert
+            } elseif ($progress >= 11 && $progress <= 90) {
+                $color = 'FFAB00'; // jaune/orange
+            } else {
+                $color = 'FF1744'; // rouge
+            }
+
+            if ($show_simple || $is_survey) {
+                $row = [
+                    $user->fname . ' ' . $user->lname,
+                    $user_training->active ? __('app.yes') : __('app.no'),
+                    $user_training->assigned_date,
+                    $progress . '%',
+                    $user_training->attest_date ?? $user_training->cert_date ?? '',
+                    $training->name,
+                ];
+            } else {
+                $total_tracks = $user_training->track_records->count();
+                $instructor_count = $user_training->track_records->where('instructor', 1)->count();
+                $supervisor_count = $user_training->track_records->where('supervisor', 1)->count();
+                $progress_i = $total_tracks > 0 ? round($instructor_count / $total_tracks * 100) : 0;
+                $progress_s = $total_tracks > 0 ? round($supervisor_count / $total_tracks * 100) : 0;
+
+                $supervisors = $user_training->supervisors->map(fn($s) => ($s->user->fname ?? '') . ' ' . ($s->user->lname ?? ''))->implode(', ');
+                $instructors = $user_training->instructors->map(fn($i) => ($i->user->fname ?? '') . ' ' . ($i->user->lname ?? ''))->implode(', ');
+
+                $row = [
+                    $user->fname . ' ' . $user->lname,
+                    $user_training->active ? __('app.yes') : __('app.no'),
+                    $supervisors,
+                    $instructors,
+                    $user_training->assigned_date,
+                    $progress . '%',
+                    $progress_i . '%',
+                    $progress_s . '%',
+                    $user_training->attest_date ?? $user_training->cert_date ?? '',
+                    $training->name,
+                    Times::sec_to_time_full($user_training->th_duration_taken + $user_training->pr_duration_taken),
+                ];
+            }
+            $rows[] = $row;
+            $row_colors[] = $color;
         }
 
-        $filename = "export_user_training_" . date('Ymd_His') . ".csv";
+        if ($format === 'excel') {
+            return $this->exportExcel($headers, $rows, $row_colors, $request->input('type', 'training'));
+        }
 
-        $handle = fopen($filename, 'w+');
-        foreach ($data as $row) 
-        {
-            fputcsv($handle, $row);
+        return $this->exportCsv($headers, $rows, $request->input('type', 'training'));
+    }
+
+    /**
+     * Export CSV avec encodage UTF-8 BOM
+     */
+    private function exportCsv(array $headers, array $rows, string $type): \Symfony\Component\HttpFoundation\Response
+    {
+        $filename = "export_{$type}_" . date('Ymd_His') . ".csv";
+        $path = storage_path('app/' . $filename);
+
+        $handle = fopen($path, 'w+');
+        // BOM UTF-8 pour compatibilité Excel
+        fwrite($handle, "\xEF\xBB\xBF");
+        fputcsv($handle, $headers, ';');
+        foreach ($rows as $row) {
+            fputcsv($handle, $row, ';');
         }
         fclose($handle);
 
-        return Response::download($filename)->deleteFileAfterSend();
+        return response()->download($path)->deleteFileAfterSend();
+    }
+
+    /**
+     * Export Excel avec couleurs (PhpSpreadsheet)
+     */
+    private function exportExcel(array $headers, array $rows, array $row_colors, string $type): \Symfony\Component\HttpFoundation\Response
+    {
+        $spreadsheet = new \PhpOffice\PhpSpreadsheet\Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+
+        // En-têtes
+        $colCount = count($headers);
+        foreach ($headers as $col => $header) {
+            $coordinate = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col + 1) . '1';
+            $cell = $sheet->getCell($coordinate);
+            $cell->setValue($header);
+            $sheet->getStyle($coordinate)->getFont()->setBold(true);
+            $sheet->getStyle($coordinate)->getFill()
+                ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                ->getStartColor()->setRGB('D6EAF8');
+        }
+
+        // Données avec couleurs
+        foreach ($rows as $rowIndex => $row) {
+            $color = $row_colors[$rowIndex] ?? 'FFFFFF';
+            foreach ($row as $col => $value) {
+                $coordinate = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col + 1) . ($rowIndex + 2);
+                $cell = $sheet->getCell($coordinate);
+                $cell->setValue($value);
+                $sheet->getStyle($coordinate)->getFill()
+                    ->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
+                    ->getStartColor()->setRGB($color);
+                $sheet->getStyle($coordinate)->getFont()->getColor()->setRGB('FFFFFF');
+            }
+        }
+
+        // Auto-dimensionner les colonnes
+        for ($col = 1; $col <= $colCount; $col++) {
+            $colLetter = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::stringFromColumnIndex($col);
+            $sheet->getColumnDimension($colLetter)->setAutoSize(true);
+        }
+
+        $filename = "export_{$type}_" . date('Ymd_His') . ".xlsx";
+        $path = storage_path('app/' . $filename);
+
+        $writer = new \PhpOffice\PhpSpreadsheet\Writer\Xlsx($spreadsheet);
+        $writer->save($path);
+
+        return response()->download($path)->deleteFileAfterSend();
     }
 
     /**
@@ -458,6 +579,14 @@ class StatisticController extends Controller
         $user_training_qb = $user_training_qb->where('user_training.company_id', $this->company->id);
         $user_training_qb = $user_training_qb->where('training.category_id', $category->id);
         $user_training_qb = $user_training_qb->whereBetween('user_training.assigned_date', [$start, $end]);
+
+        // Filtre statut utilisateur (actif/inactif/tous)
+        $user_status = $request->input('user_status');
+        if ($user_status === 'active') {
+            $user_training_qb = $user_training_qb->where('users.status', 1);
+        } elseif ($user_status === 'inactive') {
+            $user_training_qb = $user_training_qb->where('users.status', '!=', 1);
+        }
 
         // Filtres par colonne (recherche server-side)
         if ($request->filled('filter_trainee')) {
@@ -496,7 +625,16 @@ class StatisticController extends Controller
             $user_training_qb = $user_training_qb->orderBy('users.fname', 'asc');
         }
 
-        $user_trainings = $user_training_qb->paginate($this->setting->paginate);
+        // Pagination ou affichage de tous les résultats
+        if ($request->input('show_all') === '1') {
+            $user_trainings = $user_training_qb->get();
+            // Encapsuler dans un LengthAwarePaginator pour la compatibilité avec la vue
+            $user_trainings = new \Illuminate\Pagination\LengthAwarePaginator(
+                $user_trainings, $user_trainings->count(), $user_trainings->count() ?: 1, 1
+            );
+        } else {
+            $user_trainings = $user_training_qb->paginate($this->setting->paginate);
+        }
         
         $data['start_date'] = $start_date;
         $data['end_date'] = $end_date;

@@ -52,7 +52,7 @@ foreach ($is_visible_training_list as $var => $val)
                                 <input type="checkbox" id="select-all-{{ $category_id }}" class="form-check-input" data-bs-toggle-tooltip="{{ __('app.select_all') }}">
                             </th>
                             @endif
-                            <th class="table-actions text-center">{{ __("app.actions") }}</th>
+                            <th class="table-actions text-center" style="white-space:nowrap;width:1%;padding:4px 8px;">{{ __("app.actions") }}</th>
                             <th>{{ __("app.attestation") }}</th>
                             <th>{{ __("app.certification") }}</th>
                             <th class="text-center">{{ __("app.score") }}</th>
@@ -185,7 +185,7 @@ foreach ($is_visible_training_list as $var => $val)
                                     <input type="checkbox" name="user_training_id[]" value="{{ $user_training->id }}" class="row-checkbox-{{ $category_id }} form-check-input" data-bs-toggle-tooltip="{{ __('app.select') }}">
                                 </td>
                                 @endif
-                                <td class="table-actions">
+                                <td class="table-actions" style="white-space:nowrap;padding:4px 8px;">
                                     <a href="{{ route('user-training.view', [$locale, $user_training->id]) }}" class="text-primary view" data-bs-toggle="tooltip" title="{{ __('app.view') }}">
                                         <i class="ti ti-eye fs-5"></i>
                                     </a>

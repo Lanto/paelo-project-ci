@@ -98,7 +98,7 @@
                                         <option value="">{{ __('app.select_training_group') }}</option>
                                         @foreach($trainingGroups as $trainingGroup)
                                             <option value="{{ $trainingGroup->id }}" data-count="{{ $trainingGroup->training_count ?? 0 }}">
-                                                {{ $trainingGroup->name }} ({{ $trainingGroup->training_count ?? 0 }} {{ __('app.trainings') }})
+                                                {{ $trainingGroup->prefix ? $trainingGroup->prefix . ' - ' : '' }}{{ $trainingGroup->name }} ({{ $trainingGroup->training_count ?? 0 }} {{ __('app.trainings') }})
                                             </option>
                                         @endforeach
                                     </select>

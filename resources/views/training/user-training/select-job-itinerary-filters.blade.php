@@ -187,7 +187,7 @@
                                         <option value="">{{ __('app.select_job_itinerary') }}</option>
                                         @foreach($jobItineraries as $jobItinerary)
                                             <option value="{{ $jobItinerary->id }}" data-count="{{ $jobItinerary->training_count ?? 0 }}">
-                                                {{ $jobItinerary->name }} ({{ $jobItinerary->training_count ?? 0 }} {{ __('app.trainings') }})
+                                                {{ $jobItinerary->prefix ? $jobItinerary->prefix . ' - ' : '' }}{{ $jobItinerary->name }} ({{ $jobItinerary->training_count ?? 0 }} {{ __('app.trainings') }})
                                             </option>
                                         @endforeach
                                     </select>

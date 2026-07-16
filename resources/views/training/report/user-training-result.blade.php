@@ -19,10 +19,24 @@
                         <div class="mb-3 card-subtitle"><b>{{ __('app.category') }} : </b> {{ __('menus.' . $type) }}</div>
                     </div>
                     <div class="d-flex align-items-center justify-content-between gap-6">
-                        <a href="{{ route('statistic.user-training.export', array_merge(['locale' => $locale], request()->all())) }}" class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9">
-                            <i class="ti ti-file-export fs-4"></i>
-                            {{ __("app.export") }}
-                        </a>
+                        <div class="dropdown">
+                            <button class="btn btn-secondary d-flex align-items-center gap-1 fs-3 py-2 px-9 dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="ti ti-file-export fs-4"></i>
+                                {{ __("app.export") }}
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('statistic.user-training.export', array_merge(['locale' => $locale], request()->all(), ['format' => 'csv'])) }}">
+                                        <i class="ti ti-file-text fs-5 me-2"></i> CSV
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" href="{{ route('statistic.user-training.export', array_merge(['locale' => $locale], request()->all(), ['format' => 'excel'])) }}">
+                                        <i class="ti ti-file-spreadsheet fs-5 me-2"></i> Excel
+                                    </a>
+                                </li>
+                            </ul>
+                        </div>
                         <a href="{{ route('training-report.list', $locale) }}" class="btn btn-info d-flex align-items-center gap-1 fs-3 py-2 px-9">
                             <i class="ti ti-arrow-back-up fs-4"></i>
                             {{ __("app.back") }}
@@ -59,6 +73,7 @@
                         <input type="hidden" name="end_date" value="{{ request('end_date') }}" />
                         <input type="hidden" name="training_group_id" value="{{ request('training_group_id') }}" />
                         <input type="hidden" name="job_training_group_id" value="{{ request('job_training_group_id') }}" />
+                        <input type="hidden" name="user_status" value="{{ request('user_status') }}" />
                         <input type="hidden" name="view_mode" value="{{ request('view_mode') }}" />
                         <input type="hidden" name="sort" id="sort-field" value="{{ request('sort') }}" />
                         <input type="hidden" name="direction" id="direction-field" value="{{ request('direction', 'asc') }}" />
@@ -139,7 +154,7 @@
                                         <button type="submit" class="btn btn-sm rounded-3 p-2" style="background-color:#e0f5e0;" title="{{ __('app.search') }}">
                                             <i class="ti ti-search fs-5 text-success"></i>
                                         </button>
-                                        <a href="{{ route('statistic.user-training.result', ['locale' => $locale, 'type' => request('type'), 'start_date' => request('start_date'), 'end_date' => request('end_date'), 'view_mode' => request('view_mode')]) }}" class="btn btn-sm rounded-3 px-2 d-flex align-items-center" style="background-color:#e0eeff;" title="{{ __('app.all') }}">
+                                        <a href="{{ route('statistic.user-training.result', array_merge(['locale' => $locale], request()->except(['page', 'show_all']), ['show_all' => '1'])) }}" class="btn btn-sm rounded-3 px-2 d-flex align-items-center" style="background-color:#e0eeff;" title="{{ __('app.all') }}">
                                             <span class="text-primary fw-semibold">{{ __('app.all') }}</span>
                                         </a>
                                     </div>
@@ -157,7 +172,7 @@
                                         <button type="submit" class="btn btn-sm rounded-3 p-2" style="background-color:#e0f5e0;" title="{{ __('app.search') }}">
                                             <i class="ti ti-search fs-5 text-success"></i>
                                         </button>
-                                        <a href="{{ route('statistic.user-training.result', ['locale' => $locale, 'type' => request('type'), 'start_date' => request('start_date'), 'end_date' => request('end_date'), 'view_mode' => request('view_mode')]) }}" class="btn btn-sm rounded-3 px-2 d-flex align-items-center" style="background-color:#e0eeff;" title="{{ __('app.all') }}">
+                                        <a href="{{ route('statistic.user-training.result', array_merge(['locale' => $locale], request()->except(['page', 'show_all']), ['show_all' => '1'])) }}" class="btn btn-sm rounded-3 px-2 d-flex align-items-center" style="background-color:#e0eeff;" title="{{ __('app.all') }}">
                                             <span class="text-primary fw-semibold">{{ __('app.all') }}</span>
                                         </a>
                                     </div>

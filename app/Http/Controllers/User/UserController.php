@@ -186,6 +186,7 @@ class UserController extends Controller
         } else {
             $users_qb = $users_qb
                 ->whereNotIn('status', [-1, -2/*,0*/]);
+
         }
 
         $this->set_qb('matricule_id', 'users.uid', 'like', $users_qb);
@@ -211,13 +212,13 @@ class UserController extends Controller
         $this->set_qb('section_id', 'users.section_id', '=', $users_qb);
         $this->set_qb('job_family_id', 'users.job_family_id', '=', $users_qb);
         $this->set_qb('subjob_id', 'users.subjob_id', '=', $users_qb);
-
+        
         // Filter by supervisor
         if (request()->filled('supervisor_id')) {
             $supervisorId = request('supervisor_id');
             $users_qb = $users_qb->whereRaw('FIND_IN_SET(?, users.supervisor)', [$supervisorId]);
         }
-
+        
         $this->set_qb('lockout', 'users.is_lockout_resp', '=', $users_qb);
         $this->set_qb('procedure', 'users.is_procedure_resp', '=', $users_qb);
         $this->set_qb('minority', 'users.minority', '=', $users_qb);
@@ -225,7 +226,7 @@ class UserController extends Controller
         if (request()->filled('status')) {
             $statusFilter = request('status');
             if ($statusFilter === 'active') {
-                $users_qb->whereIn('users.status', [1, 3, -10])
+                $users_qb->whereIn('users.status', [1, 3,-10])
                     ->where('is_deleted', '!=', 1);
             } elseif ($statusFilter === 'inactive') {
                 $users_qb->whereNotIn('status', [1, 3])
@@ -241,8 +242,8 @@ class UserController extends Controller
         // Gestion du tri
         $sortBy = request('sort_by', 'uid');
         $sortDir = request('sort_dir', 'asc');
-        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id', 'job_family_id', 'subjobs_id', 'email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'employer_id', 'team_id', 'lockout', 'job_status', 'status', 'date_last_login'];
-        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id', 'job_family_id', 'subjobs_id', 'email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
+        $allowed = ['uid', 'fname', 'lname', 'username','role_id','work_id','job_family_id','subjobs_id','email','email2','lang','sex','datestart','datestop','department_id','subdepartment_id','employe_category_id','employer_id','team_id','lockout','job_status','status','date_last_login'];
+        $allowed = ['uid', 'fname', 'lname', 'username', 'role_id', 'work_id','job_family_id','subjobs_id','email', 'email2', 'lang', 'sex', 'datestart', 'datestop', 'department_id', 'subdepartment_id', 'employe_category_id', 'lockout', 'job_status', 'status', 'date_last_login'];
 
         if (!in_array($sortBy, $allowed)) $sortBy = 'uid';
         if (!in_array(strtolower($sortDir), ['asc', 'desc'])) $sortDir = 'asc';
@@ -348,7 +349,7 @@ class UserController extends Controller
         $user = User::with(['user_forms.form'])->findOrFail($id);
         $this->check_company($user); //null
 
-
+        
         $companies = Company::all();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->company->id)->get();
@@ -361,7 +362,7 @@ class UserController extends Controller
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
         $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
-        $subjobs = Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $subjobs= Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         if ($editor && $editor->id == 1 && $editor->company_id == 1) {
             $rols = Role::all();
         } else {
@@ -437,7 +438,7 @@ class UserController extends Controller
             ->with('assigned_trainings')
             ->get();
 
-        // Pour les formations présentielles, récupérer le nom via la relation training
+            // Pour les formations présentielles, récupérer le nom via la relation training
         // (training_id pointe maintenant correctement vers la table training)
         foreach ($user_presentiel_trainings as $user_training) {
             if ($user_training->training && $user_training->training->id) {
@@ -504,13 +505,16 @@ class UserController extends Controller
         $data['result_job_training_groups'] = $result_job_training_groups;
         $data['result_itinerary_job'] = $result_itinerary_job;
 
-        if ($user->supervisor) {
+        if ($user->supervisor)
+        {
             $supervisor = explode(',', $user->supervisor);
             $user->supervisor = User::whereIn('id', $supervisor)->get();
-        } else {
+        }
+        else 
+        {
             $user->supervisor = [];
         }
-
+        
         return view('management.users.view', $data, compact(
             'user',
             'langues',
@@ -569,7 +573,7 @@ class UserController extends Controller
         $employeeCategories = EmployeCategory::where('company_id', $this->company->id)->get();
         $jobs = Work::where('company_id', $this->company->id)->get();
         $jobs_family = JobFamily::where('company_id', $this->user->company_id)->get();
-        $subjobs = Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
+        $subjobs= Subjob::where('company_id', $this->company->id)->orWhereNull('company_id')->get();
         if ($editor && $editor->id == 1 && $editor->company_id == 1) {
             $rols = Role::all();
         } else {
@@ -580,12 +584,12 @@ class UserController extends Controller
             }
         }
 
-
+  
         $langues = Langs::all();
-        $order = [3, 1, 2, 4];
-        $langues = $langues->sortBy(function ($langue) use ($order) {
+        $order = [3, 1,2,4];
+        $langues = $langues->sortBy(function($langue) use ($order) {
             return array_search($langue->id, $order) ?? 999;
-        })->values();
+        })->values(); 
 
         //$is_temporary = $request->session()->get('management.users.list.is_temporary');
         $is_temporary = $request->session()->get('management.users.list.is_temporary', 0); // Valeur par défaut 0
@@ -683,7 +687,8 @@ class UserController extends Controller
         $validatedData['ref'] = hash('sha256', ($validatedData['username'] ?? '') . '-' . ($validatedData['company_id'] ?? ''));
 
         $supervisor = $validatedData['supervisor'] ?? null;
-        if ($supervisor) {
+        if ($supervisor)
+        {
             $validatedData['supervisor'] = implode(',', $supervisor);
         }
 
@@ -703,7 +708,7 @@ class UserController extends Controller
             }
 
             unset($validatedData['role_id']);
-
+            
             $user = new User($validatedData);
 
             // ✅ 4.b Unicité du username par compagnie
@@ -793,7 +798,7 @@ class UserController extends Controller
         $user = User::with('role_user')->findOrFail($id);
 
         $this->check_company($user);
-
+        
         $companies = Company::where('id', $this->company->id)->get();
         $placeofbirths = PlaceOfBirth::where('company_id', $this->company->id)->get();
         $UserRole = UsersRoles::all();
@@ -1004,9 +1009,12 @@ class UserController extends Controller
         $newStatus = $validatedData['status'];
 
         $supervisor = $validatedData['supervisor'] ?? null;
-        if ($supervisor) {
+        if ($supervisor)
+        {
             $validatedData['supervisor'] = implode(',', $supervisor);
-        } else {
+        }
+        else 
+        {
             $validatedData['supervisor'] = null;
         }
 
@@ -1093,7 +1101,7 @@ class UserController extends Controller
         // Suffixer le username et uid pour libérer ces valeurs pour un futur utilisateur
         // Format: valeur_originale__deleted_ID_TIMESTAMP
         $deletionSuffix = '__deleted_' . $user->id . '_' . time();
-
+        
         if ($user->username) {
             $user->username = $user->username . $deletionSuffix;
         }
@@ -1788,7 +1796,7 @@ class UserController extends Controller
      * Export users to Excel file
      */
     public function export(string $locale)
-    {
+{
         if (optional(Auth::user()->role_user)->role_id === 6) {
             abort(403);
         }
@@ -1904,9 +1912,9 @@ class UserController extends Controller
         if (request()->filled('status')) {
             $statusFilter = request('status');
             if ($statusFilter === 'active') {
-                $query->whereIn('users.status', [1, 3, -10]);
+                $query->whereIn('users.status', [1, 3,-10]);
             } elseif ($statusFilter === 'inactive') {
-                $query->whereNotIn('users.status', [1, 3, -10, -1, -2]);
+                $query->whereNotIn('users.status', [1, 3,-10,-1,-2]);
             } elseif (is_numeric($statusFilter)) {
                 $query->where('users.status', (int) $statusFilter);
             }
@@ -1988,10 +1996,11 @@ class UserController extends Controller
         foreach ($headers as $col => $label) {
             $sheet->setCellValue($col . $row, $label);
         }
-
+        
         // Remplir les données
         $row = 2;
-        foreach ($users as $user) {
+        foreach ($users as $user) 
+        {
             $sheet->setCellValue('A' . $row, $user->id);
             $sheet->setCellValue('B' . $row, $user->uid ?? '');
             $sheet->setCellValue('C' . $row, $user->nas ?? '');
@@ -2066,7 +2075,7 @@ class UserController extends Controller
 
         $writer->save('php://output');
         exit;
-    }
+}
 
     public function exportBlockedUsers(string $locale)
     {
@@ -2967,7 +2976,6 @@ class UserController extends Controller
             $updated = 0;
             $emailsSent = 0;
 
-
             foreach ($users as $user) {
                 // Si activation (status = 1), définir le statut à 3 (STATUS_PASSWORDCHANGE)
                 if ($validated['status'] == 1) {
@@ -3311,7 +3319,7 @@ class UserController extends Controller
                     ->whereIn('users_roles.role_id', [1, 5]) // Super Trainer, Trainer
                     ->whereIn('users.id', $validatedData['approval_responsible'])
                     ->pluck('users.id')
-                    ->map(fn($id) => (int) $id)
+                    ->map(fn ($id) => (int) $id)
                     ->all();
 
                 $selectedApproverIds = array_map('intval', $validatedData['approval_responsible']);
@@ -3501,7 +3509,7 @@ class UserController extends Controller
         $user = User::findOrFail($id);
 
         $this->check_company($user);
-
+        
         $modelAuth = UsersRoles::where('user_id', $id)->first();
         $locations = Location::where('company_id', $this->user->company_id)->get();
         $subdepartments = Subdepartment::where('company_id', $this->user->company_id)->get();
@@ -3570,7 +3578,7 @@ class UserController extends Controller
                 return [$user->id => $user->lname . ' ' . $user->fname];
             });
 
-        return view('management.users.contractor-edit', compact('user', 'locations', 'subdepartments', 'departments', 'employers', 'sections', 'works', 'jobs_family', 'subjobs', 'roles', 'companies', 'approvers'));
+        return view('management.users.contractor-edit', compact('user', 'locations', 'subdepartments', 'departments', 'employers', 'sections', 'works', 'jobs_family','subjobs', 'roles', 'companies', 'approvers'));
     }
 
     /**
@@ -3930,12 +3938,12 @@ class UserController extends Controller
             foreach ($model as $field => $field_name) {
                 if (array_key_exists($field, $d)) {
                     $value = trim($d[$field]);
-
+                    
                     // Convertir les dates Excel (numéros de série) en format MySQL
                     if (in_array($field, ['dateofbirth', 'datestart', 'datestop', 'seniority_date']) && is_numeric($value) && $value > 0) {
                         try {
                             $dateTime = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value);
-
+                            
                             // Vérifier que la conversion a réussi et retourné un objet DateTime valide
                             if ($dateTime instanceof \DateTimeInterface) {
                                 $value = $dateTime->format('Y-m-d');
@@ -3947,7 +3955,7 @@ class UserController extends Controller
                             \Log::warning("Échec conversion date Excel pour $field: " . $e->getMessage());
                         }
                     }
-
+                    
                     $user_data[$field] = $value;
                 }
             }
@@ -3961,9 +3969,9 @@ class UserController extends Controller
                     \Log::warning("Champ de correspondance '$m' manquant ou vide dans les données Excel");
                     continue;
                 }
-
+                
                 $hasValidMatch = true;
-
+                
                 if (null === $user) {
                     $user = User::where('company_id', Auth::user()->company_id)->where($m, trim($d[$m]));
                 } else {
@@ -4178,8 +4186,8 @@ class UserController extends Controller
         $i = 0;
         while (
             User::where('company_id', $companyId)
-            ->where('username', $candidate)
-            ->exists()
+                ->where('username', $candidate)
+                ->exists()
         ) {
             $i++;
             $candidate = trim($baseUsername) !== '' ? trim($baseUsername) . $i : 'user' . $i;
@@ -4264,7 +4272,7 @@ class UserController extends Controller
         if (array_key_exists('dateofbirth', $user_data)) {
             $user->setDate($user_data['dateofbirth'], 'dateofbirth');
         }
-
+        
         if (array_key_exists('seniority_date', $user_data)) {
             $user->setDate($user_data['seniority_date'], 'seniority_date');
         }
@@ -4370,33 +4378,33 @@ class UserController extends Controller
         }
 
         $reader->setReadDataOnly(true);
-
+        
         // DÉBOGAGE : Charger d'abord le fichier pour voir les feuilles disponibles
         $datasheet = $reader->load($filePath);
-
+        
         // Logger les informations de débogage
         \Log::info('=== DÉBOGAGE IMPORT EXCEL ===');
         \Log::info('Nom de feuille demandé: "' . $sheet_name . '"');
         \Log::info('Nombre de feuilles dans le fichier: ' . $datasheet->getSheetCount());
-
+        
         $availableSheets = [];
         foreach ($datasheet->getAllSheets() as $s) {
             $availableSheets[] = $s->getTitle();
         }
         \Log::info('Feuilles disponibles: ' . json_encode($availableSheets));
-
+        
         // Essayer de trouver la feuille demandée
         $sheet = null;
-
+        
         if (!empty($sheet_name)) {
             $sheet = $datasheet->getSheetByName($sheet_name);
         }
-
+        
         if ($sheet !== null) {
             \Log::info('✓ Feuille trouvée: "' . $sheet->getTitle() . '"');
         } else {
             \Log::warning('✗ Feuille "' . $sheet_name . '" non trouvée. Utilisation de la première feuille.');
-
+            
             if ($datasheet->getSheetCount() > 0) {
                 $sheet = $datasheet->getSheet(0);
                 \Log::info('→ Utilisation de: "' . $sheet->getTitle() . '"');
@@ -4405,7 +4413,7 @@ class UserController extends Controller
                 throw new \Exception('Le fichier Excel ne contient aucune feuille.');
             }
         }
-
+        
         $data = $sheet->toArray();
 
         return $data;
@@ -4482,25 +4490,29 @@ class UserController extends Controller
 
         $company_id = $this->company->id;
         $users_qb = User::select('id', 'lname', 'fname', 'uid', 'nas')
-            ->where(function ($query) use ($search, $company_id,) {
+            ->where(function ($query) use ($search, $company_id,)
+            {
                 $query->where('company_id', $company_id)
-                    ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
-                    ->where(function ($query) use ($search) {
-                        $query->where('lname', 'LIKE', "%$search%")
-                            ->orWhere('fname', 'LIKE', "%$search%")
-                            ->orWhere('uid', 'LIKE', "%$search%")
-                            ->orWhere('nas', 'LIKE', "%$search%")
-                            ->orWhereRaw("CONCAT(COALESCE(fname, ''), ' ', COALESCE(lname, '')) LIKE ?", ["%{$search}%"])
-                            ->orWhereRaw("CONCAT(COALESCE(fname, ''), ', ', COALESCE(lname, '')) LIKE ?", ["%{$search}%"])
-                        ;
-                    });
+                ->whereIn('status', [1, 3, -10, 0])->where('is_deleted', 0)
+                ->where(function ($query) use ($search)
+                {
+                    $query->where('lname', 'LIKE', "%$search%")
+                        ->orWhere('fname', 'LIKE', "%$search%")
+                        ->orWhere('uid', 'LIKE', "%$search%")
+                        ->orWhere('nas', 'LIKE', "%$search%")
+                        ->orWhereRaw("CONCAT(COALESCE(fname, ''), ' ', COALESCE(lname, '')) LIKE ?", ["%{$search}%"])
+                        ->orWhereRaw("CONCAT(COALESCE(fname, ''), ', ', COALESCE(lname, '')) LIKE ?", ["%{$search}%"])
+                    ;
+                });
 
                 $ajax_search_param = session()->get('ajax_search_param', []);
-                foreach ($ajax_search_param as $key => $val) {
+                foreach ($ajax_search_param as $key => $val)
+                {
                     $query = $query->where($key, '=', $val);
                 }
             });
-        if ($ids) {
+        if ($ids)
+        {
             $users_qb = $users_qb->OrWhereIn('id', $ids);
         }
         $users = $users_qb->limit(50)->get();
@@ -4514,17 +4526,19 @@ class UserController extends Controller
             })
         );
     }
-
+    
     /**
      * ajax_search_param
      */
     public function ajax_search_param(Request $request)
     {
         $request_data = $request->all();
-
+        
         $request_data_search = [];
-        foreach ($request_data as $key => $val) {
-            if (!in_array($key, ['_token', 'locale'])) {
+        foreach ($request_data as $key => $val)
+        {
+            if (!in_array($key, ['_token', 'locale']))
+            {
                 $request_data_search[$key] = $val;
             }
         }
@@ -4542,7 +4556,8 @@ class UserController extends Controller
 
         $selected_user = User::find($id);
 
-        if (!$selected_user) {
+        if (!$selected_user)
+        {
             $this->not_found();
         }
         $this->check_company($selected_user);
@@ -4552,17 +4567,18 @@ class UserController extends Controller
             ->where('lname', $selected_user->lname)
             ->where('is_deleted', 0)
             ->where('id', '!=', $selected_user->id);
-        if ($dateofbirth) {
+        if ($dateofbirth)
+        {
             $qb_duplicate_users = $qb_duplicate_users->where('dateofbirth', $selected_user->dateofbirth);
         }
         $duplicate_users = $qb_duplicate_users->paginate($this->setting->paginate);
 
         $data = [
-            'selected_user' => $selected_user,
+            'selected_user' => $selected_user, 
             'duplicate_users' => $duplicate_users,
             'dateofbirth' => $dateofbirth
         ];
-
+        
         $data['roles'] = Role::where('status', 1)->get();
         $data['langs'] = Langs::all();
         $data['minorities'] = [0 => __('app.no'), 1 => __('app.yes')];
@@ -4584,7 +4600,8 @@ class UserController extends Controller
 
         $selected_user = User::find($id);
 
-        if (!$selected_user) {
+        if (!$selected_user)
+        {
             $this->not_found();
         }
         $this->check_company($selected_user);
@@ -4594,7 +4611,8 @@ class UserController extends Controller
             ->where('lname', $selected_user->lname)
             ->where('is_deleted', 0)
             ->where('id', '!=', $selected_user->id);
-        if ($dateofbirth) {
+        if ($dateofbirth)
+        {
             $qb_duplicate_users = $qb_duplicate_users->where('dateofbirth', $selected_user->dateofbirth);
         }
         $duplicate_users = $qb_duplicate_users->get();
@@ -4621,9 +4639,10 @@ class UserController extends Controller
         $sheet->setCellValue('O' . $row, __('users.visible_minority'));
         $sheet->setCellValue('P' . $row, __('users.status'));
         $sheet->setCellValue('Q' . $row, __('users.last_login'));
-
+        
         $row = 2;
-        foreach ($duplicate_users as $duplicate_user) {
+        foreach ($duplicate_users as $duplicate_user) 
+        {
             $sheet->setCellValue('A' . $row, $duplicate_user->uid);
             $sheet->setCellValue('B' . $row, $duplicate_user->fname ?? '');
             $sheet->setCellValue('C' . $row, $duplicate_user->lname ?? '');
@@ -4646,7 +4665,8 @@ class UserController extends Controller
         }
 
         // Auto size columns
-        foreach (range('A', 'Q') as $col) {
+        foreach (range('A', 'Q') as $col) 
+        {
             $sheet->getColumnDimension($col)->setAutoSize(true);
         }
 
@@ -4671,59 +4691,73 @@ class UserController extends Controller
     public function duplicate_handle(Request $request, $locale, $id1, $id2)
     {
         $user1 = User::find($id1);
-        if (!$user1) {
+        if (!$user1)
+        {
             $this->not_found();
         }
         $this->check_company($user1);
 
         $user2 = User::find($id2);
-        if (!$user2) {
+        if (!$user2)
+        {
             $this->not_found();
         }
         $this->check_company($user2);
 
         $trainings_user1 = [];
-        foreach ($user1->assigned_training as $assigned_training) {
-            if ($assigned_training->training->name) {
+        foreach ($user1->assigned_training as $assigned_training)
+        {
+            if ($assigned_training->training->name)
+            {
                 $trainings_user1[$assigned_training->training_id] = $assigned_training->training;
             }
         }
-        foreach ($user1->user_trainings as $user_training) {
-            if ($user_training->training->name) {
+        foreach ($user1->user_trainings as $user_training)
+        {
+            if ($user_training->training->name)
+            {
                 $trainings_user1[$user_training->training_id] = $user_training->training;
             }
         }
 
         $trainings_user2 = [];
-        foreach ($user2->assigned_training as $assigned_training) {
-            if ($assigned_training->training->name) {
+        foreach ($user2->assigned_training as $assigned_training)
+        {
+            if ($assigned_training->training->name)
+            {
                 $trainings_user2[$assigned_training->training_id] = $assigned_training->training;
             }
         }
-        foreach ($user2->user_trainings as $user_training) {
-            if ($user_training->training->name) {
+        foreach ($user2->user_trainings as $user_training)
+        {
+            if ($user_training->training->name)
+            {
                 $trainings_user2[$user_training->training_id] = $user_training->training;
             }
         }
 
         $competency_user1 = CompetencyUser::where('user_id', $user1->id)->get();
         $competencies_user1 = [];
-        foreach ($competency_user1 as $competency_user) {
-            if ($competency_user->competency->name) {
+        foreach ($competency_user1 as $competency_user)
+        {
+            if ($competency_user->competency->name)
+            {
                 $competencies_user1[$competency_user->id] = $competency_user;
             }
         }
 
         $competency_user2 = CompetencyUser::where('user_id', $user2->id)->get();
         $competencies_user2 = [];
-        foreach ($competency_user2 as $competency_user) {
-            if ($competency_user->competency->name) {
+        foreach ($competency_user2 as $competency_user)
+        {
+            if ($competency_user->competency->name)
+            {
                 $competencies_user2[$competency_user->id] = $competency_user;
             }
         }
-
+        
         $data = [
-            'user1' => $user1,
+            'user1' => $user1, 
             'user2' => $user2,
             'users' => [1 => $user1, 2 => $user2],
             'trainings_user1' => $trainings_user1,
@@ -4742,29 +4776,35 @@ class UserController extends Controller
     {
         $id1 = $request->input('id1', 0);
         $user1 = User::find($id1);
-        if (!$user1) {
+        if (!$user1)
+        {
             $this->not_found();
         }
         $this->check_company($user1);
 
         $id2 = $request->input('id2', 0);
         $user2 = User::find($id2);
-        if (!$user2) {
+        if (!$user2)
+        {
             $this->not_found();
         }
         $this->check_company($user2);
 
         $type = $request->input('type');
-        if ($type == '1to2') {
+        if ($type == '1to2')
+        {
             $src_user = $user1;
             $dst_user = $user2;
-        } else if ($type == '2to1') {
+        }
+        else if ($type == '2to1')
+        {
             $src_user = $user2;
             $dst_user = $user1;
         }
 
         $action = $request->input('action');
-        if ($action == 'copy_personnal') {
+        if ($action == 'copy_personnal')
+        {
             $data = collect($src_user->getAttributes())
                 ->except(['id', 'uid', 'ref', 'created_at', 'updated_at'])
                 ->toArray();
@@ -4775,9 +4815,11 @@ class UserController extends Controller
             $role_user->role_id = $src_user->role_user->role_id;
             $role_user->save();
         }
-        if ($action == 'move_training') {
+        if ($action == 'move_training')
+        {
             $user_trainings = UserTraining::where('user_id', $src_user->id)->get();
-            foreach ($user_trainings as $user_training) {
+            foreach ($user_trainings as $user_training) 
+            {
                 $user_trainings_dst = UserTraining::where('user_id', $dst_user->id)
                     ->where('training_id', $user_training->training_id)
                     ->get();
@@ -4785,33 +4827,43 @@ class UserController extends Controller
             }
 
             $assigned_trainings = AssignedTraining::where('user_id', $src_user->id)->get();
-            foreach ($assigned_trainings as $assigned_training) {
+            foreach ($assigned_trainings as $assigned_training) 
+            {
                 $assigned_trainings_dst = AssignedTraining::where('user_id', $dst_user->id)
                     ->where('training_id', $assigned_training->training_id)
                     ->get();
                 $this->move_object_training($assigned_training, $assigned_trainings_dst, $dst_user, false);
             }
         }
-        if ($action == 'move_competency') {
+        if ($action == 'move_competency')
+        {
             $competencies_user = CompetencyUser::where('user_id', $src_user->id)->get();
-            foreach ($competencies_user as $competency_user) {
+            foreach ($competencies_user as $competency_user)
+            {
                 $competencies_user_dst = CompetencyUser::where('user_id', $dst_user->id)
                     ->where('competency_id', $competency_user->competency_id)
                     ->get();
-                if (!count($competencies_user_dst)) {
+                if (!count($competencies_user_dst))
+                {
                     $competency_user->user_id = $dst_user->id;
                     $competency_user->save();
-                } else {
-                    foreach ($competencies_user_dst as $competency_user_dst) {
-                        if ($competency_user_dst->date > $competency_user->date) {
+                }
+                else 
+                {
+                    foreach ($competencies_user_dst as $competency_user_dst)
+                    {
+                        if ($competency_user_dst->date > $competency_user->date)
+                        {
                             $competency_user->delete();
-                        } else {
+                        }
+                        else 
+                        {
                             $competency_user_dst->delete();
                             $competency_user->user_id = $dst_user->id;
                             $competency_user->save();
                         }
                     }
-                }
+                }            
             }
         }
 
@@ -4825,22 +4877,29 @@ class UserController extends Controller
     {
         $date = null;
 
-        if ($is_user_training) {
+        if ($is_user_training)
+        {
             $user_training = $object_training;
-            if ($user_training->attestation && $user_training->attest_date) {
+            if ($user_training->attestation && $user_training->attest_date)
+            {
                 $date = $user_training->attest_date;
             }
 
-            if ($user_training->certification && $user_training->cert_date) {
+            if ($user_training->certification && $user_training->cert_date)
+            {
                 $date = $user_training->cert_date;
             }
-        } else {
+        }
+        else 
+        {
             $assigned_training = $object_training;
-            if (/*$assigned_training->training->result == 1 && */$assigned_training->attest_date) {
+            if (/*$assigned_training->training->result == 1 && */$assigned_training->attest_date)
+            {
                 $date = $assigned_training->attest_date;
             }
 
-            if (/*$assigned_training->training->result == 2 && */$assigned_training->cert_date) {
+            if (/*$assigned_training->training->result == 2 && */$assigned_training->cert_date)
+            {
                 $date = $assigned_training->cert_date;
             }
         }
@@ -4853,30 +4912,44 @@ class UserController extends Controller
      */
     public function move_object_training($object_training, $object_trainings_dst, $dst_user, $is_user_training = true)
     {
-        if (!count($object_trainings_dst)) {
+        if (!count($object_trainings_dst))
+        {
             $object_training->user_id = $dst_user->id;
             $object_training->save();
-        } else {
+        }
+        else 
+        {
             $result_date = $this->get_result_date($object_training, $is_user_training);
-            if ($result_date) {
-                foreach ($object_trainings_dst as $object_training_dst) {
+            if ($result_date)
+            {
+                foreach ($object_trainings_dst as $object_training_dst)
+                {
                     $result_date_dst = $this->get_result_date($object_training_dst, $is_user_training);
-                    if ($result_date_dst) {
-                        if ($result_date_dst > $result_date) {
+                    if ($result_date_dst)
+                    {
+                        if ($result_date_dst > $result_date)
+                        {
                             $object_training->delete();
-                        } else {
+                        }
+                        else
+                        {
                             $object_training_dst->delete();
                             $object_training->user_id = $dst_user->id;
                             $object_training->save();
                         }
-                    } else {
+                    }
+                    else 
+                    {
                         $object_training_dst->delete();
                         $object_training->user_id = $dst_user->id;
                         $object_training->save();
                     }
                 }
-            } else {
-                foreach ($object_trainings_dst as $object_training_dst) {
+            }
+            else 
+            {
+                foreach ($object_trainings_dst as $object_training_dst)
+                {
                     $object_training->delete();
                 }
             }
@@ -4885,30 +4958,30 @@ class UserController extends Controller
     public function cancelApiNomadis()
     {
         DB::table('nomadis_staging')->delete();
-
+ 
         return redirect()->route('users.index', ['locale' => app()->getLocale(), 'is_temporary' => 0]);
     }
-
+ 
     // -------------------------------------------------------------------------
     // Main entry point
     //   GET  → preview (stage users, render review blade)
     //   POST → confirm (save selected users, redirect with flash)
     // -------------------------------------------------------------------------
-
+ 
     public function importApiNomadis(Request $request)
     {
         // Fetch users from the external Nomadis API
         $response = Company::sendNomadisAPIrequestUsersGet([]);
         $users    = json_decode($response, true);
         // dd($response);
-
+ 
         if ($request->isMethod('post')) {
             // --- SAVE PHASE ---
             [$created, $updated] = $this->parseUsers(
-                save: true,
+                save:     true,
                 userList: $request->input('users', [])
             );
-
+ 
             return redirect()
                 ->route('users.index', ['locale' => app()->getLocale(), 'is_temporary' => 0])
                 ->with('success', __(':created users have been created and :updated have been updated.', [
@@ -4916,12 +4989,12 @@ class UserController extends Controller
                     'updated' => $updated,
                 ]));
         }
-
+ 
         // --- PREVIEW PHASE ---
         $this->stageUsers($users);
-
+ 
         [$created, $updated, $toBeCreated, $toBeUpdated] = $this->parseUsers(save: false);
-
+ 
         return view('management.users.import-nomadis-review', compact(
             'created',
             'updated',
@@ -4929,40 +5002,40 @@ class UserController extends Controller
             'toBeUpdated',
         ));
     }
-
+ 
     // -------------------------------------------------------------------------
     // Clear and repopulate nomadis_staging from the API payload.
     // Skips users whose EndDate is in the past.
     // Returns the count of staged rows.
     // -------------------------------------------------------------------------
-
+ 
     private function stageUsers(array $users): int
     {
         DB::table('nomadis_staging')->delete();
-
+ 
         $count = 0;
-
+ 
         foreach ($users as $u) {
             // Skip expired users
             if (array_key_exists('EndDate', $u)) {
                 $endDate = new \DateTime($u['EndDate']);
                 $today   = new \DateTime(date('Y-m-d'));
                 $diff    = $endDate->diff($today);
-
+ 
                 // Skip if end date is in the past (diff->days > 0 and not inverted means past)
                 if ($diff->days > 0 && !$diff->invert) {
                     continue;
                 }
             }
-
+ 
             $email     = null;
             $email2    = null;
             $birthdate = null;
-
+ 
             if (array_key_exists('BirthDate', $u)) {
                 $birthdate = explode('T', $u['BirthDate'])[0];
             }
-
+ 
             if (array_key_exists('Emails', $u)) {
                 foreach ($u['Emails'] as $e) {
                     if ($e['EmailType'] === 'Work') {
@@ -4973,7 +5046,7 @@ class UserController extends Controller
                     }
                 }
             }
-
+ 
             DB::table('nomadis_staging')->insert([
                 'matricule_id' => $u['Key'],
                 'fname'       => $u['FirstName'],
@@ -4982,13 +5055,13 @@ class UserController extends Controller
                 'email2'      => $email2,
                 'birthdate'   => $birthdate,
             ]);
-
+ 
             $count++;
         }
-
+ 
         return $count;
     }
-
+ 
     // -------------------------------------------------------------------------
     // Read staging table, create or update local users.
     //
@@ -4996,30 +5069,30 @@ class UserController extends Controller
     // where $toBeCreated / $toBeUpdated are arrays of user-row arrays,
     // ready for the Blade view to render as checkboxes.
     // -------------------------------------------------------------------------
-
+ 
     private function parseUsers(bool $save, array $userList = []): array
     {
         $created     = 0;
         $updated     = 0;
         $toBeCreated = [];
         $toBeUpdated = [];
-
+ 
         $query = DB::table('nomadis_staging');
-
+ 
         if (!empty($userList)) {
             $query->whereIn('matricule_id', $userList);
         }
-
+ 
         $stagedUsers = $query->get();
-
+ 
         foreach ($stagedUsers as $u) {
             $u = (array) $u; // Cast stdClass to array for uniform access
-
+ 
             $userExists = User::where('company_id', Auth::user()->company_id)
-                ->where('uid', trim($u['matricule_id']))
-                ->where('is_deleted', 0)
-                ->first();
-
+                              ->where('uid', trim($u['matricule_id']))
+                              ->where('is_deleted', 0)
+                              ->first();
+ 
             if (!$userExists) {
                 if ($this->nomadisCreateUser($save, $u)) {
                     $toBeCreated[] = $u;
@@ -5031,27 +5104,27 @@ class UserController extends Controller
                     $updated++;
                 }
             }
-
+ 
             if ($save) {
                 DB::table('nomadis_staging')
                     ->where('id', $u['id'])
                     ->delete();
             }
         }
-
+ 
         // Final sweep — clean up anything left if saving
         if ($save) {
             DB::table('nomadis_staging')->delete();
         }
-
+ 
         return [$created, $updated, $toBeCreated, $toBeUpdated];
     }
-
+ 
     // -------------------------------------------------------------------------
     // Build and optionally persist a new User from a staging row.
     // Returns TRUE when the user is valid (preview) or saved (save).
     // -------------------------------------------------------------------------
-
+ 
     private function nomadisCreateUser(bool $save, array $u): bool
     {
         $user = new User();
@@ -5064,12 +5137,12 @@ class UserController extends Controller
         $user->setStatus(1);
         $user->company_id = Auth::user()->company_id;
         $user->username = $user->generateUsername($u['fname'], $u['lname']);
-
+        
         // $noEmail = empty($u['email']) && empty($u['email2']);
         // if ($noEmail) {
         //     $user->scenario = User::SCENARIO_OLD_USER;
         // }
-
+            
         if ($save) {
             $user->generateRandomPassword();
             $user->ref = $this->generateUniqueRefForImport($user->username, $user->company_id);
@@ -5081,28 +5154,28 @@ class UserController extends Controller
                     'user_id' => $user->id,  // ID de l'utilisateur nouvellement créé
                     'role_id' => $role_id,  // Récupérer l'ID du rôle du formulaire
                 ]);
-
+ 
                 return true;
             }
-
+ 
             // Log validation errors instead of dumping them
             // logger()->error('Nomadis create user failed', ['errors' => $user->errors]);
             return false;
         }
-
+ 
         return true;
     }
-
+ 
     // -------------------------------------------------------------------------
     // Update an existing User from a staging row if any field changed.
     // Preview mode: returns TRUE when at least one field differs (dirty).
     // Save mode:    returns TRUE only when the record was actually persisted.
     // -------------------------------------------------------------------------
-
+ 
     private function nomadisUpdateUser(bool $save, array $u, User $user): bool
     {
         $dirty = false;
-
+ 
         if ($user->fname !== trim($u['fname'])) {
             $user->fname = $u['fname'];
             $dirty = true;
@@ -5123,20 +5196,20 @@ class UserController extends Controller
             $user->setDate($u['birthdate'], 'dateofbirth');
             $dirty = true;
         }
-
+ 
         // if (empty($user->email) && empty($user->email2)) {
         //     $user->setScenario(User::SCENARIO_OLD_USER);
         // }
-
+ 
         if ($save && $dirty) {
             if ($user->save()) {
                 return true;
             }
-
+ 
             // logger()->error('Nomadis update user failed', ['errors' => $user->errors]);
             return false;
         }
-
+ 
         // Preview: report whether the record would change
         return $dirty;
     }
@@ -5197,7 +5270,7 @@ class UserController extends Controller
 
     private function userFormValidationRules(Request $request, ?User $user = null): array
     {
-        $isContractorResponsible = fn() => $this->submittedRoleRequiresEmployer($request);
+        $isContractorResponsible = fn () => $this->submittedRoleRequiresEmployer($request);
 
         return [
             'uid' => 'nullable|string|max:64',
@@ -5225,7 +5298,7 @@ class UserController extends Controller
                 Rule::requiredIf($isContractorResponsible),
                 'nullable',
                 Rule::when(
-                    fn() => $this->resolvedEmployerIdFromRequest($request) !== null,
+                    fn () => $this->resolvedEmployerIdFromRequest($request) !== null,
                     ['exists:employers,id']
                 ),
             ],

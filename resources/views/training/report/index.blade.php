@@ -92,7 +92,7 @@
                                         <button type="submit" class="btn btn-sm rounded-3 p-2" style="background-color:#e0f5e0;" title="{{ __('app.search') }}">
                                             <i class="ti ti-search fs-5 text-success"></i>
                                         </button>
-                                        <a href="{{ route('training-report.list', [$locale]) }}" class="btn btn-sm rounded-3 px-2 d-flex align-items-center" style="background-color:#e0eeff;" title="{{ __('app.all') }}">
+                                        <a href="{{ route('training-report.list', array_merge([$locale], ['show_all' => '1'])) }}" class="btn btn-sm rounded-3 px-2 d-flex align-items-center" style="background-color:#e0eeff;" title="{{ __('app.all') }}">
                                             <span class="text-primary fw-semibold">{{ __('app.all') }}</span>
                                         </a>
                                     </div>
@@ -301,6 +301,18 @@
                             <div class="form-floating mb-3">
                                 <input type="date" class="form-control" id="end_date" name="end_date" placeholder="{{ __('app.end_date') }}" />
                                 <label for="end_date">{{ __('app.end_date') }} ({{ __('app.inclusive') }})</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="form-floating mb-3">
+                                <select class="form-select" id="user_status" name="user_status" aria-label="{{ __('app.user_status') }}">
+                                    <option value="">{{ __('app.all') }}</option>
+                                    <option value="active">{{ __('app.active') }}</option>
+                                    <option value="inactive">{{ __('app.inactive') }}</option>
+                                </select>
+                                <label for="user_status">{{ __('app.user_status') }}</label>
                             </div>
                         </div>
                     </div>
