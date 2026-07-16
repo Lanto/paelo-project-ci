@@ -277,8 +277,8 @@
                             <label for="companyID">{{ __('users.company') }}</label>
                             <select class="form-control" id="companyID" name="companyID" readonly>
                                 <option value="">{{ __('app.select') }}</option>
-                                @foreach($companies as $company)
-                                    <option value="{{ $company->id }}" {{ $user->company_id == $company->id ? 'selected' : '' }}>{{ $company->name }}</option>
+                                @foreach($companies as $companyOption)
+                                    <option value="{{ $companyOption->id }}" {{ $user->company_id == $companyOption->id ? 'selected' : '' }}>{{ $companyOption->name }}</option>
                                 @endforeach
                             </select>
                             <input type="hidden" name="companyID" value="{{ $user->company_id }}">
