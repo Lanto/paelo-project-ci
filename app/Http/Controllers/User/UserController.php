@@ -3876,6 +3876,35 @@ class UserController extends Controller
             $competencyUsers_qb->where('user_competencies.certification', (bool) $request->input('certificate'));
         }
 
+        $sortBy = $request->input('sort_by', 'last_name');
+        $sortDir = strtolower($request->input('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+        $allowedSort = ['company', 'last_name', 'first_name', 'training_service', 'competency', 'employer', 'date', 'validity', 'certificate'];
+        if (!in_array($sortBy, $allowedSort, true)) {
+            $sortBy = 'last_name';
+        }
+
+        match ($sortBy) {
+            'company' => $competencyUsers_qb->orderBy(
+                Company::select('name')->whereColumn('companies.id', 'users.company_id')->limit(1),
+                $sortDir
+            ),
+            'last_name' => $competencyUsers_qb->orderBy('users.lname', $sortDir),
+            'first_name' => $competencyUsers_qb->orderBy('users.fname', $sortDir),
+            'training_service' => $competencyUsers_qb->orderBy(
+                TrainingService::select('name')->whereColumn('training_services.id', 'user_competencies.service_id')->limit(1),
+                $sortDir
+            ),
+            'competency' => $competencyUsers_qb->orderBy(
+                Competency::select('name')->whereColumn('competency.id', 'user_competencies.competency_id')->limit(1),
+                $sortDir
+            ),
+            'employer' => $competencyUsers_qb->orderBy('employers.name', $sortDir),
+            'date' => $competencyUsers_qb->orderBy('user_competencies.date', $sortDir),
+            'validity' => $competencyUsers_qb->orderBy('user_competencies.validity', $sortDir),
+            'certificate' => $competencyUsers_qb->orderBy('user_competencies.certification', $sortDir),
+            default => $competencyUsers_qb->orderBy('users.lname', $sortDir),
+        };
+
         $competencyUsers = $competencyUsers_qb->paginate(25)->appends($request->query());
 
         return view('management.users.contractor-inventory', [

@@ -54,8 +54,15 @@ class CompetencyCardsRequestController extends Controller
             $approvedQuery->where('competency_name', 'like', '%' . $request->input('competency_name') . '%');
         }
 
-        $pending_competency_cards = $pendingQuery->get();
-        $approved_competency_cards = $approvedQuery->get();
+        $sortBy = $request->input('sort_by', 'competency_name');
+        $sortDir = strtolower($request->input('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+        $allowedSort = ['training_service', 'competency_name'];
+        if (!in_array($sortBy, $allowedSort, true)) {
+            $sortBy = 'competency_name';
+        }
+
+        $pending_competency_cards = $pendingQuery->reorder()->orderBy($sortBy, $sortDir)->get();
+        $approved_competency_cards = $approvedQuery->reorder()->orderBy($sortBy, $sortDir)->get();
 
         return view('management.competency_cards.competency_cards_requests_create', compact('competencies','users','pending_competency_cards','approved_competency_cards'));
     }

@@ -4,7 +4,9 @@ namespace App\Http\Controllers;
 
 use App\Models\GeneralDocument;
 use App\Models\Company;
+use App\Models\Employer;
 use App\Models\EmployerDocument;
+use App\Models\Etablissement;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 
@@ -18,6 +20,12 @@ class GeneralDocumentController extends Controller
     public function index(Request $request)
     {
         $search = $request->input('search');
+        $sortBy = $request->input('sort_by', 'name');
+        $sortDir = strtolower($request->input('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+        $allowedSort = ['name'];
+        if (!in_array($sortBy, $allowedSort, true)) {
+            $sortBy = 'name';
+        }
 
         $documents = GeneralDocument::with('company')
             ->when($search, function ($query, $search) {
@@ -28,9 +36,10 @@ class GeneralDocumentController extends Controller
                         });
                 });
             })
+            ->orderBy($sortBy, $sortDir)
             ->paginate(10);
 
-        $documents->appends($request->only('search'));
+        $documents->appends($request->only(['search', 'sort_by', 'sort_dir']));
 
         return view('management.general_documents.index', compact('documents', 'search'));
     }
@@ -247,7 +256,33 @@ class GeneralDocumentController extends Controller
             $documentsQuery->where('is_approuved', (bool) $request->input('approval_status'));
         }
 
-        $documents = $documentsQuery->orderByDesc('id')->paginate(10);
+        $sortBy = $request->input('sort_by', 'id');
+        $sortDir = strtolower($request->input('sort_dir', 'desc')) === 'asc' ? 'asc' : 'desc';
+        $allowedSort = ['employer_name', 'document_name', 'establishment_name', 'document_date', 'validity_date', 'approval_status', 'id'];
+        if (!in_array($sortBy, $allowedSort, true)) {
+            $sortBy = 'id';
+        }
+
+        match ($sortBy) {
+            'employer_name' => $documentsQuery->orderBy(
+                Employer::select('name')->whereColumn('employers.id', 'employer_document.employer_id')->limit(1),
+                $sortDir
+            ),
+            'document_name' => $documentsQuery->orderBy(
+                GeneralDocument::select('name')->whereColumn('general_document.id', 'employer_document.doc_id')->limit(1),
+                $sortDir
+            ),
+            'establishment_name' => $documentsQuery->orderBy(
+                Etablissement::select('name')->whereColumn('etablissement.id', 'employer_document.etablissement_id')->limit(1),
+                $sortDir
+            ),
+            'document_date' => $documentsQuery->orderBy('date', $sortDir),
+            'validity_date' => $documentsQuery->orderBy('validity', $sortDir),
+            'approval_status' => $documentsQuery->orderBy('is_approuved', $sortDir),
+            default => $documentsQuery->orderBy('id', $sortDir),
+        };
+
+        $documents = $documentsQuery->paginate(10);
         $documents->appends($request->query());
 
         return view('management.general_documents.approved', compact('documents'));

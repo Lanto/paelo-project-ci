@@ -29,6 +29,22 @@ class EtablissementController extends Controller
             });
         }
 
+        $sortBy = $request->input('sort_by', 'name');
+        $sortDir = strtolower($request->input('sort_dir', 'asc')) === 'desc' ? 'desc' : 'asc';
+        $allowedSort = ['name', 'document'];
+        if (!in_array($sortBy, $allowedSort, true)) {
+            $sortBy = 'name';
+        }
+
+        if ($sortBy === 'document') {
+            $etablissementsQuery->orderBy(
+                GeneralDocument::select('name')->whereColumn('general_document.id', 'etablissement.doc_id')->limit(1),
+                $sortDir
+            );
+        } else {
+            $etablissementsQuery->orderBy('name', $sortDir);
+        }
+
         $etablissements = $etablissementsQuery->paginate(10);
         $etablissements->appends($request->query());
 

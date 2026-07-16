@@ -42,6 +42,23 @@
 @section('content')
 
 
+@php
+    $sortUrl = function (string $column) {
+        return request()->fullUrlWithQuery([
+            'sort_by' => $column,
+            'sort_dir' => (request('sort_by', 'competency_name') === $column && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc',
+            'page' => null,
+        ]);
+    };
+    $sortIcon = function (string $column) {
+        if (request('sort_by', 'competency_name') !== $column) {
+            return '';
+        }
+        return request('sort_dir', 'asc') === 'asc'
+            ? ' <i class="fas fa-sort-up"></i>'
+            : ' <i class="fas fa-sort-down"></i>';
+    };
+@endphp
 <div class="main-content container-fluid">
     <div class="page-title">
         <div class="row">
@@ -59,13 +76,23 @@
                 <!-- Pending Approval Cards -->
                 <h4 class="mb-3">{{ __('users.pending_approval') }}</h4>
                 <form action="{{ route('competencycardrequests.index', ['locale' => app()->getLocale()]) }}" method="GET" id="form-search-pending">
+                    <input type="hidden" name="sort_by" value="{{ request('sort_by', 'competency_name') }}">
+                    <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
                     <div class="table-responsive">
                         <table id="pending_cards" class="table table-striped table-bordered display text-nowrap">
                             <thead>
                                 <tr>
                                     <th style="display: none;">#</th>
-                                    <th class="text-start">{{ __('users.training_service') }}</th>
-                                    <th>{{ __('users.competency') }}</th>
+                                    <th class="text-start">
+                                        <a href="{{ $sortUrl('training_service') }}" class="text-decoration-none text-dark">
+                                            {{ __('users.training_service') }}{!! $sortIcon('training_service') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('competency_name') }}" class="text-decoration-none text-dark">
+                                            {{ __('users.competency') }}{!! $sortIcon('competency_name') !!}
+                                        </a>
+                                    </th>
                                     <th>{{ __('users.approuved') }}</th>
                                     <th>{{ __('users.actions') }}</th>
                                 </tr>
@@ -157,13 +184,23 @@
                 <!-- Approved Cards -->
                 <h4 class="mb-3 mt-4">{{ __('users.approved_cards') }}</h4>
                 <form action="{{ route('competencycardrequests.index', ['locale' => app()->getLocale()]) }}" method="GET" id="form-search-approved">
+                    <input type="hidden" name="sort_by" value="{{ request('sort_by', 'competency_name') }}">
+                    <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
                     <div class="table-responsive">
                         <table id="approved_cards" class="table table-striped table-bordered display text-nowrap">
                             <thead>
                                 <tr>
                                     <th class="text-start">#</th>
-                                    <th>{{ __('users.training_service') }}</th>
-                                    <th>{{ __('users.competency') }}</th>
+                                    <th>
+                                        <a href="{{ $sortUrl('training_service') }}" class="text-decoration-none text-dark">
+                                            {{ __('users.training_service') }}{!! $sortIcon('training_service') !!}
+                                        </a>
+                                    </th>
+                                    <th>
+                                        <a href="{{ $sortUrl('competency_name') }}" class="text-decoration-none text-dark">
+                                            {{ __('users.competency') }}{!! $sortIcon('competency_name') !!}
+                                        </a>
+                                    </th>
                                     <th>{{ __('users.approuved') }}</th>
                                     <th>{{ __('users.actions') }}</th>
                                 </tr>

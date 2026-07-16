@@ -3,6 +3,25 @@
 @section('title', __('users.competency_user'))
 
 @section('content')
+@php
+    $defaultSort = 'user_name';
+    $defaultDir = 'asc';
+    $sortUrl = function (string $column) use ($defaultSort, $defaultDir) {
+        return request()->fullUrlWithQuery([
+            'sort_by' => $column,
+            'sort_dir' => (request('sort_by', $defaultSort) === $column && request('sort_dir', $defaultDir) === 'asc') ? 'desc' : 'asc',
+            'page' => null,
+        ]);
+    };
+    $sortIcon = function (string $column) use ($defaultSort, $defaultDir) {
+        if (request('sort_by', $defaultSort) !== $column) {
+            return '';
+        }
+        return request('sort_dir', $defaultDir) === 'asc'
+            ? ' <i class="fa fa-sort-up"></i>'
+            : ' <i class="fa fa-sort-down"></i>';
+    };
+@endphp
 <div class="main-content container-fluid">
     <div class="page-title">
         <div class="row">
@@ -36,17 +55,47 @@
                     <thead>
                         <tr>
                             <th class="col-1" style="display: none;">#</th>
-                            <th class="col-2">{{ __('users.users') }}</th>
-                            <th class="col-2">{{ __('users.service_name') }}</th>
-                            <th class="col-2">{{ __('users.competency') }}</th>
-                            <th class="col-1">{{ __('users.Date_of_issue') }}</th>
-                            <th class="col-1">{{ __('users.Validity_in_years') }}</th>
-                            <th class="col-1">{{ __('users.validate') }}</th>
-                            <th class="col-1">{{ __('users.certificate') }}</th>
+                            <th class="col-2">
+                                <a href="{{ $sortUrl('user_name') }}" class="text-decoration-none text-dark">
+                                    {{ __('users.users') }}{!! $sortIcon('user_name') !!}
+                                </a>
+                            </th>
+                            <th class="col-2">
+                                <a href="{{ $sortUrl('service_name') }}" class="text-decoration-none text-dark">
+                                    {{ __('users.service_name') }}{!! $sortIcon('service_name') !!}
+                                </a>
+                            </th>
+                            <th class="col-2">
+                                <a href="{{ $sortUrl('competency_name') }}" class="text-decoration-none text-dark">
+                                    {{ __('users.competency') }}{!! $sortIcon('competency_name') !!}
+                                </a>
+                            </th>
+                            <th class="col-1">
+                                <a href="{{ $sortUrl('date_of_issue') }}" class="text-decoration-none text-dark">
+                                    {{ __('users.Date_of_issue') }}{!! $sortIcon('date_of_issue') !!}
+                                </a>
+                            </th>
+                            <th class="col-1">
+                                <a href="{{ $sortUrl('validity') }}" class="text-decoration-none text-dark">
+                                    {{ __('users.Validity_in_years') }}{!! $sortIcon('validity') !!}
+                                </a>
+                            </th>
+                            <th class="col-1">
+                                <a href="{{ $sortUrl('validate') }}" class="text-decoration-none text-dark">
+                                    {{ __('users.validate') }}{!! $sortIcon('validate') !!}
+                                </a>
+                            </th>
+                            <th class="col-1">
+                                <a href="{{ $sortUrl('certificate') }}" class="text-decoration-none text-dark">
+                                    {{ __('users.certificate') }}{!! $sortIcon('certificate') !!}
+                                </a>
+                            </th>
                             <th class="col-2">{{ __('other.action') }}</th>
                         </tr>
                         <tr>
                             <form method="GET" action="{{ route('competencyuser.list', ['locale' => app()->getLocale()]) }}" class="mb-0">
+                                <input type="hidden" name="sort_by" value="{{ request('sort_by', 'user_name') }}">
+                                <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
                                 <th class="col-1" style="display: none;"></th>
                                 <th class="col-2">
                                     <input type="text" name="user_name" class="form-control" placeholder="{{ __('users.users') }}" value="{{ request('user_name') }}">

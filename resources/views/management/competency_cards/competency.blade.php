@@ -28,12 +28,28 @@
             </div>
             <div class="card-body table-responsive">
                 <form action="{{ route('competency.index', ['locale' => app()->getLocale()]) }}" method="GET" id="form-search">
+                    <input type="hidden" name="sort_by" value="{{ request('sort_by', 'name') }}">
+                    <input type="hidden" name="sort_dir" value="{{ request('sort_dir', 'asc') }}">
                     <table id="default_order" class="table table-striped table-bordered display text-nowrap">
                         <thead>
                             <tr>
                                 <th style="display: none;">#</th>
-                                <th>{{ __('users.competency') }}</th>
-                                <th>{{ __('users.prefix') }}</th>
+                                <th>
+                                    <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'name', 'sort_dir' => (request('sort_by', 'name') === 'name' && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc', 'page' => null]) }}" class="text-decoration-none text-dark">
+                                        {{ __('users.competency') }}
+                                        @if(request('sort_by', 'name') === 'name')
+                                            <i class="fas fa-sort-{{ request('sort_dir', 'asc') === 'asc' ? 'up' : 'down' }}"></i>
+                                        @endif
+                                    </a>
+                                </th>
+                                <th>
+                                    <a href="{{ request()->fullUrlWithQuery(['sort_by' => 'prefix', 'sort_dir' => (request('sort_by') === 'prefix' && request('sort_dir', 'asc') === 'asc') ? 'desc' : 'asc', 'page' => null]) }}" class="text-decoration-none text-dark">
+                                        {{ __('users.prefix') }}
+                                        @if(request('sort_by') === 'prefix')
+                                            <i class="fas fa-sort-{{ request('sort_dir', 'asc') === 'asc' ? 'up' : 'down' }}"></i>
+                                        @endif
+                                    </a>
+                                </th>
                                 <th>{{ __('users.actions') }}</th>
                             </tr>
                             <tr>
